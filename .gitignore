@@ -1,0 +1,7 @@
+/target/
+/local/
+/.lazuli/
+**/*.spv
+**/*.rs.bk
+*.swp
+.DS_Store
