@@ -5,3 +5,8 @@
 **/*.rs.bk
 *.swp
 .DS_Store
+# Debug-mode recordings and reports hold the owner's world: local only, wherever the server runs.
+local/sessions/
+local/reports/
+**/local/sessions/
+**/local/reports/
