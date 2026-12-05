@@ -118,7 +118,7 @@ public final class Build {
         Path host = compile("host", cp(asm, fabric, spi, core), "loader/host-ornithe/src");
         Path hostTools = compile("host-tools", cp(asm, spi, core), "loader/host-ornithe/tools");
         Path jarmod = compile("jarmod", cp(spi), "loader/adapters/jarmod/src");
-        Path mlNamed = compile("modloader-server", cp(spi, core, named.get("server")),
+        Path mlNamed = compile("modloader-server", cp(asm, spi, core, named.get("server")),
                 "loader/adapters/modloader/server/src");
         Path mlJar = out.resolve("classes/modloader-server-named.jar");
         jar(mlJar, tree(mlNamed));
