@@ -1,0 +1,118 @@
+package lazuli.loader.core;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import lazuli.loader.core.archive.Jars;
+import lazuli.loader.core.hooks.SiteInfo;
+import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.ClassTransform;
+import lazuli.loader.spi.Lifecycle;
+import lazuli.loader.spi.Side;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.tree.ClassNode;
+
+/** Step 4: injects the sites that have listeners and puts queued archives on the class path. */
+final class SiteInjector {
+    private static final String[] LIFECYCLE = {Lifecycle.PRE_INIT, Lifecycle.INIT, Lifecycle.POST_INIT,
+        Lifecycle.FINISHED};
+
+    private final LoaderCore core;
+    private final Set<String> injected = new HashSet<>();
+    private boolean sealed;
+
+    SiteInjector(LoaderCore core) {
+        this.core = core;
+    }
+
+    String initSite() {
+        return core.environment().side() == Side.SERVER ? Lifecycle.SERVER_STARTED : Lifecycle.CLIENT_STARTED;
+    }
+
+    boolean injected(String id) {
+        return injected.contains(id);
+    }
+
+    boolean sealed() {
+        return sealed;
+    }
+
+    void seal() throws IOException {
+        boolean lifecycle = false;
+        for (String id : LIFECYCLE) {
+            lifecycle |= core.bus().hasListeners(id);
+        }
+        Map<String, List<String>> byOwner = new TreeMap<>();
+        Side side = core.environment().side();
+        for (SiteInfo site : core.sites().sites()) {
+            boolean wanted = core.bus().hasListeners(site.id) || (lifecycle && site.id.equals(initSite()));
+            if (site.on(side) && wanted) {
+                String owner = core.mappings().mapClass("intermediary", site.owner);
+                byOwner.computeIfAbsent(owner, k -> new ArrayList<>()).add(site.id);
+                injected.add(site.id);
+                core.report().line("inject " + site.id + " into " + owner);
+            }
+        }
+        for (Map.Entry<String, List<String>> entry : byOwner.entrySet()) {
+            List<String> ids = entry.getValue();
+            core.transformTable().view("core", Integer.MIN_VALUE).register("hooks", ClassTransform.Phase.HOOKS, 0,
+                    ClassTransform.Scope.GAME, Collections.singleton(entry.getKey()), (name, bytes) -> patch(bytes, ids));
+        }
+        core.bus().onLate(id -> {
+            if (!injected.contains(id) && isSite(id)) {
+                core.severe("event.late", id, "a listener was added after the seal; the site is not injected");
+            }
+        });
+        materialize();
+        core.transformTable().seal();
+        sealed = true;
+    }
+
+    private boolean isSite(String id) {
+        for (SiteInfo site : core.sites().sites()) {
+            if (site.id.equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private byte[] patch(byte[] bytes, List<String> ids) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        for (String id : ids) {
+            core.sites().apply(id, node);
+        }
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
+    private void materialize() throws IOException {
+        List<Archive> pending = core.pendingClassPath();
+        for (int i = 0; i < pending.size(); i++) {
+            Archive archive = pending.get(i);
+            TreeMap<String, byte[]> entries = new TreeMap<>();
+            for (String entry : archive.entries()) {
+                byte[] bytes = archive.read(entry);
+                if (entry.endsWith(".class") && !entry.startsWith("META-INF/")) {
+                    byte[] changed = core.transformTable().run(entry.substring(0, entry.length() - 6), bytes, false);
+                    bytes = changed == null ? bytes : changed;
+                }
+                entries.put(entry, bytes);
+            }
+            Path out = core.environment().cacheDir().resolve("classpath")
+                    .resolve(String.format("%03d-%s.jar", i, archive.sha256()));
+            Jars.write(out, entries);
+            core.host().addToClassPath(out);
+            core.report().line("classpath " + archive.fileName() + " as " + out.getFileName());
+        }
+    }
+}
