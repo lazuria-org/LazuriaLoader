@@ -29,7 +29,8 @@ public final class RegistryTable implements Registries {
     }
 
     @Override
-    public synchronized void register(Kind kind, String owner, String key, int id, Object handle) {
+    public synchronized void register(Kind kind, String owner, String key, int requested, Object handle) {
+        int id = requested < 0 && kind == Kind.TILE_ENTITY ? firstFree(kind, 0, Integer.MAX_VALUE) : requested;
         Entry taken = byId.get(kind).get(id);
         if (taken != null) {
             throw new LoaderException("registry.conflict", kind + " " + id + " of " + owner + " is taken by "

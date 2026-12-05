@@ -20,9 +20,16 @@ public final class ArchiveFile implements Archive {
     private final int order;
     private final TreeMap<String, byte[]> entries;
     private final List<String> names;
+    private final Archive source;
 
     public ArchiveFile(String fileName, Path path, String sha256, Origin origin, int order,
             TreeMap<String, byte[]> entries) {
+        this(fileName, path, sha256, origin, order, entries, null);
+    }
+
+    public ArchiveFile(String fileName, Path path, String sha256, Origin origin, int order,
+            TreeMap<String, byte[]> entries, Archive source) {
+        this.source = source;
         this.fileName = fileName;
         this.path = path;
         this.sha256 = sha256;
@@ -67,6 +74,11 @@ public final class ArchiveFile implements Archive {
     @Override
     public List<String> entries() {
         return names;
+    }
+
+    @Override
+    public Archive derivedFrom() {
+        return source;
     }
 
     @Override

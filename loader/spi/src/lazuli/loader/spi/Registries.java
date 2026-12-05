@@ -39,7 +39,8 @@ public interface Registries {
      * Records a registration. {@code BLOCK} and {@code ITEM} are only recorded (the game registers
      * them in their constructors). {@code ENTITY}, {@code TILE_ENTITY} and {@code PACKET} are also
      * registered in the game; {@code handle} is then the {@code Class}. For {@code PACKET},
-     * {@code key} is {@code both}, {@code clientbound} or {@code serverbound}.
+     * {@code key} is {@code both}, {@code clientbound} or {@code serverbound}. TileEntities have no
+     * numeric id in the game: pass a negative id and the facade numbers them in registration order.
      *
      * @param owner {@code <adapter>:<mod>}
      * @throws LoaderException {@code registry.conflict} when the id is taken

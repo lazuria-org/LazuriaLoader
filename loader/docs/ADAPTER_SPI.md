@@ -49,7 +49,9 @@ public interface Adapter {
 
 Adapter ids in use: `jarmod` (priority 100), `modloader` (200), `stationapi-bridge` (300),
 `bridge-1.2.5` (400). Pick a free priority for a new adapter; equal priorities that claim the same
-archive are a fatal conflict.
+archive are a fatal conflict. `modloader` claims a `mods/` archive with a root `mod_` class only
+when that class is a Beta ModLoader mod: a class that declares `load()` and `getVersion()` (the
+1.2.5 ModLoader/Forge `BaseMod` shape) is left to a later adapter.
 
 ## Boot sequence
 
@@ -79,9 +81,11 @@ Sources, in this order:
    are never offered to `classify`; adapters may read them through `AdapterContext.archives()`.
 
 `Archive` gives the file name, path, SHA-256, origin, install order, sorted entry names and entry
-bytes. Archives are read-only. `AdapterContext.derive(fileName, entries)` builds a `DERIVED`
+bytes. Archives are read-only. `AdapterContext.derive(fileName, entries[, source])` builds a `DERIVED`
 archive from entries (a merged jar-mod set, a filtered copy); it can be remapped and added to the
-class path like a discovered one.
+class path like a discovered one. `Archive.derivedFrom()` names the archive a derived one was made
+from (a remap's input, or the `source` passed to `derive`). `AdapterContext.gameClassBytes(name)`
+reads a game class file in the runtime namespace without defining it.
 
 `classify(archive, environment)` returns `Claim.none()` or `Claim.own(kind)`, where `kind` is a
 short label recorded in the report (`modloader-mod`, `jar-mod`, `stationapi-mod`, ...). It must be
@@ -202,7 +206,8 @@ id (`modloader:mod_Foo`), `key` the name the mod gave (or its class name).
   for a block id that is in use.
 - `ENTITY`, `TILE_ENTITY` and `PACKET`: `register` also performs the game registration (the
   entity class-to-name-to-id maps, the TileEntity id map, the packet id maps with its
-  directions). `handle` is the `Class`. For `PACKET`, `register(kind, owner, key, id, handle)`
+  directions). `handle` is the `Class`. A TileEntity has no numeric id in the game: pass a
+  negative id and the facade numbers TileEntities in registration order. For `PACKET`, `register(kind, owner, key, id, handle)`
   takes the directions from `key` (`both`, `clientbound`, `serverbound`).
 - `snapshot()` is what Worldline's `r` lines and the Pack Doctor's ID table read.
 

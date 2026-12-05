@@ -95,7 +95,7 @@ public final class JarModAdapter implements Adapter {
         }
         context.transforms().register("overlay", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.GAME,
                 replacements.navigableKeySet(), (name, bytes) -> replacements.get(name));
-        context.classPath().add(context.derive("jarmods-added.jar", added));
+        context.classPath().add(context.derive("jarmods-added.jar", added, remapped));
     }
 
     private static boolean isGameClass(Mappings mappings, String runtimeName) {

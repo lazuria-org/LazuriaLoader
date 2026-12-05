@@ -92,7 +92,7 @@ public final class RuntimeMappings implements Mappings {
                 (path, bytes) -> chain(list, path, bytes, true), (name, bytes) -> chain(list, name, bytes, false));
         Jars.write(cached, out);
         return new ArchiveFile(archive.fileName() + "@" + source + ">" + runtime, cached,
-                Jars.sha256(Files.readAllBytes(cached)), Archive.Origin.DERIVED, archive.order(), out);
+                Jars.sha256(Files.readAllBytes(cached)), Archive.Origin.DERIVED, archive.order(), out, archive);
     }
 
     private byte[] chain(List<RemapHook> list, String name, byte[] bytes, boolean resource) {

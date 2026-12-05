@@ -39,4 +39,12 @@ public interface Archive {
 
     /** The entry's bytes; throws {@link java.io.FileNotFoundException} for a missing entry. */
     byte[] read(String entry) throws IOException;
+
+    /**
+     * For a {@code DERIVED} archive, the archive it was made from (a remap's input, or the source an
+     * adapter named in {@link AdapterContext#derive(String, java.util.SortedMap, Archive)}); else {@code null}.
+     */
+    default Archive derivedFrom() {
+        return null;
+    }
 }
