@@ -53,6 +53,12 @@ public final class ModLoader {
         instance = server;
     }
 
+    /** Loads one mod class by its entry name; private, as in ModLoader, where mods reach it by reflection. */
+    private static void addMod(ClassLoader loader, String entry) {
+        LazuliModLoaderHooks.addMod(loader, entry);
+    }
+
+
     public static void AddAchievementDesc(AchievementStat achievement, String name, String description) {
         Content.describe(achievement, name, description);
     }

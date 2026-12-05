@@ -42,27 +42,38 @@ public final class LazuliModLoaderHooks implements SiteHandler {
 
     @Override
     public void load() {
-        File configDir = new File(ModLoader.gameDir, "config");
         for (String name : classes) {
-            if (name.contains("$") || Props.disabled(ModLoader.props, name)) {
-                continue;
+            addMod(MinecraftServer.class.getClassLoader(), name + ".class");
+        }
+    }
+
+    /**
+     * ModLoader's addMod: one mod class by its entry name ({@code mod_Foo.class}), skipped when nested
+     * or set to {@code no} or {@code off} in ModLoader.cfg, or when not a BaseMod; else its settings,
+     * then its constructor.
+     */
+    static void addMod(ClassLoader loader, String entry) {
+        String name = entry.split("\\.")[0];
+        if (name.contains("$") || Props.disabled(ModLoader.props, name)) {
+            return;
+        }
+        String previous = ModLoader.loading;
+        ModLoader.loading = name;
+        try {
+            Class<?> type = loader.loadClass(name);
+            if (!BaseMod.class.isAssignableFrom(type)) {
+                return;
             }
-            ModLoader.loading = name;
-            try {
-                Class<?> type = Class.forName(name, false, MinecraftServer.class.getClassLoader());
-                if (!BaseMod.class.isAssignableFrom(type)) {
-                    continue;
-                }
-                Props.setup(type, configDir, MLProp.class);
-                BaseMod mod = (BaseMod) type.newInstance();
-                ModLoader.MODS.add(mod);
-                System.out.println("Mod Loaded: " + mod);
-                MinecraftServer.LOGGER.info("Mod Loaded: " + mod);
-            } catch (Exception error) {
-                throw new LoaderException("modloader.mod-failed", "Failed to load mod from \"" + name + "\"", error);
-            } finally {
-                ModLoader.loading = "?";
-            }
+            Props.setup(type, new File(ModLoader.gameDir, "config"), MLProp.class);
+            BaseMod mod = (BaseMod) type.newInstance();
+            ModLoader.MODS.add(mod);
+            System.out.println("Mod Loaded: " + mod);
+            MinecraftServer.LOGGER.info("Mod Loaded: " + mod);
+        } catch (Throwable error) {
+            System.out.println("Failed to load mod from \"" + entry + "\"");
+            ModLoader.ThrowException("Exception occured in ModLoader", error);
+        } finally {
+            ModLoader.loading = previous;
         }
     }
 
