@@ -1,8 +1,15 @@
 package lazuli.loader.core;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import lazuli.loader.core.archive.Jars;
+import lazuli.loader.core.discovery.ArchiveFile;
 import lazuli.loader.spi.Adapter;
 import lazuli.loader.spi.AdapterContext;
 import lazuli.loader.spi.Archive;
@@ -10,6 +17,7 @@ import lazuli.loader.spi.ClassPath;
 import lazuli.loader.spi.Diagnostics;
 import lazuli.loader.spi.Environment;
 import lazuli.loader.spi.EventBus;
+import lazuli.loader.spi.LoaderException;
 import lazuli.loader.spi.Mappings;
 import lazuli.loader.spi.Registries;
 import lazuli.loader.spi.Transforms;
@@ -88,5 +96,18 @@ final class CoreContext implements AdapterContext {
     @Override
     public Diagnostics diagnostics() {
         return core.report().view(adapter.id());
+    }
+
+    @Override
+    public Archive derive(String fileName, SortedMap<String, byte[]> entries) {
+        try {
+            TreeMap<String, byte[]> copy = new TreeMap<>(entries);
+            Path file = core.environment().cacheDir().resolve("derived").resolve(adapter.id() + "-" + fileName);
+            Jars.write(file, copy);
+            return new ArchiveFile(fileName, file, Jars.sha256(Files.readAllBytes(file)), Archive.Origin.DERIVED,
+                    0, copy);
+        } catch (IOException error) {
+            throw new LoaderException("derive.io", fileName + ": " + error, error);
+        }
     }
 }

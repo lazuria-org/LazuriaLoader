@@ -132,13 +132,16 @@ public final class LoaderCore {
         }
     }
 
-    /** Fires an event; the first firing of the side's init site fires the lifecycle first. */
+    /**
+     * Fires an event. The first firing of the side's init site first fires the lifecycle events,
+     * with the site's arguments.
+     */
     public Event fire(String id, Object... args) {
         if (!lifecycleFired && id.equals(injector.initSite())) {
             lifecycleFired = true;
             for (String phase : new String[] {Lifecycle.PRE_INIT, Lifecycle.INIT, Lifecycle.POST_INIT,
                 Lifecycle.FINISHED}) {
-                bus.fire(phase);
+                bus.fire(phase, args);
             }
             List<String> rows = new ArrayList<>();
             for (Registries.Entry entry : registries.snapshot()) {

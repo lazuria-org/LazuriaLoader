@@ -1,6 +1,7 @@
 package lazuli.loader.spi;
 
 import java.util.List;
+import java.util.SortedMap;
 
 /** Everything the core hands an adapter in {@link Adapter#configure}. */
 public interface AdapterContext {
@@ -27,4 +28,13 @@ public interface AdapterContext {
 
     /** Diagnostics whose log lines and findings carry this adapter's id. */
     Diagnostics diagnostics();
+
+    /**
+     * An archive built from entries (a merged jar-mod set, a filtered copy), with origin
+     * {@code DERIVED}. The core writes it under the cache dir so it can be remapped and added to the
+     * class path like any other archive.
+     */
+    default Archive derive(String fileName, SortedMap<String, byte[]> entries) {
+        throw new UnsupportedOperationException("this core does not derive archives");
+    }
 }

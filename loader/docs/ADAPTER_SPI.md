@@ -79,7 +79,9 @@ Sources, in this order:
    are never offered to `classify`; adapters may read them through `AdapterContext.archives()`.
 
 `Archive` gives the file name, path, SHA-256, origin, install order, sorted entry names and entry
-bytes. Archives are read-only.
+bytes. Archives are read-only. `AdapterContext.derive(fileName, entries)` builds a `DERIVED`
+archive from entries (a merged jar-mod set, a filtered copy); it can be remapped and added to the
+class path like a discovered one.
 
 `classify(archive, environment)` returns `Claim.none()` or `Claim.own(kind)`, where `kind` is a
 short label recorded in the report (`modloader-mod`, `jar-mod`, `stationapi-mod`, ...). It must be
@@ -163,12 +165,13 @@ Lifecycle and game events share one bus. Ids are the event names of the hook-sur
 | `server.tick` | server: once per run-loop pass, before the ticks of that pass |
 | `client.started` | client: at the end of `Minecraft.init`, before the first frame |
 | `client.tick` | client: once per game tick, after the vanilla tick |
-| `world.chunk-populated` | after a chunk's vanilla population |
+| `worldgen.chunk-populate` | after a chunk's vanilla population (world, generator, chunk x, chunk z) |
 | `player.login` | server: after a player is added to the world at login |
 | `network.packet` | a packet whose id an adapter registered was received |
 
 The init site is `server.started` on the server and `client.started` on the client: the core
-fires the four lifecycle events there, in order, before the site's own listeners. The IDL lists
+fires the four lifecycle events there, in order, before the site's own listeners. Each lifecycle
+event carries the init site's arguments (the `MinecraftServer`, or the `Minecraft` client). The IDL lists
 every site with its target method; the table above is the subset every host fires in version 1.
 
 ```java
