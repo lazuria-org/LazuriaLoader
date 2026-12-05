@@ -49,6 +49,7 @@ Points:
 | `before-invoke <owner>#<name><desc> [n]` | before the call (the `n`-th match, 0-based; every match without `n`) |
 | `after-invoke <owner>#<name><desc> [n]` | after the call |
 | `before-insn <OPCODE> [n]` | before an instruction with that ASM opcode (`ISTORE`) |
+| `wrap-invoke <owner>#<name><desc> [n]` | around a void instance call: the dispatcher gets the call's receiver and arguments, then the `pass` values, and returns whether it handled the call; the call runs only when it did not |
 
 A call is matched by the owner, name and descriptor written in the instruction, after mapping.
 
@@ -68,6 +69,10 @@ Results:
 | `none` | `void` | nothing more |
 | `object-if-set` | the event result | returns it (cast to the method's return type) when not null; needs a class file of version 50 or lower, since the patch adds no stack map frame (49 has none; the JVM verifies 50 by inference) |
 | `int-return` | `int` | at a `return` point, passes the returned int last and returns the dispatcher's int (the event result, or the original value) |
+
+A `wrap-invoke` site takes no `result`: its dispatcher returns `boolean`, true when a listener set
+the event result to `Boolean.TRUE`. Like `object-if-set`, it branches, so it needs a class file of
+version 50 or lower.
 
 ### Accessors
 

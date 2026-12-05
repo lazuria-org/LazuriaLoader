@@ -50,7 +50,7 @@ final class PatchEmitter {
         if (site.result.equals("int-return")) {
             s.append("        int value = m.maxLocals++;\n");
         }
-        if (site.result.equals("object-if-set")) {
+        if (site.result.equals("object-if-set") || site.point.equals("wrap-invoke")) {
             s.append("        Patching.requireNoFrames(c, ").append(id).append(");\n");
         }
         String owner = "null";
@@ -75,6 +75,9 @@ final class PatchEmitter {
         }
         if (site.result.equals("int-return")) {
             s.append("            list.add(new VarInsnNode(Opcodes.ILOAD, value));\n");
+        }
+        if (site.point.equals("wrap-invoke")) {
+            return s.append(wrap(site, r)).toString();
         }
         s.append("            list.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SITES, ")
                 .append(q(JavaBackend.dispatcher(site))).append(", ")
@@ -121,6 +124,43 @@ final class PatchEmitter {
             case "char": return "Character";
             default: return Character.toUpperCase(primitive.charAt(0)) + primitive.substring(1);
         }
+    }
+
+    /** The wrapped call's receiver (unless static) and argument types, erased. */
+    static java.util.List<String> wrappedTypes(HookSpec.Site site, Resolver r) {
+        HookSpec.Ref target = r.method(site.target);
+        java.util.List<String> out = new java.util.ArrayList<>();
+        out.add("Ljava/lang/Object;");
+        for (String param : Types.params(target.descriptor)) {
+            out.add(Types.erased(param));
+        }
+        if (!Types.returnType(target.descriptor).equals("V")) {
+            throw new IllegalArgumentException("site " + site.id + ": wrap-invoke needs a void call");
+        }
+        return out;
+    }
+
+    /**
+     * A wrapped call: its receiver and arguments move to fresh locals; the dispatcher gets them and
+     * the site's values; the call runs, with the values reloaded, only when it returns false.
+     */
+    private static String wrap(HookSpec.Site site, Resolver r) {
+        HookSpec.Ref target = r.method(site.target);
+        String desc = q("(Ljava/lang/Object;" + target.descriptor.substring(1));
+        StringBuilder s = new StringBuilder();
+        s.append("            int[] slots = Patching.spill(m, at, ").append(desc).append(");\n")
+                .append("            InsnList head = Patching.reload(m, slots, ").append(desc).append(");\n")
+                .append("            head.add(list);\n")
+                .append("            head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SITES, ")
+                .append(q(JavaBackend.dispatcher(site))).append(", ")
+                .append(q(JavaBackend.dispatcherDescriptor(site, r))).append(", false));\n")
+                .append("            LabelNode skip = new LabelNode();\n")
+                .append("            head.add(new JumpInsnNode(Opcodes.IFNE, skip));\n")
+                .append("            head.add(Patching.reload(m, slots, ").append(desc).append("));\n")
+                .append("            m.instructions.insertBefore(at, head);\n")
+                .append("            m.instructions.insert(at, skip);\n        }\n")
+                .append("        m.maxStack += ").append(2 * site.pass.size() + 8).append(";\n    }\n");
+        return s.toString();
     }
 
     private static String load(HookSpec.Site site, HookSpec.Pass pass, Resolver r) {

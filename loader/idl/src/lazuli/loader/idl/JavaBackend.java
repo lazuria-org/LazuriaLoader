@@ -24,11 +24,17 @@ public final class JavaBackend {
         return id.replaceAll("[^A-Za-z0-9]", "_");
     }
 
-    /** The erased parameter types the site passes, in order. */
+    /**
+     * The erased parameter types the site passes, in order: for {@code wrap-invoke}, first the
+     * wrapped call's receiver and arguments.
+     */
     static List<String> passTypes(HookSpec.Site site, Resolver r) {
         HookSpec.Ref in = r.method(site.in);
         List<String> params = Types.params(in.descriptor);
         List<String> out = new ArrayList<>();
+        if (site.point.equals("wrap-invoke")) {
+            out.addAll(PatchEmitter.wrappedTypes(site, r));
+        }
         for (HookSpec.Pass pass : site.pass) {
             if (pass.kind.equals("arg")) {
                 out.add(Types.erased(params.get(pass.index - 1)));
@@ -46,7 +52,7 @@ public final class JavaBackend {
 
     static String dispatcherDescriptor(HookSpec.Site site, Resolver r) {
         String ret = site.result.equals("int-return") ? "I"
-                : site.result.equals("object-if-set") ? "Ljava/lang/Object;" : "V";
+                : site.result.equals("object-if-set") ? "Ljava/lang/Object;" : site.point.equals("wrap-invoke") ? "Z" : "V";
         return "(" + String.join("", passTypes(site, r)) + ")" + ret;
     }
 
@@ -84,6 +90,9 @@ public final class JavaBackend {
                         .append(") {\n        Object result = ").append(fire).append(".result();\n")
                         .append("        return result instanceof Integer ? ((Integer) result).intValue() : ")
                         .append(value).append(";\n    }\n");
+            } else if (site.point.equals("wrap-invoke")) {
+                s.append("    public static boolean ").append(dispatcher(site)).append('(').append(params)
+                        .append(") {\n        return Boolean.TRUE.equals(").append(fire).append(".result());\n    }\n");
             } else if (site.result.equals("object-if-set")) {
                 s.append("    public static Object ").append(dispatcher(site)).append('(').append(params)
                         .append(") {\n        return ").append(fire).append(".result();\n    }\n");

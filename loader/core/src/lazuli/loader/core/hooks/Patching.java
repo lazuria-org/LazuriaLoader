@@ -7,6 +7,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
@@ -72,6 +73,38 @@ public final class Patching {
                 MethodInsnNode call = (MethodInsnNode) insn;
                 return call.owner.equals(owner) && call.name.equals(name) && call.desc.equals(descriptor);
         }
+    }
+
+    /**
+     * Moves an instance call's receiver and arguments from the stack into fresh locals, just before
+     * the call; returns their slots. {@code descriptor} lists the receiver first, as {@code Object}.
+     */
+    public static int[] spill(MethodNode m, AbstractInsnNode call, String descriptor) {
+        if (call.getOpcode() == Opcodes.INVOKESTATIC) {
+            throw new LoaderException("hooks.wrap", m.name + m.desc + ": wrap-invoke needs an instance call");
+        }
+        Type[] types = Type.getArgumentTypes(descriptor);
+        int[] slots = new int[types.length];
+        for (int i = 0; i < types.length; i++) {
+            slots[i] = m.maxLocals;
+            m.maxLocals += types[i].getSize();
+        }
+        InsnList stores = new InsnList();
+        for (int i = types.length - 1; i >= 0; i--) {
+            stores.add(new VarInsnNode(types[i].getOpcode(Opcodes.ISTORE), slots[i]));
+        }
+        m.instructions.insertBefore(call, stores);
+        return slots;
+    }
+
+    /** Loads the values {@link #spill} stored, in order. */
+    public static InsnList reload(MethodNode m, int[] slots, String descriptor) {
+        Type[] types = Type.getArgumentTypes(descriptor);
+        InsnList loads = new InsnList();
+        for (int i = 0; i < types.length; i++) {
+            loads.add(new VarInsnNode(types[i].getOpcode(Opcodes.ILOAD), slots[i]));
+        }
+        return loads;
     }
 
     /** Loads parameter {@code index} (1-based) of the method with the opcode its type needs. */

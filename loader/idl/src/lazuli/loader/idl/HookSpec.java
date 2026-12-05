@@ -55,7 +55,10 @@ public final class HookSpec {
         public String side;
         public final List<String> from = new ArrayList<>();
         public Ref in;
-        /** {@code head}, {@code return}, {@code before-invoke}, {@code after-invoke}, {@code before-insn}. */
+        /**
+         * {@code head}, {@code return}, {@code before-invoke}, {@code after-invoke}, {@code before-insn} or
+         * {@code wrap-invoke}.
+         */
         public String point;
         public Ref target;
         public String opcode;

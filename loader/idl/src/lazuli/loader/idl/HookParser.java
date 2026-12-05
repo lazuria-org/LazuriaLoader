@@ -112,7 +112,7 @@ public final class HookParser {
             return;
         }
         need(t, 3);
-        if (t[1].equals("before-invoke") || t[1].equals("after-invoke")) {
+        if (t[1].equals("before-invoke") || t[1].equals("after-invoke") || t[1].equals("wrap-invoke")) {
             site.target = HookSpec.Ref.parse(t[2]);
         } else if (t[1].equals("before-insn")) {
             site.opcode = t[2];
@@ -159,6 +159,9 @@ public final class HookParser {
             }
             if (receiver && !site.point.equals("after-invoke")) {
                 throw new IllegalArgumentException("line " + site.line + ": receiver needs after-invoke");
+            }
+            if (site.point.equals("wrap-invoke") && !site.result.equals("none")) {
+                throw new IllegalArgumentException("line " + site.line + ": wrap-invoke takes no result");
             }
         }
     }
