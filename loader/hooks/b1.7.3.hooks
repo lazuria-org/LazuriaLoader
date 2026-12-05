@@ -1,0 +1,82 @@
+# Hook sites of the lazuli-loader for Beta 1.7.3: where the host fires each event of the hook
+# surface, and the private game members adapters reach. One spec, two generated backends: ASM
+# patches for the Java loader, and a site table lazuli-recomp inserts hooks from.
+# Grammar: loader/docs/HOOK_IDL.md. Names are Feather gen2 ("named"); the generator maps them.
+# `from` records which loader behaviour seeded a site: names only, as in Worldline's surface.idl.
+
+hooks lazuli-loader
+version 0
+game b1.7.3
+names named
+surface worldline:contracts/hooks/surface.idl
+
+# Lifecycle and ticks
+site server.started server
+  from modloader:Init
+  in net/minecraft/server/MinecraftServer#init()Z
+  at after-invoke net/minecraft/server/ServerLog#init()V 0
+  pass this
+
+site server.tick server
+  from modloader:OnTick
+  in net/minecraft/server/MinecraftServer#run()V
+  at before-invoke java/lang/System#currentTimeMillis()J 1
+  pass this
+
+# World generation
+site worldgen.chunk-populate server
+  from modloader:PopulateChunk from basemod:GenerateSurface from basemod:GenerateNether
+  in net/minecraft/server/world/chunk/ServerChunkCache#populateChunk(Lnet/minecraft/world/chunk/ChunkSource;II)V
+  at after-invoke net/minecraft/world/chunk/ChunkSource#populateChunk(Lnet/minecraft/world/chunk/ChunkSource;II)V 0
+  pass field world field generator arg 2 arg 3
+
+# Players
+site player.login server
+  from basemodmp:HandleLogin
+  in net/minecraft/server/network/handler/ServerLoginNetworkHandler#acceptLogin(Lnet/minecraft/network/packet/LoginPacket;)V
+  at after-invoke net/minecraft/server/entity/mob/player/ServerPlayerEntity#initMenu()V 0
+  pass receiver
+
+# Entity tracking
+site entity.tracked server
+  from modloadermp:HandleEntityTrackers
+  in net/minecraft/server/EntityMap#onEntityAdded(Lnet/minecraft/entity/Entity;)V
+  at return
+  pass this arg 1
+
+site entity.spawn-packet server
+  from modloadermp:HandleEntityTrackerEntries
+  in net/minecraft/server/TrackedEntity#createAddEntityPacket()Lnet/minecraft/network/packet/Packet;
+  at head
+  pass field entity
+  result object-if-set
+
+# Items, crafting and smelting
+site item.fuel both
+  from basemod:AddFuel
+  in net/minecraft/block/entity/FurnaceBlockEntity#getFuelTime(Lnet/minecraft/item/ItemStack;)I
+  at return
+  pass arg 1
+  result int-return
+
+site item.smelted both
+  from basemod:TakenFromFurnace
+  in net/minecraft/inventory/slot/FurnaceResultSlot#onItemRemoved(Lnet/minecraft/item/ItemStack;)V
+  at before-invoke net/minecraft/inventory/slot/InventorySlot#onItemRemoved(Lnet/minecraft/item/ItemStack;)V 0
+  pass field player arg 1
+
+site item.crafted both
+  from basemod:TakenFromCrafting
+  in net/minecraft/inventory/slot/CraftingResultSlot#onItemRemoved(Lnet/minecraft/item/ItemStack;)V
+  at before-insn ISTORE 0
+  pass field player arg 1
+
+# Private members adapters reach
+access registry.packet server
+  static net/minecraft/network/packet/Packet#register(IZZLjava/lang/Class;)V
+
+access registry.entity both
+  static net/minecraft/entity/Entities#register(Ljava/lang/Class;Ljava/lang/String;I)V
+
+access registry.tile-entity both
+  static net/minecraft/block/entity/BlockEntity#register(Ljava/lang/Class;Ljava/lang/String;)V
