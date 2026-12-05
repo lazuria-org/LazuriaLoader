@@ -1,0 +1,92 @@
+package lazuli.loader.tests;
+
+import static lazuli.loader.tests.RunTests.check;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Map;
+import lazuli.loader.core.archive.Jars;
+import lazuli.loader.core.hooks.SiteInfo;
+import lazuli.loader.core.hooks.SiteSet;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.analysis.Analyzer;
+import org.objectweb.asm.tree.analysis.AnalyzerException;
+import org.objectweb.asm.tree.analysis.BasicValue;
+import org.objectweb.asm.tree.analysis.BasicVerifier;
+
+/** Every generated b1.7.3 site patches the official classes (in intermediary names) and verifies. */
+public final class HookTests {
+    private HookTests() {
+    }
+
+    private static SiteSet sites() throws Exception {
+        return (SiteSet) Class.forName("lazuli.loader.hooks.b173.SitePatches").newInstance();
+    }
+
+    public static void testEverySitePatchesAndVerifiesOnItsSides() throws Exception {
+        Map<String, byte[]> server = Jars.read(Paths.get(RunTests.inputs[0]));
+        Map<String, byte[]> client = Jars.read(Paths.get(RunTests.inputs[1]));
+        SiteSet sites = sites();
+        check(sites.game().equals("b1.7.3"), "game");
+        for (SiteInfo site : sites.sites()) {
+            if (!site.side.equals("client")) {
+                patchAndVerify(sites, site, server);
+            }
+            if (!site.side.equals("server")) {
+                patchAndVerify(sites, site, client);
+            }
+        }
+    }
+
+    private static void patchAndVerify(SiteSet sites, SiteInfo site, Map<String, byte[]> jar) throws Exception {
+        byte[] bytes = jar.get(site.owner + ".class");
+        check(bytes != null, site.id + ": no class " + site.owner);
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        sites.apply(site.id, node);
+        int calls = 0;
+        for (MethodNode method : node.methods) {
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn.getOpcode() == Opcodes.INVOKESTATIC
+                        && ((MethodInsnNode) insn).owner.equals("lazuli/loader/hooks/b173/Sites")) {
+                    calls++;
+                }
+            }
+            try {
+                new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name, method);
+            } catch (AnalyzerException error) {
+                throw new AssertionError(site.id + ": " + method.name + method.desc + " does not verify: " + error);
+            }
+        }
+        check(calls > 0, site.id + ": no dispatcher call in " + site.owner);
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        check(writer.toByteArray().length > 0, site.id + ": write");
+    }
+
+    public static void testLazuliTableHasARowPerSiteAndSide() throws Exception {
+        List<String> rows = Files.readAllLines(Paths.get(RunTests.inputs[2]), StandardCharsets.UTF_8);
+        check(rows.get(0).equals("lazuli-hook-sites 0 b1.7.3"), "header " + rows.get(0));
+        int expected = 0;
+        for (SiteInfo site : sites().sites()) {
+            expected += site.side.equals("both") ? 2 : 1;
+        }
+        int found = 0;
+        for (String row : rows.subList(1, rows.size())) {
+            String[] cells = row.split("\t");
+            if (cells[0].equals("site")) {
+                check(cells.length == 12, "site row has 12 cells: " + row);
+                found++;
+            }
+        }
+        check(found == expected, "site rows " + found + " != " + expected);
+    }
+}

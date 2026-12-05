@@ -1,0 +1,58 @@
+package lazuli.loader.tests;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Runs every public static no-argument {@code test*} method of the test classes:
+ * {@code RunTests SERVER_INTERMEDIARY_JAR CLIENT_INTERMEDIARY_JAR LAZULI_SITE_TABLE}.
+ */
+public final class RunTests {
+    static String[] inputs;
+
+    private RunTests() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        inputs = args;
+        Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class,
+            Class.forName("lazuli.loader.adapter.jarmod.PrecedenceTests")};
+        List<String> failures = new ArrayList<>();
+        int passed = 0;
+        for (Class<?> suite : suites) {
+            for (Method method : suite.getDeclaredMethods()) {
+                if (!method.getName().startsWith("test") || !Modifier.isStatic(method.getModifiers())) {
+                    continue;
+                }
+                try {
+                    method.invoke(null);
+                    passed++;
+                } catch (java.lang.reflect.InvocationTargetException error) {
+                    failures.add(suite.getSimpleName() + "." + method.getName() + ": " + error.getCause());
+                }
+            }
+        }
+        System.out.println("loader tests: " + passed + " passed, " + failures.size() + " failed");
+        if (!failures.isEmpty()) {
+            throw new AssertionError(String.join("\n", failures));
+        }
+    }
+
+    static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    static void fails(Runnable action, String code) {
+        try {
+            action.run();
+        } catch (lazuli.loader.spi.LoaderException expected) {
+            check(expected.code().equals(code), "expected " + code + ", got " + expected.code());
+            return;
+        }
+        throw new AssertionError("expected LoaderException " + code);
+    }
+}

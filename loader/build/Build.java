@@ -1,0 +1,267 @@
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Method;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+import javax.tools.JavaCompiler;
+import javax.tools.ToolProvider;
+
+/**
+ * Builds the Java lazuli-loader: {@code java loader/build/Build.java fetch|check}. {@code fetch}
+ * downloads the pinned dependencies; {@code check} (offline) generates the hook code, compiles every
+ * module to Java 8 bytecode with warnings as errors, runs the tests and writes the two loader
+ * archives to {@code target/loader/dist/}. Missing inputs fail closed.
+ */
+public final class Build {
+    private static final String VERSION = "0.1.0";
+    private static final List<String> JAVAC = Arrays.asList("--release", "8", "-encoding", "UTF-8",
+            "-Xlint:all,-options", "-Werror", "-implicit:none", "-proc:none");
+    private final Path root = Paths.get("").toAbsolutePath();
+    private final Path out = root.resolve("target/loader");
+    private final Map<String, String[]> deps = new LinkedHashMap<>();
+    private final Path depDir;
+    private final Path gameDir;
+
+    private Build() throws IOException {
+        for (String line : Files.readAllLines(root.resolve("loader/deps.properties"), StandardCharsets.UTF_8)) {
+            if (!line.startsWith("#") && line.contains("=")) {
+                deps.put(line.substring(0, line.indexOf('=')), line.substring(line.indexOf('=') + 1).split(" "));
+            }
+        }
+        depDir = Paths.get(env("LAZULI_LOADER_DEPS", root.resolve("local/loader-deps").toString()));
+        gameDir = Paths.get(env("LAZULI_GAME_JARS", root.resolve("local/game").toString()));
+    }
+
+    public static void main(String[] args) throws Exception {
+        Build build = new Build();
+        String command = args.length == 0 ? "check" : args[0];
+        if (command.equals("fetch")) {
+            build.fetch();
+        } else if (command.equals("check")) {
+            build.check();
+        } else {
+            throw new IllegalArgumentException("usage: java loader/build/Build.java fetch|check");
+        }
+    }
+
+    private void fetch() throws Exception {
+        Files.createDirectories(depDir);
+        for (Map.Entry<String, String[]> dep : deps.entrySet()) {
+            String[] d = dep.getValue();
+            Path file = depDir.resolve(d[0]);
+            if (d[2].equals("-") || (Files.isRegularFile(file) && sha256(file).equals(d[1]))) {
+                continue;
+            }
+            Path partial = depDir.resolve(d[0] + ".part");
+            try (InputStream in = java.net.URI.create(d[2]).toURL().openStream()) {
+                Files.copy(in, partial, StandardCopyOption.REPLACE_EXISTING);
+            }
+            if (!sha256(partial).equals(d[1])) {
+                throw new IOException(d[2] + " does not hash to " + d[1]);
+            }
+            Files.move(partial, file, StandardCopyOption.REPLACE_EXISTING);
+            System.out.println("fetched " + d[0]);
+        }
+    }
+
+    private Path dep(String name) throws Exception {
+        String[] d = deps.get(name);
+        Path file = (d[2].equals("-") ? gameDir : depDir).resolve(d[0]);
+        if (!Files.isRegularFile(file) || !sha256(file).equals(d[1])) {
+            throw new IOException(file + " is missing or does not hash to " + d[1] + (d[2].equals("-")
+                    ? " (set LAZULI_GAME_JARS to the official JARs)" : " (run: java loader/build/Build.java fetch)"));
+        }
+        return file;
+    }
+
+    private void check() throws Exception {
+        List<Path> asm = Arrays.asList(dep("asm"), dep("asm-tree"), dep("asm-commons"), dep("asm-analysis"));
+        Path spi = compile("spi", list(), "loader/spi/src");
+        Path core = compile("core", cp(asm, spi), "loader/core/src");
+        Path idl = compile("idl", cp(asm, spi, core), "loader/idl/src");
+        List<Path> tools = cp(asm, spi, core, idl);
+        Map<String, Path> named = new TreeMap<>();
+        Map<String, Path> inter = new TreeMap<>();
+        for (String side : Arrays.asList("server", "client")) {
+            String ns = side + "Official";
+            Path game = dep("game-" + side);
+            named.put(side, out.resolve("game/" + side + "-named.jar"));
+            inter.put(side, out.resolve("game/" + side + "-intermediary.jar"));
+            run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
+                    dep("feather").toString(), "--from", ns, "--to", "named", "--in", game.toString(), "--out",
+                    named.get(side).toString(), "--widen");
+            run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(), "--from", ns,
+                    "--to", "intermediary", "--in", game.toString(), "--out", inter.get(side).toString());
+        }
+        Path gen = out.resolve("gen");
+        run(tools, "lazuli.loader.idl.HookGen", "loader/hooks/b1.7.3.hooks", dep("calamus").toString(),
+                dep("feather").toString(), dep("game-server").toString(), dep("game-client").toString(),
+                gen.resolve("java").toString(), gen.resolve("lazuli-hooks-b1.7.3.tsv").toString());
+        Path hooks = compile("hooks", cp(asm, spi, core), gen.resolve("java").toString());
+        List<Path> fabric = Arrays.asList(dep("fabric-loader"), dep("mixin"));
+        Path host = compile("host", cp(asm, fabric, spi, core), "loader/host-ornithe/src");
+        Path hostTools = compile("host-tools", cp(asm, spi, core), "loader/host-ornithe/tools");
+        Path jarmod = compile("jarmod", cp(spi), "loader/adapters/jarmod/src");
+        Path mlNamed = compile("modloader-server", cp(spi, core, named.get("server")),
+                "loader/adapters/modloader/server/src");
+        Path mlJar = out.resolve("classes/modloader-server-named.jar");
+        jar(mlJar, tree(mlNamed));
+        Path ml = out.resolve("classes/modloader-server-intermediary.jar");
+        run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
+                dep("feather").toString(), "--from", "named", "--to", "intermediary", "--in", mlJar.toString(),
+                "--out", ml.toString(), "--cp", named.get("server").toString());
+        Path tests = compile("tests", cp(asm, spi, core, idl, hooks, jarmod), "loader/tests/src");
+        run(cp(asm, spi, core, idl, hooks, jarmod, tests), "lazuli.loader.tests.RunTests",
+                inter.get("server").toString(), inter.get("client").toString(), gen.resolve("lazuli-hooks-b1.7.3.tsv")
+                        .toString());
+        for (String side : Arrays.asList("server", "client")) {
+            Path mixin = out.resolve("classes/mixin-" + side + "/lazuli/loader/host/ornithe/mixin/GameClasses.class");
+            run(cp(asm, spi, core, hostTools), "lazuli.loader.host.ornithe.tools.MixinTargets",
+                    inter.get(side).toString(), mixin.toString());
+            Map<String, byte[]> entries = new TreeMap<>();
+            for (Path dir : Arrays.asList(spi, core, hooks, host, jarmod, out.resolve("classes/mixin-" + side))) {
+                entries.putAll(tree(dir));
+            }
+            entries.putAll(tree(root.resolve("loader/host-ornithe/resources")));
+            String services = "lazuli.loader.adapter.jarmod.JarModAdapter\n";
+            if (side.equals("server")) {
+                entries.putAll(unjar(ml));
+                services += "lazuli.loader.adapter.modloader.server.ServerAdapter\n";
+            }
+            entries.remove("fabric.mod.json.template");
+            entries.put("fabric.mod.json", new String(Files.readAllBytes(root.resolve(
+                    "loader/host-ornithe/resources/fabric.mod.json.template")), StandardCharsets.UTF_8)
+                    .replace("@VERSION@", VERSION).replace("@ENVIRONMENT@", side).getBytes(StandardCharsets.UTF_8));
+            entries.put("META-INF/services/lazuli.loader.spi.Adapter", services.getBytes(StandardCharsets.UTF_8));
+            Path dist = out.resolve("dist/lazuli-loader-b1.7.3-" + side + "-" + VERSION + ".jar");
+            jar(dist, entries);
+            System.out.println(dist + " " + sha256(dist));
+        }
+    }
+
+    private Path compile(String module, List<Path> classPath, String sources) throws IOException {
+        Path dest = out.resolve("classes/" + module);
+        deleteTree(dest);
+        Files.createDirectories(dest);
+        List<String> files;
+        try (Stream<Path> walk = Files.walk(root.resolve(sources))) {
+            files = walk.filter(p -> p.toString().endsWith(".java")).map(Path::toString).sorted()
+                    .collect(Collectors.toList());
+        }
+        List<String> args = new ArrayList<>(JAVAC);
+        args.addAll(Arrays.asList("-d", dest.toString(), "-cp",
+                classPath.stream().map(Path::toString).collect(Collectors.joining(java.io.File.pathSeparator))));
+        args.addAll(files);
+        JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
+        if (javac.run(null, null, null, args.toArray(new String[0])) != 0) {
+            throw new IllegalStateException("javac failed for " + module);
+        }
+        return dest;
+    }
+
+    private static void run(List<Path> classPath, String main, String... args) throws Exception {
+        URL[] urls = new URL[classPath.size()];
+        for (int i = 0; i < urls.length; i++) {
+            urls[i] = classPath.get(i).toUri().toURL();
+        }
+        try (URLClassLoader loader = new URLClassLoader(urls, ClassLoader.getPlatformClassLoader())) {
+            Method method = loader.loadClass(main).getMethod("main", String[].class);
+            method.invoke(null, (Object) args);
+        }
+    }
+
+    private static List<Path> cp(Object... parts) {
+        List<Path> out = new ArrayList<>();
+        for (Object part : parts) {
+            if (part instanceof Path) {
+                out.add((Path) part);
+            } else {
+                for (Object p : (List<?>) part) {
+                    out.add((Path) p);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static List<Path> list() {
+        return new ArrayList<>();
+    }
+
+    private static Map<String, byte[]> tree(Path dir) throws IOException {
+        Map<String, byte[]> entries = new TreeMap<>();
+        try (Stream<Path> walk = Files.walk(dir)) {
+            for (Path file : walk.filter(Files::isRegularFile).collect(Collectors.toList())) {
+                entries.put(dir.relativize(file).toString().replace('\\', '/'), Files.readAllBytes(file));
+            }
+        }
+        return entries;
+    }
+
+    private static Map<String, byte[]> unjar(Path jar) throws IOException {
+        Map<String, byte[]> entries = new TreeMap<>();
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
+            for (ZipEntry entry : java.util.Collections.list(zip.entries())) {
+                if (!entry.isDirectory()) {
+                    try (InputStream in = zip.getInputStream(entry)) {
+                        entries.put(entry.getName(), in.readAllBytes());
+                    }
+                }
+            }
+        }
+        return entries;
+    }
+
+    /** A reproducible archive: sorted entries, fixed timestamps. */
+    private static void jar(Path file, Map<String, byte[]> entries) throws IOException {
+        Files.createDirectories(file.getParent());
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file))) {
+            for (Map.Entry<String, byte[]> entry : new TreeMap<>(entries).entrySet()) {
+                ZipEntry zipEntry = new ZipEntry(entry.getKey());
+                zipEntry.setTime(new java.util.GregorianCalendar(2020, 0, 1).getTimeInMillis());
+                zip.putNextEntry(zipEntry);
+                zip.write(entry.getValue());
+                zip.closeEntry();
+            }
+        }
+    }
+
+    private static void deleteTree(Path dir) throws IOException {
+        if (Files.exists(dir)) {
+            try (Stream<Path> walk = Files.walk(dir)) {
+                for (Path p : walk.sorted(java.util.Comparator.reverseOrder()).collect(Collectors.toList())) {
+                    Files.delete(p);
+                }
+            }
+        }
+    }
+
+    private static String sha256(Path file) throws Exception {
+        StringBuilder hex = new StringBuilder();
+        for (byte b : MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file))) {
+            hex.append(String.format("%02x", b));
+        }
+        return hex.toString();
+    }
+
+    private static String env(String name, String fallback) {
+        String value = System.getenv(name);
+        return value == null || value.isEmpty() ? fallback : value;
+    }
+}

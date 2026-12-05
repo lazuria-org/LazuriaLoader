@@ -1,0 +1,110 @@
+package lazuli.loader.tests;
+
+import static lazuli.loader.tests.RunTests.check;
+import static lazuli.loader.tests.RunTests.fails;
+
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import lazuli.loader.core.events.Bus;
+import lazuli.loader.core.mapping.Hierarchy;
+import lazuli.loader.core.mapping.MappingModel;
+import lazuli.loader.core.mapping.Names;
+import lazuli.loader.core.pipeline.TransformTable;
+import lazuli.loader.core.registry.RegistryTable;
+import lazuli.loader.spi.ClassTransform;
+import lazuli.loader.spi.EventBus;
+import lazuli.loader.spi.Registries;
+
+/** The mapping model, the transform order, the event bus and the registry table. */
+public final class CoreTests {
+    private static final String TINY = "tiny\t2\t0\tintermediary\tofficial\tnamed\n"
+            + "c\tC_1\ta\tBase\n\tm\t(LC_1;)V\tm_1\tb\tlink\n\tf\tI\tf_1\tc\tcount\n"
+            + "c\tC_2\td\tChild\n";
+
+    private CoreTests() {
+    }
+
+    private static MappingModel model() throws Exception {
+        MappingModel model = new MappingModel("intermediary");
+        model.read(new ByteArrayInputStream(TINY.getBytes(StandardCharsets.UTF_8)));
+        return model;
+    }
+
+    public static void testInheritedMembersMapThroughTheDeclaringClass() throws Exception {
+        MappingModel model = model();
+        Hierarchy hierarchy = new Hierarchy(Collections.singletonList(
+                name -> name.equals("d") ? new Hierarchy.Node("a", Collections.<String>emptyList())
+                        : name.equals("Mod") ? new Hierarchy.Node("d", Collections.<String>emptyList()) : null));
+        Names names = new Names(model, "official", "named", hierarchy);
+        check(names.mapClass("d").equals("Child"), "class");
+        check(names.mapMethod("Mod", "b", "(La;)V").equals("link"), "inherited method");
+        check(names.mapField("Mod", "c", "I").equals("count"), "inherited field");
+        check(names.mapMethod("Mod", "b", "(I)V").equals("b"), "other descriptor stays");
+        check(names.mapDescriptor("(La;Ld;Ljava/lang/String;)V").equals("(LBase;LChild;Ljava/lang/String;)V"), "desc");
+    }
+
+    public static void testTransformsRunByPhaseThenPriority() {
+        TransformTable table = new TransformTable();
+        List<String> runs = new ArrayList<>();
+        table.view("b", 20).register("patch", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                Collections.singleton("x"), (n, bytes) -> mark(runs, "patch", bytes));
+        table.view("a", 10).register("late", ClassTransform.Phase.REPLACE, 5, ClassTransform.Scope.GAME,
+                Collections.singleton("x"), (n, bytes) -> mark(runs, "late", bytes));
+        table.view("c", 30).register("early", ClassTransform.Phase.REPLACE, 1, ClassTransform.Scope.GAME,
+                Collections.singleton("x"), (n, bytes) -> mark(runs, "early", bytes));
+        check(table.run("x", new byte[] {1}, true) != null, "changed");
+        check(runs.equals(Arrays.asList("early", "late", "patch")), "order " + runs);
+        check(table.run("y", new byte[] {1}, true) == null, "untargeted class unchanged");
+    }
+
+    public static void testGameTransformsNeedTargetsAndTheSeal() {
+        TransformTable table = new TransformTable();
+        fails(() -> table.view("a", 1).register("t", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME, null,
+                (n, b) -> null), "transform.untargeted");
+        table.view("a", 1).register("o", ClassTransform.Phase.OBSERVE, 0, ClassTransform.Scope.GAME, null,
+                (n, b) -> b);
+        fails(() -> table.run("x", new byte[] {1}, true), "transform.undeclared");
+        TransformTable sealed = new TransformTable();
+        sealed.seal();
+        fails(() -> sealed.view("a", 1).register("t", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                Collections.singleton("x"), (n, b) -> null), "transform.late");
+    }
+
+    public static void testListenersRunByPriorityThenRegistration() {
+        Bus bus = new Bus();
+        List<String> calls = new ArrayList<>();
+        EventBus view = bus.view("t");
+        view.on("e", 5, e -> calls.add("b"));
+        view.on("e", 1, e -> calls.add("a"));
+        view.on("e", 5, e -> calls.add("c"));
+        bus.fire("e");
+        check(calls.equals(Arrays.asList("a", "b", "c")), "order " + calls);
+        view.on("boom", 0, e -> {
+            throw new IllegalStateException("x");
+        });
+        fails(() -> bus.fire("boom"), "event.failed");
+    }
+
+    public static void testRegistryConflictsAndSnapshotOrder() {
+        List<String> game = new ArrayList<>();
+        RegistryTable table = new RegistryTable((kind, key, id, handle) -> game.add(kind + ":" + id));
+        table.register(Registries.Kind.ENTITY, "m:a", "Walker", 110, Object.class);
+        table.register(Registries.Kind.BLOCK, "m:a", "Block", 210, "b");
+        fails(() -> table.register(Registries.Kind.ENTITY, "m:b", "Other", 110, Object.class), "registry.conflict");
+        check(game.equals(Collections.singletonList("ENTITY:110")), "only entities reach the game " + game);
+        check(table.snapshot().get(0).kind == Registries.Kind.BLOCK, "sorted by kind");
+        check(table.firstFree(Registries.Kind.ENTITY, 110, 120) == 111, "first free");
+        check(table.idOf(Registries.Kind.ENTITY, "Walker") == 110, "by key");
+    }
+
+    private static byte[] mark(List<String> runs, String name, byte[] bytes) {
+        runs.add(name);
+        byte[] next = bytes.clone();
+        next[0]++;
+        return next;
+    }
+}
