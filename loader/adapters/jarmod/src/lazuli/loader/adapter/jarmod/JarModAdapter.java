@@ -1,0 +1,116 @@
+package lazuli.loader.adapter.jarmod;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import lazuli.loader.spi.Adapter;
+import lazuli.loader.spi.AdapterContext;
+import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.Claim;
+import lazuli.loader.spi.ClassTransform;
+import lazuli.loader.spi.Environment;
+import lazuli.loader.spi.Mappings;
+import lazuli.loader.spi.Severity;
+
+/**
+ * Jar-mods: the archives {@code jarmods.list} names, in install order. Their effective classes
+ * ({@link ClassPrecedence}) are remapped together from official names; copies of game classes
+ * replace those classes ({@code REPLACE}), other classes join the class path ahead of mods.
+ */
+public final class JarModAdapter implements Adapter {
+    /** Original loader jar-mods the modloader adapter reimplements; their classes are not applied. */
+    private static final String[][] REPLACED_LOADERS = {
+        {"ModLoader.class", "BaseMod.class"},
+        {"ModLoaderMp.class", "BaseModMp.class"},
+    };
+
+    @Override
+    public String id() {
+        return "jarmod";
+    }
+
+    @Override
+    public int priority() {
+        return 100;
+    }
+
+    @Override
+    public Claim classify(Archive archive, Environment environment) {
+        return archive.origin() == Archive.Origin.JARMODS ? Claim.own("jar-mod") : Claim.none();
+    }
+
+    @Override
+    public void configure(AdapterContext context) {
+        List<Archive> jarMods = new ArrayList<>();
+        for (Archive archive : context.claimed()) {
+            if (replacedLoader(archive)) {
+                context.diagnostics().report(Severity.INFO, "jarmod.loader-replaced", archive.fileName(),
+                        "an original ModLoader jar-mod; the modloader adapter provides its API");
+            } else {
+                jarMods.add(archive);
+            }
+        }
+        if (jarMods.isEmpty()) {
+            return;
+        }
+        try {
+            apply(context, jarMods);
+        } catch (IOException error) {
+            throw context.diagnostics().fatal("jarmod.io", "jar-mods", error.toString());
+        }
+    }
+
+    private void apply(AdapterContext context, List<Archive> jarMods) throws IOException {
+        boolean modsPriority = !"off".equals(context.environment().property("jarmod.mods-priority", "on"));
+        List<Archive> mods = new ArrayList<>();
+        for (Archive archive : context.archives()) {
+            if (modsPriority && archive.origin() == Archive.Origin.MODS) {
+                mods.add(archive);
+            }
+        }
+        Mappings mappings = context.mappings();
+        ClassPrecedence precedence = new ClassPrecedence(jarMods, mods,
+                n -> !mappings.mapClass("official", n).equals(n) || n.startsWith("net/minecraft/"));
+        for (String line : precedence.ambiguous) {
+            context.diagnostics().report(Severity.WARNING, "jarmod.ambiguous", line,
+                    "several mods/ archives hold this class and no jar-mod does; the first in name order loads");
+        }
+        TreeMap<String, byte[]> merged = new TreeMap<>();
+        for (Map.Entry<String, ClassPrecedence.Copy> entry : precedence.winners.entrySet()) {
+            merged.put(entry.getKey(), entry.getValue().bytes);
+        }
+        Archive remapped = mappings.remap(context.derive("jarmods-official.jar", merged), "official");
+        Map<String, byte[]> replacements = new HashMap<>();
+        TreeMap<String, byte[]> added = new TreeMap<>();
+        for (String entry : remapped.entries()) {
+            byte[] bytes = remapped.read(entry);
+            String name = entry.endsWith(".class") ? entry.substring(0, entry.length() - 6) : null;
+            if (name != null && isGameClass(mappings, name)) {
+                replacements.put(name, bytes);
+                context.diagnostics().log(Severity.INFO, "replace " + name);
+            } else {
+                added.put(entry, bytes);
+            }
+        }
+        context.transforms().register("overlay", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.GAME,
+                replacements.keySet(), (name, bytes) -> replacements.get(name));
+        context.classPath().add(context.derive("jarmods-added.jar", added));
+    }
+
+    private static boolean isGameClass(Mappings mappings, String runtimeName) {
+        String official = mappings.unmapClass("official", runtimeName);
+        return !official.equals(runtimeName) || runtimeName.startsWith("net/minecraft/");
+    }
+
+    private static boolean replacedLoader(Archive archive) {
+        for (String[] marker : REPLACED_LOADERS) {
+            if (archive.has(marker[0]) && archive.has(marker[1])) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

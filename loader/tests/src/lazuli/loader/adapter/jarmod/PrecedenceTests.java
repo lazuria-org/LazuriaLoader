@@ -1,0 +1,48 @@
+package lazuli.loader.adapter.jarmod;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.TreeMap;
+import lazuli.loader.core.discovery.ArchiveFile;
+import lazuli.loader.spi.Archive;
+
+/** MultiMC's jar-mod order (last wins) and the jar-mod agent's single {@code mods/} copy rule. */
+public final class PrecedenceTests {
+    private PrecedenceTests() {
+    }
+
+    private static Archive archive(String name, Archive.Origin origin, String... classes) {
+        TreeMap<String, byte[]> entries = new TreeMap<>();
+        for (String c : classes) {
+            entries.put(c + ".class", (name + ":" + c).getBytes(StandardCharsets.UTF_8));
+        }
+        return new ArchiveFile(name, Paths.get(name), name, origin, 0, entries);
+    }
+
+    private static String winner(ClassPrecedence precedence, String c) {
+        return new String(precedence.winners.get(c + ".class").bytes, StandardCharsets.UTF_8);
+    }
+
+    public static void testLastJarModWinsAndOneModsCopyBeatsIt() throws Exception {
+        Archive first = archive("first.zip", Archive.Origin.JARMODS, "x", "y", "z", "w");
+        Archive second = archive("second.zip", Archive.Origin.JARMODS, "x", "y", "w");
+        Archive modA = archive("a.zip", Archive.Origin.MODS, "y", "z", "v", "u");
+        Archive modB = archive("b.zip", Archive.Origin.MODS, "z", "u");
+        ClassPrecedence p = new ClassPrecedence(Arrays.asList(first, second), Arrays.asList(modA, modB),
+                n -> n.equals("w") || n.equals("v"));
+        check(winner(p, "x").equals("second.zip:x"), "last jar-mod wins");
+        check(winner(p, "y").equals("a.zip:y"), "a single mods/ copy beats the jar-mods");
+        check(winner(p, "z").equals("second.zip:z") || winner(p, "z").equals("first.zip:z"), "two mods/ copies keep the jar");
+        check(winner(p, "w").equals("second.zip:w"), "game class from the last jar-mod");
+        check(winner(p, "v").equals("a.zip:v"), "a single mods/ copy of a game class beats the game");
+        check(p.ambiguous.equals(Collections.singletonList("u.class a.zip b.zip")), "ambiguous " + p.ambiguous);
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+}
