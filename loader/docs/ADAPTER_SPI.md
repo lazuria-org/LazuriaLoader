@@ -233,3 +233,14 @@ throw d.fatal("jarmod.zip-unreadable", archive.fileName(), cause.toString());
   was not injected is never called (WARNING `event.late`).
 - With no archives claimed and no listeners, the core adds no class, changes no game class and
   sends nothing: a loader-neutral variant has the vanilla traces.
+
+## Credits
+
+- Apron was the first project to run legacy ModLoader and Forge mods alongside Fabric and
+  StationAPI on Beta 1.7.3. The lazuli-loader is written from scratch and shares no code with it.
+- The Ornithe project's Calamus (intermediary) and Feather (named) mappings are CC0; the loader
+  reads them as data. Fabric Loader (Apache-2.0), Sponge Mixin (MIT) and ASM (BSD-3-Clause) are the
+  host's own libraries: the loader runs on them and ships none of their code.
+- ModLoader is Risugami's; ModLoaderMP is its multiplayer extension. The modloader adapter keeps their
+  public API so their mods run unchanged; it reimplements that API from observed behaviour and
+  ships none of their code.
