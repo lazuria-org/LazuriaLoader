@@ -1,0 +1,63 @@
+package lazuli.loader.core.discovery;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.Environment;
+import lazuli.loader.spi.LoaderException;
+
+/**
+ * Lists the archives of a game directory: {@code jarmods.list} in install order, then
+ * {@code mods/} sorted by file name. Archives with a {@code fabric.mod.json} belong to the host.
+ */
+public final class Discovery {
+    public static final String JARMODS_LIST = "jarmods.list";
+
+    private Discovery() {
+    }
+
+    public static List<ArchiveFile> discover(Environment environment) throws IOException {
+        List<ArchiveFile> out = new ArrayList<>();
+        Path list = environment.gameDir().resolve(JARMODS_LIST);
+        if (Files.isRegularFile(list)) {
+            int order = 0;
+            for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
+                String entry = line.trim();
+                if (entry.isEmpty() || entry.startsWith("#")) {
+                    continue;
+                }
+                Path archive = environment.gameDir().resolve(entry).normalize();
+                if (!Files.isRegularFile(archive)) {
+                    throw new LoaderException("discover.jarmod-missing", entry + " listed in " + JARMODS_LIST);
+                }
+                out.add(ArchiveFile.open(archive, Archive.Origin.JARMODS, order++));
+            }
+        }
+        List<Path> mods = new ArrayList<>();
+        Path dir = environment.modsDir();
+        if (Files.isDirectory(dir)) {
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
+                for (Path path : stream) {
+                    String name = path.getFileName().toString();
+                    if (Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))) {
+                        mods.add(path);
+                    }
+                }
+            }
+        }
+        Collections.sort(mods, (a, b) -> a.getFileName().toString().compareTo(b.getFileName().toString()));
+        for (int i = 0; i < mods.size(); i++) {
+            ArchiveFile archive = ArchiveFile.open(mods.get(i), Archive.Origin.MODS, i);
+            boolean host = archive.has("fabric.mod.json");
+            out.add(host ? new ArchiveFile(archive.fileName(), archive.path(), archive.sha256(),
+                    Archive.Origin.HOST, i, archive.entryMap()) : archive);
+        }
+        return out;
+    }
+}
