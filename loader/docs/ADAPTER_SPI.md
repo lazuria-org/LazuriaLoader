@@ -1,0 +1,232 @@
+# lazuli-loader adapter SPI (version 1)
+
+The lazuli-loader core finds mod archives, hands each one to the adapter that claims it, runs a
+class transform pipeline, and fires lifecycle and game events. An adapter teaches the core one
+mod ecosystem: ModLoader and ModLoaderMP, jar-mods, StationAPI through the bridge, 1.2.5 mods
+through the cross-era bridge.
+
+The SPI is the package `lazuli.loader.spi` (`loader/spi/src`). It is compiled to Java 8 bytecode
+(`--release 8`), depends on the JDK only, and is the same on every host:
+
+| Host | Runs the core on | Runtime namespace |
+| --- | --- | --- |
+| `ornithe` (default) | Fabric Loader + Calamus gen2 intermediary, official JAR | `intermediary` |
+| `babric` (fallback) | Fabric Loader + Babric intermediary | `babric-intermediary` |
+| `lazuli` | the recompiled core; adapter bytecode is translated with the game | `official` |
+
+An adapter never names its host. It reads the runtime namespace from `Mappings` and names game
+classes through it.
+
+## Stability rules
+
+- `Adapter.SPI_VERSION` is `1`. A change that breaks a compiled adapter raises it; the core
+  refuses an adapter whose `spiVersion()` differs.
+- Additions are new default methods or new types only. Nothing in version 1 is removed or renamed
+  while version 1 is current.
+- Every call happens on the thread that boots the core or fires the event. The core starts no
+  threads and keeps no hash-ordered state that reaches the game: every list it returns is in a
+  documented order.
+- Errors fail closed. An adapter throws `LoaderException` (or reports `FATAL`); the core stops
+  the boot and writes the diagnostics report.
+
+## Packaging and registration
+
+An adapter archive lists its implementation in
+`META-INF/services/lazuli.loader.spi.Adapter` (`java.util.ServiceLoader`). On the Ornithe host
+an adapter archive is also a Fabric mod (a `fabric.mod.json` with no entrypoints), so Knot puts it
+on the game class path. Built-in adapters (`modloader`, `jarmod`) ship inside the loader archive.
+
+```java
+public interface Adapter {
+    int SPI_VERSION = 1;
+    String id();                                  // [a-z0-9-]+, unique
+    default int spiVersion() { return SPI_VERSION; }
+    int priority();                               // lower claims first
+    Claim classify(Archive archive, Environment environment);
+    void configure(AdapterContext context);
+}
+```
+
+Adapter ids in use: `jarmod` (priority 100), `modloader` (200), `stationapi-bridge` (300),
+`bridge-1.2.5` (400). Pick a free priority for a new adapter; equal priorities that claim the same
+archive are a fatal conflict.
+
+## Boot sequence
+
+| Step | Core does | Adapter sees |
+| --- | --- | --- |
+| 1. discover | lists `mods/` and the jar-mod list (below), hashes every archive | nothing |
+| 2. classify | asks every adapter, in priority order, about every archive | `classify` |
+| 3. configure | calls each adapter in priority order | `configure`: register transforms, remaps, class path, listeners |
+| 4. seal | freezes the GAME transform target set | nothing; later GAME registrations throw |
+| 5. game runs | runs the pipeline as classes load, fires hook events | transforms, listeners |
+| 6. init site | fires `mod.pre-init`, `mod.init`, `mod.post-init`, `init.finished` | listeners |
+
+Steps 1 to 4 run before the first game class is loaded. On Ornithe they run from the loader's
+Mixin config plugin, the first loader code Knot executes.
+
+## Archive discovery and classification
+
+Sources, in this order:
+
+1. `<gameDir>/jarmods.list`: one archive path per line, relative to `gameDir`, in install order
+   (MultiMC's jar-mod order; the last listed archive wins a class both contain). Blank lines and
+   lines starting with `#` are skipped. Origin `JARMODS`.
+2. `<gameDir>/mods/`: every regular file ending in `.jar` or `.zip`, sorted by file name in
+   `String.compareTo` order (never `File.listFiles` order). Origin `MODS`. Directories are not
+   archives in version 1.
+3. Host-owned archives (Fabric mods with a `fabric.mod.json`) are listed with origin `HOST`. They
+   are never offered to `classify`; adapters may read them through `AdapterContext.archives()`.
+
+`Archive` gives the file name, path, SHA-256, origin, install order, sorted entry names and entry
+bytes. Archives are read-only.
+
+`classify(archive, environment)` returns `Claim.none()` or `Claim.own(kind)`, where `kind` is a
+short label recorded in the report (`modloader-mod`, `jar-mod`, `stationapi-mod`, ...). It must be
+a pure function of the archive and the environment. The first adapter in priority order that owns
+an archive gets it; a later adapter that also owns it is recorded as `classify.shadowed` (INFO).
+Two adapters with the same priority owning one archive is `classify.conflict` (FATAL). An archive
+no adapter owns is `classify.unclaimed` (WARNING) and is not loaded.
+
+## Class transform pipeline
+
+```java
+public interface ClassTransform {
+    enum Phase { REPLACE, REMAP, HOOKS, PATCH, OBSERVE }
+    enum Scope { GAME, MOD, ANY }
+    byte[] transform(String name, byte[] bytes);  // null means unchanged
+}
+
+context.transforms().register(id, phase, priority, scope, targets, transform);
+```
+
+- `name` is the internal class name (`a/b/C`) in the runtime namespace.
+- `GAME` classes are the game's own; `MOD` classes come from archives added to the class path by an
+  adapter (`ClassPath.add`). `ANY` is both.
+- `targets` is the set of internal names the transform may change, or `null` for every class. A
+  `GAME` or `ANY` transform with `null` targets may only use phase `OBSERVE`: the host must know
+  which game classes it will change before the first one loads (on Ornithe it selects them for its
+  Mixin bridge at step 4).
+- Order: phase in the order listed, then `priority` ascending, then adapter priority, then
+  registration order. The order is total and recorded in the report.
+
+| Phase | Use | Example |
+| --- | --- | --- |
+| `REPLACE` | whole-class replacement | jar-mod overlays, ModLoader base-class edits |
+| `REMAP` | rename a class from another namespace | rarely needed: archives are remapped as a whole (below) |
+| `HOOKS` | the hook patches generated from the hook-surface IDL | `server.started`, `world.chunk-populated` |
+| `PATCH` | an adapter's own bytecode edits | redirecting a mod's `Class.forName` with obfuscated names |
+| `OBSERVE` | read-only checks; must return `null` | hazard scans, coverage of base-class edits |
+
+A transform that changes a class outside its declared targets is a FATAL `transform.undeclared`.
+The core keeps the input and output SHA-256 of every changed class, by transform id, in the
+report, so a Worldline run can show which transforms touched what.
+
+## Remap hooks
+
+```java
+Mappings m = context.mappings();
+m.runtimeNamespace();                          // "intermediary" on Ornithe
+m.mapClass("official", "lb");                  // net/minecraft/unmapped/C_...
+m.mapMethod("official", owner, name, desc);    // resolved through the class hierarchy
+m.mapField("official", owner, name, desc);
+m.mapDescriptor("official", desc);
+Archive r = m.remap(archive, "official");      // every class and listed resource, cached by SHA-256
+m.addTiny(stream, fromNamespace, toNamespace); // an extra namespace (babric-intermediary, 1.2.5)
+m.addRemapHook(fromNamespace, hook);           // refmaps, reflection strings, manifests
+```
+
+Namespaces every host provides: `official` (the side's obfuscated names: `clientOfficial` or
+`serverOfficial` of Calamus gen2), `intermediary` (Calamus gen2) and the runtime namespace.
+`named` (Feather) is available when its mappings are on the class path; adapters must not depend on
+it at run time.
+
+Member lookups walk the class hierarchy of the source namespace: a mod class that calls an inherited
+game method gets the declaring class's mapping. Names with no mapping stay unchanged. `remap`
+writes nothing beside the game: the remapped archive lives in `<cacheDir>/remap/<sha256>-<ns>.jar`.
+
+`RemapHook.resource(path, bytes)` rewrites non-class entries (a mixin refmap, a `fabric.mod.json`);
+`RemapHook.afterClass(name, bytes)` sees each remapped class. Hooks run in registration order.
+
+## Mod lifecycle phases and events
+
+Lifecycle and game events share one bus. Ids are the event names of the hook-surface IDL
+(`contracts/hooks/surface.idl` in Worldline, plus the loader sites in `loader/hooks/`):
+
+| Id | When |
+| --- | --- |
+| `mod.pre-init` | at the init site, before any adapter loads its mods' main classes |
+| `mod.init` | adapters instantiate and register their mods |
+| `mod.post-init` | after every `mod.init` listener (ModLoader's `ModsLoaded`) |
+| `init.finished` | the last lifecycle event; registries are complete |
+| `server.started` | server: in `startServer`, right after the console command handler exists |
+| `server.tick` | server: once per run-loop pass, before the ticks of that pass |
+| `client.started` | client: at the end of `Minecraft.init`, before the first frame |
+| `client.tick` | client: once per game tick, after the vanilla tick |
+| `world.chunk-populated` | after a chunk's vanilla population |
+| `player.login` | server: after a player is added to the world at login |
+| `network.packet` | a packet whose id an adapter registered was received |
+
+The init site is `server.started` on the server and `client.started` on the client: the core
+fires the four lifecycle events there, in order, before the site's own listeners. The IDL lists
+every site with its target method; the table above is the subset every host fires in version 1.
+
+```java
+context.events().on("server.tick", priority, event -> { ... });
+Event e = context.events().fire("modloader.custom", args...);  // adapter-local ids: "<adapter>.<name>"
+```
+
+An `Event` carries its id, its arguments in IDL parameter order (game objects as themselves),
+`cancel()` for cancellable events, and a result slot. Listeners run by priority ascending, then
+registration order. A listener's exception stops the game (FATAL `event.failed`) unless the event
+id is listed as tolerant in the IDL.
+
+## Registry facade
+
+```java
+Registries r = context.registries();
+r.register(Registries.Kind.BLOCK, owner, key, id, handle);
+r.lookup(Registries.Kind.ENTITY, id);
+r.firstFree(Registries.Kind.ENTITY, 1, 255);
+r.snapshot();                                  // sorted by kind, then id
+```
+
+Kinds: `BLOCK`, `ITEM`, `ENTITY`, `TILE_ENTITY`, `PACKET`. `owner` is the adapter id plus the mod
+id (`modloader:mod_Foo`), `key` the name the mod gave (or its class name).
+
+- `BLOCK` and `ITEM`: the game registers them in its constructors; `register` records the
+  registration and checks the id. A taken id is FATAL `registry.conflict`, as the game itself throws
+  for a block id that is in use.
+- `ENTITY`, `TILE_ENTITY` and `PACKET`: `register` also performs the game registration (the
+  entity class-to-name-to-id maps, the TileEntity id map, the packet id maps with its
+  directions). `handle` is the `Class`. For `PACKET`, `register(kind, owner, key, id, handle)`
+  takes the directions from `key` (`both`, `clientbound`, `serverbound`).
+- `snapshot()` is what Worldline's `r` lines and the Pack Doctor's ID table read.
+
+## Logging and diagnostics
+
+```java
+Diagnostics d = context.diagnostics();
+d.log(Severity.INFO, "loaded 3 mods");
+d.report(Severity.WARNING, "modloader.prop-range", "mod_Foo.cfg", "probeId=999 is above max 255");
+throw d.fatal("jarmod.zip-unreadable", archive.fileName(), cause.toString());
+```
+
+- `log` lines go to `<gameDir>/lazuli-loader.log`, prefixed with the adapter id. Nothing is
+  written to the game's standard output, so the game's own log stays unchanged.
+- `report` adds a finding with a stable `code`; the core writes every finding to
+  `<gameDir>/lazuli-loader-report.tsv` (`severity code adapter subject message`, in report order)
+  when the init site finishes and when the boot fails.
+- The report also holds the archive table (file, SHA-256, origin, owner, kind), the transform order
+  and the per-class transform hashes, and the registry snapshot.
+
+## What the core guarantees adapters
+
+- No archive is read twice from disk; `Archive.read` serves cached bytes.
+- Every list is ordered as documented; nothing reaching the game depends on hash order or the
+  file system's listing order.
+- A hook site is injected only when its event id has a listener at step 4, and the init site only
+  when a lifecycle event has one. Subscribe in `configure`; a listener added later for a site that
+  was not injected is never called (WARNING `event.late`).
+- With no archives claimed and no listeners, the core adds no class, changes no game class and
+  sends nothing: a loader-neutral variant has the vanilla traces.
