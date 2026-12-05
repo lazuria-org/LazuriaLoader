@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "lazuli-loader",
+  "version": "@VERSION@",
+  "name": "lazuli-loader",
+  "description": "Runs ModLoader, ModLoaderMP and jar-mod archives through the lazuli-loader adapters.",
+  "license": "LicenseRef-Lazuli",
+  "environment": "@ENVIRONMENT@",
+  "mixins": [
+    "lazuli-loader.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3"
+  }
+}

@@ -1,0 +1,60 @@
+package lazuli.loader.host.ornithe;
+
+import java.util.List;
+import java.util.Set;
+import lazuli.loader.core.LoaderCore;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.tree.ClassNode;
+import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
+import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+
+/**
+ * The bridge from Mixin to the core's pipeline. Its config holds one empty mixin that names every
+ * game class; {@link #shouldApplyMixin} keeps it only for the classes the core may change, and
+ * {@link #postApply} runs the pipeline over each of them. Loading the config boots the core, before
+ * the first game class is defined.
+ */
+public final class BridgePlugin implements IMixinConfigPlugin {
+    private LoaderCore core;
+
+    @Override
+    public void onLoad(String mixinPackage) {
+        core = LoaderCore.boot(new OrnitheHost());
+    }
+
+    @Override
+    public String getRefMapperConfig() {
+        return null;
+    }
+
+    @Override
+    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        return core.gameTargets().contains(targetClassName.replace('.', '/'));
+    }
+
+    @Override
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+    }
+
+    @Override
+    public List<String> getMixins() {
+        return null;
+    }
+
+    @Override
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+    }
+
+    @Override
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        ClassWriter writer = new ClassWriter(0);
+        targetClass.accept(writer);
+        byte[] changed = core.transformGame(targetClass.name, writer.toByteArray());
+        if (changed != null) {
+            ClassNode replacement = new ClassNode();
+            new ClassReader(changed).accept(replacement, 0);
+            NodeCopy.into(replacement, targetClass);
+        }
+    }
+}
