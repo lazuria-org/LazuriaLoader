@@ -66,7 +66,7 @@ Results:
 | Result | Dispatcher returns | Patch does |
 | --- | --- | --- |
 | `none` | `void` | nothing more |
-| `object-if-set` | the event result | returns it (cast to the method's return type) when not null; needs a class file of version 49 or lower, since the patch adds no stack map frame |
+| `object-if-set` | the event result | returns it (cast to the method's return type) when not null; needs a class file of version 50 or lower, since the patch adds no stack map frame (49 has none; the JVM verifies 50 by inference) |
 | `int-return` | `int` | at a `return` point, passes the returned int last and returns the dispatcher's int (the event result, or the original value) |
 
 ### Accessors

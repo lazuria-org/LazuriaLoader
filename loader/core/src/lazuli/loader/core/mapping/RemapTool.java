@@ -11,7 +11,10 @@ import lazuli.loader.core.archive.Jars;
 
 /**
  * Build-time remapping of one archive:
- * {@code RemapTool --pivot NS --tiny JAR_OR_TINY... --from NS --to NS --in JAR --out JAR [--cp JAR...]}.
+ * {@code RemapTool --pivot NS --tiny JAR_OR_TINY... --from NS --to NS --in JAR --out JAR [--cp JAR...]
+ * [--widen]}. {@code --widen} makes package-private and protected classes and members public, as
+ * Fabric Loader's {@code fixPackageAccess} does at run time, so sources outside the game's package
+ * compile against the output.
  * Mapping archives are read at {@code mappings/mappings.tiny}. The input archive and every
  * {@code --cp} archive (in the source namespace) supply the class hierarchy.
  */
@@ -28,9 +31,13 @@ public final class RemapTool {
         List<Path> tiny = new ArrayList<>();
         List<Path> classPath = new ArrayList<>();
         List<Path> target = null;
+        boolean widen = false;
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
-            if (arg.equals("--tiny")) {
+            if (arg.equals("--widen")) {
+                widen = true;
+                target = null;
+            } else if (arg.equals("--tiny")) {
                 target = tiny;
             } else if (arg.equals("--cp")) {
                 target = classPath;
@@ -68,7 +75,7 @@ public final class RemapTool {
             sources.add(Hierarchy.bytes(name -> entries.get(name + ".class")));
         }
         Names names = new Names(model, from, to, new Hierarchy(sources));
-        Jars.write(out, ArchiveRemap.remap(input, names, null, null));
+        Jars.write(out, ArchiveRemap.remap(input, names, null, widen ? (name, bytes) -> Widen.apply(bytes) : null));
     }
 
     /** Loads Tiny v2 files, or archives holding one at {@code mappings/mappings.tiny}. */

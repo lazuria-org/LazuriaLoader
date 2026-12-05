@@ -84,11 +84,15 @@ public final class Patching {
         return new VarInsnNode(params[index - 1].getOpcode(Opcodes.ILOAD), slot);
     }
 
-    /** Branching patches carry no stack map frames, so they apply to pre-Java-6 class files only. */
+    /**
+     * Branching patches add no stack map frame. Class files up to version 50 still verify: 49 has no
+     * frames, and the JVM verifies 50 by inference when its frames do not check (Mixin raises the
+     * game's 49 to 50 when it applies).
+     */
     public static void requireNoFrames(ClassNode c, String site) {
-        if ((c.version & 0xFFFF) >= Opcodes.V1_6) {
+        if ((c.version & 0xFFFF) > Opcodes.V1_6) {
             throw new LoaderException("hooks.frames", site + ": " + c.name + " has class file version "
-                    + (c.version & 0xFFFF) + "; branching patches need version 49 or lower");
+                    + (c.version & 0xFFFF) + "; branching patches need version 50 or lower");
         }
     }
 }
