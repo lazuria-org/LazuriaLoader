@@ -71,6 +71,18 @@ site item.crafted both
   at before-insn ISTORE 0
   pass field player arg 1
 
+# Console commands
+site player.command server
+  from basemodmp:HandleCommand
+  in net/minecraft/command/handler/CommandHandler#run(Lnet/minecraft/server/PendingCommand;)V
+  at wrap-invoke java/util/logging/Logger#info(Ljava/lang/String;)V 3
+  pass this arg 1
+
+site command.time-change server
+  from modloadermp:ConsoleCommandHandler
+  in net/minecraft/command/handler/CommandHandler#run(Lnet/minecraft/server/PendingCommand;)V
+  at wrap-invoke net/minecraft/server/world/ServerWorld#changeTime(J)V
+
 # Private members adapters reach
 access registry.packet server
   static net/minecraft/network/packet/Packet#register(IZZLjava/lang/Class;)V

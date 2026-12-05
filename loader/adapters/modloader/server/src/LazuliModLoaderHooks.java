@@ -6,12 +6,14 @@ import lazuli.loader.adapter.modloader.server.SiteHandler;
 import lazuli.loader.adapter.modloader.server.Stats;
 import lazuli.loader.spi.AdapterContext;
 import lazuli.loader.spi.LoaderException;
+import net.minecraft.command.handler.CommandHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.AddEntityPacket;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PendingCommand;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkSource;
@@ -146,6 +148,18 @@ public final class LazuliModLoaderHooks implements SiteHandler {
     @Override
     public void smelted(Object player, Object stack) {
         ModLoader.TakenFromFurnace((PlayerEntity) player, (ItemStack) stack);
+    }
+
+    @Override
+    public boolean command(Object handler, Object pending) {
+        PendingCommand command = (PendingCommand) pending;
+        return ModLoaderMp.handleCommand(command.command, command.source.getCommandSourceName(), command.source,
+                (CommandHandler) handler);
+    }
+
+    @Override
+    public void setTime(Object world, long time) {
+        ((World) world).setTime(time);
     }
 
     @Override

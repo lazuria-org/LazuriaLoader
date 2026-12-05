@@ -37,5 +37,11 @@ public interface SiteHandler {
 
     void smelted(Object player, Object stack);
 
+    /** An unknown console command: whether a mod's HandleCommand took it. */
+    boolean command(Object handler, Object pending);
+
+    /** {@code /time}: sets the world time without shifting scheduled ticks, as ModLoaderMP's handler does. */
+    void setTime(Object world, long time);
+
     void crafted(Object player, Object stack);
 }

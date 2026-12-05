@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -37,7 +36,7 @@ public final class ModLoader {
     private static final Logger LOGGER = Logger.getLogger("ModLoader");
     static final List<BaseMod> MODS = new ArrayList<>();
     /** Iterated by OnTick; insertion order keeps two hooked mods in a fixed order. */
-    static final Map<BaseMod, Boolean> HOOKS = new LinkedHashMap<>();
+    static final LinkedHashMap<BaseMod, Boolean> HOOKS = new LinkedHashMap<>();
     static AdapterContext context;
     static File gameDir;
     static String loading = "?";
@@ -205,9 +204,10 @@ public final class ModLoader {
         long time = 0L;
         if (server.worlds != null && server.worlds[0] != null) {
             time = server.worlds[0].getTime();
-            for (Map.Entry<BaseMod, Boolean> hook : new ArrayList<>(HOOKS.entrySet())) {
-                if (clock != time || !hook.getValue()) {
-                    hook.getKey().OnTickInGame(server);
+            for (BaseMod mod : new ArrayList<>(HOOKS.keySet())) {
+                Boolean clocked = HOOKS.get(mod);
+                if (clocked != null && (clock != time || !clocked)) {
+                    mod.OnTickInGame(server);
                 }
             }
         }

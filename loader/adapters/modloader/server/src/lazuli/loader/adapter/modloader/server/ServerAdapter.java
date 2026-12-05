@@ -93,6 +93,17 @@ public final class ServerAdapter implements Adapter {
         events.on("item.fuel", 0, e -> e.result(handler().fuel(e.arg(0), (Integer) e.arg(1))));
         events.on("item.smelted", 0, e -> handler().smelted(e.arg(0), e.arg(1)));
         events.on("item.crafted", 0, e -> handler().crafted(e.arg(0), e.arg(1)));
+        events.on("player.command", 0, e -> {
+            if (handler().command(e.arg(2), e.arg(3))) {
+                e.result(Boolean.TRUE);
+            }
+        });
+        if (!context.environment().property("modloader.quirk.time-set", "on").equals("off")) {
+            events.on("command.time-change", 0, e -> {
+                handler().setTime(e.arg(0), (Long) e.arg(1));
+                e.result(Boolean.TRUE);
+            });
+        }
     }
 
     /** The {@code mod_*} classes at an archive's root, in entry order. */

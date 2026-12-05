@@ -22,7 +22,7 @@ public class ModLoaderMp {
     public static final String NAME = "ModLoaderMP";
     public static final String VERSION = "Beta 1.6.6v4 (lazuli-loader)";
     /** Iterated when an entity starts being tracked: registration order, every run. */
-    private static final Map<Class<?>, Pair> TRACKERS = new LinkedHashMap<>();
+    private static final LinkedHashMap<Class<?>, Pair> TRACKERS = new LinkedHashMap<>();
     private static final Map<Class<?>, EntityTrackerEntry2> ENTRIES = new HashMap<>();
     static final List<String> BANNED = new ArrayList<>();
     private static boolean initialized;
@@ -95,9 +95,9 @@ public class ModLoaderMp {
     /** Starts tracking an entity of the first registered class it is an instance of. */
     public static void HandleEntityTrackers(EntityMap tracker, Entity entity) {
         InitModLoaderMp();
-        for (Map.Entry<Class<?>, Pair> entry : TRACKERS.entrySet()) {
-            if (entry.getKey().isInstance(entity)) {
-                Pair pair = entry.getValue();
+        for (Class<?> type : new ArrayList<>(TRACKERS.keySet())) {
+            if (type.isInstance(entity)) {
+                Pair pair = TRACKERS.get(type);
                 tracker.startTracking(entity, (Integer) pair.getLeft(), (Integer) pair.getRight(), true);
                 return;
             }
