@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import lazuli.loader.core.archive.Jars;
@@ -49,7 +48,7 @@ final class SiteInjector {
         for (String id : LIFECYCLE) {
             lifecycle |= core.bus().hasListeners(id);
         }
-        Map<String, List<String>> byOwner = new TreeMap<>();
+        TreeMap<String, List<String>> byOwner = new TreeMap<>();
         Side side = core.environment().side();
         for (SiteInfo site : core.sites().sites()) {
             boolean wanted = core.bus().hasListeners(site.id) || (lifecycle && site.id.equals(initSite()));
@@ -60,10 +59,10 @@ final class SiteInjector {
                 core.report().line("inject " + site.id + " into " + owner);
             }
         }
-        for (Map.Entry<String, List<String>> entry : byOwner.entrySet()) {
-            List<String> ids = entry.getValue();
+        for (String owner : byOwner.navigableKeySet()) {
+            List<String> ids = byOwner.get(owner);
             core.transformTable().view("core", Integer.MIN_VALUE).register("hooks", ClassTransform.Phase.HOOKS, 0,
-                    ClassTransform.Scope.GAME, Collections.singleton(entry.getKey()), (name, bytes) -> patch(bytes, ids));
+                    ClassTransform.Scope.GAME, Collections.singleton(owner), (name, bytes) -> patch(bytes, ids));
         }
         core.bus().onLate(id -> {
             if (!injected.contains(id) && isSite(id)) {

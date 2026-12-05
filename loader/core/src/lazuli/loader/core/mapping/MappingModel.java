@@ -21,6 +21,8 @@ public final class MappingModel {
     public static final class ClassEntry {
         final Map<String, String> names = new HashMap<>();
         final Map<String, MemberEntry> members = new HashMap<>();
+        /** Fields by namespace and name; several when an obfuscated name is shared. */
+        final Map<String, List<MemberEntry>> fieldsByName = new HashMap<>();
 
         public String name(String namespace) {
             return names.get(namespace);
@@ -69,6 +71,12 @@ public final class MappingModel {
     public ClassEntry classNamed(String namespace, String name) {
         Map<String, ClassEntry> index = byName.get(namespace);
         return index == null ? null : index.get(name);
+    }
+
+    /** The one field of {@code entry} with this name in {@code namespace}, or {@code null} when none or several. */
+    public MemberEntry field(ClassEntry entry, String namespace, String name) {
+        List<MemberEntry> found = entry.fieldsByName.get(namespace + ":" + name);
+        return found == null || found.size() != 1 ? null : found.get(0);
     }
 
     /** The member of {@code entry} with this name and pivot descriptor in {@code namespace}. */
@@ -137,6 +145,11 @@ public final class MappingModel {
             if (!names[i].isEmpty()) {
                 member.names.put(spaces[i], names[i]);
                 owner.members.put(key(spaces[i], names[i], pivotDesc, method), member);
+                List<MemberEntry> same = method ? null
+                        : owner.fieldsByName.computeIfAbsent(spaces[i] + ":" + names[i], k -> new ArrayList<>());
+                if (same != null && !same.contains(member)) {
+                    same.add(member);
+                }
             }
         }
     }

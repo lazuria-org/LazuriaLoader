@@ -71,7 +71,7 @@ public final class Names {
         }
         MappingModel.ClassEntry entry = model.classNamed(from, owner);
         if (entry != null) {
-            MappingModel.MemberEntry member = pivotDesc == null ? fieldByName(entry, name)
+            MappingModel.MemberEntry member = pivotDesc == null ? model.field(entry, from, name)
                     : model.member(entry, from, name, pivotDesc, method);
             if (member != null) {
                 return member;
@@ -81,20 +81,6 @@ public final class Names {
         MappingModel.MemberEntry found = resolve(node.superName, name, pivotDesc, method, depth + 1);
         for (int i = 0; found == null && i < node.interfaces.size(); i++) {
             found = resolve(node.interfaces.get(i), name, pivotDesc, method, depth + 1);
-        }
-        return found;
-    }
-
-    /** The one field with this name, or {@code null} when none or several share it. */
-    private MappingModel.MemberEntry fieldByName(MappingModel.ClassEntry entry, String name) {
-        MappingModel.MemberEntry found = null;
-        for (MappingModel.MemberEntry member : entry.members.values()) {
-            if (!member.method && name.equals(member.name(from)) && member != found) {
-                if (found != null) {
-                    return null;
-                }
-                found = member;
-            }
         }
         return found;
     }

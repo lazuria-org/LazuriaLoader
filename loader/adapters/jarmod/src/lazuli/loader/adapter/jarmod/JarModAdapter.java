@@ -2,9 +2,7 @@ package lazuli.loader.adapter.jarmod;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeMap;
 import lazuli.loader.spi.Adapter;
 import lazuli.loader.spi.AdapterContext;
@@ -79,11 +77,11 @@ public final class JarModAdapter implements Adapter {
                     "several mods/ archives hold this class and no jar-mod does; the first in name order loads");
         }
         TreeMap<String, byte[]> merged = new TreeMap<>();
-        for (Map.Entry<String, ClassPrecedence.Copy> entry : precedence.winners.entrySet()) {
-            merged.put(entry.getKey(), entry.getValue().bytes);
+        for (String entry : precedence.winners.navigableKeySet()) {
+            merged.put(entry, precedence.winners.get(entry).bytes);
         }
         Archive remapped = mappings.remap(context.derive("jarmods-official.jar", merged), "official");
-        Map<String, byte[]> replacements = new HashMap<>();
+        TreeMap<String, byte[]> replacements = new TreeMap<>();
         TreeMap<String, byte[]> added = new TreeMap<>();
         for (String entry : remapped.entries()) {
             byte[] bytes = remapped.read(entry);
@@ -96,7 +94,7 @@ public final class JarModAdapter implements Adapter {
             }
         }
         context.transforms().register("overlay", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.GAME,
-                replacements.keySet(), (name, bytes) -> replacements.get(name));
+                replacements.navigableKeySet(), (name, bytes) -> replacements.get(name));
         context.classPath().add(context.derive("jarmods-added.jar", added));
     }
 

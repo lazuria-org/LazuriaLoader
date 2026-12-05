@@ -17,8 +17,10 @@ import java.util.zip.ZipOutputStream;
 
 /** Reads archives into sorted entry maps and writes reproducible ones. */
 public final class Jars {
-    /** 2020-01-01T00:00:00 local time, the fixed timestamp of every written entry. */
-    private static final long FIXED_TIME = new java.util.GregorianCalendar(2020, 0, 1).getTimeInMillis();
+    /** 2020-01-01T00:00:00 UTC. */
+    private static final long EPOCH_2020 = 1577836800000L;
+    /** The same wall time in the local zone: the entry's DOS time reads 2020-01-01 00:00 everywhere. */
+    private static final long FIXED_TIME = EPOCH_2020 - java.util.TimeZone.getDefault().getOffset(EPOCH_2020);
 
     private Jars() {
     }
@@ -47,11 +49,12 @@ public final class Jars {
         Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
         try (OutputStream file = Files.newOutputStream(temporary);
                 ZipOutputStream zip = new ZipOutputStream(file)) {
-            for (Map.Entry<String, byte[]> entry : new TreeMap<>(entries).entrySet()) {
-                ZipEntry zipEntry = new ZipEntry(entry.getKey());
+            TreeMap<String, byte[]> sorted = new TreeMap<>(entries);
+            for (String name : sorted.navigableKeySet()) {
+                ZipEntry zipEntry = new ZipEntry(name);
                 zipEntry.setTime(FIXED_TIME);
                 zip.putNextEntry(zipEntry);
-                zip.write(entry.getValue());
+                zip.write(sorted.get(name));
                 zip.closeEntry();
             }
         }

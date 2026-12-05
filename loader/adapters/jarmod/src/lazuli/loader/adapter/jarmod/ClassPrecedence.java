@@ -3,7 +3,6 @@ package lazuli.loader.adapter.jarmod;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import lazuli.loader.spi.Archive;
@@ -47,7 +46,7 @@ final class ClassPrecedence {
                 }
             }
         }
-        Map<String, List<Archive>> modCopies = new TreeMap<>();
+        TreeMap<String, List<Archive>> modCopies = new TreeMap<>();
         for (Archive archive : mods) {
             for (String entry : archive.entries()) {
                 if (entry.endsWith(".class") && !entry.startsWith("META-INF/")) {
@@ -55,16 +54,16 @@ final class ClassPrecedence {
                 }
             }
         }
-        for (Map.Entry<String, List<Archive>> entry : modCopies.entrySet()) {
-            List<Archive> owners = entry.getValue();
+        for (String key : modCopies.navigableKeySet()) {
+            List<Archive> owners = modCopies.get(key);
             if (owners.size() == 1) {
-                String name = entry.getKey().substring(0, entry.getKey().length() - 6);
-                if (winners.containsKey(entry.getKey()) || gameClass.test(name)) {
+                String name = key.substring(0, key.length() - 6);
+                if (winners.containsKey(key) || gameClass.test(name)) {
                     Archive only = owners.get(0);
-                    winners.put(entry.getKey(), new Copy(only.fileName(), only.read(entry.getKey())));
+                    winners.put(key, new Copy(only.fileName(), only.read(key)));
                 }
-            } else if (!winners.containsKey(entry.getKey())) {
-                StringBuilder line = new StringBuilder(entry.getKey());
+            } else if (!winners.containsKey(key)) {
+                StringBuilder line = new StringBuilder(key);
                 for (Archive owner : owners) {
                     line.append(' ').append(owner.fileName());
                 }

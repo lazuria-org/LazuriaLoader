@@ -20,17 +20,18 @@ public final class ArchiveRemap {
             BiFunction<String, byte[], byte[]> resourceHook, BiFunction<String, byte[], byte[]> classHook) {
         TreeRemapper remapper = new TreeRemapper(names);
         TreeMap<String, byte[]> out = new TreeMap<>();
-        for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
-            String path = entry.getKey();
+        TreeMap<String, byte[]> sorted = new TreeMap<>(entries);
+        for (String path : sorted.navigableKeySet()) {
+            byte[] value = sorted.get(path);
             if (path.endsWith(".class") && !path.startsWith("META-INF/")) {
                 String name = path.substring(0, path.length() - 6);
                 String mapped = names.mapClass(name);
-                byte[] bytes = remapClass(entry.getValue(), remapper);
+                byte[] bytes = remapClass(value, remapper);
                 byte[] hooked = classHook == null ? null : classHook.apply(mapped, bytes);
                 out.put(mapped + ".class", hooked == null ? bytes : hooked);
             } else {
-                byte[] hooked = resourceHook == null ? null : resourceHook.apply(path, entry.getValue());
-                out.put(path, hooked == null ? entry.getValue() : hooked);
+                byte[] hooked = resourceHook == null ? null : resourceHook.apply(path, value);
+                out.put(path, hooked == null ? value : hooked);
             }
         }
         return out;
