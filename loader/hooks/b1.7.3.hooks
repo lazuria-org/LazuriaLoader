@@ -23,6 +23,18 @@ site server.tick server
   at before-invoke java/lang/System#currentTimeMillis()J 1
   pass this
 
+site client.started client
+  from modloader:Init
+  in net/minecraft/client/Minecraft#init()V
+  at return
+  pass this
+
+site client.tick client
+  from modloader:OnTick
+  in net/minecraft/client/Minecraft#tick()V
+  at return
+  pass this
+
 # World generation
 site worldgen.chunk-populate server
   from modloader:PopulateChunk from basemod:GenerateSurface from basemod:GenerateNether
