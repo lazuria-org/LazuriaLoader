@@ -42,4 +42,15 @@ public interface Mappings {
 
     /** Adds a hook run while remapping archives from {@code from}, in registration order. */
     void addRemapHook(String from, RemapHook hook);
+
+    /**
+     * A transform that resolves a class's reflective lookups by name ({@code Class.forName},
+     * {@code ClassLoader.loadClass}, {@code getDeclaredField}, {@code getField},
+     * {@code getDeclaredMethod}, {@code getMethod}) written in {@code from} names to runtime names,
+     * for code that names game members in strings. {@code null} when the host needs none (the
+     * runtime namespace is {@code from}) or offers none.
+     */
+    default ClassTransform reflectionNames(String from) {
+        return null;
+    }
 }

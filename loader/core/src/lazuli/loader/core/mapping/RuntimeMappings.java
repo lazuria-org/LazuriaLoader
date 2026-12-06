@@ -13,6 +13,7 @@ import java.util.function.Function;
 import lazuli.loader.core.archive.Jars;
 import lazuli.loader.core.discovery.ArchiveFile;
 import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.ClassTransform;
 import lazuli.loader.spi.Mappings;
 import lazuli.loader.spi.RemapHook;
 
@@ -108,6 +109,37 @@ public final class RuntimeMappings implements Mappings {
     public synchronized void addTiny(InputStream tinyV2, String from, String to) throws IOException {
         model.read(tinyV2);
         names.clear();
+    }
+
+    /**
+     * The name a game member declared in {@code runtimeOwner} has in namespace {@code to}, or
+     * {@code null} when the mappings do not list it. {@code runtimeDescriptor} is the member's
+     * runtime descriptor; fields are found by name alone.
+     */
+    public String memberName(String to, String runtimeOwner, String name, String runtimeDescriptor, boolean method) {
+        MappingModel.ClassEntry entry = model.classNamed(runtime, runtimeOwner);
+        if (entry == null) {
+            return null;
+        }
+        String pivot = model.pivot();
+        MappingModel.MemberEntry member = method
+                ? model.member(entry, runtime, name, DescriptorMapper.map(runtimeDescriptor,
+                        n -> model.mapClassName(runtime, pivot, n)), true)
+                : model.field(entry, runtime, name);
+        return member == null ? null : member.name(ns(to));
+    }
+
+    /** One class file from a namespace to runtime names, its own members resolved through its supertypes. */
+    public byte[] remapClass(String from, byte[] bytes) {
+        String name = new org.objectweb.asm.ClassReader(bytes).getClassName();
+        Names classNames = names(from, n -> n.equals(name) ? bytes : null);
+        return ArchiveRemap.remapClass(bytes, new TreeRemapper(classNames));
+    }
+
+    @Override
+    public ClassTransform reflectionNames(String from) {
+        boolean same = runtime.equals(official) || runtime.equals("official");
+        return "official".equals(from) && !same ? new ReflectRedirect() : null;
     }
 
     @Override

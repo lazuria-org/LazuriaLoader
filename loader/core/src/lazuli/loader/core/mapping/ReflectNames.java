@@ -1,0 +1,196 @@
+package lazuli.loader.core.mapping;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import lazuli.loader.core.Hooks;
+import lazuli.loader.spi.Mappings;
+import org.objectweb.asm.Type;
+
+/**
+ * The reflective calls {@link ReflectRedirect} sends here: code written against the official
+ * names (a jar-mod, the player's own ModLoader) names game classes and members by their official
+ * names, and reads them back (class names, stack frames) expecting official names. A name that
+ * maps to another runtime name is looked up under that name first; anything else, or a lookup the
+ * mapped name does not satisfy, behaves exactly as the plain JDK call. A game class reports its
+ * official name.
+ */
+public final class ReflectNames {
+    private static final String FROM = "official";
+
+    private ReflectNames() {
+    }
+
+    public static Class<?> forName(String name) throws ClassNotFoundException {
+        return Class.forName(className(name), true, loader());
+    }
+
+    public static Class<?> forName(String name, boolean initialize, ClassLoader loader)
+            throws ClassNotFoundException {
+        return Class.forName(className(name), initialize, loader);
+    }
+
+    public static Class<?> loadClass(ClassLoader loader, String name) throws ClassNotFoundException {
+        return loader.loadClass(className(name));
+    }
+
+    public static Field getDeclaredField(Class<?> owner, String name) throws NoSuchFieldException {
+        String mapped = fieldName(owner, name);
+        if (mapped != null) {
+            try {
+                return owner.getDeclaredField(mapped);
+            } catch (NoSuchFieldException absent) {
+                // fall through to the name as written
+            }
+        }
+        return owner.getDeclaredField(name);
+    }
+
+    public static Field getField(Class<?> owner, String name) throws NoSuchFieldException {
+        String mapped = fieldName(owner, name);
+        if (mapped != null) {
+            try {
+                return owner.getField(mapped);
+            } catch (NoSuchFieldException absent) {
+                // fall through to the name as written
+            }
+        }
+        return owner.getField(name);
+    }
+
+    public static Method getDeclaredMethod(Class<?> owner, String name, Class<?>... parameters)
+            throws NoSuchMethodException {
+        Method found = game(owner) ? matching(owner.getDeclaredMethods(), name, parameters) : null;
+        return found != null ? found : owner.getDeclaredMethod(name, parameters);
+    }
+
+    public static Method getMethod(Class<?> owner, String name, Class<?>... parameters) throws NoSuchMethodException {
+        Method found = game(owner) ? matching(owner.getMethods(), name, parameters) : null;
+        return found != null ? found : owner.getMethod(name, parameters);
+    }
+
+    public static String getName(Class<?> type) {
+        return officialName(type.getName());
+    }
+
+    public static String getSimpleName(Class<?> type) {
+        String simple = type.getSimpleName();
+        if (simple.isEmpty() || type.isArray() || !game(type)) {
+            return simple;
+        }
+        String official = officialName(type.getName());
+        return official.substring(Math.max(official.lastIndexOf('.'), official.lastIndexOf('$')) + 1);
+    }
+
+    public static String getName(Field field) {
+        String official = member(field.getDeclaringClass(), field.getName(), null, false);
+        return official != null ? official : field.getName();
+    }
+
+    public static String getName(Method method) {
+        String official = member(method.getDeclaringClass(), method.getName(), Type.getMethodDescriptor(method), true);
+        return official != null ? official : method.getName();
+    }
+
+    private static String member(Class<?> owner, String name, String descriptor, boolean method) {
+        if (!game(owner) || !(Hooks.mappings() instanceof RuntimeMappings)) {
+            return null;
+        }
+        return ((RuntimeMappings) Hooks.mappings()).memberName(FROM, internal(owner), name, descriptor, method);
+    }
+
+    public static String getClassName(StackTraceElement frame) {
+        return officialName(frame.getClassName());
+    }
+
+    /**
+     * {@code Unsafe.defineAnonymousClass} for a class built at run time in official names: the
+     * bytes are remapped to runtime names first. The receiver is typed {@code Object} so this class
+     * names no internal JDK type.
+     */
+    public static Class<?> defineAnonymousClass(Object unsafe, Class<?> host, byte[] bytes, Object[] patches)
+            throws ReflectiveOperationException {
+        byte[] runtime = bytes;
+        if (Hooks.booted() && Hooks.mappings() instanceof RuntimeMappings) {
+            runtime = ((RuntimeMappings) Hooks.mappings()).remapClass(FROM, bytes);
+        }
+        Method define = unsafe.getClass().getMethod("defineAnonymousClass", Class.class, byte[].class, Object[].class);
+        try {
+            return (Class<?>) define.invoke(unsafe, host, runtime, patches);
+        } catch (java.lang.reflect.InvocationTargetException error) {
+            Throwable cause = error.getCause();
+            if (cause instanceof RuntimeException) {
+                throw (RuntimeException) cause;
+            }
+            if (cause instanceof Error) {
+                throw (Error) cause;
+            }
+            throw error;
+        }
+    }
+
+    /** The official binary name of a runtime class name, or the name unchanged. */
+    static String officialName(String name) {
+        if (!Hooks.booted() || name == null || name.startsWith("[")) {
+            return name;
+        }
+        String internal = name.replace('.', '/');
+        String official = Hooks.mappings().unmapClass(FROM, internal);
+        return official.equals(internal) ? name : official.replace('/', '.');
+    }
+
+    /** The runtime binary name of a class named in official names, or the name unchanged. */
+    static String className(String name) {
+        if (!Hooks.booted() || name == null || name.startsWith("[")) {
+            return name;
+        }
+        String internal = name.replace('.', '/');
+        String mapped = Hooks.mappings().mapClass(FROM, internal);
+        return mapped.equals(internal) ? name : mapped.replace('/', '.');
+    }
+
+    private static String fieldName(Class<?> owner, String name) {
+        if (!game(owner)) {
+            return null;
+        }
+        Mappings mappings = Hooks.mappings();
+        String official = mappings.unmapClass(FROM, internal(owner));
+        String mapped = mappings.mapField(FROM, official, name, null);
+        return mapped.equals(name) ? null : mapped;
+    }
+
+    /** The method whose official name is {@code name}, among methods with exactly these parameters. */
+    private static Method matching(Method[] methods, String name, Class<?>[] parameters) {
+        Mappings mappings = Hooks.mappings();
+        for (Method method : methods) {
+            if (!Arrays.equals(method.getParameterTypes(), parameters)) {
+                continue;
+            }
+            String owner = mappings.unmapClass(FROM, internal(method.getDeclaringClass()));
+            String descriptor = DescriptorMapper.map(Type.getMethodDescriptor(method),
+                    n -> mappings.unmapClass(FROM, n));
+            if (!method.getName().equals(name)
+                    && mappings.mapMethod(FROM, owner, name, descriptor).equals(method.getName())) {
+                return method;
+            }
+        }
+        return null;
+    }
+
+    /** A game class: one the official namespace names differently, or one under net/minecraft. */
+    private static boolean game(Class<?> owner) {
+        if (!Hooks.booted() || owner.isArray() || owner.isPrimitive()) {
+            return false;
+        }
+        String runtime = internal(owner);
+        return !Hooks.mappings().unmapClass(FROM, runtime).equals(runtime) || runtime.startsWith("net/minecraft/");
+    }
+
+    private static String internal(Class<?> type) {
+        return type.getName().replace('.', '/');
+    }
+
+    private static ClassLoader loader() {
+        return Hooks.booted() ? Hooks.gameLoader() : ReflectNames.class.getClassLoader();
+    }
+}
