@@ -1,0 +1,83 @@
+package lazuli.loader.adapter.host.game;
+
+import java.net.Socket;
+import lazuli.loader.adapter.wideids.WideWire;
+import lazuli.loader.core.net.LoginFeatures;
+import net.minecraft.network.Connection;
+import net.minecraft.network.packet.DisconnectPacket;
+import net.minecraft.network.packet.Packet;
+
+/** One connection to the host: before login only a name and an address, after it a player. */
+final class Guest {
+    final Host host;
+    final Connection connection;
+    final String address;
+    final ChunkView view;
+    String name = "?";
+    long features;
+    GuestPlayer player;
+    /** No more packets are handled or sent; the socket closes at {@link #closeAt}. */
+    boolean closed;
+    long closeAt = Long.MAX_VALUE;
+    boolean gone;
+    String closeReason = "";
+    /** Ticks the connection waited for its login; the original server kicks at 600. */
+    int loginTicks;
+    int lastHealth = Integer.MIN_VALUE;
+    int digX;
+    int digY = -1;
+    int digZ;
+    long digStart;
+    /** The menu class the guest's client says it has open, from the side channel. */
+    String declaredMenu = "";
+    boolean clicksRefused;
+    /** The block the guest's current action uses, {@code y = -1} for none: a menu it opens is replayed there. */
+    int[] lastUse = {0, -1, 0};
+    /** The guest's own single-player interaction manager, so its mining state is its own. */
+    net.minecraft.client.SurvivalInteractionManager manager;
+
+    Guest(Host host, Socket socket) throws java.io.IOException {
+        this.host = host;
+        this.address = socket.getInetAddress().getHostAddress();
+        socket.setTcpNoDelay(true);
+        this.connection = new Connection(socket, "Guest connection", new GuestHandler(this));
+        this.view = new ChunkView(this);
+    }
+
+    boolean playing() {
+        return player != null && !closed;
+    }
+
+    boolean wide() {
+        return WideWire.enabled() && LoginFeatures.asked(features, LoginFeatures.WIDE_IDS);
+    }
+
+    void send(Packet packet) {
+        if (!closed) {
+            connection.send(packet);
+        }
+    }
+
+    /** A chunk, block or blocks packet: preceded by the full ids above 255 it carries, when negotiated. */
+    void sendBlocks(Packet packet) {
+        if (wide()) {
+            Object before = WideWire.precede(host.world, packet);
+            if (before != null) {
+                send((Packet) before);
+            }
+        }
+        send(packet);
+    }
+
+    void kick(String reason) {
+        if (closed) {
+            return;
+        }
+        host.log("kicking " + name + " (" + address + "): " + reason);
+        connection.send(new DisconnectPacket(reason));
+        closeReason = reason;
+        closed = true;
+        // the writer thread still sends the kick; the socket closes half a second later
+        closeAt = host.ticks + 10;
+    }
+}

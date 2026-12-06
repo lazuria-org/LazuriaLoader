@@ -1,0 +1,183 @@
+package lazuli.loader.adapter.host.game;
+
+import net.minecraft.network.PacketHandler;
+import net.minecraft.network.packet.ChatMessagePacket;
+import net.minecraft.network.packet.CloseInventoryMenuPacket;
+import net.minecraft.network.packet.DisconnectPacket;
+import net.minecraft.network.packet.EntityAnimationPacket;
+import net.minecraft.network.packet.HandshakePacket;
+import net.minecraft.network.packet.InventoryMenuClickSlotPacket;
+import net.minecraft.network.packet.InventoryMenuConfirmPacket;
+import net.minecraft.network.packet.LoginPacket;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.PlayerHandActionPacket;
+import net.minecraft.network.packet.PlayerInteractEntityPacket;
+import net.minecraft.network.packet.PlayerMovePacket;
+import net.minecraft.network.packet.PlayerMovementActionPacket;
+import net.minecraft.network.packet.PlayerRespawnPacket;
+import net.minecraft.network.packet.PlayerUsePacket;
+import net.minecraft.network.packet.SelectSlotPacket;
+import net.minecraft.network.packet.SignUpdatePacket;
+
+/**
+ * The host's side of one guest connection. Every handler runs on the game thread, from the host's
+ * tick; the guest is untrusted, so each one checks state and range before it acts.
+ */
+final class GuestHandler extends PacketHandler {
+    private final Guest guest;
+
+    GuestHandler(Guest guest) {
+        this.guest = guest;
+    }
+
+    @Override
+    public boolean isServer() {
+        return true;
+    }
+
+    private boolean playing() {
+        if (guest.closed) {
+            return false;
+        }
+        if (guest.player == null) {
+            guest.kick("Protocol error: play packet before login");
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public void handleHandshake(HandshakePacket packet) {
+        if (guest.player == null && !guest.closed) {
+            guest.name = packet.key;
+            guest.send(new HandshakePacket("-"));
+        }
+    }
+
+    @Override
+    public void handleLogin(LoginPacket packet) {
+        if (guest.player == null && !guest.closed) {
+            guest.host.logins.login(guest, packet);
+        }
+    }
+
+    @Override
+    public void handlePlayerMove(PlayerMovePacket packet) {
+        if (playing()) {
+            GuestMotion.moved(guest, packet);
+        }
+    }
+
+    @Override
+    public void handlePlayerHandAction(PlayerHandActionPacket packet) {
+        if (playing()) {
+            GuestActions.dig(guest, packet.action, packet.x, packet.y, packet.z, packet.face);
+        }
+    }
+
+    @Override
+    public void handlePlayerUse(PlayerUsePacket packet) {
+        if (playing()) {
+            GuestActions.use(guest, packet.x, packet.y, packet.z, packet.face);
+        }
+    }
+
+    @Override
+    public void handleSelectSlot(SelectSlotPacket packet) {
+        if (playing() && packet.slot >= 0 && packet.slot < 9) {
+            guest.player.inventory.selectedSlot = packet.slot;
+        }
+    }
+
+    @Override
+    public void handleChatMessage(ChatMessagePacket packet) {
+        if (playing()) {
+            guest.host.console.chat(guest, packet.message);
+        }
+    }
+
+    @Override
+    public void handleEntityAnimation(EntityAnimationPacket packet) {
+        if (playing() && packet.action == 1) {
+            guest.player.swingArm();
+            guest.host.entities.toWatchers(guest.player, new EntityAnimationPacket(guest.player, 1), false);
+        }
+    }
+
+    @Override
+    public void handlePlayerMovementAction(PlayerMovementActionPacket packet) {
+        if (playing()) {
+            GuestMotion.action(guest, packet.action);
+        }
+    }
+
+    @Override
+    public void handleInteractEntity(PlayerInteractEntityPacket packet) {
+        if (playing()) {
+            GuestActions.interact(guest, packet.targetId, packet.action);
+        }
+    }
+
+    @Override
+    public void handlePlayerRespawn(PlayerRespawnPacket packet) {
+        if (playing() && guest.player.health <= 0) {
+            guest.host.logins.respawn(guest);
+        }
+    }
+
+    @Override
+    public void handleInventoryMenuClickSlot(InventoryMenuClickSlotPacket packet) {
+        if (playing()) {
+            GuestMenus.click(guest, packet);
+        }
+    }
+
+    @Override
+    public void handleCloseInventoryMenu(CloseInventoryMenuPacket packet) {
+        if (playing()) {
+            GuestMenus.close(guest);
+        }
+    }
+
+    @Override
+    public void handleInventoryMenuConfirm(InventoryMenuConfirmPacket packet) {
+        if (playing() && packet.menuId == guest.player.menu.networkId) {
+            guest.clicksRefused = false;
+        }
+    }
+
+    @Override
+    public void handleSignBlockEntityUpdate(SignUpdatePacket packet) {
+        if (playing()) {
+            GuestActions.sign(guest, packet.x, packet.y, packet.z, packet.lines);
+        }
+    }
+
+    @Override
+    public void handleDisconnect(DisconnectPacket packet) {
+        guest.closeReason = "quit";
+        guest.connection.close("disconnect.quitting", new Object[0]);
+    }
+
+    @Override
+    public void onDisconnect(String reason, Object[] args) {
+        if (!guest.gone) {
+            guest.gone = true;
+            guest.closed = true;
+            guest.host.logins.left(guest, guest.closeReason.isEmpty() ? reason : guest.closeReason);
+        }
+    }
+
+    /** The host side channel from a guest: the menu its client has open. */
+    void sideChannel(int kind, java.io.DataInputStream in) throws java.io.IOException {
+        if (kind == SyncPacket.DECLARE && guest.player != null) {
+            in.readInt();
+            guest.declaredMenu = in.readUTF();
+        }
+    }
+
+    @Override
+    public void handleUnknownPacket(Packet packet) {
+        guest.host.log("ignored " + packet.getClass().getName() + " from " + guest.name);
+    }
+}
