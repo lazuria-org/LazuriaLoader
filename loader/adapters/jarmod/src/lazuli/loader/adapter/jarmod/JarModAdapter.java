@@ -14,17 +14,14 @@ import lazuli.loader.spi.Mappings;
 import lazuli.loader.spi.Severity;
 
 /**
- * Jar-mods: the archives {@code jarmods.list} names, in install order. Their effective classes
- * ({@link ClassPrecedence}) are remapped together from official names; copies of game classes
- * replace those classes ({@code REPLACE}), other classes join the class path ahead of mods.
+ * Jar-mods: the archives {@code jarmods.list} names, in install order, the player's own ModLoader,
+ * ModLoaderMP and Forge included. Their effective classes ({@link ClassPrecedence}) are remapped
+ * together from official names; copies of game classes replace those classes ({@code REPLACE}),
+ * and so do copies of classes the loader itself ships (the server's ModLoader API), so the
+ * player's own class runs; other classes join the class path ahead of mods. Their reflective
+ * lookups of official names go through the mappings.
  */
 public final class JarModAdapter implements Adapter {
-    /** Original loader jar-mods the modloader adapter reimplements; their classes are not applied. */
-    private static final String[][] REPLACED_LOADERS = {
-        {"ModLoader.class", "BaseMod.class"},
-        {"ModLoaderMp.class", "BaseModMp.class"},
-    };
-
     @Override
     public String id() {
         return "jarmod";
@@ -42,15 +39,7 @@ public final class JarModAdapter implements Adapter {
 
     @Override
     public void configure(AdapterContext context) {
-        List<Archive> jarMods = new ArrayList<>();
-        for (Archive archive : context.claimed()) {
-            if (replacedLoader(archive)) {
-                context.diagnostics().report(Severity.INFO, "jarmod.loader-replaced", archive.fileName(),
-                        "an original ModLoader jar-mod; the modloader adapter provides its API");
-            } else {
-                jarMods.add(archive);
-            }
-        }
+        List<Archive> jarMods = new ArrayList<>(context.claimed());
         if (jarMods.isEmpty()) {
             return;
         }
@@ -89,6 +78,10 @@ public final class JarModAdapter implements Adapter {
             if (name != null && isGameClass(mappings, name)) {
                 replacements.put(name, bytes);
                 context.diagnostics().log(Severity.INFO, "replace " + name);
+            } else if (name != null && shipped(entry)) {
+                replacements.put(name, bytes);
+                context.diagnostics().report(Severity.INFO, "jarmod.shadows-loader", name,
+                        "the jar-mod's copy replaces the class the loader ships");
             } else {
                 added.put(entry, bytes);
             }
@@ -96,19 +89,36 @@ public final class JarModAdapter implements Adapter {
         context.transforms().register("overlay", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.GAME,
                 replacements.navigableKeySet(), (name, bytes) -> replacements.get(name));
         context.classPath().add(context.derive("jarmods-added.jar", added, remapped));
+        ClassTransform reflection = mappings.reflectionNames("official");
+        if (reflection != null) {
+            context.transforms().register("reflection-names", ClassTransform.Phase.PATCH, 0,
+                    ClassTransform.Scope.GAME, replacements.navigableKeySet(), reflection);
+            context.transforms().register("reflection-names-added", ClassTransform.Phase.PATCH, 0,
+                    ClassTransform.Scope.MOD, classNames(added), reflection);
+        }
+    }
+
+    private static List<String> classNames(TreeMap<String, byte[]> entries) {
+        List<String> out = new ArrayList<>();
+        for (String entry : entries.navigableKeySet()) {
+            if (entry.endsWith(".class") && !entry.startsWith("META-INF/")) {
+                out.add(entry.substring(0, entry.length() - 6));
+            }
+        }
+        return out;
+    }
+
+    /** Whether the loader's own archive holds this entry: a class the host loads before any jar-mod. */
+    private static boolean shipped(String entry) {
+        ClassLoader own = JarModAdapter.class.getClassLoader();
+        java.net.URL resource = own == null ? null : own.getResource(entry);
+        java.net.URL self = JarModAdapter.class.getProtectionDomain().getCodeSource() == null ? null
+                : JarModAdapter.class.getProtectionDomain().getCodeSource().getLocation();
+        return resource != null && self != null && resource.toString().contains(self.getPath());
     }
 
     private static boolean isGameClass(Mappings mappings, String runtimeName) {
         String official = mappings.unmapClass("official", runtimeName);
         return !official.equals(runtimeName) || runtimeName.startsWith("net/minecraft/");
-    }
-
-    private static boolean replacedLoader(Archive archive) {
-        for (String[] marker : REPLACED_LOADERS) {
-            if (archive.has(marker[0]) && archive.has(marker[1])) {
-                return true;
-            }
-        }
-        return false;
     }
 }

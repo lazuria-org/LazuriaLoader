@@ -128,6 +128,42 @@ A transform that changes a class outside its declared targets is a FATAL `transf
 The core keeps the input and output SHA-256 of every changed class, by transform id, in the
 report, so a Worldline run can show which transforms touched what.
 
+## The player's own ModLoader, ModLoaderMP and Forge
+
+Jar-mods are applied as the player installed them, the original loaders included:
+
+- `jarmod` merges every archive `jarmods.list` names, in order, ModLoader, ModLoaderMP and Forge
+  jar-mods too. A jar-mod copy of a class the loader itself ships (the server's reimplemented
+  ModLoader API) replaces that class, so the player's own class runs.
+- `modloader` on the **client** reimplements nothing. It claims `mods/` archives with a Beta
+  `mod_` class, remaps them and puts them on the class path, where the player's ModLoader finds
+  them by name. With no ModLoader jar-mod it reports `modloader.no-modloader` (WARNING).
+- `modloader` on the **server** runs its reimplemented API only when no jar-mod carries
+  `ModLoader.class` and `BaseMod.class`. With one, it reports `modloader.pass-through` and only
+  remaps and adds its `mods/` archives. Known gap: the player's server ModLoader then reads the
+  loader archive as its own code source, so it finds `mod_` classes in `mods/` but not inside
+  jar-mods.
+
+Code written for the official names sees official names. `Mappings.reflectionNames("official")`
+is a `PATCH` transform the adapters register over the classes they add or replace (`null` when the
+runtime namespace is the official one). It sends these calls to `ReflectNames`:
+
+| Call | Effect for a game class or member |
+| --- | --- |
+| `Class.forName`, `ClassLoader.loadClass` | an official class name loads the runtime class |
+| `Class.getDeclaredField`, `getField`, `getDeclaredMethod`, `getMethod` | an official member name finds the runtime member |
+| `Class.getName`, `getSimpleName`, `StackTraceElement.getClassName` | report the official class name |
+| `Field.getName`, `Method.getName` | report the official member name |
+| `Unsafe.defineAnonymousClass` | a class built at run time in official names is remapped before it is defined |
+
+Anything else, or a lookup the mapped name does not satisfy, is the plain JDK call. On Ornithe a
+game class a jar-mod replaced gets Fabric's package-access widening again (every non-private member
+public), as every other game class has it: jar-mods were written in the game's default package.
+
+Launch setting: some jar-mods cast the game class loader to `URLClassLoader`. Start Knot with
+`-Dfabric.loader.useCompatibilityClassLoader=true` for them; the loader cannot set it, since Knot
+reads it before the loader boots.
+
 ## Remap hooks
 
 ```java

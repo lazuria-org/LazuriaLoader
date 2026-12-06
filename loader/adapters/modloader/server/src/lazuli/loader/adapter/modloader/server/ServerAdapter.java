@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import lazuli.loader.adapter.modloader.ModArchives;
 import lazuli.loader.spi.Adapter;
 import lazuli.loader.spi.AdapterContext;
 import lazuli.loader.spi.Archive;
@@ -15,10 +16,6 @@ import lazuli.loader.spi.Lifecycle;
 import lazuli.loader.spi.LoaderException;
 import lazuli.loader.spi.Registries;
 import lazuli.loader.spi.Side;
-import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.ClassVisitor;
-import org.objectweb.asm.MethodVisitor;
-import org.objectweb.asm.Opcodes;
 
 /**
  * ModLoader and ModLoaderMP mods on the server: archives in {@code mods/} with a {@code mod_*}
@@ -45,7 +42,7 @@ public final class ServerAdapter implements Adapter {
     @Override
     public Claim classify(Archive archive, Environment environment) {
         boolean server = environment.side() == Side.SERVER && environment.gameVersion().equals("b1.7.3");
-        return server && archive.origin() == Archive.Origin.MODS && !modClasses(archive).isEmpty()
+        return server && archive.origin() == Archive.Origin.MODS && !ModArchives.modClasses(archive).isEmpty()
                 ? Claim.own("modloader-mod") : Claim.none();
     }
 
@@ -54,13 +51,19 @@ public final class ServerAdapter implements Adapter {
         if (ctx.environment().side() != Side.SERVER || !ctx.environment().gameVersion().equals("b1.7.3")) {
             return;
         }
+        if (ModArchives.originalModLoader(ctx.archives())) {
+            ctx.diagnostics().report(lazuli.loader.spi.Severity.INFO, "modloader.pass-through", "jarmods",
+                    "a jar-mod carries the player's own ModLoader; its API runs instead of this adapter's");
+            ModArchives.passThrough(ctx, new ArrayList<>(ctx.claimed()));
+            return;
+        }
         Set<String> classes = new LinkedHashSet<>();
         for (Archive archive : ctx.claimed()) {
-            classes.addAll(modClasses(archive));
+            classes.addAll(ModArchives.modClasses(archive));
         }
         for (Archive archive : ctx.archives()) {
             if (archive.origin() == Archive.Origin.JARMODS) {
-                classes.addAll(modClasses(archive));
+                classes.addAll(ModArchives.modClasses(archive));
             }
         }
         String emulate = ctx.environment().property("modloader.emulate", "auto");
@@ -108,40 +111,6 @@ public final class ServerAdapter implements Adapter {
                 e.result(Boolean.TRUE);
             });
         }
-    }
-
-    /**
-     * The Beta ModLoader {@code mod_*} classes at an archive's root, in entry order. A class that
-     * declares {@code load()} and {@code getVersion()} has the 1.2.5 BaseMod shape: it belongs to a
-     * later adapter (the 1.2.5 bridge) and is left out.
-     */
-    static List<String> modClasses(Archive archive) {
-        List<String> out = new ArrayList<>();
-        for (String entry : archive.entries()) {
-            if (entry.startsWith("mod_") && entry.endsWith(".class") && entry.indexOf('/') < 0
-                    && !laterShape(archive, entry)) {
-                out.add(entry.substring(0, entry.length() - 6));
-            }
-        }
-        return out;
-    }
-
-    private static boolean laterShape(Archive archive, String entry) {
-        boolean[] found = new boolean[2];
-        try {
-            new ClassReader(archive.read(entry)).accept(new ClassVisitor(Opcodes.ASM9) {
-                @Override
-                public MethodVisitor visitMethod(int access, String name, String desc, String signature,
-                        String[] exceptions) {
-                    found[0] |= name.equals("load") && desc.equals("()V");
-                    found[1] |= name.equals("getVersion") && desc.equals("()Ljava/lang/String;");
-                    return null;
-                }
-            }, ClassReader.SKIP_CODE);
-        } catch (java.io.IOException error) {
-            throw new LoaderException("modloader.read", archive.fileName() + "!" + entry, error);
-        }
-        return found[0] && found[1];
     }
 
     private static synchronized SiteHandler handler() {

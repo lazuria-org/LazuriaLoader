@@ -13,8 +13,9 @@ import org.objectweb.asm.Opcodes;
 
 /**
  * Writes the bridge's empty mixin, {@code lazuli/loader/host/ornithe/mixin/GameClasses}, naming
- * every class of a remapped game JAR as a target: {@code MixinTargets GAME_JAR OUT_CLASS}. The class
- * file is version 49 like the game's, so applying it never raises a target's class file version.
+ * every class of a remapped game JAR as a target, plus any loader class a jar-mod may replace:
+ * {@code MixinTargets GAME_JAR OUT_CLASS [CLASS...]}. The class file is version 49 like the game's,
+ * so applying it never raises a target's class file version.
  */
 public final class MixinTargets {
     private static final int PRIORITY = 2_000_000_000;
@@ -29,6 +30,9 @@ public final class MixinTargets {
             if (entry.endsWith(".class") && !entry.startsWith("META-INF/")) {
                 targets.add(entry.substring(0, entry.length() - 6).replace('/', '.'));
             }
+        }
+        for (int i = 2; i < args.length; i++) {
+            targets.add(args[i].replace('/', '.'));
         }
         ClassWriter writer = new ClassWriter(0);
         writer.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT | Opcodes.ACC_SUPER,
