@@ -91,6 +91,11 @@ public final class JarModAdapter implements Adapter {
         }
         context.transforms().register("overlay", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.GAME,
                 replacements.navigableKeySet(), (name, bytes) -> replacements.get(name));
+        TreeMap<String, byte[]> definitions = definitions(precedence, mappings, context);
+        if (!definitions.isEmpty()) {
+            context.transforms().register("priority-definitions", ClassTransform.Phase.REPLACE, 0,
+                    ClassTransform.Scope.MOD, definitions.navigableKeySet(), (name, bytes) -> definitions.get(name));
+        }
         Archive addedArchive = context.derive("jarmods-added.jar", added, remapped, mergeOrder(jarMods, mappings));
         context.classPath().add(addedArchive);
         java.nio.file.Path source = context.environment().gameDir().resolve("lazuli-jarmods.jar");
@@ -107,6 +112,32 @@ public final class JarModAdapter implements Adapter {
             context.transforms().register("reflection-names-added", ClassTransform.Phase.PATCH, 0,
                     ClassTransform.Scope.MOD, classNames(added), reflection);
         }
+    }
+
+    /**
+     * The classes outside the game that a jar-mod and one {@code mods/} archive both hold: the
+     * class path serves the jar-mod's copy as the resource (the merged JAR's), and the
+     * {@code mods/} copy is what gets defined, as the jar-mod agent's priority class path does.
+     * Keyed by runtime name.
+     */
+    private static TreeMap<String, byte[]> definitions(ClassPrecedence precedence, Mappings mappings,
+            AdapterContext context) throws IOException {
+        TreeMap<String, byte[]> official = new TreeMap<>();
+        for (String entry : precedence.definitions.navigableKeySet()) {
+            official.put(entry, precedence.definitions.get(entry).bytes);
+        }
+        TreeMap<String, byte[]> out = new TreeMap<>();
+        if (official.isEmpty()) {
+            return out;
+        }
+        Archive remapped = mappings.remap(context.derive("jarmods-definitions-official.jar", official), "official");
+        for (String entry : remapped.entries()) {
+            if (entry.endsWith(".class")) {
+                out.put(entry.substring(0, entry.length() - 6), remapped.read(entry));
+                context.diagnostics().log(Severity.INFO, "define from mods/ " + entry);
+            }
+        }
+        return out;
     }
 
     /**

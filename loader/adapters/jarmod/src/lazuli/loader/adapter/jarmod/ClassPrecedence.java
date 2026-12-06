@@ -13,7 +13,9 @@ import lazuli.loader.spi.Archive;
  * <li>jar-mods merge into the game JAR in install order; a later copy replaces an earlier one
  * (MultiMC's jar-mod semantics);</li>
  * <li>a class in exactly one {@code mods/} archive beats the merged copy, or the game's own
- * class (the jar-mod agent's priority class path);</li>
+ * class (the jar-mod agent's priority class path), where the class is defined; a class outside
+ * the game keeps the merged copy as its resource ({@link #definitions}), since the merged JAR comes
+ * first on the class path and the agent swaps only the bytes it defines;</li>
  * <li>a class in two or more {@code mods/} archives keeps the merged copy when there is one.</li>
  * </ul>
  */
@@ -30,6 +32,11 @@ final class ClassPrecedence {
     }
 
     final TreeMap<String, Copy> winners = new TreeMap<>();
+    /**
+     * Classes outside the game where the defined copy is not the resource copy in {@link #winners}:
+     * the {@code mods/} copy, by entry name.
+     */
+    final TreeMap<String, Copy> definitions = new TreeMap<>();
     /** Classes several {@code mods/} archives contain, with no jar-mod copy: {@code class archive...}. */
     final List<String> ambiguous = new ArrayList<>();
 
@@ -58,9 +65,11 @@ final class ClassPrecedence {
             List<Archive> owners = modCopies.get(key);
             if (owners.size() == 1) {
                 String name = key.substring(0, key.length() - 6);
-                if (winners.containsKey(key) || gameClass.test(name)) {
-                    Archive only = owners.get(0);
+                Archive only = owners.get(0);
+                if (gameClass.test(name)) {
                     winners.put(key, new Copy(only.fileName(), only.read(key)));
+                } else if (winners.containsKey(key)) {
+                    definitions.put(key, new Copy(only.fileName(), only.read(key)));
                 }
             } else if (!winners.containsKey(key)) {
                 StringBuilder line = new StringBuilder(key);

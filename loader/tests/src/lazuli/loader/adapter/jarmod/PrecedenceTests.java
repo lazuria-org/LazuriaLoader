@@ -8,7 +8,10 @@ import java.util.TreeMap;
 import lazuli.loader.core.discovery.ArchiveFile;
 import lazuli.loader.spi.Archive;
 
-/** MultiMC's jar-mod order (last wins) and the jar-mod agent's single {@code mods/} copy rule. */
+/**
+ * MultiMC's jar-mod order (last wins) and the jar-mod agent's single {@code mods/} copy rule: the
+ * agent defines the {@code mods/} copy, the class path still serves the merged copy.
+ */
 public final class PrecedenceTests {
     private PrecedenceTests() {
     }
@@ -33,7 +36,10 @@ public final class PrecedenceTests {
         ClassPrecedence p = new ClassPrecedence(Arrays.asList(first, second), Arrays.asList(modA, modB),
                 n -> n.equals("w") || n.equals("v"));
         check(winner(p, "x").equals("second.zip:x"), "last jar-mod wins");
-        check(winner(p, "y").equals("a.zip:y"), "a single mods/ copy beats the jar-mods");
+        check(winner(p, "y").equals("second.zip:y"), "the merged copy stays the resource");
+        check(new String(p.definitions.get("y.class").bytes, StandardCharsets.UTF_8).equals("a.zip:y"),
+                "a single mods/ copy is what gets defined");
+        check(p.definitions.keySet().equals(Collections.singleton("y.class")), "definitions " + p.definitions.keySet());
         check(winner(p, "z").equals("second.zip:z") || winner(p, "z").equals("first.zip:z"), "two mods/ copies keep the jar");
         check(winner(p, "w").equals("second.zip:w"), "game class from the last jar-mod");
         check(winner(p, "v").equals("a.zip:v"), "a single mods/ copy of a game class beats the game");
