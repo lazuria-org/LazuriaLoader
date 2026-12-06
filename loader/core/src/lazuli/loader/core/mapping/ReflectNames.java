@@ -82,14 +82,16 @@ public final class ReflectNames {
         return official.substring(Math.max(official.lastIndexOf('.'), official.lastIndexOf('$')) + 1);
     }
 
+    /** Interned, as the JVM interns member names: code may compare them with {@code ==}. */
     public static String getName(Field field) {
         String official = member(field.getDeclaringClass(), field.getName(), null, false);
-        return official != null ? official : field.getName();
+        return official != null ? official.intern() : field.getName();
     }
 
+    /** Interned, as the JVM interns member names: code may compare them with {@code ==}. */
     public static String getName(Method method) {
         String official = member(method.getDeclaringClass(), method.getName(), Type.getMethodDescriptor(method), true);
-        return official != null ? official : method.getName();
+        return official != null ? official.intern() : method.getName();
     }
 
     private static String member(Class<?> owner, String name, String descriptor, boolean method) {
