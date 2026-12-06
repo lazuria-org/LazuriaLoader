@@ -70,6 +70,9 @@ public final class HostAdapter implements Adapter {
         context.classPath().add(context.derive("host-game-" + names + ".jar", gameClasses(names)));
         context.diagnostics().log(Severity.INFO, "host mode " + mode + ", join " + join + ", names " + namespace);
         listen(context, context.events(), join);
+        if (!mode.equals("off")) {
+            sideSplit(context);
+        }
         if (commands) {
             chatScan = new ChatCommandScan();
             context.transforms().register("chat-commands", ClassTransform.Phase.OBSERVE, 0, ClassTransform.Scope.ANY,
@@ -123,6 +126,31 @@ public final class HostAdapter implements Adapter {
                 }
             });
         }
+    }
+
+    /**
+     * Per-tick mod hooks for every player ({@link PlayerTicks}): the loader's in-game tick call site,
+     * and mods' keyboard and mouse checks, which a guest's pass must not see as the host's input.
+     */
+    private static void sideSplit(AdapterContext context) {
+        context.transforms().register("tick-hooks", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
+                java.util.Collections.singleton("ModLoader"), (name, bytes) -> PlayerTicks.rewrite(bytes, true));
+        context.transforms().register("guest-input", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, null,
+                (name, bytes) -> mentions(bytes, "org/lwjgl/input/") ? PlayerTicks.rewrite(bytes, false) : null);
+    }
+
+    private static boolean mentions(byte[] bytes, String text) {
+        byte[] needle = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        outer:
+        for (int i = 0; i + needle.length <= bytes.length; i++) {
+            for (int j = 0; j < needle.length; j++) {
+                if (bytes[i + j] != needle[j]) {
+                    continue outer;
+                }
+            }
+            return true;
+        }
+        return false;
     }
 
     /** The chat command scan, or {@code null} when the host's commands are off. */

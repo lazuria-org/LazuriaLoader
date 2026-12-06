@@ -27,6 +27,10 @@ public final class HostBridge implements HostHooks {
                     + "); set host.packet to a free id on the host and every guest");
         }
         ChatCommands.start(context);
+        SideSplit.start(context);
+        if (settings.hosting()) {
+            SideSplit.install(settings);
+        }
         GuestSync.settings = settings;
         GuestSync.minecraft = (Minecraft) minecraft;
         Proof.start(settings, (Minecraft) minecraft);

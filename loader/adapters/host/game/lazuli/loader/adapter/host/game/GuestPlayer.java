@@ -58,9 +58,12 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         }
     }
 
-    /** The guest's own tick, driven by a movement packet. */
+    /**
+     * The guest's own tick, driven by a movement packet, with the player context on this guest: mod
+     * code in the player's tick (player bases, armour and accessory effects) reads it as the local player.
+     */
     void movedTick() {
-        super.tick();
+        guest.host.as(this, super::tick);
     }
 
     @Override

@@ -103,4 +103,26 @@ public final class CommandTests {
         mv.visitEnd();
         return cw.toByteArray();
     }
+
+    /** The loader's tick call site and mods' input checks are rewritten; other calls stay. */
+    public static void testSideSplitRewritesHookSitesAndInput() {
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "ModLoader", null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "OnTick", "(LBaseMod;LMc;)Z", null, null);
+        mv.visitCode();
+        mv.visitIntInsn(Opcodes.BIPUSH, 42);
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, "org/lwjgl/input/Keyboard", "isKeyDown", "(I)Z", false);
+        mv.visitInsn(Opcodes.POP);
+        mv.visitVarInsn(Opcodes.ALOAD, 0);
+        mv.visitVarInsn(Opcodes.ALOAD, 1);
+        mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "BaseMod", "OnTickInGame", "(LMc;)Z", false);
+        mv.visitInsn(Opcodes.IRETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        byte[] out = lazuli.loader.adapter.host.PlayerTicks.rewrite(cw.toByteArray(), true);
+        String text = new String(out, java.nio.charset.StandardCharsets.ISO_8859_1);
+        check(text.contains("lazuli/loader/adapter/host/PlayerTicks") && text.contains("inGame"), "hook site");
+        check(text.contains("lazuli/loader/adapter/host/game/GuestInput") && text.contains("keyDown"), "input");
+        check(lazuli.loader.adapter.host.PlayerTicks.rewrite(chatClass(), true) == null, "unrelated class untouched");
+    }
 }

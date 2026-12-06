@@ -34,6 +34,8 @@ final class HostSettings {
     final boolean commands;
     final boolean unloadChunks;
     final String owners;
+    /** Mod classes whose per-tick hook runs once, for the host's player only. */
+    final String sideSplitOnce;
     final String name;
     final Diagnostics diagnostics;
 
@@ -66,6 +68,7 @@ final class HostSettings {
         commands = env.property("commands.singleplayer", "off").equals("on");
         unloadChunks = env.property("host.unload-chunks", "on").equals("on");
         owners = env.property("commands.owners", "");
+        sideSplitOnce = env.property("side-split.once", "");
         name = env.property("host.name", "Host");
         this.diagnostics = diagnostics;
     }
