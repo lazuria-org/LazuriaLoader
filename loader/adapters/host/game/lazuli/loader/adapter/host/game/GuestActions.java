@@ -60,7 +60,7 @@ final class GuestActions {
         World world = host.world;
         ItemStack held = p.inventory.getSelectedItem();
         SurvivalInteractionManager manager = manager(g);
-        g.lastUse = face == 255 ? new int[] {0, -1, 0} : new int[] {x, y, z};
+        g.lastUse = face == 255 ? Use.item(p.inventory.selectedSlot) : Use.block(x, y, z);
         if (face == 255) {
             if (held != null) {
                 host.as(p, () -> manager.useItem(p, world, held));
@@ -73,7 +73,7 @@ final class GuestActions {
             g.sendBlocks(WorldChanges.block(world, x, y, z));
             g.sendBlocks(WorldChanges.block(world, side[0], side[1], side[2]));
         }
-        g.lastUse = new int[] {0, -1, 0};
+        g.lastUse = Use.NONE;
         int slot = p.inventory.selectedSlot;
         ItemStack after = p.inventory.items[slot];
         p.inventory.items[slot] = after != null && after.size <= 0 ? null : ItemStack.copyOf(after);
@@ -90,7 +90,9 @@ final class GuestActions {
         if (action == 1) {
             g.host.as(p, () -> manager.attackEntity(p, target));
         } else {
+            g.lastUse = Use.entity(targetId);
             g.host.as(p, () -> manager.interactEntity(p, target));
+            g.lastUse = Use.NONE;
         }
     }
 

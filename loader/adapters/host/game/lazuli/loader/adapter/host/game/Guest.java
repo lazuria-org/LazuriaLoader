@@ -31,8 +31,13 @@ final class Guest {
     /** The menu class the guest's client says it has open, from the side channel. */
     String declaredMenu = "";
     boolean clicksRefused;
-    /** The block the guest's current action uses, {@code y = -1} for none: a menu it opens is replayed there. */
-    int[] lastUse = {0, -1, 0};
+    /**
+     * What the guest's current action uses, so a menu it opens can be replayed on the guest's client:
+     * {@link Use#BLOCK} x y z, {@link Use#ITEM} slot, {@link Use#ENTITY} id, or {@link Use#NONE}.
+     */
+    int[] lastUse = Use.NONE;
+    /** The block of the open menu, when a block opened it: its block entity is synced every tick. */
+    int[] menuBlock;
     /** The guest's own single-player interaction manager, so its mining state is its own. */
     net.minecraft.client.SurvivalInteractionManager manager;
 

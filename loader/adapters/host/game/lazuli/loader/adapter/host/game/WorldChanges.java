@@ -23,7 +23,8 @@ import net.minecraft.world.WorldEventListener;
  * The host world's listener, as an original server's world listener: block changes collected per
  * chunk and sent once per tick (one block, a list under ten, else the changed box as chunk data),
  * entities handed to the tracker, world events to guests nearby. Block entities go to guests as
- * their own save data whenever it changed: on the game's notice, and from a scan every 10 ticks.
+ * their own save data whenever it changed: on the game's notice, from a scan every 10 ticks, and
+ * every tick for a block whose menu a guest has open.
  */
 final class WorldChanges implements WorldEventListener {
     private final Host host;
@@ -136,6 +137,14 @@ final class WorldChanges implements WorldEventListener {
         if (host.ticks % 10 == 0) {
             for (Object be : world.blockEntities) {
                 touched.add((BlockEntity) be);
+            }
+        }
+        // a menu open on a block: its block entity every tick, so a mod screen's progress moves as in single player
+        for (Guest g : host.playing()) {
+            int[] at = g.menuBlock;
+            BlockEntity open = at == null ? null : world.getBlockEntity(at[1], at[2], at[3]);
+            if (open != null) {
+                touched.add(open);
             }
         }
         for (BlockEntity be : new ArrayList<>(touched)) {

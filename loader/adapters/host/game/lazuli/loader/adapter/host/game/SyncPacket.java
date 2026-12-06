@@ -119,14 +119,14 @@ public final class SyncPacket extends Packet {
         });
     }
 
-    /** The window id of a menu a mod opened, and the action that opened it: a block's place, or -1 y. */
+    /** The window id of a menu a mod opened, and the action that opened it ({@link Use}). */
     static SyncPacket menu(int windowId, String menuClass, int[] use) {
         return of(MENU, out -> {
             out.writeInt(windowId);
             out.writeUTF(menuClass);
-            out.writeInt(use[0]);
-            out.writeInt(use[1]);
-            out.writeInt(use[2]);
+            for (int i = 0; i < 4; i++) {
+                out.writeInt(use[i]);
+            }
         });
     }
 

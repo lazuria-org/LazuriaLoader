@@ -106,6 +106,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public void closeMenu() {
         menu.close(this);
         menu = playerMenu;
+        guest.menuBlock = null;
     }
 
     @Override
@@ -156,6 +157,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         }
         opened.networkId = nextWindowId();
         menu = opened;
+        guest.menuBlock = guest.lastUse[0] == Use.BLOCK ? guest.lastUse : null;
         guest.send(SyncPacket.menu(opened.networkId, opened.getClass().getName(), guest.lastUse));
         listen(opened);
     }
