@@ -109,6 +109,34 @@ public final class OfficialNamesTests {
         check(calls > 0, "client.started was injected");
     }
 
+    /**
+     * Every class of the official client maps to intermediary and back with the same member names:
+     * a member the mappings list without a client name (the world's biome source getter) keeps the
+     * name of the interface method it implements.
+     */
+    public static void testEveryClientClassRoundTripsThroughIntermediary() throws Exception {
+        RuntimeMappings mappings = official();
+        int classes = 0;
+        for (Map.Entry<String, byte[]> e : Jars.read(Paths.get(RunTests.inputs[3])).entrySet()) {
+            if (!e.getKey().endsWith(".class")) {
+                continue;
+            }
+            ClassNode original = new ClassNode();
+            new ClassReader(e.getValue()).accept(original, ClassReader.SKIP_CODE);
+            ClassNode back = new ClassNode();
+            new ClassReader(mappings.remapClass("intermediary", mappings.toNamespace("intermediary", e.getValue())))
+                    .accept(back, ClassReader.SKIP_CODE);
+            for (int i = 0; i < original.methods.size(); i++) {
+                MethodNode before = original.methods.get(i);
+                MethodNode after = back.methods.get(i);
+                check(after.name.equals(before.name) && after.desc.equals(before.desc), e.getKey() + ": "
+                        + before.name + before.desc + " came back as " + after.name + after.desc);
+            }
+            classes++;
+        }
+        check(classes > 500, "the client's classes were read: " + classes);
+    }
+
     private static FieldNode staticSelfArray(byte[] bytes, String owner) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, ClassReader.SKIP_CODE);

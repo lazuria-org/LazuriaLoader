@@ -70,18 +70,21 @@ public final class Names {
             return null;
         }
         MappingModel.ClassEntry entry = model.classNamed(from, owner);
+        MappingModel.MemberEntry member = null;
         if (entry != null) {
-            MappingModel.MemberEntry member = pivotDesc == null ? model.field(entry, from, name)
-                    : model.member(entry, from, name, pivotDesc, method);
-            if (member != null) {
+            member = pivotDesc == null ? model.field(entry, from, name) : model.member(entry, from, name, pivotDesc, method);
+            if (member != null && member.name(to) != null) {
                 return member;
             }
         }
+        // a member the mappings list without a name in the target namespace (a client method the
+        // server declares) takes the name of the member it overrides or implements, when one has it
         Hierarchy.Node node = hierarchy.node(owner);
         MappingModel.MemberEntry found = resolve(node.superName, name, pivotDesc, method, depth + 1);
-        for (int i = 0; found == null && i < node.interfaces.size(); i++) {
-            found = resolve(node.interfaces.get(i), name, pivotDesc, method, depth + 1);
+        for (int i = 0; (found == null || found.name(to) == null) && i < node.interfaces.size(); i++) {
+            MappingModel.MemberEntry next = resolve(node.interfaces.get(i), name, pivotDesc, method, depth + 1);
+            found = next != null && (found == null || next.name(to) != null) ? next : found;
         }
-        return found;
+        return found != null && (member == null || found.name(to) != null) ? found : member;
     }
 }
