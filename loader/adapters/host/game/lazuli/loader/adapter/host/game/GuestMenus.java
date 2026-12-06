@@ -1,0 +1,83 @@
+package lazuli.loader.adapter.host.game;
+
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
+import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.slot.CraftingResultSlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.CloseInventoryMenuPacket;
+import net.minecraft.network.packet.InventoryMenuClickSlotPacket;
+import net.minecraft.network.packet.InventoryMenuConfirmPacket;
+
+/**
+ * Menus run on the host; the guest's client shows a copy and sends clicks. A click runs the game's
+ * own menu code for the guest; when the result differs from what the guest predicted, the click is
+ * refused and the guest gets the whole content again, as the original server does. A guest whose
+ * client says it has another menu open than the host's (a mod's menu that opened on one side only)
+ * gets its clicks refused instead of applied to the wrong slots.
+ */
+final class GuestMenus {
+    private GuestMenus() {
+    }
+
+    static void click(Guest g, InventoryMenuClickSlotPacket packet) {
+        GuestPlayer p = g.player;
+        InventoryMenu menu = p.menu;
+        if (packet.menuId != menu.networkId || g.clicksRefused) {
+            return;
+        }
+        if (!g.declaredMenu.isEmpty() && !g.declaredMenu.equals(menu.getClass().getName())) {
+            g.host.log(g.name + " clicked in " + g.declaredMenu + " but has " + menu.getClass().getName() + " open");
+            refuse(g, packet);
+            return;
+        }
+        long before = g.host.conservation.count();
+        boolean crafting = packet.slot >= 0 && packet.slot < menu.slots.size()
+                && menu.getSlot(packet.slot) instanceof CraftingResultSlot;
+        ItemStack[] result = new ItemStack[1];
+        g.host.as(p, () -> result[0] = menu.onClickSlot(packet.slot, packet.clickData, packet.quickMove, p));
+        if (ItemStack.matches(packet.item, result[0])) {
+            g.send(new InventoryMenuConfirmPacket(packet.menuId, packet.interactionId, true));
+            p.quantityOnly = true;
+            menu.updateListeners();
+            p.quantityOnly = false;
+            p.sendCursor();
+        } else {
+            refuse(g, packet);
+        }
+        g.host.conservation.moved(g.name + " click " + packet.slot, before, crafting);
+    }
+
+    private static void refuse(Guest g, InventoryMenuClickSlotPacket packet) {
+        g.send(new InventoryMenuConfirmPacket(packet.menuId, packet.interactionId, false));
+        g.clicksRefused = true;
+        g.player.sendContent(g.player.menu);
+    }
+
+    static void close(Guest g) {
+        GuestPlayer p = g.player;
+        long before = g.host.conservation.count();
+        g.host.as(p, p::closeMenu);
+        g.host.conservation.moved(g.name + " close", before, false);
+    }
+
+    /**
+     * A screen opening while a guest's action runs: a menu screen is that guest's menu, kept on the
+     * host and mirrored; any screen is kept off the host's own display. Closing a screen closes the
+     * guest's menu.
+     */
+    static boolean captured(Host host, Screen screen) {
+        GuestPlayer p = host.context;
+        if (p == null) {
+            return false;
+        }
+        if (screen instanceof InventoryMenuScreen) {
+            p.adopt(((InventoryMenuScreen) screen).menu);
+        } else if (screen == null && p.menu != p.playerMenu) {
+            int id = p.menu.networkId;
+            p.closeMenu();
+            p.guest.send(new CloseInventoryMenuPacket(id));
+        }
+        return true;
+    }
+}
