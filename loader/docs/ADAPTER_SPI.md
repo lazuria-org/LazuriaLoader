@@ -108,7 +108,11 @@ bytes. Archives are read-only. `AdapterContext.derive(fileName, entries[, source
 archive from entries (a merged jar-mod set, a filtered copy); it can be remapped and added to the
 class path like a discovered one. `Archive.derivedFrom()` names the archive a derived one was made
 from (a remap's input, or the `source` passed to `derive`). `AdapterContext.gameClassBytes(name)`
-reads a game class file in the runtime namespace without defining it; it is `null` for anything
+reads a game class file in the runtime namespace without defining it;
+`Archive.entryOrder()` lists the entries in the order the file stores them, the order a mod loader
+walking its own archive sees, and `derive(fileName, entries, source, order)` writes a derived
+archive (and its class-path copy) in a given order; `jarmod` stores its added classes in MultiMC's
+merged-JAR order, so ModLoader initialises mods in the original order. it is `null` for anything
 that is not one of the game's own classes, which is how adapters tell game classes from others in
 every namespace.
 

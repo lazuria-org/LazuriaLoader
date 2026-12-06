@@ -91,9 +91,14 @@ public final class RuntimeMappings implements Mappings {
         List<RemapHook> list = hooks.getOrDefault(from, new ArrayList<>());
         TreeMap<String, byte[]> out = ArchiveRemap.remap(entries, archiveNames,
                 (path, bytes) -> chain(list, path, bytes, true), (name, bytes) -> chain(list, name, bytes, false));
-        Jars.write(cached, out);
+        List<String> order = new ArrayList<>();
+        for (String entry : archive.entryOrder()) {
+            boolean isClass = entry.endsWith(".class") && !entry.startsWith("META-INF/");
+            order.add(isClass ? archiveNames.mapClass(entry.substring(0, entry.length() - 6)) + ".class" : entry);
+        }
+        Jars.write(cached, out, order);
         return new ArchiveFile(archive.fileName() + "@" + source + ">" + runtime, cached,
-                Jars.sha256(Files.readAllBytes(cached)), Archive.Origin.DERIVED, archive.order(), out, archive);
+                Jars.sha256(Files.readAllBytes(cached)), Archive.Origin.DERIVED, archive.order(), out, archive, order);
     }
 
     private byte[] chain(List<RemapHook> list, String name, byte[] bytes, boolean resource) {

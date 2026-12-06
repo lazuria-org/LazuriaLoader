@@ -35,6 +35,15 @@ public interface Archive {
     /** Every entry name that is not a directory, in {@code String.compareTo} order. */
     List<String> entries();
 
+    /**
+     * Every entry name that is not a directory, in the order the archive file stores them: the order
+     * code that walks the archive with a zip reader sees. A derived archive keeps the order it was
+     * given, then the rest by name.
+     */
+    default List<String> entryOrder() {
+        return entries();
+    }
+
     boolean has(String entry);
 
     /** The entry's bytes; throws {@link java.io.FileNotFoundException} for a missing entry. */

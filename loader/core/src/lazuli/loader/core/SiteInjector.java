@@ -132,7 +132,7 @@ final class SiteInjector {
             }
             Path out = core.environment().cacheDir().resolve("classpath")
                     .resolve(String.format("%03d-%s.jar", i, archive.sha256()));
-            Jars.write(out, entries);
+            Jars.write(out, entries, archive.entryOrder());
             core.host().addToClassPath(out);
             core.report().line("classpath " + archive.fileName() + " as " + out.getFileName());
         }

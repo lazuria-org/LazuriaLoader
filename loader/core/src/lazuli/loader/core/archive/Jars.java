@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.zip.ZipEntry;
@@ -33,11 +34,19 @@ public final class Jars {
     }
 
     public static TreeMap<String, byte[]> read(InputStream in, String label) throws IOException {
+        return read(in, label, null);
+    }
+
+    /** {@link #read(InputStream, String)}, adding each entry name to {@code stored} in the order the archive stores it. */
+    public static TreeMap<String, byte[]> read(InputStream in, String label, List<String> stored) throws IOException {
         TreeMap<String, byte[]> entries = new TreeMap<>();
         ZipInputStream zip = new ZipInputStream(in);
         for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
             if (!entry.isDirectory() && entries.put(entry.getName(), drain(zip)) != null) {
                 throw new IOException(label + ": duplicate entry " + entry.getName());
+            }
+            if (!entry.isDirectory() && stored != null) {
+                stored.add(entry.getName());
             }
         }
         return entries;
@@ -45,20 +54,42 @@ public final class Jars {
 
     /** Writes the entries in name order with fixed timestamps, through a temporary file. */
     public static void write(Path target, Map<String, byte[]> entries) throws IOException {
+        write(target, entries, null);
+    }
+
+    /**
+     * Writes the entries named in {@code order} first, in that order, then the rest in name order,
+     * with fixed timestamps, through a temporary file. Code that walks an archive (a mod loader
+     * reading its own archive) sees the entries in this order.
+     */
+    public static void write(Path target, Map<String, byte[]> entries, List<String> order) throws IOException {
         Files.createDirectories(target.toAbsolutePath().getParent());
         Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
         try (OutputStream file = Files.newOutputStream(temporary);
                 ZipOutputStream zip = new ZipOutputStream(file)) {
-            TreeMap<String, byte[]> sorted = new TreeMap<>(entries);
-            for (String name : sorted.navigableKeySet()) {
+            for (String name : ordered(entries, order)) {
                 ZipEntry zipEntry = new ZipEntry(name);
                 zipEntry.setTime(FIXED_TIME);
                 zip.putNextEntry(zipEntry);
-                zip.write(sorted.get(name));
+                zip.write(entries.get(name));
                 zip.closeEntry();
             }
         }
         Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /** The names of {@code entries}: those {@code order} lists, in its order, then the rest sorted. */
+    public static List<String> ordered(Map<String, byte[]> entries, List<String> order) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        if (order != null) {
+            for (String name : order) {
+                if (entries.containsKey(name)) {
+                    out.add(name);
+                }
+            }
+        }
+        out.addAll(new TreeMap<>(entries).navigableKeySet());
+        return new java.util.ArrayList<>(out);
     }
 
     public static byte[] drain(InputStream in) throws IOException {

@@ -44,6 +44,16 @@ public interface AdapterContext {
     }
 
     /**
+     * {@link #derive(String, SortedMap, Archive)} whose file stores the entries {@code order} names
+     * first, in that order ({@link Archive#entryOrder}), as an original archive the derived one
+     * stands for did.
+     */
+    default Archive derive(String fileName, SortedMap<String, byte[]> entries, Archive source,
+            java.util.List<String> order) {
+        return derive(fileName, entries, source);
+    }
+
+    /**
      * A game class file in the runtime namespace as the host loads it, before any transform, or
      * {@code null}. Reading it never defines the class.
      */

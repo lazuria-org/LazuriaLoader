@@ -40,6 +40,29 @@ public final class PrecedenceTests {
         check(p.ambiguous.equals(Collections.singletonList("u.class a.zip b.zip")), "ambiguous " + p.ambiguous);
     }
 
+    /** MultiMC writes the last jar-mod's entries first, each archive in its stored order. */
+    public static void testMergeOrderFollowsMultiMc() throws Exception {
+        TreeMap<String, byte[]> one = new TreeMap<>();
+        TreeMap<String, byte[]> two = new TreeMap<>();
+        for (String c : new String[] {"mod_B", "mod_A", "x"}) {
+            one.put(c + ".class", new byte[0]);
+        }
+        for (String c : new String[] {"mod_C", "x"}) {
+            two.put(c + ".class", new byte[0]);
+        }
+        Archive first = new ArchiveFile("first.zip", Paths.get("first.zip"), "1", Archive.Origin.JARMODS, 0, one, null,
+                Arrays.asList("mod_B.class", "mod_A.class", "x.class"));
+        Archive second = new ArchiveFile("second.zip", Paths.get("second.zip"), "2", Archive.Origin.JARMODS, 1, two,
+                null, Arrays.asList("x.class", "mod_C.class"));
+        lazuli.loader.core.mapping.RuntimeMappings same = new lazuli.loader.core.mapping.RuntimeMappings(
+                "clientOfficial", "clientOfficial", n -> null, java.nio.file.Files.createTempDirectory("lazuli-order"));
+        check(JarModAdapter.mergeOrder(Arrays.asList(first, second), same).equals(Arrays.asList("x.class",
+                "mod_C.class", "mod_B.class", "mod_A.class")), "order " + JarModAdapter.mergeOrder(
+                Arrays.asList(first, second), same));
+        check(first.entryOrder().get(0).equals("mod_B.class") && first.entries().get(0).equals("mod_A.class"),
+                "stored order and name order");
+    }
+
     private static void check(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);

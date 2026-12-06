@@ -105,12 +105,17 @@ final class CoreContext implements AdapterContext {
 
     @Override
     public Archive derive(String fileName, SortedMap<String, byte[]> entries, Archive source) {
+        return derive(fileName, entries, source, null);
+    }
+
+    @Override
+    public Archive derive(String fileName, SortedMap<String, byte[]> entries, Archive source, List<String> order) {
         try {
             TreeMap<String, byte[]> copy = new TreeMap<>(entries);
             Path file = core.environment().cacheDir().resolve("derived").resolve(adapter.id() + "-" + fileName);
-            Jars.write(file, copy);
+            Jars.write(file, copy, order);
             return new ArchiveFile(fileName, file, Jars.sha256(Files.readAllBytes(file)), Archive.Origin.DERIVED,
-                    0, copy, source);
+                    0, copy, source, order);
         } catch (IOException error) {
             throw new LoaderException("derive.io", fileName + ": " + error, error);
         }

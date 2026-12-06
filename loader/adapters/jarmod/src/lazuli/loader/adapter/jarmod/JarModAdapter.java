@@ -19,7 +19,8 @@ import lazuli.loader.spi.Severity;
  * together from official names; copies of game classes (the classes the host says are the game's
  * own, {@link AdapterContext#gameClassBytes}) replace those classes ({@code REPLACE}),
  * and so do copies of classes the loader itself ships (the server's ModLoader API), so the
- * player's own class runs; other classes join the class path ahead of mods. Their reflective
+ * player's own class runs; other classes join the class path ahead of mods, stored in the order
+ * MultiMC's merged JAR has them ({@link #mergeOrder}). Their reflective
  * lookups of official names go through the mappings.
  */
 public final class JarModAdapter implements Adapter {
@@ -89,7 +90,7 @@ public final class JarModAdapter implements Adapter {
         }
         context.transforms().register("overlay", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.GAME,
                 replacements.navigableKeySet(), (name, bytes) -> replacements.get(name));
-        context.classPath().add(context.derive("jarmods-added.jar", added, remapped));
+        context.classPath().add(context.derive("jarmods-added.jar", added, remapped, mergeOrder(jarMods, mappings)));
         ClassTransform reflection = mappings.reflectionNames("official");
         if (reflection != null) {
             context.transforms().register("reflection-names", ClassTransform.Phase.PATCH, 0,
@@ -97,6 +98,23 @@ public final class JarModAdapter implements Adapter {
             context.transforms().register("reflection-names-added", ClassTransform.Phase.PATCH, 0,
                     ClassTransform.Scope.MOD, classNames(added), reflection);
         }
+    }
+
+    /**
+     * The order MultiMC's merged JAR stores entries in: the last jar-mod's entries first, each
+     * archive in its own stored order, an entry already taken skipped; in runtime names. A
+     * ModLoader that walks its own archive finds its mods in this order.
+     */
+    static List<String> mergeOrder(List<Archive> jarMods, Mappings mappings) {
+        java.util.LinkedHashSet<String> order = new java.util.LinkedHashSet<>();
+        for (int i = jarMods.size() - 1; i >= 0; i--) {
+            for (String entry : jarMods.get(i).entryOrder()) {
+                boolean isClass = entry.endsWith(".class") && !entry.startsWith("META-INF/");
+                order.add(isClass ? mappings.mapClass("official", entry.substring(0, entry.length() - 6)) + ".class"
+                        : entry);
+            }
+        }
+        return new ArrayList<>(order);
     }
 
     private static List<String> classNames(TreeMap<String, byte[]> entries) {
