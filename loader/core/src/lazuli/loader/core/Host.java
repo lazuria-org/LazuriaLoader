@@ -26,4 +26,12 @@ public interface Host {
 
     /** Makes an archive loadable by the game class loader, after the ones added before. */
     void addToClassPath(Path archive);
+
+    /**
+     * Whether the host writes every patched game class with its stack map frames computed anew (Mixin
+     * does), so a branching hook patch may go into a class of any version.
+     */
+    default boolean computesFrames() {
+        return false;
+    }
 }

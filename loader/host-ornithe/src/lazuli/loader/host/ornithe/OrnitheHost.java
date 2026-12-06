@@ -24,6 +24,12 @@ final class OrnitheHost implements Host {
         return environment;
     }
 
+    /** Mixin writes every class it transformed with COMPUTE_FRAMES; the hook patches apply in its pipeline. */
+    @Override
+    public boolean computesFrames() {
+        return true;
+    }
+
     @Override
     public String runtimeNamespace() {
         return FabricLoader.getInstance().getMappingResolver().getCurrentRuntimeNamespace();

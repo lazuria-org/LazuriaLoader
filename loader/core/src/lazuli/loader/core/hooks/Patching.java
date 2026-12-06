@@ -155,13 +155,17 @@ public final class Patching {
         return out;
     }
 
+    /** Set by a host that writes patched classes with their frames computed anew ({@code Host.computesFrames}). */
+    public static volatile boolean framesComputed;
+
     /**
      * Branching patches add no stack map frame. Class files up to version 50 still verify: 49 has no
      * frames, and the JVM verifies 50 by inference when its frames do not check (Mixin raises the
-     * game's 49 to 50 when it applies).
+     * game's 49 to 50 when it applies). A newer class (a jar-mod's build of a game class) takes a
+     * branching patch only on a host that computes frames when it writes the class.
      */
     public static void requireNoFrames(ClassNode c, String site) {
-        if ((c.version & 0xFFFF) > Opcodes.V1_6) {
+        if ((c.version & 0xFFFF) > Opcodes.V1_6 && !framesComputed) {
             throw new LoaderException("hooks.frames", site + ": " + c.name + " has class file version "
                     + (c.version & 0xFFFF) + "; branching patches need version 50 or lower");
         }
