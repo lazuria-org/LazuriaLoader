@@ -50,7 +50,7 @@ final class PatchEmitter {
         if (site.result.equals("int-return")) {
             s.append("        int value = m.maxLocals++;\n");
         }
-        if (site.result.equals("object-if-set") || site.point.equals("wrap-invoke")) {
+        if (site.result.equals("object-if-set") || site.result.equals("cancel") || site.point.equals("wrap-invoke")) {
             s.append("        Patching.requireNoFrames(c, ").append(id).append(");\n");
         }
         String owner = "null";
@@ -93,6 +93,12 @@ final class PatchEmitter {
                     .append(q(Types.internal(Types.returnType(in.descriptor)))).append("));\n")
                     .append("            list.add(new InsnNode(Opcodes.ARETURN));\n")
                     .append("            list.add(keep);\n            list.add(new InsnNode(Opcodes.POP));\n");
+        }
+        if (site.result.equals("cancel")) {
+            s.append("            LabelNode keep = new LabelNode();\n")
+                    .append("            list.add(new JumpInsnNode(Opcodes.IFEQ, keep));\n")
+                    .append("            list.add(Patching.returnDefault(m));\n")
+                    .append("            list.add(keep);\n");
         }
         String insert = site.point.equals("after-invoke") ? "insert" : "insertBefore";
         s.append("            m.instructions.").append(insert).append("(at, list);\n        }\n")

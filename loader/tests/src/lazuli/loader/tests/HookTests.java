@@ -72,6 +72,33 @@ public final class HookTests {
         check(writer.toByteArray().length > 0, site.id + ": write");
     }
 
+    /** A {@code cancel} site returns from its void method when the dispatcher says so, before the body. */
+    public static void testCancelSiteReturnsBeforeTheBody() throws Exception {
+        Map<String, byte[]> client = Jars.read(Paths.get(RunTests.inputs[1]));
+        SiteSet sites = sites();
+        for (SiteInfo site : sites.sites()) {
+            if (!site.id.equals("client.screen-open")) {
+                continue;
+            }
+            ClassNode node = new ClassNode();
+            new ClassReader(client.get(site.owner + ".class")).accept(node, 0);
+            sites.apply(site.id, node);
+            for (MethodNode method : node.methods) {
+                AbstractInsnNode call = method.instructions.getFirst();
+                while (call != null && !(call instanceof MethodInsnNode
+                        && ((MethodInsnNode) call).name.equals("client_screen_open"))) {
+                    call = call.getNext();
+                }
+                if (call != null) {
+                    check(call.getNext().getOpcode() == Opcodes.IFEQ, "cancel tests the dispatcher's answer");
+                    check(call.getNext().getNext().getOpcode() == Opcodes.RETURN, "cancel returns at once");
+                    return;
+                }
+            }
+        }
+        throw new AssertionError("no client.screen-open site");
+    }
+
     public static void testLazuliTableHasARowPerSiteAndSide() throws Exception {
         List<String> rows = Files.readAllLines(Paths.get(RunTests.inputs[2]), StandardCharsets.UTF_8);
         check(rows.get(0).equals("lazuli-hook-sites 0 b1.7.3"), "header " + rows.get(0));

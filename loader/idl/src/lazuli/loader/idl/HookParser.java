@@ -9,7 +9,7 @@ import java.util.Set;
 public final class HookParser {
     private static final Set<String> SIDES = new HashSet<>(Arrays.asList("server", "client", "both"));
     private static final Set<String> RESULTS =
-            new HashSet<>(Arrays.asList("none", "object-if-set", "int-return", "int-arg"));
+            new HashSet<>(Arrays.asList("none", "object-if-set", "int-return", "int-arg", "cancel"));
 
     private HookParser() {
     }
@@ -170,6 +170,9 @@ public final class HookParser {
             boolean intArg = !site.pass.isEmpty() && site.pass.get(0).kind.equals("arg");
             if (site.result.equals("int-arg") && (!site.point.equals("head") || !intArg)) {
                 throw new IllegalArgumentException("line " + site.line + ": int-arg needs head and a first arg pass");
+            }
+            if (site.result.equals("cancel") && !site.point.equals("head")) {
+                throw new IllegalArgumentException("line " + site.line + ": cancel needs head");
             }
             if (site.point.equals("wrap-invoke") && !site.result.equals("none")) {
                 throw new IllegalArgumentException("line " + site.line + ": wrap-invoke takes no result");

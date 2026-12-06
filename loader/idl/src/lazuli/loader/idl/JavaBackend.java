@@ -52,7 +52,8 @@ public final class JavaBackend {
 
     static String dispatcherDescriptor(HookSpec.Site site, Resolver r) {
         String ret = site.result.equals("int-return") || site.result.equals("int-arg") ? "I"
-                : site.result.equals("object-if-set") ? "Ljava/lang/Object;" : site.point.equals("wrap-invoke") ? "Z" : "V";
+                : site.result.equals("object-if-set") ? "Ljava/lang/Object;"
+                : site.point.equals("wrap-invoke") || site.result.equals("cancel") ? "Z" : "V";
         return "(" + String.join("", passTypes(site, r)) + ")" + ret;
     }
 
@@ -90,7 +91,7 @@ public final class JavaBackend {
                         .append(") {\n        Object result = ").append(fire).append(".result();\n")
                         .append("        return result instanceof Integer ? ((Integer) result).intValue() : ")
                         .append(value).append(";\n    }\n");
-            } else if (site.point.equals("wrap-invoke")) {
+            } else if (site.point.equals("wrap-invoke") || site.result.equals("cancel")) {
                 s.append("    public static boolean ").append(dispatcher(site)).append('(').append(params)
                         .append(") {\n        return Boolean.TRUE.equals(").append(fire).append(".result());\n    }\n");
             } else if (site.result.equals("object-if-set")) {

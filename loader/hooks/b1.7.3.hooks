@@ -164,6 +164,14 @@ site world.chunk-saved both
   at head
   pass field dir arg 2
 
+# Hosting a world for guests (host.mode): menus a guest's action opens
+site client.screen-open client
+  from lazuli:host
+  in net/minecraft/client/Minecraft#openScreen(Lnet/minecraft/client/gui/screen/Screen;)V
+  at head
+  pass this arg 1
+  result cancel
+
 # Private members adapters reach
 access registry.packet both
   static net/minecraft/network/packet/Packet#register(IZZLjava/lang/Class;)V

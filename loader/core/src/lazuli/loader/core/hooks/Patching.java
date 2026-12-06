@@ -8,6 +8,7 @@ import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
@@ -125,6 +126,33 @@ public final class Patching {
             slot += params[i].getSize();
         }
         return new VarInsnNode(params[index - 1].getOpcode(Opcodes.ISTORE), slot);
+    }
+
+    /** Returns from the method with its return type's zero value: a {@code cancel} result. */
+    public static InsnList returnDefault(MethodNode m) {
+        Type type = Type.getReturnType(m.desc);
+        InsnList out = new InsnList();
+        switch (type.getSort()) {
+            case Type.VOID:
+                break;
+            case Type.LONG:
+                out.add(new InsnNode(Opcodes.LCONST_0));
+                break;
+            case Type.FLOAT:
+                out.add(new InsnNode(Opcodes.FCONST_0));
+                break;
+            case Type.DOUBLE:
+                out.add(new InsnNode(Opcodes.DCONST_0));
+                break;
+            case Type.OBJECT:
+            case Type.ARRAY:
+                out.add(new InsnNode(Opcodes.ACONST_NULL));
+                break;
+            default:
+                out.add(new InsnNode(Opcodes.ICONST_0));
+        }
+        out.add(new InsnNode(type.getOpcode(Opcodes.IRETURN)));
+        return out;
     }
 
     /**

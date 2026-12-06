@@ -37,7 +37,7 @@ site <event-id> server|client|both
   in <owner>#<method><descriptor>    # the method that holds the site
   at <point>
   pass <value> ...                   # what the dispatcher receives, in order
-  result none|object-if-set|int-return
+  result none|object-if-set|int-return|int-arg|cancel
 ```
 
 Points:
@@ -70,6 +70,7 @@ Results:
 | `object-if-set` | the event result | returns it (cast to the method's return type) when not null; needs a class file of version 50 or lower, since the patch adds no stack map frame (49 has none; the JVM verifies 50 by inference) |
 | `int-return` | `int` | at a `return` point, passes the returned int last and returns the dispatcher's int (the event result, or the original value) |
 | `int-arg` | `int` | at `head`, with an `int` `arg` passed first: stores the dispatcher's int (the event result, or the original value) back into that parameter before the method body runs |
+| `cancel` | `boolean` | at `head`: returns from the method at once, with the return type's zero value, when a listener set the event result to `Boolean.TRUE`; the same class file limit as `object-if-set` |
 
 A `wrap-invoke` site takes no `result`: its dispatcher returns `boolean`, true when a listener set
 the event result to `Boolean.TRUE`. Like `object-if-set`, it branches, so it needs a class file of
