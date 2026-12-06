@@ -144,7 +144,7 @@ public final class Build {
                 String game = (ns.equals("official") ? dep("game-" + side) : inter.get(side)).toString();
                 List<String> targets = new ArrayList<>(Arrays.asList(game, mixins.toString(),
                         ns.equals("official") ? "Official" : ""));
-                if (side.equals("server") && ns.equals("intermediary")) {
+                if (side.equals("server")) {
                     targets.add(ml.toString());
                 }
                 run(cp(asm, spi, launch, core, hostTools), "lazuli.loader.host.ornithe.tools.MixinTargets",
