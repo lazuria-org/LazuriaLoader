@@ -4,9 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -22,13 +20,17 @@ final class AccessLists {
     private final Path dir;
     boolean whitelistOn;
 
-    AccessLists(Path dir) {
+    AccessLists(Path dir, boolean whiteList) throws IOException {
         this.dir = dir;
+        if (read("lazuli-host.properties").contains("white-list=true") && !whiteList) {
+            throw new IOException("lazuli-host.properties turns the white list on, but that setting moved to "
+                    + "server.properties (white-list=true); move it there and delete lazuli-host.properties");
+        }
         ops = read("ops.txt");
         whitelist = read("white-list.txt");
         bannedNames = read("banned-players.txt");
         bannedAddresses = read("banned-ips.txt");
-        whitelistOn = read("lazuli-host.properties").contains("white-list=true");
+        whitelistOn = whiteList;
     }
 
     private Set<String> read(String name) {
@@ -53,9 +55,25 @@ final class AccessLists {
         write("white-list.txt", whitelist);
         write("banned-players.txt", bannedNames);
         write("banned-ips.txt", bannedAddresses);
-        List<String> properties = new ArrayList<>();
-        properties.add("white-list=" + whitelistOn);
-        write("lazuli-host.properties", properties);
+    }
+
+    /** {@code whitelist reload}: the white list as the file now says. */
+    void reload() {
+        whitelist.clear();
+        whitelist.addAll(read("white-list.txt"));
+    }
+
+    /** {@code whitelist on|off}: the official server sets the key and writes server.properties back. */
+    void whitelist(boolean on) {
+        whitelistOn = on;
+        lazuli.loader.spi.Environment env = lazuli.loader.core.config.ConfiguredEnvironment.active();
+        if (env instanceof lazuli.loader.core.config.ConfiguredEnvironment) {
+            lazuli.loader.core.config.ServerPropertiesFile file =
+                    ((lazuli.loader.core.config.ConfiguredEnvironment) env).serverProperties();
+            if (file != null) {
+                file.set("white-list", String.valueOf(on));
+            }
+        }
     }
 
     private void write(String name, java.util.Collection<String> lines) {

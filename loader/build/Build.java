@@ -135,8 +135,8 @@ public final class Build {
         Map<String, byte[]> hostGame = hostGame(tools, cp(asm, spi, launch, core, hooks, wideIds, hostSpi,
                 named.get("client")), named.get("client"));
         Path tests = compile("tests", cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon,
-                mlClient), "loader/tests/src");
-        run(cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient, tests),
+                mlClient, hostSpi), "loader/tests/src");
+        run(cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient, hostSpi, tests),
                 "lazuli.loader.tests.RunTests",
                 inter.get("server").toString(), inter.get("client").toString(), gen.resolve("lazuli-hooks-b1.7.3.tsv")
                         .toString(), dep("game-client").toString(), dep("calamus").toString(), dep("game-server").toString());

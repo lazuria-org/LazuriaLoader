@@ -172,11 +172,18 @@ site client.screen-open client
   pass this arg 1
   result cancel
 
+site world.mob-spawns client
+  from lazuli:host
+  in net/minecraft/world/World#setAllowedMobSpawns(ZZ)V
+  at return
+  pass this
+
 site world.saving client
   from lazuli:host
   in net/minecraft/world/World#save(ZLnet/minecraft/util/ProgressListener;)V
   at head
   pass this
+  result cancel
 
 site world.entity-event client
   from lazuli:host
@@ -208,6 +215,20 @@ site client.mining-stop client
   in net/minecraft/client/Minecraft#handleMouseDown(IZ)V
   at wrap-invoke net/minecraft/client/ClientPlayerInteractionManager#stopMiningBlock()V
   pass this
+
+site client.chat-send client
+  from lazuli:host
+  in net/minecraft/client/entity/mob/player/ClientPlayerEntity#sendChat(Ljava/lang/String;)V
+  at head
+  pass this arg 1
+  result cancel
+
+site client.chat-line client
+  from lazuli:host
+  in net/minecraft/client/gui/GameGui#addChatMessage(Ljava/lang/String;)V
+  at head
+  pass this arg 1
+  result cancel
 
 # Private members adapters reach
 access registry.packet both
@@ -377,3 +398,12 @@ access world.storage client
 
 access slot.inventory client
   field net/minecraft/inventory/slot/InventorySlot#inventory
+
+access client.send-chat client
+  virtual net/minecraft/client/entity/mob/player/ClientPlayerEntity#sendChat(Ljava/lang/String;)V
+
+access world.hostile-spawns client
+  field net/minecraft/world/World#spawnAnimals
+
+access world.peaceful-spawns client
+  field net/minecraft/world/World#spawnMonsters

@@ -16,8 +16,17 @@ public interface HostHooks {
     /** A screen about to open; true when it must not open (a menu a guest's action opened). */
     boolean screen(Object minecraft, Object screen);
 
-    /** A world about to save. */
-    void saving(Object world);
+    /** A world about to save; true when it must not ({@code save-off}). */
+    boolean saving(Object world);
+
+    /** The local player sends a chat line; true when the host answered it (the mods' chain must not run). */
+    boolean chatSend(Object player, Object text);
+
+    /** A line about to show in the local chat; true when it belongs to a guest whose action runs now. */
+    boolean chatLine(Object text);
+
+    /** The game just set which mobs spawn: a dedicated host applies spawn-monsters and spawn-animals. */
+    void mobSpawns(Object world);
 
     /** An entity event ({@code World.doEntityEvent}). */
     void entityEvent(Object world, Object entity, byte event);

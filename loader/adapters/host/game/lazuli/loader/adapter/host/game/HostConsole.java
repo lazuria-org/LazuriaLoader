@@ -8,17 +8,18 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.network.packet.ChatMessagePacket;
 
 /**
- * Chat and commands. A dedicated host reads commands from standard input; guests that are ops use
- * them from chat with a slash. Commands run on the game thread, in the host's tick.
+ * Chat and commands. A dedicated host reads console commands from standard input; players type
+ * commands in chat with a slash ({@link HostCommands}). On a LAN host the host's own chat is the
+ * console: its lines reach every guest. Everything runs on the game thread, in the host's tick.
  */
 final class HostConsole {
     private final Host host;
-    private final HostCommands commands;
+    final HostCommands commands;
     private final ConcurrentLinkedQueue<String> input = new ConcurrentLinkedQueue<>();
 
     HostConsole(Host host) {
         this.host = host;
-        this.commands = new HostCommands(host, this);
+        this.commands = new HostCommands(host);
         if (host.settings.dedicated()) {
             Thread reader = new Thread(this::read, "Host console");
             reader.setDaemon(true);
@@ -39,48 +40,59 @@ final class HostConsole {
     void process() {
         for (String line; (line = input.poll()) != null;) {
             if (!line.trim().isEmpty()) {
-                commands.run(null, line.trim());
+                commands.console(line.trim());
             }
         }
     }
 
+    /** A guest's chat packet, checked as the official server checks it. */
     void chat(Guest from, String message) {
         if (message.length() > 100) {
             from.kick("Chat message too long");
             return;
         }
         String text = message.trim();
-        if (text.startsWith("/")) {
-            host.log(from.name + " issued server command: " + text);
-            commands.run(from, text.substring(1));
-            return;
-        }
         for (char c : text.toCharArray()) {
             if (c == '§' || c < ' ') {
                 from.kick("Illegal characters in chat");
                 return;
             }
         }
+        if (text.startsWith("/")) {
+            commands.player(CommandSource.guest(host, from), text);
+            return;
+        }
         broadcast("<" + from.name + "> " + text);
     }
 
+    /**
+     * The host's own player chats: a command is routed (true when the host answered it); a line
+     * reaches every guest on a LAN host.
+     */
+    boolean localChat(String text) {
+        if (text.startsWith("/")) {
+            return commands.player(CommandSource.local(host), text);
+        }
+        if (host.net == null) {
+            return false;
+        }
+        broadcast("<" + host.mc.player.name + "> " + text);
+        return true;
+    }
+
     void broadcast(String message) {
-        host.log(message);
+        broadcast(message, true);
+    }
+
+    /** A chat line to every guest and the host's own screen; logged unless the caller logged it. */
+    void broadcast(String message, boolean log) {
+        if (log) {
+            host.log(message);
+        }
         ChatMessagePacket packet = new ChatMessagePacket(message);
         for (Guest g : host.playing()) {
             g.send(packet);
         }
-        if (host.hidden == null && host.mc.gui != null) {
-            host.mc.gui.addChatMessage(message);
-        }
-    }
-
-    /** A reply to a guest's command, or a console line. */
-    void reply(Guest to, String message) {
-        if (to == null) {
-            System.out.println(message);
-        } else {
-            to.send(new ChatMessagePacket("§7" + message));
-        }
+        host.localChat(message);
     }
 }

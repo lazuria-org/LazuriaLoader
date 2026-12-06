@@ -37,6 +37,8 @@ final class Host {
     final Entity hidden;
     /** The guest whose action runs now; the game's player context points at it. */
     GuestPlayer context;
+    /** {@code save-off}: the world does not save until {@code save-on}. */
+    boolean savingOff;
     long ticks;
     private long stopAt = Long.MAX_VALUE;
 
@@ -46,13 +48,13 @@ final class Host {
         this.settings = settings;
         this.hidden = settings.dedicated() ? mc.player : null;
         this.files = new PlayerFiles(world, settings);
-        this.lists = new AccessLists(settings.gameDir);
+        this.lists = new AccessLists(settings.gameDir, settings.whiteList);
         this.console = new HostConsole(this);
         world.addEventListener(changes);
         for (Object e : world.entities) {
             entities.add((Entity) e);
         }
-        this.net = new HostNet(this);
+        this.net = settings.hosting() ? new HostNet(this) : null;
     }
 
     static void tick(Minecraft mc, HostSettings settings) {
@@ -62,11 +64,11 @@ final class Host {
             running.close("Server closed");
             running = null;
         }
-        if (running == null && single && settings.hosting()) {
+        if (running == null && single && (settings.hosting() || settings.commands)) {
             try {
                 running = new Host(mc, world, settings);
             } catch (java.io.IOException error) {
-                settings.diagnostics.log(Severity.ERROR, "cannot host on port " + settings.port + ": " + error);
+                settings.diagnostics.log(Severity.ERROR, "cannot host (port " + settings.port + "): " + error);
                 settings.diagnostics.report(Severity.ERROR, "host.listen", String.valueOf(settings.port), error.toString());
                 return;
             }
@@ -81,7 +83,7 @@ final class Host {
         if (hidden != null) {
             world.players.remove(hidden);
         }
-        for (Socket socket; (socket = net.accepted()) != null;) {
+        for (Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
                 guests.add(new Guest(this, socket));
             } catch (java.io.IOException error) {
@@ -156,13 +158,18 @@ final class Host {
     }
 
     /** Before the world saves: guests' files, and the client's own player first in line (its slot in level.dat). */
-    void saving() {
+    /** Returns true when saving is off ({@code save-off}): the save does not happen. */
+    boolean saving() {
+        if (savingOff) {
+            return true;
+        }
         for (Guest g : playing()) {
             files.save(g.player);
         }
         if (hidden != null && !world.players.contains(hidden)) {
             players(world).add(0, hidden);
         }
+        return false;
     }
 
     @SuppressWarnings("unchecked")
@@ -170,7 +177,12 @@ final class Host {
         return (List<Object>) world.players;
     }
 
+    /** A dedicated host stops; a LAN host stops serving and its own game goes on. */
     void requestStop() {
+        if (!settings.dedicated()) {
+            close("Server closed");
+            return;
+        }
         if (stopAt == Long.MAX_VALUE) {
             log("Stopping server");
             close("Server closed");
@@ -194,13 +206,42 @@ final class Host {
         }
         if (stopAt == Long.MAX_VALUE) {
             world.removeEventListener(changes);
-            net.close();
+            if (net != null) {
+                net.close();
+            }
         }
     }
 
     void log(String message) {
         settings.diagnostics.log(Severity.INFO, message);
         System.out.println("[host] " + message);
+        if (settings.dedicated()) {
+            ServerLog.write(settings.gameDir, message);
+        }
+    }
+
+    /** A chat line on the host's own screen (none on a dedicated host). */
+    void localChat(String message) {
+        if (hidden == null && mc.gui != null && mc.player != null) {
+            HostBridge.passChat = true;
+            try {
+                mc.gui.addChatMessage(message);
+            } finally {
+                HostBridge.passChat = false;
+            }
+        }
+    }
+
+    void setTime(long time) {
+        world.setTime(time);
+    }
+
+    /** {@code save-all}: every guest's file, then the world. */
+    void saveAll() {
+        for (Guest g : playing()) {
+            files.save(g.player);
+        }
+        world.save(true, null);
     }
 
     static String stack(Throwable error) {
