@@ -1,0 +1,137 @@
+package lazuli.loader.adapter.host;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import lazuli.loader.spi.Adapter;
+import lazuli.loader.spi.AdapterContext;
+import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.Claim;
+import lazuli.loader.spi.Environment;
+import lazuli.loader.spi.EventBus;
+import lazuli.loader.spi.Lifecycle;
+import lazuli.loader.spi.LoaderException;
+import lazuli.loader.spi.Severity;
+import lazuli.loader.spi.Side;
+
+/**
+ * Hosting a client's world for guests, and joining such a host. Off by default: with
+ * {@code host.mode=off} and {@code host.join=off} this adapter registers nothing and the game is
+ * untouched. {@code host.mode=lan} serves the single-player world the player opens ("play with
+ * friends"); {@code host.mode=dedicated} is the same world in a headless client run as a service.
+ * {@code host.join=on} lets this client join a host: it asks for the host side channel at login.
+ * {@code host.script} and {@code host.trace} (proof hooks) work in any of these, single player included.
+ *
+ * <p>The game-linked half ({@code game/}) is built against the game and shipped in this archive
+ * once per runtime namespace; this class names no game class.
+ */
+public final class HostAdapter implements Adapter {
+    private static HostHooks hooks;
+
+    @Override
+    public String id() {
+        return "hosting";
+    }
+
+    @Override
+    public int priority() {
+        return 300;
+    }
+
+    @Override
+    public Claim classify(Archive archive, Environment environment) {
+        return Claim.none();
+    }
+
+    @Override
+    public void configure(AdapterContext context) {
+        Environment env = context.environment();
+        String mode = env.property("host.mode", "off");
+        boolean join = env.property("host.join", "off").equals("on");
+        boolean proof = !env.property("host.trace", "").isEmpty() || !env.property("host.script", "").isEmpty();
+        if (env.side() != Side.CLIENT || (mode.equals("off") && !join && !proof)) {
+            return;
+        }
+        if (!mode.equals("off") && !mode.equals("lan") && !mode.equals("dedicated")) {
+            throw context.diagnostics().fatal("host.mode", mode, "host.mode is off, lan or dedicated");
+        }
+        if (!env.gameVersion().equals("b1.7.3")) {
+            throw context.diagnostics().fatal("host.game", env.gameVersion(), "hosting is written for b1.7.3");
+        }
+        String namespace = context.mappings().runtimeNamespace();
+        String names = namespace.equals("intermediary") ? "intermediary" : "clientOfficial";
+        context.classPath().add(context.derive("host-game-" + names + ".jar", gameClasses(names)));
+        context.diagnostics().log(Severity.INFO, "host mode " + mode + ", join " + join + ", names " + namespace);
+        listen(context, context.events(), join);
+        if (!env.property("host.script", "").isEmpty()) {
+            context.events().on("client.mining-stop", 0, e -> {
+                if (hooks(context).holdMining()) {
+                    e.result(Boolean.TRUE);
+                }
+            });
+        }
+    }
+
+    private static void listen(AdapterContext context, EventBus events, boolean join) {
+        events.on(Lifecycle.CLIENT_STARTED, 1000, e -> hooks(context).started(context, e.arg(0)));
+        events.on(Lifecycle.CLIENT_TICK, 1000, e -> hooks(context).tick(e.arg(0)));
+        events.on("client.screen-open", 0, e -> {
+            if (hooks(context).screen(e.arg(0), e.arg(1))) {
+                e.result(Boolean.TRUE);
+            }
+        });
+        events.on("world.saving", 0, e -> hooks(context).saving(e.arg(0)));
+        events.on("world.entity-event", 0, e -> hooks(context).entityEvent(e.arg(0), e.arg(1), (Byte) e.arg(2)));
+        events.on("world.block-event", 0, e -> hooks(context).blockEvent(e.arg(0), (Integer) e.arg(1),
+                (Integer) e.arg(2), (Integer) e.arg(3), (Integer) e.arg(4), (Integer) e.arg(5)));
+        if (join) {
+            events.on("net.login-request", 10, e -> hooks(context).loginRequest(e.arg(0)));
+            events.on("client.world-set", 0, e -> hooks(context).worldSet(e.arg(0), e.arg(1)));
+            events.on("net.add-player", 0, e -> {
+                if (hooks(context).addPlayer(e.arg(0), e.arg(1))) {
+                    e.result(Boolean.TRUE);
+                }
+            });
+        }
+    }
+
+    /** The game-linked classes for the runtime namespace, from the nested archive the build wrote. */
+    private static SortedMap<String, byte[]> gameClasses(String namespace) {
+        String name = "lazuli/host/game-" + namespace + ".jar";
+        SortedMap<String, byte[]> entries = new TreeMap<>();
+        try (InputStream raw = HostAdapter.class.getClassLoader().getResourceAsStream(name)) {
+            if (raw == null) {
+                throw new LoaderException("host.names", "no host classes for the runtime names " + namespace, null);
+            }
+            try (ZipInputStream zip = new ZipInputStream(raw)) {
+                for (ZipEntry entry; (entry = zip.getNextEntry()) != null;) {
+                    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[8192];
+                    for (int n; (n = zip.read(buffer)) > 0;) {
+                        bytes.write(buffer, 0, n);
+                    }
+                    entries.put(entry.getName(), bytes.toByteArray());
+                }
+            }
+        } catch (IOException error) {
+            throw new LoaderException("host.archive", error.toString(), error);
+        }
+        return entries;
+    }
+
+    private static synchronized HostHooks hooks(AdapterContext context) {
+        if (hooks == null) {
+            try {
+                hooks = (HostHooks) Class.forName("lazuli.loader.adapter.host.game.HostBridge", true,
+                        context.classPath().gameLoader()).newInstance();
+            } catch (ReflectiveOperationException error) {
+                throw new LoaderException("host.bridge", error.toString(), error);
+            }
+        }
+        return hooks;
+    }
+}
