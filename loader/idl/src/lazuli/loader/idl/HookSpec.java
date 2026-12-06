@@ -74,7 +74,7 @@ public final class HookSpec {
     public static final class Access {
         public String id;
         public String side;
-        /** {@code static} in version 0. */
+        /** {@code static} or {@code virtual} (a method), or {@code field}. */
         public String kind;
         public Ref member;
         public int line;

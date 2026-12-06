@@ -138,11 +138,18 @@ public final class HookParser {
 
     private static void accessLine(HookSpec.Access access, String[] t) {
         need(t, 2);
-        if (!t[0].equals("static")) {
-            throw new IllegalArgumentException("version 0 accessors are static");
-        }
         access.kind = t[0];
-        access.member = HookSpec.Ref.parse(t[1]);
+        if (t[0].equals("field")) {
+            int hash = t[1].indexOf('#');
+            if (hash < 1 || t[1].indexOf('(') >= 0) {
+                throw new IllegalArgumentException("not a field reference: " + t[1]);
+            }
+            access.member = new HookSpec.Ref(t[1].substring(0, hash), t[1].substring(hash + 1), null);
+        } else if (t[0].equals("static") || t[0].equals("virtual")) {
+            access.member = HookSpec.Ref.parse(t[1]);
+        } else {
+            throw new IllegalArgumentException("accessors are static, virtual or field, not " + t[0]);
+        }
     }
 
     private static void check(HookSpec spec) {

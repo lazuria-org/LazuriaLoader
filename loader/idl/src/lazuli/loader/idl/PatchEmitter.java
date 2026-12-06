@@ -104,6 +104,9 @@ final class PatchEmitter {
         StringBuilder s = new StringBuilder("\n    @Override\n    public Object access(String id, Object... a) {\n")
                 .append("        switch (id) {\n");
         for (HookSpec.Access access : spec.accesses) {
+            if (!access.kind.equals("static")) {
+                continue; // instance accessors are reached through Access directly
+            }
             Resolver r = sides.of(access.side);
             HookSpec.Ref m = r.requireMapped(access.member, r.method(access.member));
             java.util.List<String> params = Types.params(m.descriptor);

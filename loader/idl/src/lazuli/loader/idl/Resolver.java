@@ -55,6 +55,12 @@ public final class Resolver {
         return new HookSpec.Ref(type(owner), names.mapField(owner, name, null), descriptor);
     }
 
+    /** An accessor's member in the target namespace: a field with its descriptor, or a checked method. */
+    public HookSpec.Ref accessor(HookSpec.Access access) {
+        return access.kind.equals("field") ? field(access.member.owner, access.member.name)
+                : requireMapped(access.member, method(access.member));
+    }
+
     /** Fails unless the spec's method exists in the side's official JAR (declared or inherited). */
     public HookSpec.Ref requireMapped(HookSpec.Ref spec, HookSpec.Ref mapped) {
         if (spec.owner.startsWith("java/")) {

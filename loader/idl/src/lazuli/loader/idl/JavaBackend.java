@@ -111,19 +111,33 @@ public final class JavaBackend {
                 .append(", by intermediary name. */\npublic final class Access {\n    private Access() {\n    }\n");
         for (HookSpec.Access access : spec.accesses) {
             Resolver r = sides.of(access.side);
-            HookSpec.Ref m = r.requireMapped(access.member, r.method(access.member));
+            HookSpec.Ref m = r.accessor(access);
+            String ref = "\"" + m.owner + "\", \"" + m.name + "\", \"" + m.descriptor + "\"";
+            String doc = "\n    /** Accessor {@code " + access.id + "} (" + access.side + ", " + access.kind + "), line "
+                    + access.line + ". */\n";
+            s.append("\n    /** Owner, name and descriptor of {@code ").append(access.id)
+                    .append("}, in intermediary names. */\n    public static final String[] ").append(dispatcher(access.id))
+                    .append("_ref = {").append(ref).append("};\n");
+            if (access.kind.equals("field")) {
+                s.append(doc).append("    public static Object ").append(dispatcher(access.id))
+                        .append("(Object receiver) {\n        return Reflect.getField(").append(ref)
+                        .append(", receiver);\n    }\n");
+                s.append(doc).append("    public static void ").append(dispatcher(access.id))
+                        .append("_set(Object receiver, Object value) {\n        Reflect.setField(").append(ref)
+                        .append(", receiver, value);\n    }\n");
+                continue;
+            }
+            boolean virtual = access.kind.equals("virtual");
             List<String> params = Types.params(m.descriptor);
-            StringBuilder decl = new StringBuilder();
-            StringBuilder args = new StringBuilder();
+            StringBuilder decl = new StringBuilder(virtual ? "Object receiver" : "");
+            StringBuilder args = new StringBuilder(virtual ? ", receiver" : "");
             for (int i = 0; i < params.size(); i++) {
-                decl.append(i == 0 ? "" : ", ").append(Types.java(params.get(i))).append(" a").append(i);
+                decl.append(i == 0 && !virtual ? "" : ", ").append(Types.java(params.get(i))).append(" a").append(i);
                 args.append(", a").append(i);
             }
-            s.append("\n    /** Accessor {@code ").append(access.id).append("} (").append(access.side)
-                    .append("), line ").append(access.line).append(". */\n    public static Object ")
-                    .append(dispatcher(access.id)).append('(').append(decl).append(") {\n")
-                    .append("        return Reflect.invokeStatic(\"").append(m.owner).append("\", \"").append(m.name)
-                    .append("\", \"").append(m.descriptor).append('"').append(args).append(");\n    }\n");
+            s.append(doc).append("    public static Object ").append(dispatcher(access.id)).append('(').append(decl)
+                    .append(") {\n        return Reflect.").append(virtual ? "invokeVirtual(" : "invokeStatic(")
+                    .append(ref).append(args).append(");\n    }\n");
         }
         return s.append("}\n").toString();
     }

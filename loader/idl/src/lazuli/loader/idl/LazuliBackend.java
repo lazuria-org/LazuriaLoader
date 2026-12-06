@@ -29,7 +29,7 @@ public final class LazuliBackend {
         for (HookSpec.Access access : spec.accesses) {
             for (String side : sides(access.side)) {
                 Resolver r = side.equals("server") ? server : client;
-                HookSpec.Ref member = r.requireMapped(access.member, r.method(access.member));
+                HookSpec.Ref member = r.accessor(access);
                 out.add(String.join("\t", "access", access.id, side, access.kind, member.owner, member.name,
                         member.descriptor));
             }

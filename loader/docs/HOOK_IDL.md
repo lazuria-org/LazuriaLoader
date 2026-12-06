@@ -79,10 +79,16 @@ version 50 or lower.
 
 ```text
 access <id> server|client|both
-  static <owner>#<name><descriptor>
+  static <owner>#<name><descriptor>     # a static method
+  virtual <owner>#<name><descriptor>    # an instance method, declared or inherited
+  field <owner>#<name>                  # a field, static or not
 ```
 
-`Access.<id>` calls the member by reflection with its runtime name. The core uses the ids
+`Access.<id>` calls the member by reflection with its runtime name: a `virtual` accessor takes the
+receiver first; a `field` accessor reads (`<id>(receiver)`) and writes (`<id>_set(receiver,
+value)`), with `null` as the receiver of a static field. `Access.<id>_ref` holds the member's
+intermediary owner, name and descriptor, for code that names it another way (a class built at run
+time). Only `static` accessors are reachable through `SiteSet.access`. The core uses the ids
 `registry.entity`, `registry.tile-entity` and `registry.packet` for the registry facade.
 
 ## Generated Java
@@ -104,7 +110,7 @@ external driver that replaces a method holding a site (the Worldline lockstep dr
 ```text
 lazuli-hook-sites 0 <game>
 site    <id> <side> <owner> <method> <desc> <point> <target> <ordinal> <pass> <result> <dispatcher>
-access  <id> <side> <kind> <owner> <name> <desc>
+access  <id> <side> <kind> <owner> <name> <desc>      # kind static, virtual or field
 ```
 
 Tab-separated, one row per site and side, in the side's official names (the names lazuli-recomp
