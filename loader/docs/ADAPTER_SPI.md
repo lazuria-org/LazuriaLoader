@@ -301,6 +301,32 @@ id the table gave away. Item ids need no remap: Beta items already reach 32,000.
 yet done: sending the server's table to clients at login; until then a client gets the same ids
 only from the same sidecar, mod set and order.
 
+### Wide block ids (`ids.extend`)
+
+`ids.extend=on` (off by default; with it off the `wide-ids` adapter registers nothing) gives both
+sides block ids up to 32,000, for packs whose blocks do not fit the Beta range; the remap above
+stays the fallback for packs that fit, and is off while wide ids are on.
+
+- **Storage.** Where the game keeps one byte per block, the adapter widens the game's 256-entry
+  block and mined-block tables to 32,000 and gives the chunk class a high byte per block
+  (`WideChunk`): the chunk's getter and setters move to new names, and methods under the game's
+  names compose the full id. Between ids below 256 the game's own code runs unchanged. Where the
+  game's tables are wide already (a jar-mod that widens them), storage stays the game's.
+  Known limit: a block above 255 gets the light opacity of its low byte's block when placed.
+- **Saves.** The high bytes go to a sidecar next to the region files, `<world>/lazuli-wide/c.<x>.<z>.dat`
+  (gzip, 32,768 bytes), written with the chunk and removed when no id above 255 is left; region
+  files keep the low byte, readable by the original game. The game's load-time cleanup keeps a
+  position whose full id has a block.
+- **Negotiation.** A client with `ids.extend=on` puts `0x4C617A756C690001` in its login request's
+  seed field (the original server ignores it). A server with `ids.extend=on` answers that client
+  with a hello on packet id 211 and refuses any other client at login, since it would see only low
+  bytes (fail closed).
+- **Carriage.** Right before each chunk, block or blocks packet it sends a negotiated client, the
+  server sends the full ids above 255 of that packet's region on packet id 211 (deflated
+  `x y z id metadata` entries). The client keeps them and writes them, the way it applies a block
+  packet, at the end of the game's own handler for the packet they precede, so no frame renders a
+  low byte alone.
+
 ## Logging and diagnostics
 
 ```java

@@ -103,8 +103,69 @@ site registry.block-id both
   pass arg 1
   result int-arg
 
+# Wide block ids (ids.extend): negotiation at login, the side channel, chunk storage and its sidecar
+site net.login-request client
+  from lazuli:wide-ids
+  in net/minecraft/network/packet/LoginPacket#<init>(Ljava/lang/String;I)V
+  at return
+  pass this
+
+site net.login-accept server
+  from lazuli:wide-ids
+  in net/minecraft/server/network/handler/ServerLoginNetworkHandler#acceptLogin(Lnet/minecraft/network/packet/LoginPacket;)V
+  at head
+  pass field connection arg 1
+
+site net.packet-sending server
+  from lazuli:wide-ids
+  in net/minecraft/server/network/handler/ServerPlayNetworkHandler#sendPacket(Lnet/minecraft/network/packet/Packet;)V
+  at head
+  pass this arg 1
+
+site net.chunk-received client
+  from lazuli:wide-ids
+  in net/minecraft/client/network/handler/ClientNetworkHandler#handleWorldChunk(Lnet/minecraft/network/packet/WorldChunkPacket;)V
+  at return
+  pass this
+
+site net.block-received client
+  from lazuli:wide-ids
+  in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlockUpdate(Lnet/minecraft/network/packet/BlockUpdatePacket;)V
+  at return
+  pass this
+
+site net.blocks-received client
+  from lazuli:wide-ids
+  in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlocksUpdate(Lnet/minecraft/network/packet/BlocksUpdatePacket;)V
+  at return
+  pass this
+
+site world.chunk-unpacked client
+  from lazuli:wide-ids
+  in net/minecraft/world/chunk/WorldChunk#unpackChunkData([BIIIIIII)I
+  at head
+  pass this arg 2 arg 3 arg 4 arg 5 arg 6 arg 7
+
+site world.chunk-loaded both
+  from lazuli:wide-ids
+  in net/minecraft/world/chunk/WorldChunk#load()V
+  at head
+  pass this
+
+site world.chunk-read both
+  from lazuli:wide-ids
+  in net/minecraft/world/chunk/storage/RegionChunkStorage#loadChunk(Lnet/minecraft/world/World;II)Lnet/minecraft/world/chunk/WorldChunk;
+  at head
+  pass field dir arg 1 arg 2 arg 3
+
+site world.chunk-saved both
+  from lazuli:wide-ids
+  in net/minecraft/world/chunk/storage/RegionChunkStorage#saveChunk(Lnet/minecraft/world/World;Lnet/minecraft/world/chunk/WorldChunk;)V
+  at head
+  pass field dir arg 2
+
 # Private members adapters reach
-access registry.packet server
+access registry.packet both
   static net/minecraft/network/packet/Packet#register(IZZLjava/lang/Class;)V
 
 access registry.entity both
@@ -112,3 +173,135 @@ access registry.entity both
 
 access registry.tile-entity both
   static net/minecraft/block/entity/BlockEntity#register(Ljava/lang/Class;Ljava/lang/String;)V
+
+access packet.read both
+  virtual net/minecraft/network/packet/Packet#read(Ljava/io/DataInputStream;)V
+
+access packet.write both
+  virtual net/minecraft/network/packet/Packet#write(Ljava/io/DataOutputStream;)V
+
+access packet.handle both
+  virtual net/minecraft/network/packet/Packet#handle(Lnet/minecraft/network/PacketHandler;)V
+
+access packet.size both
+  virtual net/minecraft/network/packet/Packet#getSize()I
+
+access login.seed both
+  field net/minecraft/network/packet/LoginPacket#seed
+
+access play.connection server
+  field net/minecraft/server/network/handler/ServerPlayNetworkHandler#connection
+
+access play.player server
+  field net/minecraft/server/network/handler/ServerPlayNetworkHandler#player
+
+access play.send server
+  virtual net/minecraft/server/network/handler/ServerPlayNetworkHandler#sendPacket(Lnet/minecraft/network/packet/Packet;)V
+
+access player.handler server
+  field net/minecraft/server/entity/mob/player/ServerPlayerEntity#networkHandler
+
+access entity.world both
+  field net/minecraft/entity/Entity#world
+
+access world.block both
+  virtual net/minecraft/world/World#getBlock(III)I
+
+access world.metadata both
+  virtual net/minecraft/world/World#getBlockMetadata(III)I
+
+access world.chunk both
+  virtual net/minecraft/world/World#getChunkAt(II)Lnet/minecraft/world/chunk/WorldChunk;
+
+access world.packet-block client
+  virtual net/minecraft/client/world/MultiplayerWorld#setBlockWithMetadataFromPacket(IIIII)Z
+
+access chunk.world both
+  field net/minecraft/world/chunk/WorldChunk#world
+
+access chunk.x both
+  field net/minecraft/world/chunk/WorldChunk#chunkX
+
+access chunk.z both
+  field net/minecraft/world/chunk/WorldChunk#chunkZ
+
+access chunk.blocks both
+  field net/minecraft/world/chunk/WorldChunk#blocks
+
+access chunk.metadata both
+  field net/minecraft/world/chunk/WorldChunk#blockMetadata
+
+access chunk.get both
+  virtual net/minecraft/world/chunk/WorldChunk#getBlockAt(III)I
+
+access chunk.set both
+  virtual net/minecraft/world/chunk/WorldChunk#setBlockWithMetadataAt(IIIII)Z
+
+access chunk.set-plain both
+  virtual net/minecraft/world/chunk/WorldChunk#setBlockAt(IIII)Z
+
+access nibble.get both
+  virtual net/minecraft/world/chunk/ChunkNibbleStorage#get(III)I
+
+access nibble.set both
+  virtual net/minecraft/world/chunk/ChunkNibbleStorage#set(IIII)V
+
+access block.table both
+  field net/minecraft/block/Block#BY_ID
+
+access block.removed both
+  virtual net/minecraft/block/Block#onRemoved(Lnet/minecraft/world/World;III)V
+
+access world.multiplayer both
+  field net/minecraft/world/World#isMultiplayer
+
+access stats.blocks-mined both
+  field net/minecraft/stat/Stats#BLOCKS_MINED
+
+access client.world client
+  field net/minecraft/client/network/handler/ClientNetworkHandler#world
+
+access chunk-packet.x both
+  field net/minecraft/network/packet/WorldChunkPacket#x
+
+access chunk-packet.y both
+  field net/minecraft/network/packet/WorldChunkPacket#y
+
+access chunk-packet.z both
+  field net/minecraft/network/packet/WorldChunkPacket#z
+
+access chunk-packet.size-x both
+  field net/minecraft/network/packet/WorldChunkPacket#sizeX
+
+access chunk-packet.size-y both
+  field net/minecraft/network/packet/WorldChunkPacket#sizeY
+
+access chunk-packet.size-z both
+  field net/minecraft/network/packet/WorldChunkPacket#sizeZ
+
+access block-packet.x both
+  field net/minecraft/network/packet/BlockUpdatePacket#x
+
+access block-packet.y both
+  field net/minecraft/network/packet/BlockUpdatePacket#y
+
+access block-packet.z both
+  field net/minecraft/network/packet/BlockUpdatePacket#z
+
+access blocks-packet.chunk-x both
+  field net/minecraft/network/packet/BlocksUpdatePacket#chunkX
+
+access blocks-packet.chunk-z both
+  field net/minecraft/network/packet/BlocksUpdatePacket#chunkZ
+
+access blocks-packet.positions both
+  field net/minecraft/network/packet/BlocksUpdatePacket#positions
+
+access blocks-packet.count both
+  field net/minecraft/network/packet/BlocksUpdatePacket#blockChangeCount
+
+access play.disconnect server
+  virtual net/minecraft/server/network/handler/ServerPlayNetworkHandler#disconnect(Ljava/lang/String;)V
+
+access chunk.fill both
+  virtual net/minecraft/world/chunk/WorldChunk#fill()V

@@ -8,10 +8,10 @@ import java.util.List;
 /**
  * Runs every public static no-argument {@code test*} method of the test classes:
  * {@code RunTests SERVER_INTERMEDIARY_JAR CLIENT_INTERMEDIARY_JAR LAZULI_SITE_TABLE CLIENT_OFFICIAL_JAR
- * CALAMUS_JAR}.
+ * CALAMUS_JAR SERVER_OFFICIAL_JAR}.
  */
 public final class RunTests {
-    static String[] inputs;
+    public static String[] inputs;
 
     private RunTests() {
     }
@@ -20,7 +20,8 @@ public final class RunTests {
         inputs = args;
         Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class,
             Class.forName("lazuli.loader.adapter.jarmod.PrecedenceTests"),
-            Class.forName("lazuli.loader.adapter.jarmodagent.RefmapTests")};
+            Class.forName("lazuli.loader.adapter.jarmodagent.RefmapTests"),
+            Class.forName("lazuli.loader.adapter.wideids.WideIdsTests")};
         List<String> failures = new ArrayList<>();
         int passed = 0;
         for (Class<?> suite : suites) {

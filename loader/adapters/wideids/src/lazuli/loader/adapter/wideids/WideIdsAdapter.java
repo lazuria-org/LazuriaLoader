@@ -1,0 +1,114 @@
+package lazuli.loader.adapter.wideids;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeMap;
+import lazuli.loader.hooks.b173.Access;
+import lazuli.loader.spi.Adapter;
+import lazuli.loader.spi.AdapterContext;
+import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.Claim;
+import lazuli.loader.spi.ClassTransform;
+import lazuli.loader.spi.Environment;
+import lazuli.loader.spi.EventBus;
+import lazuli.loader.spi.Lifecycle;
+import lazuli.loader.spi.Mappings;
+import lazuli.loader.spi.Severity;
+import lazuli.loader.spi.Side;
+
+/**
+ * Wide block ids ({@code ids.extend=on}; off by default, and then this adapter does nothing): block
+ * ids up to {@link WideStorage#CAPACITY} on both sides, carried over the network only between
+ * peers that both run it ({@link WideWire}). Where the game keeps one byte per block it widens the
+ * game's block tables and gives chunks a high byte ({@link WideTransforms}, {@link WideStorage});
+ * where the game's tables are wide already it leaves storage to the game. The block-id remap to
+ * free Beta ids stays the fallback for packs that fit.
+ */
+public final class WideIdsAdapter implements Adapter {
+    @Override
+    public String id() {
+        return "wide-ids";
+    }
+
+    @Override
+    public int priority() {
+        return 50;
+    }
+
+    @Override
+    public Claim classify(Archive archive, Environment environment) {
+        return Claim.none();
+    }
+
+    @Override
+    public void configure(AdapterContext context) {
+        if (!"on".equals(context.environment().property("ids.extend", "off"))) {
+            return;
+        }
+        if (!context.environment().gameVersion().equals("b1.7.3")) {
+            throw context.diagnostics().fatal("wide-ids.game", context.environment().gameVersion(),
+                    "wide block ids are written for b1.7.3");
+        }
+        WideWire.diagnostics = context.diagnostics();
+        Mappings m = context.mappings();
+        String block = m.mapClass("intermediary", Access.block_table_ref[0]);
+        Set<String> tables = new HashSet<>(Arrays.asList(block, m.mapClass("intermediary", Access.stats_blocks_mined_ref[0])));
+        context.transforms().register("tables", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME, tables,
+                (name, bytes) -> {
+                    byte[] out = WideTransforms.widen(bytes);
+                    WideStorage.own |= out != null && name.equals(block);
+                    return out;
+                });
+        String chunk = m.mapClass("intermediary", Access.chunk_get_ref[0]);
+        String[] get = runtime(m, Access.chunk_get_ref);
+        String[] set = runtime(m, Access.chunk_set_ref);
+        String[] plain = runtime(m, Access.chunk_set_plain_ref);
+        String[] fill = runtime(m, Access.chunk_fill_ref);
+        context.transforms().register("chunk", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                Collections.singleton(chunk), (name, bytes) -> WideTransforms.chunk(bytes, get, set, plain, fill));
+        TreeMap<String, byte[]> packet = new TreeMap<>();
+        packet.put(WideTransforms.PACKET + ".class", WideTransforms.packet(m.mapClass("intermediary",
+                Access.packet_read_ref[0]), runtime(m, Access.packet_read_ref), runtime(m, Access.packet_write_ref),
+                runtime(m, Access.packet_handle_ref), runtime(m, Access.packet_size_ref)));
+        context.classPath().add(context.derive("wide-ids-packet.jar", packet));
+        listen(context.events(), context.environment().side(), new WideRegions(m));
+        context.diagnostics().log(Severity.INFO, "wide block ids on, side channel packet " + WideWire.PACKET_ID);
+    }
+
+    private static void listen(EventBus events, Side side, WideRegions regions) {
+        events.on(Lifecycle.INIT, 0, event -> WideWire.register());
+        events.on("world.chunk-read", 0, e -> WideStorage.read(e.arg(0), e.arg(1), (Integer) e.arg(2), (Integer) e.arg(3)));
+        events.on("world.chunk-loaded", 0, e -> {
+            if (e.arg(0) instanceof WideChunk) {
+                WideStorage.loaded((WideChunk) e.arg(0));
+            }
+        });
+        events.on("world.chunk-saved", 0, e -> {
+            if (e.arg(1) instanceof WideChunk) {
+                WideStorage.saved(e.arg(0), (WideChunk) e.arg(1));
+            }
+        });
+        if (side == Side.CLIENT) {
+            events.on("net.login-request", 0, e -> WideWire.requested(e.arg(0)));
+            for (String received : new String[] {"net.chunk-received", "net.block-received", "net.blocks-received"}) {
+                events.on(received, 0, e -> WideWire.applyPending(e.arg(0)));
+            }
+            events.on("world.chunk-unpacked", 0, e -> {
+                if (e.arg(0) instanceof WideChunk) {
+                    WideStorage.clear((WideChunk) e.arg(0), (Integer) e.arg(1), (Integer) e.arg(2), (Integer) e.arg(3),
+                            (Integer) e.arg(4), (Integer) e.arg(5), (Integer) e.arg(6));
+                }
+            });
+            return;
+        }
+        events.on("net.login-accept", 0, e -> WideWire.accepted(e.arg(0), e.arg(1)));
+        events.on("player.login", 100, e -> WideWire.joined(e.arg(0)));
+        events.on("net.packet-sending", 0, e -> WideWire.sending(e.arg(0), e.arg(1), regions));
+    }
+
+    private static String[] runtime(Mappings m, String[] ref) {
+        return new String[] {m.mapMethod("intermediary", ref[0], ref[1], ref[2]), m.mapDescriptor("intermediary", ref[2])};
+    }
+}

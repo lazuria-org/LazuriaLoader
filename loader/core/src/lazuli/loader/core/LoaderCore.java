@@ -103,7 +103,7 @@ public final class LoaderCore {
     /**
      * Block ids above 255 ({@link BlockIds}). {@code ids.remap}: {@code auto} (the default) is on
      * for a server that loads mod archives, {@code on}, {@code off}. A client keeps its ids until
-     * the server's table reaches it at login.
+     * the server's table reaches it at login. Off whenever wide ids ({@code ids.extend}) are on.
      */
     private void installBlockIds() {
         String mode = environment.property("ids.remap", "auto");
@@ -111,7 +111,8 @@ public final class LoaderCore {
         for (ArchiveFile archive : archives) {
             modded |= archive.origin() != Archive.Origin.HOST && owners.containsKey(archive.sha256() + archive.fileName());
         }
-        boolean on = mode.equals("on") || (mode.equals("auto") && environment.side() == Side.SERVER && modded);
+        boolean wide = "on".equals(environment.property("ids.extend", "off"));
+        boolean on = !wide && (mode.equals("on") || (mode.equals("auto") && environment.side() == Side.SERVER && modded));
         String owner = null;
         for (SiteInfo site : sites.sites()) {
             owner = site.id.equals(BLOCK_ID) ? site.owner : owner;

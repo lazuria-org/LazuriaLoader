@@ -1,0 +1,193 @@
+package lazuli.loader.adapter.wideids;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.IntInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+/** The bytecode the wide-ids adapter adds, in runtime names. */
+final class WideTransforms {
+    static final String CHUNK_API = "lazuli/loader/adapter/wideids/WideChunk";
+    static final String STORAGE = "lazuli/loader/adapter/wideids/WideStorage";
+    static final String WIRE = "lazuli/loader/adapter/wideids/WideWire";
+    static final String PACKET = "lazuli/loader/net/WideIdsPacket";
+
+    private WideTransforms() {
+    }
+
+    /**
+     * Raises every 256-entry table the class allocates in its static initialiser or its methods
+     * ({@code sipush 256} right before {@code newarray}/{@code anewarray}) to {@link WideStorage#CAPACITY}.
+     * Returns {@code null} when the class allocates none: the game's tables are wide already.
+     */
+    static byte[] widen(byte[] bytes) {
+        ClassNode node = read(bytes);
+        int changed = 0;
+        for (MethodNode method : node.methods) {
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                AbstractInsnNode next = insn.getNext();
+                boolean table = next != null && (next.getOpcode() == Opcodes.NEWARRAY || next.getOpcode() == Opcodes.ANEWARRAY);
+                if (insn.getOpcode() == Opcodes.SIPUSH && ((IntInsnNode) insn).operand == 256 && table) {
+                    ((IntInsnNode) insn).operand = WideStorage.CAPACITY;
+                    changed++;
+                }
+            }
+        }
+        return changed == 0 ? null : write(node);
+    }
+
+    /**
+     * Gives the chunk class the high bytes ({@link WideChunk}): its block getter and setters move
+     * to the interface's names, and methods under the game's names call {@link WideStorage}.
+     *
+     * @param get the getter's runtime name and descriptor ({@code (III)I})
+     * @param set the setter with metadata ({@code (IIIII)Z})
+     * @param plain the setter without metadata ({@code (IIII)Z})
+     * @param fill the load-time cleanup ({@code ()V})
+     */
+    static byte[] chunk(byte[] bytes, String[] get, String[] set, String[] plain, String[] fill) {
+        ClassNode node = read(bytes);
+        if (node.interfaces.contains(CHUNK_API)) {
+            return null;
+        }
+        node.interfaces.add(CHUNK_API);
+        node.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "lazuli$wide", "[B", null, null));
+        rename(node, get, "lazuli$low");
+        rename(node, set, "lazuli$set");
+        rename(node, plain, "lazuli$setPlain");
+        rename(node, fill, "lazuli$fill");
+        MethodVisitor getter = node.visitMethod(Opcodes.ACC_PUBLIC, "lazuli$wide", "()[B", null, null);
+        getter.visitVarInsn(Opcodes.ALOAD, 0);
+        getter.visitFieldInsn(Opcodes.GETFIELD, node.name, "lazuli$wide", "[B");
+        getter.visitInsn(Opcodes.ARETURN);
+        getter.visitMaxs(1, 1);
+        MethodVisitor setter = node.visitMethod(Opcodes.ACC_PUBLIC, "lazuli$wide", "([B)V", null, null);
+        setter.visitVarInsn(Opcodes.ALOAD, 0);
+        setter.visitVarInsn(Opcodes.ALOAD, 1);
+        setter.visitFieldInsn(Opcodes.PUTFIELD, node.name, "lazuli$wide", "[B");
+        setter.visitInsn(Opcodes.RETURN);
+        setter.visitMaxs(2, 2);
+        MethodVisitor full = node.visitMethod(Opcodes.ACC_PUBLIC, get[0], get[1], null, null);
+        full.visitVarInsn(Opcodes.ALOAD, 0);
+        loadInts(full, 3);
+        full.visitVarInsn(Opcodes.ALOAD, 0);
+        loadInts(full, 3);
+        full.visitMethodInsn(Opcodes.INVOKEVIRTUAL, node.name, "lazuli$low", "(III)I", false);
+        full.visitMethodInsn(Opcodes.INVOKESTATIC, STORAGE, "get", "(L" + CHUNK_API + ";IIII)I", false);
+        full.visitInsn(Opcodes.IRETURN);
+        full.visitMaxs(8, 4);
+        forward(node, set, "set", 5);
+        forward(node, plain, "setPlain", 4);
+        MethodVisitor cleanup = node.visitMethod(Opcodes.ACC_PUBLIC, fill[0], fill[1], null, null);
+        cleanup.visitVarInsn(Opcodes.ALOAD, 0);
+        cleanup.visitMethodInsn(Opcodes.INVOKESTATIC, STORAGE, "fill", "(L" + CHUNK_API + ";)V", false);
+        cleanup.visitInsn(Opcodes.RETURN);
+        cleanup.visitMaxs(1, 1);
+        return write(node);
+    }
+
+    /** A method under the game's name that hands its int arguments to {@code WideStorage.<target>}. */
+    private static void forward(ClassNode node, String[] method, String target, int ints) {
+        MethodVisitor out = node.visitMethod(Opcodes.ACC_PUBLIC, method[0], method[1], null, null);
+        out.visitVarInsn(Opcodes.ALOAD, 0);
+        loadInts(out, ints);
+        StringBuilder descriptor = new StringBuilder("(L" + CHUNK_API + ";");
+        for (int i = 0; i < ints; i++) {
+            descriptor.append('I');
+        }
+        out.visitMethodInsn(Opcodes.INVOKESTATIC, STORAGE, target, descriptor.append(")Z").toString(), false);
+        out.visitInsn(Opcodes.IRETURN);
+        out.visitMaxs(ints + 1, ints + 1);
+    }
+
+    private static void loadInts(MethodVisitor out, int count) {
+        for (int i = 1; i <= count; i++) {
+            out.visitVarInsn(Opcodes.ILOAD, i);
+        }
+    }
+
+    private static void rename(ClassNode node, String[] method, String to) {
+        for (MethodNode m : node.methods) {
+            if (m.name.equals(method[0]) && m.desc.equals(method[1])) {
+                m.name = to;
+                m.access = m.access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED) | Opcodes.ACC_PUBLIC;
+                return;
+            }
+        }
+        throw new IllegalStateException(node.name + " has no " + method[0] + method[1]);
+    }
+
+    /**
+     * The side channel's packet class, a subclass of the game's packet class: {@code payload}
+     * read, written and handled by {@link WideWire}, and {@code create(byte[])}.
+     *
+     * @param packet the runtime packet class; {@code read}, {@code write}, {@code handle},
+     *     {@code size} its methods' runtime name and descriptor
+     */
+    static byte[] packet(String packet, String[] read, String[] write, String[] handle, String[] size) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, PACKET, null, packet, null);
+        w.visitField(Opcodes.ACC_PUBLIC, "payload", "[B", null, null).visitEnd();
+        MethodVisitor init = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, packet, "<init>", "()V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        MethodVisitor create = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "create", "([B)L" + packet + ";",
+                null, null);
+        create.visitTypeInsn(Opcodes.NEW, PACKET);
+        create.visitInsn(Opcodes.DUP);
+        create.visitMethodInsn(Opcodes.INVOKESPECIAL, PACKET, "<init>", "()V", false);
+        create.visitInsn(Opcodes.DUP);
+        create.visitVarInsn(Opcodes.ALOAD, 0);
+        create.visitFieldInsn(Opcodes.PUTFIELD, PACKET, "payload", "[B");
+        create.visitInsn(Opcodes.ARETURN);
+        create.visitMaxs(0, 0);
+        MethodVisitor in = w.visitMethod(Opcodes.ACC_PUBLIC, read[0], read[1], null, null);
+        in.visitVarInsn(Opcodes.ALOAD, 0);
+        in.visitVarInsn(Opcodes.ALOAD, 1);
+        in.visitMethodInsn(Opcodes.INVOKESTATIC, WIRE, "read", "(Ljava/io/DataInputStream;)[B", false);
+        in.visitFieldInsn(Opcodes.PUTFIELD, PACKET, "payload", "[B");
+        in.visitInsn(Opcodes.RETURN);
+        in.visitMaxs(0, 0);
+        MethodVisitor out = w.visitMethod(Opcodes.ACC_PUBLIC, write[0], write[1], null, null);
+        out.visitVarInsn(Opcodes.ALOAD, 1);
+        out.visitVarInsn(Opcodes.ALOAD, 0);
+        out.visitFieldInsn(Opcodes.GETFIELD, PACKET, "payload", "[B");
+        out.visitMethodInsn(Opcodes.INVOKESTATIC, WIRE, "write", "(Ljava/io/DataOutputStream;[B)V", false);
+        out.visitInsn(Opcodes.RETURN);
+        out.visitMaxs(0, 0);
+        MethodVisitor apply = w.visitMethod(Opcodes.ACC_PUBLIC, handle[0], handle[1], null, null);
+        apply.visitVarInsn(Opcodes.ALOAD, 1);
+        apply.visitVarInsn(Opcodes.ALOAD, 0);
+        apply.visitFieldInsn(Opcodes.GETFIELD, PACKET, "payload", "[B");
+        apply.visitMethodInsn(Opcodes.INVOKESTATIC, WIRE, "handle", "(Ljava/lang/Object;[B)V", false);
+        apply.visitInsn(Opcodes.RETURN);
+        apply.visitMaxs(0, 0);
+        MethodVisitor length = w.visitMethod(Opcodes.ACC_PUBLIC, size[0], size[1], null, null);
+        length.visitVarInsn(Opcodes.ALOAD, 0);
+        length.visitFieldInsn(Opcodes.GETFIELD, PACKET, "payload", "[B");
+        length.visitMethodInsn(Opcodes.INVOKESTATIC, WIRE, "size", "([B)I", false);
+        length.visitInsn(Opcodes.IRETURN);
+        length.visitMaxs(0, 0);
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    private static ClassNode read(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        return node;
+    }
+
+    private static byte[] write(ClassNode node) {
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+}
