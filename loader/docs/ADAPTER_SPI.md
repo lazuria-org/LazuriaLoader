@@ -247,6 +247,20 @@ id (`modloader:mod_Foo`), `key` the name the mod gave (or its class name).
   takes the directions from `key` (`both`, `clientbound`, `serverbound`).
 - `snapshot()` is what Worldline's `r` lines and the Pack Doctor's ID table read.
 
+### Block ids above 255
+
+Beta stores one byte per block. With `ids.remap` on, the core listens on the
+`registry.block-id` site (the head of the game's block constructor): a block constructed with an id
+above 255 gets the highest Beta id (1-255) no block holds yet, the rule Forge uses for an id it has
+to choose, and the choice is kept in `<gameDir>/lazuli/block-ids.txt` (`block <requested> <id>`) so
+the next start and the worlds saved with it keep it. Ids at or below 255 are never changed.
+It fails closed: `ids.block-full` when no Beta id is free, `ids.block-taken` when a block asks for an
+id the table gave away. Item ids need no remap: Beta items already reach 32,000.
+
+`ids.remap` is `auto` (on for a server that loads mod archives, off otherwise), `on` or `off`. Not
+yet done: sending the server's table to clients at login; until then a client gets the same ids
+only from the same sidecar, mod set and order.
+
 ## Logging and diagnostics
 
 ```java

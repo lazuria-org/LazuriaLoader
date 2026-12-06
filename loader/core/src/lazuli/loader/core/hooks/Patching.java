@@ -117,6 +117,16 @@ public final class Patching {
         return new VarInsnNode(params[index - 1].getOpcode(Opcodes.ILOAD), slot);
     }
 
+    /** Stores the int on the stack into parameter {@code index} (1-based), the counterpart of {@link #loadArg}. */
+    public static AbstractInsnNode storeArg(MethodNode m, int index) {
+        Type[] params = Type.getArgumentTypes(m.desc);
+        int slot = (m.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1;
+        for (int i = 0; i < index - 1; i++) {
+            slot += params[i].getSize();
+        }
+        return new VarInsnNode(params[index - 1].getOpcode(Opcodes.ISTORE), slot);
+    }
+
     /**
      * Branching patches add no stack map frame. Class files up to version 50 still verify: 49 has no
      * frames, and the JVM verifies 50 by inference when its frames do not check (Mixin raises the

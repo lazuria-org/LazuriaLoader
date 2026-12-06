@@ -82,6 +82,9 @@ final class PatchEmitter {
         s.append("            list.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SITES, ")
                 .append(q(JavaBackend.dispatcher(site))).append(", ")
                 .append(q(JavaBackend.dispatcherDescriptor(site, r))).append(", false));\n");
+        if (site.result.equals("int-arg")) {
+            s.append("            list.add(Patching.storeArg(m, ").append(site.pass.get(0).index).append("));\n");
+        }
         if (site.result.equals("object-if-set")) {
             s.append("            LabelNode keep = new LabelNode();\n")
                     .append("            list.add(new InsnNode(Opcodes.DUP));\n")

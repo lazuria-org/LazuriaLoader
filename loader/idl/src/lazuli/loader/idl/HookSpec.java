@@ -65,7 +65,7 @@ public final class HookSpec {
         /** The match to patch, or -1 for every match. */
         public int ordinal = -1;
         public final List<Pass> pass = new ArrayList<>();
-        /** {@code none}, {@code object-if-set} or {@code int-return}. */
+        /** {@code none}, {@code object-if-set}, {@code int-return} or {@code int-arg}. */
         public String result = "none";
         public int line;
     }

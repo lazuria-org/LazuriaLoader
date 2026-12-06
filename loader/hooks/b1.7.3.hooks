@@ -95,6 +95,14 @@ site command.time-change server
   in net/minecraft/command/handler/CommandHandler#run(Lnet/minecraft/server/PendingCommand;)V
   at wrap-invoke net/minecraft/server/world/ServerWorld#changeTime(J)V
 
+# Registries
+site registry.block-id both
+  from forge:Configuration.getOrCreateBlockIdProperty
+  in net/minecraft/block/Block#<init>(ILnet/minecraft/block/material/Material;)V
+  at head
+  pass arg 1
+  result int-arg
+
 # Private members adapters reach
 access registry.packet server
   static net/minecraft/network/packet/Packet#register(IZZLjava/lang/Class;)V

@@ -8,13 +8,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ServiceLoader;
+import java.nio.file.Path;
 import java.util.Set;
 import lazuli.loader.core.discovery.ArchiveFile;
 import lazuli.loader.core.discovery.Discovery;
 import lazuli.loader.core.events.Bus;
+import lazuli.loader.core.hooks.SiteInfo;
 import lazuli.loader.core.hooks.SiteSet;
 import lazuli.loader.core.mapping.RuntimeMappings;
 import lazuli.loader.core.pipeline.TransformTable;
+import lazuli.loader.core.registry.BlockIds;
 import lazuli.loader.core.registry.RegistryTable;
 import lazuli.loader.core.report.Report;
 import lazuli.loader.spi.Adapter;
@@ -45,7 +48,9 @@ public final class LoaderCore {
     private final Map<String, String> owners = new HashMap<>();
     private final List<Archive> pendingClassPath = new ArrayList<>();
     private final SiteInjector injector;
+    private static final String BLOCK_ID = "registry.block-id";
     private boolean lifecycleFired;
+    private BlockIds blockIds;
 
     private LoaderCore(Host host) throws IOException {
         this.host = host;
@@ -86,11 +91,49 @@ public final class LoaderCore {
         for (Adapter adapter : adapters) {
             adapter.configure(new CoreContext(this, adapter));
         }
+        installBlockIds();
         injector.seal();
         report.section("archives", archiveRows());
         report.section("transforms", transforms.order());
         report.section("game-targets", new ArrayList<>(transforms.gameTargets()));
         report.write();
+    }
+
+    /**
+     * Block ids above 255 ({@link BlockIds}). {@code ids.remap}: {@code auto} (the default) is on
+     * for a server that loads mod archives, {@code on}, {@code off}. A client keeps its ids until
+     * the server's table reaches it at login.
+     */
+    private void installBlockIds() {
+        String mode = environment.property("ids.remap", "auto");
+        boolean modded = false;
+        for (ArchiveFile archive : archives) {
+            modded |= archive.origin() != Archive.Origin.HOST && owners.containsKey(archive.sha256() + archive.fileName());
+        }
+        boolean on = mode.equals("on") || (mode.equals("auto") && environment.side() == Side.SERVER && modded);
+        String owner = null;
+        for (SiteInfo site : sites.sites()) {
+            owner = site.id.equals(BLOCK_ID) ? site.owner : owner;
+        }
+        if (!on || owner == null) {
+            return;
+        }
+        String runtime = mappings.mapClass("intermediary", owner).replace('/', '.');
+        Path sidecar = environment.gameDir().resolve("lazuli").resolve("block-ids.txt");
+        bus.view("core").on(BLOCK_ID, 0, event -> event.result(blockIds(runtime, sidecar).remap((Integer) event.arg(0))));
+        report.line("ids.remap on, sidecar " + sidecar);
+    }
+
+    private synchronized BlockIds blockIds(String blockClass, Path sidecar) {
+        if (blockIds == null) {
+            try {
+                blockIds = new BlockIds(Class.forName(blockClass, false, host.gameLoader()), sidecar,
+                        report.view("core"));
+            } catch (ClassNotFoundException error) {
+                throw new LoaderException("ids.block-class", blockClass, error);
+            }
+        }
+        return blockIds;
     }
 
     private List<Adapter> adapters() {
