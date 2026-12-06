@@ -64,9 +64,11 @@ setting below at its default the adapter registers nothing and the game is uncha
 through the client's own interaction manager, so one script plays in single player, as the LAN
 host's own player, or as a guest. `host.trace` appends a record every `host.trace-every` ticks: a
 hash of the blocks in `host.trace-box`, each block entity's save data hash, each player's position
-and inventory, other entities by class and position, and on a host the item conservation counters:
+and inventory (`P`) with its rotation, motion, on-ground, head-in-water, health, air, fire, hurt and
+invulnerability timers (`Q`), other entities by class and position, and on a host the item conservation counters:
 moves (clicks, closing a menu) that changed the item count, and the box's balance (items held,
-stored and dropped there, plus blocks of the same ids).
+stored and dropped there, plus blocks of the same ids). A host also writes a line for each chunk it
+sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chunk sent again.
 
 ## Known limits
 
