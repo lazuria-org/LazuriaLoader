@@ -32,8 +32,10 @@ public final class Launch {
     }
 
     /**
-     * Sets {@code fabric.runtimeMappingNamespace} for the chosen mode, and for official names the
-     * URL class loader classic mods cast the game class loader to. Returns the choice.
+     * Sets {@code fabric.runtimeMappingNamespace} for the chosen mode, for official names the URL
+     * class loader classic mods cast the game class loader to, and Fabric's package-access widening,
+     * which game classes moved out of the default package need under intermediary names. Returns the
+     * choice.
      */
     public static NameMode.Choice prepare(Path gameDir, boolean server) throws IOException {
         NameMode.Choice choice = NameMode.choose(gameDir, server);
@@ -43,6 +45,9 @@ public final class Launch {
         }
         if (choice.mode.equals(NameMode.OFFICIAL) && System.getProperty("fabric.loader.useCompatibilityClassLoader") == null) {
             System.setProperty("fabric.loader.useCompatibilityClassLoader", "true");
+        }
+        if (System.getProperty("fabric.fixPackageAccess") == null) {
+            System.setProperty("fabric.fixPackageAccess", "true");
         }
         System.setProperty("lazuli.loader.launch.names", choice.mode + " (" + choice.reason + ")");
         return choice;

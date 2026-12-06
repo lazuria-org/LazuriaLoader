@@ -32,7 +32,7 @@ Classic packs run under the names their code was written against. The setting `r
 Knot reads its namespace before any mod loads, so the choice is made by the launch entry
 `lazuli.loader.launch.Launch client|server [game arguments]` (`lazuli-loader-launch-<version>.jar`
 on the class path, in place of `KnotClient`/`KnotServer`). It sets
-`fabric.runtimeMappingNamespace`, and for official names
+`fabric.runtimeMappingNamespace`, `fabric.fixPackageAccess=true`, and for official names
 `fabric.loader.useCompatibilityClassLoader=true`; a value given on the command line wins. The
 core checks the choice again at boot: a mismatch is a `names.mode` warning under `auto` and fatal
 when the setting is explicit. Under official names the bridge mixin targets the official classes,
