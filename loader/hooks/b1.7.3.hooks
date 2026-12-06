@@ -305,3 +305,6 @@ access play.disconnect server
 
 access chunk.fill both
   virtual net/minecraft/world/chunk/WorldChunk#fill()V
+
+access packet.delayed both
+  field net/minecraft/network/packet/Packet#shouldDelay

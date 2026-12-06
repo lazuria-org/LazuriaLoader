@@ -154,7 +154,10 @@ public final class WideWire {
         Object world = Access.entity_world(Access.play_player(handler));
         List<int[]> entries = box.length == 6 ? regions.collect(world, box) : regions.points(world, box);
         if (!entries.isEmpty()) {
-            Access.play_send(handler, packet(encode(1, entries)));
+            Object wide = packet(encode(1, entries));
+            // the same send queue as the packet it precedes: the game delays chunk data behind other packets
+            Access.packet_delayed_set(wide, Access.packet_delayed(packet));
+            Access.play_send(handler, wide);
         }
     }
 
