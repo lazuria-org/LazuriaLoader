@@ -73,7 +73,8 @@ public final class WideIdsAdapter implements Adapter {
                 Access.packet_read_ref[0]), runtime(m, Access.packet_read_ref), runtime(m, Access.packet_write_ref),
                 runtime(m, Access.packet_handle_ref), runtime(m, Access.packet_size_ref)));
         context.classPath().add(context.derive("wide-ids-packet.jar", packet));
-        listen(context.events(), context.environment().side(), new WideRegions(m));
+        WideWire.regions = new WideRegions(m);
+        listen(context.events(), context.environment().side(), WideWire.regions);
         context.diagnostics().log(Severity.INFO, "wide block ids on, side channel packet " + WideWire.PACKET_ID);
     }
 

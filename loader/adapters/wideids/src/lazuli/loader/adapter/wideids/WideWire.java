@@ -13,6 +13,7 @@ import java.util.WeakHashMap;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 import lazuli.loader.core.Hooks;
+import lazuli.loader.core.net.LoginFeatures;
 import lazuli.loader.hooks.b173.Access;
 import lazuli.loader.spi.Diagnostics;
 import lazuli.loader.spi.LoaderException;
@@ -32,11 +33,12 @@ import lazuli.loader.spi.Severity;
  */
 public final class WideWire {
     public static final int PACKET_ID = 211;
-    /** "Lazuli", then the side channel's version. */
-    public static final long MAGIC = 0x4C617A756C690001L;
+    /** The login seed a client that wants wide ids sends: "Lazuli" and the wide-ids feature bit. */
+    public static final long MAGIC = LoginFeatures.PREFIX | LoginFeatures.WIDE_IDS;
     private static final int MAX_PAYLOAD = 1 << 21;
 
     static Diagnostics diagnostics;
+    static WideRegions regions;
     private static final Set<Object> NEGOTIATED = Collections.newSetFromMap(new WeakHashMap<Object, Boolean>());
     private static volatile boolean hello;
     private static final List<int[]> PENDING = new ArrayList<>();
@@ -109,11 +111,12 @@ public final class WideWire {
     }
 
     static void requested(Object loginPacket) {
-        Access.login_seed_set(loginPacket, MAGIC);
+        Access.login_seed_set(loginPacket, LoginFeatures.request((Long) Access.login_seed(loginPacket),
+                LoginFeatures.WIDE_IDS));
     }
 
     static void accepted(Object connection, Object loginPacket) {
-        if (Long.valueOf(MAGIC).equals(Access.login_seed(loginPacket))) {
+        if (LoginFeatures.asked((Long) Access.login_seed(loginPacket), LoginFeatures.WIDE_IDS)) {
             synchronized (NEGOTIATED) {
                 NEGOTIATED.add(connection);
             }
@@ -159,6 +162,35 @@ public final class WideWire {
             Access.packet_delayed_set(wide, Access.packet_delayed(packet));
             Access.play_send(handler, wide);
         }
+    }
+
+    /** Whether wide ids are on in this game ({@code ids.extend=on}). */
+    public static boolean enabled() {
+        return regions != null;
+    }
+
+    /** The hello a negotiated connection gets once, when it joins. */
+    public static Object hello() {
+        return packet(encode(0, new ArrayList<int[]>()));
+    }
+
+    /**
+     * For a world served to a negotiated peer by other code than the original server: the packet of
+     * full ids that must precede a chunk, block or blocks packet, in its send queue, or {@code null}
+     * when the packet carries no id above 255.
+     */
+    public static Object precede(Object world, Object packet) {
+        int[] box = regions == null ? null : regions.box(packet);
+        if (box == null) {
+            return null;
+        }
+        List<int[]> entries = box.length == 6 ? regions.collect(world, box) : regions.points(world, box);
+        if (entries.isEmpty()) {
+            return null;
+        }
+        Object wide = packet(encode(1, entries));
+        Access.packet_delayed_set(wide, Access.packet_delayed(packet));
+        return wide;
     }
 
     static byte[] encode(int kind, List<int[]> entries) {
