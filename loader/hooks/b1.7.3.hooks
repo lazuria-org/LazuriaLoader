@@ -164,13 +164,31 @@ site world.chunk-saved both
   at head
   pass field dir arg 2
 
-# Hosting a world for guests (host.mode): menus a guest's action opens
+# Hosting a world for guests (host.mode): menus a guest's action opens, saves, events guests see
 site client.screen-open client
   from lazuli:host
   in net/minecraft/client/Minecraft#openScreen(Lnet/minecraft/client/gui/screen/Screen;)V
   at head
   pass this arg 1
   result cancel
+
+site world.saving client
+  from lazuli:host
+  in net/minecraft/world/World#save(ZLnet/minecraft/util/ProgressListener;)V
+  at head
+  pass this
+
+site world.entity-event client
+  from lazuli:host
+  in net/minecraft/world/World#doEntityEvent(Lnet/minecraft/entity/Entity;B)V
+  at head
+  pass this arg 1 arg 2
+
+site world.block-event client
+  from lazuli:host
+  in net/minecraft/world/World#addBlockEvent(IIIII)V
+  at head
+  pass this arg 1 arg 2 arg 3 arg 4 arg 5
 
 # Private members adapters reach
 access registry.packet both
@@ -316,3 +334,27 @@ access chunk.fill both
 
 access packet.delayed both
   field net/minecraft/network/packet/Packet#shouldDelay
+
+access chunk-packet.compressed-size client
+  field net/minecraft/network/packet/WorldChunkPacket#compressedSize
+
+access entity-data-packet.entries client
+  field net/minecraft/network/packet/EntityDataPacket#dataEntries
+
+access connection.listener client
+  field net/minecraft/network/Connection#listener
+
+access entities.by-id client
+  field net/minecraft/entity/Entities#ID_TO_TYPE
+
+access entities.by-key client
+  field net/minecraft/entity/Entities#KEY_TO_TYPE
+
+access block-entities.by-type client
+  field net/minecraft/block/entity/BlockEntity#TYPE_TO_ID
+
+access world.storage client
+  field net/minecraft/world/World#storage
+
+access slot.inventory client
+  field net/minecraft/inventory/slot/InventorySlot#inventory
