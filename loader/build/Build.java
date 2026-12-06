@@ -118,7 +118,7 @@ public final class Build {
         List<Path> fabric = Arrays.asList(dep("fabric-loader"), dep("mixin"));
         Path host = compile("host", cp(asm, fabric, spi, launch, core), "loader/host-ornithe/src");
         Path hostTools = compile("host-tools", cp(asm, spi, launch, core), "loader/host-ornithe/tools");
-        Path jarmod = compile("jarmod", cp(spi), "loader/adapters/jarmod/src");
+        Path jarmod = compile("jarmod", cp(asm, spi), "loader/adapters/jarmod/src");
         Path jarmodAgent = compile("jarmodagent", cp(asm, spi), "loader/adapters/jarmodagent/src");
         Path wideIds = compile("wideids", cp(asm, spi, launch, core, hooks), "loader/adapters/wideids/src");
         Path mlCommon = compile("modloader-common", cp(asm, spi), "loader/adapters/modloader/common/src");

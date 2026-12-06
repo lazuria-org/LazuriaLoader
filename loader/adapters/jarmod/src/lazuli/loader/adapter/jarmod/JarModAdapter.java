@@ -20,7 +20,8 @@ import lazuli.loader.spi.Severity;
  * own, {@link AdapterContext#gameClassBytes}) replace those classes ({@code REPLACE}),
  * and so do copies of classes the loader itself ships (the server's ModLoader API), so the
  * player's own class runs; other classes join the class path ahead of mods, stored in the order
- * MultiMC's merged JAR has them ({@link #mergeOrder}). Their reflective
+ * MultiMC's merged JAR has them ({@link #mergeOrder}), and report that archive, copied to the
+ * game directory, as their code source ({@link JarModSource}), as in a merged-JAR launch. Their reflective
  * lookups of official names go through the mappings.
  */
 public final class JarModAdapter implements Adapter {
@@ -90,7 +91,15 @@ public final class JarModAdapter implements Adapter {
         }
         context.transforms().register("overlay", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.GAME,
                 replacements.navigableKeySet(), (name, bytes) -> replacements.get(name));
-        context.classPath().add(context.derive("jarmods-added.jar", added, remapped, mergeOrder(jarMods, mappings)));
+        Archive addedArchive = context.derive("jarmods-added.jar", added, remapped, mergeOrder(jarMods, mappings));
+        context.classPath().add(addedArchive);
+        java.nio.file.Path source = context.environment().gameDir().resolve("lazuli-jarmods.jar");
+        java.nio.file.Files.copy(addedArchive.path(), source, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        JarModSource.locate(source.toUri().toURL());
+        java.util.Set<String> jarModClasses = new java.util.TreeSet<>(replacements.navigableKeySet());
+        jarModClasses.addAll(classNames(added));
+        context.transforms().register("code-source", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
+                jarModClasses, JarModSource::transform);
         ClassTransform reflection = mappings.reflectionNames("official");
         if (reflection != null) {
             context.transforms().register("reflection-names", ClassTransform.Phase.PATCH, 0,
