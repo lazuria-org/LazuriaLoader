@@ -24,7 +24,7 @@ import lazuli.loader.spi.Severity;
  * request's seed field, which the original server ignores; a server that keeps wide ids marks
  * that connection, answers with a hello, and right before every chunk, block or blocks packet it
  * sends there, sends the full ids above 255 of that packet's region in a packet of id
- * {@link #PACKET_ID}. The client keeps them until the game has handled the packet they precede,
+ * {@link #packetId}. The client keeps them until the game has handled the packet they precede,
  * then writes them over the low bytes it carried, the way it applies a block packet, so no frame
  * renders a low byte alone. Nothing reaches a connection that did not ask.
  *
@@ -32,7 +32,11 @@ import lazuli.loader.spi.Severity;
  * {@code int x, ubyte y, int z, ushort id, ubyte metadata}.
  */
 public final class WideWire {
-    public static final int PACKET_ID = 211;
+    /**
+     * The side channel's packet id: {@code ids.extend.packet}, 208 by default (211, the first choice,
+     * is a pack's own packet: a tile description packet of a wiring mod). Both peers must agree.
+     */
+    static int packetId = 208;
     /** The login seed a client that wants wide ids sends: "Lazuli" and the wide-ids feature bit. */
     public static final long MAGIC = LoginFeatures.PREFIX | LoginFeatures.WIDE_IDS;
     private static final int MAX_PAYLOAD = 1 << 21;
@@ -223,13 +227,16 @@ public final class WideWire {
         }
     }
 
-    /** Registers the packet class with the game, at the lifecycle init. */
+    /** Registers the packet class with the game, at the lifecycle init; a taken id fails closed. */
     static void register() {
         try {
-            Access.registry_packet(PACKET_ID, true, false,
+            Access.registry_packet(packetId, true, false,
                     Class.forName(WideTransforms.PACKET.replace('/', '.'), true, Hooks.gameLoader()));
         } catch (ClassNotFoundException error) {
             throw new LoaderException("wide-ids.packet", error.toString(), error);
+        } catch (RuntimeException error) {
+            throw new LoaderException("wide-ids.packet-id", "packet id " + packetId + " is taken by another mod ("
+                    + error.getMessage() + "); set ids.extend.packet to a free id on every peer", error);
         }
     }
 }

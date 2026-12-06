@@ -52,6 +52,7 @@ public final class WideIdsAdapter implements Adapter {
                     "wide block ids are written for b1.7.3");
         }
         WideWire.diagnostics = context.diagnostics();
+        WideWire.packetId = Integer.parseInt(context.environment().property("ids.extend.packet", "208"));
         Mappings m = context.mappings();
         String block = m.mapClass("intermediary", Access.block_table_ref[0]);
         Set<String> tables = new HashSet<>(Arrays.asList(block, m.mapClass("intermediary", Access.stats_blocks_mined_ref[0])));
@@ -75,7 +76,7 @@ public final class WideIdsAdapter implements Adapter {
         context.classPath().add(context.derive("wide-ids-packet.jar", packet));
         WideWire.regions = new WideRegions(m);
         listen(context.events(), context.environment().side(), WideWire.regions);
-        context.diagnostics().log(Severity.INFO, "wide block ids on, side channel packet " + WideWire.PACKET_ID);
+        context.diagnostics().log(Severity.INFO, "wide block ids on, side channel packet " + WideWire.packetId);
     }
 
     private static void listen(EventBus events, Side side, WideRegions regions) {
