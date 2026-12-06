@@ -1,0 +1,127 @@
+package lazuli.loader.adapter.host.game;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.entity.Entities;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.FishingBobberEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.EggEntity;
+import net.minecraft.entity.projectile.FireballEntity;
+import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.AddEntityPacket;
+import net.minecraft.network.packet.AddItemPacket;
+import net.minecraft.network.packet.AddMobPacket;
+import net.minecraft.network.packet.AddPaintingPacket;
+import net.minecraft.network.packet.AddPlayerPacket;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.MathHelper;
+
+/**
+ * The spawn packet of an entity: the original server's packet for the base game's entities, and for
+ * any other registered entity the side channel's spawn, which carries the entity's own save data
+ * (a mob packet would carry only its synced data). {@code null}: nothing a guest can build.
+ */
+final class SpawnPackets {
+    /** The base game's mob keys; mobs registered by mods travel with their save data. */
+    private static final Set<String> GAME_MOBS = new HashSet<>(Arrays.asList("Mob", "Monster", "Creeper",
+            "Skeleton", "Spider", "Giant", "Zombie", "Slime", "Ghast", "PigZombie", "Pig", "Sheep", "Cow", "Chicken",
+            "Squid", "Wolf"));
+
+    private SpawnPackets() {
+    }
+
+    static Packet of(Entity e) {
+        if (e instanceof ItemEntity) {
+            return new AddItemPacket((ItemEntity) e);
+        }
+        if (e instanceof PlayerEntity) {
+            AddPlayerPacket packet = new AddPlayerPacket((PlayerEntity) e);
+            packet.y = MathHelper.floor(EntityViews.feet(e) * 32.0);
+            return packet;
+        }
+        if (e instanceof PaintingEntity) {
+            return new AddPaintingPacket((PaintingEntity) e);
+        }
+        String key = Entities.getKey(e);
+        if (e instanceof MobEntity && GAME_MOBS.contains(key)) {
+            return new AddMobPacket((MobEntity) e);
+        }
+        Packet vehicle = vehicle(e);
+        if (vehicle != null || key == null) {
+            return vehicle;
+        }
+        NbtCompound nbt = new NbtCompound();
+        return e.writeNbt(nbt) ? SyncPacket.spawn(e.networkId, SyncPacket.nbt(nbt)) : null;
+    }
+
+    /** The original server's vehicle and projectile spawns, by type and data. */
+    private static Packet vehicle(Entity e) {
+        if (e instanceof MinecartEntity) {
+            return add(e, 10 + ((MinecartEntity) e).type, 0);
+        }
+        if (e instanceof BoatEntity) {
+            return add(e, 1, 0);
+        }
+        if (e instanceof FishingBobberEntity) {
+            PlayerEntity thrower = ((FishingBobberEntity) e).thrower;
+            return add(e, 90, thrower == null ? 0 : thrower.networkId);
+        }
+        if (e instanceof ArrowEntity) {
+            MobEntity shooter = ((ArrowEntity) e).shooter;
+            return add(e, 60, shooter == null ? 0 : shooter.networkId);
+        }
+        if (e instanceof SnowballEntity) {
+            return add(e, 61, 0);
+        }
+        if (e instanceof EggEntity) {
+            return add(e, 62, 0);
+        }
+        if (e instanceof FireballEntity) {
+            FireballEntity f = (FireballEntity) e;
+            AddEntityPacket packet = add(e, 63, f.shooter == null ? 0 : f.shooter.networkId);
+            packet.velocityX = (int) (f.accelerationX * 8000.0);
+            packet.velocityY = (int) (f.accelerationY * 8000.0);
+            packet.velocityZ = (int) (f.accelerationZ * 8000.0);
+            return packet;
+        }
+        if (e instanceof PrimedTntEntity) {
+            return add(e, 50, 0);
+        }
+        if (e instanceof FallingBlockEntity) {
+            int block = ((FallingBlockEntity) e).block;
+            return block == 12 ? add(e, 70, 0) : block == 13 ? add(e, 71, 0) : null;
+        }
+        return null;
+    }
+
+    private static AddEntityPacket add(Entity e, int type, int data) {
+        AddEntityPacket packet = new AddEntityPacket();
+        packet.id = e.networkId;
+        packet.x = MathHelper.floor(e.x * 32.0);
+        packet.y = MathHelper.floor(e.y * 32.0);
+        packet.z = MathHelper.floor(e.z * 32.0);
+        packet.type = type;
+        packet.data = data;
+        if (data > 0) {
+            packet.velocityX = (int) (clamp(e.velocityX) * 8000.0);
+            packet.velocityY = (int) (clamp(e.velocityY) * 8000.0);
+            packet.velocityZ = (int) (clamp(e.velocityZ) * 8000.0);
+        }
+        return packet;
+    }
+
+    private static double clamp(double v) {
+        return Math.max(-3.9, Math.min(3.9, v));
+    }
+}
