@@ -125,7 +125,10 @@ final class SiteInjector {
             for (String entry : archive.entries()) {
                 byte[] bytes = archive.read(entry);
                 if (entry.endsWith(".class") && !entry.startsWith("META-INF/")) {
-                    byte[] changed = core.transformTable().run(entry.substring(0, entry.length() - 6), bytes, false);
+                    String name = entry.substring(0, entry.length() - 6);
+                    byte[] changed = core.host().replacesAtDefinition()
+                            ? core.transformTable().afterReplace(name, bytes, false)
+                            : core.transformTable().run(name, bytes, false);
                     bytes = changed == null ? bytes : changed;
                 }
                 entries.put(entry, bytes);

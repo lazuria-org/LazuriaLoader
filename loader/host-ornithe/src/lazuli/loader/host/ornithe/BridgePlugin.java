@@ -23,7 +23,9 @@ public final class BridgePlugin implements IMixinConfigPlugin {
 
     @Override
     public void onLoad(String mixinPackage) {
-        core = LoaderCore.boot(new OrnitheHost());
+        OrnitheHost host = new OrnitheHost();
+        core = LoaderCore.boot(host);
+        ReplaceFirst.install(core, host);
     }
 
     @Override
@@ -59,7 +61,7 @@ public final class BridgePlugin implements IMixinConfigPlugin {
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         ClassWriter writer = new ClassWriter(0);
         targetClass.accept(writer);
-        byte[] changed = core.transformGame(targetClass.name, writer.toByteArray());
+        byte[] changed = core.transformGame(targetClass.name, writer.toByteArray(), ReplaceFirst.saw(targetClass.name));
         if (changed != null) {
             ClassNode replacement = new ClassNode();
             new ClassReader(changed).accept(replacement, 0);
@@ -75,7 +77,7 @@ public final class BridgePlugin implements IMixinConfigPlugin {
      * left the default package). Fabric does it before Mixin, so a class the pipeline replaced gets
      * the same widening again, as every other game class has it.
      */
-    private static boolean widensPackageAccess(String className) {
+    static boolean widensPackageAccess(String className) {
         return FabricLoaderImpl.INSTANCE.getGameProvider().getBuiltinTransforms(className)
                 .contains(GameProvider.BuiltinTransform.WIDEN_ALL_PACKAGE_ACCESS)
                 && FabricLauncherBase.getLauncher().getMappingConfiguration().requiresPackageAccessHack();

@@ -200,9 +200,38 @@ public final class LoaderCore {
         return bus.fire(id, args);
     }
 
-    /** Runs the pipeline over a game class; returns new bytes or {@code null} when unchanged. */
+    /**
+     * Runs the pipeline over a game class; returns new bytes or {@code null} when unchanged. When the
+     * host {@link Host#replacesAtDefinition replaces at definition}, the {@code REPLACE} phase ran
+     * there ({@link #replaceAtDefinition}) and this runs the phases after it.
+     */
     public byte[] transformGame(String runtimeName, byte[] bytes) {
-        return transforms.run(runtimeName, bytes, true);
+        return transformGame(runtimeName, bytes, host.replacesAtDefinition());
+    }
+
+    /**
+     * {@link #transformGame(String, byte[])} for a host that knows per class whether the
+     * {@code REPLACE} phase already ran ({@code replaced}): then the phases after it run, else all.
+     */
+    public byte[] transformGame(String runtimeName, byte[] bytes, boolean replaced) {
+        return replaced ? transforms.afterReplace(runtimeName, bytes, true) : transforms.run(runtimeName, bytes, true);
+    }
+
+    /**
+     * The {@code REPLACE} transforms over a class the host is defining, before any other
+     * transformer: the replacement, or {@code null} when none applies. A class outside the game
+     * then gets the rest of the pipeline too, since nothing else runs it over the new bytes.
+     */
+    public byte[] replaceAtDefinition(String runtimeName, byte[] bytes, boolean game) {
+        if (!transforms.replaces(runtimeName, game)) {
+            return null;
+        }
+        byte[] replaced = transforms.replace(runtimeName, bytes, game);
+        if (replaced == null || game) {
+            return replaced;
+        }
+        byte[] rest = transforms.afterReplace(runtimeName, replaced, false);
+        return rest == null ? replaced : rest;
     }
 
     /** The game classes the pipeline may change, in runtime names, sorted. */

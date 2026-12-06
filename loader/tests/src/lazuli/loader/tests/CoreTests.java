@@ -61,6 +61,31 @@ public final class CoreTests {
         check(table.run("y", new byte[] {1}, true) == null, "untargeted class unchanged");
     }
 
+    /**
+     * A host that replaces at definition runs the REPLACE phase alone, before other transformers,
+     * and the rest over what they left: a transformer between the two keeps its change.
+     */
+    public static void testReplaceRunsAloneThenTheRestOverOtherTransformersWork() {
+        TransformTable table = new TransformTable();
+        List<String> runs = new ArrayList<>();
+        table.view("a", 10).register("overlay", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.GAME,
+                Collections.singleton("x"), (n, bytes) -> new byte[] {7});
+        table.view("b", 20).register("patch", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                Collections.singleton("x"), (n, bytes) -> mark(runs, "patch", bytes));
+        table.view("c", 30).register("define", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD,
+                Collections.singleton("m"), (n, bytes) -> new byte[] {9});
+        check(table.replaces("x", true) && !table.replaces("x", false), "game replace target");
+        check(table.replaces("m", false) && !table.replaces("y", true), "mod replace target");
+        byte[] replaced = table.replace("x", new byte[] {1}, true);
+        check(replaced != null && replaced.length == 1 && replaced[0] == 7 && runs.isEmpty(), "replace alone");
+        byte[] foreign = {7, 42};
+        byte[] rest = table.afterReplace("x", foreign, true);
+        check(rest != null && rest.length == 2 && rest[0] == 8 && rest[1] == 42 && runs.equals(Collections.singletonList("patch")),
+                "the rest keeps the other transformer's change");
+        check(table.afterReplace("m", new byte[] {1}, false) == null, "class path view skips the definition");
+        check(table.replace("m", new byte[] {1}, false)[0] == 9, "definition replaces the mod class");
+    }
+
     public static void testGameTransformsNeedTargetsAndTheSeal() {
         TransformTable table = new TransformTable();
         fails(() -> table.view("a", 1).register("t", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME, null,

@@ -7,7 +7,12 @@ package lazuli.loader.spi;
 public interface ClassTransform {
     /** Pipeline phases, run in declaration order. */
     enum Phase {
-        /** Whole-class replacement: jar-mod overlays, base-class edits. */
+        /**
+         * Whole-class replacement: jar-mod overlays, base-class edits. A host that can runs it
+         * where it defines the class, before any other transformer (a mod's own class-file
+         * transformer, Mixin), as a merged JAR would; the class path keeps serving the
+         * unreplaced bytes as the class's resource.
+         */
         REPLACE,
         /** Renaming a single class from another namespace. */
         REMAP,

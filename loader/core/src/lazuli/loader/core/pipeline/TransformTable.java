@@ -101,13 +101,40 @@ public final class TransformTable {
 
     /** Runs every transform that sees the class; returns the result or {@code null} if unchanged. */
     public byte[] run(String name, byte[] bytes, boolean game) {
+        return run(name, bytes, game, ClassTransform.Phase.REPLACE, ClassTransform.Phase.OBSERVE);
+    }
+
+    /**
+     * Runs the {@link ClassTransform.Phase#REPLACE} transforms only: what a host applies when it
+     * defines the class, before any other transformer sees it.
+     */
+    public byte[] replace(String name, byte[] bytes, boolean game) {
+        return run(name, bytes, game, ClassTransform.Phase.REPLACE, ClassTransform.Phase.REPLACE);
+    }
+
+    /** Runs every phase after {@link ClassTransform.Phase#REPLACE}: the rest of the pipeline. */
+    public byte[] afterReplace(String name, byte[] bytes, boolean game) {
+        return run(name, bytes, game, ClassTransform.Phase.REMAP, ClassTransform.Phase.OBSERVE);
+    }
+
+    /** Whether a {@link ClassTransform.Phase#REPLACE} transform targets the class. */
+    public synchronized boolean replaces(String name, boolean game) {
+        for (Entry entry : entries) {
+            if (entry.phase == ClassTransform.Phase.REPLACE && entry.sees(name, game)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private byte[] run(String name, byte[] bytes, boolean game, ClassTransform.Phase first, ClassTransform.Phase last) {
         List<Entry> snapshot;
         synchronized (this) {
             snapshot = new ArrayList<>(entries);
         }
         byte[] current = bytes;
         for (Entry entry : snapshot) {
-            if (!entry.sees(name, game)) {
+            if (!entry.sees(name, game) || entry.phase.compareTo(first) < 0 || entry.phase.compareTo(last) > 0) {
                 continue;
             }
             byte[] next = entry.transform.transform(name, current);

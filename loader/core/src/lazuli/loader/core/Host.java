@@ -34,4 +34,15 @@ public interface Host {
     default boolean computesFrames() {
         return false;
     }
+
+    /**
+     * Whether the host applies the {@code REPLACE} transforms when it defines a class, before any
+     * other transformer (a mod's own class-file transformer, Mixin) sees it, as a merged JAR or a
+     * class-path override would; the core's class path archives then keep the bytes the class path
+     * serves as resources, and the rest of the pipeline runs after the replacement. A host that
+     * does not ({@code false}) gets every phase at once.
+     */
+    default boolean replacesAtDefinition() {
+        return false;
+    }
 }

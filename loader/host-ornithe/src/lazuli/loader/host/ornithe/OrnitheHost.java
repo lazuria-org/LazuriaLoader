@@ -30,6 +30,17 @@ final class OrnitheHost implements Host {
         return true;
     }
 
+    /** Knot's Mixin transformer is wrapped so the {@code REPLACE} phase runs first ({@link ReplaceFirst}). */
+    @Override
+    public boolean replacesAtDefinition() {
+        return true;
+    }
+
+    /** Whether a class, in runtime names, is one of the game's own. */
+    boolean isGameClass(String runtimeName) {
+        return gameClasses().contains(runtimeName);
+    }
+
     @Override
     public String runtimeNamespace() {
         return FabricLoader.getInstance().getMappingResolver().getCurrentRuntimeNamespace();
