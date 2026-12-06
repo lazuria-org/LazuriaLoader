@@ -45,7 +45,7 @@ final class SiteInjector {
     }
 
     void seal() throws IOException {
-        boolean lifecycle = false;
+        boolean lifecycle = claimedAny();
         for (String id : LIFECYCLE) {
             lifecycle |= core.bus().hasListeners(id);
         }
@@ -73,6 +73,21 @@ final class SiteInjector {
         materialize();
         core.transformTable().seal();
         sealed = true;
+    }
+
+    /**
+     * Whether an adapter owns a discovered archive. A modded boot always injects the side's init
+     * site, where the core writes the registry snapshot and the per-class changes to the report; a
+     * loader-neutral boot changes no game class.
+     */
+    private boolean claimedAny() {
+        for (Archive archive : core.archives()) {
+            String owner = core.ownerOf(archive);
+            if (owner != null && !owner.equals("host")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean isSite(String id) {
