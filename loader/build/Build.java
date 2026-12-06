@@ -119,6 +119,7 @@ public final class Build {
         Path host = compile("host", cp(asm, fabric, spi, launch, core), "loader/host-ornithe/src");
         Path hostTools = compile("host-tools", cp(asm, spi, launch, core), "loader/host-ornithe/tools");
         Path jarmod = compile("jarmod", cp(spi), "loader/adapters/jarmod/src");
+        Path jarmodAgent = compile("jarmodagent", cp(asm, spi), "loader/adapters/jarmodagent/src");
         Path mlCommon = compile("modloader-common", cp(asm, spi), "loader/adapters/modloader/common/src");
         Path mlClient = compile("modloader-client", cp(asm, spi, mlCommon), "loader/adapters/modloader/client/src");
         Path mlNamed = compile("modloader-server", cp(asm, spi, launch, core, mlCommon, named.get("server")),
@@ -129,9 +130,10 @@ public final class Build {
         run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
                 dep("feather").toString(), "--from", "named", "--to", "intermediary", "--in", mlJar.toString(),
                 "--out", ml.toString(), "--cp", named.get("server").toString());
-        Path tests = compile("tests", cp(asm, spi, launch, core, idl, hooks, jarmod, mlCommon, mlClient),
+        Path tests = compile("tests", cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, mlCommon, mlClient),
                 "loader/tests/src");
-        run(cp(asm, spi, launch, core, idl, hooks, jarmod, mlCommon, mlClient, tests), "lazuli.loader.tests.RunTests",
+        run(cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, mlCommon, mlClient, tests),
+                "lazuli.loader.tests.RunTests",
                 inter.get("server").toString(), inter.get("client").toString(), gen.resolve("lazuli-hooks-b1.7.3.tsv")
                         .toString(), dep("game-client").toString(), dep("calamus").toString());
         for (String side : Arrays.asList("server", "client")) {
@@ -148,12 +150,13 @@ public final class Build {
                         targets.toArray(new String[0]));
             }
             Map<String, byte[]> entries = new TreeMap<>();
-            for (Path dir : Arrays.asList(spi, launch, core, hooks, host, jarmod, mlCommon,
+            for (Path dir : Arrays.asList(spi, launch, core, hooks, host, jarmod, jarmodAgent, mlCommon,
                     out.resolve("classes/mixin-" + side))) {
                 entries.putAll(tree(dir));
             }
             entries.putAll(tree(root.resolve("loader/host-ornithe/resources")));
-            String services = "lazuli.loader.adapter.jarmod.JarModAdapter\n";
+            String services = "lazuli.loader.adapter.jarmod.JarModAdapter\n"
+                    + "lazuli.loader.adapter.jarmodagent.JarModAgentAdapter\n";
             if (side.equals("server")) {
                 entries.putAll(unjar(ml));
                 services += "lazuli.loader.adapter.modloader.server.ServerAdapter\n";

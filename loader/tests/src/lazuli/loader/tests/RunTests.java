@@ -19,7 +19,8 @@ public final class RunTests {
     public static void main(String[] args) throws Exception {
         inputs = args;
         Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class,
-            Class.forName("lazuli.loader.adapter.jarmod.PrecedenceTests")};
+            Class.forName("lazuli.loader.adapter.jarmod.PrecedenceTests"),
+            Class.forName("lazuli.loader.adapter.jarmodagent.RefmapTests")};
         List<String> failures = new ArrayList<>();
         int passed = 0;
         for (Class<?> suite : suites) {

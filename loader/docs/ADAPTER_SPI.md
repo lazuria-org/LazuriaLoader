@@ -70,7 +70,7 @@ public interface Adapter {
 }
 ```
 
-Adapter ids in use: `jarmod` (priority 100), `modloader` (200), `stationapi-bridge` (300),
+Adapter ids in use: `jarmod` (priority 100), `jarmodagent` (150), `modloader` (200), `stationapi-bridge` (300),
 `bridge-1.2.5` (400). Pick a free priority for a new adapter; equal priorities that claim the same
 archive are a fatal conflict. `modloader` claims a `mods/` archive with a root `mod_` class only
 when that class is a Beta ModLoader mod: a class that declares `load()` and `getVersion()` (the
@@ -168,6 +168,17 @@ Jar-mods are applied as the player installed them, the original loaders included
   remaps and adds its `mods/` archives. Known gap: the player's server ModLoader then reads the
   loader archive as its own code source, so it finds `mod_` classes in `mods/` but not inside
   jar-mods.
+- `jarmodagent` claims a `mods/` archive whose manifest names JarModAgent transformer lists
+  (`JarModAgent-Transforms`, one class per line) and refmaps (`JarModAgent-Refmaps`). It runs the
+  transformers through the player's own JarModAgent archive (the `jarmodagent.jar` setting, else
+  the one `JarModAgent*.jar` in the game directory; fatal `jarmodagent.no-agent` without one), from a
+  class loader of its own: the loader ships none of that library. One manager holds every
+  transformer; each refmap rewrites its transformer's annotation strings first, and the library's
+  Mixin translator runs when the archive has it. The transformers' targets, game classes and
+  jar-mod classes, get one `PATCH` transform; the archives and the library's run-time callback class
+  join the class path. The transformers name official members, so the adapter needs the official
+  runtime namespace (fatal `jarmodagent.names` otherwise). Agent initializers
+  (`JarModAgent-Initializers`) are reported, not run.
 
 Code written for the official names sees official names. `Mappings.reflectionNames("official")`
 is a `PATCH` transform the adapters register over the classes they add or replace (`null` when the
@@ -309,7 +320,8 @@ throw d.fatal("jarmod.zip-unreadable", archive.fileName(), cause.toString());
 - Every list is ordered as documented; nothing reaching the game depends on hash order or the
   file system's listing order.
 - A hook site is injected only when its event id has a listener at step 4, and the init site only
-  when a lifecycle event has one. Subscribe in `configure`; a listener added later for a site that
+  when a lifecycle event has one or an adapter owns an archive (a modded boot: the core writes the
+  registry snapshot and the per-class changes there). Subscribe in `configure`; a listener added later for a site that
   was not injected is never called (WARNING `event.late`).
 - With no archives claimed and no listeners, the core adds no class, changes no game class and
   sends nothing: a loader-neutral variant has the vanilla traces.
