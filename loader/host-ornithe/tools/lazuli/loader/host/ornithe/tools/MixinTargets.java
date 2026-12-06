@@ -14,10 +14,10 @@ import org.objectweb.asm.Opcodes;
 
 /**
  * Writes the bridge's empty mixins for one namespace, {@code mixin/GameClasses<SUFFIX>} naming
- * every class of a game JAR (plus any loader class a jar-mod may replace) and
- * {@code mixin/GameInterfaces<SUFFIX>} naming its interfaces, and the list of the game's own
- * classes, {@code game-classes-<namespace>.txt}: {@code MixinTargets GAME_JAR OUT_DIR SUFFIX
- * [CLASS...]} (suffix empty for intermediary, {@code Official}). The class files are version 49 like
+ * every class of a game JAR and {@code mixin/GameInterfaces<SUFFIX>} naming its interfaces, plus
+ * the root classes and interfaces of loader archives a jar-mod may replace, and the list of the
+ * game's own classes, {@code game-classes-<namespace>.txt}: {@code MixinTargets GAME_JAR OUT_DIR
+ * SUFFIX [LOADER_JAR...]} (suffix empty for intermediary, {@code Official}). The class files are version 49 like
  * the game's, so applying them never raises a target's class file version.
  */
 public final class MixinTargets {
@@ -44,7 +44,13 @@ public final class MixinTargets {
             list.append(target.replace('.', '/')).append('\n');
         }
         for (int i = 3; i < args.length; i++) {
-            classes.add(args[i].replace('/', '.'));
+            for (Map.Entry<String, byte[]> entry : Jars.read(Paths.get(args[i])).entrySet()) {
+                String name = entry.getKey();
+                if (name.endsWith(".class") && name.indexOf('/') < 0) {
+                    boolean isInterface = (new ClassReader(entry.getValue()).getAccess() & Opcodes.ACC_INTERFACE) != 0;
+                    (isInterface ? interfaces : classes).add(name.substring(0, name.length() - 6));
+                }
+            }
         }
         Path dir = Paths.get(args[1]);
         Files.createDirectories(dir.resolve("mixin"));

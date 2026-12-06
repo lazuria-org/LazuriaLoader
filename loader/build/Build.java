@@ -144,7 +144,7 @@ public final class Build {
                 List<String> targets = new ArrayList<>(Arrays.asList(game, mixins.toString(),
                         ns.equals("official") ? "Official" : ""));
                 if (side.equals("server") && ns.equals("intermediary")) {
-                    targets.addAll(rootClasses(unjar(ml)));
+                    targets.add(ml.toString());
                 }
                 run(cp(asm, spi, launch, core, hostTools), "lazuli.loader.host.ornithe.tools.MixinTargets",
                         targets.toArray(new String[0]));
@@ -238,17 +238,6 @@ public final class Build {
             }
         }
         return entries;
-    }
-
-    /** The default-package classes of an archive, as class names: the API a jar-mod may shadow. */
-    private static List<String> rootClasses(Map<String, byte[]> entries) {
-        List<String> out = new ArrayList<>();
-        for (String entry : entries.keySet()) {
-            if (entry.endsWith(".class") && entry.indexOf('/') < 0) {
-                out.add(entry.substring(0, entry.length() - 6));
-            }
-        }
-        return out;
     }
 
     private static Map<String, byte[]> unjar(Path jar) throws IOException {
