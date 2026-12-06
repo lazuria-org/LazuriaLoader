@@ -136,6 +136,23 @@ public final class RuntimeMappings implements Mappings {
         return ArchiveRemap.remapClass(bytes, new TreeRemapper(classNames));
     }
 
+    /**
+     * One runtime class file to namespace {@code to}, the counterpart of {@link #remapClass}: code
+     * written against {@code to} names (the generated hook patches) edits it there, then maps it
+     * back. Unchanged when {@code to} is the runtime namespace.
+     */
+    public byte[] toNamespace(String to, byte[] runtimeBytes) {
+        if (ns(to).equals(runtime)) {
+            return runtimeBytes;
+        }
+        String name = new org.objectweb.asm.ClassReader(runtimeBytes).getClassName();
+        List<Hierarchy.Source> sources = new ArrayList<>();
+        sources.add(Hierarchy.bytes(n -> n.equals(name) ? runtimeBytes : null));
+        sources.add(Hierarchy.bytes(gameBytes));
+        Names back = new Names(model, runtime, ns(to), new Hierarchy(sources));
+        return ArchiveRemap.remapClass(runtimeBytes, new TreeRemapper(back));
+    }
+
     @Override
     public ClassTransform reflectionNames(String from) {
         boolean same = runtime.equals(official) || runtime.equals("official");

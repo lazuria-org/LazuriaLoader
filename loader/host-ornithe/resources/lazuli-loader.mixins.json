@@ -4,7 +4,5 @@
   "package": "lazuli.loader.host.ornithe.mixin",
   "plugin": "lazuli.loader.host.ornithe.BridgePlugin",
   "compatibilityLevel": "JAVA_8",
-  "mixins": [
-    "GameClasses"
-  ]
+  "mixins": []
 }

@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import lazuli.loader.core.archive.Jars;
 import lazuli.loader.core.hooks.SiteInfo;
+import lazuli.loader.core.mapping.RuntimeMappings;
 import lazuli.loader.spi.Archive;
 import lazuli.loader.spi.ClassTransform;
 import lazuli.loader.spi.Lifecycle;
@@ -83,15 +84,22 @@ final class SiteInjector {
         return false;
     }
 
+    /**
+     * The generated patches name members in intermediary; under another runtime namespace the
+     * class is mapped to intermediary, patched, and mapped back.
+     */
     private byte[] patch(byte[] bytes, List<String> ids) {
+        RuntimeMappings mappings = core.runtimeMappings();
         ClassNode node = new ClassNode();
-        new ClassReader(bytes).accept(node, 0);
+        new ClassReader(mappings.toNamespace("intermediary", bytes)).accept(node, 0);
         for (String id : ids) {
             core.sites().apply(id, node);
         }
         ClassWriter writer = new ClassWriter(0);
         node.accept(writer);
-        return writer.toByteArray();
+        byte[] patched = writer.toByteArray();
+        return mappings.runtimeNamespace().equals("intermediary") ? patched
+                : mappings.remapClass("intermediary", patched);
     }
 
     private void materialize() throws IOException {

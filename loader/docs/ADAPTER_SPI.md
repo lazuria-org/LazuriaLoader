@@ -10,12 +10,35 @@ The SPI is the package `lazuli.loader.spi` (`loader/spi/src`). It is compiled to
 
 | Host | Runs the core on | Runtime namespace |
 | --- | --- | --- |
-| `ornithe` (default) | Fabric Loader + Calamus gen2 intermediary, official JAR | `intermediary` |
+| `ornithe` (default) | Fabric Loader + Calamus gen2 intermediary, official JAR | `intermediary`, or the side's official names for classic packs (below) |
 | `babric` (fallback) | Fabric Loader + Babric intermediary | `babric-intermediary` |
 | `lazuli` | the recompiled core; adapter bytecode is translated with the game | `official` |
 
 An adapter never names its host. It reads the runtime namespace from `Mappings` and names game
 classes through it.
+
+### Runtime names on Ornithe
+
+Classic packs run under the names their code was written against. The setting `runtime-names`
+(`auto`, `official`, `intermediary`; system property `lazuli.loader.runtime-names`, else
+`config/lazuli-loader.properties`) picks the namespace before Knot starts:
+
+| `auto` finds | Runtime namespace |
+| --- | --- |
+| a Fabric mod that names `stationapi` | `intermediary` |
+| an archive in `jarmods.list`, or (client) a `mods/` archive with a root `mod_*` class | `clientOfficial` / `serverOfficial` |
+| anything else | `intermediary` |
+
+Knot reads its namespace before any mod loads, so the choice is made by the launch entry
+`lazuli.loader.launch.Launch client|server [game arguments]` (`lazuli-loader-launch-<version>.jar`
+on the class path, in place of `KnotClient`/`KnotServer`). It sets
+`fabric.runtimeMappingNamespace`, and for official names
+`fabric.loader.useCompatibilityClassLoader=true`; a value given on the command line wins. The
+core checks the choice again at boot: a mismatch is a `names.mode` warning under `auto` and fatal
+when the setting is explicit. Under official names the bridge mixin targets the official classes,
+the generated hook patches are applied in intermediary names and mapped back, and no reflection
+redirect is needed. The server's reimplemented ModLoader API is compiled to intermediary, so a
+server without a jar-mod ModLoader keeps `intermediary` under `auto`.
 
 ## Stability rules
 
@@ -85,7 +108,9 @@ bytes. Archives are read-only. `AdapterContext.derive(fileName, entries[, source
 archive from entries (a merged jar-mod set, a filtered copy); it can be remapped and added to the
 class path like a discovered one. `Archive.derivedFrom()` names the archive a derived one was made
 from (a remap's input, or the `source` passed to `derive`). `AdapterContext.gameClassBytes(name)`
-reads a game class file in the runtime namespace without defining it.
+reads a game class file in the runtime namespace without defining it; it is `null` for anything
+that is not one of the game's own classes, which is how adapters tell game classes from others in
+every namespace.
 
 `classify(archive, environment)` returns `Claim.none()` or `Claim.own(kind)`, where `kind` is a
 short label recorded in the report (`modloader-mod`, `jar-mod`, `stationapi-mod`, ...). It must be
@@ -160,9 +185,9 @@ Anything else, or a lookup the mapped name does not satisfy, is the plain JDK ca
 game class a jar-mod replaced gets Fabric's package-access widening again (every non-private member
 public), as every other game class has it: jar-mods were written in the game's default package.
 
-Launch setting: some jar-mods cast the game class loader to `URLClassLoader`. Start Knot with
-`-Dfabric.loader.useCompatibilityClassLoader=true` for them; the loader cannot set it, since Knot
-reads it before the loader boots.
+Launch setting: some jar-mods cast the game class loader to `URLClassLoader`. The launch entry
+sets `-Dfabric.loader.useCompatibilityClassLoader=true` for official names; started another way,
+pass it to Knot, since Knot reads it before the loader boots.
 
 ## Remap hooks
 

@@ -7,7 +7,8 @@ import java.util.List;
 
 /**
  * Runs every public static no-argument {@code test*} method of the test classes:
- * {@code RunTests SERVER_INTERMEDIARY_JAR CLIENT_INTERMEDIARY_JAR LAZULI_SITE_TABLE}.
+ * {@code RunTests SERVER_INTERMEDIARY_JAR CLIENT_INTERMEDIARY_JAR LAZULI_SITE_TABLE CLIENT_OFFICIAL_JAR
+ * CALAMUS_JAR}.
  */
 public final class RunTests {
     static String[] inputs;
@@ -17,7 +18,7 @@ public final class RunTests {
 
     public static void main(String[] args) throws Exception {
         inputs = args;
-        Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class,
+        Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class,
             Class.forName("lazuli.loader.adapter.jarmod.PrecedenceTests")};
         List<String> failures = new ArrayList<>();
         int passed = 0;

@@ -2,7 +2,12 @@ package lazuli.loader.host.ornithe;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import lazuli.loader.core.archive.Jars;
 import lazuli.loader.core.Host;
 import lazuli.loader.spi.Environment;
 import lazuli.loader.spi.LoaderException;
@@ -12,6 +17,7 @@ import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 /** The Ornithe host: Fabric Loader's Knot with the Calamus gen2 intermediary. */
 final class OrnitheHost implements Host {
     private final Environment environment = new OrnitheEnvironment();
+    private Set<String> gameClasses;
 
     @Override
     public Environment environment() {
@@ -42,8 +48,38 @@ final class OrnitheHost implements Host {
         return in;
     }
 
+    /** Whether a runtime namespace is the side's official names ({@code clientOfficial}, {@code serverOfficial}). */
+    static boolean official(String namespace) {
+        return namespace.endsWith("Official") || namespace.equals("official");
+    }
+
+    /**
+     * The game's own classes in the runtime namespace, from the list the build writes next to the
+     * bridge mixin ({@code game-classes-<namespace>.txt}); loader and mod classes are not in it.
+     */
+    private synchronized Set<String> gameClasses() {
+        if (gameClasses == null) {
+            String list = "lazuli/loader/host/ornithe/game-classes-"
+                    + (official(runtimeNamespace()) ? "official" : "intermediary") + ".txt";
+            try (InputStream in = OrnitheHost.class.getClassLoader().getResourceAsStream(list)) {
+                if (in == null) {
+                    throw new LoaderException("host.game-classes", list + " is not in the loader archive");
+                }
+                gameClasses = new HashSet<>(Arrays.asList(new String(Jars.drain(in), StandardCharsets.UTF_8)
+                        .split("\n")));
+            } catch (IOException error) {
+                throw new LoaderException("host.game-classes", list + ": " + error, error);
+            }
+        }
+        return gameClasses;
+    }
+
+    /** {@inheritDoc} Only the game's own classes: {@code null} for loader, library and mod classes. */
     @Override
     public byte[] gameClassBytes(String runtimeName) {
+        if (!gameClasses().contains(runtimeName)) {
+            return null;
+        }
         try {
             return FabricLauncherBase.getLauncher().getClassByteArray(runtimeName.replace('/', '.'), false);
         } catch (IOException error) {

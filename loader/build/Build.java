@@ -93,9 +93,10 @@ public final class Build {
     private void check() throws Exception {
         List<Path> asm = Arrays.asList(dep("asm"), dep("asm-tree"), dep("asm-commons"), dep("asm-analysis"));
         Path spi = compile("spi", list(), "loader/spi/src");
-        Path core = compile("core", cp(asm, spi), "loader/core/src");
+        Path launch = compile("launch", list(), "loader/launch/src");
+        Path core = compile("core", cp(asm, spi, launch), "loader/core/src");
         Path idl = compile("idl", cp(asm, spi, core), "loader/idl/src");
-        List<Path> tools = cp(asm, spi, core, idl);
+        List<Path> tools = cp(asm, spi, launch, core, idl);
         Map<String, Path> named = new TreeMap<>();
         Map<String, Path> inter = new TreeMap<>();
         for (String side : Arrays.asList("server", "client")) {
@@ -113,14 +114,14 @@ public final class Build {
         run(tools, "lazuli.loader.idl.HookGen", "loader/hooks/b1.7.3.hooks", dep("calamus").toString(),
                 dep("feather").toString(), dep("game-server").toString(), dep("game-client").toString(),
                 gen.resolve("java").toString(), gen.resolve("lazuli-hooks-b1.7.3.tsv").toString());
-        Path hooks = compile("hooks", cp(asm, spi, core), gen.resolve("java").toString());
+        Path hooks = compile("hooks", cp(asm, spi, launch, core), gen.resolve("java").toString());
         List<Path> fabric = Arrays.asList(dep("fabric-loader"), dep("mixin"));
-        Path host = compile("host", cp(asm, fabric, spi, core), "loader/host-ornithe/src");
-        Path hostTools = compile("host-tools", cp(asm, spi, core), "loader/host-ornithe/tools");
+        Path host = compile("host", cp(asm, fabric, spi, launch, core), "loader/host-ornithe/src");
+        Path hostTools = compile("host-tools", cp(asm, spi, launch, core), "loader/host-ornithe/tools");
         Path jarmod = compile("jarmod", cp(spi), "loader/adapters/jarmod/src");
         Path mlCommon = compile("modloader-common", cp(asm, spi), "loader/adapters/modloader/common/src");
         Path mlClient = compile("modloader-client", cp(asm, spi, mlCommon), "loader/adapters/modloader/client/src");
-        Path mlNamed = compile("modloader-server", cp(asm, spi, core, mlCommon, named.get("server")),
+        Path mlNamed = compile("modloader-server", cp(asm, spi, launch, core, mlCommon, named.get("server")),
                 "loader/adapters/modloader/server/src");
         Path mlJar = out.resolve("classes/modloader-server-named.jar");
         jar(mlJar, tree(mlNamed));
@@ -128,20 +129,27 @@ public final class Build {
         run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
                 dep("feather").toString(), "--from", "named", "--to", "intermediary", "--in", mlJar.toString(),
                 "--out", ml.toString(), "--cp", named.get("server").toString());
-        Path tests = compile("tests", cp(asm, spi, core, idl, hooks, jarmod, mlCommon, mlClient), "loader/tests/src");
-        run(cp(asm, spi, core, idl, hooks, jarmod, mlCommon, mlClient, tests), "lazuli.loader.tests.RunTests",
+        Path tests = compile("tests", cp(asm, spi, launch, core, idl, hooks, jarmod, mlCommon, mlClient),
+                "loader/tests/src");
+        run(cp(asm, spi, launch, core, idl, hooks, jarmod, mlCommon, mlClient, tests), "lazuli.loader.tests.RunTests",
                 inter.get("server").toString(), inter.get("client").toString(), gen.resolve("lazuli-hooks-b1.7.3.tsv")
-                        .toString());
+                        .toString(), dep("game-client").toString(), dep("calamus").toString());
         for (String side : Arrays.asList("server", "client")) {
-            Path mixin = out.resolve("classes/mixin-" + side + "/lazuli/loader/host/ornithe/mixin/GameClasses.class");
-            List<String> targets = new ArrayList<>(Arrays.asList(inter.get(side).toString(), mixin.toString()));
-            if (side.equals("server")) {
-                targets.addAll(rootClasses(unjar(ml)));
+            Path mixins = out.resolve("classes/mixin-" + side + "/lazuli/loader/host/ornithe");
+            deleteTree(mixins);
+            for (String ns : Arrays.asList("intermediary", "official")) {
+                String game = (ns.equals("official") ? dep("game-" + side) : inter.get(side)).toString();
+                List<String> targets = new ArrayList<>(Arrays.asList(game, mixins.toString(),
+                        ns.equals("official") ? "Official" : ""));
+                if (side.equals("server") && ns.equals("intermediary")) {
+                    targets.addAll(rootClasses(unjar(ml)));
+                }
+                run(cp(asm, spi, launch, core, hostTools), "lazuli.loader.host.ornithe.tools.MixinTargets",
+                        targets.toArray(new String[0]));
             }
-            run(cp(asm, spi, core, hostTools), "lazuli.loader.host.ornithe.tools.MixinTargets",
-                    targets.toArray(new String[0]));
             Map<String, byte[]> entries = new TreeMap<>();
-            for (Path dir : Arrays.asList(spi, core, hooks, host, jarmod, mlCommon, out.resolve("classes/mixin-" + side))) {
+            for (Path dir : Arrays.asList(spi, launch, core, hooks, host, jarmod, mlCommon,
+                    out.resolve("classes/mixin-" + side))) {
                 entries.putAll(tree(dir));
             }
             entries.putAll(tree(root.resolve("loader/host-ornithe/resources")));
@@ -162,6 +170,12 @@ public final class Build {
             jar(dist, entries);
             System.out.println(dist + " " + sha256(dist));
         }
+        Path launchJar = out.resolve("dist/lazuli-loader-launch-" + VERSION + ".jar");
+        Map<String, byte[]> launchEntries = tree(launch);
+        launchEntries.put("META-INF/MANIFEST.MF", ("Manifest-Version: 1.0\nMain-Class: lazuli.loader.launch.Launch\n")
+                .getBytes(StandardCharsets.UTF_8));
+        jar(launchJar, launchEntries);
+        System.out.println(launchJar + " " + sha256(launchJar));
     }
 
     private Path compile(String module, List<Path> classPath, String sources) throws IOException {

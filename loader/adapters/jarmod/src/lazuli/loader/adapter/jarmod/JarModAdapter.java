@@ -16,7 +16,8 @@ import lazuli.loader.spi.Severity;
 /**
  * Jar-mods: the archives {@code jarmods.list} names, in install order, the player's own ModLoader,
  * ModLoaderMP and Forge included. Their effective classes ({@link ClassPrecedence}) are remapped
- * together from official names; copies of game classes replace those classes ({@code REPLACE}),
+ * together from official names; copies of game classes (the classes the host says are the game's
+ * own, {@link AdapterContext#gameClassBytes}) replace those classes ({@code REPLACE}),
  * and so do copies of classes the loader itself ships (the server's ModLoader API), so the
  * player's own class runs; other classes join the class path ahead of mods. Their reflective
  * lookups of official names go through the mappings.
@@ -60,7 +61,7 @@ public final class JarModAdapter implements Adapter {
         }
         Mappings mappings = context.mappings();
         ClassPrecedence precedence = new ClassPrecedence(jarMods, mods,
-                n -> !mappings.mapClass("official", n).equals(n) || n.startsWith("net/minecraft/"));
+                n -> context.gameClassBytes(mappings.mapClass("official", n)) != null);
         for (String line : precedence.ambiguous) {
             context.diagnostics().report(Severity.WARNING, "jarmod.ambiguous", line,
                     "several mods/ archives hold this class and no jar-mod does; the first in name order loads");
@@ -75,7 +76,7 @@ public final class JarModAdapter implements Adapter {
         for (String entry : remapped.entries()) {
             byte[] bytes = remapped.read(entry);
             String name = entry.endsWith(".class") ? entry.substring(0, entry.length() - 6) : null;
-            if (name != null && isGameClass(mappings, name)) {
+            if (name != null && context.gameClassBytes(name) != null) {
                 replacements.put(name, bytes);
                 context.diagnostics().log(Severity.INFO, "replace " + name);
             } else if (name != null && shipped(entry)) {
@@ -115,10 +116,5 @@ public final class JarModAdapter implements Adapter {
         java.net.URL self = JarModAdapter.class.getProtectionDomain().getCodeSource() == null ? null
                 : JarModAdapter.class.getProtectionDomain().getCodeSource().getLocation();
         return resource != null && self != null && resource.toString().contains(self.getPath());
-    }
-
-    private static boolean isGameClass(Mappings mappings, String runtimeName) {
-        String official = mappings.unmapClass("official", runtimeName);
-        return !official.equals(runtimeName) || runtimeName.startsWith("net/minecraft/");
     }
 }

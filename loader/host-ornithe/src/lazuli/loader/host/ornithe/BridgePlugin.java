@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * The bridge from Mixin to the core's pipeline. Its config holds one empty mixin that names every
- * game class; {@link #shouldApplyMixin} keeps it only for the classes the core may change, and
+ * The bridge from Mixin to the core's pipeline. It adds one empty mixin that names every game
+ * class of the runtime namespace ({@link #getMixins}); {@link #shouldApplyMixin} keeps it only for the classes the core may change, and
  * {@link #postApply} runs the pipeline over each of them. Loading the config boots the core, before
  * the first game class is defined.
  */
@@ -40,9 +40,15 @@ public final class BridgePlugin implements IMixinConfigPlugin {
     public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
     }
 
+    /**
+     * The empty mixins whose targets are the game classes and interfaces in the runtime namespace:
+     * {@code GameClasses} and {@code GameInterfaces} under intermediary names, with the suffix
+     * {@code Official} under official names.
+     */
     @Override
     public List<String> getMixins() {
-        return null;
+        String suffix = OrnitheHost.official(core.mappings().runtimeNamespace()) ? "Official" : "";
+        return java.util.Arrays.asList("GameClasses" + suffix, "GameInterfaces" + suffix);
     }
 
     @Override

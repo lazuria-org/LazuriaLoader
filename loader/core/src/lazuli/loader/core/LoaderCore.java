@@ -72,6 +72,7 @@ public final class LoaderCore {
         try {
             LoaderCore core = new LoaderCore(host);
             core.report.begin();
+            RuntimeNames.check(core.environment, host.runtimeNamespace(), core.report);
             try (InputStream tiny = host.intermediaryMappings()) {
                 core.mappings.addTiny(tiny, "intermediary", core.mappings.runtimeNamespace());
             }
@@ -255,6 +256,10 @@ public final class LoaderCore {
     }
 
     public Mappings mappings() {
+        return mappings;
+    }
+
+    RuntimeMappings runtimeMappings() {
         return mappings;
     }
 
