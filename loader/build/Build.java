@@ -131,6 +131,9 @@ public final class Build {
         run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
                 dep("feather").toString(), "--from", "named", "--to", "intermediary", "--in", mlJar.toString(),
                 "--out", ml.toString(), "--cp", named.get("server").toString());
+        Path hostSpi = compile("host-adapter", cp(asm, spi), "loader/adapters/host/src");
+        Map<String, byte[]> hostGame = hostGame(tools, cp(asm, spi, launch, core, hooks, wideIds, hostSpi,
+                named.get("client")), named.get("client"));
         Path tests = compile("tests", cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon,
                 mlClient), "loader/tests/src");
         run(cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient, tests),
@@ -164,7 +167,10 @@ public final class Build {
                 services += "lazuli.loader.adapter.modloader.server.ServerAdapter\n";
             } else {
                 entries.putAll(tree(mlClient));
-                services += "lazuli.loader.adapter.modloader.client.ClientAdapter\n";
+                entries.putAll(tree(hostSpi));
+                entries.putAll(hostGame);
+                services += "lazuli.loader.adapter.modloader.client.ClientAdapter\n"
+                        + "lazuli.loader.adapter.host.HostAdapter\n";
             }
             entries.remove("fabric.mod.json.template");
             entries.put("fabric.mod.json", new String(Files.readAllBytes(root.resolve(
@@ -181,6 +187,24 @@ public final class Build {
                 .getBytes(StandardCharsets.UTF_8));
         jar(launchJar, launchEntries);
         System.out.println(launchJar + " " + sha256(launchJar));
+    }
+
+    /**
+     * The host adapter's game-linked classes: compiled against the named client, then remapped once
+     * per runtime namespace into nested archives the adapter picks from at run time.
+     */
+    private Map<String, byte[]> hostGame(List<Path> tools, List<Path> classPath, Path client) throws Exception {
+        Path named = out.resolve("classes/host-game-named.jar");
+        jar(named, tree(compile("host-game", classPath, "loader/adapters/host/game")));
+        Map<String, byte[]> nested = new TreeMap<>();
+        for (String ns : Arrays.asList("intermediary", "clientOfficial")) {
+            Path mapped = out.resolve("classes/host-game-" + ns + ".jar");
+            run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
+                    dep("feather").toString(), "--from", "named", "--to", ns, "--in", named.toString(), "--out",
+                    mapped.toString(), "--cp", client.toString());
+            nested.put("lazuli/host/game-" + ns + ".jar", Files.readAllBytes(mapped));
+        }
+        return nested;
     }
 
     private Path compile(String module, List<Path> classPath, String sources) throws IOException {

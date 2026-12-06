@@ -16,8 +16,12 @@ public final class Launch {
     }
 
     public static void main(String[] args) throws Throwable {
+        if (args.length > 0 && args[0].equals("host")) {
+            host(args);
+            return;
+        }
         if (args.length == 0 || !(args[0].equals("client") || args[0].equals("server"))) {
-            throw new IllegalArgumentException("usage: Launch client|server [game arguments]");
+            throw new IllegalArgumentException("usage: Launch client|server|host [game arguments]");
         }
         boolean server = args[0].equals("server");
         String[] game = new String[args.length - 1];
@@ -26,6 +30,36 @@ public final class Launch {
         String knot = "net.fabricmc.loader.impl.launch.knot." + (server ? "KnotServer" : "KnotClient");
         try {
             Class.forName(knot).getMethod("main", String[].class).invoke(null, (Object) game);
+        } catch (InvocationTargetException error) {
+            throw error.getCause();
+        }
+    }
+
+    /**
+     * {@code Launch host [--gameDir DIR]}: the dedicated host, a client world with no window. Boots
+     * Knot for the client side with {@code host.mode=dedicated}, then runs the host adapter's driver
+     * through the game class loader. The class path needs a null-GL LWJGL ahead of the real one.
+     */
+    private static void host(String[] args) throws Throwable {
+        String[] game = new String[args.length - 1];
+        System.arraycopy(args, 1, game, 0, game.length);
+        Path dir = gameDir(game);
+        if (System.getProperty("lazuli.loader.host.mode") == null) {
+            System.setProperty("lazuli.loader.host.mode", "dedicated");
+        }
+        prepare(dir, false);
+        try {
+            Class<?> envType = Class.forName("net.fabricmc.api.EnvType");
+            Class<?> knot = Class.forName("net.fabricmc.loader.impl.launch.knot.Knot");
+            Object client = envType.getField("CLIENT").get(null);
+            Object instance = knot.getConstructor(envType).newInstance(client);
+            ClassLoader loader = (ClassLoader) knot.getMethod("init", String[].class).invoke(instance,
+                    (Object) new String[] {"--gameDir", dir.toString()});
+            Thread.currentThread().setContextClassLoader(loader);
+            // the first game class boots the loader core, which puts the host classes on the class path
+            Class.forName("net.minecraft.client.Minecraft", false, loader);
+            loader.loadClass("lazuli.loader.adapter.host.game.DedicatedHost").getMethod("main", String[].class)
+                    .invoke(null, (Object) game);
         } catch (InvocationTargetException error) {
             throw error.getCause();
         }

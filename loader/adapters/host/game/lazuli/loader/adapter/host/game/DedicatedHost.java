@@ -1,0 +1,84 @@
+package lazuli.loader.adapter.host.game;
+
+import java.awt.Canvas;
+import java.io.PrintStream;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
+import net.minecraft.client.SurvivalInteractionManager;
+import net.minecraft.util.crash.CrashReport;
+
+/**
+ * The dedicated host: the client game started the way {@code Minecraft.startMainThread} starts it
+ * (the game as the target of a thread named "Minecraft main thread", its own {@code run()}: the real
+ * init, the title screen, the frame loop), on a canvas that never gets a window. After a few title
+ * ticks it opens the single-player world {@code host.world} (seed {@code host.seed} when new), which
+ * the host then serves. It needs a null-GL LWJGL and sound off; the launch entry
+ * {@code Launch host} starts it after the loader booted.
+ */
+public final class DedicatedHost extends Minecraft {
+    private static final PrintStream OUT = System.out;
+    private final String worldName;
+    private final long seed;
+    private int titleTicks;
+
+    private DedicatedHost(Canvas canvas, String worldName, long seed) {
+        super(null, canvas, null, 854, 480, false);
+        this.worldName = worldName;
+        this.seed = seed;
+    }
+
+    /**
+     * A dedicated host has no screen: one that opens in the world (a pause or a mod's notice) would
+     * pause single player, so it is closed, and named in the log.
+     */
+    @Override
+    public void tick() {
+        super.tick();
+        if (world != null && screen != null) {
+            OUT.println("[host] closing screen " + screen.getClass().getName() + ": a dedicated host shows none");
+            openScreen(null);
+        }
+        if (world != null && ++titleTicks % 1200 == 0) {
+            OUT.println("[host] world time " + world.getTime() + ", " + world.entities.size() + " entities, "
+                    + world.players.size() + " players");
+        }
+        if (world == null && ++titleTicks == 20) {
+            OUT.println("[host] opening world " + worldName);
+            interactionManager = new SurvivalInteractionManager(this);
+            startGame(worldName, worldName, seed);
+            openScreen(null);
+        }
+    }
+
+    @Override
+    public void handleCrash(CrashReport report) {
+        OUT.println("[host] crashed: " + report.description);
+        report.exception.printStackTrace(OUT);
+        OUT.flush();
+        Runtime.getRuntime().halt(3);
+    }
+
+    public static void main(String[] args) {
+        String world = System.getProperty("lazuli.loader.host.world", "world");
+        long seed = Long.getLong("lazuli.loader.host.seed", 0L);
+        Canvas canvas = new Canvas();
+        canvas.setSize(854, 480);
+        DedicatedHost game = new DedicatedHost(canvas, world, seed);
+        game.session = new Session(System.getProperty("lazuli.loader.host.name", "Host"), "-");
+        Thread thread = new Thread(game, "Minecraft main thread");
+        thread.setPriority(10);
+        thread.setUncaughtExceptionHandler((failed, error) -> {
+            OUT.println("[host] uncaught in " + failed.getName());
+            error.printStackTrace(OUT);
+            Runtime.getRuntime().halt(4);
+        });
+        thread.start();
+        try {
+            thread.join();
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+        }
+        OUT.println("[host] the game loop returned");
+        Runtime.getRuntime().halt(0);
+    }
+}

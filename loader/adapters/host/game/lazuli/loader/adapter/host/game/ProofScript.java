@@ -1,0 +1,132 @@
+package lazuli.loader.adapter.host.game;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.ClientPlayerInteractionManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
+
+/**
+ * Scripted actions, one per line: {@code <tick> <action> <arguments>}, ticks counted from the first
+ * tick this client is in a world. Actions go through the client's own interaction manager, so the
+ * same line plays in single player and, as packets, on a guest. Actions: {@code move x y z},
+ * {@code look yaw pitch}, {@code select slot}, {@code use x y z face}, {@code dig x y z face ticks},
+ * {@code click slot button shift}, {@code close}, {@code drop}, {@code chat text}, {@code trace label};
+ * by item rather than slot: {@code hold id} (the hotbar slot holding it), {@code clickitem id button shift
+ * first|last} and {@code clickempty first|last} (the first or last such slot of the open menu).
+ */
+final class ProofScript {
+    private final List<String[]> lines = new ArrayList<>();
+    private int next;
+    private int[] digging;
+
+    ProofScript(List<String> source) {
+        for (String line : source) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
+                lines.add(trimmed.split(" +"));
+            }
+        }
+    }
+
+    boolean digging() {
+        return digging != null;
+    }
+
+    void tick(Minecraft mc, long tick) {
+        ClientPlayerInteractionManager im = mc.interactionManager;
+        if (digging != null) {
+            im.tickBlockMining(digging[0], digging[1], digging[2], digging[3]);
+            if (--digging[4] <= 0) {
+                digging = null;
+            }
+        }
+        while (next < lines.size() && Long.parseLong(lines.get(next)[0]) <= tick) {
+            String[] w = lines.get(next++);
+            System.out.println("[proof] " + mc.player.name + " " + String.join(" ", w));
+            try {
+                run(mc, im, w);
+            } catch (RuntimeException error) {
+                System.out.println("[proof] " + mc.player.name + " failed: " + error);
+            }
+        }
+    }
+
+    private void run(Minecraft mc, ClientPlayerInteractionManager im, String[] w) {
+        ClientPlayerEntity p = mc.player;
+        switch (w[1]) {
+            case "move":
+                p.setPositionAndAngles(d(w[2]), d(w[3]), d(w[4]), p.yaw, p.pitch);
+                break;
+            case "look":
+                p.yaw = (float) d(w[2]);
+                p.pitch = (float) d(w[3]);
+                break;
+            case "select":
+                p.inventory.selectedSlot = i(w[2]);
+                break;
+            case "use":
+                im.useBlock(p, mc.world, p.inventory.getSelectedItem(), i(w[2]), i(w[3]), i(w[4]), i(w[5]));
+                break;
+            case "dig":
+                im.startMiningBlock(i(w[2]), i(w[3]), i(w[4]), i(w[5]));
+                digging = new int[] {i(w[2]), i(w[3]), i(w[4]), i(w[5]), i(w[6])};
+                break;
+            case "click":
+                im.clickSlot(p.menu.networkId, i(w[2]), i(w[3]), w[4].equals("1") || w[4].equals("true"), p);
+                break;
+            case "hold":
+                for (int slot = 0; slot < 9; slot++) {
+                    if (p.inventory.items[slot] != null && p.inventory.items[slot].id == i(w[2])) {
+                        p.inventory.selectedSlot = slot;
+                        break;
+                    }
+                }
+                break;
+            case "clickitem":
+                im.clickSlot(p.menu.networkId, find(p, i(w[2]), w[5].equals("last")), i(w[3]), w[4].equals("1"), p);
+                break;
+            case "clickempty":
+                im.clickSlot(p.menu.networkId, find(p, -1, w[2].equals("last")), 0, false, p);
+                break;
+            case "close":
+                p.closeMenu();
+                mc.openScreen(null);
+                break;
+            case "drop":
+                p.dropItem();
+                break;
+            case "chat":
+                p.sendChat(HostCommands.rest(w, 2));
+                break;
+            case "trace":
+                Proof.write(mc.world, HostCommands.rest(w, 2));
+                break;
+            default:
+                System.out.println("[proof] unknown action " + w[1]);
+        }
+    }
+
+    /** The first or last slot of the open menu holding item {@code id} ({@code -1}: empty). */
+    private static int find(ClientPlayerEntity p, int id, boolean last) {
+        int found = -1;
+        for (int slot = 0; slot < p.menu.slots.size(); slot++) {
+            net.minecraft.item.ItemStack stack = p.menu.getSlot(slot).getItem();
+            if ((stack == null ? -1 : stack.id) == id && (found < 0 || last)) {
+                found = slot;
+            }
+        }
+        if (found < 0) {
+            throw new IllegalStateException("no slot with item " + id + " in " + p.menu.getClass().getName());
+        }
+        return found;
+    }
+
+    private static double d(String s) {
+        return Double.parseDouble(s);
+    }
+
+    private static int i(String s) {
+        return Integer.parseInt(s);
+    }
+}
