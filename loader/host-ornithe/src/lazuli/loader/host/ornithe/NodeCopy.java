@@ -1,6 +1,9 @@
 package lazuli.loader.host.ornithe;
 
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.InnerClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
@@ -60,5 +63,23 @@ final class NodeCopy {
         to.exceptions = from.exceptions;
         to.visibleAnnotations = from.visibleAnnotations;
         to.invisibleAnnotations = from.invisibleAnnotations;
+    }
+
+    /** Fabric's package-access widening: every member that is not private becomes public. */
+    static void widen(ClassNode node) {
+        node.access = widened(node.access);
+        for (FieldNode field : node.fields) {
+            field.access = widened(field.access);
+        }
+        for (MethodNode method : node.methods) {
+            method.access = widened(method.access);
+        }
+        for (InnerClassNode inner : node.innerClasses) {
+            inner.access = widened(inner.access);
+        }
+    }
+
+    private static int widened(int access) {
+        return (access & 7) == Opcodes.ACC_PRIVATE ? access : (access & ~7) | Opcodes.ACC_PUBLIC;
     }
 }

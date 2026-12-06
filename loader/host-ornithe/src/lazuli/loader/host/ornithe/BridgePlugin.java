@@ -3,6 +3,9 @@ package lazuli.loader.host.ornithe;
 import java.util.List;
 import java.util.Set;
 import lazuli.loader.core.LoaderCore;
+import net.fabricmc.loader.impl.FabricLoaderImpl;
+import net.fabricmc.loader.impl.game.GameProvider;
+import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
@@ -55,6 +58,20 @@ public final class BridgePlugin implements IMixinConfigPlugin {
             ClassNode replacement = new ClassNode();
             new ClassReader(changed).accept(replacement, 0);
             NodeCopy.into(replacement, targetClass);
+            if (widensPackageAccess(targetClassName)) {
+                NodeCopy.widen(targetClass);
+            }
         }
+    }
+
+    /**
+     * Whether Fabric widens this game class's package access (Calamus on Beta: the game's classes
+     * left the default package). Fabric does it before Mixin, so a class the pipeline replaced gets
+     * the same widening again, as every other game class has it.
+     */
+    private static boolean widensPackageAccess(String className) {
+        return FabricLoaderImpl.INSTANCE.getGameProvider().getBuiltinTransforms(className)
+                .contains(GameProvider.BuiltinTransform.WIDEN_ALL_PACKAGE_ACCESS)
+                && FabricLauncherBase.getLauncher().getMappingConfiguration().requiresPackageAccessHack();
     }
 }
