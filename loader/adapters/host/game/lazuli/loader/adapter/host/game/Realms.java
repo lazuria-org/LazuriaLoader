@@ -33,7 +33,7 @@ final class Realms {
             this.world = world;
             this.entities = new EntityViews(host, world);
             this.changes = new WorldChanges(host, world, entities);
-            this.fields = host.settings.mirrorFields ? new BlockEntityFields(host.settings) : null;
+            this.fields = host.settings.mirrorFields ? new BlockEntityFields(host.settings, changes) : null;
         }
     }
 

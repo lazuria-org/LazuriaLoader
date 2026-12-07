@@ -148,6 +148,11 @@ final class WorldChanges implements WorldEventListener {
     }
 
     /** Once per tick, after the world ticked. */
+    /** A block entity whose save data is compared at this tick's flush. */
+    void touch(BlockEntity be) {
+        touched.add(be);
+    }
+
     void flush() {
         for (Map.Entry<Long, Set<Short>> e : blocks.entrySet()) {
             int cx = (int) (e.getKey() >> 32);

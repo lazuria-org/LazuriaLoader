@@ -1,7 +1,6 @@
 package lazuli.loader.adapter.host.game;
 
 import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -13,6 +12,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.world.MultiplayerWorld;
 import net.minecraft.network.packet.Packet;
@@ -27,6 +27,12 @@ import net.minecraft.world.World;
  * redraws the block when a flag changed. A field is sent only once it changed on the host, so what a
  * block entity set up once for itself (its own registration flags) stays the guest's.
  *
+ * <p>A change that flips a state (a flag, or a number leaving or reaching zero: an engine's stroke starting)
+ * reaches guests on its tick, with the block entity's save data, and that block entity is then compared every
+ * tick for {@link #HOT} ticks: a mod's client code that moves on its own once it knows the state (a piston's
+ * stroke) starts when the host's does, as BuildCraft's own multiplayer packet starts it. The block entity of a
+ * menu a guest has open is compared every tick too, as single player's screen reads it every frame.
+ *
  * <p>Cost: each block entity is compared on its own tick of the period (its identity hash spreads them),
  * at most {@link #PER_TICK} a tick, against a snapshot kept as raw bits in one array per block entity
  * that the comparison updates in place, so a steady world allocates nothing here.
@@ -38,13 +44,20 @@ final class BlockEntityFields {
     private static final int MAX_FIELDS = 64;
     /** Block entities compared in one tick at most; the rest wait for their next turn. */
     static final int PER_TICK = 200;
+    /** Ticks a block entity whose state flipped is compared every tick. */
+    static final int HOT = 100;
     private static final Map<Class<?>, Field[]> FIELDS = new HashMap<>();
     private final Map<BlockEntity, long[]> seen = new IdentityHashMap<>();
     private final Map<BlockEntity, String[]> texts = new IdentityHashMap<>();
     private final List<String> skip = new ArrayList<>();
     private final int[] changed = new int[MAX_FIELDS];
+    private final Map<BlockEntity, Integer> hot = new IdentityHashMap<>();
+    private final Set<BlockEntity> every = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    private final WorldChanges changes;
+    private boolean flipped;
 
-    BlockEntityFields(HostSettings settings) {
+    BlockEntityFields(HostSettings settings, WorldChanges changes) {
+        this.changes = changes;
         for (String name : settings.mirrorSkip.split(",")) {
             if (!name.trim().isEmpty()) {
                 skip.add(name.trim());
@@ -58,25 +71,43 @@ final class BlockEntityFields {
         if (guests.isEmpty()) {
             seen.clear();
             texts.clear();
+            hot.clear();
             return;
         }
         int phase = (int) (ticks % EVERY);
         if (phase == 0) {
             seen.keySet().removeIf(be -> be.isRemoved() || near(guests, be) == null);
             texts.keySet().retainAll(seen.keySet());
+            hot.keySet().retainAll(seen.keySet());
+        }
+        hot.replaceAll((be, left) -> left - 1);
+        hot.values().removeIf(left -> left <= 0);
+        every.addAll(hot.keySet());
+        for (Guest g : guests) {
+            int[] at = g.menuBlock;
+            BlockEntity open = at == null ? null : world.getBlockEntity(at[1], at[2], at[3]);
+            if (open != null) {
+                every.add(open);
+            }
+        }
+        for (BlockEntity be : every) {
+            if (!be.isRemoved() && near(guests, be) != null && !skipped(be.getClass())) {
+                compare(guests, be, fields(be.getClass()));
+            }
         }
         int budget = PER_TICK;
         for (Object o : world.blockEntities) {
             BlockEntity be = (BlockEntity) o;
-            if ((System.identityHashCode(be) & 0x7fffffff) % EVERY != phase || be.isRemoved()
+            if ((System.identityHashCode(be) & 0x7fffffff) % EVERY != phase || be.isRemoved() || every.contains(be)
                     || near(guests, be) == null || skipped(be.getClass())) {
                 continue;
             }
             if (budget-- <= 0) {
-                return;
+                break;
             }
             compare(guests, be, fields(be.getClass()));
         }
+        every.clear();
     }
 
     /** One block entity against its snapshot, updated in place; the changed fields go to the guests near it. */
@@ -89,6 +120,7 @@ final class BlockEntityFields {
             seen.put(be, bits);
         }
         int count = 0;
+        flipped = false;
         try {
             for (int i = 0; i < fields.length; i++) {
                 Class<?> t = fields[i].getType();
@@ -107,6 +139,7 @@ final class BlockEntityFields {
                 long now = bits(fields[i], t, be);
                 if (!first && now != bits[i]) {
                     changed[count++] = i;
+                    flipped |= now == 0 || bits[i] == 0;
                 }
                 bits[i] = now;
             }
@@ -115,6 +148,10 @@ final class BlockEntityFields {
         }
         if (count > 0) {
             send(guests, be, fields, bits, strings, count);
+        }
+        if (flipped) {
+            hot.put(be, HOT);
+            changes.touch(be); // its save data this tick too, behind these fields
         }
     }
 
@@ -169,7 +206,7 @@ final class BlockEntityFields {
             for (int n = 0; n < count; n++) {
                 int i = changed[n];
                 out.writeShort(i);
-                write(out, fields[i].getType(), bits[i], strings == null ? null : strings[i]);
+                FieldValues.write(out, fields[i].getType(), bits[i], strings == null ? null : strings[i]);
             }
         });
         packet.shouldDelay = true; // behind the chunk data and the save data
@@ -195,7 +232,7 @@ final class BlockEntityFields {
             if (fields == null || i < 0 || i >= fields.length) {
                 return; // another class here: the rest cannot be read
             }
-            Object value = read(in, fields[i].getType());
+            Object value = FieldValues.read(in, fields[i].getType());
             try {
                 redraw |= fields[i].getType() == boolean.class && !value.equals(fields[i].get(be));
                 fields[i].set(be, value);
@@ -233,47 +270,5 @@ final class BlockEntityFields {
 
     private static boolean plain(Class<?> t) {
         return t.isPrimitive() || t == String.class;
-    }
-
-    private static void write(DataOutputStream out, Class<?> t, long v, String text) throws IOException {
-        if (t == String.class) {
-            out.writeBoolean(text != null);
-            if (text != null) {
-                out.writeUTF(text);
-            }
-        } else if (t == boolean.class) {
-            out.writeBoolean(v != 0);
-        } else if (t == byte.class) {
-            out.writeByte((int) v);
-        } else if (t == short.class) {
-            out.writeShort((int) v);
-        } else if (t == char.class) {
-            out.writeChar((int) v);
-        } else if (t == int.class || t == float.class) {
-            out.writeInt((int) v); // a float's bits: the reader takes them back as the float
-        } else {
-            out.writeLong(v); // a long, or a double's bits
-        }
-    }
-
-    private static Object read(DataInputStream in, Class<?> t) throws IOException {
-        if (t == String.class) {
-            return in.readBoolean() ? in.readUTF() : null;
-        } else if (t == boolean.class) {
-            return in.readBoolean();
-        } else if (t == byte.class) {
-            return in.readByte();
-        } else if (t == short.class) {
-            return in.readShort();
-        } else if (t == char.class) {
-            return in.readChar();
-        } else if (t == int.class) {
-            return in.readInt();
-        } else if (t == long.class) {
-            return in.readLong();
-        } else if (t == float.class) {
-            return Float.intBitsToFloat(in.readInt());
-        }
-        return Double.longBitsToDouble(in.readLong());
     }
 }
