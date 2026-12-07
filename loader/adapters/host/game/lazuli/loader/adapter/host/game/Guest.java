@@ -21,7 +21,6 @@ final class Guest {
     boolean closed;
     long closeAt = Long.MAX_VALUE;
     boolean gone;
-    String closeReason = "";
     /** Ticks the connection waited for its login; the original server kicks at 600. */
     int loginTicks;
     /** online-mode: the handshake's key, and the check's answer (a login packet, or the refusal). */
@@ -143,7 +142,6 @@ final class Guest {
             return;
         }
         connection.send(new DisconnectPacket(reason));
-        closeReason = reason;
         closed = true;
         // the writer thread still sends the kick; the socket closes half a second later
         closeAt = host.ticks + 10;

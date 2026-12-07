@@ -164,7 +164,8 @@ final class GuestHandler extends PacketHandler {
         if (!guest.gone) {
             guest.gone = true;
             guest.closed = true;
-            guest.host.logins.left(guest, guest.closeReason.isEmpty() ? reason : guest.closeReason);
+            // the connection's own reason, as the official server logs it (after a kick: the client's end of stream)
+            guest.host.logins.left(guest, reason);
         }
     }
 

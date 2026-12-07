@@ -68,7 +68,7 @@ final class Logins {
         player.listen(player.playerMenu);
         host.log(g.name + " [/" + g.address + "] logged in with entity id " + player.networkId + " at ("
                 + player.x + ", " + EntityViews.feet(player) + ", " + player.z + ")");
-        host.console.broadcast("§e" + g.name + " joined the game.", false);
+        host.console.broadcast("§e" + g.name + " joined the game.", false, g);
     }
 
     private String refusal(Guest g) {
@@ -175,9 +175,7 @@ final class Logins {
         host.files.save(p);
         p.world.removeEntity(p);
         g.realm().entities.forget(g);
-        if (g.closeReason.isEmpty()) {
-            host.log(g.name + " lost connection: " + reason); // a kick is not logged, as the official server's
-        }
+        host.log(g.name + " lost connection: " + reason);
         host.console.broadcast("§e" + g.name + " left the game.", false);
     }
 }

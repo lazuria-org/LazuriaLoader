@@ -129,12 +129,19 @@ final class HostConsole {
 
     /** A chat line to every guest and the host's own screen; logged unless the caller logged it. */
     void broadcast(String message, boolean log) {
+        broadcast(message, log, null);
+    }
+
+    /** A chat line to every guest but one (a joining player, which the official server tells nothing). */
+    void broadcast(String message, boolean log, Guest except) {
         if (log) {
             host.log(message);
         }
         ChatMessagePacket packet = new ChatMessagePacket(message);
         for (Guest g : host.playing()) {
-            g.send(packet);
+            if (g != except) {
+                g.send(packet);
+            }
         }
         host.localChat(message);
     }
