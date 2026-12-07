@@ -12,8 +12,8 @@ import net.minecraft.item.Item;
 /**
  * The back of a museum plot: the archive's items that place a block when used on the floor (kept only
  * when what they placed is neither liquid nor fire; anything else is undone), then a glass pen per
- * entity with a glowstone roof, which keeps sunlight off and mobs from spawning inside. Also fills
- * containers with the archive's own items.
+ * entity with a glowstone roof, which keeps sunlight off and mobs from spawning inside. An entity its
+ * mod only draws through ({@link Site#standIn}) gets no pen. Also fills containers with the archive's own items.
  */
 final class Pens {
     private final Site site;
@@ -55,6 +55,10 @@ final class Pens {
             }
             if (skip.contains(k.key)) {
                 lot.failures.add("entity " + k.key + " skipped by the layout");
+                continue;
+            }
+            if (Site.standIn(k.type)) {
+                lot.failures.add("entity " + k.key + " skipped: drawn at the camera, not where it stands");
                 continue;
             }
             if (u + 5 > lot.width) {
