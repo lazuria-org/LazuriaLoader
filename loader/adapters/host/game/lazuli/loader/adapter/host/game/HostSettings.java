@@ -67,7 +67,7 @@ final class HostSettings {
         whiteList = flag(env, "host.white-list", false);
         guestCommands = env.property("commands.guests", "off").equals("on");
         commands = env.property("commands.singleplayer", "off").equals("on");
-        unloadChunks = env.property("host.unload-chunks", "off").equals("on");
+        unloadChunks = env.property("host.unload-chunks", "on").equals("on");
         owners = env.property("commands.owners", "");
         sideSplitOnce = env.property("side-split.once", "");
         name = env.property("host.name", "Host");

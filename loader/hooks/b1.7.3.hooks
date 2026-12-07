@@ -420,3 +420,6 @@ access world.chunks-to-unload client
 
 access world.loaded-chunks client
   field net/minecraft/world/chunk/ChunkCache#chunks
+
+access world.scheduled-ticks client
+  field net/minecraft/world/World#scheduledTicksInOrder
