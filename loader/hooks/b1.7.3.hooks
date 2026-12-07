@@ -140,6 +140,15 @@ site net.blocks-received client
   at return
   pass this
 
+# A block or blocks packet's id, before the client's world writes it: the full id when its entry waits,
+# so the block's own callback (a block entity it builds) never runs for the low byte alone
+site net.block-id client
+  from lazuli:wide-ids
+  in net/minecraft/client/world/MultiplayerWorld#setBlockWithMetadataFromPacket(IIIII)Z
+  at head
+  pass arg 4 this arg 1 arg 2 arg 3
+  result int-arg
+
 site world.chunk-unpacked client
   from lazuli:wide-ids
   in net/minecraft/world/chunk/WorldChunk#unpackChunkData([BIIIIIII)I

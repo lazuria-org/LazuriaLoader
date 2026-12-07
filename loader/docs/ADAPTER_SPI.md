@@ -342,7 +342,9 @@ stays the fallback for packs that fit, and is off while wide ids are on.
   `x y z id metadata` entries); a position whose high byte names no block (a stale one) is left
   out, and the packet's low byte stands. The client keeps the entries and writes them, the way it
   applies a block packet, at the end of the game's own handler for the packet they precede, so no
-  frame renders a low byte alone.
+  frame renders a low byte alone. A block or blocks packet writes the full id at once where its
+  entry waits: the game's setter runs the new block's callback, and run for the low byte alone it
+  would build that block's block entity, another mod's, where the full id's block needs its own.
 - **Reads.** A chunk never shows an id with no block, as the load-time cleanup leaves a saved
   chunk: a high byte whose full id has none reads as its low byte, and a low byte with no block of
   its own reads as air. The game's renderers and block code index the block table with every id

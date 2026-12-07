@@ -94,6 +94,8 @@ public final class WideIdsAdapter implements Adapter {
         });
         if (side == Side.CLIENT) {
             events.on("net.login-request", 0, e -> WideWire.requested(e.arg(0)));
+            events.on("net.block-id", 0, e -> e.result(WideWire.fullId(e.arg(1), (Integer) e.arg(2), (Integer) e.arg(3),
+                    (Integer) e.arg(4), (Integer) e.arg(0))));
             for (String received : new String[] {"net.chunk-received", "net.block-received", "net.blocks-received"}) {
                 events.on(received, 0, e -> WideWire.applyPending(e.arg(0)));
             }

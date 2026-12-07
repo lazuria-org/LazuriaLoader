@@ -122,6 +122,29 @@ public final class WideWire {
         }
     }
 
+    /**
+     * Client, as a block or blocks packet writes one block: the full id when an entry for that place
+     * with that low byte waits, which it then replaces. The game's setter runs the new block's own
+     * callback, and a callback run for the low byte alone builds that block's block entity (another
+     * mod's) where the full id's block needs its own. A chunk packet writes its bytes without
+     * callbacks; its entries apply after it as before.
+     */
+    static int fullId(Object world, int x, int y, int z, int id) {
+        if (id > 255 || id < 0) {
+            return id;
+        }
+        synchronized (PENDING) {
+            for (java.util.Iterator<int[]> it = PENDING.iterator(); it.hasNext();) {
+                int[] e = it.next();
+                if (e[0] == x && e[1] == y && e[2] == z && (e[3] & 0xFF) == id) {
+                    it.remove();
+                    return e[3];
+                }
+            }
+        }
+        return id;
+    }
+
     /** Whether this client received the server's hello. */
     public static boolean negotiated() {
         return hello;
