@@ -1,11 +1,16 @@
 package lazuli.loader.tool.worldkit.game;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
@@ -15,7 +20,7 @@ import net.minecraft.item.Item;
  * when what they placed is neither liquid nor fire; anything else is undone), then a glass pen per
  * entity with a glowstone roof, which keeps sunlight off and mobs from spawning inside, and a spawner
  * cage per mob. An entity its mod only draws through ({@link Site#standIn}) gets no pen; it is listed
- * in the lot's {@code stand_ins} for the board. Also fills containers with the archive's own items.
+ * in the lot's {@code stand_ins} for the board. Also fills storage ({@link #storage}) with the archive's own items.
  */
 final class Pens {
     private static final int SPAWNER = 52;
@@ -216,10 +221,10 @@ final class Pens {
         }
     }
 
-    /** Fills the first slots of a container with the archive's items, cycling through them. */
+    /** Fills the first slots of a storage container with the archive's items, cycling through them. */
     void fill(Lot lot, int x, int y, int z, int slots, int count) {
         BlockEntity be = site.world.getBlockEntity(x, y, z);
-        if (!(be instanceof Inventory)) {
+        if (!storage(be)) {
             return;
         }
         List<int[]> samples = new ArrayList<>();
@@ -240,5 +245,38 @@ final class Pens {
             }
         }
         lot.facts.merge("stacks_filled", put, (a, b) -> (Integer) a + (Integer) b);
+    }
+
+    /**
+     * Whether a block entity is storage, which a museum may fill: a container of at least a chest's 27 slots
+     * that does on its own tick no more than a chest does (it overrides none of the block entity's no-argument
+     * methods a chest leaves alone). A machine's slots have roles (a generator's top slot charges, its bottom
+     * one burns; an armor stand's hold armor), and a machine that ticks would work on whatever it was given.
+     */
+    static boolean storage(BlockEntity be) {
+        if (!(be instanceof Inventory) || ((Inventory) be).getSize() < 27) {
+            return false;
+        }
+        Set<String> chest = new HashSet<>();
+        for (Method m : ChestBlockEntity.class.getDeclaredMethods()) {
+            if (m.getParameterCount() == 0 && m.getReturnType() == void.class) {
+                chest.add(m.getName());
+            }
+        }
+        Set<String> own = new HashSet<>();
+        for (Method m : BlockEntity.class.getDeclaredMethods()) {
+            if (m.getParameterCount() == 0 && m.getReturnType() == void.class && !Modifier.isStatic(m.getModifiers())
+                    && !Modifier.isPrivate(m.getModifiers()) && !chest.contains(m.getName())) {
+                own.add(m.getName());
+            }
+        }
+        for (Class<?> c = be.getClass(); c != BlockEntity.class && c != null; c = c.getSuperclass()) {
+            for (Method m : c.getDeclaredMethods()) {
+                if (m.getParameterCount() == 0 && m.getReturnType() == void.class && own.contains(m.getName())) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }

@@ -17,7 +17,7 @@ import net.minecraft.inventory.Inventory;
  * per mob ({@link Pens}). A plot that shows none of it is cleared. A block with an item shows each distinct damage
  * value of that item, placed by the item's own code (which makes its block entity and orientation);
  * a block without one shows each distinct metadata value, set directly. Liquids get a glass basin, fire a netherrack
- * base. Containers are filled with the archive's own items; machines get the power source the layout
+ * base. Storage containers ({@link Pens#storage}) are filled with the archive's own items; machines get the power source the layout
  * names for the archive, if any.
  */
 final class Museum {
