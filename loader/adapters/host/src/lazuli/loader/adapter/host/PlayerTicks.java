@@ -25,7 +25,8 @@ import org.objectweb.asm.tree.MethodNode;
  * when the mod's tick code reads the local player ({@code Minecraft.player}, found by following the
  * mod's own calls from the hook) and uses the world ({@code Minecraft.world}) at most to check it is
  * there and draws nothing, it then runs once per
- * guest with the player context on that guest.
+ * guest with the player context on that guest. A hook that does not ({@link CallSplit}) still runs
+ * its player-only calls once per guest.
  * Input stays on each player's own client: while a guest's pass runs, a mod asking whether a key or
  * mouse button is down hears "no". {@code side_split.once} names mod classes whose hook runs once.
  */
@@ -64,19 +65,34 @@ public final class PlayerTicks {
         Method hook = HOOKS.computeIfAbsent(mod.getClass(), PlayerTicks::hook);
         boolean keep = call(hook, mod, minecraft);
         Guests runner = guests;
-        if (runner != null && !guestPass && readsPlayer(mod.getClass(), hook)) {
-            runner.each(() -> {
-                guestPass = true;
-                try {
-                    call(hook, mod, minecraft);
-                } catch (Throwable error) {
-                    throw new IllegalStateException(mod.getClass().getName() + " tick for a guest", error);
-                } finally {
-                    guestPass = false;
-                }
-            });
+        if (runner == null || guestPass) {
+            return keep;
+        }
+        if (readsPlayer(mod.getClass(), hook)) {
+            runner.each(() -> guestPass(mod, () -> call(hook, mod, minecraft)));
+        } else {
+            java.util.List<CallSplit.Part> parts = CallSplit.parts(mod.getClass(), hook);
+            if (!parts.isEmpty()) {
+                runner.each(() -> guestPass(mod, () -> CallSplit.run(parts, mod, minecraft)));
+            }
         }
         return keep;
+    }
+
+    /** A call that may throw anything. */
+    interface Call {
+        void run() throws Throwable;
+    }
+
+    private static void guestPass(Object mod, Call call) {
+        guestPass = true;
+        try {
+            call.run();
+        } catch (Throwable error) {
+            throw new IllegalStateException(mod.getClass().getName() + " tick for a guest", error);
+        } finally {
+            guestPass = false;
+        }
     }
 
     private static boolean call(Method hook, Object mod, Object minecraft) throws Throwable {
@@ -120,13 +136,17 @@ public final class PlayerTicks {
      * that draws or reads input is client-side; either runs once.
      */
     static boolean scan(Class<?> type, Method hook) {
+        return scan(type.getClassLoader(), hook.getDeclaringClass().getName().replace('.', '/'), hook.getName(),
+                org.objectweb.asm.Type.getMethodDescriptor(hook));
+    }
+
+    /** {@link #scan(Class, Method)} from any method the class loader can read. */
+    static boolean scan(ClassLoader loader, String owner, String name, String desc) {
         boolean player = false;
         String[] field = playerField;
-        ClassLoader loader = type.getClassLoader();
         Deque<String[]> queue = new ArrayDeque<>();
         Set<String> seen = new HashSet<>();
-        queue.add(new String[] {hook.getDeclaringClass().getName().replace('.', '/'), hook.getName(),
-            org.objectweb.asm.Type.getMethodDescriptor(hook)});
+        queue.add(new String[] {owner, name, desc});
         while (!queue.isEmpty() && seen.size() < 400) {
             String[] m = queue.poll();
             if (!seen.add(m[0] + "." + m[1] + m[2]) || game.test(m[0]) || m[0].startsWith("java/")) {
@@ -139,13 +159,13 @@ public final class PlayerTicks {
             for (AbstractInsnNode insn : node.instructions.toArray()) {
                 if (insn instanceof FieldInsnNode && insn.getOpcode() == Opcodes.GETFIELD
                         && ((FieldInsnNode) insn).owner.equals(field[0])) {
-                    String name = ((FieldInsnNode) insn).name;
+                    String read = ((FieldInsnNode) insn).name;
                     AbstractInsnNode next = insn.getNext();
                     boolean nullCheck = next != null && (next.getOpcode() == Opcodes.IFNULL || next.getOpcode() == Opcodes.IFNONNULL);
-                    if (worldFields.contains(name) && !nullCheck) {
+                    if (worldFields.contains(read) && !nullCheck) {
                         return false;
                     }
-                    player |= name.equals(field[1]);
+                    player |= read.equals(field[1]);
                 }
                 if (insn instanceof MethodInsnNode) {
                     MethodInsnNode call = (MethodInsnNode) insn;
@@ -159,7 +179,15 @@ public final class PlayerTicks {
         return player;
     }
 
-    private static MethodNode method(ClassLoader loader, String owner, String name, String desc) {
+    static boolean once(Class<?> type) {
+        return once.contains(type.getName());
+    }
+
+    static boolean game(String owner) {
+        return game.test(owner);
+    }
+
+    static MethodNode method(ClassLoader loader, String owner, String name, String desc) {
         for (String cls = owner; cls != null;) {
             ClassNode node = new ClassNode();
             try (InputStream in = loader.getResourceAsStream(cls + ".class")) {

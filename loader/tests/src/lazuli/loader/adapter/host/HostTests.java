@@ -139,6 +139,26 @@ public final class HostTests {
         check(e.line().equals("so") && e.cursor() == 1, "editing happens at the cursor");
     }
 
+    public static void testAMixedTickHookRunsItsPlayerCallForEachGuest() throws Throwable {
+        SplitGame game = new SplitGame();
+        PlayerTicks.install(call -> {
+            for (String guest : new String[] {"alice", "bob"}) {
+                game.player = guest;
+                call.run();
+            }
+            game.player = "host";
+        }, "lazuli/loader/adapter/host/SplitGame", "player", new HashSet<>(java.util.Collections.singleton("world")),
+                name -> false, new HashSet<String>());
+        try {
+            SplitMod mod = new SplitMod();
+            check(PlayerTicks.inGame(mod, game), "the hook's result is kept");
+            check(mod.log.equals(java.util.Arrays.asList("world " + "overworld".hashCode(), "player host",
+                    "player alice guest", "player bob guest")), "world work once, the player call per guest: " + mod.log);
+        } finally {
+            PlayerTicks.install(null, "", "", new HashSet<String>(), name -> false, new HashSet<String>());
+        }
+    }
+
     private static void type(LineEditor e, String text) {
         for (char c : text.toCharArray()) {
             e.insert(c);
