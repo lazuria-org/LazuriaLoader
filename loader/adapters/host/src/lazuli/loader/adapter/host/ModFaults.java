@@ -14,8 +14,11 @@ import java.util.function.Supplier;
  * tried again after {@link #BACKOFF} ticks; meanwhile the caller does what it would without the call.
  */
 public final class ModFaults {
-    /** Ticks a failed call waits before it is tried again (30 s). */
-    public static final long BACKOFF = 600;
+    /**
+     * Ticks a failed call waits before it is tried again (5 s): a BuildCraft engine's save works after its
+     * first tick, and guests see nothing of it until the sync's next try.
+     */
+    public static final long BACKOFF = 100;
     private final Map<Object, Long> retryAt = new HashMap<>();
     private final Set<Object> logged = new HashSet<>();
     private final Consumer<String> log;

@@ -39,7 +39,7 @@ public final class HostTests {
             calls[0]++;
             throw new NullPointerException("engine");
         };
-        for (long tick = 0; tick < 100; tick++) {
+        for (long tick = 0; tick < ModFaults.BACKOFF; tick++) {
             check(faults.call("engine at 1 64 1", "the engine's save", tick, engine) == null, "a failing save gives nothing");
             check(faults.call("chest at 2 64 1", "the chest's save", tick, () -> new byte[] {1}) != null,
                     "another block entity syncs in the same tick");
