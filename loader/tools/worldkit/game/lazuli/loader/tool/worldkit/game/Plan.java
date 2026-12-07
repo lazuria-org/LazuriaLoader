@@ -62,6 +62,21 @@ final class Plan {
         rowDepth = Math.max(rowDepth, lot.depth);
     }
 
+    /** Where the next lot would go, for {@link #rewind}. */
+    int[] mark() {
+        return new int[] {x, s, rowDepth, streets.size()};
+    }
+
+    /** Takes back every lot placed since {@code mark}, and any street opened for them. */
+    void rewind(int[] mark) {
+        x = mark[0];
+        s = mark[1];
+        rowDepth = mark[2];
+        while (streets.size() > mark[3]) {
+            streets.remove(streets.size() - 1);
+        }
+    }
+
     /** A lot whose depth was only known after it was built widens its row. */
     void grow(Lot lot) {
         rowDepth = Math.max(rowDepth, lot.depth);

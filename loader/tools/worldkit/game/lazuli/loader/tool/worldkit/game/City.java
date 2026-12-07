@@ -18,7 +18,9 @@ import net.minecraft.util.math.Vec3i;
 /**
  * Builds a layout file into the open world once: the flat base, the hub and its avenue, then each
  * district's lots in rows (a {@code museum} district gets one plot per archive, a {@code fixtures}
- * district the fixture files it lists, relative to the layout), streets last so they cut through
+ * district the fixture files it lists, relative to the layout; the museum district with a
+ * {@code board} title also gets that plot of signs for every archive without a plot, {@link Board},
+ * after all districts are built), streets last so they cut through
  * nothing; a layout that names a {@code scenery} file is then dressed ({@link Scenery}). Writes
  * {@code lots.json} (the lot metadata) and {@code build.log} to the output directory
  * and a marker into the world's data folder; a world that has the marker is left alone.
@@ -69,22 +71,36 @@ final class City {
         List<Map<String, Object>> districts = new ArrayList<>();
         List<int[]> streets = new ArrayList<>();
         List<String[]> hubSigns = new ArrayList<>();
+        List<Plan> plans = new ArrayList<>();
+        List<Integer> counts = new ArrayList<>();
+        Map<String, String> titles = titles(layout, layoutFile);
+        List<String> plotted = new ArrayList<>();
+        List<String> emptied = new ArrayList<>();
+        int board = -1;
         for (Node d : layout.list("districts")) {
             int[] x = d.ints("x");
             Plan plan = new Plan(cx, cz, floor, x[0], x[1], d.num("start", 12), d.num("dir", 1), avenue);
             int before = lots.size();
             if (d.str("kind", "").equals("museum")) {
                 Museum museum = new Museum(site, catalog, refs, d);
-                Map<String, String> titles = titles(layout, layoutFile);
                 for (String mod : museum.mods()) {
                     String title = titles.getOrDefault(mod, mod);
                     Lot lot = new Lot("museum/" + title, "museum", mod, d.num("plot_width", 34), 4);
                     lot.title = title;
+                    int[] mark = plan.mark();
                     plan.place(lot);
-                    museum.build(lot);
-                    plan.grow(lot);
-                    lots.add(lot);
+                    if (museum.build(lot)) {
+                        plan.grow(lot);
+                        lots.add(lot);
+                        plotted.add(mod);
+                    } else {
+                        museum.wipe(lot);
+                        plan.rewind(mark);
+                        emptied.add(mod);
+                        say.accept("museum " + title + " shows nothing; it goes on the board");
+                    }
                 }
+                board = d.has("board") ? plans.size() : board;
             } else {
                 Fixtures fixtures = new Fixtures(site, refs);
                 for (Node f : d.list("fixtures")) {
@@ -96,19 +112,48 @@ final class City {
                     lots.add(lot);
                 }
             }
+            plans.add(plan);
+            counts.add(lots.size() - before);
+        }
+        if (board >= 0) {
+            Node d = layout.list("districts").get(board);
+            List<String> skip = new ArrayList<>();
+            for (Node n : d.list("skip")) {
+                skip.add(n.text());
+            }
+            Lot lot = new Lot("museum/" + d.str("board", "Patches and tweaks"), "museum", "board", d.num("plot_width", 34), 4);
+            lot.title = d.str("board", "Patches and tweaks");
+            plans.get(board).place(lot);
+            List<String[]> standIns = new ArrayList<>();
+            for (Lot l : lots) {
+                for (String key : l.standIns) {
+                    standIns.add(new String[] {key, l.title});
+                }
+            }
+            Board.build(site, lot, Board.archives(catalog.attribution, plotted, skip), catalog.attribution.replaced(), titles,
+                    emptied, standIns);
+            Museum.fence(site, lot);
+            plans.get(board).grow(lot);
+            lots.add(lot);
+            counts.set(board, counts.get(board) + 1);
+            say.accept("board: " + lot.facts.get("board_signs") + " archives with nothing to place");
+        }
+        for (int i = 0; i < plans.size(); i++) {
+            Node d = layout.list("districts").get(i);
+            Plan plan = plans.get(i);
             streets.addAll(plan.streets);
             Map<String, Object> dm = new LinkedHashMap<>();
             dm.put("name", d.str("name", "?"));
             dm.put("kind", d.str("kind", "fixtures"));
-            dm.put("lots", lots.size() - before);
+            dm.put("lots", counts.get(i));
             dm.put("reach", plan.reach(cz));
             districts.add(dm);
             if (plan.reach(cz) > radius) {
                 site.failures.add("district " + d.str("name", "?") + " reaches " + plan.reach(cz) + ", past the radius "
                         + radius);
             }
-            hubSigns.add(new String[] {d.str("name", "?"), d.str("where", ""), (lots.size() - before) + " lots"});
-            say.accept("district " + d.str("name", "?") + ": " + (lots.size() - before) + " lots");
+            hubSigns.add(new String[] {d.str("name", "?"), d.str("where", ""), counts.get(i) + " lots"});
+            say.accept("district " + d.str("name", "?") + ": " + counts.get(i) + " lots, reach " + plan.reach(cz));
         }
         for (int[] s : streets) {
             Ground.road(site, s[0], s[2], s[1], s[3], floor);
