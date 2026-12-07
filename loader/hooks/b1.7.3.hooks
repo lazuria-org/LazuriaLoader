@@ -225,6 +225,103 @@ site client.world-render client
   at wrap-invoke net/minecraft/client/render/GameRenderer#renderWorld(FJ)V
   pass this
 
+# A joined client's world (host.join): blocks change only from the host's packets, the local
+# player's own actions (predicted, reset as the original client resets them) and block events
+site guest.set-block client
+  from lazuli:host
+  in net/minecraft/client/world/MultiplayerWorld#setBlockQuietly(IIII)Z
+  at head
+  pass this arg 1 arg 2 arg 3
+  result cancel
+
+site guest.set-metadata client
+  from lazuli:host
+  in net/minecraft/client/world/MultiplayerWorld#setBlockMetadataQuietly(IIII)Z
+  at head
+  pass this arg 1 arg 2 arg 3
+  result cancel
+
+site guest.set-block-metadata client
+  from lazuli:host
+  in net/minecraft/client/world/MultiplayerWorld#setBlockWithMetadataQuietly(IIIII)Z
+  at head
+  pass this arg 1 arg 2 arg 3
+  result cancel
+
+site client.predict.mining-start client
+  from lazuli:host
+  in net/minecraft/client/MultiplayerInteractionManager#startMiningBlock(IIII)V
+  at head
+  pass this
+
+site client.predict.mining-start-end client
+  from lazuli:host
+  in net/minecraft/client/MultiplayerInteractionManager#startMiningBlock(IIII)V
+  at return
+  pass this
+
+site client.predict.break client
+  from lazuli:host
+  in net/minecraft/client/ClientPlayerInteractionManager#finishMiningBlock(IIII)Z
+  at head
+  pass this
+
+site client.predict.break-end client
+  from lazuli:host
+  in net/minecraft/client/ClientPlayerInteractionManager#finishMiningBlock(IIII)Z
+  at return
+  pass this
+
+site client.predict.use-block client
+  from lazuli:host
+  in net/minecraft/client/ClientPlayerInteractionManager#useBlock(Lnet/minecraft/entity/mob/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;IIII)Z
+  at head
+  pass this
+
+site client.predict.use-block-end client
+  from lazuli:host
+  in net/minecraft/client/ClientPlayerInteractionManager#useBlock(Lnet/minecraft/entity/mob/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;IIII)Z
+  at return
+  pass this
+
+site client.predict.use-item client
+  from lazuli:host
+  in net/minecraft/client/ClientPlayerInteractionManager#useItem(Lnet/minecraft/entity/mob/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;)Z
+  at head
+  pass this
+
+site client.predict.use-item-end client
+  from lazuli:host
+  in net/minecraft/client/ClientPlayerInteractionManager#useItem(Lnet/minecraft/entity/mob/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;)Z
+  at return
+  pass this
+
+site world.block-event-end client
+  from lazuli:host
+  in net/minecraft/world/World#addBlockEvent(IIIII)V
+  at return
+  pass this
+
+# A host's positional sounds (block entities, blocks, explosions) reach guests nearby; the client's
+# own random display ticks (ambient sounds every client plays itself) do not
+site world.sound client
+  from lazuli:host
+  in net/minecraft/world/World#playSound(DDDLjava/lang/String;FF)V
+  at head
+  pass this arg 1 arg 2 arg 3 arg 4 arg 5 arg 6
+
+site world.display-tick client
+  from lazuli:host
+  in net/minecraft/world/World#doRandomDisplayTicks(III)V
+  at head
+  pass this
+
+site world.display-tick-end client
+  from lazuli:host
+  in net/minecraft/world/World#doRandomDisplayTicks(III)V
+  at return
+  pass this
+
 site client.chat-send client
   from lazuli:host
   in net/minecraft/client/entity/mob/player/ClientPlayerEntity#sendChat(Ljava/lang/String;)V

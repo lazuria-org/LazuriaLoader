@@ -49,4 +49,16 @@ public interface HostHooks {
 
     /** A login request this client is about to send. */
     void loginRequest(Object packet);
+
+    /** A joined client's own code changes a block; true when it must not (the host's world decides). */
+    boolean localBlockChange(Object world, int x, int y, int z);
+
+    /** The local player's own action (mining, use) or a block event starts ({@code true}) or ends. */
+    void predicting(boolean begin);
+
+    /** A positional sound in a world. */
+    void sound(Object world, double x, double y, double z, Object name, float volume, float pitch);
+
+    /** The client's random display ticks around its player start ({@code true}) or end. */
+    void displayTicks(boolean begin);
 }

@@ -125,7 +125,25 @@ public final class HostAdapter implements Adapter {
         events.on("world.entity-event", 0, e -> hooks(context).entityEvent(e.arg(0), e.arg(1), (Byte) e.arg(2)));
         events.on("world.block-event", 0, e -> hooks(context).blockEvent(e.arg(0), (Integer) e.arg(1),
                 (Integer) e.arg(2), (Integer) e.arg(3), (Integer) e.arg(4), (Integer) e.arg(5)));
+        events.on("world.sound", 0, e -> hooks(context).sound(e.arg(0), (Double) e.arg(1), (Double) e.arg(2),
+                (Double) e.arg(3), e.arg(4), (Float) e.arg(5), (Float) e.arg(6)));
+        events.on("world.display-tick", 0, e -> hooks(context).displayTicks(true));
+        events.on("world.display-tick-end", 0, e -> hooks(context).displayTicks(false));
+        events.on("world.block-event", 1, e -> hooks(context).predicting(true));
+        events.on("world.block-event-end", 0, e -> hooks(context).predicting(false));
+        for (String action : new String[] {"mining-start", "break", "use-block", "use-item"}) {
+            events.on("client.predict." + action, 0, e -> hooks(context).predicting(true));
+            events.on("client.predict." + action + "-end", 0, e -> hooks(context).predicting(false));
+        }
         if (join) {
+            for (String change : new String[] {"guest.set-block", "guest.set-metadata", "guest.set-block-metadata"}) {
+                events.on(change, 0, e -> {
+                    if (hooks(context).localBlockChange(e.arg(0), (Integer) e.arg(1), (Integer) e.arg(2),
+                            (Integer) e.arg(3))) {
+                        e.result(Boolean.TRUE);
+                    }
+                });
+            }
             events.on("net.login-request", 10, e -> hooks(context).loginRequest(e.arg(0)));
             events.on("net.add-player", 0, e -> {
                 if (hooks(context).addPlayer(e.arg(0), e.arg(1))) {

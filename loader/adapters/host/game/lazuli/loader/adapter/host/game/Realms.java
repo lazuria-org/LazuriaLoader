@@ -26,12 +26,14 @@ final class Realms {
         final World world;
         final EntityViews entities;
         final WorldChanges changes;
+        final BlockEntityFields fields;
         long emptySince = -1;
 
         Realm(Host host, World world) {
             this.world = world;
             this.entities = new EntityViews(host, world);
             this.changes = new WorldChanges(host, world, entities);
+            this.fields = host.settings.mirrorFields ? new BlockEntityFields(host.settings) : null;
         }
     }
 
@@ -43,6 +45,9 @@ final class Realms {
 
     Realms(Host host) {
         this.host = host;
+        if (host.settings.hosting()) {
+            host.log("block metadata changes reach guests for " + SideSplit.markModBlocks() + " mod block ids");
+        }
         this.home = new Realm(host, host.world);
         this.game = home;
         host.world.addEventListener(home.changes);
@@ -100,6 +105,9 @@ final class Realms {
     /** Ticks the worlds the game does not, each with the player context on a guest who is there. */
     void tick() {
         for (Realm r : all()) {
+            if (r.fields != null) {
+                r.fields.tick(host, r.world, host.ticks);
+            }
             if (r == game) {
                 r.emptySince = -1;
                 continue;

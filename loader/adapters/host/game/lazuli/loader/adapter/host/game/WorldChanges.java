@@ -16,6 +16,7 @@ import net.minecraft.network.packet.BlockUpdatePacket;
 import net.minecraft.network.packet.BlocksUpdatePacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.WorldEventPacket;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEventListener;
 
@@ -33,6 +34,8 @@ final class WorldChanges implements WorldEventListener {
     private final Map<Long, Set<Short>> blocks = new LinkedHashMap<>();
     private final Set<BlockEntity> touched = new LinkedHashSet<>();
     private final Map<Long, byte[]> sent = new HashMap<>();
+    /** Single blocks with a block entity the world's code asked to redraw this tick. */
+    private final Set<Long> redraws = new LinkedHashSet<>();
 
     WorldChanges(Host host, World world, EntityViews entities) {
         this.host = host;
@@ -48,10 +51,36 @@ final class WorldChanges implements WorldEventListener {
         }
     }
 
+    /**
+     * A redraw request for a block or two. Single-player mods ask for one after changing a block's
+     * metadata quietly (no notice: a crank's stage) or a block entity's state (a machine lit while
+     * running), where the original server's code would have notified the change. So the block goes to
+     * guests as a change, and a block with a block entity is redrawn there after its new state. Larger
+     * regions are light and column updates, which guests compute themselves.
+     */
     @Override
     public void notifyRegionChanged(int x0, int y0, int z0, int x1, int y1, int z1) {
+        if (x1 - x0 > 1 || y1 - y0 > 1 || z1 - z0 > 1 || y0 < 0 || y1 >= 128) {
+            return;
+        }
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                if (!world.getChunkSource().hasChunk(x >> 4, z >> 4)) {
+                    continue;
+                }
+                for (int y = y0; y <= y1; y++) {
+                    notifyBlockChanged(x, y, z);
+                    Object be = world.getChunkAt(x >> 4, z >> 4).blockEntities.get(new BlockPos(x & 15, y, z & 15));
+                    if (be instanceof BlockEntity && !((BlockEntity) be).isRemoved()) {
+                        touched.add((BlockEntity) be);
+                        redraws.add(position((BlockEntity) be));
+                    }
+                }
+            }
+        }
     }
 
+    /** Sounds reach guests through {@link #sound}, where the host knows which ones to pass on. */
     @Override
     public void playSound(String sound, double x, double y, double z, float volume, float pitch) {
     }
@@ -154,6 +183,17 @@ final class WorldChanges implements WorldEventListener {
             syncIfChanged(be);
         }
         touched.clear();
+        for (long at : redraws) {
+            int x = (int) (at >> 38), y = (int) (at << 52 >> 52), z = (int) (at << 26 >> 38);
+            Packet packet = SyncPacket.redraw(x, y, z);
+            packet.shouldDelay = true; // behind the block entity's new state
+            for (Guest g : host.playingIn(world)) {
+                if (g.view.hasBlock(x, z)) {
+                    g.send(packet);
+                }
+            }
+        }
+        redraws.clear();
     }
 
     private static Packet packet(World world, int cx, int cz, Short[] changed) {

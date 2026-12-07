@@ -30,6 +30,11 @@ final class GuestSync {
     private GuestSync() {
     }
 
+    /** This client is in a host's world and has its side channel. */
+    static boolean joined() {
+        return joined;
+    }
+
     static void received(PacketHandler handler, int kind, DataInputStream in) throws IOException {
         ClientNetworkHandler client = (ClientNetworkHandler) handler;
         MultiplayerWorld world = (MultiplayerWorld) minecraft.world;
@@ -45,6 +50,15 @@ final class GuestSync {
                 return;
             case SyncPacket.MENU:
                 menu(world, in.readInt(), in.readUTF(), new int[] {in.readInt(), in.readInt(), in.readInt(), in.readInt()});
+                return;
+            case SyncPacket.SOUND:
+                GuestWorld.sound(world, in);
+                return;
+            case SyncPacket.REDRAW:
+                GuestWorld.redraw(world, in);
+                return;
+            case SyncPacket.FIELDS:
+                BlockEntityFields.apply(world, in);
                 return;
             default:
                 settings.diagnostics.log(Severity.WARNING, "host side channel kind " + kind + " ignored");
@@ -69,11 +83,24 @@ final class GuestSync {
                 + differences.get(0)});
     }
 
-    /** Into the block entity the block at that place has (the world creates it); none, nothing to do. */
+    /**
+     * Into the block entity the block at that place has (the world creates it). A single-player
+     * mod's block may create its block entity only outside a network world; then the host's save
+     * data builds it here, as a world load would, so its menu and renderer have it.
+     */
     private static void blockEntity(MultiplayerWorld world, int x, int y, int z, NbtCompound nbt) {
         BlockEntity existing = world.getBlockEntity(x, y, z);
         if (existing != null) {
             existing.readNbt(nbt);
+            return;
+        }
+        int id = world.getBlock(x, y, z);
+        if (id > 0 && id < net.minecraft.block.Block.HAS_BLOCK_ENTITY.length
+                && net.minecraft.block.Block.HAS_BLOCK_ENTITY[id]) {
+            BlockEntity built = BlockEntity.fromNbt(nbt);
+            if (built != null) {
+                world.setBlockEntity(x, y, z, built);
+            }
         }
     }
 
@@ -142,6 +169,7 @@ final class GuestSync {
     private static void replay(MultiplayerWorld world, int[] use) {
         net.minecraft.client.entity.mob.player.ClientPlayerEntity player = minecraft.player;
         world.isMultiplayer = false;
+        GuestWorld.predicting(true); // as the local player's own use: what it changes is predicted
         try {
             if (use[0] == Use.BLOCK) {
                 int id = world.getBlock(use[1], use[2], use[3]);
@@ -161,6 +189,7 @@ final class GuestSync {
             }
         } finally {
             world.isMultiplayer = true;
+            GuestWorld.predicting(false);
         }
     }
 

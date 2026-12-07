@@ -17,13 +17,18 @@ import net.minecraft.network.packet.Packet;
  * Framing: {@code int length}, then a deflated payload: {@code byte kind} and the kind's fields.
  * Host to guest: {@link #HELLO} (the registry table), {@link #BLOCK_ENTITY}, {@link #SPAWN} (an
  * entity the original protocol has no spawn packet for), {@link #MENU} (the window id of a menu a
- * mod opened). Guest to host: {@link #DECLARE} (the menu class the guest's client has open).
+ * mod opened), {@link #SOUND} (a positional sound of the host's world), {@link #REDRAW} (a block
+ * whose block entity's state changed), {@link #FIELDS} (a block entity's changed fields). Guest to
+ * host: {@link #DECLARE} (the menu class the guest's client has open).
  */
 public final class SyncPacket extends Packet {
     static final int HELLO = 0;
     static final int BLOCK_ENTITY = 1;
     static final int SPAWN = 2;
     static final int MENU = 3;
+    static final int SOUND = 4;
+    static final int REDRAW = 5;
+    static final int FIELDS = 6;
     static final int DECLARE = 16;
     private static final int MAX = 1 << 21;
     public byte[] payload = new byte[0];
@@ -127,6 +132,26 @@ public final class SyncPacket extends Packet {
             for (int i = 0; i < 4; i++) {
                 out.writeInt(use[i]);
             }
+        });
+    }
+
+    /** A sound at a place, its coordinates in eighths of a block. */
+    static SyncPacket sound(String name, double x, double y, double z, float volume, float pitch) {
+        return of(SOUND, out -> {
+            out.writeUTF(name);
+            out.writeInt((int) Math.floor(x * 8.0));
+            out.writeInt((int) Math.floor(y * 8.0));
+            out.writeInt((int) Math.floor(z * 8.0));
+            out.writeFloat(volume);
+            out.writeFloat(pitch);
+        });
+    }
+
+    static SyncPacket redraw(int x, int y, int z) {
+        return of(REDRAW, out -> {
+            out.writeInt(x);
+            out.writeShort(y);
+            out.writeInt(z);
         });
     }
 

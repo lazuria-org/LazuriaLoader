@@ -35,6 +35,10 @@ final class HostSettings {
     /** The built-in commands in a single-player world that is not hosted. */
     final boolean commands;
     final boolean unloadChunks;
+    /** Block entities' changing fields reach guests ({@link BlockEntityFields}). */
+    final boolean mirrorFields;
+    /** Block entity classes (names, or a prefix ending in {@code *}) whose fields are not mirrored. */
+    final String mirrorSkip;
     final String owners;
     /** Mod classes whose per-tick hook runs once, for the host's player only. */
     final String sideSplitOnce;
@@ -77,6 +81,8 @@ final class HostSettings {
         guestCommands = env.property("commands.guests", "off").equals("on");
         commands = env.property("commands.singleplayer", "off").equals("on");
         unloadChunks = env.property("host.unload-chunks", "on").equals("on");
+        mirrorFields = env.property("host.mirror-fields", "on").equals("on");
+        mirrorSkip = env.property("host.mirror-skip", "");
         owners = env.property("commands.owners", "");
         sideSplitOnce = env.property("side-split.once", "");
         name = env.property("host.name", "Host");

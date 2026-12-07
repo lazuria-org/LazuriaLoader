@@ -15,6 +15,8 @@ public final class HostBridge implements HostHooks {
     private static HostSettings settings;
     /** The host itself writes to the local chat: the chat-line hook lets it through. */
     static boolean passChat;
+    private static boolean displayTicks;
+    private static long ticks;
 
     @Override
     public void started(AdapterContext context, Object minecraft) {
@@ -46,6 +48,8 @@ public final class HostBridge implements HostHooks {
         if (settings == null) {
             return;
         }
+        GuestWorld.tick(++ticks);
+        displayTicks = false;
         if (settings.hosting()) {
             Host.tick(mc, settings);
         }
@@ -144,6 +148,35 @@ public final class HostBridge implements HostHooks {
     @Override
     public boolean holdMining() {
         return Proof.digging();
+    }
+
+    @Override
+    public boolean localBlockChange(Object world, int x, int y, int z) {
+        return GuestWorld.refuse(world, x, y, z);
+    }
+
+    @Override
+    public void predicting(boolean begin) {
+        GuestWorld.predicting(begin);
+    }
+
+    /**
+     * A host's positional sound goes to its guests nearby, except where each client plays its own:
+     * a guest's action (its client predicted it), the host's own player's action or a block event
+     * (guests get the event and play it), the random display ticks around the host's player.
+     */
+    @Override
+    public void sound(Object world, double x, double y, double z, Object name, float volume, float pitch) {
+        Host host = Host.running;
+        Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
+        if (realm != null && host.context == null && !displayTicks && !GuestWorld.predicting() && name != null) {
+            HostSounds.sound(host, realm.world, (String) name, x, y, z, volume, pitch);
+        }
+    }
+
+    @Override
+    public void displayTicks(boolean begin) {
+        displayTicks = begin;
     }
 
     @Override

@@ -32,6 +32,8 @@ Settings come from two files in the game directory, one rule each, then from
 | `ids.extend`, `ids.extend_packet`, `ids.remap` | | wide block ids, below |
 | `commands.guest_commands` (`commands.guests`) | `false` | LAN: guests may run op commands, mod commands and plugin commands |
 | `commands.singleplayer` | `false` | the built-in commands in a single-player world that is not hosted |
+| `host.mirror_fields` (`host.mirror-fields`) | `true` | block entities' changing plain fields reach guests (below) |
+| `host.mirror_skip` (`host.mirror-skip`) | `[]` | block entity classes (a name, or a prefix ending in `*`) whose fields are not mirrored |
 | `side_split.once` | `[]` | mod classes whose per-tick hook runs once, for the host's own player only |
 | `rcon.enabled`, `rcon.port`, `rcon.password` | `false`, `25575`, `""` | dedicated host: the remote console (below); it does not start without a password |
 | `host.online_mode`, `host.allow_flight` | `false`, `false` | LAN host only (a dedicated host reads `online-mode` and `allow-flight` from `server.properties`) |
@@ -54,6 +56,23 @@ properties only.
   the send queue and while fewer than four packets wait in the chunk data queue, as the original
   server paces it. Sent together, the data could overtake its announcement and the guest would
   keep an empty chunk.
+- **A guest's world is the host's.** On a joined client a block changes only from the host's
+  packets, during the local player's own mining and use (the original client's prediction, undone 80
+  ticks later unless the host confirms it, as the original undoes it) and during a block event the
+  host sent (pistons move their blocks on every client). Every other change the client's own code
+  makes is refused: single-player mods' block entities, neighbour updates and tick hooks run on the
+  guest's copy too and would fight the host's world (a lamp unlit here and lit on the host, a machine
+  state recomputed from neighbours). The guest logs how many it refused, once a minute. Items the
+  guest's own code drops are removed the same way.
+- **Block entity state.** Besides its save data, a block entity's plain fields (primitives and
+  strings, not static or final) are compared every 5 ticks within 80 blocks of a guest, and those
+  that changed on the host go to the guest, which redraws the block when a flag changed. A single
+  block a mod asks to redraw (it does so when a block entity's state changed and its block did not,
+  a machine lit while running) is redrawn on guests too, after its new state.
+- **Sounds.** The host's positional sounds (a machine's loop, a block's click, an explosion) go to
+  guests within the distance the sound engine hears them at, except those each client plays itself:
+  during a guest's action (its client predicted it), during a block event, and in the random display
+  ticks around the host's own player.
 - **Movement.** A guest's moves are checked as the original server checks them, including its
   flying kick: with `allow-flight=false`, the 81st move in a row that leaves the player with only
   air in its box (grown by 0.0625, reaching 0.55 lower) kicks it ("Flying is not enabled on this
@@ -179,4 +198,5 @@ sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chu
   them; `side_split.once` can only narrow it.
 - A dedicated host draws no world (its renderers would run on the null GL for every guest in view);
   the rest of each frame runs, since ModLoader calls its mods from there.
-- Sounds a mod plays on the host stay there; explosions reach guests as block changes only.
+- Sounds played through the entity variant of `World.playSound` (steps, mob calls) stay where they
+  are played: each client plays its own copy's.
