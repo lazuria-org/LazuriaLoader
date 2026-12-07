@@ -38,7 +38,18 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     boolean quantityOnly;
     private int windowId;
 
-    GuestPlayer(Minecraft minecraft, World world, Guest guest) {
+    /**
+     * A guest player. Building one runs the client's player class, whose mods may point the game's
+     * camera at "the local player" they just built; the camera stays where it was.
+     */
+    static GuestPlayer create(Minecraft minecraft, World world, Guest guest) {
+        net.minecraft.entity.mob.MobEntity camera = minecraft.camera;
+        GuestPlayer player = new GuestPlayer(minecraft, world, guest);
+        minecraft.camera = camera;
+        return player;
+    }
+
+    private GuestPlayer(Minecraft minecraft, World world, Guest guest) {
         super(minecraft, world, new Session(guest.name, "-"), world.dimension.id);
         this.guest = guest;
         this.input = new Input();

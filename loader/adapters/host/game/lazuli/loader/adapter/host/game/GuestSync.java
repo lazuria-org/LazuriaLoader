@@ -163,7 +163,10 @@ final class GuestSync {
         if (!joined || !(minecraft.world instanceof MultiplayerWorld)) {
             return false;
         }
+        // building a player of the client's own class may point the camera at it (mods do): keep the camera
+        net.minecraft.entity.mob.MobEntity camera = minecraft.camera;
         RemotePlayer player = new RemotePlayer(minecraft, minecraft.world, packet.name);
+        minecraft.camera = camera;
         player.lastKnownX = packet.x;
         player.lastKnownY = packet.y;
         player.lastKnownZ = packet.z;

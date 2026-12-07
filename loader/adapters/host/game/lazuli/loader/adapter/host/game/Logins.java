@@ -38,7 +38,7 @@ final class Logins {
                 other.kick("You logged in from another location");
             }
         }
-        GuestPlayer player = new GuestPlayer(host.mc, host.world, g);
+        GuestPlayer player = GuestPlayer.create(host.mc, host.world, g);
         NbtCompound saved = host.files.load(g.name);
         if (saved != null) {
             player.readNbt(saved);
@@ -139,7 +139,7 @@ final class Logins {
         if (left != null) {
             left.entities.forget(g);
         }
-        GuestPlayer player = new GuestPlayer(host.mc, host.world, g);
+        GuestPlayer player = GuestPlayer.create(host.mc, host.world, g);
         placeAtSpawn(player);
         Vec3i bed = old.getSpawnPoint();
         if (bed != null) {
