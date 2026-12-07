@@ -25,16 +25,20 @@ final class Ground {
     }
 
     /**
-     * Flattens chunk by chunk: each chunk is fetched, levelled and relit before the next, so a chunk
+     * Flattens chunk by chunk ({@code lights}: a glowstone in the floor every that many blocks each
+     * way, so the dark ground between lots spawns no hostile mobs at night; 0 for none): each chunk is fetched, levelled and relit before the next, so a chunk
      * cache that evicts chunks while many are touched never sees a half-levelled one.
      */
-    static void flatten(Site site, int cx, int cz, int radius, int floor, int top) {
+    static void flatten(Site site, int cx, int cz, int radius, int floor, int top, int lights) {
         for (int chunkX = (cx - radius) >> 4; chunkX <= (cx + radius) >> 4; chunkX++) {
             for (int chunkZ = (cz - radius) >> 4; chunkZ <= (cz + radius) >> 4; chunkZ++) {
                 WorldChunk chunk = site.world.getChunk(chunkX, chunkZ);
                 for (int x = Math.max(cx - radius, chunkX * 16); x <= Math.min(cx + radius, chunkX * 16 + 15); x++) {
                     for (int z = Math.max(cz - radius, chunkZ * 16); z <= Math.min(cz + radius, chunkZ * 16 + 15); z++) {
                         column(site, x, z, floor, top);
+                        if (lights > 0 && Math.floorMod(x - cx, lights) == 0 && Math.floorMod(z - cz, lights) == 0) {
+                            site.set(x, floor, z, Site.GLOWSTONE, 0, true, "floor light");
+                        }
                     }
                 }
                 chunk.populateHeightMap();

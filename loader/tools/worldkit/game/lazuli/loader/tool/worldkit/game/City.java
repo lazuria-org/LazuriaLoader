@@ -62,7 +62,7 @@ final class City {
         int radius = layout.num("radius", 160);
         int avenue = layout.num("avenue", 2);
         long start = System.currentTimeMillis();
-        Ground.flatten(site, cx, cz, radius, floor, layout.num("clear_to", 127));
+        Ground.flatten(site, cx, cz, radius, floor, layout.num("clear_to", 127), layout.num("floor_lights", 0));
         say.accept("base flattened in " + (System.currentTimeMillis() - start) + " ms");
         List<Lot> lots = new ArrayList<>();
         List<Map<String, Object>> districts = new ArrayList<>();

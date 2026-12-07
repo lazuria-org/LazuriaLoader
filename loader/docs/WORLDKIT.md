@@ -41,7 +41,7 @@ whose class holds the object in a static field.
 ```json
 {
   "name": "City", "names": "names.tsv", "center": [0, 0],
-  "floor": 63, "radius": 300, "clear_to": 127, "avenue": 2, "hub": 15,
+  "floor": 63, "radius": 200, "clear_to": 127, "floor_lights": 6, "avenue": 2, "hub": 15,
   "districts": [
     {"name": "Museum", "where": "north", "kind": "museum", "dir": -1, "start": 12, "x": [-295, 295],
      "plot_width": 34, "fill_slots": 9, "fill_count": 4, "skip": ["game"], "skip_entities": [],
@@ -55,7 +55,9 @@ whose class holds the object in a static field.
 - `center` defaults to the world spawn. A client world keeps only the chunks within 15 of the
   player's chunk, and silently drops edits elsewhere, so the builder moves the player to the centre
   and `radius` must stay at 208 or below (the square plus a two-chunk ring inside that window); a
-  district that reaches past the radius is listed in `build.log`. The base is a flat square of `radius` at `floor` (grass, dirt,
+  district that reaches past the radius is listed in `build.log`. `floor_lights: N` sets a glowstone
+  in the floor every `N` blocks each way, so open ground between lots spawns no hostile mobs at night
+  (6 keeps every floor block at light 9 or more). The base is a flat square of `radius` at `floor` (grass, dirt,
   stone below; caves and water under the surface filled), with every chunk loaded first so terrain
   decoration is done before anything is built.
 - A hub plaza sits at the centre, with a sign per district. A north-south avenue and an east-west
