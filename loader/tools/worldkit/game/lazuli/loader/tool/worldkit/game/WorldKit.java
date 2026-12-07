@@ -14,7 +14,8 @@ import net.minecraft.client.Minecraft;
  * The world kit's game-linked half. Once a world is open and its player exists: writes the registry
  * export ({@code worldkit.export}), builds the layout ({@code worldkit.city}) unless this world already
  * holds it, lets the world settle {@code worldkit.settle} ticks, saves, and with {@code worldkit.exit=on}
- * ends the process. {@code worldkit.scenery} dresses a world that already holds a layout ({@link Scenery}). {@code worldkit.watch} observes the lots of a built world while it runs;
+ * ends the process. {@code worldkit.scenery} dresses a world that already holds a layout ({@link Scenery}). {@code worldkit.watch} observes the lots of a built world while it runs,
+ * {@code worldkit.keep} keeps its museum's dropped items and penned mobs on show ({@link Keep});
  * {@code worldkit.shots} takes overview pictures in a windowed client ({@link Shots}).
  */
 public final class WorldKit implements WorldKitHooks {
@@ -29,6 +30,7 @@ public final class WorldKit implements WorldKitHooks {
     private boolean dressed;
     private int dress = -1;
     private Watch watch;
+    private Keep keeper;
     private Shots shots;
 
     @Override
@@ -126,6 +128,13 @@ public final class WorldKit implements WorldKitHooks {
                         Integer.parseInt(env.property("worldkit.watch-every", "200")));
             }
             watch.tick(mc.world);
+        }
+        String kept = env.property("worldkit.keep", "");
+        if (!kept.isEmpty()) {
+            if (keeper == null) {
+                keeper = new Keep(Paths.get(kept), Integer.parseInt(env.property("worldkit.keep-every", "100")));
+            }
+            keeper.tick(mc.world);
         }
     }
 

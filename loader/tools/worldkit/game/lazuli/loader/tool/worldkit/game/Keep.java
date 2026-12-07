@@ -1,0 +1,141 @@
+package lazuli.loader.tool.worldkit.game;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import lazuli.loader.hooks.b173.Access;
+import lazuli.loader.tool.worldkit.Node;
+import net.minecraft.entity.Entities;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+
+/**
+ * Keeps a built museum on show while the world runs ({@code worldkit.keep=LOTS}): b1.7.3 removes a
+ * dropped item after 6000 ticks and a mob some time after every player is 32 blocks off, and a saved
+ * item keeps at most 32768 ticks of extra life, so every {@code every} ticks, in loaded chunks only,
+ * each dropped item of a lot's {@code displays} has its age set back (or is dropped again when gone)
+ * and each living entity a pen showed is spawned again when its pen holds none of its kind and the
+ * one last seen there was removed inside its whole pen, alive (despawned). A pen whose mob died, left
+ * it, or whose walls broke is given up: its drops would pile up, or an exploding mob go on exploding.
+ */
+final class Keep {
+    private final List<int[]> displays = new ArrayList<>();
+    private final List<Object[]> mobs = new ArrayList<>();
+    private static final int GLASS = 20;
+    /** The entity last seen in each mob's pen. */
+    private final Map<Integer, Entity> seen = new HashMap<>();
+    /** Pens given up: their mob died, left the pen, or the pen was broken (an exploding mob would go on). */
+    private final java.util.Set<Integer> given = new java.util.HashSet<>();
+    private final int every;
+    private long ticks;
+
+    Keep(Path lots, int every) throws IOException {
+        for (Node lot : Node.read(lots).list("lots")) {
+            for (Node d : lot.list("displays")) {
+                displays.add(d.ints(null));
+            }
+            for (Node e : lot.list("entities")) {
+                if (e.flag("living", false) && e.str("status", "").equals("spawned")) {
+                    mobs.add(new Object[] {e.str("key", ""), e.ints("pos")});
+                }
+            }
+        }
+        this.every = every;
+    }
+
+    void tick(World world) {
+        if (++ticks % every != 0) {
+            return;
+        }
+        Map<Long, ItemEntity> items = new HashMap<>();
+        for (Object o : world.entities) {
+            if (o instanceof ItemEntity && !((ItemEntity) o).removed) {
+                ItemEntity e = (ItemEntity) o;
+                items.put(cell((int) Math.floor(e.x), (int) Math.floor(e.y), (int) Math.floor(e.z)), e);
+            }
+        }
+        for (int[] d : displays) {
+            if (!world.isChunkLoaded(d[0], d[1], d[2]) || d[3] <= 0 || d[3] >= Item.BY_ID.length || Item.BY_ID[d[3]] == null) {
+                continue;
+            }
+            ItemEntity e = items.get(cell(d[0], d[1], d[2]));
+            if (e == null) {
+                e = new ItemEntity(world, d[0] + 0.5, d[1], d[2] + 0.5, new ItemStack(d[3], 1, d[4]));
+                e.velocityX = 0;
+                e.velocityY = 0;
+                e.velocityZ = 0;
+                world.addEntity(e);
+            }
+            e.age = Short.MIN_VALUE;
+        }
+        Map<?, ?> types = (Map<?, ?>) Access.entities_by_key(null);
+        for (int i = 0; i < mobs.size(); i++) {
+            Object[] m = mobs.get(i);
+            int[] p = (int[]) m[1];
+            Object type = types.get(m[0]);
+            Entity last = seen.get(i);
+            if (!(type instanceof Class) || !world.isChunkLoaded(p[0], p[1], p[2]) || given.contains(i)) {
+                continue;
+            }
+            Entity here = penned(world, (Class<?>) type, p);
+            if (here != null) {
+                seen.put(i, here);
+                continue;
+            }
+            if (last != null && (!last.removed || last instanceof MobEntity && ((MobEntity) last).health <= 0
+                    || !inside(last, p) || !walled(world, p))) {
+                given.add(i);
+                continue;
+            }
+            try {
+                Entity e = Entities.createSilently((String) m[0], world);
+                if (e != null) {
+                    e.setPositionAndAngles(p[0] + 0.5, p[1], p[2] + 0.5, 0F, 0F);
+                    world.addEntity(e);
+                    seen.put(i, e);
+                }
+            } catch (RuntimeException | LinkageError error) {
+                // a mob that cannot be made again stays shown by its cage
+            }
+        }
+    }
+
+    /** Whether every glass block of the pen's walls around {@code p} is still there. */
+    private static boolean walled(World world, int[] p) {
+        for (int a = -2; a <= 2; a++) {
+            for (int y = 0; y < 3; y++) {
+                if (world.getBlock(p[0] + a, p[1] + y, p[2] - 2) != GLASS || world.getBlock(p[0] + a, p[1] + y, p[2] + 2) != GLASS
+                        || world.getBlock(p[0] - 2, p[1] + y, p[2] + a) != GLASS || world.getBlock(p[0] + 2, p[1] + y, p[2] + a) != GLASS) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean inside(Entity e, int[] p) {
+        return Math.abs(e.x - p[0] - 0.5) < 2 && Math.abs(e.z - p[2] - 0.5) < 2 && e.y >= p[1] - 1 && e.y < p[1] + 4;
+    }
+
+    /** The entity of {@code type} in the pen around {@code p} (its 3x3 inside, 3 high), or {@code null}. */
+    private static Entity penned(World world, Class<?> type, int[] p) {
+        for (Object o : world.entities) {
+            Entity e = (Entity) o;
+            if (type.isInstance(e) && !e.removed && inside(e, p)) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    private static long cell(int x, int y, int z) {
+        return ((long) x & 0x3FFFFFF) << 38 | ((long) z & 0x3FFFFFF) << 12 | (y & 0xFFF);
+    }
+}

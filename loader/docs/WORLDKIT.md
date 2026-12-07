@@ -16,6 +16,7 @@ data files.
 | `worldkit.settle=N` | Ticks to run after the build (or export) before saving (default 200) |
 | `worldkit.exit=on` | Save and end the process after settling |
 | `worldkit.watch=LOTS`, `worldkit.watch-out=FILE`, `worldkit.watch-every=N` | Observation rows per lot every `N` ticks (default 200) while the world runs |
+| `worldkit.keep=LOTS`, `worldkit.keep-every=N` | While the world runs, every `N` ticks (default 100), in loaded chunks: set back the age of each dropped item of the lots' `displays` (or drop it again when gone), and spawn again each living entity a pen showed when its pen holds none of its kind |
 | `worldkit.shots=FILE`, `worldkit.open=WORLD`, `worldkit.shot-ticks=N` | Overview screenshots in a windowed client (below) |
 
 A typical generation run is a dedicated host (`Launch host`) with `worldkit.city`, `worldkit.out`
@@ -23,11 +24,14 @@ and `worldkit.exit=on`; the saved world is then served by any host.
 
 ## Registry export
 
-Tab-separated files with a header row. The `mod` column is the file name of the archive whose class
-the game loaded (jar-mods in install order, later ones replacing earlier copies, `mods/` archives
-last, as a jar-mod agent orders them), or `game`. The `owner` column adds `game<ARCHIVE` for a base
-game class an archive replaced. A base-game class reused for a new id is attributed to the archive
-whose class holds the object in a static field.
+Tab-separated files with a header row. The `mod` column is the file name of the archive the class
+belongs to, or `game`. The game loads the last copy (jar-mods in install order, later ones replacing
+earlier copies, `mods/` archives last, as a jar-mod agent orders them); a class that several archives
+ship belongs to the largest of them, so a small patch that replaces a mod's class, or a small mod
+that carries a copy of another's, does not take what the class registers. The `owner` column names
+both, `HOME<LOADED`, when they differ (`game<ARCHIVE` for a base game class an archive replaced). A
+base-game class reused for a new id is attributed to the archive whose class holds the object in a
+static field.
 
 | File | One row per |
 | --- | --- |
@@ -71,22 +75,48 @@ whose class holds the object in a static field.
 
 ### Museum districts
 
-One fenced plot per archive (minus `skip`), smallest first (`range: [from, to]` takes a slice of
-that order, so a museum can span two districts): a front row of the archive's container
-blocks (the stations), one row per block id with a sign and each variant two blocks apart (a block
-with an item: each distinct damage value of the item, placed by the item's own code, which makes the
-block entity and orientation as a player's placement does; a block without one: each distinct
-metadata value, set directly), then the archive's items that place a block when used on the floor (anything else they do
-is undone), then a glass pen with a glowstone roof per entity. Liquids get a glass basin, fire a
-netherrack base. Containers are filled with the archive's own items. A `power` entry whose `mod` is
-part of the archive name puts its block under each machine, with its fuel. Every placed block entity
-must save and tick once, and every entity must tick three times and save, or it is removed and
-recorded: one broken object never stops the build or breaks a later save. A block of a
-block-entity class left without one (placed in a way its mod never places it) is removed as well.
-An entity whose renderer draws without reading the place it is given is a stand-in that its mod only
-draws through (a block entity renderer moves to its block and draws it there); in a world, the world
-renderer would draw it at the camera, on every nearby player's head. It gets no pen, and a fixture's
-`entity` op records it as `stand-in`.
+One fenced plot per archive that registers something of its own (a block or item id outside the base
+game's, or an entity), minus `skip`, smallest first (`range: [from, to]` takes a slice of that order,
+so a museum can span two districts). An archive that only registers base-game ids again (a tweak of a
+game block) gets no plot. A plot holds, from the street back:
+
+- a front row of the archive's container blocks (the stations, filled with the archive's own items)
+  and chests holding one of each of its items (stations too);
+- rows of its block ids, each a sign naming the id followed by its variants two blocks apart (a block
+  with an item: each distinct damage value of the item, placed by the item's own code, which makes the
+  block entity and orientation as a player's placement does; a block without one: each distinct
+  metadata value, set directly); liquids get a glass basin, fire a netherrack base;
+- the archive's items that place a block when used on the floor (anything else they do is undone);
+- its items as dropped items in glass cases, a wall sign naming each (`item_rows`, default 2 rows),
+  and up to `recipes` (default 3) of its crafting recipes: the ingredients as dropped items on a 3x3
+  grid under glass, read as a crafting grid from the street, the result beside it; recipes go beside
+  a single row of cases when they fit there. b1.7.3 has no item frames, and a dropped item is removed
+  6000 ticks after it was dropped (a saved one keeps at most 32768 more), so on a world that runs
+  longer than that the items stay on show only with `worldkit.keep` (below); the chests and signs stay;
+- a glass pen with a glowstone roof per entity, and a mob spawner cage behind each mob (its delay set
+  to `cage_delay`, default 32767, the most a saved spawner keeps; it counts down only while a player is
+  within 16 blocks). The game removes a mob some time after every player is 32 blocks off; the cage
+  keeps showing it, and `worldkit.keep` puts the live one back. A non-living entity that is gone or
+  moves off on its own within 60 ticks (a projectile) has its pen taken down.
+
+A `power` entry whose `mod` is part of the archive name puts its block under each machine, with its
+fuel. Every placed block entity must save and tick once, and every entity must tick three times and
+save, or it is removed and recorded: one broken object never stops the build or breaks a later save.
+A block of a block-entity class left without one (placed in a way its mod never places it) is removed
+as well. An entity whose renderer draws without reading the place it is given is a stand-in that its
+mod only draws through (a block entity renderer moves to its block and draws it there); in a world,
+the world renderer would draw it at the camera, on every nearby player's head. It gets no pen, is
+listed in its lot's `stand_ins`, and a fixture's `entity` op records it as `stand-in`.
+
+A plot that shows nothing is cleared and its archive goes on the board: the museum district with a
+`board` title (`"board": "Patches and tweaks"`) gets one more plot, built after every district, with
+rows of plank walls holding a wall sign per archive that has classes but no plot (a patch, a tweak, a
+library), in title order: its name and what it does (`patches` and the mod whose classes it replaces
+most, `changes game` and how many game classes it replaces, or `own code`), then a sign per stand-in
+entity naming the plot it belongs to.
+
+The square is levelled twice: fetching a chunk while levelling can still set off decoration (a mod's
+trees) that lands in columns already levelled.
 
 ### Fixture files
 
@@ -181,7 +211,8 @@ passes when it matches any of them: give the untouched save and a control run of
 `format` (`worldkit-lots 1`), `name`, `center`, `spawn`, `floor`, `districts`, `summary` and one
 `lots` entry per lot, one per line: `name`, `kind`, `mod`, `title`, `bounds` (world box, fence
 included, 8 high), `street_z`, `dir`, `front`, `stations` (each: `pos`, `block`, `meta`, `role`,
-`post`, `path`, plus the fixture's keys), `entities` (key, position, spawn status), `facts` (counts,
+`post`, `path`, plus the fixture's keys), `entities` (key, position, spawn status, `cage`), `displays`
+(dropped items on show: x, y, z, item id, damage), `stand_ins` (entity keys), `facts` (counts,
 and a fixture's `expect`, `conserve`, `boundary`, `notes`), `failures` (first 50) and
 `failure_count`.
 

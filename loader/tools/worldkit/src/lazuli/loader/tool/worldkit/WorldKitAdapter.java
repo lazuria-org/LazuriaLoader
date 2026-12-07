@@ -33,6 +33,8 @@ import lazuli.loader.spi.Side;
  * from data files), once per world, and write the lot metadata next to the layout's output;
  * <li>{@code worldkit.watch=LOTS}: while the world runs, write per-lot observations every
  * {@code worldkit.watch-every} ticks (item totals, block entities, entities, tick rate).
+ * <li>{@code worldkit.keep=LOTS}: while the world runs, keep the museum's dropped items and penned
+ * mobs on show (the game would remove them);
  * <li>{@code worldkit.shots=FILE}: in a windowed client, open {@code worldkit.open} and save a
  * screenshot from each pose of the file.
  * </ul>
@@ -61,7 +63,7 @@ public final class WorldKitAdapter implements Adapter {
         Environment env = context.environment();
         boolean on = !env.property("worldkit.export", "").isEmpty() || !env.property("worldkit.city", "").isEmpty()
                 || !env.property("worldkit.watch", "").isEmpty() || !env.property("worldkit.shots", "").isEmpty()
-                || !env.property("worldkit.scenery", "").isEmpty();
+                || !env.property("worldkit.scenery", "").isEmpty() || !env.property("worldkit.keep", "").isEmpty();
         if (env.side() != Side.CLIENT || !on) {
             return;
         }
