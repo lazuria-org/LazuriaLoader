@@ -170,14 +170,17 @@ final class Host {
         World previousWorld = mc.world;
         GuestPlayer previousContext = context;
         World from = player.world;
+        net.minecraft.client.render.texture.TextureManager textures = mc.textureManager;
         mc.player = player;
         mc.world = player.world;
+        mc.textureManager = GuestTextures.forGuests(mc);
         context = player;
         try {
             action.run();
         } finally {
             mc.player = previous;
             mc.world = previousWorld;
+            mc.textureManager = textures;
             context = previousContext;
         }
         if (previousContext == null && player.world != from && player.guest.player == player) {
