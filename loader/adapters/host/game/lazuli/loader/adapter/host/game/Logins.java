@@ -125,13 +125,25 @@ final class Logins {
         int z = spawn.z;
         if (!world.dimension.noSky) {
             x += player.random.nextInt(20) - 10;
-            y = world.getSurfaceBlock(x, z);
+            y = topSolid(world, x, z);
             z += player.random.nextInt(20) - 10;
         }
         player.setPositionAndAngles(x + 0.5, y, z + 0.5, 0.0f, 0.0f);
         while (y < 127 && !world.getCollisions(player, player.shape).isEmpty()) {
             player.setPositionAndAngles(x + 0.5, ++y, z + 0.5, 0.0f, 0.0f);
         }
+    }
+
+    /** The official server's top solid block: above the highest block that blocks movement (not water). */
+    private static int topSolid(World world, int x, int z) {
+        for (int y = 127; y > 0; y--) {
+            int id = world.getBlock(x, y, z);
+            if (id != 0 && net.minecraft.block.Block.BY_ID[id] != null
+                    && net.minecraft.block.Block.BY_ID[id].material.blocksMovement()) {
+                return y + 1;
+            }
+        }
+        return -1;
     }
 
     /** The original server's position packet: its y field carries the eye, its stance the feet. */
