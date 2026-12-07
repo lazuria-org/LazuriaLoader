@@ -111,6 +111,20 @@ included, 8 high), `street_z`, `dir`, `front`, `stations` (each: `pos`, `block`,
 and a fixture's `expect`, `conserve`, `boundary`, `notes`), `failures` (first 50) and
 `failure_count`.
 
+## Scenes and station plans
+
+`java -cp LOADER_CLIENT_JAR lazuli.loader.tool.worldkit.Scenes LOTS OUT [WORLD]` writes, per lot:
+
+- `OUT/scenes/<lot>.twin`: a twin scene (`twin-scene 1`). The driver keys (`ticks`, `time`,
+  `frames-every`, `kit`, the timeline) are the twin driver's. Lot scenes add keys for the runner and
+  comparator: `fixture`, `world` (the built world to copy in), `start X Y Z YAW PITCH` (the subject's
+  pose at tick 0), `observe CHANNEL BOX` (`blocks`, `block-entities`, `items`, `entities`) and
+  `pass RULE` (`same CHANNEL`, `conserve-items`, `menu-opens N X Y Z`, `expect JSON`). The timeline
+  walks from post to post along the street, opens each station, takes a frame and closes it.
+- `OUT/plans/<lot>.json`: a `lazuli-loadbot stations --plan` plan, one bot per station, with the
+  lot's road path as `via` waypoints and a `give` setup line for each feeding bot.
+- `OUT/index.tsv`.
+
 ## Watch rows
 
 `tick time wall_ms tps lot block_entities items entities players detail`: per lot (a fixture's
