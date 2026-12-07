@@ -112,14 +112,26 @@ final class Logins {
         return world;
     }
 
-    /** The world spawn, raised to the first two air blocks; the original server uses its spawn fuzz. */
+    /**
+     * The official server's new player: near the world spawn, up to 10 blocks off on each axis, on the
+     * top solid block of a column that keeps the spawn's z (the official server picks the column's z
+     * before it moves z, a quirk kept), then raised while it would stand in a block.
+     */
     private void placeAtSpawn(GuestPlayer player) {
-        Vec3i spawn = host.world.getSpawnPoint();
-        int y = Math.max(1, host.world.getHeight(spawn.x, spawn.z));
-        while (y < 126 && (host.world.getBlock(spawn.x, y, spawn.z) != 0 || host.world.getBlock(spawn.x, y + 1, spawn.z) != 0)) {
-            y++;
+        World world = host.world;
+        Vec3i spawn = world.getSpawnPoint();
+        int x = spawn.x;
+        int y = spawn.y;
+        int z = spawn.z;
+        if (!world.dimension.noSky) {
+            x += player.random.nextInt(20) - 10;
+            y = world.getSurfaceBlock(x, z);
+            z += player.random.nextInt(20) - 10;
         }
-        player.setPositionAndAngles(spawn.x + 0.5, y, spawn.z + 0.5, 0.0f, 0.0f);
+        player.setPositionAndAngles(x + 0.5, y, z + 0.5, 0.0f, 0.0f);
+        while (y < 127 && !world.getCollisions(player, player.shape).isEmpty()) {
+            player.setPositionAndAngles(x + 0.5, ++y, z + 0.5, 0.0f, 0.0f);
+        }
     }
 
     /** The original server's position packet: its y field carries the eye, its stance the feet. */
