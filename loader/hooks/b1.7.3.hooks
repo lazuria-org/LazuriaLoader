@@ -234,6 +234,19 @@ site client.world-render client
   at wrap-invoke net/minecraft/client/render/GameRenderer#renderWorld(FJ)V
   pass this
 
+# Render probe (host.render-probe, off by default): a tesselator begun while it is already drawing
+site client.tesselator-begin client
+  from lazuli:host
+  in net/minecraft/client/render/vertex/Tesselator#begin(I)V
+  at head
+  pass this field tesselating
+
+site client.tesselator-end client
+  from lazuli:host
+  in net/minecraft/client/render/vertex/Tesselator#end()V
+  at return
+  pass this
+
 # A guest's replay of a mod's tick hook with the world muted (side_split.replay): the host's worlds
 # keep nothing it writes; a spawn is kept when the new entity is the replayed player's own; the
 # player's sounds go to that guest only

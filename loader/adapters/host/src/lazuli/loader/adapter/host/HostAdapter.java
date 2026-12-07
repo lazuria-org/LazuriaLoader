@@ -70,6 +70,11 @@ public final class HostAdapter implements Adapter {
         context.classPath().add(context.derive("host-game-" + names + ".jar", gameClasses(names)));
         context.diagnostics().log(Severity.INFO, "host mode " + mode + ", join " + join + ", names " + namespace);
         listen(context, context.events(), join);
+        if (env.property("host.render-probe", "off").equals("on")) {
+            RenderProbe probe = new RenderProbe(context.diagnostics());
+            context.events().on("client.tesselator-begin", 0, e -> probe.begin((Boolean) e.arg(1)));
+            context.events().on("client.tesselator-end", 0, e -> probe.end());
+        }
         if (!WorldDraw.drawsWorld(mode)) {
             context.events().on("client.world-render", 0, e -> e.result(Boolean.TRUE));
         }
