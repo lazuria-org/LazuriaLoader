@@ -10,7 +10,8 @@ data files.
 | --- | --- |
 | `worldkit.export=DIR` | Write the registry snapshot to `DIR` once a world is open |
 | `worldkit.city=FILE` | Build the layout `FILE` into the open world, once (a marker in the world's `data/` folder keeps it from building twice) |
-| `worldkit.out=DIR` | Where the build writes `lots.json` and `build.log` (default: `out/` beside the layout) |
+| `worldkit.scenery=FILE` | Dress a world that already holds a layout with the scenery file `FILE` (below), once (a marker in the world's `data/` folder keeps it from dressing twice) |
+| `worldkit.out=DIR` | Where the build writes `lots.json` and `build.log`, and the scenery pass `scenery.log` (default: `out/` beside the layout or scenery file) |
 | `worldkit.decorate=N` | Ticks between loading the layout's chunks and building, so terrain decoration (including any a mod defers) is done first (default 200) |
 | `worldkit.settle=N` | Ticks to run after the build (or export) before saving (default 200) |
 | `worldkit.exit=on` | Save and end the process after settling |
@@ -104,6 +105,73 @@ below), `put` (at, slot, item, damage, count), `entity` (at, key, yaw), `sign` (
 and item references to ids. Station roles: `operate` (watch_ticks), `feed` (slot, item, count),
 `take` (slot), `harvest` (slots), `build` (item); `together: true` makes contention.
 
+## Scenery
+
+A scenery file dresses a built layout with vanilla blocks only (ids up to 96, never a mod's). It runs
+at the end of a build when the layout names it (`"scenery": "FILE"`), or alone on a saved world with
+`worldkit.scenery`, where its `layout` and `lots` keys name the layout and the build's `lots.json`.
+Nothing goes into a lot's box (its bounds and fixture boundary, at every height), onto a road from the
+floor to `road_clear` (default 4) above it, or outside the square, and loose pieces (trees, beds,
+lamps) keep out of columns earlier scenery took. A piece is placed whole or not at all.
+
+```json
+{"layout": "city.json", "lots": "out/lots.json", "prefabs": ["prefabs.json"], "light": {"min": 8, "up": 24},
+ "place": [{"prefab": "fountain", "at": [12, 0, 7], "mirror": ["", "x", "z", "xz"]},
+           {"prefab": "tower", "lot": "LOT NAME", "at": [0, 0, 9]}, {"pond": [9, 6], "at": [60, 0, -194]}],
+ "halls": {"kind": "industrial", "roof": 10, "pillar": [17, 0], "deck": [20, 0], "beam": [5, 0], "edge": [44, 3],
+           "chimney": [45, 0], "chimney_top": 16, "stripes": [[35, 4], [35, 15]], "catwalk": 6},
+ "plots": {"kind": "museum", "hedge": "hedge", "post": "hedge-post", "gate": "gate-post", "post_every": 6},
+ "road_lamps": {"prefab": "lamp", "every": 12, "offset": 1},
+ "paths": [{"from": [-190, -182], "to": [190, -182], "width": 3, "block": [13, 0], "edge": [4, 0], "light_every": 8}],
+ "border": {"inset": 0, "layers": [[4, 0], [18, 0]], "post": "border-post", "gate": "border-gate", "post_every": 8},
+ "rows": [{"from": [26, 7], "to": [196, 7], "every": 7, "items": ["tree:oak", "bed:7x3"], "mirror": ["", "x"]}],
+ "scatter": [{"area": [-198, -198, 198, 198], "step": 8, "jitter": 2, "seed": 11, "items": {"tree:oak": 6, "none": 3}}]}
+```
+
+Positions are `[x, y, z]` from the layout's centre (`y = 0` is the floor), or from a lot's box corner
+(lowest x and z) with `lot`. The pass runs in this order:
+
+1. The floor lights on open ground are taken up.
+2. `place`: named prefabs, trees (`"tree": "oak"`, `birch`, `spruce`, `bush`), ponds and flower beds
+   (`[w, d]`), once per entry of `mirror` (along `x`, `z` or both).
+3. `halls` over every lot of a kind: pillars in the gaps beside it, a glass roof with plank beams two
+   blocks above its box (the lot's columns are opened from there up), a chimney, a striped yard and a
+   catwalk behind it, and a wall sign with its title over the street. `plots` around every lot of a
+   kind: a hedge with lit posts in the gaps beside it and the row behind it, and a post with its title
+   at its front corner. `road_lamps` beside every road, sides alternating.
+4. `paths` (paved strips, lit under glass every `light_every` blocks on the centre line or
+   `edge_light_every` on the edges; `dash` dashes the centre line), the `border` (`layers` from the
+   floor up, posts, a gate pillar beside each road that reaches it), `rows` and `scatter` (items
+   `tree:KIND`, `bed:WxD`, `pond:WxD`, `prefab:NAME`, `none`).
+5. The night light. Block light is worked out over the square, up to `up` above the floor. Every cell
+   outside the lots where a hostile mob could spawn (a solid block below, room for its body) gets
+   `min` or more, from a floor light (glowstone under glass, or flush where that does not reach) or by
+   turning the scenery block it stands on into glowstone; every such cell inside a lot keeps at least
+   the light it had before the pass (counted up to `min`).
+
+A prefabs file maps names to op lists: `["fill", x0, y0, z0, x1, y1, z1, id, meta]`, `["set", x, y,
+z, id, meta]`, `["sign", x, y, z, rotation, lines...]`, `["wall", x, y, z, facing, lines...]` (a wall
+sign), `["district", x, y, z, facing, index]` (a wall sign with the layout's district `index`: its
+name, where it lies, its lot count), `["title", x, y, z, rotation]` (the lot's title; rotation -1
+faces its street), `["ring", x, y, z, radius, id, meta]`, `["tree", x, z, kind]` and `["prefab",
+name, x, y, z]`. A mirror turns stairs, signs, torches, ladders and pumpkins with it.
+
+`scenery.log` has placed and refused counts per kind, each refused piece with the reason, the night
+light's counts and any cell it could not light. A scenery file with `"edits": false` opens, passes
+and saves the world the same way and changes nothing: the control for the layout check.
+
+## Layout check
+
+`java -cp LOADER_CLIENT_JAR lazuli.loader.tool.worldkit.LayoutCheck LOTS BEFORE AFTER [SCENES] [--strict]`
+compares two saves of one layout, read from their region files outside the game, and exits 1 on any
+difference in a lot box (bounds, fixture boundary, and every `observe` box of the scenes in `SCENES`):
+a block id or metadata, or a block entity appearing, going or changing kind. It also compares each
+station's block, the floor and the two cells above it along each station's walking path, and each
+scene's start pose. Block entities whose saved state differs (a generator that burned on while the
+world was open) are counted by kind and fail only with `--strict`. Opening and saving a world moves
+clocks and redstone even without edits, so `BEFORE` may name several saves, comma-separated, and a cell
+passes when it matches any of them: give the untouched save and a control run of the same pass.
+
 ## `lots.json`
 
 `format` (`worldkit-lots 1`), `name`, `center`, `spawn`, `floor`, `districts`, `summary` and one
@@ -137,7 +205,8 @@ and a fixture's `expect`, `conserve`, `boundary`, `notes`), `failures` (first 50
 
 `worldkit.shots=FILE` (with `worldkit.open=WORLD`, `worldkit.shot-ticks=N`, default 200) in a
 windowed client: opens the save `WORLD` from the title screen, holds the player at each
-`LABEL X Y Z YAW PITCH` line of `FILE` for `N` ticks with the HUD hidden, saves the frame as
+`LABEL X Y Z YAW PITCH [TIME]` line of `FILE` (`TIME`: the time of day in ticks, default 6000, noon) for
+`N` ticks with the HUD hidden, saves the frame as
 `screenshots/worldkit-N.png` (read from the back buffer, not through the game's screenshot class,
 which a pack may patch), and ends the process after the last one. It logs `[worldkit] hold LABEL`
 40 ticks before each picture, so a script can also grab the display then.
