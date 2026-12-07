@@ -49,8 +49,9 @@ final class WideTransforms {
      * @param set the setter with metadata ({@code (IIIII)Z})
      * @param plain the setter without metadata ({@code (IIII)Z})
      * @param fill the load-time cleanup ({@code ()V})
+     * @param table the game's block table field: owner, name, descriptor
      */
-    static byte[] chunk(byte[] bytes, String[] get, String[] set, String[] plain, String[] fill) {
+    static byte[] chunk(byte[] bytes, String[] get, String[] set, String[] plain, String[] fill, String[] table) {
         ClassNode node = read(bytes);
         if (node.interfaces.contains(CHUNK_API)) {
             return null;
@@ -78,9 +79,10 @@ final class WideTransforms {
         full.visitVarInsn(Opcodes.ALOAD, 0);
         loadInts(full, 3);
         full.visitMethodInsn(Opcodes.INVOKEVIRTUAL, node.name, "lazuli$low", "(III)I", false);
-        full.visitMethodInsn(Opcodes.INVOKESTATIC, STORAGE, "get", "(L" + CHUNK_API + ";IIII)I", false);
+        full.visitFieldInsn(Opcodes.GETSTATIC, table[0], table[1], table[2]);
+        full.visitMethodInsn(Opcodes.INVOKESTATIC, STORAGE, "get", "(L" + CHUNK_API + ";IIII[Ljava/lang/Object;)I", false);
         full.visitInsn(Opcodes.IRETURN);
-        full.visitMaxs(8, 4);
+        full.visitMaxs(9, 4);
         forward(node, set, "set", 5);
         forward(node, plain, "setPlain", 4);
         MethodVisitor cleanup = node.visitMethod(Opcodes.ACC_PUBLIC, fill[0], fill[1], null, null);

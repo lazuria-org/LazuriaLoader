@@ -44,18 +44,16 @@ public final class WideStorage {
      * is stale (the cell changed through a path that left it) and the cell reads as its low byte; a
      * low byte with no block of its own (a wide id's low byte whose high byte has not arrived, or a
      * stale one) reads as air. The game's renderers and block code index the block table with what
-     * this returns and fail on an empty slot.
+     * this returns and fail on an empty slot. The table is the game's own, read where the chunk calls
+     * this: mods may replace the table after the game built it, and a copy kept here would show ids
+     * the game's table no longer has.
      */
-    public static int get(WideChunk chunk, int x, int y, int z, int low) {
+    public static int get(WideChunk chunk, int x, int y, int z, int low, Object[] blocks) {
         if (!own) {
             return low;
         }
         byte[] high = chunk.lazuli$wide();
         int h = high == null ? 0 : high[index(x, y, z)] & 0xff;
-        Object[] blocks = table;
-        if (blocks == null) {
-            blocks = table = (Object[]) Access.block_table(null);
-        }
         int id = h << 8 | low;
         if (h != 0 && id < blocks.length && blocks[id] != null) {
             return id;
@@ -63,17 +61,11 @@ public final class WideStorage {
         return blocks[low] != null ? low : 0;
     }
 
-    /** Whether a full id has a block (the ids {@link #get} shows). */
-    static boolean known(int id) {
-        Object[] blocks = table;
-        if (blocks == null) {
-            blocks = table = (Object[]) Access.block_table(null);
-        }
+    /** Whether a full id has a block in the game's table (the ids {@link #get} shows). */
+    static boolean known(Object[] blocks, int id) {
         return id > 0 && id < blocks.length && blocks[id] != null;
     }
 
-    /** The game's block table (read once: the game never replaces it). */
-    private static Object[] table;
 
     public static boolean set(WideChunk chunk, int x, int y, int z, int id, int metadata) {
         return (!own || prepare(chunk, x, y, z, id, metadata)) && chunk.lazuli$set(x, y, z, id, metadata);
