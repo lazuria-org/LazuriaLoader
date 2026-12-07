@@ -139,6 +139,43 @@ public final class WideIdsTests {
         check(!WideWire.waiting() && WideWire.arrived(1, 2, 3, 102) == 102, "a new connection drops old entries");
     }
 
+    /** A chunk as a jar-mod that widened ids itself leaves it: its own high bytes beside the game's arrays. */
+    @SuppressWarnings("unused")
+    static final class ModChunk {
+        byte[] b = new byte[WideStorage.VOLUME];
+        byte[] h = new byte[256];
+        byte[] skyLight = new byte[WideStorage.VOLUME];
+        byte[] upperBlocks = new byte[WideStorage.VOLUME];
+
+        boolean set(int x, int y, int z, int id, int metadata) {
+            throw new AssertionError("the setter runs block callbacks inside a chunk packet");
+        }
+    }
+
+    /**
+     * The guest crash in Mango City: after a chunk packet, a stale jar-mod high byte was cleared through the
+     * game's setter, whose add callback read an unloaded neighbour. The clear is raw now, in the jar-mod's
+     * own array (picked by the byte it holds, not the decoy beside it), and the low byte stays.
+     */
+    public static void testAStaleForeignHighByteClearsRawWithNoCallbacks() {
+        ModChunk chunk = new ModChunk();
+        int index = WideStorage.index(3, 64, 9);
+        chunk.b[index] = 4;
+        chunk.upperBlocks[index] = 3;
+        chunk.skyLight[index] = 15;
+        check(ForeignHigh.clear(chunk, chunk.b, index, 3 << 8 | 4) == 3, "the high byte it held");
+        check(chunk.upperBlocks[index] == 0 && chunk.b[index] == 4 && chunk.skyLight[index] == 15,
+                "only the high byte changes");
+        int other = WideStorage.index(0, 1, 0);
+        chunk.b[other] = 1;
+        chunk.upperBlocks[other] = 2;
+        check(ForeignHigh.clear(chunk, chunk.b, other, 2 << 8 | 1) == 2 && chunk.upperBlocks[other] == 0,
+                "the array found stays found");
+        check(ForeignHigh.clear(chunk, chunk.b, other, 5 << 8 | 1) == -1, "a high byte no array holds: nothing written");
+        ForeignHigh.restore(chunk, index, 3);
+        check(chunk.upperBlocks[index] == 3, "restore puts the byte back");
+    }
+
     private static void hello() {
         WideWire.diagnostics = (Diagnostics) Proxy.newProxyInstance(WideIdsTests.class.getClassLoader(),
                 new Class<?>[] {Diagnostics.class}, (proxy, method, args) -> null);

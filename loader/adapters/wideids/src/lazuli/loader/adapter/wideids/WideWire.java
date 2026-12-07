@@ -194,6 +194,16 @@ public final class WideWire {
         }
     }
 
+    /** Client: a stale wide id the jar-mod keeps in storage the loader could not find, left as it is. */
+    static void stale(int x, int y, int z, int id) {
+        synchronized (UNKNOWN) {
+            if (UNKNOWN.add(-id) && diagnostics != null) {
+                diagnostics.log(Severity.WARNING, "left a stale id " + id + " at " + x + " " + y + " " + z
+                        + ": no chunk array holds its high byte (first of its kind)");
+            }
+        }
+    }
+
     /** Whether this client received the server's hello. */
     public static boolean negotiated() {
         return hello;

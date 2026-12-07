@@ -161,9 +161,22 @@ final class WideRegions {
                 Access.world_packet_block(world, x, y, z, entry[3], entry[4]);
             }
         } else if (id > 255) {
-            Access.chunk_set(chunk, x & 15, y, z & 15, id & 0xFF,
-                    (Integer) Access.nibble_get(Access.chunk_metadata(chunk), x & 15, y, z & 15));
+            lowOnly(chunk, x, y, z, id);
         }
+    }
+
+    /**
+     * Leaves a cell its low byte and metadata, as the packet wrote them, by zeroing the jar-mod's high
+     * byte raw: never through the game's setter, whose block callbacks would run inside the chunk packet.
+     */
+    private static void lowOnly(Object chunk, int x, int y, int z, int id) {
+        int index = WideStorage.index(x & 15, y, z & 15);
+        int high = ForeignHigh.clear(chunk, (byte[]) Access.chunk_blocks(chunk), index, id);
+        if (high >= 0 && (Integer) Access.chunk_get(chunk, x & 15, y, z & 15) == (id & 0xFF)) {
+            return;
+        }
+        ForeignHigh.restore(chunk, index, high);
+        WideWire.stale(x, y, z, id);
     }
 
     /** A block position as one key. */
