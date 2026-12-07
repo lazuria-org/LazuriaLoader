@@ -177,4 +177,6 @@ sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chu
 - The side split is a static rule: player effects a hook makes inline, among its world work, or
   behind a branch or a game class, run for the host's player only unless a per-mod patch covers
   them; `side_split.once` can only narrow it.
+- A dedicated host draws no world (its renderers would run on the null GL for every guest in view);
+  the rest of each frame runs, since ModLoader calls its mods from there.
 - Sounds a mod plays on the host stay there; explosions reach guests as block changes only.

@@ -24,6 +24,12 @@ public final class HostTests {
         }
     }
 
+    /** A dedicated host draws no world (its renderers would run on the null GL); a LAN host and a guest do. */
+    public static void testOnlyADedicatedHostSkipsItsWorldDraw() {
+        check(!WorldDraw.drawsWorld("dedicated"), "a dedicated host skips the world draw");
+        check(WorldDraw.drawsWorld("lan") && WorldDraw.drawsWorld("off"), "a LAN host and a client draw it");
+    }
+
     public static void testChunkDataFollowsItsAnnouncementOnALaterTick() {
         ChunkPacing pacing = new ChunkPacing(2);
         FakeLink link = new FakeLink();

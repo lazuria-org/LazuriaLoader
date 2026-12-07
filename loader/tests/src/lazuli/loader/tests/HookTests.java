@@ -99,6 +99,37 @@ public final class HookTests {
         throw new AssertionError("no client.screen-open site");
     }
 
+    /**
+     * The dedicated host's world draw is a wrapped call: the frame draws the world only when the
+     * dispatcher did not handle it (a dedicated host handles it by drawing nothing).
+     */
+    public static void testTheWorldDrawIsWrapped() throws Exception {
+        Map<String, byte[]> client = Jars.read(Paths.get(RunTests.inputs[1]));
+        SiteSet sites = sites();
+        for (SiteInfo site : sites.sites()) {
+            if (!site.id.equals("client.world-render")) {
+                continue;
+            }
+            ClassNode node = new ClassNode();
+            new ClassReader(client.get(site.owner + ".class")).accept(node, 0);
+            sites.apply(site.id, node);
+            for (MethodNode method : node.methods) {
+                for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("client_world_render")) {
+                        check(insn.getNext().getOpcode() == Opcodes.IFNE, "the draw is skipped when handled");
+                        AbstractInsnNode draw = insn.getNext();
+                        while (draw != null && draw.getOpcode() != Opcodes.INVOKEVIRTUAL) {
+                            draw = draw.getNext();
+                        }
+                        check(draw != null && ((MethodInsnNode) draw).desc.equals("(FJ)V"), "the draw stays for a client");
+                        return;
+                    }
+                }
+            }
+        }
+        throw new AssertionError("no client.world-render site");
+    }
+
     public static void testLazuliTableHasARowPerSiteAndSide() throws Exception {
         List<String> rows = Files.readAllLines(Paths.get(RunTests.inputs[2]), StandardCharsets.UTF_8);
         check(rows.get(0).equals("lazuli-hook-sites 0 b1.7.3"), "header " + rows.get(0));

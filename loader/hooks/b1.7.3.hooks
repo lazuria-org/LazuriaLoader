@@ -217,6 +217,14 @@ site client.mining-stop client
   at wrap-invoke net/minecraft/client/ClientPlayerInteractionManager#stopMiningBlock()V
   pass this
 
+# A dedicated host draws no world: the frame skips the world and its entities (mods' renderers would
+# run on the null GL for every guest in view); the rest of the frame (the loader's tick call) runs
+site client.world-render client
+  from lazuli:host
+  in net/minecraft/client/render/GameRenderer#render(F)V
+  at wrap-invoke net/minecraft/client/render/GameRenderer#renderWorld(FJ)V
+  pass this
+
 site client.chat-send client
   from lazuli:host
   in net/minecraft/client/entity/mob/player/ClientPlayerEntity#sendChat(Ljava/lang/String;)V
