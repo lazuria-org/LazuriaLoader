@@ -182,7 +182,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
             sleep.y = y;
             sleep.z = z;
             guest.realm().entities.toWatchers(this, sleep, false);
-            guest.send(Logins.position(this));
+            guest.place();
             guest.send(sleep);
         }
         return result;
@@ -196,7 +196,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         }
         super.wakeUp(resetTimer, update, setSpawn);
         if (guest != null && guest.player == this) {
-            guest.send(Logins.position(this));
+            guest.place();
         }
     }
 

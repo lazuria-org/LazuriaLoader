@@ -173,6 +173,13 @@ final class EntityViews {
             e.damaged = false;
             send(t, new EntityVelocityPacket(e), true);
         }
+        if (e instanceof GuestPlayer) {
+            // the guest's client owns its motion: a knockback is sent once, then spent, as the
+            // original server's player loses it to friction; kept, every later hit would add to it
+            e.velocityX = 0.0;
+            e.velocityY = 0.0;
+            e.velocityZ = 0.0;
+        }
         byte[] data = serialize(e.getSyncedData());
         if (t.data != null && !Arrays.equals(data, t.data)) {
             EntityDataPacket packet = new EntityDataPacket();

@@ -20,6 +20,7 @@ public final class DedicatedHost extends Minecraft {
     private final String worldName;
     private final long seed;
     private int titleTicks;
+    private final java.util.Set<String> closed = new java.util.HashSet<>();
 
     private DedicatedHost(Canvas canvas, String worldName, long seed) {
         super(null, canvas, null, 854, 480, false);
@@ -35,7 +36,10 @@ public final class DedicatedHost extends Minecraft {
     public void tick() {
         super.tick();
         if (world != null && screen != null) {
-            OUT.println("[host] closing screen " + screen.getClass().getName() + ": a dedicated host shows none");
+            // the death screen of the host's own player comes back every tick: named once
+            if (closed.add(screen.getClass().getName())) {
+                OUT.println("[host] closing screen " + screen.getClass().getName() + ": a dedicated host shows none");
+            }
             openScreen(null);
         }
         if (world != null && ++titleTicks % 1200 == 0) {

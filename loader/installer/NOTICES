@@ -1,0 +1,40 @@
+Lazuli Loader -- Third-Party Notices
+=====================================
+Upstream licenses checked: 2026-12-06 UTC.
+
+1. Lazuli & lazuli-loader (Project Lazuria)
+   License: MIT (see LICENSE)
+
+2. OW2 ASM 9.10.1 (asm, asm-tree, asm-commons, asm-analysis, asm-util)
+   License: BSD-3-Clause
+   Copyright (c) 2000-2011 INRIA, France Telecom
+   Upstream: https://asm.ow2.io/
+   License checked (2026-12-06): https://gitlab.ow2.org/asm/asm/-/blob/master/LICENSE.txt
+   Redistribution and use in source and binary forms, with or without modification,
+   are permitted provided that the BSD 3-Clause conditions are met.
+
+3. Fabric Loader 0.19.3
+   License: Apache-2.0
+   Copyright: FabricMC and contributors
+   Upstream: https://github.com/FabricMC/fabric-loader
+   License checked (2026-12-06): https://github.com/FabricMC/fabric-loader/blob/master/LICENSE
+
+4. Sponge Mixin 0.17.3+mixin.0.8.7 (Fabric fork)
+   License: MIT
+   Copyright: SpongePowered and contributors; FabricMC
+   Upstream: https://github.com/FabricMC/Mixin
+   License checked (2026-12-06): https://github.com/FabricMC/Mixin/blob/master/LICENSE.txt
+
+5. Ornithe Calamus gen2 & Feather gen2 mappings (b1.7.3)
+   License: CC0-1.0 Universal
+   Upstream: https://github.com/OrnitheMC/calamus | https://github.com/OrnitheMC/feather
+   License checked (2026-12-06): https://github.com/OrnitheMC/calamus/blob/gen2/LICENSE
+
+6. Prism Launcher / MultiMC component format credit
+   Component JSON layout follows the published Ornithe Meta v3 / Prism Meta format
+   (https://meta.ornithemc.net/v3/versions/gen2/fabric-loader/b1.7.3/0.19.3/profile/zip).
+
+7. User-Supplied Game Binaries
+   Minecraft Beta 1.7.3 client and server JARs are proprietary software of Mojang AB / Microsoft
+   and are never bundled or redistributed by Lazuli. Users supply their own official JARs, which
+   are verified by SHA-256 before launch.

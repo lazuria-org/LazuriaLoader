@@ -48,7 +48,15 @@ properties only.
   differ leaves, naming the first differences.
 - **World.** Chunks, block changes (one block, a list under ten, else the changed box), wide ids
   before each, block entities as their own save data whenever it changes (behind the chunk data in
-  the send queue), time, weather, world events, block events.
+  the send queue), time, weather, world events, block events. A chunk is announced as it enters a
+  guest's square; its data follows on a later tick, nearest first, once the announcement has left
+  the send queue and while fewer than four packets wait in the chunk data queue, as the original
+  server paces it. Sent together, the data could overtake its announcement and the guest would
+  keep an empty chunk.
+- **Movement.** A guest's moves are checked as the original server checks them. Once the host
+  places a guest (login, respawn, a correction, `tp`), its moves are ignored until its client echoes
+  that place; at login and respawn the place goes out once the guest's own chunk has. A knockback
+  reaches the guest once and is then spent, as the original server's player loses it to friction.
 - **Entities.** The original tracker's ranges and intervals; base-game entities by the original
   spawn packets, any other registered entity by its save data on the side channel; absolute
   moves, velocity, synced data, riders, equipment, entity events. A guest builds other players

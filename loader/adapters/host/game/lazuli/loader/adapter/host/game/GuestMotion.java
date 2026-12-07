@@ -9,6 +9,9 @@ final class GuestMotion {
 
     static void moved(Guest g, PlayerMovePacket packet) {
         GuestPlayer p = g.player;
+        if (!g.placement.accepts(packet.hasPos, packet.x, packet.minY, packet.z)) {
+            return;
+        }
         double feet = EntityViews.feet(p);
         double x = p.x;
         double z = p.z;
@@ -28,7 +31,7 @@ final class GuestMotion {
             double dz = packet.z - p.z;
             if (dx * dx + dy * dy + dz * dz > 100.0) {
                 g.host.log(g.name + " moved too quickly!");
-                g.send(Logins.position(p));
+                g.place();
                 return;
             }
             x = packet.x;

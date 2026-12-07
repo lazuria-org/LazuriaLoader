@@ -43,7 +43,7 @@ final class PlayerDirectory {
     static void teleport(net.minecraft.entity.mob.player.PlayerEntity p, double x, double feet, double z, float yaw, float pitch) {
         p.setPositionAndAngles(x, feet, z, yaw, pitch);
         if (p instanceof GuestPlayer) {
-            ((GuestPlayer) p).guest.send(Logins.position((GuestPlayer) p));
+            ((GuestPlayer) p).guest.place();
         }
     }
 }

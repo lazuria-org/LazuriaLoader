@@ -108,6 +108,7 @@ final class Host {
         }
         for (Guest g : playing()) {
             g.view.tick(settings.chunksPerTick);
+            g.placeIfFilled();
             if (g.player.health != g.lastHealth) {
                 g.lastHealth = g.player.health;
                 PlayerHealthPacket health = new PlayerHealthPacket();

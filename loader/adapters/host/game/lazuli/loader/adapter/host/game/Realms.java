@@ -141,8 +141,8 @@ final class Realms {
         }
         g.send(new PlayerRespawnPacket((byte) g.player.world.dimension.id));
         g.view.reset();
-        g.view.tick(9);
-        g.send(Logins.position(g.player));
+        g.placeWhenFilled();
+        g.view.tick(host.settings.chunksPerTick);
         WorldTimePacket time = new WorldTimePacket();
         time.time = g.player.world.getTime();
         g.send(time);
