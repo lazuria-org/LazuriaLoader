@@ -100,7 +100,7 @@ final class GuestHandler extends PacketHandler {
     public void handleEntityAnimation(EntityAnimationPacket packet) {
         if (playing() && packet.action == 1) {
             guest.player.swingArm();
-            guest.host.entities.toWatchers(guest.player, new EntityAnimationPacket(guest.player, 1), false);
+            guest.realm().entities.toWatchers(guest.player, new EntityAnimationPacket(guest.player, 1), false);
         }
     }
 

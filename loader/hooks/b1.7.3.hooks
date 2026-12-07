@@ -202,6 +202,7 @@ site client.world-set client
   in net/minecraft/client/Minecraft#setWorld(Lnet/minecraft/world/World;Ljava/lang/String;Lnet/minecraft/entity/mob/player/PlayerEntity;)V
   at head
   pass this arg 1
+  result cancel
 
 site net.add-player client
   from lazuli:host

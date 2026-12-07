@@ -109,6 +109,11 @@ public final class HostAdapter implements Adapter {
                 e.result(Boolean.TRUE);
             }
         });
+        events.on("client.world-set", 0, e -> {
+            if (hooks(context).worldSet(e.arg(0), e.arg(1))) {
+                e.result(Boolean.TRUE);
+            }
+        });
         events.on("world.saving", 0, e -> {
             if (hooks(context).saving(e.arg(0))) {
                 e.result(Boolean.TRUE);
@@ -119,7 +124,6 @@ public final class HostAdapter implements Adapter {
                 (Integer) e.arg(2), (Integer) e.arg(3), (Integer) e.arg(4), (Integer) e.arg(5)));
         if (join) {
             events.on("net.login-request", 10, e -> hooks(context).loginRequest(e.arg(0)));
-            events.on("client.world-set", 0, e -> hooks(context).worldSet(e.arg(0), e.arg(1)));
             events.on("net.add-player", 0, e -> {
                 if (hooks(context).addPlayer(e.arg(0), e.arg(1))) {
                     e.result(Boolean.TRUE);

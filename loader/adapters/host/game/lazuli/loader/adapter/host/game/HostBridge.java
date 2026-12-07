@@ -64,6 +64,10 @@ public final class HostBridge implements HostHooks {
     @Override
     public boolean saving(Object world) {
         Host host = Host.running;
+        if (host != null && host.realms.other((net.minecraft.world.World) world)) {
+            host.realms.save((net.minecraft.world.World) world);
+            return true;
+        }
         return host != null && host.world == world && host.saving();
     }
 
@@ -106,22 +110,31 @@ public final class HostBridge implements HostHooks {
     @Override
     public void entityEvent(Object world, Object entity, byte event) {
         Host host = Host.running;
-        if (host != null && host.world == world) {
-            host.entities.entityEvent((Entity) entity, event);
+        Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
+        if (realm != null) {
+            realm.entities.entityEvent((Entity) entity, event);
         }
     }
 
     @Override
     public void blockEvent(Object world, int x, int y, int z, int type, int data) {
         Host host = Host.running;
-        if (host != null && host.world == world) {
-            host.changes.blockEvent(x, y, z, type, data);
+        Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
+        if (realm != null) {
+            realm.changes.blockEvent(x, y, z, type, data);
         }
     }
 
     @Override
-    public void worldSet(Object minecraft, Object world) {
-        GuestSync.worldSet((Minecraft) minecraft, (net.minecraft.world.World) world);
+    public boolean worldSet(Object minecraft, Object world) {
+        Host host = Host.running;
+        if (host != null) {
+            return DimensionTravel.worldSet(host, (net.minecraft.world.World) world);
+        }
+        if (settings != null && settings.join) {
+            GuestSync.worldSet((Minecraft) minecraft, (net.minecraft.world.World) world);
+        }
+        return false;
     }
 
     @Override

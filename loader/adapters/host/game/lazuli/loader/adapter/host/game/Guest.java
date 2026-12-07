@@ -57,6 +57,12 @@ final class Guest {
         return WideWire.enabled() && LoginFeatures.asked(features, LoginFeatures.WIDE_IDS);
     }
 
+    /** The sync of the world this guest's player is in. */
+    Realms.Realm realm() {
+        Realms.Realm r = host.realms.of(player.world);
+        return r != null ? r : host.realms.home;
+    }
+
     void send(Packet packet) {
         if (!closed) {
             connection.send(packet);
@@ -66,7 +72,7 @@ final class Guest {
     /** A chunk, block or blocks packet: preceded by the full ids above 255 it carries, when negotiated. */
     void sendBlocks(Packet packet) {
         if (wide()) {
-            Object before = WideWire.precede(host.world, packet);
+            Object before = WideWire.precede(player.world, packet);
             if (before != null) {
                 send((Packet) before);
             }

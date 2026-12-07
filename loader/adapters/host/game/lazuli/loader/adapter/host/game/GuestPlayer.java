@@ -70,17 +70,60 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public void aiTick() {
     }
 
-    /** Item pickup, as the player's own tick does; no input, no portal, no camera. */
+    /**
+     * Item pickup and portals, as the player's own tick does; no input, no camera. A portal takes
+     * the guest to the other dimension the way single player takes its player ({@code changeDimension},
+     * which the host turns into a move between its worlds).
+     */
     @Override
     public void mobTick() {
         if (health <= 0) {
             return;
+        }
+        touchBlocks();
+        if (inPortal) {
+            portalTime += 0.0125f;
+            if (portalTime >= 1.0f) {
+                portalTime = 1.0f;
+                portalCooldown = 10;
+                minecraft.changeDimension();
+            }
+            inPortal = false;
+        } else {
+            portalTime = Math.max(0.0f, portalTime - 0.05f);
         }
         List<?> near = world.getEntities(this, shape.grown(1.0, 0.0, 1.0));
         for (Object e : near) {
             Entity entity = (Entity) e;
             if (!entity.removed) {
                 entity.onPlayerCollision(this);
+            }
+        }
+    }
+
+    /**
+     * The blocks this player stands in react to it, as they do when the original server moves a
+     * player (portals, webs, cactus and mods' blocks): the guest's position comes from its packets,
+     * not from this player's own movement, which is where single player reaches them.
+     */
+    private void touchBlocks() {
+        int x0 = net.minecraft.util.math.MathHelper.floor(shape.minX + 0.001);
+        int y0 = net.minecraft.util.math.MathHelper.floor(shape.minY + 0.001);
+        int z0 = net.minecraft.util.math.MathHelper.floor(shape.minZ + 0.001);
+        int x1 = net.minecraft.util.math.MathHelper.floor(shape.maxX - 0.001);
+        int y1 = net.minecraft.util.math.MathHelper.floor(shape.maxY - 0.001);
+        int z1 = net.minecraft.util.math.MathHelper.floor(shape.maxZ - 0.001);
+        if (!world.isAreaLoaded(x0, y0, z0, x1, y1, z1)) {
+            return;
+        }
+        for (int bx = x0; bx <= x1; bx++) {
+            for (int by = y0; by <= y1; by++) {
+                for (int bz = z0; bz <= z1; bz++) {
+                    int id = world.getBlock(bx, by, bz);
+                    if (id > 0 && id < net.minecraft.block.Block.BY_ID.length && net.minecraft.block.Block.BY_ID[id] != null) {
+                        net.minecraft.block.Block.BY_ID[id].onEntityCollision(world, bx, by, bz, this);
+                    }
+                }
             }
         }
     }
@@ -114,7 +157,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void pickUp(Entity item, int count) {
-        guest.host.entities.pickedUp(item, this);
+        guest.realm().entities.pickedUp(item, this);
         menu.updateListeners();
     }
 
@@ -126,6 +169,35 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public void spawnItem(net.minecraft.entity.ItemEntity item) {
         item.setPosition(item.x, item.y - eyeHeight, item.z);
         world.addEntity(item);
+    }
+
+    /** A guest who lies down: watchers and the guest see it, as the official server's player shows them. */
+    @Override
+    public net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus trySleep(int x, int y, int z) {
+        net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus result = super.trySleep(x, y, z);
+        if (result == net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus.OK && guest != null) {
+            net.minecraft.network.packet.PlayerSleepPacket sleep = new net.minecraft.network.packet.PlayerSleepPacket();
+            sleep.id = networkId;
+            sleep.x = x;
+            sleep.y = y;
+            sleep.z = z;
+            guest.realm().entities.toWatchers(this, sleep, false);
+            guest.send(Logins.position(this));
+            guest.send(sleep);
+        }
+        return result;
+    }
+
+    /** Leaving a bed: the leave-bed animation to everyone who sees it, then the guest's place. */
+    @Override
+    public void wakeUp(boolean resetTimer, boolean update, boolean setSpawn) {
+        if (guest != null && isSleeping()) {
+            guest.realm().entities.toWatchers(this, new net.minecraft.network.packet.EntityAnimationPacket(this, 3), true);
+        }
+        super.wakeUp(resetTimer, update, setSpawn);
+        if (guest != null && guest.player == this) {
+            guest.send(Logins.position(this));
+        }
     }
 
     @Override

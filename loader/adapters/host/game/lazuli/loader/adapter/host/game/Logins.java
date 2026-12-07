@@ -38,14 +38,14 @@ final class Logins {
                 other.kick("You logged in from another location");
             }
         }
-        World world = host.world;
-        GuestPlayer player = new GuestPlayer(host.mc, world, g);
+        GuestPlayer player = new GuestPlayer(host.mc, host.world, g);
         NbtCompound saved = host.files.load(g.name);
         if (saved != null) {
             player.readNbt(saved);
         } else {
             placeAtSpawn(player);
         }
+        World world = dimension(player);
         g.player = player;
         LoginPacket response = new LoginPacket("", player.networkId);
         response.seed = world.getSeed();
@@ -99,6 +99,19 @@ final class Logins {
         }
     }
 
+    /** The world of the dimension the player was saved in; the home world when the game has no such dimension. */
+    private World dimension(GuestPlayer player) {
+        World world = player.dimension == host.world.dimension.id ? host.world : host.realms.world(player.dimension, null);
+        if (world == null || player.dimension == -1 && !host.settings.allowNether) {
+            host.log(player.name + " was saved in dimension " + player.dimension + ", which this host does not have");
+            world = host.world;
+            player.dimension = world.dimension.id;
+            placeAtSpawn(player);
+        }
+        player.world = world;
+        return world;
+    }
+
     /** The world spawn, raised to the first two air blocks; the original server uses its spawn fuzz. */
     private void placeAtSpawn(GuestPlayer player) {
         Vec3i spawn = host.world.getSpawnPoint();
@@ -115,12 +128,35 @@ final class Logins {
                 p.yaw, p.pitch, false);
     }
 
+    /**
+     * The official server's respawn: in the home dimension, at the player's bed when it is still
+     * there (else "bed not valid" and the world spawn), with the bed kept for the next death.
+     */
     void respawn(Guest g) {
         GuestPlayer old = g.player;
-        host.world.removeEntity(old);
+        old.world.removeEntity(old);
+        Realms.Realm left = host.realms.of(old.world);
+        if (left != null) {
+            left.entities.forget(g);
+        }
         GuestPlayer player = new GuestPlayer(host.mc, host.world, g);
         placeAtSpawn(player);
+        Vec3i bed = old.getSpawnPoint();
+        if (bed != null) {
+            Vec3i valid = net.minecraft.entity.mob.player.PlayerEntity.loadSpawnPoint(host.world, bed);
+            if (valid != null) {
+                player.setPositionAndAngles(valid.x + 0.5f, valid.y + 0.1f, valid.z + 0.5f, 0.0f, 0.0f);
+                player.setSpawnPoint(bed);
+            } else {
+                GameEventPacket notValid = new GameEventPacket();
+                notValid.event = 0;
+                g.send(notValid);
+            }
+        }
         g.player = player;
+        if (old.world != host.world) {
+            g.view.reset();
+        }
         g.lastHealth = Integer.MIN_VALUE;
         g.send(new PlayerRespawnPacket((byte) host.world.dimension.id));
         host.world.addEntity(player);
@@ -137,8 +173,8 @@ final class Logins {
             host.as(p, p::closeMenu);
         }
         host.files.save(p);
-        host.world.removeEntity(p);
-        host.entities.forget(g);
+        p.world.removeEntity(p);
+        g.realm().entities.forget(g);
         host.log(g.name + " lost connection: " + reason);
         host.console.broadcast("§e" + g.name + " left the game.");
     }

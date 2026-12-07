@@ -24,8 +24,10 @@ final class Host {
     final World world;
     final HostSettings settings;
     final List<Guest> guests = new ArrayList<>();
-    final WorldChanges changes = new WorldChanges(this);
-    final EntityViews entities = new EntityViews(this);
+    final Realms realms;
+    /** The home world's sync. */
+    final WorldChanges changes;
+    final EntityViews entities;
     final Logins logins = new Logins(this);
     final Conservation conservation = new Conservation(this);
     final PlayerFiles files;
@@ -50,7 +52,9 @@ final class Host {
         this.files = new PlayerFiles(world, settings);
         this.lists = new AccessLists(settings.gameDir, settings.whiteList);
         this.console = new HostConsole(this);
-        world.addEventListener(changes);
+        this.realms = new Realms(this);
+        this.changes = realms.home.changes;
+        this.entities = realms.home.entities;
         for (Object e : world.entities) {
             entities.add((Entity) e);
         }
@@ -94,8 +98,11 @@ final class Host {
             handle(g);
         }
         guests.removeIf(g -> g.gone);
-        changes.flush();
-        entities.tick();
+        realms.tick();
+        for (Realms.Realm r : realms.all()) {
+            r.changes.flush();
+            r.entities.tick();
+        }
         for (Guest g : playing()) {
             g.view.tick(settings.chunksPerTick);
             if (g.player.health != g.lastHealth) {
@@ -107,7 +114,7 @@ final class Host {
             if (ticks % 20 == 0) {
                 g.send(new PingHostPacket());
                 WorldTimePacket time = new WorldTimePacket();
-                time.time = world.getTime();
+                time.time = g.player.world.getTime();
                 g.send(time);
             }
         }
@@ -143,18 +150,38 @@ final class Host {
         return out;
     }
 
-    /** Runs a guest's action with the game's player context pointed at that guest. */
+    /**
+     * Runs a guest's action with the game's player context (the player and its world) pointed at
+     * that guest. When the action took the guest to another world, the guest's client follows.
+     */
     void as(GuestPlayer player, Runnable action) {
         ClientPlayerEntity previous = mc.player;
+        World previousWorld = mc.world;
         GuestPlayer previousContext = context;
+        World from = player.world;
         mc.player = player;
+        mc.world = player.world;
         context = player;
         try {
             action.run();
         } finally {
             mc.player = previous;
+            mc.world = previousWorld;
             context = previousContext;
         }
+        if (previousContext == null && player.world != from && player.guest.player == player) {
+            realms.moved(player.guest, from);
+        }
+    }
+
+    List<Guest> playingIn(World in) {
+        List<Guest> out = new ArrayList<>();
+        for (Guest g : playing()) {
+            if (g.player.world == in) {
+                out.add(g);
+            }
+        }
+        return out;
     }
 
     /** Before the world saves: guests' files, and the client's own player first in line (its slot in level.dat). */
@@ -193,6 +220,7 @@ final class Host {
     private void finishStop() {
         log("Saving chunks");
         world.save(true, null);
+        realms.saveOthers();
         log(conservation.summary());
         log("Stopped");
         System.out.flush();
@@ -204,6 +232,7 @@ final class Host {
             files.save(g.player);
             g.kick(reason);
         }
+        realms.saveOthers();
         if (stopAt == Long.MAX_VALUE) {
             world.removeEventListener(changes);
             if (net != null) {
@@ -242,6 +271,7 @@ final class Host {
             files.save(g.player);
         }
         world.save(true, null);
+        realms.saveOthers();
     }
 
     static String stack(Throwable error) {

@@ -28,12 +28,16 @@ import net.minecraft.world.WorldEventListener;
  */
 final class WorldChanges implements WorldEventListener {
     private final Host host;
+    private final World world;
+    private final EntityViews entities;
     private final Map<Long, Set<Short>> blocks = new LinkedHashMap<>();
     private final Set<BlockEntity> touched = new LinkedHashSet<>();
     private final Map<Long, byte[]> sent = new HashMap<>();
 
-    WorldChanges(Host host) {
+    WorldChanges(Host host, World world, EntityViews entities) {
         this.host = host;
+        this.world = world;
+        this.entities = entities;
     }
 
     @Override
@@ -58,12 +62,12 @@ final class WorldChanges implements WorldEventListener {
 
     @Override
     public void notifyEntityAdded(Entity entity) {
-        host.entities.add(entity);
+        entities.add(entity);
     }
 
     @Override
     public void notifyEntityRemoved(Entity entity) {
-        host.entities.remove(entity);
+        entities.remove(entity);
     }
 
     @Override
@@ -90,7 +94,7 @@ final class WorldChanges implements WorldEventListener {
         packet.y = y;
         packet.z = z;
         packet.data = data;
-        for (Guest g : host.playing()) {
+        for (Guest g : host.playingIn(world)) {
             double dx = g.player.x - x;
             double dy = g.player.y - y;
             double dz = g.player.z - z;
@@ -107,7 +111,7 @@ final class WorldChanges implements WorldEventListener {
         packet.z = z;
         packet.type = type;
         packet.data = data;
-        for (Guest g : host.playing()) {
+        for (Guest g : host.playingIn(world)) {
             if (g.view.hasBlock(x, z)) {
                 g.send(packet);
             }
@@ -116,12 +120,11 @@ final class WorldChanges implements WorldEventListener {
 
     /** Once per tick, after the world ticked. */
     void flush() {
-        World world = host.world;
         for (Map.Entry<Long, Set<Short>> e : blocks.entrySet()) {
             int cx = (int) (e.getKey() >> 32);
             int cz = (int) (long) e.getKey();
             Short[] changed = e.getValue().toArray(new Short[0]);
-            for (Guest g : host.playing()) {
+            for (Guest g : host.playingIn(world)) {
                 if (g.view.has(e.getKey())) {
                     g.sendBlocks(packet(world, cx, cz, changed));
                 }
@@ -140,7 +143,7 @@ final class WorldChanges implements WorldEventListener {
             }
         }
         // a menu open on a block: its block entity every tick, so a mod screen's progress moves as in single player
-        for (Guest g : host.playing()) {
+        for (Guest g : host.playingIn(world)) {
             int[] at = g.menuBlock;
             BlockEntity open = at == null ? null : world.getBlockEntity(at[1], at[2], at[3]);
             if (open != null) {
@@ -211,7 +214,7 @@ final class WorldChanges implements WorldEventListener {
         Packet packet = SyncPacket.blockEntity(be.x, be.y, be.z, nbt);
         // behind chunk data and block changes, so the block it belongs to is there first
         packet.shouldDelay = true;
-        for (Guest g : host.playing()) {
+        for (Guest g : host.playingIn(world)) {
             if (g.view.hasBlock(be.x, be.z)) {
                 g.send(packet);
             }

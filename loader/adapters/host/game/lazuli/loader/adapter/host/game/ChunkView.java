@@ -23,6 +23,11 @@ final class ChunkView {
         return (long) chunkX << 32 | chunkZ & 0xFFFFFFFFL;
     }
 
+    /** The guest's client dropped its world (a dimension change): nothing of the old one is loaded there. */
+    void reset() {
+        loaded.clear();
+    }
+
     boolean has(long key) {
         return loaded.contains(key);
     }
@@ -70,12 +75,12 @@ final class ChunkView {
 
     /** The chunk, its full data and its block entities. */
     void send(int chunkX, int chunkZ) {
-        WorldChunk chunk = guest.host.world.getChunkAt(chunkX, chunkZ);
+        WorldChunk chunk = guest.player.world.getChunkAt(chunkX, chunkZ);
         guest.send(load(chunkX, chunkZ, true));
-        guest.sendBlocks(ChunkData.full(guest.host.world, chunkX, chunkZ));
+        guest.sendBlocks(ChunkData.full(guest.player.world, chunkX, chunkZ));
         loaded.add(key(chunkX, chunkZ));
         for (Object be : new ArrayList<Object>((java.util.Collection<?>) chunk.blockEntities.values())) {
-            guest.host.changes.sendBlockEntity(guest, (BlockEntity) be);
+            guest.realm().changes.sendBlockEntity(guest, (BlockEntity) be);
         }
     }
 
