@@ -2,11 +2,14 @@ package lazuli.loader.tool.worldkit.game;
 
 import java.util.ArrayList;
 import java.util.List;
+import lazuli.loader.tool.worldkit.StandIns;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockWithBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.inventory.Inventory;
@@ -158,6 +161,10 @@ final class Site {
             if (e == null) {
                 return "no-entity";
             }
+            if (standIn(e.getClass())) {
+                failures.add("spawn " + key + ": a stand-in, drawn at the camera, not where it stands");
+                return "stand-in";
+            }
             e.setPositionAndAngles(x, y, z, yaw, 0F);
             world.addEntity(e);
         } catch (RuntimeException | LinkageError error) {
@@ -181,6 +188,12 @@ final class Site {
             return "save-throws " + error.getClass().getSimpleName();
         }
         return e.removed ? "removed-on-tick" : "spawned";
+    }
+
+    /** True when the game would draw an entity of this type at the camera, not where it stands ({@link StandIns}). */
+    static boolean standIn(Class<?> type) {
+        EntityRenderer renderer = EntityRenderDispatcher.INSTANCE.getRenderer(type);
+        return renderer != null && StandIns.drawnAwayFromItsPlace(renderer.getClass(), Entity.class);
     }
 
     /** Removes an entity even when its class overrides removal (the flag the world checks is set directly). */

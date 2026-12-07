@@ -139,8 +139,9 @@ public final class Build {
         Map<String, byte[]> worldKitGame = gameHalf("worldkit-game", "loader/tools/worldkit/game", tools, cp(asm, spi,
                 launch, core, hooks, worldKit, named.get("client")), named.get("client"));
         Path tests = compile("tests", cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon,
-                mlClient, hostSpi), "loader/tests/src");
-        run(cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient, hostSpi, tests),
+                mlClient, hostSpi, worldKit), "loader/tests/src");
+        run(cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient, hostSpi, worldKit,
+                tests),
                 "lazuli.loader.tests.RunTests",
                 inter.get("server").toString(), inter.get("client").toString(), gen.resolve("lazuli-hooks-b1.7.3.tsv")
                         .toString(), dep("game-client").toString(), dep("calamus").toString(), dep("game-server").toString());

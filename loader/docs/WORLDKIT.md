@@ -83,6 +83,10 @@ part of the archive name puts its block under each machine, with its fuel. Every
 must save and tick once, and every entity must tick three times and save, or it is removed and
 recorded: one broken object never stops the build or breaks a later save. A block of a
 block-entity class left without one (placed in a way its mod never places it) is removed as well.
+An entity whose renderer draws without reading the place it is given is a stand-in that its mod only
+draws through (a block entity renderer moves to its block and draws it there); in a world, the world
+renderer would draw it at the camera, on every nearby player's head. It gets no pen, and a fixture's
+`entity` op records it as `stand-in`.
 
 ### Fixture files
 
