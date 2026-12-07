@@ -132,10 +132,8 @@ public final class HostBridge implements HostHooks {
             return DimensionTravel.worldSet(host, (net.minecraft.world.World) world, (String) message,
                     (net.minecraft.entity.mob.player.PlayerEntity) player);
         }
-        if (settings != null && settings.join) {
-            GuestSync.worldSet((Minecraft) minecraft, (net.minecraft.world.World) world);
-        }
-        return false;
+        return settings != null && settings.join && GuestSync.worldSet((Minecraft) minecraft,
+                (net.minecraft.world.World) world);
     }
 
     @Override

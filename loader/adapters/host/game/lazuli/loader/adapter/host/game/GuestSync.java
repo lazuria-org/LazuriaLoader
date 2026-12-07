@@ -120,13 +120,21 @@ final class GuestSync {
     /**
      * A world joined over the network gets single-player storage of its own, in
      * {@code saves/lazuli-guest-<seed>}: mods written for single player keep per-world files there
-     * (and fail on the network world's empty storage). Nothing of it reaches the host.
+     * (and fail on the network world's empty storage). Nothing of it reaches the host. True (refused)
+     * when a mod's own dimension travel would switch a joined client to a single-player world it
+     * built: travel is the host's, which moves this player and sends it the new world.
      */
-    static void worldSet(Minecraft mc, net.minecraft.world.World world) {
+    static boolean worldSet(Minecraft mc, net.minecraft.world.World world) {
+        if (joined && mc.world instanceof MultiplayerWorld && world != null && !(world instanceof MultiplayerWorld)) {
+            settings.diagnostics.log(Severity.INFO, "kept the host's world: a mod switched to its own "
+                    + world.dimension.id + " world");
+            return true;
+        }
         if (world instanceof MultiplayerWorld && Access.world_storage(world) instanceof EmptyWorldStorage) {
             java.io.File saves = new java.io.File(settings.gameDir.toFile(), "saves");
             Access.world_storage_set(world, new AlphaWorldStorage(saves, "lazuli-guest-" + world.getSeed(), false));
         }
+        return false;
     }
 
     /** The action that opened the host's menu, run here as single player runs it: a block, an item or an entity. */
