@@ -14,6 +14,8 @@ data files.
 | `worldkit.decorate=N` | Ticks between loading the layout's chunks and building, so terrain decoration (including any a mod defers) is done first (default 200) |
 | `worldkit.settle=N` | Ticks to run after the build (or export) before saving (default 200) |
 | `worldkit.exit=on` | Save and end the process after settling |
+| `worldkit.watch=LOTS`, `worldkit.watch-out=FILE`, `worldkit.watch-every=N` | Observation rows per lot every `N` ticks (default 200) while the world runs |
+| `worldkit.shots=FILE`, `worldkit.open=WORLD`, `worldkit.shot-ticks=N` | Overview screenshots in a windowed client (below) |
 
 A typical generation run is a dedicated host (`Launch host`) with `worldkit.city`, `worldkit.out`
 and `worldkit.exit=on`; the saved world is then served by any host.
@@ -108,3 +110,16 @@ included, 8 high), `street_z`, `dir`, `front`, `stations` (each: `pos`, `block`,
 `post`, `path`, plus the fixture's keys), `entities` (key, position, spawn status), `facts` (counts,
 and a fixture's `expect`, `conserve`, `boundary`, `notes`), `failures` (first 50) and
 `failure_count`.
+
+## Watch rows
+
+`tick time wall_ms tps lot block_entities items entities players detail`: per lot (a fixture's
+`boundary`, else its bounds), the block entities inside, the items they hold plus items lying there
+(total, and `id:meta=count` in `detail`), other entities, players, and the tick rate since the last row.
+
+## Overview pictures
+
+`worldkit.shots=FILE` (with `worldkit.open=WORLD`, `worldkit.shot-ticks=N`, default 200) in a
+windowed client: opens the save `WORLD` from the title screen, holds the player at each
+`LABEL X Y Z YAW PITCH` line of `FILE` for `N` ticks with the HUD hidden, saves the game's own
+screenshot, and ends the process after the last one.

@@ -30,7 +30,11 @@ import lazuli.loader.spi.Side;
  * the game loaded;
  * <li>{@code worldkit.city=LAYOUT}: build a test world from a layout file (a flat base, roads and
  * signs, one plot per archive with each of its blocks, containers and entities, and curated fixtures
- * from data files), once per world, and write the lot metadata;
+ * from data files), once per world, and write the lot metadata next to the layout's output;
+ * <li>{@code worldkit.watch=LOTS}: while the world runs, write per-lot observations every
+ * {@code worldkit.watch-every} ticks (item totals, block entities, entities, tick rate).
+ * <li>{@code worldkit.shots=FILE}: in a windowed client, open {@code worldkit.open} and save a
+ * screenshot from each pose of the file.
  * </ul>
  * Nothing here names a mod: what a world holds comes from the registries and from data files.
  */
@@ -55,7 +59,8 @@ public final class WorldKitAdapter implements Adapter {
     @Override
     public void configure(AdapterContext context) {
         Environment env = context.environment();
-        boolean on = !env.property("worldkit.export", "").isEmpty() || !env.property("worldkit.city", "").isEmpty();
+        boolean on = !env.property("worldkit.export", "").isEmpty() || !env.property("worldkit.city", "").isEmpty()
+                || !env.property("worldkit.watch", "").isEmpty() || !env.property("worldkit.shots", "").isEmpty();
         if (env.side() != Side.CLIENT || !on) {
             return;
         }
