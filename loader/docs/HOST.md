@@ -34,7 +34,8 @@ setting below at its default the adapter registers nothing and the game is uncha
   keep an empty chunk.
 - **Movement.** A guest's moves are checked as the original server checks them. Once the host
   places a guest (login, respawn, a correction, `tp`), its moves are ignored until its client echoes
-  that place; at login and respawn the place goes out once the guest's own chunk has.
+  that place; at login and respawn the place goes out once the guest's own chunk has. A knockback
+  reaches the guest once and is then spent, as the original server's player loses it to friction.
 - **Entities.** The original tracker's ranges and intervals; base-game entities by the original
   spawn packets, any other registered entity by its save data on the side channel; absolute
   moves, velocity, synced data, riders, equipment, entity events. A guest builds other players
