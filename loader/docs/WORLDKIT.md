@@ -16,7 +16,7 @@ data files.
 | `worldkit.settle=N` | Ticks to run after the build (or export) before saving (default 200) |
 | `worldkit.exit=on` | Save and end the process after settling |
 | `worldkit.watch=LOTS`, `worldkit.watch-out=FILE`, `worldkit.watch-every=N` | Observation rows per lot every `N` ticks (default 200) while the world runs |
-| `worldkit.keep=LOTS`, `worldkit.keep-every=N` | While the world runs, every `N` ticks (default 100), in loaded chunks: set back the age of each dropped item of the lots' `displays` (or drop it again when gone), and spawn again each living entity a pen showed when its pen holds none of its kind |
+| `worldkit.keep=LOTS`, `worldkit.keep-every=N` | While the world runs, every `N` ticks (default 100), in loaded chunks: set back the age of each dropped item of the lots' `displays` (or drop it again when gone), and spawn again each living entity a pen showed when its pen holds none of its kind (and the last one seen there despawned inside its whole pen); every tick, set each spawner cage's delay back to 32767, so a cage never spawns |
 | `worldkit.shots=FILE`, `worldkit.open=WORLD`, `worldkit.shot-ticks=N` | Overview screenshots in a windowed client (below) |
 
 A typical generation run is a dedicated host (`Launch host`) with `worldkit.city`, `worldkit.out`
@@ -95,7 +95,8 @@ game block) gets no plot. A plot holds, from the street back:
   longer than that the items stay on show only with `worldkit.keep` (below); the chests and signs stay;
 - a glass pen with a glowstone roof per entity, and a mob spawner cage behind each mob (its delay set
   to `cage_delay`, default 32767, the most a saved spawner keeps; it counts down only while a player is
-  within 16 blocks). The game removes a mob some time after every player is 32 blocks off; the cage
+  within 16 blocks, so without `worldkit.keep`, which holds it there, a cage spawns its mob after 27
+  minutes of a player nearby: serve a museum with `worldkit.keep`). The game removes a mob some time after every player is 32 blocks off; the cage
   keeps showing it, and `worldkit.keep` puts the live one back. A non-living entity that is gone or
   moves off on its own within 60 ticks (a projectile) has its pen taken down.
 

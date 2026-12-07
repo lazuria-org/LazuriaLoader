@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import lazuli.loader.hooks.b173.Access;
 import lazuli.loader.tool.worldkit.Node;
+import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -24,15 +25,20 @@ import net.minecraft.world.World;
  * and each living entity a pen showed is spawned again when its pen holds none of its kind and the
  * one last seen there was removed inside its whole pen, alive (despawned). A pen whose mob died, left
  * it, or whose walls broke is given up: its drops would pile up, or an exploding mob go on exploding.
+ * Every tick, each pen's spawner cage in a loaded chunk has its delay set back to the most it holds,
+ * so a cage only ever shows its mob and never spawns one.
  */
 final class Keep {
     private final List<int[]> displays = new ArrayList<>();
     private final List<Object[]> mobs = new ArrayList<>();
+    private final List<int[]> cages = new ArrayList<>();
     private static final int GLASS = 20;
     /** The entity last seen in each mob's pen. */
     private final Map<Integer, Entity> seen = new HashMap<>();
     /** Pens given up: their mob died, left the pen, or the pen was broken (an exploding mob would go on). */
     private final java.util.Set<Integer> given = new java.util.HashSet<>();
+    /** Pens found empty before any mob was seen there: made again only when still empty a pass later. */
+    private final java.util.Set<Integer> missing = new java.util.HashSet<>();
     private final int every;
     private long ticks;
 
@@ -42,6 +48,9 @@ final class Keep {
                 displays.add(d.ints(null));
             }
             for (Node e : lot.list("entities")) {
+                if (e.has("cage")) {
+                    cages.add(e.ints("cage"));
+                }
                 if (e.flag("living", false) && e.str("status", "").equals("spawned")) {
                     mobs.add(new Object[] {e.str("key", ""), e.ints("pos")});
                 }
@@ -51,6 +60,11 @@ final class Keep {
     }
 
     void tick(World world) {
+        for (int[] c : cages) {
+            if (world.isChunkLoaded(c[0], c[1], c[2]) && world.getBlockEntity(c[0], c[1], c[2]) instanceof MobSpawnerBlockEntity) {
+                ((MobSpawnerBlockEntity) world.getBlockEntity(c[0], c[1], c[2])).delay = Short.MAX_VALUE;
+            }
+        }
         if (++ticks % every != 0) {
             return;
         }
@@ -87,6 +101,9 @@ final class Keep {
             Entity here = penned(world, (Class<?>) type, p);
             if (here != null) {
                 seen.put(i, here);
+                continue;
+            }
+            if (last == null && missing.add(i)) {
                 continue;
             }
             if (last != null && (!last.removed || last instanceof MobEntity && ((MobEntity) last).health <= 0
