@@ -3,7 +3,7 @@ package lazuli.loader.adapter.host;
 import java.util.HashSet;
 import java.util.Set;
 
-/** The host's chunk pacing and placement confirmation, without a game. */
+/** The host's chunk pacing, placement confirmation and console line editing, without a game. */
 public final class HostTests {
     private HostTests() {
     }
@@ -96,6 +96,53 @@ public final class HostTests {
         check(placement.pending(), "pending until echoed");
         check(placement.accepts(true, 2.5, 66.0, 2.5), "the echo confirms");
         check(!placement.pending(), "confirmed");
+    }
+
+    public static void testTheConsoleCompletesACommandThenAPlayer() {
+        LineEditor e = new LineEditor();
+        java.util.List<String> commands = java.util.Arrays.asList("help", "kick", "kill", "list", "say");
+        java.util.List<String> players = java.util.Arrays.asList("Alice", "alfred", "Bob");
+        type(e, "li");
+        check(e.complete(commands, players).isEmpty() && e.line().equals("list "), "one match completes with a space");
+        e.clear();
+        type(e, "k");
+        java.util.List<String> shown = e.complete(commands, players);
+        check(e.line().equals("ki") && shown.size() == 2, "several complete to their common start and are shown");
+        type(e, "ck al");
+        shown = e.complete(commands, players);
+        check(e.line().equals("kick Al") && shown.size() == 2, "a later word completes to a player, ignoring case");
+        type(e, "i");
+        e.complete(commands, players);
+        check(e.line().equals("kick Alice "), "then to the only player left");
+    }
+
+    public static void testTheConsoleHistoryKeepsTheLineBeingTyped() {
+        LineEditor e = new LineEditor();
+        type(e, "list");
+        e.submit();
+        type(e, "list");
+        e.submit();
+        type(e, "say hi");
+        e.submit();
+        type(e, "sto");
+        e.up();
+        check(e.line().equals("say hi"), "up recalls the last line");
+        e.up();
+        check(e.line().equals("list"), "a line sent twice in a row is kept once");
+        e.up();
+        check(e.line().equals("list"), "the oldest line stays");
+        e.down();
+        e.down();
+        check(e.line().equals("sto"), "down past the newest gives back the line being typed");
+        e.left();
+        e.backspace();
+        check(e.line().equals("so") && e.cursor() == 1, "editing happens at the cursor");
+    }
+
+    private static void type(LineEditor e, String text) {
+        for (char c : text.toCharArray()) {
+            e.insert(c);
+        }
     }
 
     private static void check(boolean condition, String message) {

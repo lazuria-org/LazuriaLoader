@@ -233,6 +233,7 @@ final class Host {
         log(conservation.summary());
         log("Stopped");
         System.out.flush();
+        lazuli.loader.adapter.host.ConsoleTerminal.restore();
         Runtime.getRuntime().halt(0);
     }
 

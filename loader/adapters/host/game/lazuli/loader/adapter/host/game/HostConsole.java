@@ -4,7 +4,10 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import lazuli.loader.adapter.host.ConsoleTerminal;
 import net.minecraft.network.packet.ChatMessagePacket;
 
 /**
@@ -17,6 +20,8 @@ final class HostConsole {
     final HostCommands commands;
     private final ConcurrentLinkedQueue<String> input = new ConcurrentLinkedQueue<>();
     private final Rcon rcon;
+    /** Online players' names, for the terminal's tab completion (read off the game thread). */
+    private volatile List<String> players = new ArrayList<>();
 
     HostConsole(Host host) {
         this.host = host;
@@ -30,6 +35,15 @@ final class HostConsole {
     }
 
     private void read() {
+        ConsoleTerminal terminal = ConsoleTerminal.open();
+        if (terminal != null) {
+            try {
+                terminal.read(input::add, () -> HostCommands.BUILT_IN, () -> players);
+            } catch (IOException error) {
+                System.out.println("[host] console closed: " + error);
+            }
+            return;
+        }
         try (BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
             for (String line; (line = in.readLine()) != null;) {
                 input.add(line);
@@ -40,6 +54,13 @@ final class HostConsole {
     }
 
     void process() {
+        if (host.ticks % 20 == 0) {
+            List<String> names = new ArrayList<>();
+            for (Guest g : host.playing()) {
+                names.add(g.name);
+            }
+            players = names;
+        }
         for (String line; (line = input.poll()) != null;) {
             if (!line.trim().isEmpty()) {
                 commands.console(line.trim());
