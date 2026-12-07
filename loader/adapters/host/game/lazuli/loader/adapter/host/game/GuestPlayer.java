@@ -1,6 +1,5 @@
 package lazuli.loader.adapter.host.game;
 
-import java.util.ArrayList;
 import java.util.List;
 import lazuli.loader.core.Hooks;
 import net.minecraft.block.entity.DispenserBlockEntity;
@@ -18,12 +17,9 @@ import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
 import net.minecraft.inventory.slot.CraftingResultSlot;
-import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.ChatMessagePacket;
-import net.minecraft.network.packet.InventoryMenuContentPacket;
 import net.minecraft.network.packet.InventoryMenuDataPacket;
-import net.minecraft.network.packet.InventoryMenuSlotContentPacket;
 import net.minecraft.network.packet.OpenInventoryMenuPacket;
 import net.minecraft.world.World;
 
@@ -90,6 +86,21 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void aiTick() {
+    }
+
+    /**
+     * A guest's death runs the player class's death code (mods' player bases) in that guest's player
+     * context, wherever it is caught (a mob's hit in the world's tick): code that resets what "the
+     * local player's" client draws (the Moon mod's terrain texture) changes the guest context's copy,
+     * not the host's display.
+     */
+    @Override
+    public void die(Entity killer) {
+        if (guest.host.context == this) {
+            super.die(killer);
+        } else {
+            guest.host.as(this, () -> super.die(killer));
+        }
     }
 
     /**
@@ -277,23 +288,11 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     }
 
     void sendContent(InventoryMenu opened) {
-        List<ItemStack> items = new ArrayList<>();
-        for (Object slot : opened.slots) {
-            items.add(((InventorySlot) slot).getItem());
-        }
-        InventoryMenuContentPacket content = new InventoryMenuContentPacket();
-        content.menuId = opened.networkId;
-        content.items = new ItemStack[items.size()];
-        for (int i = 0; i < items.size(); i++) {
-            content.items[i] = ItemStack.copyOf(items.get(i));
-        }
-        guest.send(content);
-        sent.sentAll(opened);
-        sendCursor();
+        GuestMenus.sendContent(this, opened);
     }
 
     void sendCursor() {
-        guest.send(slotPacket(-1, -1, inventory.getCursorItem()));
+        guest.send(GuestMenus.slotPacket(-1, -1, inventory.getCursorItem()));
     }
 
     @Override
@@ -301,7 +300,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         if (!sent.changed(changed, slot, stack) || changed.getSlot(slot) instanceof CraftingResultSlot || quantityOnly) {
             return;
         }
-        guest.send(slotPacket(changed.networkId, slot, stack));
+        guest.send(GuestMenus.slotPacket(changed.networkId, slot, stack));
     }
 
     @Override
@@ -311,13 +310,5 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         packet.dataId = id;
         packet.value = value;
         guest.send(packet);
-    }
-
-    static InventoryMenuSlotContentPacket slotPacket(int menuId, int slot, ItemStack stack) {
-        InventoryMenuSlotContentPacket packet = new InventoryMenuSlotContentPacket();
-        packet.menuId = menuId;
-        packet.slot = slot;
-        packet.item = ItemStack.copyOf(stack);
-        return packet;
     }
 }
