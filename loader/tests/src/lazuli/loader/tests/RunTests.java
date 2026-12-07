@@ -23,7 +23,8 @@ public final class RunTests {
             Class.forName("lazuli.loader.adapter.jarmodagent.RefmapTests"),
             Class.forName("lazuli.loader.adapter.wideids.WideIdsTests"),
             Class.forName("lazuli.loader.adapter.host.HostTests"),
-            Class.forName("lazuli.loader.modpatch.ModPatchTests")};
+            Class.forName("lazuli.loader.modpatch.ModPatchTests"),
+            Class.forName("lazuli.loader.tool.worldkit.ClassOwnersTests")};
         List<String> failures = new ArrayList<>();
         int passed = 0;
         for (Class<?> suite : suites) {

@@ -1,0 +1,51 @@
+package lazuli.loader.tool.worldkit;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.TreeMap;
+import lazuli.loader.core.discovery.ArchiveFile;
+import lazuli.loader.spi.Archive;
+
+/**
+ * Which mod a class counts for: the largest archive that ships it, even when a small patch's copy is
+ * the one the game loads, or a small mod carries a copy of it.
+ */
+public final class ClassOwnersTests {
+    private ClassOwnersTests() {
+    }
+
+    private static Archive archive(String name, Archive.Origin origin, int order, String... classes) {
+        TreeMap<String, byte[]> entries = new TreeMap<>();
+        for (String c : classes) {
+            entries.put(c + ".class", c.getBytes(StandardCharsets.UTF_8));
+        }
+        return new ArchiveFile(name, Paths.get(name), name, origin, order, entries);
+    }
+
+    public static void testPatchedClassStaysWithTheModThatBroughtIt() {
+        Archive mod = archive("mod.zip", Archive.Origin.JARMODS, 0, "Block", "Item", "base");
+        Archive patch = archive("patch.zip", Archive.Origin.JARMODS, 1, "Block", "Fix");
+        Archive late = archive("late.zip", Archive.Origin.MODS, 0, "Block", "base");
+        Map<String, String> owners = ClassOwners.of(Arrays.asList(late, patch, mod), n -> n.equals("base"));
+        check(owners.get("Block").equals("mod.zip<late.zip"), "Block " + owners.get("Block"));
+        check(ClassOwners.mod(owners.get("Block")).equals("mod.zip"), "a patched class counts for its mod");
+        check(ClassOwners.loaded(owners.get("Block")).equals("late.zip"), "the last copy is the loaded one");
+        check(owners.get("Item").equals("mod.zip"), "Item " + owners.get("Item"));
+        check(owners.get("Fix").equals("patch.zip"), "a patch's own class is its own");
+        check(owners.get("base").equals("game<late.zip"), "base " + owners.get("base"));
+        check(ClassOwners.mod(owners.get("base")).equals(ClassOwners.GAME), "a replaced game class counts for the game");
+        check(ClassOwners.mod("gamemod.zip").equals("gamemod.zip"), "an archive named game... is not the game");
+        Archive stub = archive("stub.zip", Archive.Origin.JARMODS, 0, "Api");
+        Archive big = archive("big.zip", Archive.Origin.JARMODS, 1, "Api", "A", "B");
+        Map<String, String> carried = ClassOwners.of(Arrays.asList(stub, big), n -> false);
+        check(carried.get("Api").equals("big.zip"), "a small mod's copy of a class stays with its mod: " + carried.get("Api"));
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+}

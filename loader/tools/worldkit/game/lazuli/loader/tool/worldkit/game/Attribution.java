@@ -36,16 +36,26 @@ final class Attribution {
     }
 
     String ofBlock(int id, Block block) {
-        return of(block, id <= GAME_BLOCKS);
+        return of(block, gameBlock(id));
     }
 
     String ofItem(int id, Item item) {
-        return of(item, (id >= 256 && id <= 359) || id == 2256 || id == 2257 || id < 256 && id <= GAME_BLOCKS);
+        return of(item, gameItem(id));
+    }
+
+    /** Whether a block id is one of the base game's (a mod that registers it again changes a game block). */
+    static boolean gameBlock(int id) {
+        return id <= GAME_BLOCKS;
+    }
+
+    /** Whether an item id is one of the base game's. */
+    static boolean gameItem(int id) {
+        return (id >= 256 && id <= 359) || id == 2256 || id == 2257 || id < 256 && id <= GAME_BLOCKS;
     }
 
     private String of(Object thing, boolean gameId) {
         String owner = ofClass(thing.getClass());
-        if (!owner.startsWith(ClassOwners.GAME) && !owner.equals("unknown") || gameId) {
+        if (!ClassOwners.mod(owner).equals(ClassOwners.GAME) && !owner.equals("unknown") || gameId) {
             return owner;
         }
         String holder = holders.get(thing);
@@ -62,7 +72,7 @@ final class Attribution {
             return;
         }
         for (Map.Entry<String, String> e : owners.entrySet()) {
-            if (e.getValue().startsWith(ClassOwners.GAME)) {
+            if (ClassOwners.mod(e.getValue()).equals(ClassOwners.GAME)) {
                 continue;
             }
             try {
@@ -102,6 +112,25 @@ final class Attribution {
         if ((value instanceof Block || value instanceof Item) && !holders.containsKey(value)) {
             holders.put(value, owner);
         }
+    }
+
+    /**
+     * Every archive with classes, to the archives (or {@code game}) whose classes its copies replace,
+     * with how many.
+     */
+    Map<String, Map<String, Integer>> replaced() {
+        Map<String, Map<String, Integer>> out = new java.util.TreeMap<>();
+        for (String label : owners.values()) {
+            String loaded = ClassOwners.loaded(label);
+            Map<String, Integer> of = out.computeIfAbsent(loaded, k -> new java.util.TreeMap<>());
+            String first = ClassOwners.mod(label);
+            if (!first.equals(loaded)) {
+                of.merge(first, 1, Integer::sum);
+                out.computeIfAbsent(first, k -> new java.util.TreeMap<>());
+            }
+        }
+        out.remove(ClassOwners.GAME);
+        return out;
     }
 
     int scannedClasses() {
