@@ -29,7 +29,8 @@ import lazuli.loader.spi.Severity;
  * run through the player's own JarModAgent archive ({@link AgentLibrary}) over the classes they
  * target, game classes and jar-mod classes alike, after the jar-mod overlay; the archives join the
  * class path, and so does the library's run-time callback class. The transformers name game
- * members in official names, so they need the official runtime namespace.
+ * members in official names, so they need the official runtime namespace. Archives the agent starts
+ * itself, which the launcher withheld from Fabric, start as the agent starts them ({@link SpecialArchives}).
  */
 public final class JarModAgentAdapter implements Adapter {
     static final String TRANSFORMS = "JarModAgent-Transforms";
@@ -48,6 +49,9 @@ public final class JarModAgentAdapter implements Adapter {
 
     @Override
     public Claim classify(Archive archive, Environment environment) {
+        if (archive.origin() == Archive.Origin.MODS && SpecialArchives.withheld(archive)) {
+            return Claim.own(SpecialArchives.OWNER);
+        }
         return archive.origin() == Archive.Origin.MODS && attribute(archive, TRANSFORMS) != null
                 ? Claim.own("jarmodagent-transforms") : Claim.none();
     }
@@ -63,8 +67,21 @@ public final class JarModAgentAdapter implements Adapter {
             throw context.diagnostics().fatal("jarmodagent.names", runtime, "JarModAgent transforms name game "
                     + "members by their official names; run the pack under official names (runtime-names)");
         }
+        List<Archive> special = new ArrayList<>();
+        for (Archive archive : claimed) {
+            if (SpecialArchives.withheld(archive)) {
+                special.add(archive);
+            }
+        }
+        claimed.removeAll(special);
         try {
-            apply(context, claimed, agentJar(context));
+            Path agentJar = agentJar(context);
+            if (!special.isEmpty()) {
+                SpecialArchives.start(context, special, agentJar);
+            }
+            if (!claimed.isEmpty()) {
+                apply(context, claimed, agentJar);
+            }
         } catch (IOException error) {
             throw context.diagnostics().fatal("jarmodagent.io", "transforms", error.toString());
         }

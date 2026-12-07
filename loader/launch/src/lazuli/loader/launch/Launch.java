@@ -68,10 +68,12 @@ public final class Launch {
     /**
      * Sets {@code fabric.runtimeMappingNamespace} for the chosen mode, for official names the URL
      * class loader classic mods cast the game class loader to, and Fabric's package-access widening,
-     * which game classes moved out of the default package need under intermediary names. Returns the
-     * choice.
+     * which game classes moved out of the default package need under intermediary names. First the
+     * pre-discovery steps ({@link PreDiscovery}) withhold the archives an adapter starts itself. Returns
+     * the choice.
      */
     public static NameMode.Choice prepare(Path gameDir, boolean server) throws IOException {
+        PreDiscovery.run(gameDir, server);
         NameMode.Choice choice = NameMode.choose(gameDir, server);
         String namespace = choice.namespace(server);
         if (System.getProperty("fabric.runtimeMappingNamespace") == null && !namespace.equals(NameMode.INTERMEDIARY)) {

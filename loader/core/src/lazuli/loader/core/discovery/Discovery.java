@@ -14,7 +14,8 @@ import lazuli.loader.spi.LoaderException;
 
 /**
  * Lists the archives of a game directory: {@code jarmods.list} in install order, then
- * {@code mods/} sorted by file name. Archives with a {@code fabric.mod.json} belong to the host.
+ * {@code mods/} sorted by file name. Archives with a {@code fabric.mod.json} belong to the host, unless
+ * a pre-discovery step withheld them from it.
  */
 public final class Discovery {
     public static final String JARMODS_LIST = "jarmods.list";
@@ -54,10 +55,21 @@ public final class Discovery {
         Collections.sort(mods, (a, b) -> a.getFileName().toString().compareTo(b.getFileName().toString()));
         for (int i = 0; i < mods.size(); i++) {
             ArchiveFile archive = ArchiveFile.open(mods.get(i), Archive.Origin.MODS, i);
-            boolean host = archive.has("fabric.mod.json");
+            boolean host = archive.has("fabric.mod.json") && !withheld(mods.get(i));
             out.add(host ? new ArchiveFile(archive.fileName(), archive.path(), archive.sha256(),
                     Archive.Origin.HOST, i, archive.entryMap()) : archive);
         }
         return out;
+    }
+
+    /** An archive a pre-discovery step kept from Fabric: an adapter owns it, so it is offered to {@code classify}. */
+    private static boolean withheld(Path path) {
+        String abs = path.toAbsolutePath().normalize().toString();
+        for (String entry : System.getProperty(lazuli.loader.launch.PreDiscovery.WITHHELD, "").split(java.io.File.pathSeparator)) {
+            if (entry.endsWith("=" + abs)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
