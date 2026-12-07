@@ -31,6 +31,7 @@ final class Site {
     static final int DOUBLE_SLAB = 43;
     static final int OBSIDIAN = 49;
     static final int SIGN = 63;
+    static final int WALL_SIGN = 68;
     static final int FENCE = 85;
     static final int NETHERRACK = 87;
     static final int GLOWSTONE = 89;
@@ -85,7 +86,12 @@ final class Site {
 
     /** A standing sign (rotation {@code 0..15}, 0 facing +z) with up to four lines of 15 characters. */
     void sign(int x, int y, int z, int rotation, String... lines) {
-        if (!set(x, y, z, SIGN, rotation & 15, true, "sign")) {
+        text(x, y, z, SIGN, rotation & 15, lines);
+    }
+
+    /** A sign of block {@code id} (standing or wall) with metadata {@code meta} and up to four lines. */
+    void text(int x, int y, int z, int id, int meta, String... lines) {
+        if (!set(x, y, z, id, meta, true, "sign")) {
             return;
         }
         BlockEntity be = world.getBlockEntity(x, y, z);

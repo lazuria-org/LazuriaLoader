@@ -19,7 +19,8 @@ import net.minecraft.util.math.Vec3i;
  * Builds a layout file into the open world once: the flat base, the hub and its avenue, then each
  * district's lots in rows (a {@code museum} district gets one plot per archive, a {@code fixtures}
  * district the fixture files it lists, relative to the layout), streets last so they cut through
- * nothing. Writes {@code lots.json} (the lot metadata) and {@code build.log} to the output directory
+ * nothing; a layout that names a {@code scenery} file is then dressed ({@link Scenery}). Writes
+ * {@code lots.json} (the lot metadata) and {@code build.log} to the output directory
  * and a marker into the world's data folder; a world that has the marker is left alone.
  */
 final class City {
@@ -125,6 +126,10 @@ final class City {
         Files.createDirectories(out);
         Map<String, Object> meta = Lots.document(layout, lots, districts, new int[] {cx, floor + 1, cz}, avenue);
         Files.write(out.resolve("lots.json"), Lots.pretty(meta).getBytes(StandardCharsets.UTF_8));
+        if (layout.has("scenery")) {
+            Scenery.apply(site, layout, Node.read(out.resolve("lots.json")), layoutFile.resolveSibling(layout.str("scenery", "")),
+                    out, say);
+        }
         List<String> log = new ArrayList<>(site.failures);
         Files.write(out.resolve("build.log"), log, StandardCharsets.UTF_8);
         Files.createDirectories(marker.toPath().getParent());
