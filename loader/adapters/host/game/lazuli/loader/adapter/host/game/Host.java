@@ -21,6 +21,7 @@ import net.minecraft.world.World;
 final class Host {
     static Host running;
     final Minecraft mc;
+    /** The home world: the one the host opened, where guests log in. The game may tick another ({@link Realms#game}). */
     final World world;
     final HostSettings settings;
     final List<Guest> guests = new ArrayList<>();
@@ -65,7 +66,7 @@ final class Host {
     static void tick(Minecraft mc, HostSettings settings) {
         World world = mc.world;
         boolean single = world != null && !world.isMultiplayer && mc.player != null;
-        if (running != null && running.world != world) {
+        if (running != null && (world == null || running.realms.game.world != world)) {
             running.close("Server closed");
             running = null;
         }

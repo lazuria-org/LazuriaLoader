@@ -10,12 +10,15 @@ import net.minecraft.world.World;
 import net.minecraft.world.dimension.Dimension;
 
 /**
- * The host's worlds, one per dimension, as the official server keeps one per dimension. The home
- * world is the one the game itself ticks. A guest who changes dimension (a nether portal, or a mod's
- * own travel, both of which build a world and hand it to the game) gets that dimension's world:
- * the host keeps the game on its own world, ticks the others itself with the player context on a
- * guest who is there, and sends the guest the respawn packet, the new chunks and its place. A world
- * nobody has been in for 30 s is saved and dropped.
+ * The host's worlds, one per dimension, as the official server keeps one per dimension. The game
+ * ticks one of them, the world of the host's own player ({@link #game}); the host ticks every other
+ * world a guest is in, with the player context on a guest who is there. A guest who changes
+ * dimension (a nether portal, or a mod's own travel, both of which build a world and hand it to the
+ * game) gets that dimension's world and the respawn packet, the new chunks and its place. When the
+ * host's own player changes dimension, the game moves to the host's world of that dimension and the
+ * world it left stays with the guests in it. The home world (the one the host opened) is kept; another
+ * world nobody has been in for 30 s is saved and dropped. A world with nobody in it is not ticked:
+ * single player drops the world its player leaves, so nothing there moves until someone comes back.
  */
 final class Realms {
     /** One dimension's world with its block and entity sync. */
@@ -34,11 +37,14 @@ final class Realms {
 
     private final Host host;
     final Realm home;
+    /** The world the game itself ticks: the host's own player's. */
+    Realm game;
     private final Map<Integer, Realm> others = new LinkedHashMap<>();
 
     Realms(Host host) {
         this.host = host;
         this.home = new Realm(host, host.world);
+        this.game = home;
         host.world.addEventListener(home.changes);
     }
 
@@ -91,18 +97,18 @@ final class Realms {
         return r.world;
     }
 
-    /** Ticks the other dimensions, each with the player context on a guest who is there. */
+    /** Ticks the worlds the game does not, each with the player context on a guest who is there. */
     void tick() {
-        for (java.util.Iterator<Realm> it = others.values().iterator(); it.hasNext();) {
-            Realm r = it.next();
+        for (Realm r : all()) {
+            if (r == game) {
+                r.emptySince = -1;
+                continue;
+            }
             List<Guest> there = host.playingIn(r.world);
             if (there.isEmpty()) {
                 r.emptySince = r.emptySince < 0 ? host.ticks : r.emptySince;
-                if (host.ticks - r.emptySince > 600) {
-                    save(r.world);
-                    r.world.removeEventListener(r.changes);
-                    it.remove();
-                    host.log("dimension " + r.world.dimension.id + " closed: nobody there");
+                if (r != home && host.ticks - r.emptySince > 600) {
+                    close(r);
                 }
                 continue;
             }
@@ -115,9 +121,17 @@ final class Realms {
         }
     }
 
+    private void close(Realm r) {
+        save(r.world);
+        r.world.removeEventListener(r.changes);
+        others.values().remove(r);
+        host.log("dimension " + r.world.dimension.id + " closed: nobody there");
+    }
+
     /** True for a world the host ticks itself: its saves are the host's (chunks and data, not level.dat's player). */
     boolean other(World world) {
-        return world != home.world && of(world) != null;
+        Realm r = of(world);
+        return r != null && r != game;
     }
 
     void save(World world) {
@@ -127,9 +141,12 @@ final class Realms {
         }
     }
 
+    /** Saves every world the game does not (the game saves its own). */
     void saveOthers() {
-        for (Realm r : others.values()) {
-            save(r.world);
+        for (Realm r : all()) {
+            if (r != game) {
+                save(r.world);
+            }
         }
     }
 

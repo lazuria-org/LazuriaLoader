@@ -35,10 +35,11 @@ public interface HostHooks {
     void blockEvent(Object world, int x, int y, int z, int type, int data);
 
     /**
-     * A world this client is about to switch to ({@code null}: leaving the world); true when the
-     * game must not switch (a guest of this host changes dimension instead).
+     * A world this client is about to switch to ({@code null}: leaving the world), with the progress
+     * message and the player the game moves along; true when the game must not switch (a guest of
+     * this host changes dimension instead, or the host switched the game to its own world).
      */
-    boolean worldSet(Object minecraft, Object world);
+    boolean worldSet(Object minecraft, Object world, Object message, Object player);
 
     /** Another player arrives in this guest's world; true when the hook spawned it. */
     boolean addPlayer(Object handler, Object packet);

@@ -110,7 +110,7 @@ public final class HostAdapter implements Adapter {
             }
         });
         events.on("client.world-set", 0, e -> {
-            if (hooks(context).worldSet(e.arg(0), e.arg(1))) {
+            if (hooks(context).worldSet(e.arg(0), e.arg(1), e.arg(2), e.arg(3))) {
                 e.result(Boolean.TRUE);
             }
         });

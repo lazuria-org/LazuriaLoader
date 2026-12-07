@@ -1,5 +1,6 @@
 package lazuli.loader.adapter.host.game;
 
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
 
 /**
@@ -8,20 +9,19 @@ import net.minecraft.world.World;
  * travel both do. During a guest's action that would take the host's game away, so the switch is
  * refused and the guest's player moves to the host's world of that dimension instead, with the game's
  * world pointed there for the rest of the action. When the host's own player changes dimension, the
- * worlds the host ticks itself are saved first, so the new world reads what guests changed.
+ * game switches to the host's world of that dimension when the host has one (a guest is there), else
+ * to the world it built, which the host keeps from then on; the world the player left stays loaded for
+ * the guests in it, and the host ticks it.
  */
 final class DimensionTravel {
     private DimensionTravel() {
     }
 
     /** True when the game must not switch worlds. */
-    static boolean worldSet(Host host, World next) {
+    static boolean worldSet(Host host, World next, String message, PlayerEntity traveller) {
         GuestPlayer p = host.context;
         if (p == null) {
-            if (next != host.world) {
-                host.realms.saveOthers();
-            }
-            return false;
+            return traveller != null && traveller == host.mc.player && hostTravels(host, next, message);
         }
         if (next == null) {
             return true;
@@ -46,11 +46,35 @@ final class DimensionTravel {
     }
 
     /**
+     * The host's own player changes dimension ({@code Minecraft.changeDimension} hands the game a new
+     * world with the player). True when the host switched the game to its own world of that dimension.
+     */
+    private static boolean hostTravels(Host host, World next, String message) {
+        Realms.Realm from = host.realms.game;
+        if (next == null || next == from.world || next.isMultiplayer || host.mc.world != from.world) {
+            return false;
+        }
+        World target = host.realms.world(next.dimension.id, next);
+        if (target == null) {
+            return false;
+        }
+        leave(host, host.mc.player, from.world);
+        host.realms.game = host.realms.of(target);
+        host.log(host.mc.player.name + " (the host) moved to dimension " + target.dimension.id
+                + (host.playingIn(from.world).isEmpty() ? "" : "; dimension " + from.world.dimension.id + " stays with its guests"));
+        if (target == next) {
+            return false;
+        }
+        host.mc.setWorld(target, message, host.mc.player);
+        return true;
+    }
+
+    /**
      * Takes the player out of the world it leaves for good: the game marks it removed and then
      * revives it, so the old world would keep it in its lists, ticked and seen, as single player
      * never notices (it drops the whole old world).
      */
-    private static void leave(Host host, GuestPlayer p, World old) {
+    private static void leave(Host host, PlayerEntity p, World old) {
         if (p.inChunk) {
             old.getChunkAt(p.chunkX, p.chunkZ).removeEntity(p);
             p.inChunk = false;

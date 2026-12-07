@@ -68,7 +68,7 @@ public final class HostBridge implements HostHooks {
             host.realms.save((net.minecraft.world.World) world);
             return true;
         }
-        return host != null && host.world == world && host.saving();
+        return host != null && host.realms.game.world == world && host.saving();
     }
 
     @Override
@@ -126,10 +126,11 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
-    public boolean worldSet(Object minecraft, Object world) {
+    public boolean worldSet(Object minecraft, Object world, Object message, Object player) {
         Host host = Host.running;
         if (host != null) {
-            return DimensionTravel.worldSet(host, (net.minecraft.world.World) world);
+            return DimensionTravel.worldSet(host, (net.minecraft.world.World) world, (String) message,
+                    (net.minecraft.entity.mob.player.PlayerEntity) player);
         }
         if (settings != null && settings.join) {
             GuestSync.worldSet((Minecraft) minecraft, (net.minecraft.world.World) world);
