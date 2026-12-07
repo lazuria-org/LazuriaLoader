@@ -9,10 +9,14 @@ data files.
 | Setting (`lazuli.loader.<key>`) | Meaning |
 | --- | --- |
 | `worldkit.export=DIR` | Write the registry snapshot to `DIR` once a world is open |
-| `worldkit.settle=N` | Ticks to run after the export before saving (default 200) |
+| `worldkit.city=FILE` | Build the layout `FILE` into the open world, once (a marker in the world's `data/` folder keeps it from building twice) |
+| `worldkit.out=DIR` | Where the build writes `lots.json` and `build.log` (default: `out/` beside the layout) |
+| `worldkit.decorate=N` | Ticks between loading the layout's chunks and building, so terrain decoration (including any a mod defers) is done first (default 200) |
+| `worldkit.settle=N` | Ticks to run after the build (or export) before saving (default 200) |
 | `worldkit.exit=on` | Save and end the process after settling |
 
-A typical run is a dedicated host (`Launch host`) with `worldkit.export` and `worldkit.exit=on`.
+A typical generation run is a dedicated host (`Launch host`) with `worldkit.city`, `worldkit.out`
+and `worldkit.exit=on`; the saved world is then served by any host.
 
 ## Registry export
 
@@ -29,3 +33,54 @@ whose class holds the object in a static field.
 | `entities.tsv`, `block-entities.tsv` | registered key |
 | `recipes.tsv`, `smelting.tsv` | recipe; attributed to the result's owner, plus the recipe class's owner |
 | `mods.tsv` | archive, with its counts |
+
+## Layout file
+
+```json
+{
+  "name": "City", "names": "names.tsv", "center": [0, 0],
+  "floor": 63, "radius": 300, "clear_to": 127, "avenue": 2, "hub": 15,
+  "districts": [
+    {"name": "Museum", "where": "north", "kind": "museum", "dir": -1, "start": 12, "x": [-295, 295],
+     "plot_width": 34, "fill_slots": 9, "fill_count": 4, "skip": ["game"], "skip_entities": [],
+     "power": [{"mod": "ARCHIVE", "block": "class:Name", "meta": 0, "fuel": {"item": "263", "count": 64, "slot": 1}}]}
+  ]
+}
+```
+
+- `center` defaults to the world spawn. A client world keeps only the chunks within 15 of the
+  player's chunk, and silently drops edits elsewhere, so the builder moves the player to the centre
+  and `radius` must stay at 208 or below (the square plus a two-chunk ring inside that window); a
+  district that reaches past the radius is listed in `build.log`. The base is a flat square of `radius` at `floor` (grass, dirt,
+  stone below; caves and water under the surface filled), with every chunk loaded first so terrain
+  decoration is done before anything is built.
+- A hub plaza sits at the centre, with a sign per district. A north-south avenue and an east-west
+  road cross it.
+- Districts pack lots in rows along three-wide streets that start at the avenue; `dir` is the side
+  (+1 south, -1 north), `start` the distance from the hub, `x` the span across. Lots face their street
+  (front row two blocks from its centre line), so a bot walks hub, avenue, street, post in straight lines.
+- `names` (optional) is a tab-separated file mapping archive file names to display names for lot
+  names and signs.
+
+### Museum districts
+
+One fenced plot per archive (minus `skip`), smallest first (`range: [from, to]` takes a slice of
+that order, so a museum can span two districts): a front row of the archive's container
+blocks (the stations), one row per block id with a sign and each variant two blocks apart (a block
+with an item: each distinct damage value of the item, placed by the item's own code, which makes the
+block entity and orientation as a player's placement does; a block without one: each distinct
+metadata value, set directly), then the archive's items that place a block when used on the floor (anything else they do
+is undone), then a glass pen with a glowstone roof per entity. Liquids get a glass basin, fire a
+netherrack base. Containers are filled with the archive's own items. A `power` entry whose `mod` is
+part of the archive name puts its block under each machine, with its fuel. Every placed block entity
+must save and tick once, and every entity must tick three times and save, or it is removed and
+recorded: one broken object never stops the build or breaks a later save. A block of a
+block-entity class left without one (placed in a way its mod never places it) is removed as well.
+
+## `lots.json`
+
+`format` (`worldkit-lots 1`), `name`, `center`, `spawn`, `floor`, `districts`, `summary` and one
+`lots` entry per lot, one per line: `name`, `kind`, `mod`, `title`, `bounds` (world box, fence
+included, 8 high), `street_z`, `dir`, `front`, `stations` (each: `pos`, `block`, `meta`, `role`,
+`post`, `path`), `entities` (key, position, spawn status), `facts` (counts), `failures` (first 50) and
+`failure_count`.

@@ -1,5 +1,6 @@
 package lazuli.loader.tool.worldkit.game;
 
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -11,8 +12,9 @@ import net.minecraft.client.Minecraft;
 
 /**
  * The world kit's game-linked half. Once a world is open and its player exists: writes the registry
- * export ({@code worldkit.export}), lets the world settle {@code worldkit.settle} ticks, saves, and with
- * {@code worldkit.exit=on} ends the process.
+ * export ({@code worldkit.export}), builds the layout ({@code worldkit.city}) unless this world already
+ * holds it, lets the world settle {@code worldkit.settle} ticks, saves, and with {@code worldkit.exit=on}
+ * ends the process.
  */
 public final class WorldKit implements WorldKitHooks {
     private Environment env;
@@ -20,7 +22,9 @@ public final class WorldKit implements WorldKitHooks {
     private Attribution attribution;
     private Catalog catalog;
     private boolean exported;
+    private boolean built;
     private int settle = -1;
+    private int decorate = -1;
 
     @Override
     public void started(Environment environment, Diagnostics diagnostics, Map<String, String> owners,
@@ -50,7 +54,8 @@ public final class WorldKit implements WorldKitHooks {
 
     private void step(Minecraft mc) throws Exception {
         String export = env.property("worldkit.export", "");
-        if (catalog == null && !export.isEmpty()) {
+        String city = env.property("worldkit.city", "");
+        if (catalog == null && (!export.isEmpty() || !city.isEmpty())) {
             attribution.scanHolders(getClass().getClassLoader());
             catalog = new Catalog(attribution);
             say("catalog: " + catalog.blocks.size() + " block ids, " + catalog.items.size() + " item ids, "
@@ -61,6 +66,21 @@ public final class WorldKit implements WorldKitHooks {
             exported = true;
             Export.write(catalog, Paths.get(export));
             say("registry export written to " + export);
+            if (city.isEmpty()) {
+                settle = 1;
+            }
+        }
+        if (!built && !city.isEmpty()) {
+            built = true;
+            if (City.prepare(mc, Paths.get(city), this::say)) {
+                decorate = Integer.parseInt(env.property("worldkit.decorate", "200"));
+            } else {
+                settle = 1;
+            }
+        }
+        if (decorate > 0 && --decorate == 0) {
+            Path out = Paths.get(env.property("worldkit.out", Paths.get(city).getParent().resolve("out").toString()));
+            City.build(mc, catalog, Paths.get(city), out, this::say);
             settle = Integer.parseInt(env.property("worldkit.settle", "200"));
         }
         if (settle > 0 && --settle == 0) {

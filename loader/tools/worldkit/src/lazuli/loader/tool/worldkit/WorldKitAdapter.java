@@ -28,6 +28,9 @@ import lazuli.loader.spi.Side;
  * <li>{@code worldkit.export=DIR}: write the registry snapshot (blocks with their distinct metadata
  * values, items, entities, block entities, recipes), each entry attributed to the archive whose class
  * the game loaded;
+ * <li>{@code worldkit.city=LAYOUT}: build a test world from a layout file (a flat base, roads and
+ * signs, one plot per archive with each of its blocks, containers and entities), once per world,
+ * and write the lot metadata;
  * </ul>
  * Nothing here names a mod: what a world holds comes from the registries and from data files.
  */
@@ -52,7 +55,7 @@ public final class WorldKitAdapter implements Adapter {
     @Override
     public void configure(AdapterContext context) {
         Environment env = context.environment();
-        boolean on = !env.property("worldkit.export", "").isEmpty();
+        boolean on = !env.property("worldkit.export", "").isEmpty() || !env.property("worldkit.city", "").isEmpty();
         if (env.side() != Side.CLIENT || !on) {
             return;
         }
