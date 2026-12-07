@@ -73,6 +73,8 @@ properties only.
   it showed another block there) replaces it with the host's. A single
   block a mod asks to redraw (it does so when a block entity's state changed and its block did not,
   a machine lit while running) is redrawn on guests too, after its new state.
+- **Time.** The world time goes out every 20 ticks, as the official server sends it, and within 5
+  ticks of a jump (a command, a mod or a night slept set it).
 - **Sounds.** The host's positional sounds (a machine's loop, a block's click, an explosion) go to
   guests within the distance the sound engine hears them at, except those each client plays itself:
   during a guest's action (its client predicted it), during a block event, and in the random display

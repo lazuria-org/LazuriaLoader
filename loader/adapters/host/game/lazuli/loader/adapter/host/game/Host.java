@@ -9,7 +9,6 @@ import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.packet.PingHostPacket;
 import net.minecraft.network.packet.PlayerHealthPacket;
-import net.minecraft.network.packet.WorldTimePacket;
 import net.minecraft.world.World;
 
 /**
@@ -126,10 +125,8 @@ final class Host {
             }
             if (ticks % 20 == 0) {
                 g.send(new PingHostPacket());
-                WorldTimePacket time = new WorldTimePacket();
-                time.time = g.player.world.getTime();
-                g.send(time);
             }
+            g.sendTime(ticks);
         }
         console.process();
         if (ticks >= stopAt) {

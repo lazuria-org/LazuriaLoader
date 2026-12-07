@@ -30,6 +30,9 @@ final class Guest {
     /** Moves in a row with only air around the player (the official flying kick counts them). */
     int floating;
     int lastHealth = Integer.MIN_VALUE;
+    /** The world time last sent to this guest (-1 before the first), and the host tick it went out. */
+    long sentTime = -1;
+    long sentAt;
     int digX;
     int digY = -1;
     int digZ;
@@ -109,6 +112,22 @@ final class Guest {
                 net.minecraft.util.math.MathHelper.floor(player.z))) {
             placeWhenFilled = false;
             place();
+        }
+    }
+
+    /**
+     * The world time, as the official server sends it every 20 ticks; and within 5 ticks of a jump
+     * (a command, a mod or a night slept set it).
+     */
+    void sendTime(long ticks) {
+        long now = player.world.getTime();
+        boolean jumped = sentTime >= 0 && now != sentTime + (ticks - sentAt) && ticks - sentAt >= 5;
+        if (ticks % 20 == 0 || jumped) {
+            net.minecraft.network.packet.WorldTimePacket time = new net.minecraft.network.packet.WorldTimePacket();
+            time.time = now;
+            send(time);
+            sentTime = now;
+            sentAt = ticks;
         }
     }
 
