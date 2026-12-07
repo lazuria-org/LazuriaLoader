@@ -48,9 +48,6 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** The world's tick: menus only. Movement, pickups and damage timers tick with the guest's packets. */
     @Override
     public void tick() {
-        if (portalCooldown > 0) {
-            portalCooldown--;
-        }
         menu.updateListeners();
         if (menu != playerMenu && !menu.isValid(this)) {
             closeMenu();
@@ -72,25 +69,27 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     /**
      * Item pickup and portals, as the player's own tick does; no input, no camera. A portal takes
-     * the guest to the other dimension the way single player takes its player ({@code changeDimension},
-     * which the host turns into a move between its worlds).
+     * the guest across the way single player takes its player, through the player class's own tick
+     * (the host turns the game's world switch into a move between its worlds).
      */
     @Override
     public void mobTick() {
         if (health <= 0) {
             return;
         }
-        touchBlocks();
+        BlockContact.touch(this);
         if (inPortal) {
             portalTime += 0.0125f;
             if (portalTime >= 1.0f) {
-                portalTime = 1.0f;
-                portalCooldown = 10;
-                minecraft.changeDimension();
+                travel();
+                return;
             }
             inPortal = false;
         } else {
             portalTime = Math.max(0.0f, portalTime - 0.05f);
+        }
+        if (portalCooldown > 0) {
+            portalCooldown--;
         }
         List<?> near = world.getEntities(this, shape.grown(1.0, 0.0, 1.0));
         for (Object e : near) {
@@ -102,29 +101,21 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     }
 
     /**
-     * The blocks this player stands in react to it, as they do when the original server moves a
-     * player (portals, webs, cactus and mods' blocks): the guest's position comes from its packets,
-     * not from this player's own movement, which is where single player reaches them.
+     * The last step in a portal runs the player class's own tick, which is where the game travels
+     * (a nether portal, or a mod's portal that a mod's player class sends to its own dimension). A
+     * tick that did not travel leaves the player where its packets put it.
      */
-    private void touchBlocks() {
-        int x0 = net.minecraft.util.math.MathHelper.floor(shape.minX + 0.001);
-        int y0 = net.minecraft.util.math.MathHelper.floor(shape.minY + 0.001);
-        int z0 = net.minecraft.util.math.MathHelper.floor(shape.minZ + 0.001);
-        int x1 = net.minecraft.util.math.MathHelper.floor(shape.maxX - 0.001);
-        int y1 = net.minecraft.util.math.MathHelper.floor(shape.maxY - 0.001);
-        int z1 = net.minecraft.util.math.MathHelper.floor(shape.maxZ - 0.001);
-        if (!world.isAreaLoaded(x0, y0, z0, x1, y1, z1)) {
-            return;
-        }
-        for (int bx = x0; bx <= x1; bx++) {
-            for (int by = y0; by <= y1; by++) {
-                for (int bz = z0; bz <= z1; bz++) {
-                    int id = world.getBlock(bx, by, bz);
-                    if (id > 0 && id < net.minecraft.block.Block.BY_ID.length && net.minecraft.block.Block.BY_ID[id] != null) {
-                        net.minecraft.block.Block.BY_ID[id].onEntityCollision(world, bx, by, bz, this);
-                    }
-                }
-            }
+    private void travel() {
+        net.minecraft.world.World before = world;
+        double[] at = {x, y, z, velocityX, velocityY, velocityZ};
+        portalTime = 1.0f - 0.0125f;
+        inPortal = true;
+        super.mobTick();
+        if (world == before) {
+            setPosition(at[0], at[1], at[2]);
+            velocityX = at[3];
+            velocityY = at[4];
+            velocityZ = at[5];
         }
     }
 

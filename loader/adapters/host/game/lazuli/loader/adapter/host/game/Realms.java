@@ -147,6 +147,7 @@ final class Realms {
         time.time = g.player.world.getTime();
         g.send(time);
         g.player.listen(g.player.playerMenu);
-        host.log(g.name + " moved to dimension " + g.player.world.dimension.id);
+        host.log(g.name + " moved to dimension " + g.player.world.dimension.id + " at " + (int) g.player.x + " "
+                + (int) EntityViews.feet(g.player) + " " + (int) g.player.z);
     }
 }

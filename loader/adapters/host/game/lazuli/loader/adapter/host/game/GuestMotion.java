@@ -42,6 +42,10 @@ final class GuestMotion {
         float yaw = packet.hasAngles ? packet.yaw : p.yaw;
         float pitch = packet.hasAngles ? packet.pitch : p.pitch;
         p.movedTick();
+        if (g.placement.pending()) {
+            // the tick put the guest somewhere (a portal, a bed): that place wins over this packet's
+            return;
+        }
         if (p.vehicle == null) {
             p.setPositionAndAngles(x, feet, z, yaw, pitch);
         } else {
