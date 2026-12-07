@@ -121,6 +121,16 @@ final class Catalog {
         return ClassOwners.mod(owner);
     }
 
+    /** The mod an item id belongs to (a block item's: its block's), or {@code unknown}. */
+    String modOfItem(int id) {
+        for (ItemKind k : items) {
+            if (k.id == id) {
+                return mod(k.owner);
+            }
+        }
+        return "unknown";
+    }
+
     /** The block entity key a class is registered under, or {@code -}. */
     String blockEntityKey(Class<?> type) {
         for (BlockEntityKind k : blockEntities) {

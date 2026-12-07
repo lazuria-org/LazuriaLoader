@@ -26,6 +26,10 @@ final class Lot {
     int streetZ;
     final List<Map<String, Object>> stations = new ArrayList<>();
     final List<Map<String, Object>> entities = new ArrayList<>();
+    /** Dropped items on show: world {@code x, y, z}, item id, damage. */
+    final List<int[]> displays = new ArrayList<>();
+    /** Entity keys of the archive its mod only draws through (no pen; listed on the board). */
+    final List<String> standIns = new ArrayList<>();
     final List<String> failures = new ArrayList<>();
     final Map<String, Object> facts = new LinkedHashMap<>();
 

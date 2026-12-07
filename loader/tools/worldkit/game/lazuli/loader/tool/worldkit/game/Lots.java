@@ -10,7 +10,8 @@ import lazuli.loader.tool.worldkit.Node;
 /**
  * The lot metadata file ({@code lots.json}): the centre and spawn, the districts, and per lot its
  * name, kind, archive or group, world bounds, the street it faces, the walking path from the hub to
- * each station's post (hub, avenue, street), its stations and entities, what the builder counted
+ * each station's post (hub, avenue, street), its stations, entities and dropped items on show
+ * ({@code displays}: x, y, z, item id, damage), what the builder counted
  * ({@code facts}, including a fixture's expectations), and up to 50 failed edits.
  */
 final class Lots {
@@ -51,6 +52,8 @@ final class Lots {
             }
             m.put("stations", lot.stations);
             m.put("entities", lot.entities);
+            m.put("displays", lot.displays);
+            m.put("stand_ins", lot.standIns);
             m.put("facts", lot.facts);
             m.put("failures", lot.failures.subList(0, Math.min(50, lot.failures.size())));
             m.put("failure_count", lot.failures.size());

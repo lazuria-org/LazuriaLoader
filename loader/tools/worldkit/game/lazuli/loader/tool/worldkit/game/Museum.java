@@ -9,9 +9,12 @@ import net.minecraft.inventory.Inventory;
 
 /**
  * One museum plot per archive, built from the registry alone: a front row of the archive's container
- * blocks (the stations: each block-entity block whose placed block entity holds items), then one row per block id with each variant two blocks apart
- * and a sign naming the id, then the archive's items that place something when used on the floor,
- * then a glass pen per entity under a glowstone roof. A block with an item shows each distinct damage
+ * blocks (the stations: each block-entity block whose placed block entity holds items) and chests with
+ * one of each of its items, then rows of its block ids, each a sign naming the id followed by its
+ * variants, two blocks apart, then the archive's items that place something when used on the floor, its items in
+ * glass cases and a few of its recipes ({@link Showcase}: {@code item_rows}, default 2, and
+ * {@code recipes}, default 3), then a glass pen per entity under a glowstone roof with a spawner cage
+ * per mob ({@link Pens}). A plot that shows none of it is cleared. A block with an item shows each distinct damage
  * value of that item, placed by the item's own code (which makes its block entity and orientation);
  * a block without one shows each distinct metadata value, set directly. Liquids get a glass basin, fire a netherrack
  * base. Containers are filled with the archive's own items; machines get the power source the layout
@@ -22,6 +25,7 @@ final class Museum {
     private final Catalog catalog;
     private final Refs refs;
     private final Node config;
+    private List<Recipes.Grid> grids;
 
     Museum(Site site, Catalog catalog, Refs refs, Node config) {
         this.site = site;
@@ -31,7 +35,8 @@ final class Museum {
     }
 
     /**
-     * The archives that get a plot (every owner of a block, item or entity, minus {@code skip}),
+     * The archives that get a plot (every owner of a block or item id of its own or an entity, minus
+     * {@code skip}; one that only registers base-game ids again changes the game, for the board),
      * smallest first; {@code range: [from, to]} takes a slice, so one museum can span two districts.
      */
     List<String> mods() {
@@ -41,10 +46,14 @@ final class Museum {
             skip.add(n.text());
         }
         for (Catalog.BlockKind k : catalog.blocks) {
-            add(out, skip, Catalog.mod(k.owner));
+            if (!Attribution.gameBlock(k.id)) {
+                add(out, skip, Catalog.mod(k.owner));
+            }
         }
         for (Catalog.ItemKind k : catalog.items) {
-            add(out, skip, Catalog.mod(k.owner));
+            if (!k.ofBlock && !Attribution.gameItem(k.id)) {
+                add(out, skip, Catalog.mod(k.owner));
+            }
         }
         for (Catalog.EntityKind k : catalog.entities) {
             add(out, skip, Catalog.mod(k.owner));
@@ -63,7 +72,7 @@ final class Museum {
         for (Catalog.EntityKind k : catalog.entities) {
             n += Catalog.mod(k.owner).equals(mod) ? 6 : 0;
         }
-        return n;
+        return n + Math.min(Showcase.items(catalog, mod).size(), 28) / 2;
     }
 
     /** Entity keys the layout keeps out of pens ({@code skip_entities}). */
@@ -81,8 +90,11 @@ final class Museum {
         }
     }
 
-    void build(Lot lot) {
+    /** Builds a placed plot; false when it shows nothing, after which it is cleared ({@link #wipe}). */
+    boolean build(Lot lot) {
         int per = (lot.width - 2) / 2;
+        List<int[]> items = Showcase.items(catalog, lot.mod);
+        Showcase showcase = new Showcase(site);
         site.sign(lot.x(0), lot.y(1), lot.z(0), lot.signToStreet(), split(lot.title));
         List<Catalog.BlockKind> blocks = new ArrayList<>();
         for (Catalog.BlockKind k : catalog.blocks) {
@@ -106,27 +118,66 @@ final class Museum {
             }
             site.clear(lot.x(u), lot.y(1), lot.z(0));
         }
-        int v = 3;
+        showcase.chests(lot, u, items);
+        int v = 2;
         int variants = 0;
+        int spots = lot.width / 2;
+        int at = 0;
         for (Catalog.BlockKind k : blocks) {
             List<Integer> values = variants(k);
-            site.sign(lot.x(0), lot.y(1), lot.z(v), lot.signToStreet(), "id " + k.id, k.key,
+            if (at > 0 && at + 1 + values.size() > spots) {
+                v += 2;
+                at = 0;
+            }
+            site.sign(lot.x(2 * at++), lot.y(1), lot.z(v), lot.signToStreet(), "id " + k.id, k.key,
                     values.size() + (hasItem(k) ? " by item" : " metas"));
-            for (int i = 0; i < values.size(); i++) {
-                if (i > 0 && i % per == 0) {
+            for (int value : values) {
+                if (at >= spots) {
                     v += 2;
+                    at = 0;
                 }
-                if (cell(lot, k, values.get(i), 2 + 2 * (i % per), v)) {
+                if (cell(lot, k, value, 2 * at++, v)) {
                     variants++;
                 }
             }
-            v += 2;
         }
+        v += at > 0 ? 2 : 0;
         lot.facts.put("block_ids", blocks.size());
         lot.facts.put("variants_placed", variants);
-        v = new Pens(site, catalog, skipped()).itemsAndPens(lot, v, per);
+        Pens pens = new Pens(site, catalog, skipped());
+        v = pens.itemUse(lot, v, per);
+        v = showcase.band(lot, v + 1, items, recipes(lot.mod), config.num("item_rows", 2), config.num("recipes", 3));
+        v = pens.pens(lot, v, config.num("cage_delay", Short.MAX_VALUE));
         lot.depth = v + 1;
-        fence(lot);
+        boolean shown = variants > 0 || !lot.stations.isEmpty() || !lot.displays.isEmpty()
+                || (Integer) lot.facts.get("items_placing") > 0 || (Integer) lot.facts.get("pens") > 0;
+        if (shown) {
+            fence(site, lot);
+        }
+        return shown;
+    }
+
+    /** The recipes whose result is one of the archive's ids, one per result. */
+    private List<Recipes.Grid> recipes(String mod) {
+        if (grids == null) {
+            grids = Recipes.all();
+        }
+        List<Recipes.Grid> out = new ArrayList<>();
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (Recipes.Grid g : grids) {
+            if (catalog.modOfItem(g.result.id).equals(mod) && seen.add(g.result.id)) {
+                out.add(g);
+            }
+        }
+        return out;
+    }
+
+    /** Clears a plot that shows nothing (its box from the floor up, the floor back to grass). */
+    void wipe(Lot lot) {
+        site.fill(lot.x(-1), lot.y(1), lot.z(-1), lot.x(lot.width), lot.y(6), lot.z(lot.depth + 1), Site.AIR, 0);
+        site.fill(lot.x(-1), lot.y(0), lot.z(-1), lot.x(lot.width), lot.y(0), lot.z(lot.depth + 1), Site.GRASS, 0);
+        lot.stations.clear();
+        lot.entities.clear();
     }
 
     /** Places one variant at a spot; true when the block is there afterwards. */
@@ -206,7 +257,7 @@ final class Museum {
         }
     }
 
-    private void fence(Lot lot) {
+    static void fence(Site site, Lot lot) {
         for (int v = 0; v <= lot.depth; v++) {
             site.set(lot.x(-1), lot.y(1), lot.z(v), Site.FENCE, 0, true, "fence");
             site.set(lot.x(lot.width), lot.y(1), lot.z(v), Site.FENCE, 0, true, "fence");
