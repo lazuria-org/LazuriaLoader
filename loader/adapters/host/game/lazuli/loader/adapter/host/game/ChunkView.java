@@ -21,6 +21,8 @@ final class ChunkView implements ChunkPacing.Link {
     private final ChunkPacing pacing;
     /** Announcements not yet known to have left the send queue. */
     private final Map<Long, Packet> announcements = new HashMap<>();
+    /** How many times each chunk's data went to this guest (the proof trace's {@code K} lines). */
+    private final Map<Long, Integer> sends = new HashMap<>();
 
     ChunkView(Guest guest) {
         this.guest = guest;
@@ -91,6 +93,7 @@ final class ChunkView implements ChunkPacing.Link {
     private void send(int chunkX, int chunkZ) {
         WorldChunk chunk = guest.player.world.getChunkAt(chunkX, chunkZ);
         guest.sendBlocks(ChunkData.full(guest.player.world, chunkX, chunkZ));
+        Proof.chunkSent(guest.name, chunkX, chunkZ, sends.merge(key(chunkX, chunkZ), 1, Integer::sum));
         for (Object be : new ArrayList<Object>((java.util.Collection<?>) chunk.blockEntities.values())) {
             guest.realm().changes.sendBlockEntity(guest, (BlockEntity) be);
         }

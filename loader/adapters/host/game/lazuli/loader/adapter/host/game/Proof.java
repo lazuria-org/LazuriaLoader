@@ -24,7 +24,8 @@ import net.minecraft.world.World;
  * player, by the host's player, or by a guest, and a trace ({@code host.trace}) every
  * {@code host.trace-every} ticks of the world as this client sees it: a hash of the blocks in
  * {@code host.trace-box}, each block entity's save data, players' inventories, other entities by
- * class and position, and on a host the item count: in the whole loaded world, and ({@code S}) for
+ * class and position ({@code P}, with rotation, motion and vitals in {@code Q}), each chunk a host sends a
+ * guest ({@code K}), and on a host the item count: in the whole loaded world, and ({@code S}) for
  * the box alone, items held by players, in block entities and dropped there, plus blocks of the same
  * id in the box, which a placement or a break moves between items and blocks. Traces of the three modes compare line by line
  * where the content does not depend on who played.
@@ -85,7 +86,7 @@ final class Proof {
             return;
         }
         List<String> lines = new ArrayList<>();
-        lines.add("T " + label + " time " + world.getTime());
+        lines.add("T " + label + " time " + world.getTime() + " wall " + System.currentTimeMillis());
         if (box != null) {
             lines.add("B " + blocks(world));
             Map<String, String> blockEntities = new TreeMap<>();
@@ -108,6 +109,7 @@ final class Proof {
                 PlayerEntity p = (PlayerEntity) e;
                 lines.add("P " + p.name + " " + Math.round(p.x * 8) / 8.0 + " " + Math.round(EntityViews.feet(p) * 8)
                         / 8.0 + " " + Math.round(p.z * 8) / 8.0 + " " + inventory(p));
+                lines.add("Q " + p.name + " " + vitals(p));
             } else if (box == null || inside((int) Math.floor(e.x), (int) Math.floor(e.y), (int) Math.floor(e.z))) {
                 String key = e.getClass().getName() + " " + Math.round(e.x * 8) / 8.0 + " " + Math.round(e.y * 8) / 8.0
                         + " " + Math.round(e.z * 8) / 8.0;
@@ -130,6 +132,32 @@ final class Proof {
                 trace.write('\n');
             }
             trace.flush();
+        } catch (IOException error) {
+            throw new IllegalStateException("trace: " + error, error);
+        }
+    }
+
+    /**
+     * A player as this world has it, beyond the position: rotation, motion, on-ground, head in water, then
+     * health, air, fire, hurt time and invulnerability.
+     */
+    static String vitals(PlayerEntity p) {
+        return r(p.yaw) + " " + r(p.pitch) + " " + r(p.velocityX) + " " + r(p.velocityY) + " " + r(p.velocityZ) + " "
+                + (p.onGround ? 1 : 0) + " " + (p.isSubmergedIn(net.minecraft.block.material.Material.WATER) ? 1 : 0) + " "
+                + p.health + " " + p.breath + " " + p.onFireTimer + " " + p.damagedTimer + " " + p.invulnerableTicks;
+    }
+
+    private static double r(double v) {
+        return Math.round(v * 1000) / 1000.0;
+    }
+
+    /** A chunk sent to a guest ({@code K GUEST CHUNK_X CHUNK_Z TIMES}), with the time it was sent before. */
+    static void chunkSent(String guest, int chunkX, int chunkZ, int times) {
+        if (trace == null) {
+            return;
+        }
+        try {
+            trace.write("K " + guest + " " + chunkX + " " + chunkZ + " " + times + " tick " + ticks + "\n");
         } catch (IOException error) {
             throw new IllegalStateException("trace: " + error, error);
         }
