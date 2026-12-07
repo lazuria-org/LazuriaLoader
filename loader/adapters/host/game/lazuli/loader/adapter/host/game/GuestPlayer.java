@@ -121,6 +121,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
                 entity.onPlayerCollision(this);
             }
         }
+        GuestReplay.living(guest.host, this, () -> super.mobTick());
     }
 
     /**

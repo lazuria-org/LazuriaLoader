@@ -35,6 +35,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.mirror_fields` (`host.mirror-fields`) | `true` | block entities' changing plain fields reach guests (below) |
 | `host.mirror_skip` (`host.mirror-skip`) | `[]` | block entity classes (a name, or a prefix ending in `*`) whose fields are not mirrored |
 | `side_split.once` | `[]` | mod classes whose per-tick hook runs once, for the host's own player only |
+| `side_split.replay` | `true` | a tick hook that mixes the local player's effects with world work is replayed for each guest with the world muted (below) |
 | `rcon.enabled`, `rcon.port`, `rcon.password` | `false`, `25575`, `""` | dedicated host: the remote console (below); it does not start without a password |
 | `host.online_mode`, `host.allow_flight` | `false`, `false` | LAN host only (a dedicated host reads `online-mode` and `allow-flight` from `server.properties`) |
 | `[command_owners]` `<cmd> = "minecraft" \| "mod:<id>" \| "plugin:<id>"` | | pins the owner an unqualified command goes to |
@@ -114,8 +115,29 @@ properties only.
   same rule finds player-only, that return nothing and take only the mod and the hook's
   `Minecraft` (logged as "runs once; per player: ..."). During a guest's pass, mod calls to `Keyboard.isKeyDown` and
   `Mouse.isButtonDown` answer "no": input stays on each player's own client.
+- **Replay with the world muted** (`side_split.replay`). A hook that runs once, has no player-only
+  calls to split out, reads the local player and uses the world (a fall out of a dimension, air on
+  another planet, items given on arrival, all in one method with world work) runs once as always,
+  then once per guest with the player context on that guest in a sandbox: the host's worlds keep
+  nothing the replay writes (blocks, block entities, scheduled ticks, block events, spawns, removals,
+  particles), except a spawn of the player's own entity (one that holds that player, rides it or
+  carries it: a parachute, a mount) and the world work of a travel once the player left its world
+  (the portal a teleporter builds); the world's random numbers are the guest's own; its sounds go to
+  that guest only; the mod's own fields (instance fields, static fields of the mod's class and of
+  its other classes the hook writes) are that guest's, kept from its last replay, and the host's are
+  put back afterwards, so a flag or a timer the hook keeps for "the local player" is per player;
+  what the replay does to the player and to the entities around it stays, except an inventory
+  change in a replay whose world work was discarded, which is undone (fail closed: no item made or
+  lost). A host that draws keeps its frame: colour and depth writes are off during a replay. A hook
+  whose code writes instance fields of the mod's other classes that are not entities (its own
+  simulation: villages, networks) is not replayed, since the replay would advance that state twice;
+  the loader APIs mods use (ModLoader, ModLoaderMP, the player and dimension APIs) do not count. The
+  log names each decision and the first such write. A replay that throws turns that mod's replay off and is logged. The player class's own
+  living update (where mods' player bases keep a player's effects) runs for each guest the same way,
+  with each replayed mod's fields set to that guest's and the client's place, motion and falls put
+  back afterwards.
 - **Per-mod patches** (`loader/mod-patches/<mod>`). When a mod's hook mixes its player part into one
-  method with world work, a patch runs that part again for each guest. A guest's own tick fires
+  method with world work and the replay cannot take it, a patch runs that part again for each guest. A guest's own tick fires
   `hosting.guest-tick` (the guest's player, the game) with the player context on that guest; a patch
   listens there. Each patch names the classes of the mod version it targets by SHA-256 and stays off
   for any other bytes (`mod-patch.version` in the report); a patch that throws is turned off and
@@ -200,8 +222,11 @@ sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chu
 
 - The dedicated host is a client with no window: it needs a null-GL LWJGL on the class path.
 - The side split is a static rule: player effects a hook makes inline, among its world work, or
-  behind a branch or a game class, run for the host's player only unless a per-mod patch covers
-  them; `side_split.once` can only narrow it.
+  behind a branch or a game class, reach guests through the replay; a hook that also advances its
+  mod's own simulation is not replayed, and its player effects stay the host's player's unless a
+  per-mod patch covers them. `side_split.once` can only narrow it.
+- A replay mutes the host's worlds, not the mod's own files and collections: a hook that saves its
+  per-world data to a file or fills a shared map during a replay does so for that guest.
 - A dedicated host draws no world (its renderers would run on the null GL for every guest in view);
   the rest of each frame runs, since ModLoader calls its mods from there.
 - Sounds played through the entity variant of `World.playSound` (steps, mob calls) stay where they

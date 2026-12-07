@@ -166,12 +166,36 @@ public final class HostBridge implements HostHooks {
      * (guests get the event and play it), the random display ticks around the host's player.
      */
     @Override
-    public void sound(Object world, double x, double y, double z, Object name, float volume, float pitch) {
+    public boolean sound(Object world, double x, double y, double z, Object name, float volume, float pitch) {
+        if (GuestReplay.sound((String) name, x, y, z, volume, pitch)) {
+            return true;
+        }
         Host host = Host.running;
         Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
         if (realm != null && host.context == null && !displayTicks && !GuestWorld.predicting() && name != null) {
             HostSounds.sound(host, realm.world, (String) name, x, y, z, volume, pitch);
         }
+        return false;
+    }
+
+    @Override
+    public boolean replayMuted() {
+        return GuestReplay.muted();
+    }
+
+    @Override
+    public boolean replaySpawn(Object entity) {
+        return GuestReplay.spawnMuted(entity);
+    }
+
+    @Override
+    public boolean replayRemove(Object entity) {
+        return GuestReplay.removeMuted(entity);
+    }
+
+    @Override
+    public boolean replaySound(Object entity, Object name, float volume, float pitch) {
+        return GuestReplay.entitySound(entity, (String) name, volume, pitch);
     }
 
     @Override

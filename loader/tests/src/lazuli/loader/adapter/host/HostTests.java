@@ -1,6 +1,8 @@
 package lazuli.loader.adapter.host;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /** The host's chunk pacing, placement confirmation and console line editing, without a game. */
@@ -160,6 +162,65 @@ public final class HostTests {
             check(PlayerTicks.inGame(mod, game), "the hook's result is kept");
             check(mod.log.equals(java.util.Arrays.asList("world " + "overworld".hashCode(), "player host",
                     "player alice guest", "player bob guest")), "world work once, the player call per guest: " + mod.log);
+        } finally {
+            PlayerTicks.install(null, "", "", new HashSet<String>(), name -> false, new HashSet<String>());
+        }
+    }
+
+    public static void testAHookMixingPlayerAndWorldIsReplayedForEachGuest() throws Throwable {
+        SplitGame game = new SplitGame();
+        List<String> replays = new ArrayList<>();
+        PlayerTicks.install(new PlayerTicks.Guests() {
+            @Override
+            public void each(Runnable call) {
+                throw new AssertionError("a mixed hook is not run plainly for guests");
+            }
+
+            @Override
+            public void replay(Object mod, Runnable call) {
+                for (String guest : new String[] {"alice", "bob"}) {
+                    replays.add(mod.getClass().getSimpleName() + " " + guest);
+                    game.player = guest;
+                    call.run();
+                }
+                game.player = "host";
+            }
+        }, "lazuli/loader/adapter/host/SplitGame", "player", new HashSet<>(java.util.Collections.singleton("world")),
+                name -> false, new HashSet<String>());
+        try {
+            ReplayMod mod = new ReplayMod();
+            check(PlayerTicks.inGame(mod, game), "the hook's result is kept");
+            check(mod.log.equals(java.util.Arrays.asList("world and host", "world and alice guest", "world and bob guest")),
+                    "the hook runs once, then once per guest as a replay: " + mod.log);
+            WorldMod world = new WorldMod();
+            PlayerTicks.inGame(world, game);
+            check(world.log.size() == 1 && replays.equals(java.util.Arrays.asList("ReplayMod alice", "ReplayMod bob")),
+                    "a hook that never reads the player is not replayed: " + replays);
+            PlayerTicks.inGame(new ForeignMod(), game);
+            check(ForeignMod.CLOCK.ticks == 1 && replays.size() == 2,
+                    "a hook that advances another class's state is not replayed: " + replays);
+        } finally {
+            PlayerTicks.install(null, "", "", new HashSet<String>(), name -> false, new HashSet<String>());
+        }
+    }
+
+    public static void testReplaysCanBeTurnedOff() throws Throwable {
+        SplitGame game = new SplitGame();
+        List<String> replays = new ArrayList<>();
+        PlayerTicks.install(new PlayerTicks.Guests() {
+            @Override
+            public void each(Runnable call) {
+            }
+
+            @Override
+            public void replay(Object mod, Runnable call) {
+                replays.add("replay");
+            }
+        }, "lazuli/loader/adapter/host/SplitGame", "player", new HashSet<>(java.util.Collections.singleton("world")),
+                name -> false, new HashSet<>(java.util.Collections.singleton(ReplayMod.class.getName())));
+        try {
+            PlayerTicks.inGame(new ReplayMod(), game);
+            check(replays.isEmpty(), "side_split.once keeps a mod's hook from being replayed");
         } finally {
             PlayerTicks.install(null, "", "", new HashSet<String>(), name -> false, new HashSet<String>());
         }

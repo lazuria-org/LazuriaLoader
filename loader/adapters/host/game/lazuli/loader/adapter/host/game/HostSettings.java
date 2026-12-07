@@ -42,6 +42,8 @@ final class HostSettings {
     final String owners;
     /** Mod classes whose per-tick hook runs once, for the host's player only. */
     final String sideSplitOnce;
+    /** A mixed tick hook is replayed for each guest with the world muted ({@link GuestReplay}). */
+    final boolean sideSplitReplay;
     final String name;
     final int statsEvery;
     /** {@code online-mode}: names are checked with the session server, as the official server checks them. */
@@ -85,6 +87,7 @@ final class HostSettings {
         mirrorSkip = env.property("host.mirror-skip", "");
         owners = env.property("commands.owners", "");
         sideSplitOnce = env.property("side-split.once", "");
+        sideSplitReplay = env.property("side-split.replay", "on").equals("on");
         name = env.property("host.name", "Host");
         statsEvery = Integer.parseInt(env.property("host.stats-every", "1200"));
         onlineMode = flag(env, "host.online-mode", false);

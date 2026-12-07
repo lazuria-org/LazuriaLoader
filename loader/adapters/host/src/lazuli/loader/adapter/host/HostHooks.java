@@ -56,8 +56,20 @@ public interface HostHooks {
     /** The local player's own action (mining, use) or a block event starts ({@code true}) or ends. */
     void predicting(boolean begin);
 
-    /** A positional sound in a world. */
-    void sound(Object world, double x, double y, double z, Object name, float volume, float pitch);
+    /** A positional sound in a world; true when the world must not play it (a guest's replay: that guest's only). */
+    boolean sound(Object world, double x, double y, double z, Object name, float volume, float pitch);
+
+    /** A world write during a guest's replay of a tick hook; true when the world must not keep it. */
+    boolean replayMuted();
+
+    /** An entity spawning; true when a guest's replay spawns it and it is not that player's own. */
+    boolean replaySpawn(Object entity);
+
+    /** An entity being removed; true when a guest's replay removes what is not its own. */
+    boolean replayRemove(Object entity);
+
+    /** A sound at an entity; true when a guest's replay plays it (it goes to that guest only). */
+    boolean replaySound(Object entity, Object name, float volume, float pitch);
 
     /** The client's random display ticks around its player start ({@code true}) or end. */
     void displayTicks(boolean begin);
