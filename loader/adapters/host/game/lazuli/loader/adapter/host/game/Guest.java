@@ -135,7 +135,6 @@ final class Guest {
         if (closed) {
             return;
         }
-        host.log("kicking " + name + " (" + address + "): " + reason);
         connection.send(new DisconnectPacket(reason));
         closeReason = reason;
         closed = true;

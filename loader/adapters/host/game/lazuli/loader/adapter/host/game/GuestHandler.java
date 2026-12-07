@@ -155,7 +155,6 @@ final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleDisconnect(DisconnectPacket packet) {
-        guest.closeReason = "quit";
         guest.connection.close("disconnect.quitting", new Object[0]);
     }
 
