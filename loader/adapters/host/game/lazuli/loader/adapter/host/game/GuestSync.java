@@ -157,8 +157,14 @@ final class GuestSync {
                     + use[0] + ")");
             return;
         }
+        String at = "";
+        if (use[0] == Use.BLOCK) {
+            BlockEntity be = world.getBlockEntity(use[1], use[2], use[3]);
+            at = " (block " + world.getBlock(use[1], use[2], use[3]) + " at " + use[1] + " " + use[2] + " " + use[3]
+                    + ", block entity " + (be == null ? "none" : be.getClass().getName()) + ")";
+        }
         settings.diagnostics.log(Severity.WARNING, "host opened " + menuClass + " but this client has "
-                + (open == null ? "none" : open.getClass().getName()));
+                + (open == null ? "none" : open.getClass().getName()) + at);
     }
 
     /**
