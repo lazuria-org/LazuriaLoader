@@ -89,6 +89,9 @@ public final class WorldKit implements WorldKitHooks {
                 settle = 1;
             }
         }
+        if (decorate > 0 || settle > 0) {
+            keep(mc);
+        }
         if (decorate > 0 && --decorate == 0) {
             Path out = Paths.get(env.property("worldkit.out", Paths.get(city).getParent().resolve("out").toString()));
             City.build(mc, catalog, Paths.get(city), out, this::say);
@@ -129,6 +132,22 @@ public final class WorldKit implements WorldKitHooks {
             Runtime.getRuntime().halt(0);
         }
         return true;
+    }
+
+    /**
+     * While the kit owns the world (between loading a layout and saving it) the world's player is
+     * held where it stands, unhurt: a player that dies there would be saved dead into the world.
+     */
+    private static void keep(Minecraft mc) {
+        mc.player.velocityX = 0;
+        mc.player.velocityY = 0;
+        mc.player.velocityZ = 0;
+        mc.player.fallDistance = 0;
+        mc.player.onFireTimer = 0;
+        mc.player.breath = 300;
+        if (mc.player.health > 0) {
+            mc.player.health = 20;
+        }
     }
 
     private void say(String line) {

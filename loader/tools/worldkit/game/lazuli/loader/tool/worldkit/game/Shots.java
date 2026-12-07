@@ -39,6 +39,7 @@ final class Shots {
     boolean tick(Minecraft mc, File gameDir) {
         if (mc.world == null) {
             if (!world.isEmpty() && ++title == 40) {
+                System.out.println("[worldkit] opening " + world);
                 mc.interactionManager = new SurvivalInteractionManager(mc);
                 mc.startGame(world, world, 0L);
                 mc.openScreen(null);

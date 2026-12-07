@@ -42,8 +42,9 @@ final class City {
         int[] c = layout.ints("center");
         int cx = c == null ? mc.world.getSpawnPoint().x : c[0];
         int cz = c == null ? mc.world.getSpawnPoint().z : c[1];
-        mc.player.setPositionAndAngles(cx + 0.5, 128, cz + 0.5, 0F, 0F);
         Ground.load(new Site(mc), cx, cz, layout.num("radius", 160));
+        mc.player.setPositionAndAngles(cx + 0.5, mc.world.getHeight(cx, cz) + 2.62, cz + 0.5, 0F, 0F);
+        mc.player.fallDistance = 0;
         say.accept("chunks loaded; waiting for decoration");
         return true;
     }
@@ -117,6 +118,10 @@ final class City {
         Ground.relight(site, cx, cz, radius);
         mc.world.setSpawnPoint(new Vec3i(cx, floor + 1, cz));
         mc.player.setPositionAndAngles(cx + 0.5, floor + 2.62, cz + 3.5, 180F, 0F);
+        mc.player.fallDistance = 0;
+        if (mc.player.health <= 0) {
+            say.accept("the world's player died while the layout was built (health " + mc.player.health + ")");
+        }
         Files.createDirectories(out);
         Map<String, Object> meta = Lots.document(layout, lots, districts, new int[] {cx, floor + 1, cz}, avenue);
         Files.write(out.resolve("lots.json"), Lots.pretty(meta).getBytes(StandardCharsets.UTF_8));
