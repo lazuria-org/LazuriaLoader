@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import lazuli.loader.hooks.b173.Access;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.data.SyncedData;
@@ -72,10 +73,22 @@ final class EntityViews {
         }
     }
 
+    /**
+     * Each tick: an entity that left the world without the world's removal callback (a mod that takes
+     * it out of the entity list itself, as pipes do with the items they carry) or that is marked removed
+     * is dropped and its watchers told, as a removal through the callback would; then spawns,
+     * removals by range, and the update of each entity whose interval is due.
+     */
     void tick() {
         int limit = host.settings.viewDistance * 16;
+        Set<Object> live = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        live.addAll(world.entities);
         for (TrackedEntity t : new ArrayList<>(tracked.values())) {
             Entity e = t.entity;
+            if (e.removed || !live.contains(e)) {
+                remove(e);
+                continue;
+            }
             for (Guest g : host.playingIn(world)) {
                 double dx = g.player.x - e.x;
                 double dz = g.player.z - e.z;
