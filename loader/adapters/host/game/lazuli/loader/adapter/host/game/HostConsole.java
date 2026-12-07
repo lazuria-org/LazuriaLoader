@@ -16,6 +16,7 @@ final class HostConsole {
     private final Host host;
     final HostCommands commands;
     private final ConcurrentLinkedQueue<String> input = new ConcurrentLinkedQueue<>();
+    private final Rcon rcon;
 
     HostConsole(Host host) {
         this.host = host;
@@ -25,6 +26,7 @@ final class HostConsole {
             reader.setDaemon(true);
             reader.start();
         }
+        this.rcon = Rcon.start(host);
     }
 
     private void read() {
@@ -42,6 +44,26 @@ final class HostConsole {
             if (!line.trim().isEmpty()) {
                 commands.console(line.trim());
             }
+        }
+        for (Rcon.Request r; rcon != null && (r = rcon.requests.poll()) != null;) {
+            String line = r.line.trim();
+            synchronized (r.reply) {
+                host.capture = r.reply;
+                try {
+                    if (!line.isEmpty()) {
+                        commands.console(line.startsWith("/") ? line.substring(1) : line);
+                    }
+                } finally {
+                    host.capture = null;
+                }
+            }
+            r.done.countDown();
+        }
+    }
+
+    void close() {
+        if (rcon != null) {
+            rcon.close();
         }
     }
 

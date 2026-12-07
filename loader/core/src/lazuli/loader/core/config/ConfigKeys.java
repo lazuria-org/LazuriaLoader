@@ -53,6 +53,9 @@ public final class ConfigKeys {
         add("commands.guest_commands", "commands.guests", "on-off");
         add("commands.singleplayer", "commands.singleplayer", "on-off");
         add("side_split.once", "side-split.once", "array of string");
+        add("rcon.enabled", "rcon.enabled", "on-off");
+        add("rcon.port", "rcon.port", "integer");
+        add("rcon.password", "rcon.password", "string");
         // vanilla keys, in the official server's reading order
         vanilla("host.bind", "host.bind", "string", "server-ip", "");
         vanilla("host.online_mode", "host.online-mode", "boolean", "online-mode", "true");

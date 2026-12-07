@@ -43,6 +43,8 @@ final class Host {
     GuestPlayer context;
     /** {@code save-off}: the world does not save until {@code save-on}. */
     boolean savingOff;
+    /** While an RCON command runs: the lines it logs, for its reply. */
+    StringBuilder capture;
     long ticks;
     private long stopAt = Long.MAX_VALUE;
 
@@ -245,10 +247,14 @@ final class Host {
             if (net != null) {
                 net.close();
             }
+            console.close();
         }
     }
 
     void log(String message) {
+        if (capture != null) {
+            capture.append(capture.length() == 0 ? "" : "\n").append(message);
+        }
         settings.diagnostics.log(Severity.INFO, message);
         System.out.println("[host] " + message);
         if (settings.dedicated()) {

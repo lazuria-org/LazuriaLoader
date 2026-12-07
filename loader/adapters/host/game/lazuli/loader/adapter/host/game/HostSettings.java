@@ -42,6 +42,10 @@ final class HostSettings {
     final int statsEvery;
     /** {@code online-mode}: names are checked with the session server, as the official server checks them. */
     final boolean onlineMode;
+    /** Remote console (not in Beta): off unless {@code rcon.enabled}, and never without a password. */
+    final boolean rcon;
+    final int rconPort;
+    final String rconPassword;
     final Diagnostics diagnostics;
 
     HostSettings(Environment env, Diagnostics diagnostics) {
@@ -78,6 +82,9 @@ final class HostSettings {
         name = env.property("host.name", "Host");
         statsEvery = Integer.parseInt(env.property("host.stats-every", "1200"));
         onlineMode = flag(env, "host.online-mode", false);
+        rcon = env.property("rcon.enabled", "off").equals("on");
+        rconPort = Integer.parseInt(env.property("rcon.port", "25575"));
+        rconPassword = env.property("rcon.password", "");
         this.diagnostics = diagnostics;
     }
 
