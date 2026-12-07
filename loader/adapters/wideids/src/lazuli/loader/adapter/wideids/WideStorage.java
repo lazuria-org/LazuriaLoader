@@ -40,21 +40,36 @@ public final class WideStorage {
 
     /**
      * The full id at a chunk position, from the low byte the game returned. An id with no block is
-     * never shown: a high byte whose full id has none is stale (the cell changed through a path that
-     * left it), and the cell reads as its low byte, as a world load's cleanup leaves a saved chunk.
+     * never shown, as a world load's cleanup leaves a saved chunk: a high byte whose full id has none
+     * is stale (the cell changed through a path that left it) and the cell reads as its low byte; a
+     * low byte with no block of its own (a wide id's low byte whose high byte has not arrived, or a
+     * stale one) reads as air. The game's renderers and block code index the block table with what
+     * this returns and fail on an empty slot.
      */
     public static int get(WideChunk chunk, int x, int y, int z, int low) {
-        byte[] high = chunk.lazuli$wide();
-        int h = high == null || !own ? 0 : high[index(x, y, z)] & 0xff;
-        if (h == 0) {
+        if (!own) {
             return low;
         }
+        byte[] high = chunk.lazuli$wide();
+        int h = high == null ? 0 : high[index(x, y, z)] & 0xff;
         Object[] blocks = table;
         if (blocks == null) {
             blocks = table = (Object[]) Access.block_table(null);
         }
         int id = h << 8 | low;
-        return id < blocks.length && blocks[id] != null ? id : low;
+        if (h != 0 && id < blocks.length && blocks[id] != null) {
+            return id;
+        }
+        return blocks[low] != null ? low : 0;
+    }
+
+    /** Whether a full id has a block (the ids {@link #get} shows). */
+    static boolean known(int id) {
+        Object[] blocks = table;
+        if (blocks == null) {
+            blocks = table = (Object[]) Access.block_table(null);
+        }
+        return id > 0 && id < blocks.length && blocks[id] != null;
     }
 
     /** The game's block table (read once: the game never replaces it). */

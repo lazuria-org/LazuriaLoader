@@ -114,6 +114,9 @@ final class WideRegions {
             int y = i & 127;
             if (x >= box[0] && x < box[3] && y >= box[1] && y < box[4] && z >= box[2] && z < box[5]) {
                 int id = (high[i] & 0xff) << 8 | low[i] & 0xff;
+                if (!WideStorage.known(id)) {
+                    continue; // a stale high byte: the cell shows its low byte, which the packet carries
+                }
                 out.add(new int[] {x, y, z, id, (Integer) Access.nibble_get(nibbles, i >> 11 & 15, y, i >> 7 & 15)});
             }
         }

@@ -339,9 +339,14 @@ stays the fallback for packs that fit, and is off while wide ids are on.
   bytes (fail closed).
 - **Carriage.** Right before each chunk, block or blocks packet it sends a negotiated client, the
   server sends the full ids above 255 of that packet's region on packet id 211 (deflated
-  `x y z id metadata` entries). The client keeps them and writes them, the way it applies a block
-  packet, at the end of the game's own handler for the packet they precede, so no frame renders a
-  low byte alone.
+  `x y z id metadata` entries); a position whose high byte names no block (a stale one) is left
+  out, and the packet's low byte stands. The client keeps the entries and writes them, the way it
+  applies a block packet, at the end of the game's own handler for the packet they precede, so no
+  frame renders a low byte alone.
+- **Reads.** A chunk never shows an id with no block, as the load-time cleanup leaves a saved
+  chunk: a high byte whose full id has none reads as its low byte, and a low byte with no block of
+  its own reads as air. The game's renderers and block code index the block table with every id
+  they read and fail on an empty slot.
 
 ## Logging and diagnostics
 
