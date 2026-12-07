@@ -7,6 +7,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -46,6 +47,8 @@ public final class WideWire {
     private static final Set<Object> NEGOTIATED = Collections.newSetFromMap(new WeakHashMap<Object, Boolean>());
     private static volatile boolean hello;
     private static final List<int[]> PENDING = new ArrayList<>();
+    private static volatile boolean waiting;
+    private static final Set<Integer> UNKNOWN = new HashSet<>();
     /** Block packets an entry waits for its own before it is dropped. */
     private static final int PATIENCE = 256;
     private static java.lang.reflect.Method create;
@@ -79,6 +82,10 @@ public final class WideWire {
             int count = in.readInt();
             if (kind == 0) {
                 hello = true;
+                synchronized (PENDING) {
+                    PENDING.clear(); // entries of an earlier connection never meet their packet
+                    waiting = false;
+                }
                 diagnostics.log(Severity.INFO, "negotiated wide block ids with the server");
                 return;
             }
@@ -89,6 +96,7 @@ public final class WideWire {
             }
             synchronized (PENDING) {
                 PENDING.addAll(entries);
+                waiting = !PENDING.isEmpty();
             }
         } catch (IOException error) {
             throw new LoaderException("wide-ids.payload", error.toString(), error);
@@ -116,9 +124,48 @@ public final class WideWire {
                     it.remove();
                 }
             }
+            waiting = !PENDING.isEmpty();
         }
         for (int[] e : ready) {
             Access.world_packet_block(world, e[0], e[1], e[2], e[3], e[4]);
+        }
+    }
+
+    /** Whether an entry waits for its packet: a cheap test before {@link #arrived}. */
+    static boolean waiting() {
+        return waiting;
+    }
+
+    /**
+     * Client, while the game applies a block packet: the full id for the low byte {@code id} that
+     * packet carries at {@code x y z}, when its entry waits (the latest one there, which is the
+     * packet's own), else {@code id}. The entry is used up, so the game's setter sees the host's
+     * block, as a singleplayer world would, and never the low byte's block or an id with none.
+     */
+    static int arrived(int x, int y, int z, int id) {
+        synchronized (PENDING) {
+            for (int i = PENDING.size() - 1; i >= 0; i--) {
+                int[] e = PENDING.get(i);
+                if (e[0] == x && e[1] == y && e[2] == z) {
+                    if ((e[3] & 0xFF) != id) {
+                        return id;
+                    }
+                    PENDING.remove(i);
+                    waiting = !PENDING.isEmpty();
+                    return e[3];
+                }
+            }
+        }
+        return id;
+    }
+
+    /** Client: a block change to an id with no block here, which the game cannot apply, is dropped. */
+    static void unknown(int x, int y, int z, int id) {
+        synchronized (UNKNOWN) {
+            if (UNKNOWN.add(id) && diagnostics != null) {
+                diagnostics.log(Severity.WARNING, "dropped a block change to id " + id + " at " + x + " " + y + " "
+                        + z + ": no block has that id here (first of its kind)");
+            }
         }
     }
 

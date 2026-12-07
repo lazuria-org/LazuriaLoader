@@ -49,10 +49,7 @@ public final class WideStorage {
         if (h == 0) {
             return low;
         }
-        Object[] blocks = table;
-        if (blocks == null) {
-            blocks = table = (Object[]) Access.block_table(null);
-        }
+        Object[] blocks = blocks();
         int id = h << 8 | low;
         return id < blocks.length && blocks[id] != null ? id : low;
     }
@@ -60,13 +57,59 @@ public final class WideStorage {
     /** The game's block table (read once: the game never replaces it). */
     private static Object[] table;
 
+    private static Object[] blocks() {
+        Object[] blocks = table;
+        return blocks != null ? blocks : (table = (Object[]) Access.block_table(null));
+    }
+
     public static boolean set(WideChunk chunk, int x, int y, int z, int id, int metadata) {
-        return (!own || prepare(chunk, x, y, z, id, metadata)) && chunk.lazuli$set(x, y, z, id, metadata);
+        int full = arriving(chunk, x, y, z, id);
+        return !dropped(chunk, x, y, z, full) && (!own || prepare(chunk, x, y, z, full, metadata))
+                && chunk.lazuli$set(x, y, z, full, metadata);
     }
 
     /** The plain setter writes metadata 0, as the game's own does. */
     public static boolean setPlain(WideChunk chunk, int x, int y, int z, int id) {
-        return (!own || prepare(chunk, x, y, z, id, 0)) && chunk.lazuli$setPlain(x, y, z, id);
+        int full = arriving(chunk, x, y, z, id);
+        return !dropped(chunk, x, y, z, full) && (!own || prepare(chunk, x, y, z, full, 0))
+                && chunk.lazuli$setPlain(x, y, z, full);
+    }
+
+    /**
+     * On a guest, the id a block packet carries is the low byte of a full id whose entry came just
+     * ahead of it ({@link WideWire}): the setter gets the full id, so the low byte's own block (or
+     * none) never has its callbacks run where the host has another block.
+     */
+    private static int arriving(WideChunk chunk, int x, int y, int z, int id) {
+        if (id <= 0 || id > 255 || !WideWire.waiting() || !multiplayer(chunk)) {
+            return id;
+        }
+        return WideWire.arrived(worldX(chunk, x), y, worldZ(chunk, z), id);
+    }
+
+    /**
+     * Whether a guest drops this change: an id with no block here, which the game's setter would
+     * call into and crash on. Elsewhere the game keeps its own behaviour.
+     */
+    private static boolean dropped(WideChunk chunk, int x, int y, int z, int id) {
+        Object[] blocks = blocks();
+        if (id == 0 || id > 0 && id < blocks.length && blocks[id] != null || !multiplayer(chunk)) {
+            return false;
+        }
+        WideWire.unknown(worldX(chunk, x), y, worldZ(chunk, z), id);
+        return true;
+    }
+
+    private static int worldX(WideChunk chunk, int x) {
+        return (Integer) Access.chunk_x(chunk) * 16 + x;
+    }
+
+    private static int worldZ(WideChunk chunk, int z) {
+        return (Integer) Access.chunk_z(chunk) * 16 + z;
+    }
+
+    private static boolean multiplayer(WideChunk chunk) {
+        return Boolean.TRUE.equals(Access.world_multiplayer(Access.chunk_world(chunk)));
     }
 
     /**

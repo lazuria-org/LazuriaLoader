@@ -3,15 +3,18 @@ package lazuli.loader.adapter.wideids;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.InputStream;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Map;
 import java.util.zip.InflaterInputStream;
 import java.util.zip.ZipFile;
 import lazuli.loader.core.archive.Jars;
 import lazuli.loader.core.mapping.RuntimeMappings;
 import lazuli.loader.hooks.b173.Access;
+import lazuli.loader.spi.Diagnostics;
 import lazuli.loader.tests.RunTests;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
@@ -107,6 +110,36 @@ public final class WideIdsTests {
             check(in.readInt() == 1 && in.readUnsignedByte() == 127 && in.readInt() == 2
                     && in.readUnsignedShort() == 300 && in.readUnsignedByte() == 0, "second entry");
         }
+    }
+
+    /**
+     * The guest crash on the Beekeeping comb presser (870): the host's echo of a clicked block carries
+     * the low byte 102, which no block has, and the setter called its add callback. The entry that came
+     * ahead of the packet now gives the setter the full id, once.
+     */
+    public static void testABlockPacketsLowByteTakesItsWaitingFullId() throws Exception {
+        hello();
+        WideWire.handle(null, WideWire.encode(1, Arrays.asList(new int[] {144, 64, -91, 31845, 0},
+                new int[] {144, 64, -91, 870, 2})));
+        check(WideWire.waiting(), "entries wait for their packet");
+        check(WideWire.arrived(144, 64, -91, 102) == 870, "the latest entry there gives the full id");
+        check(WideWire.arrived(144, 64, -91, 102) == 102, "an entry applies once");
+        check(WideWire.arrived(144, 64, -91, 101) == 31845 && !WideWire.waiting(), "the older entry stays for its packet");
+    }
+
+    public static void testAnEntryForAnotherBlockLeavesTheLowByteAlone() throws Exception {
+        hello();
+        WideWire.handle(null, WideWire.encode(1, Arrays.asList(new int[] {1, 2, 3, 870, 0})));
+        check(WideWire.arrived(1, 2, 4, 102) == 102, "another position");
+        check(WideWire.arrived(1, 2, 3, 76) == 76 && WideWire.waiting(), "another low byte: a newer block there");
+        hello();
+        check(!WideWire.waiting() && WideWire.arrived(1, 2, 3, 102) == 102, "a new connection drops old entries");
+    }
+
+    private static void hello() {
+        WideWire.diagnostics = (Diagnostics) Proxy.newProxyInstance(WideIdsTests.class.getClassLoader(),
+                new Class<?>[] {Diagnostics.class}, (proxy, method, args) -> null);
+        WideWire.handle(null, WideWire.encode(0, Collections.<int[]>emptyList()));
     }
 
     private static int tables(byte[] bytes, int size) {
