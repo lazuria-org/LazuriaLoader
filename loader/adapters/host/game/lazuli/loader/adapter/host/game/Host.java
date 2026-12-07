@@ -127,6 +127,7 @@ final class Host {
                 g.send(new PingHostPacket());
             }
             g.sendTime(ticks);
+            GuestActions.lateBreak(g);
         }
         console.process();
         if (ticks >= stopAt) {

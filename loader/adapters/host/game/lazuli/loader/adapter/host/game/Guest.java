@@ -37,6 +37,8 @@ final class Guest {
     int digY = -1;
     int digZ;
     long digStart;
+    /** A dig finished too early, broken once its time is up: x, y, z, face. */
+    int[] lateBreak;
     /** The menu class the guest's client says it has open, from the side channel. */
     String declaredMenu = "";
     /**

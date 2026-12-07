@@ -34,6 +34,7 @@ final class GuestActions {
         }
         SurvivalInteractionManager manager = manager(g);
         if (action == 0) {
+            g.lateBreak = null;
             g.digX = x;
             g.digY = y;
             g.digZ = z;
@@ -46,11 +47,36 @@ final class GuestActions {
             float speed = block == null ? 1.0f : block.getMiningSpeed(p);
             if (same && block != null && speed * (host.ticks - g.digStart + 1) >= 0.7f) {
                 host.as(p, () -> manager.finishMiningBlock(x, y, z, face));
+            } else if (same && block != null) {
+                // the official server keeps a dig finished early and breaks the block once its time is up
+                g.lateBreak = new int[] {x, y, z, face};
             } else {
-                host.log(g.name + " finished mining too early at " + x + " " + y + " " + z);
                 g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             }
             g.digY = -1;
+        }
+    }
+
+    /**
+     * Each tick: a dig the guest finished too early breaks once the block's mining time from the
+     * dig's start is up, as the official server completes it ({@code ItemInWorldManager}'s delayed
+     * removal); a dig of something else meanwhile replaces it.
+     */
+    static void lateBreak(Guest g) {
+        int[] b = g.lateBreak;
+        if (b == null) {
+            return;
+        }
+        GuestPlayer p = g.player;
+        int id = p.world.getBlock(b[0], b[1], b[2]);
+        if (id <= 0 || id >= Block.BY_ID.length || Block.BY_ID[id] == null) {
+            g.lateBreak = null;
+            return;
+        }
+        if (Block.BY_ID[id].getMiningSpeed(p) * (g.host.ticks - g.digStart + 1) >= 1.0f) {
+            g.lateBreak = null;
+            SurvivalInteractionManager manager = manager(g);
+            g.host.as(p, () -> manager.finishMiningBlock(b[0], b[1], b[2], b[3]));
         }
     }
 
