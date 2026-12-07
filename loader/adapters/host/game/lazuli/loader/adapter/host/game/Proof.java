@@ -86,7 +86,7 @@ final class Proof {
             return;
         }
         List<String> lines = new ArrayList<>();
-        lines.add("T " + label + " time " + world.getTime());
+        lines.add("T " + label + " time " + world.getTime() + " wall " + System.currentTimeMillis());
         if (box != null) {
             lines.add("B " + blocks(world));
             Map<String, String> blockEntities = new TreeMap<>();

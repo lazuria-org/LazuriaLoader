@@ -62,7 +62,8 @@ setting below at its default the adapter registers nothing and the game is uncha
 
 `host.script` runs scripted actions (`<tick> <action> <args>`, ticks from the first tick in a world)
 through the client's own interaction manager, so one script plays in single player, as the LAN
-host's own player, or as a guest. `host.trace` appends a record every `host.trace-every` ticks: a
+host's own player, or as a guest. `host.trace` appends a record every `host.trace-every` ticks
+(`T LABEL time WORLD_TIME wall MS`, with the wall clock, since a world's clock can stand still): a
 hash of the blocks in `host.trace-box`, each block entity's save data hash, each player's position
 and inventory (`P`) with its rotation, motion, on-ground, head-in-water, health, air, fire, hurt and
 invulnerability timers (`Q`), other entities by class and position, and on a host the item conservation counters:
