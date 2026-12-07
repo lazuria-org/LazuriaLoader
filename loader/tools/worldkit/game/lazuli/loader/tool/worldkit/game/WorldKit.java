@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
  * The world kit's game-linked half. Once a world is open and its player exists: writes the registry
  * export ({@code worldkit.export}), builds the layout ({@code worldkit.city}) unless this world already
  * holds it, lets the world settle {@code worldkit.settle} ticks, saves, and with {@code worldkit.exit=on}
- * ends the process. {@code worldkit.watch} observes the lots of a built world while it runs;
+ * ends the process. {@code worldkit.scenery} dresses a world that already holds a layout ({@link Scenery}). {@code worldkit.watch} observes the lots of a built world while it runs;
  * {@code worldkit.shots} takes overview pictures in a windowed client ({@link Shots}).
  */
 public final class WorldKit implements WorldKitHooks {
@@ -26,6 +26,8 @@ public final class WorldKit implements WorldKitHooks {
     private boolean built;
     private int settle = -1;
     private int decorate = -1;
+    private boolean dressed;
+    private int dress = -1;
     private Watch watch;
     private Shots shots;
 
@@ -89,8 +91,19 @@ public final class WorldKit implements WorldKitHooks {
                 settle = 1;
             }
         }
-        if (decorate > 0 || settle > 0) {
+        String scenery = env.property("worldkit.scenery", "");
+        if (!dressed && !scenery.isEmpty() && city.isEmpty()) {
+            dressed = true;
+            dress = Scenery.prepare(mc, Paths.get(scenery), this::say) ? 2 : -1;
+            settle = dress > 0 ? settle : 1;
+        }
+        if (decorate > 0 || settle > 0 || dress > 0) {
             keep(mc);
+        }
+        if (dress > 0 && --dress == 0) {
+            Path out = Paths.get(env.property("worldkit.out", Paths.get(scenery).getParent().resolve("out").toString()));
+            Scenery.dress(mc, Paths.get(scenery), out, this::say);
+            settle = Integer.parseInt(env.property("worldkit.settle", "200"));
         }
         if (decorate > 0 && --decorate == 0) {
             Path out = Paths.get(env.property("worldkit.out", Paths.get(city).getParent().resolve("out").toString()));

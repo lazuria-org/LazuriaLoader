@@ -60,7 +60,8 @@ public final class WorldKitAdapter implements Adapter {
     public void configure(AdapterContext context) {
         Environment env = context.environment();
         boolean on = !env.property("worldkit.export", "").isEmpty() || !env.property("worldkit.city", "").isEmpty()
-                || !env.property("worldkit.watch", "").isEmpty() || !env.property("worldkit.shots", "").isEmpty();
+                || !env.property("worldkit.watch", "").isEmpty() || !env.property("worldkit.shots", "").isEmpty()
+                || !env.property("worldkit.scenery", "").isEmpty();
         if (env.side() != Side.CLIENT || !on) {
             return;
         }
