@@ -28,6 +28,8 @@ final class HostSettings {
     final boolean spawnAnimals;
     final boolean spawnMonsters;
     final boolean allowNether;
+    /** {@code allow-flight}: false kicks a guest that floats for 80 moves, as the official server does. */
+    final boolean allowFlight;
     final boolean whiteList;
     final boolean guestCommands;
     /** The built-in commands in a single-player world that is not hosted. */
@@ -64,6 +66,7 @@ final class HostSettings {
         spawnAnimals = flag(env, "host.spawn-animals", true);
         spawnMonsters = flag(env, "host.spawn-monsters", true);
         allowNether = flag(env, "host.allow-nether", true);
+        allowFlight = flag(env, "host.allow-flight", false);
         whiteList = flag(env, "host.white-list", false);
         guestCommands = env.property("commands.guests", "off").equals("on");
         commands = env.property("commands.singleplayer", "off").equals("on");

@@ -24,6 +24,8 @@ final class Guest {
     String closeReason = "";
     /** Ticks the connection waited for its login; the original server kicks at 600. */
     int loginTicks;
+    /** Moves in a row with only air around the player (the official flying kick counts them). */
+    int floating;
     int lastHealth = Integer.MIN_VALUE;
     int digX;
     int digY = -1;
