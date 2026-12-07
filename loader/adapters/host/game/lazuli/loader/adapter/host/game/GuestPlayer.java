@@ -36,6 +36,8 @@ import net.minecraft.world.World;
 public final class GuestPlayer extends ClientPlayerEntity implements InventoryMenuListener {
     /** The event a guest's own tick fires, with the player context on that guest: (player, game). */
     public static final String GUEST_TICK = "hosting.guest-tick";
+    /** The original server's player eye height, above its y (its feet). */
+    private static final double SERVER_EYE_HEIGHT = 1.62;
     final Guest guest;
     /** Slot changes the guest already predicted (a click it sent) are not echoed. */
     boolean quantityOnly;
@@ -174,12 +176,15 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     }
 
     /**
-     * A guest's drop leaves from its feet plus the player's eye offset, as an original server's
-     * player (whose y is its feet) drops: this player keeps the client's eye height in y.
+     * A guest's drop leaves 1.32 above its feet, as an original server's player drops (its y is its
+     * feet, its eye height 1.62). This player keeps the client's eye level in y and the client's
+     * eye height (0.12), which put the drop at 1.44 above the feet: lowered by the difference. It
+     * used to be lowered by the whole eye level, into the block under the feet, where items thrown
+     * together were pushed out in random order and picked up so.
      */
     @Override
     public void spawnItem(net.minecraft.entity.ItemEntity item) {
-        item.setPosition(item.x, item.y - eyeHeight, item.z);
+        item.setPosition(item.x, item.y - getEyeHeight() + SERVER_EYE_HEIGHT - eyeHeight, item.z);
         world.addEntity(item);
     }
 
