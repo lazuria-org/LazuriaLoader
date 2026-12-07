@@ -9,7 +9,8 @@ import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 /**
  * Scripted actions, one per line: {@code <tick> <action> <arguments>}, ticks counted from the first
  * tick this client is in a world. Actions go through the client's own interaction manager, so the
- * same line plays in single player and, as packets, on a guest. Actions: {@code move x y z},
+ * same line plays in single player and, as packets, on a guest. Actions: {@code move x y z} (each may be
+ * {@code ~} or {@code ~offset} from where the player is),
  * {@code look yaw pitch}, {@code select slot}, {@code use x y z face}, {@code useitem} (the held item in
  * the air), {@code interact class} (the nearest entity whose class name contains it), {@code dig x y z face ticks},
  * {@code click slot button shift}, {@code close}, {@code drop}, {@code chat text}, {@code trace label};
@@ -57,7 +58,7 @@ final class ProofScript {
         ClientPlayerEntity p = mc.player;
         switch (w[1]) {
             case "move":
-                p.setPositionAndAngles(d(w[2]), d(w[3]), d(w[4]), p.yaw, p.pitch);
+                p.setPositionAndAngles(at(w[2], p.x), at(w[3], p.y), at(w[4], p.z), p.yaw, p.pitch);
                 break;
             case "look":
                 p.yaw = (float) d(w[2]);
@@ -132,6 +133,11 @@ final class ProofScript {
             throw new IllegalStateException("no slot with item " + id + " in " + p.menu.getClass().getName());
         }
         return found;
+    }
+
+    /** A coordinate, or with {@code ~} the player's own plus an offset ({@code ~}, {@code ~8}, {@code ~-2.5}). */
+    private static double at(String s, double now) {
+        return !s.startsWith("~") ? d(s) : s.length() == 1 ? now : now + d(s.substring(1));
     }
 
     private static double d(String s) {
