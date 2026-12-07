@@ -14,9 +14,10 @@ import net.minecraft.client.SurvivalInteractionManager;
  * Overview pictures of a world in a windowed client: {@code worldkit.open=WORLD} opens that save from
  * the title screen, then each line {@code LABEL X Y Z YAW PITCH} of {@code worldkit.shots} holds the
  * player at that pose (no gravity: the pose is set every tick) for {@code worldkit.shot-ticks} ticks,
- * so the chunks around it render, and saves a picture of the frame (at noon of the next day, with the
- * window treated as unfocused so a display without a window manager does not pause the game); the process ends after the last
- * one. Pictures land in the game directory's {@code screenshots/}.
+ * so the chunks around it render, and saves a picture of the frame. The clock is held at noon every
+ * tick (a pack may move it), and the window counts as unfocused so a display without a window
+ * manager does not pause the game. The process ends after the last picture; pictures land in the
+ * game directory's {@code screenshots/}.
  */
 final class Shots {
     private final List<String[]> poses = new ArrayList<>();
@@ -25,6 +26,7 @@ final class Shots {
     private int title;
     private int index;
     private int held;
+    private long noon = -1;
 
     Shots(String world, Path file, int hold) throws IOException {
         this.world = world;
@@ -50,9 +52,10 @@ final class Shots {
         if (mc.player == null || index >= poses.size()) {
             return index >= poses.size();
         }
-        if (index == 0 && held == 0) {
-            mc.world.setTime(mc.world.getTime() / 24000 * 24000 + 24000 + 6000);
+        if (noon < 0) {
+            noon = mc.world.getTime() / 24000 * 24000 + 24000 + 6000;
         }
+        mc.world.setTime(noon);
         mc.focused = false;
         if (mc.screen != null) {
             mc.openScreen(null);
