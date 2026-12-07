@@ -101,7 +101,7 @@ public final class HostBridge implements HostHooks {
     @Override
     public void mobSpawns(Object world) {
         Host host = Host.running;
-        if (host != null && host.world == world && settings.dedicated()) {
+        if (host != null && host.realms.of((net.minecraft.world.World) world) != null && settings.dedicated()) {
             Access.world_hostile_spawns_set(world, settings.spawnMonsters);
             Access.world_peaceful_spawns_set(world, settings.spawnAnimals);
         }

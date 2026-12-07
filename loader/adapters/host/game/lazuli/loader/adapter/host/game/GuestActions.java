@@ -88,6 +88,9 @@ final class GuestActions {
         }
         SurvivalInteractionManager manager = manager(g);
         if (action == 1) {
+            if (!g.host.settings.pvp && target instanceof net.minecraft.entity.mob.player.PlayerEntity) {
+                return;
+            }
             g.host.as(p, () -> manager.attackEntity(p, target));
         } else {
             g.lastUse = Use.entity(targetId);
