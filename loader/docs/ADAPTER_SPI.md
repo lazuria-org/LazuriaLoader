@@ -80,6 +80,7 @@ when that class is a Beta ModLoader mod: a class that declares `load()` and `get
 
 | Step | Core does | Adapter sees |
 | --- | --- | --- |
+| 0. pre-discovery | the launch entry runs its pre-discovery steps before Knot (below) | nothing |
 | 1. discover | lists `mods/` and the jar-mod list (below), hashes every archive | nothing |
 | 2. classify | asks every adapter, in priority order, about every archive | `classify` |
 | 3. configure | calls each adapter in priority order | `configure`: register transforms, remaps, class path, listeners |
@@ -102,6 +103,14 @@ Sources, in this order:
    archives in version 1.
 3. Host-owned archives (Fabric mods with a `fabric.mod.json`) are listed with origin `HOST`. They
    are never offered to `classify`; adapters may read them through `AdapterContext.archives()`.
+
+Pre-discovery: before Knot discovers Fabric mods, the launch entry runs `lazuli.loader.launch.PreDiscovery`
+steps (its own, then any `ServiceLoader` provider on the launch class path). A step may withhold a
+`mods/` archive that an adapter starts itself, not as a Fabric mod: Fabric skips it by its
+`fabric.mod.json` id (`fabric.debug.disableModIds`), the system property
+`lazuli.loader.launch.withheld` lists it as `owner=path`, and the core offers it to `classify` with
+origin `MODS` even though it has a `fabric.mod.json`. The launch entry's own step asks the player's
+JarModAgent (`SpecialPatcher.handleSpecialMod`) which archives the agent starts itself.
 
 `Archive` gives the file name, path, SHA-256, origin, install order, sorted entry names and entry
 bytes. Archives are read-only. `AdapterContext.derive(fileName, entries[, source])` builds a `DERIVED`
@@ -183,6 +192,13 @@ Jar-mods are applied as the player installed them, the original loaders included
   join the class path. The transformers name official members, so the adapter needs the official
   runtime namespace (fatal `jarmodagent.names` otherwise). Agent initializers
   (`JarModAgent-Initializers`) are reported, not run.
+  It also claims the archives the pre-discovery step withheld for it (kind `jarmodagent-special`)
+  and starts them as the agent does: each goes to the agent's `SpecialPatcher.handleSpecialMod`,
+  then `postHandle` runs with an `Instrumentation` stand-in whose system class path is a class
+  loader of the adapter's (looking in its own archives first, so an archive's own libraries win),
+  and the special transformers it built run over every game class, fed the dotted name, as one
+  `PATCH` transform. The archives join the game's class path for the classes patched code calls
+  (fatal `jarmodagent.special` when the agent cannot start them).
 
 Code written for the official names sees official names. `Mappings.reflectionNames("official")`
 is a `PATCH` transform the adapters register over the classes they add or replace (`null` when the

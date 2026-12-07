@@ -12,8 +12,7 @@ Settings come from two files in the game directory, one rule each, then from
   official server reads it: a missing file or key gets the official default written back.
   `server-ip`, `server-port`, `level-name`, `level-seed` (a number, else the text's hash, empty is
   random), `max-players`, `view-distance` (3 to 15 here), `white-list`, `pvp`, `spawn-monsters`,
-  `spawn-animals`, `allow-nether`, `online-mode` and `allow-flight` are read; the host does not
-  authenticate (`online-mode`) and does not enforce `allow-flight` yet.
+  `spawn-animals`, `allow-nether`, `online-mode` and `allow-flight` are read.
 - **`lazuria.toml`** holds the new keys, in `playtest.toml`'s TOML subset (strings, integers,
   booleans, arrays, `[table]` headers). An unknown key fails with its line and the nearest name. A
   LAN host may set the vanilla settings here too (`[host] port`, `view_distance`, ...); a dedicated
@@ -28,12 +27,14 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.packet` | `209` | packet id of the host side channel; must be free on every peer |
 | `host.chunks_per_tick` (`host.chunks-per-tick`) | `6` | chunks sent to a guest per tick |
 | `host.name` | `"Host"` | dedicated host: the client player's name |
-| `host.unload_chunks` | `false` | unload chunks no player sees (single player never does; some mods' block entities do not survive the reload) |
+| `host.unload_chunks` | `true` | unload chunks single player would keep frozen (below) |
 | `host.stats_every` | `1200` | ticks between load lines in the log; `0` for none |
 | `ids.extend`, `ids.extend_packet`, `ids.remap` | | wide block ids, below |
 | `commands.guest_commands` (`commands.guests`) | `false` | LAN: guests may run op commands, mod commands and plugin commands |
 | `commands.singleplayer` | `false` | the built-in commands in a single-player world that is not hosted |
 | `side_split.once` | `[]` | mod classes whose per-tick hook runs once, for the host's own player only |
+| `rcon.enabled`, `rcon.port`, `rcon.password` | `false`, `25575`, `""` | dedicated host: the remote console (below); it does not start without a password |
+| `host.online_mode`, `host.allow_flight` | `false`, `false` | LAN host only (a dedicated host reads `online-mode` and `allow-flight` from `server.properties`) |
 | `[command_owners]` `<cmd> = "minecraft" \| "mod:<id>" \| "plugin:<id>"` | | pins the owner an unqualified command goes to |
 
 Proof hooks (`host.script`, `host.trace`, `host.trace-box`, `host.trace-every`) are system
@@ -53,7 +54,11 @@ properties only.
   the send queue and while fewer than four packets wait in the chunk data queue, as the original
   server paces it. Sent together, the data could overtake its announcement and the guest would
   keep an empty chunk.
-- **Movement.** A guest's moves are checked as the original server checks them. Once the host
+- **Movement.** A guest's moves are checked as the original server checks them, including its
+  flying kick: with `allow-flight=false`, the 81st move in a row that leaves the player with only
+  air in its box (grown by 0.0625, reaching 0.55 lower) kicks it ("Flying is not enabled on this
+  server"); as on the official server, a long fall counts too. Flight rings and jetpacks need
+  `allow-flight=true`. Once the host
   places a guest (login, respawn, a correction, `tp`), its moves are ignored until its client echoes
   that place; at login and respawn the place goes out once the guest's own chunk has. A knockback
   reaches the guest once and is then spent, as the original server's player loses it to friction.
@@ -76,13 +81,19 @@ properties only.
   A loader's in-game tick hook (`BaseMod.OnTickInGame`) runs once for the host's own player, then
   once per guest when the mod's tick code, followed through the mod's own calls, reads the local
   player, uses the world and the open screen at most to check they are there, and calls no LWJGL;
-  the decision is logged per mod. During a guest's pass, mod calls to `Keyboard.isKeyDown` and
+  the decision is logged per mod. A hook that runs once still runs its player-only calls for each
+  guest: the calls it makes straight from its body, before any branch, to its own methods that the
+  same rule finds player-only, that return nothing and take only the mod and the hook's
+  `Minecraft` (logged as "runs once; per player: ..."). During a guest's pass, mod calls to `Keyboard.isKeyDown` and
   `Mouse.isButtonDown` answer "no": input stays on each player's own client.
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other
   dimensions with the player context on a guest who is there, and drops a world nobody has been in
-  for 30 s. Guests touch the blocks they stand in, as the official server's moves do (portals, webs,
+  for 30 s. When the LAN host's own player travels, the game moves to the host's world of that
+  dimension (or to the one it built, which the host then keeps) and the world it left stays loaded
+  and ticked for the guests in it; the home world is never dropped. A world with nobody in it is not
+  ticked: single player drops the world its player leaves. Guests touch the blocks they stand in, as the official server's moves do (portals, webs,
   cactus, mods' blocks). `allow-nether=false` keeps guests out of the Nether.
 - **Beds.** A guest's sleep and wake reach it and its watchers; the night passes when every player
   sleeps; a guest respawns in the home dimension at its own bed when the bed is still there.
@@ -90,9 +101,31 @@ properties only.
   `players/<name>.dat` with the world, as an original server keeps them. A guest's network world
   gets single-player storage of its own (`saves/lazuli-guest-<seed>`) for mods that keep per-world
   files.
-- **Chunks** (`host.unload_chunks = true`). Chunks outside every player's view (the host's own player keeps its render
-  distance) and, in the home world, outside the 128-block spawn area unload and save, up to 100 a
-  tick, as the official server drops unwatched chunks.
+- **Chunks** (`host.unload_chunks`, on by default). Single player never unloads a chunk in a
+  session, and it random-ticks only chunks near a player. A chunk is unloaded (and saved, up to 100
+  a tick) only when keeping it would change nothing single player could show: outside every
+  player's view (the host's own player keeps its render distance) and, in the home world, outside
+  the 128-block spawn area, holding no block entity, no entity and no scheduled tick. Single
+  player's chunk cache loads any chunk asked for (the official server's answers an unloaded one with
+  an empty chunk), so the world's cleanup of a block entity in an unloaded chunk would reload the
+  chunk and delete the block entity it had just loaded; the host sweeps those first.
+
+## Console and RCON
+
+A dedicated host's console reads standard input. On a terminal it gets a `> ` prompt with line
+editing, history (up and down) and tab completion (command names, then online players' names); log
+lines print above the prompt. From a pipe or a panel it reads plain lines, as the official server
+does.
+
+The remote console is off by default (Beta has none). With `[rcon] enabled = true` and a
+`password` in `lazuria.toml`, a dedicated host listens on `server-ip` at `rcon.port` (25575) for the
+RCON protocol later servers use: type 3 logs in, type 2 runs a console command, and the reply is
+every line the command logged or answered. Without a password it logs that RCON stays off.
+
+`online-mode=true` checks each name at `minecraft.net/game/checkserver.jsp`, as the official server
+does (the handshake answers a random key; a check that does not answer `YES` refuses the player with
+"Failed to verify username!"). That service no longer answers, so with online mode on every login
+fails; the host says so at start. A LAN host is offline unless `host.online_mode` is set.
 
 ## Commands
 
@@ -132,10 +165,7 @@ sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chu
 ## Known limits
 
 - The dedicated host is a client with no window: it needs a null-GL LWJGL on the class path.
-- The side split is a static rule: a mod whose tick hook mixes player effects with world work
-  runs once (player effects for the host's player only), and one whose player work hides behind a
-  game class runs once too; `side_split.once` can only narrow it.
-- When the LAN host's own player changes dimension the session ends for the guests (the other
-  dimensions are saved first).
+- The side split is a static rule: player effects a hook makes inline, among its world work, or
+  behind a branch or a game class, run for the host's player only; `side_split.once` can only
+  narrow it.
 - Sounds a mod plays on the host stay there; explosions reach guests as block changes only.
-- No RCON, console history or tab completion; no flight kick (`allow-flight`).
