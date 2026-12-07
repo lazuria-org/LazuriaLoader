@@ -39,7 +39,12 @@ final class Guest {
     long digStart;
     /** The menu class the guest's client says it has open, from the side channel. */
     String declaredMenu = "";
-    boolean clicksRefused;
+    /**
+     * Menus whose clicks are refused until the guest acknowledges the refusal (the action id it
+     * refused), one entry per menu as the official server keeps it per container: a menu the guest
+     * opens afterwards takes clicks.
+     */
+    final java.util.Map<net.minecraft.inventory.menu.InventoryMenu, Short> refused = new java.util.WeakHashMap<>();
     /**
      * What the guest's current action uses, so a menu it opens can be replayed on the guest's client:
      * {@link Use#BLOCK} x y z, {@link Use#ITEM} slot, {@link Use#ENTITY} id, or {@link Use#NONE}.

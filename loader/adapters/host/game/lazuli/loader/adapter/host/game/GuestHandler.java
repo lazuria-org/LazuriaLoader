@@ -141,8 +141,9 @@ final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleInventoryMenuConfirm(InventoryMenuConfirmPacket packet) {
-        if (playing() && packet.menuId == guest.player.menu.networkId) {
-            guest.clicksRefused = false;
+        Short action = playing() ? guest.refused.get(guest.player.menu) : null;
+        if (action != null && packet.menuId == guest.player.menu.networkId && packet.interactionId == action) {
+            guest.refused.remove(guest.player.menu);
         }
     }
 

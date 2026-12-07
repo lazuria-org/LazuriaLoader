@@ -23,7 +23,7 @@ final class GuestMenus {
     static void click(Guest g, InventoryMenuClickSlotPacket packet) {
         GuestPlayer p = g.player;
         InventoryMenu menu = p.menu;
-        if (packet.menuId != menu.networkId || g.clicksRefused) {
+        if (packet.menuId != menu.networkId || g.refused.containsKey(menu)) {
             return;
         }
         if (!g.declaredMenu.isEmpty() && !g.declaredMenu.equals(menu.getClass().getName())) {
@@ -50,7 +50,7 @@ final class GuestMenus {
 
     private static void refuse(Guest g, InventoryMenuClickSlotPacket packet) {
         g.send(new InventoryMenuConfirmPacket(packet.menuId, packet.interactionId, false));
-        g.clicksRefused = true;
+        g.refused.put(g.player.menu, packet.interactionId);
         g.player.sendContent(g.player.menu);
     }
 
