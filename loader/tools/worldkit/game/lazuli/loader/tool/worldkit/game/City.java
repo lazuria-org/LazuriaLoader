@@ -17,7 +17,8 @@ import net.minecraft.util.math.Vec3i;
 
 /**
  * Builds a layout file into the open world once: the flat base, the hub and its avenue, then each
- * district's lots in rows (a {@code museum} district gets one plot per archive), streets last so they cut through
+ * district's lots in rows (a {@code museum} district gets one plot per archive, a {@code fixtures}
+ * district the fixture files it lists, relative to the layout), streets last so they cut through
  * nothing. Writes {@code lots.json} (the lot metadata) and {@code build.log} to the output directory
  * and a marker into the world's data folder; a world that has the marker is left alone.
  */
@@ -70,7 +71,7 @@ final class City {
             int[] x = d.ints("x");
             Plan plan = new Plan(cx, cz, floor, x[0], x[1], d.num("start", 12), d.num("dir", 1), avenue);
             int before = lots.size();
-            if (d.str("kind", "museum").equals("museum")) {
+            if (d.str("kind", "").equals("museum")) {
                 Museum museum = new Museum(site, catalog, refs, d);
                 Map<String, String> titles = titles(layout, layoutFile);
                 for (String mod : museum.mods()) {
@@ -82,11 +83,21 @@ final class City {
                     plan.grow(lot);
                     lots.add(lot);
                 }
+            } else {
+                Fixtures fixtures = new Fixtures(site, refs);
+                for (Node f : d.list("fixtures")) {
+                    Node fixture = Node.read(layoutFile.resolveSibling(f.text()));
+                    Lot lot = Fixtures.lot(fixture, d.str("name", "fixtures").toLowerCase());
+                    lot.title = lot.name;
+                    plan.place(lot);
+                    fixtures.build(lot, fixture);
+                    lots.add(lot);
+                }
             }
             streets.addAll(plan.streets);
             Map<String, Object> dm = new LinkedHashMap<>();
             dm.put("name", d.str("name", "?"));
-            dm.put("kind", d.str("kind", "museum"));
+            dm.put("kind", d.str("kind", "fixtures"));
             dm.put("lots", lots.size() - before);
             dm.put("reach", plan.reach(cz));
             districts.add(dm);

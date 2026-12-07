@@ -29,8 +29,8 @@ import lazuli.loader.spi.Side;
  * values, items, entities, block entities, recipes), each entry attributed to the archive whose class
  * the game loaded;
  * <li>{@code worldkit.city=LAYOUT}: build a test world from a layout file (a flat base, roads and
- * signs, one plot per archive with each of its blocks, containers and entities), once per world,
- * and write the lot metadata;
+ * signs, one plot per archive with each of its blocks, containers and entities, and curated fixtures
+ * from data files), once per world, and write the lot metadata;
  * </ul>
  * Nothing here names a mod: what a world holds comes from the registries and from data files.
  */

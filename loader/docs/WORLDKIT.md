@@ -43,7 +43,9 @@ whose class holds the object in a static field.
   "districts": [
     {"name": "Museum", "where": "north", "kind": "museum", "dir": -1, "start": 12, "x": [-295, 295],
      "plot_width": 34, "fill_slots": 9, "fill_count": 4, "skip": ["game"], "skip_entities": [],
-     "power": [{"mod": "ARCHIVE", "block": "class:Name", "meta": 0, "fuel": {"item": "263", "count": 64, "slot": 1}}]}
+     "power": [{"mod": "ARCHIVE", "block": "class:Name", "meta": 0, "fuel": {"item": "263", "count": 64, "slot": 1}}]},
+    {"name": "Industrial", "kind": "fixtures", "dir": 1, "start": 12, "x": [3, 295],
+     "fixtures": ["fixtures/a.json"]}
   ]
 }
 ```
@@ -77,10 +79,32 @@ must save and tick once, and every entity must tick three times and save, or it 
 recorded: one broken object never stops the build or breaks a later save. A block of a
 block-entity class left without one (placed in a way its mod never places it) is removed as well.
 
+### Fixture files
+
+```json
+{"name": "a", "group": "power", "notes": "...", "size": [13, 3],
+ "ops": [{"op": "use", "at": [1, 1, 0], "item": "class:Name", "damage": 0, "yaw": 0}],
+ "stations": [{"at": [10, 1, 0], "role": "harvest", "slots": [2]}],
+ "expect": [{"at": [10, 1, 0], "slot": 2, "item": "key:item.x", "min": 1, "within": 2400}],
+ "conserve": {"in": ["15"], "out": ["key:item.x"], "rule": "..."},
+ "boundary": [0, 0, -1, 12, 3, 2]}
+```
+
+Positions are lot coordinates `[u, y, v]`: `u` along the street, `v` away from it (row 0 is the
+front row), `y = 1` the first block above the floor. Blocks and items are named by reference: a
+number or `id:N`, `key:TRANSLATION_KEY`, or `class:NAME` (simple or dotted runtime name; lowest id
+wins). Ops: `set` (at, block, meta, quiet), `fill` and `outline` (from, to, block, meta, quiet),
+`use` (at, item, damage, yaw: the item's own placement code, as a player's right click on the block
+below), `put` (at, slot, item, damage, count), `entity` (at, key, yaw), `sign` (at, lines), `fire`
+(at). Every other key passes through to the lot metadata, positions converted to world coordinates
+and item references to ids. Station roles: `operate` (watch_ticks), `feed` (slot, item, count),
+`take` (slot), `harvest` (slots), `build` (item); `together: true` makes contention.
+
 ## `lots.json`
 
 `format` (`worldkit-lots 1`), `name`, `center`, `spawn`, `floor`, `districts`, `summary` and one
 `lots` entry per lot, one per line: `name`, `kind`, `mod`, `title`, `bounds` (world box, fence
 included, 8 high), `street_z`, `dir`, `front`, `stations` (each: `pos`, `block`, `meta`, `role`,
-`post`, `path`), `entities` (key, position, spawn status), `facts` (counts), `failures` (first 50) and
+`post`, `path`, plus the fixture's keys), `entities` (key, position, spawn status), `facts` (counts,
+and a fixture's `expect`, `conserve`, `boundary`, `notes`), `failures` (first 50) and
 `failure_count`.
