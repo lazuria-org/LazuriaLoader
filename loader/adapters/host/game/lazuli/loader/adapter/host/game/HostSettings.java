@@ -40,6 +40,8 @@ final class HostSettings {
     final String sideSplitOnce;
     final String name;
     final int statsEvery;
+    /** {@code online-mode}: names are checked with the session server, as the official server checks them. */
+    final boolean onlineMode;
     final Diagnostics diagnostics;
 
     HostSettings(Environment env, Diagnostics diagnostics) {
@@ -75,6 +77,7 @@ final class HostSettings {
         sideSplitOnce = env.property("side-split.once", "");
         name = env.property("host.name", "Host");
         statsEvery = Integer.parseInt(env.property("host.stats-every", "1200"));
+        onlineMode = flag(env, "host.online-mode", false);
         this.diagnostics = diagnostics;
     }
 

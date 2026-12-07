@@ -50,13 +50,13 @@ final class GuestHandler extends PacketHandler {
     public void handleHandshake(HandshakePacket packet) {
         if (guest.player == null && !guest.closed) {
             guest.name = packet.key;
-            guest.send(new HandshakePacket("-"));
+            guest.send(new HandshakePacket(OnlineMode.handshake(guest)));
         }
     }
 
     @Override
     public void handleLogin(LoginPacket packet) {
-        if (guest.player == null && !guest.closed) {
+        if (guest.player == null && !guest.closed && OnlineMode.admit(guest, packet)) {
             guest.host.logins.login(guest, packet);
         }
     }

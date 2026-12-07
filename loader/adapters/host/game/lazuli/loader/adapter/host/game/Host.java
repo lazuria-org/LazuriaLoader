@@ -61,6 +61,7 @@ final class Host {
             entities.add((Entity) e);
         }
         this.net = settings.hosting() ? new HostNet(this) : null;
+        OnlineMode.announce(this);
     }
 
     static void tick(Minecraft mc, HostSettings settings) {
@@ -132,6 +133,7 @@ final class Host {
     private void handle(Guest g) {
         try {
             g.connection.tick();
+            OnlineMode.poll(g);
             if (g.player == null && !g.closed && ++g.loginTicks >= 600) {
                 g.kick("Took too long to log in");
             }
