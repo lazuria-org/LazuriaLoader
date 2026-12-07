@@ -275,12 +275,12 @@ final class Host {
         }
     }
 
-    /** {@code save-all}: every guest's file, then the world. */
+    /** {@code save-all}: every guest's file, the game's world (with level.dat), then the host's other worlds. */
     void saveAll() {
         for (Guest g : playing()) {
             files.save(g.player);
         }
-        world.save(true, null);
+        realms.game.world.save(true, null);
         realms.saveOthers();
     }
 }
