@@ -36,7 +36,7 @@ final class GuestMenus {
                 && menu.getSlot(packet.slot) instanceof CraftingResultSlot;
         ItemStack[] result = new ItemStack[1];
         g.host.as(p, () -> result[0] = menu.onClickSlot(packet.slot, packet.clickData, packet.quickMove, p));
-        if (ItemStack.matches(packet.item, result[0])) {
+        if (WireStacks.same(packet.item, result[0])) {
             g.send(new InventoryMenuConfirmPacket(packet.menuId, packet.interactionId, true));
             p.quantityOnly = true;
             menu.updateListeners();

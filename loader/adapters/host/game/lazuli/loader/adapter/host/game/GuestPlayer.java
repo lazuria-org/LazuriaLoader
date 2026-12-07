@@ -41,6 +41,8 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     final Guest guest;
     /** Slot changes the guest already predicted (a click it sent) are not echoed. */
     boolean quantityOnly;
+    /** What the guest's client was last sent per slot, compared as the protocol carries stacks. */
+    final WireStacks sent = new WireStacks();
     private int windowId;
 
     /**
@@ -286,6 +288,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
             content.items[i] = ItemStack.copyOf(items.get(i));
         }
         guest.send(content);
+        sent.sentAll(opened);
         sendCursor();
     }
 
@@ -295,7 +298,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void onSlotChanged(InventoryMenu changed, int slot, ItemStack stack) {
-        if (changed.getSlot(slot) instanceof CraftingResultSlot || quantityOnly) {
+        if (!sent.changed(changed, slot, stack) || changed.getSlot(slot) instanceof CraftingResultSlot || quantityOnly) {
             return;
         }
         guest.send(slotPacket(changed.networkId, slot, stack));
