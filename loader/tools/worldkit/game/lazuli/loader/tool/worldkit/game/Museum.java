@@ -3,12 +3,13 @@ package lazuli.loader.tool.worldkit.game;
 import java.util.ArrayList;
 import java.util.List;
 import lazuli.loader.tool.worldkit.Node;
+import net.minecraft.block.BlockWithBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.inventory.Inventory;
 
 /**
  * One museum plot per archive, built from the registry alone: a front row of the archive's container
- * blocks (the stations), then one row per block id with each variant two blocks apart
+ * blocks (the stations: each block-entity block whose placed block entity holds items), then one row per block id with each variant two blocks apart
  * and a sign naming the id, then the archive's items that place something when used on the floor,
  * then a glass pen per entity under a glowstone roof. A block with an item shows each distinct damage
  * value of that item, placed by the item's own code (which makes its block entity and orientation);
@@ -91,14 +92,19 @@ final class Museum {
         }
         int u = 2;
         for (Catalog.BlockKind k : blocks) {
-            if (k.blockEntity != null && Inventory.class.isAssignableFrom(k.blockEntity) && u < lot.width - 1
-                    && !k.material.equals("liquid")) {
-                if (cell(lot, k, k.metas.get(0), u, 0)) {
-                    lot.station(u, 1, 0, k.id, site.world.getBlockMetadata(lot.x(u), lot.y(1), lot.z(0)), "container").put("block_entity",
-                            catalog.blockEntityKey(k.blockEntity));
-                }
-                u += 2;
+            if (!(k.block instanceof BlockWithBlockEntity) || u >= lot.width - 1 || k.material.equals("liquid")) {
+                continue;
             }
+            if (cell(lot, k, variants(k).get(0), u, 0)) {
+                BlockEntity be = site.world.getBlockEntity(lot.x(u), lot.y(1), lot.z(0));
+                if (be instanceof Inventory) {
+                    lot.station(u, 1, 0, k.id, site.world.getBlockMetadata(lot.x(u), lot.y(1), lot.z(0)), "container")
+                            .put("block_entity", catalog.blockEntityKey(be.getClass()));
+                    u += 2;
+                    continue;
+                }
+            }
+            site.clear(lot.x(u), lot.y(1), lot.z(0));
         }
         int v = 3;
         int variants = 0;
