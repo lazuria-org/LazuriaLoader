@@ -188,7 +188,8 @@ final class Site {
     }
 
     /**
-     * Whether the block entity at a spot saves; one that throws would stop every later world save, so
+     * Whether the block entity at a spot ticks once and then saves (in that order, as the world first
+ * meets a new one); one that throws would stop every later world save, so
      * the block is removed and the failure recorded. A block of a block-entity class left without one
      * (placed in a way the mod never places it) is removed too: its renderer or tick may assume it.
      */
@@ -212,8 +213,8 @@ final class Site {
             return true;
         }
         try {
-            be.writeNbt(new NbtCompound());
             be.tick();
+            be.writeNbt(new NbtCompound());
             return true;
         } catch (RuntimeException | LinkageError error) {
             fail(what + " block entity", x, y, z, error);
