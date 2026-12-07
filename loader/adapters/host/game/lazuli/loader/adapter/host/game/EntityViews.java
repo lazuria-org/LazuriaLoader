@@ -8,21 +8,16 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Set;
 import lazuli.loader.hooks.b173.Access;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.data.SyncedData;
-import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.EntityDataPacket;
 import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.network.packet.EntityEventPacket;
 import net.minecraft.network.packet.EntityPickupPacket;
-import net.minecraft.network.packet.EntityTeleportPacket;
 import net.minecraft.network.packet.EntityVelocityPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.RemoveEntityPacket;
@@ -31,31 +26,14 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * The host's entity tracker: which guest sees which entity, by the original tracker's range and
- * update interval per kind. A guest gets the spawn when the entity comes in range, then absolute
- * moves, velocity, synced data, rider and equipment changes, and the removal.
+ * update interval per kind ({@link TrackedEntity}). A guest gets the spawn when the entity comes in
+ * range, then relative moves and looks (a teleport now and then), velocity, synced data, rider and
+ * equipment changes, and the removal.
  */
 final class EntityViews {
     private final Host host;
     private final net.minecraft.world.World world;
-    private final Map<Integer, Tracked> tracked = new LinkedHashMap<>();
-
-    private static final class Tracked {
-        final Entity entity;
-        final int range;
-        final int interval;
-        final Set<Guest> watchers = new LinkedHashSet<>();
-        int[] at = new int[5];
-        double[] velocity = new double[3];
-        byte[] data;
-        int vehicle = -1;
-        int[] equipment = new int[10];
-
-        Tracked(Entity entity, int range, int interval) {
-            this.entity = entity;
-            this.range = range;
-            this.interval = interval;
-        }
-    }
+    private final Map<Integer, TrackedEntity> tracked = new LinkedHashMap<>();
 
     EntityViews(Host host, net.minecraft.world.World world) {
         this.host = host;
@@ -69,13 +47,12 @@ final class EntityViews {
 
     void add(Entity e) {
         if (e != host.hidden && !tracked.containsKey(e.networkId)) {
-            int[] kind = kind(e);
-            tracked.put(e.networkId, new Tracked(e, kind[0], kind[1]));
+            tracked.put(e.networkId, new TrackedEntity(e));
         }
     }
 
     void remove(Entity e) {
-        Tracked t = tracked.remove(e.networkId);
+        TrackedEntity t = tracked.remove(e.networkId);
         if (t != null) {
             RemoveEntityPacket packet = removal(e.networkId);
             for (Guest g : t.watchers) {
@@ -85,33 +62,19 @@ final class EntityViews {
     }
 
     Entity byId(int id) {
-        Tracked t = tracked.get(id);
+        TrackedEntity t = tracked.get(id);
         return t == null ? null : t.entity;
     }
 
     void forget(Guest guest) {
-        for (Tracked t : tracked.values()) {
+        for (TrackedEntity t : tracked.values()) {
             t.watchers.remove(guest);
         }
     }
 
-    /** Range and interval as the original tracker sets them per kind. */
-    private static int[] kind(Entity e) {
-        if (e instanceof PlayerEntity) {
-            return new int[] {512, 2};
-        }
-        if (e instanceof ItemEntity) {
-            return new int[] {64, 20};
-        }
-        if (e instanceof PaintingEntity) {
-            return new int[] {160, Integer.MAX_VALUE};
-        }
-        return new int[] {160, 3};
-    }
-
     void tick() {
         int limit = host.settings.viewDistance * 16;
-        for (Tracked t : new ArrayList<>(tracked.values())) {
+        for (TrackedEntity t : new ArrayList<>(tracked.values())) {
             Entity e = t.entity;
             for (Guest g : host.playingIn(world)) {
                 double dx = g.player.x - e.x;
@@ -125,13 +88,15 @@ final class EntityViews {
                     g.send(removal(e.networkId));
                 }
             }
-            if (t.interval != Integer.MAX_VALUE && host.ticks % t.interval == 0) {
+            if (t.due()) {
                 update(t);
+            } else {
+                knockback(t);
             }
         }
     }
 
-    private void spawn(Tracked t, Guest g) {
+    private void spawn(TrackedEntity t, Guest g) {
         Packet spawn = SpawnPackets.of(t.entity);
         if (spawn == null) {
             return;
@@ -148,37 +113,16 @@ final class EntityViews {
         }
     }
 
-    private void update(Tracked t) {
+    /** The original tracker's update: movement and velocity ({@link TrackedEntity}), synced data, rider, equipment. */
+    private void update(TrackedEntity t) {
         Entity e = t.entity;
-        int[] at = {MathHelper.floor(e.x * 32.0), MathHelper.floor(feet(e) * 32.0), MathHelper.floor(e.z * 32.0),
-            MathHelper.floor(e.yaw * 256.0f / 360.0f), MathHelper.floor(e.pitch * 256.0f / 360.0f)};
-        if (!Arrays.equals(at, t.at)) {
-            t.at = at;
-            EntityTeleportPacket move = new EntityTeleportPacket();
-            move.id = e.networkId;
-            move.x = at[0];
-            move.y = at[1];
-            move.z = at[2];
-            move.yaw = (byte) at[3];
-            move.pitch = (byte) at[4];
+        Packet velocity = t.velocity();
+        if (velocity != null) {
+            send(t, velocity, false);
+        }
+        Packet move = t.move();
+        if (move != null) {
             send(t, move, false);
-        }
-        double dv = Math.abs(e.velocityX - t.velocity[0]) + Math.abs(e.velocityY - t.velocity[1])
-                + Math.abs(e.velocityZ - t.velocity[2]);
-        if (!(e instanceof PlayerEntity) && dv > 0.02) {
-            t.velocity = new double[] {e.velocityX, e.velocityY, e.velocityZ};
-            send(t, new EntityVelocityPacket(e), false);
-        }
-        if (e.damaged) {
-            e.damaged = false;
-            send(t, new EntityVelocityPacket(e), true);
-        }
-        if (e instanceof GuestPlayer) {
-            // the guest's client owns its motion: a knockback is sent once, then spent, as the
-            // original server's player loses it to friction; kept, every later hit would add to it
-            e.velocityX = 0.0;
-            e.velocityY = 0.0;
-            e.velocityZ = 0.0;
         }
         byte[] data = serialize(e.getSyncedData());
         if (t.data != null && !Arrays.equals(data, t.data)) {
@@ -205,9 +149,27 @@ final class EntityViews {
                 }
             }
         }
+        t.sent();
+        knockback(t);
     }
 
-    private static void send(Tracked t, Packet packet, boolean self) {
+    /** Every tick, as the original tracker: a hit's velocity to everyone, the entity included. */
+    private void knockback(TrackedEntity t) {
+        Entity e = t.entity;
+        if (e.damaged) {
+            e.damaged = false;
+            send(t, new EntityVelocityPacket(e), true);
+        }
+        if (e instanceof GuestPlayer) {
+            // the guest's client owns its motion: a knockback is sent once, then spent, as the
+            // original server's player loses it to friction; kept, every later hit would add to it
+            e.velocityX = 0.0;
+            e.velocityY = 0.0;
+            e.velocityZ = 0.0;
+        }
+    }
+
+    private static void send(TrackedEntity t, Packet packet, boolean self) {
         for (Guest g : t.watchers) {
             g.send(packet);
         }
@@ -218,7 +180,7 @@ final class EntityViews {
 
     /** A packet to everyone who sees the entity, and to the entity itself when it is a guest. */
     void toWatchers(Entity e, Packet packet, boolean self) {
-        Tracked t = tracked.get(e.networkId);
+        TrackedEntity t = tracked.get(e.networkId);
         if (t != null) {
             send(t, packet, self);
         }
