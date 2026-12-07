@@ -11,6 +11,7 @@ import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.world.MultiplayerWorld;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.nbt.NbtCompound;
@@ -188,11 +189,22 @@ final class GuestSync {
         return true;
     }
 
-    /** Each tick: tells the host which menu this client has open, when it changed. */
+    /**
+     * Each tick: drops the items this client's own world code put down (a single-player mod's block
+     * entity ticking here, a pipe dropping what it carries), since items are the host's: the host
+     * sends every item there is. Then tells the host which menu this client has open, when it changed.
+     */
     static void tick(Minecraft mc) {
         if (!joined || !(mc.world instanceof MultiplayerWorld) || mc.player == null) {
             joined &= mc.world instanceof MultiplayerWorld;
             return;
+        }
+        MultiplayerWorld world = (MultiplayerWorld) mc.world;
+        for (Object o : ((java.util.List<?>) world.entities).toArray()) {
+            Entity e = (Entity) o;
+            if (e instanceof ItemEntity && world.getEntity(e.networkId) != e) {
+                world.removeEntity(e);
+            }
         }
         InventoryMenu open = mc.player.menu;
         if (open != declared) {
