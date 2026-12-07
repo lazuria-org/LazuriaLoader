@@ -17,7 +17,9 @@ import net.minecraft.world.chunk.WorldChunk;
  * guests explore. Once a second, every loaded chunk outside each player's view (the host's own
  * player keeps its render distance) and, in the home world, outside the spawn area (128 blocks, as
  * the official server keeps it) is queued in the cache's own unload set; the cache unloads up to
- * 100 a tick, saving each. {@code host.unload_chunks = false} turns this off.
+ * 100 a tick, saving each. Off by default ({@code host.unload_chunks = true} turns it on): single
+ * player never unloads a chunk in a session, and some mods' block entities do not survive the
+ * round trip (a block entity rebuilt on load can recurse until the stack overflows).
  */
 final class ChunkUnloader {
     private static final int SPAWN = 128;

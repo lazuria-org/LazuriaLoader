@@ -28,7 +28,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.packet` | `209` | packet id of the host side channel; must be free on every peer |
 | `host.chunks_per_tick` (`host.chunks-per-tick`) | `6` | chunks sent to a guest per tick |
 | `host.name` | `"Host"` | dedicated host: the client player's name |
-| `host.unload_chunks` | `true` | unload chunks no player sees |
+| `host.unload_chunks` | `false` | unload chunks no player sees (single player never does; some mods' block entities do not survive the reload) |
 | `host.stats_every` | `1200` | ticks between load lines in the log; `0` for none |
 | `ids.extend`, `ids.extend_packet`, `ids.remap` | | wide block ids, below |
 | `commands.guest_commands` (`commands.guests`) | `false` | LAN: guests may run op commands, mod commands and plugin commands |
@@ -90,7 +90,7 @@ properties only.
   `players/<name>.dat` with the world, as an original server keeps them. A guest's network world
   gets single-player storage of its own (`saves/lazuli-guest-<seed>`) for mods that keep per-world
   files.
-- **Chunks.** Chunks outside every player's view (the host's own player keeps its render
+- **Chunks** (`host.unload_chunks = true`). Chunks outside every player's view (the host's own player keeps its render
   distance) and, in the home world, outside the 128-block spawn area unload and save, up to 100 a
   tick, as the official server drops unwatched chunks.
 
