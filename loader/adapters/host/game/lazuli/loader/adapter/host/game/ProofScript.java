@@ -10,7 +10,8 @@ import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
  * Scripted actions, one per line: {@code <tick> <action> <arguments>}, ticks counted from the first
  * tick this client is in a world. Actions go through the client's own interaction manager, so the
  * same line plays in single player and, as packets, on a guest. Actions: {@code move x y z},
- * {@code look yaw pitch}, {@code select slot}, {@code use x y z face}, {@code dig x y z face ticks},
+ * {@code look yaw pitch}, {@code select slot}, {@code use x y z face}, {@code useitem} (the held item in
+ * the air), {@code interact class} (the nearest entity whose class name contains it), {@code dig x y z face ticks},
  * {@code click slot button shift}, {@code close}, {@code drop}, {@code chat text}, {@code trace label};
  * by item rather than slot: {@code hold id} (the hotbar slot holding it), {@code clickitem id button shift
  * first|last} and {@code clickempty first|last} (the first or last such slot of the open menu).
@@ -67,6 +68,17 @@ final class ProofScript {
                 break;
             case "use":
                 im.useBlock(p, mc.world, p.inventory.getSelectedItem(), i(w[2]), i(w[3]), i(w[4]), i(w[5]));
+                break;
+            case "useitem":
+                if (p.inventory.getSelectedItem() != null) {
+                    im.useItem(p, mc.world, p.inventory.getSelectedItem());
+                }
+                break;
+            case "interact":
+                net.minecraft.entity.Entity target = nearest(mc, p, w[2]);
+                if (target != null) {
+                    im.interactEntity(p, target);
+                }
                 break;
             case "dig":
                 im.startMiningBlock(i(w[2]), i(w[3]), i(w[4]), i(w[5]));
@@ -128,5 +140,17 @@ final class ProofScript {
 
     private static int i(String s) {
         return Integer.parseInt(s);
+    }
+
+    private static net.minecraft.entity.Entity nearest(Minecraft mc, ClientPlayerEntity p, String kind) {
+        net.minecraft.entity.Entity best = null;
+        for (Object o : mc.world.entities) {
+            net.minecraft.entity.Entity e = (net.minecraft.entity.Entity) o;
+            boolean match = e != p && e.getClass().getName().toLowerCase().contains(kind.toLowerCase());
+            if (match && p.squaredDistanceTo(e) < 36.0 && (best == null || p.squaredDistanceTo(e) < p.squaredDistanceTo(best))) {
+                best = e;
+            }
+        }
+        return best;
     }
 }

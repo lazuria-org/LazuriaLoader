@@ -1,0 +1,25 @@
+package lazuli.loader.adapter.host.game;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+/** {@code server.log} of a dedicated host, in the official server's line format. */
+final class ServerLog {
+    private ServerLog() {
+    }
+
+    static void write(Path gameDir, String message) {
+        String line = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) + " [INFO] " + message + "\n";
+        try {
+            Files.write(gameDir.resolve("server.log"), line.getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND);
+        } catch (IOException error) {
+            System.out.println("[host] cannot write server.log: " + error);
+        }
+    }
+}

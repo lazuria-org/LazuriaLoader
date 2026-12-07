@@ -54,7 +54,7 @@ public final class LoaderCore {
 
     private LoaderCore(Host host) throws IOException {
         this.host = host;
-        this.environment = host.environment();
+        this.environment = lazuli.loader.core.config.ConfiguredEnvironment.of(host.environment());
         this.report = new Report(environment.gameDir());
         String official = environment.side() == Side.SERVER ? "serverOfficial" : "clientOfficial";
         this.mappings = new RuntimeMappings(host.runtimeNamespace(), official, host::gameClassBytes,

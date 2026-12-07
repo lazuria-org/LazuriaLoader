@@ -63,12 +63,13 @@ public final class DedicatedHost extends Minecraft {
     }
 
     public static void main(String[] args) {
-        String world = System.getProperty("lazuli.loader.host.world", "world");
-        long seed = Long.getLong("lazuli.loader.host.seed", 0L);
+        lazuli.loader.spi.Environment env = lazuli.loader.core.config.ConfiguredEnvironment.active();
+        String world = env.property("host.world", "world");
+        long seed = HostSettings.seed(env.property("host.seed", ""));
         Canvas canvas = new Canvas();
         canvas.setSize(854, 480);
         DedicatedHost game = new DedicatedHost(canvas, world, seed);
-        game.session = new Session(System.getProperty("lazuli.loader.host.name", "Host"), "-");
+        game.session = new Session(env.property("host.name", "Host"), "-");
         Thread thread = new Thread(game, "Minecraft main thread");
         thread.setPriority(10);
         thread.setUncaughtExceptionHandler((failed, error) -> {

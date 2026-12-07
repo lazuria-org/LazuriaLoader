@@ -43,7 +43,7 @@ final class GuestSync {
                 spawn(world, in.readInt(), SyncPacket.readNbt(in));
                 return;
             case SyncPacket.MENU:
-                menu(world, in.readInt(), in.readUTF(), new int[] {in.readInt(), in.readInt(), in.readInt()});
+                menu(world, in.readInt(), in.readUTF(), new int[] {in.readInt(), in.readInt(), in.readInt(), in.readInt()});
                 return;
             default:
                 settings.diagnostics.log(Severity.WARNING, "host side channel kind " + kind + " ignored");
@@ -103,12 +103,14 @@ final class GuestSync {
             return;
         }
         InventoryMenu open = minecraft.player.menu;
-        if (!open.getClass().getName().equals(menuClass) && use[1] >= 0) {
+        if (!open.getClass().getName().equals(menuClass) && use[0] != Use.NONE_KIND) {
             replay(world, use);
             open = minecraft.player.menu;
         }
         if (open.getClass().getName().equals(menuClass)) {
             open.networkId = windowId;
+            settings.diagnostics.log(Severity.INFO, "host menu " + menuClass + " window " + windowId + " (use kind "
+                    + use[0] + ")");
             return;
         }
         settings.diagnostics.log(Severity.WARNING, "host opened " + menuClass + " but this client has "
@@ -127,16 +129,27 @@ final class GuestSync {
         }
     }
 
+    /** The action that opened the host's menu, run here as single player runs it: a block, an item or an entity. */
     private static void replay(MultiplayerWorld world, int[] use) {
-        int id = world.getBlock(use[0], use[1], use[2]);
-        net.minecraft.block.Block block = id > 0 && id < net.minecraft.block.Block.BY_ID.length
-                ? net.minecraft.block.Block.BY_ID[id] : null;
-        if (block == null) {
-            return;
-        }
+        net.minecraft.client.entity.mob.player.ClientPlayerEntity player = minecraft.player;
         world.isMultiplayer = false;
         try {
-            block.use(world, use[0], use[1], use[2], minecraft.player);
+            if (use[0] == Use.BLOCK) {
+                int id = world.getBlock(use[1], use[2], use[3]);
+                if (id > 0 && id < net.minecraft.block.Block.BY_ID.length && net.minecraft.block.Block.BY_ID[id] != null) {
+                    net.minecraft.block.Block.BY_ID[id].use(world, use[1], use[2], use[3], player);
+                }
+            } else if (use[0] == Use.ITEM && use[1] >= 0 && use[1] < player.inventory.items.length) {
+                net.minecraft.item.ItemStack stack = player.inventory.items[use[1]];
+                if (stack != null) {
+                    stack.startUsing(world, player);
+                }
+            } else if (use[0] == Use.ENTITY) {
+                Entity entity = world.getEntity(use[1]);
+                if (entity != null) {
+                    entity.interact(player);
+                }
+            }
         } finally {
             world.isMultiplayer = true;
         }
@@ -150,7 +163,10 @@ final class GuestSync {
         if (!joined || !(minecraft.world instanceof MultiplayerWorld)) {
             return false;
         }
+        // building a player of the client's own class may point the camera at it (mods do): keep the camera
+        net.minecraft.entity.mob.MobEntity camera = minecraft.camera;
         RemotePlayer player = new RemotePlayer(minecraft, minecraft.world, packet.name);
+        minecraft.camera = camera;
         player.lastKnownX = packet.x;
         player.lastKnownY = packet.y;
         player.lastKnownZ = packet.z;

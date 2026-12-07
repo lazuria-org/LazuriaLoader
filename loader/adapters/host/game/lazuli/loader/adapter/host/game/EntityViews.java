@@ -36,6 +36,7 @@ import net.minecraft.util.math.MathHelper;
  */
 final class EntityViews {
     private final Host host;
+    private final net.minecraft.world.World world;
     private final Map<Integer, Tracked> tracked = new LinkedHashMap<>();
 
     private static final class Tracked {
@@ -56,8 +57,9 @@ final class EntityViews {
         }
     }
 
-    EntityViews(Host host) {
+    EntityViews(Host host, net.minecraft.world.World world) {
         this.host = host;
+        this.world = world;
     }
 
     /** The y of an entity's feet: players keep their eye height in y on the client side. */
@@ -111,7 +113,7 @@ final class EntityViews {
         int limit = host.settings.viewDistance * 16;
         for (Tracked t : new ArrayList<>(tracked.values())) {
             Entity e = t.entity;
-            for (Guest g : host.playing()) {
+            for (Guest g : host.playingIn(world)) {
                 double dx = g.player.x - e.x;
                 double dz = g.player.z - e.z;
                 int range = Math.min(t.range, limit);

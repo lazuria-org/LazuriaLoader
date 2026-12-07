@@ -29,7 +29,7 @@ final class GuestActions {
             return;
         }
         if (!reach(p, x + 0.5, y + 0.5, z + 0.5)) {
-            g.sendBlocks(WorldChanges.block(host.world, x, y, z));
+            g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             return;
         }
         SurvivalInteractionManager manager = manager(g);
@@ -41,14 +41,14 @@ final class GuestActions {
             host.as(p, () -> manager.startMiningBlock(x, y, z, face));
         } else if (action == 2) {
             boolean same = g.digX == x && g.digY == y && g.digZ == z;
-            int id = host.world.getBlock(x, y, z);
+            int id = p.world.getBlock(x, y, z);
             Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
             float speed = block == null ? 1.0f : block.getMiningSpeed(p);
             if (same && block != null && speed * (host.ticks - g.digStart + 1) >= 0.7f) {
                 host.as(p, () -> manager.finishMiningBlock(x, y, z, face));
             } else {
                 host.log(g.name + " finished mining too early at " + x + " " + y + " " + z);
-                g.sendBlocks(WorldChanges.block(host.world, x, y, z));
+                g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             }
             g.digY = -1;
         }
@@ -57,10 +57,10 @@ final class GuestActions {
     static void use(Guest g, int x, int y, int z, int face) {
         GuestPlayer p = g.player;
         Host host = g.host;
-        World world = host.world;
+        World world = p.world;
         ItemStack held = p.inventory.getSelectedItem();
         SurvivalInteractionManager manager = manager(g);
-        g.lastUse = face == 255 ? new int[] {0, -1, 0} : new int[] {x, y, z};
+        g.lastUse = face == 255 ? Use.item(p.inventory.selectedSlot) : Use.block(x, y, z);
         if (face == 255) {
             if (held != null) {
                 host.as(p, () -> manager.useItem(p, world, held));
@@ -73,7 +73,7 @@ final class GuestActions {
             g.sendBlocks(WorldChanges.block(world, x, y, z));
             g.sendBlocks(WorldChanges.block(world, side[0], side[1], side[2]));
         }
-        g.lastUse = new int[] {0, -1, 0};
+        g.lastUse = Use.NONE;
         int slot = p.inventory.selectedSlot;
         ItemStack after = p.inventory.items[slot];
         p.inventory.items[slot] = after != null && after.size <= 0 ? null : ItemStack.copyOf(after);
@@ -82,20 +82,25 @@ final class GuestActions {
 
     static void interact(Guest g, int targetId, int action) {
         GuestPlayer p = g.player;
-        Entity target = g.host.entities.byId(targetId);
+        Entity target = g.realm().entities.byId(targetId);
         if (target == null || target == p || p.squaredDistanceTo(target) >= 36.0) {
             return;
         }
         SurvivalInteractionManager manager = manager(g);
         if (action == 1) {
+            if (!g.host.settings.pvp && target instanceof net.minecraft.entity.mob.player.PlayerEntity) {
+                return;
+            }
             g.host.as(p, () -> manager.attackEntity(p, target));
         } else {
+            g.lastUse = Use.entity(targetId);
             g.host.as(p, () -> manager.interactEntity(p, target));
+            g.lastUse = Use.NONE;
         }
     }
 
     static void sign(Guest g, int x, int y, int z, String[] lines) {
-        World world = g.host.world;
+        World world = g.player.world;
         BlockEntity be = world.getBlockEntity(x, y, z);
         if (!(be instanceof SignBlockEntity) || !reach(g.player, x + 0.5, y + 0.5, z + 0.5) || lines.length != 4) {
             return;
@@ -110,7 +115,7 @@ final class GuestActions {
         sign.markDirty();
         world.notifyBlockChanged(x, y, z);
         SignUpdatePacket packet = new SignUpdatePacket(x, y, z, sign.lines);
-        for (Guest other : g.host.playing()) {
+        for (Guest other : g.host.playingIn(world)) {
             if (other.view.hasBlock(x, z)) {
                 other.send(packet);
             }

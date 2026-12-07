@@ -33,6 +33,12 @@ final class ChunkView implements ChunkPacing.Link {
         return ChunkPacing.key(chunkX, chunkZ);
     }
 
+    /** The guest's client dropped its world (a dimension change): nothing of the old one is loaded there. */
+    void reset() {
+        pacing.reset();
+        announcements.clear();
+    }
+
     boolean has(long key) {
         return pacing.has(key);
     }
@@ -85,11 +91,11 @@ final class ChunkView implements ChunkPacing.Link {
 
     /** The chunk's full data and its block entities, in the queue chunk data shares. */
     private void send(int chunkX, int chunkZ) {
-        WorldChunk chunk = guest.host.world.getChunkAt(chunkX, chunkZ);
-        guest.sendBlocks(ChunkData.full(guest.host.world, chunkX, chunkZ));
+        WorldChunk chunk = guest.player.world.getChunkAt(chunkX, chunkZ);
+        guest.sendBlocks(ChunkData.full(guest.player.world, chunkX, chunkZ));
         Proof.chunkSent(guest.name, chunkX, chunkZ, sends.merge(key(chunkX, chunkZ), 1, Integer::sum));
         for (Object be : new ArrayList<Object>((java.util.Collection<?>) chunk.blockEntities.values())) {
-            guest.host.changes.sendBlockEntity(guest, (BlockEntity) be);
+            guest.realm().changes.sendBlockEntity(guest, (BlockEntity) be);
         }
     }
 

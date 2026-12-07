@@ -24,8 +24,11 @@ final class Host {
     final World world;
     final HostSettings settings;
     final List<Guest> guests = new ArrayList<>();
-    final WorldChanges changes = new WorldChanges(this);
-    final EntityViews entities = new EntityViews(this);
+    final Realms realms;
+    final HostStats stats = new HostStats(this);
+    /** The home world's sync. */
+    final WorldChanges changes;
+    final EntityViews entities;
     final Logins logins = new Logins(this);
     final Conservation conservation = new Conservation(this);
     final PlayerFiles files;
@@ -37,6 +40,8 @@ final class Host {
     final Entity hidden;
     /** The guest whose action runs now; the game's player context points at it. */
     GuestPlayer context;
+    /** {@code save-off}: the world does not save until {@code save-on}. */
+    boolean savingOff;
     long ticks;
     private long stopAt = Long.MAX_VALUE;
 
@@ -46,13 +51,15 @@ final class Host {
         this.settings = settings;
         this.hidden = settings.dedicated() ? mc.player : null;
         this.files = new PlayerFiles(world, settings);
-        this.lists = new AccessLists(settings.gameDir);
+        this.lists = new AccessLists(settings.gameDir, settings.whiteList);
         this.console = new HostConsole(this);
-        world.addEventListener(changes);
+        this.realms = new Realms(this);
+        this.changes = realms.home.changes;
+        this.entities = realms.home.entities;
         for (Object e : world.entities) {
             entities.add((Entity) e);
         }
-        this.net = new HostNet(this);
+        this.net = settings.hosting() ? new HostNet(this) : null;
     }
 
     static void tick(Minecraft mc, HostSettings settings) {
@@ -62,11 +69,11 @@ final class Host {
             running.close("Server closed");
             running = null;
         }
-        if (running == null && single && settings.hosting()) {
+        if (running == null && single && (settings.hosting() || settings.commands)) {
             try {
                 running = new Host(mc, world, settings);
             } catch (java.io.IOException error) {
-                settings.diagnostics.log(Severity.ERROR, "cannot host on port " + settings.port + ": " + error);
+                settings.diagnostics.log(Severity.ERROR, "cannot host (port " + settings.port + "): " + error);
                 settings.diagnostics.report(Severity.ERROR, "host.listen", String.valueOf(settings.port), error.toString());
                 return;
             }
@@ -81,7 +88,7 @@ final class Host {
         if (hidden != null) {
             world.players.remove(hidden);
         }
-        for (Socket socket; (socket = net.accepted()) != null;) {
+        for (Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
                 guests.add(new Guest(this, socket));
             } catch (java.io.IOException error) {
@@ -92,8 +99,13 @@ final class Host {
             handle(g);
         }
         guests.removeIf(g -> g.gone);
-        changes.flush();
-        entities.tick();
+        realms.tick();
+        ChunkUnloader.tick(this);
+        stats.tick();
+        for (Realms.Realm r : realms.all()) {
+            r.changes.flush();
+            r.entities.tick();
+        }
         for (Guest g : playing()) {
             g.view.tick(settings.chunksPerTick);
             g.placeIfFilled();
@@ -106,7 +118,7 @@ final class Host {
             if (ticks % 20 == 0) {
                 g.send(new PingHostPacket());
                 WorldTimePacket time = new WorldTimePacket();
-                time.time = world.getTime();
+                time.time = g.player.world.getTime();
                 g.send(time);
             }
         }
@@ -142,28 +154,53 @@ final class Host {
         return out;
     }
 
-    /** Runs a guest's action with the game's player context pointed at that guest. */
+    /**
+     * Runs a guest's action with the game's player context (the player and its world) pointed at
+     * that guest. When the action took the guest to another world, the guest's client follows.
+     */
     void as(GuestPlayer player, Runnable action) {
         ClientPlayerEntity previous = mc.player;
+        World previousWorld = mc.world;
         GuestPlayer previousContext = context;
+        World from = player.world;
         mc.player = player;
+        mc.world = player.world;
         context = player;
         try {
             action.run();
         } finally {
             mc.player = previous;
+            mc.world = previousWorld;
             context = previousContext;
+        }
+        if (previousContext == null && player.world != from && player.guest.player == player) {
+            realms.moved(player.guest, from);
         }
     }
 
+    List<Guest> playingIn(World in) {
+        List<Guest> out = new ArrayList<>();
+        for (Guest g : playing()) {
+            if (g.player.world == in) {
+                out.add(g);
+            }
+        }
+        return out;
+    }
+
     /** Before the world saves: guests' files, and the client's own player first in line (its slot in level.dat). */
-    void saving() {
+    /** Returns true when saving is off ({@code save-off}): the save does not happen. */
+    boolean saving() {
+        if (savingOff) {
+            return true;
+        }
         for (Guest g : playing()) {
             files.save(g.player);
         }
         if (hidden != null && !world.players.contains(hidden)) {
             players(world).add(0, hidden);
         }
+        return false;
     }
 
     @SuppressWarnings("unchecked")
@@ -171,7 +208,12 @@ final class Host {
         return (List<Object>) world.players;
     }
 
+    /** A dedicated host stops; a LAN host stops serving and its own game goes on. */
     void requestStop() {
+        if (!settings.dedicated()) {
+            close("Server closed");
+            return;
+        }
         if (stopAt == Long.MAX_VALUE) {
             log("Stopping server");
             close("Server closed");
@@ -182,6 +224,7 @@ final class Host {
     private void finishStop() {
         log("Saving chunks");
         world.save(true, null);
+        realms.saveOthers();
         log(conservation.summary());
         log("Stopped");
         System.out.flush();
@@ -193,15 +236,46 @@ final class Host {
             files.save(g.player);
             g.kick(reason);
         }
+        realms.saveOthers();
         if (stopAt == Long.MAX_VALUE) {
             world.removeEventListener(changes);
-            net.close();
+            if (net != null) {
+                net.close();
+            }
         }
     }
 
     void log(String message) {
         settings.diagnostics.log(Severity.INFO, message);
         System.out.println("[host] " + message);
+        if (settings.dedicated()) {
+            ServerLog.write(settings.gameDir, message);
+        }
+    }
+
+    /** A chat line on the host's own screen (none on a dedicated host). */
+    void localChat(String message) {
+        if (hidden == null && mc.gui != null && mc.player != null) {
+            HostBridge.passChat = true;
+            try {
+                mc.gui.addChatMessage(message);
+            } finally {
+                HostBridge.passChat = false;
+            }
+        }
+    }
+
+    void setTime(long time) {
+        world.setTime(time);
+    }
+
+    /** {@code save-all}: every guest's file, then the world. */
+    void saveAll() {
+        for (Guest g : playing()) {
+            files.save(g.player);
+        }
+        world.save(true, null);
+        realms.saveOthers();
     }
 
     static String stack(Throwable error) {

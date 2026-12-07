@@ -1,0 +1,127 @@
+package lazuli.loader.tests;
+
+import static lazuli.loader.tests.RunTests.check;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import lazuli.loader.core.config.ConfiguredEnvironment;
+import lazuli.loader.core.config.TomlFile;
+import lazuli.loader.spi.Environment;
+import lazuli.loader.spi.LoaderException;
+import lazuli.loader.spi.Side;
+
+/** lazuria.toml and server.properties: one rule per file, conflicts named by line. */
+public final class ConfigTests {
+    private ConfigTests() {
+    }
+
+    private static Environment client(Path game, String mode) {
+        Environment base = DiscoveryTests.environment(game);
+        return new Environment() {
+            public String gameVersion() {
+                return base.gameVersion();
+            }
+
+            public Side side() {
+                return Side.CLIENT;
+            }
+
+            public String host() {
+                return base.host();
+            }
+
+            public Path gameDir() {
+                return game;
+            }
+
+            public Path modsDir() {
+                return base.modsDir();
+            }
+
+            public Path configDir() {
+                return base.configDir();
+            }
+
+            public Path cacheDir() {
+                return base.cacheDir();
+            }
+
+            public String property(String key, String fallback) {
+                return key.equals("host.mode") ? mode : fallback;
+            }
+        };
+    }
+
+    private static String message(Runnable action) {
+        try {
+            action.run();
+        } catch (LoaderException error) {
+            return error.getMessage();
+        }
+        throw new AssertionError("expected a refusal");
+    }
+
+    public static void testTomlReadsThePlaytestSubset() {
+        TomlFile toml = TomlFile.parse("t.toml", "# c\n[host]\nmotd = \"a # b\" # note\npacket = 210\njoin = true\n"
+                + "[side_split]\nonce = ['x', \"y\"]\n");
+        check(toml.entries().get("host.motd").value.equals("a # b"), "string with #");
+        check(toml.entries().get("host.packet").type.equals("integer"), "integer");
+        check(toml.entries().get("side_split.once").value.equals("x,y"), "array");
+        check(message(() -> TomlFile.parse("t.toml", "[host]\nport = 1.5\n")).contains("t.toml:2"), "float line");
+        check(message(() -> TomlFile.parse("t.toml", "a.b = 1\n")).contains("dotted"), "dotted key");
+    }
+
+    public static void testUnknownKeysNameTheNearest() throws Exception {
+        Path game = Files.createTempDirectory("cfg");
+        String text = message(() -> ConfiguredEnvironment.of(client(game, "lan"), "[host]\nmotdd = \"x\"\n"));
+        check(text.contains("lazuria.toml:2") && text.contains("host.motd"), text);
+    }
+
+    public static void testLanReadsVanillaKeysFromToml() throws Exception {
+        Path game = Files.createTempDirectory("cfg");
+        Environment env = ConfiguredEnvironment.of(client(game, "lan"),
+                "[host]\nport = 25570\njoin = true\n[commands]\nguest_commands = true\n[command_owners]\ntp = \"mod:spc\"\n");
+        check(env.property("host.port", "0").equals("25570"), "port");
+        check(env.property("host.join", "off").equals("on"), "on-off");
+        check(env.property("commands.guests", "off").equals("on"), "guests");
+        check(env.property("commands.owners", "").equals("tp=mod:spc"), "owners");
+        check(!Files.exists(game.resolve("server.properties")), "LAN writes no server.properties");
+    }
+
+    public static void testDedicatedWritesOfficialDefaultsAndRefusesBothFiles() throws Exception {
+        Path game = Files.createTempDirectory("cfg");
+        Files.write(game.resolve("server.properties"), "#x\nlevel-name=mango\nserver-port=25570\n"
+                .getBytes(StandardCharsets.ISO_8859_1));
+        Environment env = ConfiguredEnvironment.of(client(game, "dedicated"), "[host]\nmotd = \"m\"\n");
+        check(env.property("host.world", "").equals("mango"), "level-name");
+        check(env.property("host.max-players", "").equals("20"), "default");
+        Properties written = new Properties();
+        written.load(Files.newInputStream(game.resolve("server.properties")));
+        check(written.getProperty("view-distance").equals("10") && written.getProperty("level-name").equals("mango"),
+                "defaults written back");
+        String text = message(() -> ConfiguredEnvironment.of(client(game, "dedicated"), "\n[host]\nport = 1\n"));
+        check(text.contains("lazuria.toml:3") && text.contains("server.properties:") && text.contains("server-port"),
+                text);
+    }
+
+    public static void testSystemPropertiesWin() throws Exception {
+        Path game = Files.createTempDirectory("cfg");
+        System.setProperty("lazuli.loader.host.motd", "cli");
+        try {
+            Environment env = ConfiguredEnvironment.of(client(game, "lan"), "[host]\nmotd = \"file\"\n");
+            check(env.property("host.motd", "").equals("cli"), "command line wins");
+        } finally {
+            System.clearProperty("lazuli.loader.host.motd");
+        }
+    }
+
+    public static void testTypesAndOwnersAreChecked() throws Exception {
+        Path game = Files.createTempDirectory("cfg");
+        check(message(() -> ConfiguredEnvironment.of(client(game, "lan"), "[host]\njoin = \"on\"\n"))
+                .contains("must be true or false"), "type");
+        check(message(() -> ConfiguredEnvironment.of(client(game, "lan"), "[command_owners]\ntp = \"spc\"\n"))
+                .contains("mod:<id>"), "owner");
+    }
+}

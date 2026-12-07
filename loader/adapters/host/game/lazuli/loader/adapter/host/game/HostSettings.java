@@ -24,12 +24,27 @@ final class HostSettings {
     final String script;
     final int chunksPerTick;
     final int packet;
+    final boolean pvp;
+    final boolean spawnAnimals;
+    final boolean spawnMonsters;
+    final boolean allowNether;
+    final boolean whiteList;
+    final boolean guestCommands;
+    /** The built-in commands in a single-player world that is not hosted. */
+    final boolean commands;
+    final boolean unloadChunks;
+    final String owners;
+    /** Mod classes whose per-tick hook runs once, for the host's player only. */
+    final String sideSplitOnce;
+    final String name;
+    final int statsEvery;
     final Diagnostics diagnostics;
 
     HostSettings(Environment env, Diagnostics diagnostics) {
         mode = env.property("host.mode", "off");
         join = env.property("host.join", "off").equals("on");
-        bind = env.property("host.bind", "0.0.0.0");
+        String address = env.property("host.bind", "");
+        bind = address.isEmpty() ? "0.0.0.0" : address;
         port = Integer.parseInt(env.property("host.port", "25565"));
         viewDistance = Math.max(3, Math.min(15, Integer.parseInt(env.property("host.view-distance", "10"))));
         maxPlayers = Integer.parseInt(env.property("host.max-players", "20"));
@@ -37,7 +52,7 @@ final class HostSettings {
         discover = env.property("host.discover", "off").equals("on");
         motd = env.property("host.motd", "A lazuli-loader world");
         world = env.property("host.world", "world");
-        seed = Long.parseLong(env.property("host.seed", "0"));
+        seed = seed(env.property("host.seed", ""));
         gameDir = env.gameDir();
         trace = env.property("host.trace", "");
         traceEvery = Integer.parseInt(env.property("host.trace-every", "20"));
@@ -45,7 +60,35 @@ final class HostSettings {
         script = env.property("host.script", "");
         chunksPerTick = Integer.parseInt(env.property("host.chunks-per-tick", "6"));
         packet = Integer.parseInt(env.property("host.packet", "209"));
+        pvp = flag(env, "host.pvp", true);
+        spawnAnimals = flag(env, "host.spawn-animals", true);
+        spawnMonsters = flag(env, "host.spawn-monsters", true);
+        allowNether = flag(env, "host.allow-nether", true);
+        whiteList = flag(env, "host.white-list", false);
+        guestCommands = env.property("commands.guests", "off").equals("on");
+        commands = env.property("commands.singleplayer", "off").equals("on");
+        unloadChunks = env.property("host.unload-chunks", "off").equals("on");
+        owners = env.property("commands.owners", "");
+        sideSplitOnce = env.property("side-split.once", "");
+        name = env.property("host.name", "Host");
+        statsEvery = Integer.parseInt(env.property("host.stats-every", "1200"));
         this.diagnostics = diagnostics;
+    }
+
+    private static boolean flag(Environment env, String key, boolean fallback) {
+        return Boolean.parseBoolean(env.property(key, String.valueOf(fallback)));
+    }
+
+    /** {@code level-seed} as the official server reads it: a number, else the text's hash; empty is random. */
+    static long seed(String text) {
+        if (text.isEmpty()) {
+            return new java.util.Random().nextLong();
+        }
+        try {
+            return Long.parseLong(text);
+        } catch (NumberFormatException error) {
+            return text.hashCode();
+        }
     }
 
     boolean hosting() {

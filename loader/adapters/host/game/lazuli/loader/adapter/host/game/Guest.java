@@ -32,8 +32,13 @@ final class Guest {
     /** The menu class the guest's client says it has open, from the side channel. */
     String declaredMenu = "";
     boolean clicksRefused;
-    /** The block the guest's current action uses, {@code y = -1} for none: a menu it opens is replayed there. */
-    int[] lastUse = {0, -1, 0};
+    /**
+     * What the guest's current action uses, so a menu it opens can be replayed on the guest's client:
+     * {@link Use#BLOCK} x y z, {@link Use#ITEM} slot, {@link Use#ENTITY} id, or {@link Use#NONE}.
+     */
+    int[] lastUse = Use.NONE;
+    /** The block of the open menu, when a block opened it: its block entity is synced every tick. */
+    int[] menuBlock;
     /** The last place the host put this guest at, until its client confirms it. */
     final Placement placement = new Placement();
     /** Login or respawn: the place is sent once the chunk the guest stands in has gone out. */
@@ -57,8 +62,15 @@ final class Guest {
         return WideWire.enabled() && LoginFeatures.asked(features, LoginFeatures.WIDE_IDS);
     }
 
+    /** The sync of the world this guest's player is in. */
+    Realms.Realm realm() {
+        Realms.Realm r = host.realms.of(player.world);
+        return r != null ? r : host.realms.home;
+    }
+
     void send(Packet packet) {
         if (!closed) {
+            host.stats.sent(packet);
             connection.send(packet);
         }
     }
@@ -66,7 +78,7 @@ final class Guest {
     /** A chunk, block or blocks packet: preceded by the full ids above 255 it carries, when negotiated. */
     void sendBlocks(Packet packet) {
         if (wide()) {
-            Object before = WideWire.precede(host.world, packet);
+            Object before = WideWire.precede(player.world, packet);
             if (before != null) {
                 send((Packet) before);
             }

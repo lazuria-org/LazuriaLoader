@@ -46,6 +46,8 @@ public final class WideWire {
     private static final Set<Object> NEGOTIATED = Collections.newSetFromMap(new WeakHashMap<Object, Boolean>());
     private static volatile boolean hello;
     private static final List<int[]> PENDING = new ArrayList<>();
+    /** Block packets an entry waits for its own before it is dropped. */
+    private static final int PATIENCE = 256;
     private static java.lang.reflect.Method create;
 
     private WideWire() {
@@ -83,7 +85,7 @@ public final class WideWire {
             List<int[]> entries = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
                 entries.add(new int[] {in.readInt(), in.readUnsignedByte(), in.readInt(), in.readUnsignedShort(),
-                    in.readUnsignedByte()});
+                    in.readUnsignedByte(), 0});
             }
             synchronized (PENDING) {
                 PENDING.addAll(entries);
@@ -93,18 +95,29 @@ public final class WideWire {
         }
     }
 
-    /** Client, at the end of the game's chunk, block or blocks handler: the entries that preceded the packet. */
+    /**
+     * Client, at the end of the game's chunk, block or blocks handler: the entries whose packet has
+     * arrived. The server sends entries just ahead of their packet, but chunk data travels in a
+     * second, slower queue, so another packet may be handled between an entry and its own. An entry
+     * applies once the world shows its id's low byte there (its packet wrote it); until then it
+     * waits, for up to {@link #PATIENCE} handled packets.
+     */
     static void applyPending(Object handler) {
-        List<int[]> entries;
-        synchronized (PENDING) {
-            if (PENDING.isEmpty()) {
-                return;
-            }
-            entries = new ArrayList<>(PENDING);
-            PENDING.clear();
-        }
         Object world = Access.client_world(handler);
-        for (int[] e : entries) {
+        List<int[]> ready = new ArrayList<>();
+        synchronized (PENDING) {
+            for (java.util.Iterator<int[]> it = PENDING.iterator(); it.hasNext();) {
+                int[] e = it.next();
+                int shown = (Integer) Access.world_block(world, e[0], e[1], e[2]);
+                if (shown == (e[3] & 0xFF) && shown != e[3]) {
+                    ready.add(e);
+                    it.remove();
+                } else if (++e[5] > PATIENCE) {
+                    it.remove();
+                }
+            }
+        }
+        for (int[] e : ready) {
             Access.world_packet_block(world, e[0], e[1], e[2], e[3], e[4]);
         }
     }

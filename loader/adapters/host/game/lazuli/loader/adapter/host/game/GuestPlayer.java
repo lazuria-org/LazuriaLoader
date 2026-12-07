@@ -38,7 +38,18 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     boolean quantityOnly;
     private int windowId;
 
-    GuestPlayer(Minecraft minecraft, World world, Guest guest) {
+    /**
+     * A guest player. Building one runs the client's player class, whose mods may point the game's
+     * camera at "the local player" they just built; the camera stays where it was.
+     */
+    static GuestPlayer create(Minecraft minecraft, World world, Guest guest) {
+        net.minecraft.entity.mob.MobEntity camera = minecraft.camera;
+        GuestPlayer player = new GuestPlayer(minecraft, world, guest);
+        minecraft.camera = camera;
+        return player;
+    }
+
+    private GuestPlayer(Minecraft minecraft, World world, Guest guest) {
         super(minecraft, world, new Session(guest.name, "-"), world.dimension.id);
         this.guest = guest;
         this.input = new Input();
@@ -48,9 +59,6 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** The world's tick: menus only. Movement, pickups and damage timers tick with the guest's packets. */
     @Override
     public void tick() {
-        if (portalCooldown > 0) {
-            portalCooldown--;
-        }
         menu.updateListeners();
         if (menu != playerMenu && !menu.isValid(this)) {
             closeMenu();
@@ -58,20 +66,41 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         }
     }
 
-    /** The guest's own tick, driven by a movement packet. */
+    /**
+     * The guest's own tick, driven by a movement packet, with the player context on this guest: mod
+     * code in the player's tick (player bases, armour and accessory effects) reads it as the local player.
+     */
     void movedTick() {
-        super.tick();
+        guest.host.as(this, super::tick);
     }
 
     @Override
     public void aiTick() {
     }
 
-    /** Item pickup, as the player's own tick does; no input, no portal, no camera. */
+    /**
+     * Item pickup and portals, as the player's own tick does; no input, no camera. A portal takes
+     * the guest across the way single player takes its player, through the player class's own tick
+     * (the host turns the game's world switch into a move between its worlds).
+     */
     @Override
     public void mobTick() {
         if (health <= 0) {
             return;
+        }
+        BlockContact.touch(this);
+        if (inPortal) {
+            portalTime += 0.0125f;
+            if (portalTime >= 1.0f) {
+                travel();
+                return;
+            }
+            inPortal = false;
+        } else {
+            portalTime = Math.max(0.0f, portalTime - 0.05f);
+        }
+        if (portalCooldown > 0) {
+            portalCooldown--;
         }
         List<?> near = world.getEntities(this, shape.grown(1.0, 0.0, 1.0));
         for (Object e : near) {
@@ -79,6 +108,25 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
             if (!entity.removed) {
                 entity.onPlayerCollision(this);
             }
+        }
+    }
+
+    /**
+     * The last step in a portal runs the player class's own tick, which is where the game travels
+     * (a nether portal, or a mod's portal that a mod's player class sends to its own dimension). A
+     * tick that did not travel leaves the player where its packets put it.
+     */
+    private void travel() {
+        net.minecraft.world.World before = world;
+        double[] at = {x, y, z, velocityX, velocityY, velocityZ};
+        portalTime = 1.0f - 0.0125f;
+        inPortal = true;
+        super.mobTick();
+        if (world == before) {
+            setPosition(at[0], at[1], at[2]);
+            velocityX = at[3];
+            velocityY = at[4];
+            velocityZ = at[5];
         }
     }
 
@@ -106,11 +154,12 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public void closeMenu() {
         menu.close(this);
         menu = playerMenu;
+        guest.menuBlock = null;
     }
 
     @Override
     public void pickUp(Entity item, int count) {
-        guest.host.entities.pickedUp(item, this);
+        guest.realm().entities.pickedUp(item, this);
         menu.updateListeners();
     }
 
@@ -122,6 +171,35 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public void spawnItem(net.minecraft.entity.ItemEntity item) {
         item.setPosition(item.x, item.y - eyeHeight, item.z);
         world.addEntity(item);
+    }
+
+    /** A guest who lies down: watchers and the guest see it, as the official server's player shows them. */
+    @Override
+    public net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus trySleep(int x, int y, int z) {
+        net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus result = super.trySleep(x, y, z);
+        if (result == net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus.OK && guest != null) {
+            net.minecraft.network.packet.PlayerSleepPacket sleep = new net.minecraft.network.packet.PlayerSleepPacket();
+            sleep.id = networkId;
+            sleep.x = x;
+            sleep.y = y;
+            sleep.z = z;
+            guest.realm().entities.toWatchers(this, sleep, false);
+            guest.place();
+            guest.send(sleep);
+        }
+        return result;
+    }
+
+    /** Leaving a bed: the leave-bed animation to everyone who sees it, then the guest's place. */
+    @Override
+    public void wakeUp(boolean resetTimer, boolean update, boolean setSpawn) {
+        if (guest != null && isSleeping()) {
+            guest.realm().entities.toWatchers(this, new net.minecraft.network.packet.EntityAnimationPacket(this, 3), true);
+        }
+        super.wakeUp(resetTimer, update, setSpawn);
+        if (guest != null && guest.player == this) {
+            guest.place();
+        }
     }
 
     @Override
@@ -156,6 +234,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         }
         opened.networkId = nextWindowId();
         menu = opened;
+        guest.menuBlock = guest.lastUse[0] == Use.BLOCK ? guest.lastUse : null;
         guest.send(SyncPacket.menu(opened.networkId, opened.getClass().getName(), guest.lastUse));
         listen(opened);
     }

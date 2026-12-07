@@ -56,6 +56,12 @@ public final class ChunkPacing {
     }
 
     /** Whether the guest's client has this chunk (announced; its data may still be on the way). */
+    /** Forgets every chunk: the guest's client dropped its world. */
+    public void reset() {
+        announced.clear();
+        awaitingData.clear();
+    }
+
     public boolean has(long key) {
         return announced.contains(key);
     }

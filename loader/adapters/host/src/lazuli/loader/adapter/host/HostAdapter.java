@@ -11,6 +11,7 @@ import lazuli.loader.spi.Adapter;
 import lazuli.loader.spi.AdapterContext;
 import lazuli.loader.spi.Archive;
 import lazuli.loader.spi.Claim;
+import lazuli.loader.spi.ClassTransform;
 import lazuli.loader.spi.Environment;
 import lazuli.loader.spi.EventBus;
 import lazuli.loader.spi.Lifecycle;
@@ -31,6 +32,7 @@ import lazuli.loader.spi.Side;
  */
 public final class HostAdapter implements Adapter {
     private static HostHooks hooks;
+    private static ChatCommandScan chatScan;
 
     @Override
     public String id() {
@@ -53,7 +55,8 @@ public final class HostAdapter implements Adapter {
         String mode = env.property("host.mode", "off");
         boolean join = env.property("host.join", "off").equals("on");
         boolean proof = !env.property("host.trace", "").isEmpty() || !env.property("host.script", "").isEmpty();
-        if (env.side() != Side.CLIENT || (mode.equals("off") && !join && !proof)) {
+        boolean commands = !mode.equals("off") || env.property("commands.singleplayer", "off").equals("on");
+        if (env.side() != Side.CLIENT || (!commands && !join && !proof)) {
             return;
         }
         if (!mode.equals("off") && !mode.equals("lan") && !mode.equals("dedicated")) {
@@ -67,6 +70,28 @@ public final class HostAdapter implements Adapter {
         context.classPath().add(context.derive("host-game-" + names + ".jar", gameClasses(names)));
         context.diagnostics().log(Severity.INFO, "host mode " + mode + ", join " + join + ", names " + namespace);
         listen(context, context.events(), join);
+        if (!mode.equals("off")) {
+            sideSplit(context);
+        }
+        if (commands) {
+            chatScan = new ChatCommandScan();
+            context.transforms().register("chat-commands", ClassTransform.Phase.OBSERVE, 0, ClassTransform.Scope.ANY,
+                    null, (name, bytes) -> {
+                        chatScan.add(name, bytes);
+                        return null;
+                    });
+            context.events().on("client.chat-send", 0, e -> {
+                if (hooks(context).chatSend(e.arg(0), e.arg(1))) {
+                    e.result(Boolean.TRUE);
+                }
+            });
+            context.events().on("client.chat-line", 0, e -> {
+                if (hooks(context).chatLine(e.arg(1))) {
+                    e.result(Boolean.TRUE);
+                }
+            });
+            context.events().on("world.mob-spawns", 0, e -> hooks(context).mobSpawns(e.arg(0)));
+        }
         if (!env.property("host.script", "").isEmpty()) {
             context.events().on("client.mining-stop", 0, e -> {
                 if (hooks(context).holdMining()) {
@@ -84,19 +109,57 @@ public final class HostAdapter implements Adapter {
                 e.result(Boolean.TRUE);
             }
         });
-        events.on("world.saving", 0, e -> hooks(context).saving(e.arg(0)));
+        events.on("client.world-set", 0, e -> {
+            if (hooks(context).worldSet(e.arg(0), e.arg(1))) {
+                e.result(Boolean.TRUE);
+            }
+        });
+        events.on("world.saving", 0, e -> {
+            if (hooks(context).saving(e.arg(0))) {
+                e.result(Boolean.TRUE);
+            }
+        });
         events.on("world.entity-event", 0, e -> hooks(context).entityEvent(e.arg(0), e.arg(1), (Byte) e.arg(2)));
         events.on("world.block-event", 0, e -> hooks(context).blockEvent(e.arg(0), (Integer) e.arg(1),
                 (Integer) e.arg(2), (Integer) e.arg(3), (Integer) e.arg(4), (Integer) e.arg(5)));
         if (join) {
             events.on("net.login-request", 10, e -> hooks(context).loginRequest(e.arg(0)));
-            events.on("client.world-set", 0, e -> hooks(context).worldSet(e.arg(0), e.arg(1)));
             events.on("net.add-player", 0, e -> {
                 if (hooks(context).addPlayer(e.arg(0), e.arg(1))) {
                     e.result(Boolean.TRUE);
                 }
             });
         }
+    }
+
+    /**
+     * Per-tick mod hooks for every player ({@link PlayerTicks}): the loader's in-game tick call site,
+     * and mods' keyboard and mouse checks, which a guest's pass must not see as the host's input.
+     */
+    private static void sideSplit(AdapterContext context) {
+        context.transforms().register("tick-hooks", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
+                java.util.Collections.singleton("ModLoader"), (name, bytes) -> PlayerTicks.rewrite(bytes, true));
+        context.transforms().register("guest-input", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, null,
+                (name, bytes) -> mentions(bytes, "org/lwjgl/input/") ? PlayerTicks.rewrite(bytes, false) : null);
+    }
+
+    private static boolean mentions(byte[] bytes, String text) {
+        byte[] needle = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        outer:
+        for (int i = 0; i + needle.length <= bytes.length; i++) {
+            for (int j = 0; j < needle.length; j++) {
+                if (bytes[i + j] != needle[j]) {
+                    continue outer;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** The chat command scan, or {@code null} when the host's commands are off. */
+    public static ChatCommandScan chatScan() {
+        return chatScan;
     }
 
     /** The game-linked classes for the runtime namespace, from the nested archive the build wrote. */

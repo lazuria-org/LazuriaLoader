@@ -13,6 +13,8 @@ import net.minecraft.network.packet.LoginPacket;
 /** The host adapter's game-linked half: routes the hook events to the running host or guest side. */
 public final class HostBridge implements HostHooks {
     private static HostSettings settings;
+    /** The host itself writes to the local chat: the chat-line hook lets it through. */
+    static boolean passChat;
 
     @Override
     public void started(AdapterContext context, Object minecraft) {
@@ -23,6 +25,11 @@ public final class HostBridge implements HostHooks {
             throw context.diagnostics().fatal("host.packet-id", String.valueOf(settings.packet), "packet id "
                     + settings.packet + " is taken by another mod (" + error.getMessage()
                     + "); set host.packet to a free id on the host and every guest");
+        }
+        ChatCommands.start(context);
+        SideSplit.start(context);
+        if (settings.hosting()) {
+            SideSplit.install(settings);
         }
         GuestSync.settings = settings;
         GuestSync.minecraft = (Minecraft) minecraft;
@@ -55,32 +62,79 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
-    public void saving(Object world) {
+    public boolean saving(Object world) {
         Host host = Host.running;
-        if (host != null && host.world == world) {
-            host.saving();
+        if (host != null && host.realms.other((net.minecraft.world.World) world)) {
+            host.realms.save((net.minecraft.world.World) world);
+            return true;
+        }
+        return host != null && host.world == world && host.saving();
+    }
+
+    @Override
+    public boolean chatSend(Object player, Object text) {
+        Host host = Host.running;
+        String line = (String) text;
+        if (host == null) {
+            return false;
+        }
+        if (host.context != null && player == host.context) {
+            if (line.startsWith("/")) {
+                return host.console.commands.player(CommandSource.guest(host, host.context.guest), line);
+            }
+            host.console.chat(host.context.guest, line);
+            return true;
+        }
+        return player == host.mc.player && host.hidden == null && host.console.localChat(line);
+    }
+
+    @Override
+    public boolean chatLine(Object text) {
+        Host host = Host.running;
+        if (passChat || host == null || host.context == null) {
+            return false;
+        }
+        host.context.guest.send(new net.minecraft.network.packet.ChatMessagePacket((String) text));
+        return true;
+    }
+
+    @Override
+    public void mobSpawns(Object world) {
+        Host host = Host.running;
+        if (host != null && host.realms.of((net.minecraft.world.World) world) != null && settings.dedicated()) {
+            Access.world_hostile_spawns_set(world, settings.spawnMonsters);
+            Access.world_peaceful_spawns_set(world, settings.spawnAnimals);
         }
     }
 
     @Override
     public void entityEvent(Object world, Object entity, byte event) {
         Host host = Host.running;
-        if (host != null && host.world == world) {
-            host.entities.entityEvent((Entity) entity, event);
+        Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
+        if (realm != null) {
+            realm.entities.entityEvent((Entity) entity, event);
         }
     }
 
     @Override
     public void blockEvent(Object world, int x, int y, int z, int type, int data) {
         Host host = Host.running;
-        if (host != null && host.world == world) {
-            host.changes.blockEvent(x, y, z, type, data);
+        Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
+        if (realm != null) {
+            realm.changes.blockEvent(x, y, z, type, data);
         }
     }
 
     @Override
-    public void worldSet(Object minecraft, Object world) {
-        GuestSync.worldSet((Minecraft) minecraft, (net.minecraft.world.World) world);
+    public boolean worldSet(Object minecraft, Object world) {
+        Host host = Host.running;
+        if (host != null) {
+            return DimensionTravel.worldSet(host, (net.minecraft.world.World) world);
+        }
+        if (settings != null && settings.join) {
+            GuestSync.worldSet((Minecraft) minecraft, (net.minecraft.world.World) world);
+        }
+        return false;
     }
 
     @Override
