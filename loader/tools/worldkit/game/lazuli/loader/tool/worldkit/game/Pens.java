@@ -6,16 +6,24 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 
 /**
  * The back of a museum plot: the archive's items that place a block when used on the floor (kept only
  * when what they placed is neither liquid nor fire; anything else is undone), then a glass pen per
- * entity with a glowstone roof, which keeps sunlight off and mobs from spawning inside. An entity its
- * mod only draws through ({@link Site#standIn}) gets no pen. Also fills containers with the archive's own items.
+ * entity with a glowstone roof, which keeps sunlight off and mobs from spawning inside, and a spawner
+ * cage per mob. An entity its mod only draws through ({@link Site#standIn}) gets no pen; it is listed
+ * in the lot's {@code stand_ins} for the board. Also fills containers with the archive's own items.
  */
 final class Pens {
+    private static final int SPAWNER = 52;
+    /** Ticks a non-living entity is watched for: it must neither go nor move off on its own. */
+    private static final int PROBE_STILL = 60;
+    /** Ticks a mob is watched for: it must not lose health in its pen (else it gets water, once). */
+    private static final int LIVE_TICKS = 100;
+    private static final int WATER = 9;
     private final Site site;
     private final Catalog catalog;
     private final List<String> skip;
@@ -26,12 +34,13 @@ final class Pens {
         this.skip = skip;
     }
 
-    int itemsAndPens(Lot lot, int v, int per) {
-        site.sign(lot.x(0), lot.y(1), lot.z(v), lot.signToStreet(), "placed by", "item use");
+    /** The archive's items that place something when used on the floor, from row {@code v}; the next free row. */
+    int itemUse(Lot lot, int v, int per) {
+        int first = v;
         int placed = 0;
         int i = 0;
         for (Catalog.ItemKind k : catalog.items) {
-            if (k.ofBlock || !Catalog.mod(k.owner).equals(lot.mod)) {
+            if (k.ofBlock || Attribution.gameItem(k.id) || !Catalog.mod(k.owner).equals(lot.mod)) {
                 continue;
             }
             for (int damage : k.damages) {
@@ -46,9 +55,28 @@ final class Pens {
             }
         }
         lot.facts.put("items_placing", placed);
-        v += i % per == 0 ? 1 : 3;
+        if (placed == 0) {
+            return v;
+        }
+        site.sign(lot.x(0), lot.y(1), lot.z(first), lot.signToStreet(), "placed by", "item use");
+        return v + (i % per == 0 ? 1 : 3);
+    }
+
+    /**
+     * A glass pen with a glowstone roof per entity of the archive, from row {@code v}; the next free row.
+     * An entity that does not stay (it throws, or is gone or moved off on its own after its probe
+     * ticks: a projectile) has its pen taken down. A mob that loses health in its first ticks (a fish on
+     * dry land) gets its pen filled with water and is made again; when it still does (a mob too tall
+     * for the pen), the water goes and it is made once more on land. A living one also gets a mob spawner cage behind it,
+     * which shows the mob for as long as the block stays (a mob despawns, b1.7.3 has no way to keep one)
+     * and only counts down to spawning while a player is within 16 blocks ({@code cage_delay} ticks
+     * of that, default 32767, the most a saved spawner keeps).
+     */
+    int pens(Lot lot, int v, int cageDelay) {
         int pens = 0;
+        int cages = 0;
         int u = 0;
+        boolean any = false;
         for (Catalog.EntityKind k : catalog.entities) {
             if (!Catalog.mod(k.owner).equals(lot.mod)) {
                 continue;
@@ -59,25 +87,74 @@ final class Pens {
             }
             if (Site.standIn(k.type)) {
                 lot.failures.add("entity " + k.key + " skipped: drawn at the camera, not where it stands");
+                lot.standIns.add(k.key);
                 continue;
             }
             if (u + 5 > lot.width) {
                 u = 0;
                 v += 6;
             }
-            pen(lot, u, v);
-            String status = site.spawn(k.key, lot.x(u + 2) + 0.5, lot.y(1), lot.z(v + 2) + 0.5, lot.yaw(180F));
+            pen(lot, u, v, false);
+            double[] at = {lot.x(u + 2) + 0.5, lot.y(1), lot.z(v + 2) + 0.5};
+            String status = site.spawn(k.key, at[0], at[1], at[2], lot.yaw(180F), k.living ? 0 : PROBE_STILL);
+            String water = "no";
+            if (status.equals("spawned") && k.living && !site.thrives(LIVE_TICKS)) {
+                fill(lot, u, v, WATER);
+                status = site.spawn(k.key, at[0], at[1], at[2], lot.yaw(180F), 0);
+                water = "yes";
+                if (status.equals("spawned") && !site.thrives(LIVE_TICKS)) {
+                    fill(lot, u, v, Site.AIR);
+                    status = site.spawn(k.key, at[0], at[1], at[2], lot.yaw(180F), 0);
+                    water = "suffers either way";
+                }
+            }
             Map<String, Object> e = new LinkedHashMap<>();
             e.put("key", k.key);
             e.put("living", k.living);
             e.put("pos", new int[] {lot.x(u + 2), lot.y(1), lot.z(v + 2)});
             e.put("status", status);
+            e.put("water", water);
             lot.entities.add(e);
+            if (!status.equals("spawned")) {
+                pen(lot, u, v, true);
+                lot.failures.add("entity " + k.key + " " + status + "; pen taken down");
+                continue;
+            }
+            any = true;
+            if (k.living && cageDelay > 0 && cage(lot, k, u + 2, v + 3, cageDelay)) {
+                e.put("cage", new int[] {lot.x(u + 2), lot.y(1), lot.z(v + 3)});
+                cages++;
+            }
             pens++;
             u += 6;
         }
         lot.facts.put("pens", pens);
-        return pens == 0 ? v : v + 5;
+        lot.facts.put("cages", cages);
+        return any ? v + 5 : v;
+    }
+
+    /** A mob spawner of the entity's key, counting down from {@code delay}; true when it saves. */
+    private boolean cage(Lot lot, Catalog.EntityKind k, int u, int v, int delay) {
+        try {
+            k.type.getConstructor(net.minecraft.world.World.class).newInstance((Object) null);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            lot.failures.add("cage " + k.key + ": the spawner's picture cannot make one (" + error + ")");
+            return false;
+        }
+        int x = lot.x(u);
+        int y = lot.y(1);
+        int z = lot.z(v);
+        if (!site.set(x, y, z, SPAWNER, 0, true, "cage " + k.key)) {
+            return false;
+        }
+        BlockEntity be = site.world.getBlockEntity(x, y, z);
+        if (!(be instanceof MobSpawnerBlockEntity)) {
+            site.clear(x, y, z);
+            return false;
+        }
+        ((MobSpawnerBlockEntity) be).setType(k.key);
+        ((MobSpawnerBlockEntity) be).delay = delay;
+        return site.blockEntitySaves(x, y, z, "cage " + k.key);
     }
 
     private boolean tryUse(Lot lot, Catalog.ItemKind k, int damage, int u, int v) {
@@ -121,14 +198,20 @@ final class Pens {
         }
     }
 
-    private void pen(Lot lot, int u, int v) {
+    /** Fills a pen's inside: water for a mob that cannot live on land, or air again. */
+    private void fill(Lot lot, int u, int v, int id) {
+        site.fill(lot.x(u + 1), lot.y(1), lot.z(v + 1), lot.x(u + 3), lot.y(3), lot.z(v + 3), id, 0);
+    }
+
+    /** A pen at {@code (u, v)}, or with {@code down} the same cells cleared. */
+    private void pen(Lot lot, int u, int v, boolean down) {
         for (int a = 0; a < 5; a++) {
             for (int b = 0; b < 5; b++) {
                 boolean wall = a == 0 || b == 0 || a == 4 || b == 4;
                 for (int y = 1; y <= 3; y++) {
-                    site.set(lot.x(u + a), lot.y(y), lot.z(v + b), wall ? Site.GLASS : Site.AIR, 0, true, "pen");
+                    site.set(lot.x(u + a), lot.y(y), lot.z(v + b), wall && !down ? Site.GLASS : Site.AIR, 0, true, "pen");
                 }
-                site.set(lot.x(u + a), lot.y(4), lot.z(v + b), Site.GLOWSTONE, 0, true, "pen roof");
+                site.set(lot.x(u + a), lot.y(4), lot.z(v + b), down ? Site.AIR : Site.GLOWSTONE, 0, true, "pen roof");
             }
         }
     }

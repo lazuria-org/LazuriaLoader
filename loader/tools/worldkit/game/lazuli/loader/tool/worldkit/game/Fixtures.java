@@ -116,7 +116,7 @@ final class Fixtures {
             case "entity":
                 String key = refs.entity(op.str("key", ""));
                 String status = key == null ? "unknown-entity" : site.spawn(key, lot.x(at[0]) + 0.5, lot.y(at[1]),
-                        lot.z(at[2]) + 0.5, lot.yaw(op.num("yaw", 0)));
+                        lot.z(at[2]) + 0.5, lot.yaw(op.num("yaw", 0)), 0);
                 Map<String, Object> e = new LinkedHashMap<>();
                 e.put("key", op.str("key", ""));
                 e.put("pos", new int[] {lot.x(at[0]), lot.y(at[1]), lot.z(at[2])});

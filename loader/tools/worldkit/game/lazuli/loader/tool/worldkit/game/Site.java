@@ -12,6 +12,7 @@ import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -43,6 +44,8 @@ final class Site {
     final Minecraft mc;
     final World world;
     final List<String> failures = new ArrayList<>();
+    /** The entity {@link #spawn} made last. */
+    private Entity spawned;
 
     Site(Minecraft mc) {
         this.mc = mc;
@@ -151,10 +154,11 @@ final class Site {
     }
 
     /**
-     * Spawns an entity by key at a spot and ticks it once; one that throws on creation or on its first
-     * tick is removed. Returns {@code spawned}, or the failure.
+     * Spawns an entity by key at a spot and ticks it {@link #PROBE_TICKS} times, then {@code still} more
+     * in which it must neither go nor move off on its own (a projectile does); one that throws on
+     * creation, in a tick or on saving is removed. Returns {@code spawned}, or what went wrong.
      */
-    String spawn(String key, double x, double y, double z, float yaw) {
+    String spawn(String key, double x, double y, double z, float yaw, int still) {
         Entity e;
         try {
             e = Entities.createSilently(key, world);
@@ -167,12 +171,13 @@ final class Site {
             }
             e.setPositionAndAngles(x, y, z, yaw, 0F);
             world.addEntity(e);
+            spawned = e;
         } catch (RuntimeException | LinkageError error) {
             failures.add("spawn " + key + ": " + error);
             return "spawn-throws " + error.getClass().getSimpleName();
         }
         try {
-            for (int i = 0; i < PROBE_TICKS; i++) {
+            for (int i = 0; i < PROBE_TICKS + still && !e.removed; i++) {
                 e.tick();
             }
         } catch (RuntimeException | LinkageError error) {
@@ -187,6 +192,10 @@ final class Site {
             failures.add("save " + key + ": " + error);
             return "save-throws " + error.getClass().getSimpleName();
         }
+        if (!e.removed && still > 0 && (Math.abs(e.x - x) + Math.abs(e.y - y) + Math.abs(e.z - z)) > 0.3) {
+            drop(e);
+            return "moves-off";
+        }
         return e.removed ? "removed-on-tick" : "spawned";
     }
 
@@ -194,6 +203,30 @@ final class Site {
     static boolean standIn(Class<?> type) {
         EntityRenderer renderer = EntityRenderDispatcher.INSTANCE.getRenderer(type);
         return renderer != null && StandIns.drawnAwayFromItsPlace(renderer.getClass(), Entity.class);
+    }
+
+    /**
+     * Whether the entity {@link #spawn} last made, a mob, lives through {@code ticks} more ticks without
+     * losing health (a fish on dry land does not); one that does not is removed.
+     */
+    boolean thrives(int ticks) {
+        Entity e = spawned;
+        if (!(e instanceof MobEntity)) {
+            return e != null && !e.removed;
+        }
+        int health = ((MobEntity) e).health;
+        try {
+            for (int i = 0; i < ticks && !e.removed; i++) {
+                e.tick();
+            }
+        } catch (RuntimeException | LinkageError error) {
+            failures.add("tick " + e.getClass().getName() + ": " + error);
+        }
+        if (!e.removed && ((MobEntity) e).health >= health) {
+            return true;
+        }
+        drop(e);
+        return false;
     }
 
     /** Removes an entity even when its class overrides removal (the flag the world checks is set directly). */
