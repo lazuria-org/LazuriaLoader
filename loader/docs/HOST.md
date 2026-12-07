@@ -65,8 +65,10 @@ properties only.
   state recomputed from neighbours). The guest logs how many it refused, once a minute. Items the
   guest's own code drops are removed the same way.
 - **Block entity state.** Besides its save data, a block entity's plain fields (primitives and
-  strings, not static or final) are compared every 5 ticks within 80 blocks of a guest, and those
-  that changed on the host go to the guest, which redraws the block when a flag changed. A guest whose block
+  strings, not static or final) are compared every 10 ticks within 80 blocks of a guest, and those
+  that changed on the host go to the guest, which redraws the block when a flag changed. Each block
+  entity has its own tick of the ten, at most 200 are compared in a tick, and the last values are
+  kept as raw bits updated in place, so a steady world allocates nothing for it. A guest whose block
   entity at a place is of another kind than the host's save data names (one its own code built while
   it showed another block there) replaces it with the host's. A single
   block a mod asks to redraw (it does so when a block entity's state changed and its block did not,
