@@ -63,8 +63,8 @@ final class Logins {
         g.send(SyncPacket.hello(host.registry));
         sendWorldState(g);
         world.addEntity(player);
-        g.view.tick(9);
-        g.send(position(player));
+        g.placeWhenFilled();
+        g.view.tick(host.settings.chunksPerTick);
         player.listen(player.playerMenu);
         host.log(g.name + " [/" + g.address + "] logged in with entity id " + player.networkId + " at ("
                 + player.x + ", " + EntityViews.feet(player) + ", " + player.z + ")");
@@ -124,7 +124,7 @@ final class Logins {
         g.lastHealth = Integer.MIN_VALUE;
         g.send(new PlayerRespawnPacket((byte) host.world.dimension.id));
         host.world.addEntity(player);
-        g.send(position(player));
+        g.placeWhenFilled();
         player.listen(player.playerMenu);
     }
 

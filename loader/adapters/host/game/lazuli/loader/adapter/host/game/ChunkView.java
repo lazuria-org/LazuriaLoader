@@ -1,79 +1,90 @@
 package lazuli.loader.adapter.host.game;
 
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Iterator;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import lazuli.loader.adapter.host.ChunkPacing;
+import lazuli.loader.hooks.b173.Access;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.LoadWorldChunkPacket;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.WorldChunk;
 
-/** The chunks one guest has: a square of the view distance around it, sent nearest first. */
-final class ChunkView {
+/**
+ * The chunks one guest has: a square of the view distance around it. Each chunk is announced as
+ * it enters the square and its data follows on a later tick, paced by {@link ChunkPacing}.
+ */
+final class ChunkView implements ChunkPacing.Link {
     private final Guest guest;
-    private final Set<Long> loaded = new HashSet<>();
+    private final ChunkPacing pacing;
+    /** Announcements not yet known to have left the send queue. */
+    private final Map<Long, Packet> announcements = new HashMap<>();
 
     ChunkView(Guest guest) {
         this.guest = guest;
+        this.pacing = new ChunkPacing(guest.host.settings.viewDistance);
     }
 
     static long key(int chunkX, int chunkZ) {
-        return (long) chunkX << 32 | chunkZ & 0xFFFFFFFFL;
+        return ChunkPacing.key(chunkX, chunkZ);
     }
 
     boolean has(long key) {
-        return loaded.contains(key);
+        return pacing.has(key);
     }
 
     boolean hasBlock(int x, int z) {
-        return loaded.contains(key(x >> 4, z >> 4));
+        return pacing.has(key(x >> 4, z >> 4));
     }
 
-    /** Unloads what left the square, then sends up to {@code budget} missing chunks, nearest first. */
+    /** Whether the data of the chunk holding block column ({@code x}, {@code z}) has gone out. */
+    boolean filled(int x, int z) {
+        return pacing.filled(key(x >> 4, z >> 4));
+    }
+
+    /** Unloads what left the square, announces what entered it, then sends up to {@code budget} chunks' data. */
     void tick(int budget) {
         int cx = MathHelper.floor(guest.player.x) >> 4;
         int cz = MathHelper.floor(guest.player.z) >> 4;
-        int r = guest.host.settings.viewDistance;
-        for (Iterator<Long> it = loaded.iterator(); it.hasNext();) {
-            long k = it.next();
-            int x = (int) (k >> 32);
-            int z = (int) k;
-            if (Math.abs(x - cx) > r || Math.abs(z - cz) > r) {
-                it.remove();
-                guest.send(load(x, z, false));
-            }
+        ChunkPacing.Plan plan = pacing.tick(cx, cz, budget, this);
+        for (long k : plan.unload) {
+            announcements.remove(k);
+            guest.send(load(ChunkPacing.x(k), ChunkPacing.z(k), false));
         }
-        int sent = 0;
-        for (int ring = 0; ring <= r && sent < budget; ring++) {
-            for (int[] c : ring(cx, cz, ring)) {
-                if (sent < budget && !loaded.contains(key(c[0], c[1]))) {
-                    send(c[0], c[1]);
-                    sent++;
-                }
-            }
+        for (long k : plan.announce) {
+            Packet packet = load(ChunkPacing.x(k), ChunkPacing.z(k), true);
+            announcements.put(k, packet);
+            guest.send(packet);
+        }
+        for (long k : plan.data) {
+            announcements.remove(k);
+            send(ChunkPacing.x(k), ChunkPacing.z(k));
         }
     }
 
-    private static List<int[]> ring(int cx, int cz, int ring) {
-        List<int[]> out = new ArrayList<>();
-        for (int x = cx - ring; x <= cx + ring; x++) {
-            for (int z = cz - ring; z <= cz + ring; z++) {
-                if (Math.max(Math.abs(x - cx), Math.abs(z - cz)) == ring) {
-                    out.add(new int[] {x, z});
-                }
-            }
-        }
-        return out;
+    @Override
+    public boolean announced(long key) {
+        Packet packet = announcements.get(key);
+        return packet == null || !queue(guest, false).contains(packet);
     }
 
-    /** The chunk, its full data and its block entities. */
-    void send(int chunkX, int chunkZ) {
+    @Override
+    public int waiting() {
+        return queue(guest, true).size();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Object> queue(Guest guest, boolean delayed) {
+        return (List<Object>) (delayed ? Access.connection_delayed_send_queue(guest.connection)
+                : Access.connection_send_queue(guest.connection));
+    }
+
+    /** The chunk's full data and its block entities, in the queue chunk data shares. */
+    private void send(int chunkX, int chunkZ) {
         WorldChunk chunk = guest.host.world.getChunkAt(chunkX, chunkZ);
-        guest.send(load(chunkX, chunkZ, true));
         guest.sendBlocks(ChunkData.full(guest.host.world, chunkX, chunkZ));
-        loaded.add(key(chunkX, chunkZ));
         for (Object be : new ArrayList<Object>((java.util.Collection<?>) chunk.blockEntities.values())) {
             guest.host.changes.sendBlockEntity(guest, (BlockEntity) be);
         }

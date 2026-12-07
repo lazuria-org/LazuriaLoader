@@ -33,6 +33,8 @@ final class Guest {
     boolean clicksRefused;
     /** The block the guest's current action uses, {@code y = -1} for none: a menu it opens is replayed there. */
     int[] lastUse = {0, -1, 0};
+    /** Login or respawn: the place is sent once the chunk the guest stands in has gone out. */
+    boolean placeWhenFilled;
     /** The guest's own single-player interaction manager, so its mining state is its own. */
     net.minecraft.client.SurvivalInteractionManager manager;
 
@@ -67,6 +69,25 @@ final class Guest {
             }
         }
         send(packet);
+    }
+
+    /** Puts the guest's client at its player's place. */
+    void place() {
+        send(Logins.position(player));
+    }
+
+    /** Login or respawn: the place is sent once the guest's own chunk has gone out. */
+    void placeWhenFilled() {
+        placeWhenFilled = true;
+    }
+
+    /** Each tick: sends a held place once the chunk under the guest has gone out. */
+    void placeIfFilled() {
+        if (placeWhenFilled && view.filled(net.minecraft.util.math.MathHelper.floor(player.x),
+                net.minecraft.util.math.MathHelper.floor(player.z))) {
+            placeWhenFilled = false;
+            place();
+        }
     }
 
     void kick(String reason) {

@@ -363,6 +363,12 @@ access entity-data-packet.entries client
 access connection.listener client
   field net/minecraft/network/Connection#listener
 
+access connection.send-queue client
+  field net/minecraft/network/Connection#sendQueue
+
+access connection.delayed-send-queue client
+  field net/minecraft/network/Connection#delayedSendQueue
+
 access entities.by-id client
   field net/minecraft/entity/Entities#ID_TO_TYPE
 
