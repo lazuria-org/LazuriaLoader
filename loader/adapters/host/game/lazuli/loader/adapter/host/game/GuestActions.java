@@ -48,8 +48,10 @@ final class GuestActions {
             if (same && block != null && speed * (host.ticks - g.digStart + 1) >= 0.7f) {
                 host.as(p, () -> manager.finishMiningBlock(x, y, z, face));
             } else if (same && block != null) {
-                // the official server keeps a dig finished early and breaks the block once its time is up
+                // the official server keeps a dig finished early and breaks the block once its time is up;
+                // meanwhile the guest gets the block back, as there
                 g.lateBreak = new int[] {x, y, z, face};
+                g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             } else {
                 g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             }
