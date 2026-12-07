@@ -67,8 +67,10 @@ public final class WideIdsAdapter implements Adapter {
         String[] set = runtime(m, Access.chunk_set_ref);
         String[] plain = runtime(m, Access.chunk_set_plain_ref);
         String[] fill = runtime(m, Access.chunk_fill_ref);
+        String[] table = {block, m.mapField("intermediary", Access.block_table_ref[0], Access.block_table_ref[1],
+            Access.block_table_ref[2]), m.mapDescriptor("intermediary", Access.block_table_ref[2])};
         context.transforms().register("chunk", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                Collections.singleton(chunk), (name, bytes) -> WideTransforms.chunk(bytes, get, set, plain, fill));
+                Collections.singleton(chunk), (name, bytes) -> WideTransforms.chunk(bytes, get, set, plain, fill, table));
         TreeMap<String, byte[]> packet = new TreeMap<>();
         packet.put(WideTransforms.PACKET + ".class", WideTransforms.packet(m.mapClass("intermediary",
                 Access.packet_read_ref[0]), runtime(m, Access.packet_read_ref), runtime(m, Access.packet_write_ref),
@@ -94,7 +96,13 @@ public final class WideIdsAdapter implements Adapter {
         });
         if (side == Side.CLIENT) {
             events.on("net.login-request", 0, e -> WideWire.requested(e.arg(0)));
-            for (String received : new String[] {"net.chunk-received", "net.block-received", "net.blocks-received"}) {
+            events.on("net.block-id", 0, e -> e.result(WideWire.arrived((Integer) e.arg(2), (Integer) e.arg(3), (Integer) e.arg(4),
+                    (Integer) e.arg(0))));
+            events.on("net.chunk-received", 0, e -> {
+                regions.clearStale(e.arg(0), e.arg(1));
+                WideWire.applyPending(e.arg(0));
+            });
+            for (String received : new String[] {"net.block-received", "net.blocks-received"}) {
                 events.on(received, 0, e -> WideWire.applyPending(e.arg(0)));
             }
             events.on("world.chunk-unpacked", 0, e -> {

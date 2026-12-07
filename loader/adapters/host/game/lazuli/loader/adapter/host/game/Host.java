@@ -9,7 +9,6 @@ import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.packet.PingHostPacket;
 import net.minecraft.network.packet.PlayerHealthPacket;
-import net.minecraft.network.packet.WorldTimePacket;
 import net.minecraft.world.World;
 
 /**
@@ -126,10 +125,9 @@ final class Host {
             }
             if (ticks % 20 == 0) {
                 g.send(new PingHostPacket());
-                WorldTimePacket time = new WorldTimePacket();
-                time.time = g.player.world.getTime();
-                g.send(time);
             }
+            g.sendTime(ticks);
+            GuestActions.lateBreak(g);
         }
         console.process();
         if (ticks >= stopAt) {
@@ -173,14 +171,17 @@ final class Host {
         World previousWorld = mc.world;
         GuestPlayer previousContext = context;
         World from = player.world;
+        net.minecraft.client.render.texture.TextureManager textures = mc.textureManager;
         mc.player = player;
         mc.world = player.world;
+        mc.textureManager = GuestTextures.forGuests(mc);
         context = player;
         try {
             action.run();
         } finally {
             mc.player = previous;
             mc.world = previousWorld;
+            mc.textureManager = textures;
             context = previousContext;
         }
         if (previousContext == null && player.world != from && player.guest.player == player) {

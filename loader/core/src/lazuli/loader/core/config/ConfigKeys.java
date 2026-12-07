@@ -55,6 +55,7 @@ public final class ConfigKeys {
         add("commands.guest_commands", "commands.guests", "on-off");
         add("commands.singleplayer", "commands.singleplayer", "on-off");
         add("side_split.once", "side-split.once", "array of string");
+        add("side_split.replay", "side-split.replay", "on-off");
         add("rcon.enabled", "rcon.enabled", "on-off");
         add("rcon.port", "rcon.port", "integer");
         add("rcon.password", "rcon.password", "string");

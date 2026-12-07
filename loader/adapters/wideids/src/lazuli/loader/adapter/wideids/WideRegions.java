@@ -2,6 +2,7 @@ package lazuli.loader.adapter.wideids;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import lazuli.loader.hooks.b173.Access;
 import lazuli.loader.spi.Mappings;
 
@@ -105,6 +106,7 @@ final class WideRegions {
         }
         byte[] low = (byte[]) Access.chunk_blocks(chunk);
         Object nibbles = Access.chunk_metadata(chunk);
+        Object[] blocks = (Object[]) Access.block_table(null);
         for (int i = 0; i < high.length; i++) {
             if (high[i] == 0) {
                 continue;
@@ -114,9 +116,59 @@ final class WideRegions {
             int y = i & 127;
             if (x >= box[0] && x < box[3] && y >= box[1] && y < box[4] && z >= box[2] && z < box[5]) {
                 int id = (high[i] & 0xff) << 8 | low[i] & 0xff;
+                if (!WideStorage.known(blocks, id)) {
+                    continue; // a stale high byte: the cell shows its low byte, which the packet carries
+                }
                 out.add(new int[] {x, y, z, id, (Integer) Access.nibble_get(nibbles, i >> 11 & 15, y, i >> 7 & 15)});
             }
         }
+    }
+
+    /**
+     * Client, after a chunk packet wrote its box, where the game keeps wide ids itself (a jar-mod's
+     * own high bytes, {@code WideStorage.own} false): the packet wrote low bytes only and left that
+     * storage's high bytes as they were, so a cell that held a wide id shows a stale one (an id of no
+     * block, which the game's renderers fail on, or another block). Each cell of the box above 255
+     * gets what the packet's entries say: an entry's id where one waits for that cell (a cell that
+     * already shows it is left alone, with its block entity), else the low byte the packet carried.
+     */
+    void clearStale(Object handler, Object packet) {
+        int[] box = WideStorage.own ? null : box(packet);
+        Object world = box == null ? null : Access.client_world(handler);
+        if (world == null) {
+            return;
+        }
+        Map<Long, int[]> latest = WideWire.latest();
+        for (int cx = box[0] >> 4; cx <= box[3] - 1 >> 4; cx++) {
+            for (int cz = box[2] >> 4; cz <= box[5] - 1 >> 4; cz++) {
+                Object chunk = Access.world_chunk(world, cx, cz);
+                for (int x = Math.max(box[0], cx * 16); x < Math.min(box[3], cx * 16 + 16); x++) {
+                    for (int z = Math.max(box[2], cz * 16); z < Math.min(box[5], cz * 16 + 16); z++) {
+                        for (int y = Math.max(0, box[1]); y < Math.min(128, box[4]); y++) {
+                            settle(world, chunk, x, y, z, latest.get(pos(x, y, z)));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void settle(Object world, Object chunk, int x, int y, int z, int[] entry) {
+        int id = (Integer) Access.chunk_get(chunk, x & 15, y, z & 15);
+        if (entry != null && (entry[3] & 0xFF) == (id & 0xFF)) {
+            WideWire.used(entry);
+            if (id != entry[3]) {
+                Access.world_packet_block(world, x, y, z, entry[3], entry[4]);
+            }
+        } else if (id > 255) {
+            Access.chunk_set(chunk, x & 15, y, z & 15, id & 0xFF,
+                    (Integer) Access.nibble_get(Access.chunk_metadata(chunk), x & 15, y, z & 15));
+        }
+    }
+
+    /** A block position as one key. */
+    static long pos(int x, int y, int z) {
+        return ((long) x & 0x3FFFFFF) << 38 | ((long) z & 0x3FFFFFF) << 12 | y & 0xFFF;
     }
 
     private static void add(List<int[]> out, Object world, int x, int y, int z) {

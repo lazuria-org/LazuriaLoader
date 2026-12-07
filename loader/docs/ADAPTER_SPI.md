@@ -327,7 +327,9 @@ stays the fallback for packs that fit, and is off while wide ids are on.
   block and mined-block tables to 32,000 and gives the chunk class a high byte per block
   (`WideChunk`): the chunk's getter and setters move to new names, and methods under the game's
   names compose the full id. Between ids below 256 the game's own code runs unchanged. Where the
-  game's tables are wide already (a jar-mod that widens them), storage stays the game's.
+  game's tables are wide already (a jar-mod that widens them), storage stays the game's; then a
+  chunk packet, which writes low bytes only, leaves that storage's high bytes as they were, so after
+  one the client gives each cell above 255 in its box the id its entry names, or its low byte.
   Known limit: a block above 255 gets the light opacity of its low byte's block when placed.
 - **Saves.** The high bytes go to a sidecar next to the region files, `<world>/lazuli-wide/c.<x>.<z>.dat`
   (gzip, 32,768 bytes), written with the chunk and removed when no id above 255 is left; region
@@ -339,9 +341,18 @@ stays the fallback for packs that fit, and is off while wide ids are on.
   bytes (fail closed).
 - **Carriage.** Right before each chunk, block or blocks packet it sends a negotiated client, the
   server sends the full ids above 255 of that packet's region on packet id 211 (deflated
-  `x y z id metadata` entries). The client keeps them and writes them, the way it applies a block
-  packet, at the end of the game's own handler for the packet they precede, so no frame renders a
-  low byte alone.
+  `x y z id metadata` entries); a position whose high byte names no block (a stale one) is left
+  out, and the packet's low byte stands. The client keeps the entries and writes them, the way it
+  applies a block packet, at the end of the game's own handler for the packet they precede, so no
+  frame renders a low byte alone. A block or blocks packet writes the full id at once where its
+  entry waits: the game's setter runs the new block's callback, and run for the low byte alone it
+  would build that block's block entity, another mod's, where the full id's block needs its own.
+  A change to an id with no block on the client is dropped, with one warning per id, since the
+  game's setter would crash on it. A hello drops entries left from an earlier connection.
+- **Reads.** A chunk never shows an id with no block, as the load-time cleanup leaves a saved
+  chunk: a high byte whose full id has none reads as its low byte, and a low byte with no block of
+  its own reads as air. The game's renderers and block code index the block table with every id
+  they read and fail on an empty slot.
 
 ## Logging and diagnostics
 

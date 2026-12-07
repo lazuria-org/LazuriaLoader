@@ -8,6 +8,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.CloseInventoryMenuPacket;
 import net.minecraft.network.packet.InventoryMenuClickSlotPacket;
 import net.minecraft.network.packet.InventoryMenuConfirmPacket;
+import net.minecraft.network.packet.InventoryMenuContentPacket;
+import net.minecraft.network.packet.InventoryMenuSlotContentPacket;
 
 /**
  * Menus run on the host; the guest's client shows a copy and sends clicks. A click runs the game's
@@ -23,7 +25,7 @@ final class GuestMenus {
     static void click(Guest g, InventoryMenuClickSlotPacket packet) {
         GuestPlayer p = g.player;
         InventoryMenu menu = p.menu;
-        if (packet.menuId != menu.networkId || g.clicksRefused) {
+        if (packet.menuId != menu.networkId || g.refused.containsKey(menu)) {
             return;
         }
         if (!g.declaredMenu.isEmpty() && !g.declaredMenu.equals(menu.getClass().getName())) {
@@ -36,7 +38,7 @@ final class GuestMenus {
                 && menu.getSlot(packet.slot) instanceof CraftingResultSlot;
         ItemStack[] result = new ItemStack[1];
         g.host.as(p, () -> result[0] = menu.onClickSlot(packet.slot, packet.clickData, packet.quickMove, p));
-        if (ItemStack.matches(packet.item, result[0])) {
+        if (WireStacks.same(packet.item, result[0])) {
             g.send(new InventoryMenuConfirmPacket(packet.menuId, packet.interactionId, true));
             p.quantityOnly = true;
             menu.updateListeners();
@@ -50,7 +52,7 @@ final class GuestMenus {
 
     private static void refuse(Guest g, InventoryMenuClickSlotPacket packet) {
         g.send(new InventoryMenuConfirmPacket(packet.menuId, packet.interactionId, false));
-        g.clicksRefused = true;
+        g.refused.put(g.player.menu, packet.interactionId);
         g.player.sendContent(g.player.menu);
     }
 
@@ -79,5 +81,26 @@ final class GuestMenus {
             p.guest.send(new CloseInventoryMenuPacket(id));
         }
         return true;
+    }
+
+    /** A whole window to the guest, then its cursor, as the original server sends a menu it opens. */
+    static void sendContent(GuestPlayer p, InventoryMenu opened) {
+        InventoryMenuContentPacket content = new InventoryMenuContentPacket();
+        content.menuId = opened.networkId;
+        content.items = new ItemStack[opened.slots.size()];
+        for (int i = 0; i < content.items.length; i++) {
+            content.items[i] = ItemStack.copyOf(((net.minecraft.inventory.slot.InventorySlot) opened.slots.get(i)).getItem());
+        }
+        p.guest.send(content);
+        p.sent.sentAll(opened);
+        p.sendCursor();
+    }
+
+    static InventoryMenuSlotContentPacket slotPacket(int menuId, int slot, ItemStack stack) {
+        InventoryMenuSlotContentPacket packet = new InventoryMenuSlotContentPacket();
+        packet.menuId = menuId;
+        packet.slot = slot;
+        packet.item = ItemStack.copyOf(stack);
+        return packet;
     }
 }

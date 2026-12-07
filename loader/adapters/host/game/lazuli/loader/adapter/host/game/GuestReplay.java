@@ -1,0 +1,295 @@
+package lazuli.loader.adapter.host.game;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.WeakHashMap;
+import net.minecraft.entity.Entity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+
+/**
+ * A guest's replay of a mod's tick hook with the world muted. Some hooks mix the local player's
+ * effects with world work in one method (a fall out of a dimension, air on another planet, items
+ * given on arrival): single player runs them for its one player, and running them again for a guest
+ * as they are would do the world work twice. So after the hook's own run, each guest gets a replay
+ * with the player context on it, in a sandbox:
+ * <ul>
+ * <li>the host's worlds keep nothing the replay writes (blocks, block entities, scheduled ticks,
+ * block events, spawns, removals, particles); a spawn is kept when the new entity is the replayed
+ * player's own (it holds that player, rides it or carries it: a parachute, a mount), and a travel's
+ * world work (the portal a teleporter builds) is kept once the player left its world;
+ * <li>the world's random numbers are the guest's own (the world's sequence is untouched);
+ * <li>the replay's sounds go to that guest only;
+ * <li>the mod's own fields (and the static fields of its other classes the hook writes) are that
+ * guest's: the values its last replay left, the host's restored after, so a flag or a timer the hook
+ * keeps for "the local player" is per player;
+ * <li>what the replay does to the player is kept, unless it changed the inventory in a replay whose
+ * world work was discarded: the inventory goes back (an item that came from, or went to, a world
+ * that did not change would be made or lost);
+ * <li>on a host that draws, the replay draws nothing (colour and depth writes off).
+ * </ul>
+ * A replay that throws turns that mod's replay off, reported once; the game goes on.
+ */
+final class GuestReplay {
+    /** The replayed guest's player, while a replay runs. */
+    private static GuestPlayer player;
+    private static World start;
+    private static int discarded;
+    private static final Set<Object> OWNED = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+    private static final Set<Class<?>> OFF = new HashSet<>();
+    private static final Map<Object, Map<GuestPlayer, Object[]>> STATES = new IdentityHashMap<>();
+    private static final Map<GuestPlayer, Random> RANDOM = new WeakHashMap<>();
+    private static MethodHandle colorMask;
+    private static MethodHandle depthMask;
+    private static boolean glMissing;
+
+    private GuestReplay() {
+    }
+
+    /** Each playing guest's replay of {@code call}, a run of {@code mod}'s tick hook. */
+    static void replay(Host host, Object mod, Runnable call) {
+        if (player != null || OFF.contains(mod.getClass())) {
+            return;
+        }
+        Field[] fields = ModState.fields(mod.getClass());
+        Object[] hosts = ModState.read(mod, fields);
+        Map<GuestPlayer, Object[]> states = STATES.computeIfAbsent(mod, k -> new WeakHashMap<>());
+        boolean draws = !host.settings.dedicated();
+        for (Guest g : host.playing()) {
+            GuestPlayer p = g.player;
+            Object[] own = states.get(p);
+            ModState.write(mod, fields, own != null ? own : hosts);
+            try {
+                sandboxed(host, p, call, draws);
+            } catch (RuntimeException error) {
+                OFF.add(mod.getClass());
+                host.log("replay of " + mod.getClass().getName() + "'s tick hook turned off: " + cause(error));
+                ModState.write(mod, fields, hosts);
+                return;
+            }
+            states.put(p, ModState.read(mod, fields));
+            ModState.write(mod, fields, hosts);
+        }
+    }
+
+    /**
+     * The player class's own living update for a guest (where player bases of mods keep a player's
+     * effects: air on another planet, an accessory's effect), which the host otherwise leaves to the
+     * guest's client: replayed with the world muted, each replayed mod's fields set to this guest's,
+     * and the player's place and motion (the client's) put back afterwards. Its falls are the
+     * client's too: the update starts with no fall distance.
+     */
+    static void living(Host host, GuestPlayer p, Runnable update) {
+        if (player != null || !host.settings.sideSplitReplay || p.health <= 0) {
+            return;
+        }
+        List<Object[]> swapped = new ArrayList<>();
+        for (Map.Entry<Object, Map<GuestPlayer, Object[]>> e : STATES.entrySet()) {
+            Object[] own = e.getValue().get(p);
+            if (own != null) {
+                Field[] fields = ModState.fields(e.getKey().getClass());
+                swapped.add(new Object[] {e.getKey(), ModState.read(e.getKey(), fields)});
+                ModState.write(e.getKey(), fields, own);
+            }
+        }
+        double[] at = {p.x, p.y, p.z, p.velocityX, p.velocityY, p.velocityZ, p.prevX, p.prevY, p.prevZ};
+        float[] look = {p.yaw, p.pitch, p.lastYaw, p.lastPitch, p.fallDistance, p.portalTime, p.lastPortalTime};
+        boolean ground = p.onGround;
+        int cooldown = p.portalCooldown;
+        p.fallDistance = 0.0f;
+        try {
+            sandboxed(host, p, update, !host.settings.dedicated());
+        } catch (RuntimeException error) {
+            if (!livingOff) {
+                livingOff = true;
+                host.log("the player living update for guests turned off: " + cause(error));
+            }
+        } finally {
+            p.setPosition(at[0], at[1], at[2]);
+            p.velocityX = at[3];
+            p.velocityY = at[4];
+            p.velocityZ = at[5];
+            p.prevX = at[6];
+            p.prevY = at[7];
+            p.prevZ = at[8];
+            p.yaw = look[0];
+            p.pitch = look[1];
+            p.lastYaw = look[2];
+            p.lastPitch = look[3];
+            p.fallDistance = look[4];
+            p.portalTime = look[5];
+            p.lastPortalTime = look[6];
+            p.onGround = ground;
+            p.portalCooldown = cooldown;
+            for (Object[] s : swapped) {
+                Field[] fields = ModState.fields(s[0].getClass());
+                STATES.get(s[0]).put(p, ModState.read(s[0], fields));
+                ModState.write(s[0], fields, (Object[]) s[1]);
+            }
+        }
+    }
+
+    private static boolean livingOff;
+
+    private static void sandboxed(Host host, GuestPlayer p, Runnable call, boolean draws) {
+        World world = p.world;
+        Random random = world.random;
+        ItemStack[][] before = {copy(p.inventory.items), copy(p.inventory.armor)};
+        player = p;
+        start = world;
+        discarded = 0;
+        world.random = RANDOM.computeIfAbsent(p, k -> new Random(world.getSeed() ^ p.name.hashCode()));
+        mask(draws, false);
+        try {
+            host.as(p, call);
+        } finally {
+            mask(draws, true);
+            world.random = random;
+            player = null;
+            start = null;
+            OWNED.clear();
+            if (discarded > 0 && (!same(before[0], p.inventory.items) || !same(before[1], p.inventory.armor))) {
+                restore(before[0], p.inventory.items);
+                restore(before[1], p.inventory.armor);
+                host.log("replay for " + p.name + ": inventory change undone (its world work was discarded)");
+            }
+        }
+    }
+
+    /** True when the world must not keep a write: a replay runs and its player is still in its world. */
+    static boolean muted() {
+        if (player == null || player.world != start || player.health <= 0) {
+            return false;
+        }
+        discarded++;
+        return true;
+    }
+
+    /** A spawn during a replay: kept when the entity is the player or the player's own. */
+    static boolean spawnMuted(Object entity) {
+        if (player == null || entity == player || player.world != start || player.health <= 0) {
+            return false;
+        }
+        if (owned(entity)) {
+            OWNED.add(entity);
+            return false;
+        }
+        discarded++;
+        return true;
+    }
+
+    /** A removal during a replay: kept for the player and for what the replay itself spawned. */
+    static boolean removeMuted(Object entity) {
+        return entity != player && !OWNED.contains(entity) && muted();
+    }
+
+    /** A sound during a replay: played for the replayed guest only. */
+    static boolean sound(String name, double x, double y, double z, float volume, float pitch) {
+        if (player == null) {
+            return false;
+        }
+        if (name != null) {
+            player.guest.send(SyncPacket.sound(name, x, y, z, volume, pitch));
+        }
+        return true;
+    }
+
+    static boolean entitySound(Object entity, String name, float volume, float pitch) {
+        if (player == null || !(entity instanceof Entity)) {
+            return false;
+        }
+        Entity e = (Entity) entity;
+        return sound(name, e.x, e.y - e.eyeHeight, e.z, volume, pitch);
+    }
+
+    /** Whether an entity belongs to the replayed player: it rides or carries it, or one of its fields holds it. */
+    private static boolean owned(Object entity) {
+        if (!(entity instanceof Entity)) {
+            return false;
+        }
+        Entity e = (Entity) entity;
+        if (e.rider == player || e.vehicle == player) {
+            return true;
+        }
+        for (Class<?> c = e.getClass(); c != null && c != Entity.class; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()
+                        || !f.getType().isInstance(player)) {
+                    continue;
+                }
+                try {
+                    f.setAccessible(true);
+                    if (f.get(e) == player) {
+                        return true;
+                    }
+                } catch (IllegalAccessException | RuntimeException error) {
+                    // a field the loader cannot read is not the player's
+                }
+            }
+        }
+        return false;
+    }
+
+    private static ItemStack[] copy(ItemStack[] stacks) {
+        ItemStack[] out = new ItemStack[stacks.length];
+        for (int i = 0; i < stacks.length; i++) {
+            out[i] = stacks[i] == null ? null : stacks[i].copy();
+        }
+        return out;
+    }
+
+    private static boolean same(ItemStack[] a, ItemStack[] b) {
+        for (int i = 0; i < a.length; i++) {
+            if (!ItemStack.matches(a[i], b[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void restore(ItemStack[] from, ItemStack[] to) {
+        for (int i = 0; i < from.length; i++) {
+            to[i] = from[i] == null ? null : from[i].copy();
+        }
+    }
+
+    /** Colour and depth writes off ({@code false}) or back on, on a host that draws. */
+    private static void mask(boolean draws, boolean on) {
+        if (!draws || glMissing) {
+            return;
+        }
+        try {
+            if (colorMask == null) {
+                Class<?> gl = Class.forName("org.lwjgl.opengl.GL11");
+                colorMask = MethodHandles.publicLookup().findStatic(gl, "glColorMask", MethodType.methodType(void.class,
+                        boolean.class, boolean.class, boolean.class, boolean.class));
+                depthMask = MethodHandles.publicLookup().findStatic(gl, "glDepthMask",
+                        MethodType.methodType(void.class, boolean.class));
+            }
+            colorMask.invoke(on, on, on, on);
+            depthMask.invoke(on);
+        } catch (Throwable error) {
+            glMissing = true;
+        }
+    }
+
+    private static String cause(Throwable error) {
+        Throwable root = error;
+        while (root.getCause() != null) {
+            root = root.getCause();
+        }
+        StackTraceElement[] at = root.getStackTrace();
+        return root + (at.length > 0 ? " at " + at[0] : "");
+    }
+}

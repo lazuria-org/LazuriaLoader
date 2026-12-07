@@ -114,7 +114,12 @@ final class ConsoleCommands {
         }
         try {
             int id = Integer.parseInt(w[2]);
-            if (id >= 0 && id < Item.BY_ID.length && Item.BY_ID[id] != null) {
+            if (id < 0 || id >= Item.BY_ID.length) {
+                // the official server indexes its item table with the id and fails
+                host.log("Unexpected exception while parsing console command");
+                return;
+            }
+            if (Item.BY_ID[id] != null) {
                 success(who, "Giving " + target.name + " some " + id);
                 int count = w.length > 3 ? parse(w[3], 1) : 1;
                 count = Math.max(1, Math.min(64, count));

@@ -21,7 +21,6 @@ final class Guest {
     boolean closed;
     long closeAt = Long.MAX_VALUE;
     boolean gone;
-    String closeReason = "";
     /** Ticks the connection waited for its login; the original server kicks at 600. */
     int loginTicks;
     /** online-mode: the handshake's key, and the check's answer (a login packet, or the refusal). */
@@ -30,13 +29,23 @@ final class Guest {
     /** Moves in a row with only air around the player (the official flying kick counts them). */
     int floating;
     int lastHealth = Integer.MIN_VALUE;
+    /** The world time last sent to this guest (-1 before the first), and the host tick it went out. */
+    long sentTime = -1;
+    long sentAt;
     int digX;
     int digY = -1;
     int digZ;
     long digStart;
+    /** A dig finished too early, broken once its time is up: x, y, z, face. */
+    int[] lateBreak;
     /** The menu class the guest's client says it has open, from the side channel. */
     String declaredMenu = "";
-    boolean clicksRefused;
+    /**
+     * Menus whose clicks are refused until the guest acknowledges the refusal (the action id it
+     * refused), one entry per menu as the official server keeps it per container: a menu the guest
+     * opens afterwards takes clicks.
+     */
+    final java.util.Map<net.minecraft.inventory.menu.InventoryMenu, Short> refused = new java.util.WeakHashMap<>();
     /**
      * What the guest's current action uses, so a menu it opens can be replayed on the guest's client:
      * {@link Use#BLOCK} x y z, {@link Use#ITEM} slot, {@link Use#ENTITY} id, or {@link Use#NONE}.
@@ -112,13 +121,27 @@ final class Guest {
         }
     }
 
+    /**
+     * The world time, as the official server sends it every 20 ticks; and within 5 ticks of a jump
+     * (a command, a mod or a night slept set it).
+     */
+    void sendTime(long ticks) {
+        long now = player.world.getTime();
+        boolean jumped = sentTime >= 0 && now != sentTime + (ticks - sentAt) && ticks - sentAt >= 5;
+        if (ticks % 20 == 0 || jumped) {
+            net.minecraft.network.packet.WorldTimePacket time = new net.minecraft.network.packet.WorldTimePacket();
+            time.time = now;
+            send(time);
+            sentTime = now;
+            sentAt = ticks;
+        }
+    }
+
     void kick(String reason) {
         if (closed) {
             return;
         }
-        host.log("kicking " + name + " (" + address + "): " + reason);
         connection.send(new DisconnectPacket(reason));
-        closeReason = reason;
         closed = true;
         // the writer thread still sends the kick; the socket closes half a second later
         closeAt = host.ticks + 10;

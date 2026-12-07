@@ -131,18 +131,43 @@ public final class WideWire {
         }
     }
 
+    /** Client: the latest waiting entry of each position, by {@link WideRegions#pos}. */
+    static java.util.Map<Long, int[]> latest() {
+        java.util.Map<Long, int[]> latest = new java.util.HashMap<>();
+        synchronized (PENDING) {
+            for (int[] e : PENDING) {
+                latest.put(WideRegions.pos(e[0], e[1], e[2]), e);
+            }
+        }
+        return latest;
+    }
+
+    /** Client: an entry whose packet wrote its place, so it waits no longer. */
+    static void used(int[] entry) {
+        synchronized (PENDING) {
+            PENDING.remove(entry);
+            waiting = !PENDING.isEmpty();
+        }
+    }
+
     /** Whether an entry waits for its packet: a cheap test before {@link #arrived}. */
     static boolean waiting() {
         return waiting;
     }
 
     /**
-     * Client, while the game applies a block packet: the full id for the low byte {@code id} that
-     * packet carries at {@code x y z}, when its entry waits (the latest one there, which is the
-     * packet's own), else {@code id}. The entry is used up, so the game's setter sees the host's
-     * block, as a singleplayer world would, and never the low byte's block or an id with none.
+     * Client, as a block or blocks packet writes one block ({@code net.block-id}): the full id for
+     * the low byte {@code id} that packet carries at {@code x y z}, when its entry waits (the latest
+     * one there, which is the packet's own), else {@code id}. The entry is used up, so the game's
+     * setter sees the host's block, as a singleplayer world would: never the low byte's block, whose
+     * callback would build another mod's block entity there, nor an id with no block. A chunk packet
+     * writes its bytes without callbacks; its entries apply after it
+     * ({@link WideRegions#clearStale}, {@link #applyPending}).
      */
     static int arrived(int x, int y, int z, int id) {
+        if (id < 0 || id > 255 || !waiting) {
+            return id;
+        }
         synchronized (PENDING) {
             for (int i = PENDING.size() - 1; i >= 0; i--) {
                 int[] e = PENDING.get(i);

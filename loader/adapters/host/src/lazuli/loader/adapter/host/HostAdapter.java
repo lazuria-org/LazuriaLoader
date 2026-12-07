@@ -70,11 +70,19 @@ public final class HostAdapter implements Adapter {
         context.classPath().add(context.derive("host-game-" + names + ".jar", gameClasses(names)));
         context.diagnostics().log(Severity.INFO, "host mode " + mode + ", join " + join + ", names " + namespace);
         listen(context, context.events(), join);
+        if (env.property("host.render-probe", "off").equals("on")) {
+            RenderProbe probe = new RenderProbe(context.diagnostics());
+            context.events().on("client.tesselator-begin", 0, e -> probe.begin((Boolean) e.arg(1)));
+            context.events().on("client.tesselator-end", 0, e -> probe.end());
+        }
         if (!WorldDraw.drawsWorld(mode)) {
             context.events().on("client.world-render", 0, e -> e.result(Boolean.TRUE));
         }
         if (!mode.equals("off")) {
             sideSplit(context);
+            if (env.property("side-split.replay", "on").equals("on")) {
+                replay(context, context.events());
+            }
         }
         if (commands) {
             chatScan = new ChatCommandScan();
@@ -125,8 +133,12 @@ public final class HostAdapter implements Adapter {
         events.on("world.entity-event", 0, e -> hooks(context).entityEvent(e.arg(0), e.arg(1), (Byte) e.arg(2)));
         events.on("world.block-event", 0, e -> hooks(context).blockEvent(e.arg(0), (Integer) e.arg(1),
                 (Integer) e.arg(2), (Integer) e.arg(3), (Integer) e.arg(4), (Integer) e.arg(5)));
-        events.on("world.sound", 0, e -> hooks(context).sound(e.arg(0), (Double) e.arg(1), (Double) e.arg(2),
-                (Double) e.arg(3), e.arg(4), (Float) e.arg(5), (Float) e.arg(6)));
+        events.on("world.sound", 0, e -> {
+            if (hooks(context).sound(e.arg(0), (Double) e.arg(1), (Double) e.arg(2), (Double) e.arg(3), e.arg(4),
+                    (Float) e.arg(5), (Float) e.arg(6))) {
+                e.result(Boolean.TRUE);
+            }
+        });
         events.on("world.display-tick", 0, e -> hooks(context).displayTicks(true));
         events.on("world.display-tick-end", 0, e -> hooks(context).displayTicks(false));
         events.on("world.block-event", 1, e -> hooks(context).predicting(true));
@@ -162,6 +174,33 @@ public final class HostAdapter implements Adapter {
                 java.util.Collections.singleton("ModLoader"), (name, bytes) -> PlayerTicks.rewrite(bytes, true));
         context.transforms().register("guest-input", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, null,
                 (name, bytes) -> mentions(bytes, "org/lwjgl/input/") ? PlayerTicks.rewrite(bytes, false) : null);
+    }
+
+    /** A guest's replay of a mixed tick hook: the world keeps none of its writes (see {@code GuestReplay}). */
+    private static void replay(AdapterContext context, EventBus events) {
+        for (String write : new String[] {"set-block", "set-metadata", "set-block-metadata", "set-block-entity",
+            "remove-block-entity", "schedule-tick", "block-event", "particle"}) {
+            events.on("replay." + write, 0, e -> {
+                if (hooks(context).replayMuted()) {
+                    e.result(Boolean.TRUE);
+                }
+            });
+        }
+        events.on("replay.add-entity", 0, e -> {
+            if (hooks(context).replaySpawn(e.arg(1))) {
+                e.result(Boolean.TRUE);
+            }
+        });
+        events.on("replay.entity-remove", 0, e -> {
+            if (hooks(context).replayRemove(e.arg(0))) {
+                e.result(Boolean.TRUE);
+            }
+        });
+        events.on("replay.entity-sound", 0, e -> {
+            if (hooks(context).replaySound(e.arg(1), e.arg(2), (Float) e.arg(3), (Float) e.arg(4))) {
+                e.result(Boolean.TRUE);
+            }
+        });
     }
 
     private static boolean mentions(byte[] bytes, String text) {

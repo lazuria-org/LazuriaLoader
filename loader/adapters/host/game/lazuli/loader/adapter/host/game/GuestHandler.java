@@ -141,8 +141,9 @@ final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleInventoryMenuConfirm(InventoryMenuConfirmPacket packet) {
-        if (playing() && packet.menuId == guest.player.menu.networkId) {
-            guest.clicksRefused = false;
+        Short action = playing() ? guest.refused.get(guest.player.menu) : null;
+        if (action != null && packet.menuId == guest.player.menu.networkId && packet.interactionId == action) {
+            guest.refused.remove(guest.player.menu);
         }
     }
 
@@ -155,7 +156,6 @@ final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleDisconnect(DisconnectPacket packet) {
-        guest.closeReason = "quit";
         guest.connection.close("disconnect.quitting", new Object[0]);
     }
 
@@ -164,7 +164,8 @@ final class GuestHandler extends PacketHandler {
         if (!guest.gone) {
             guest.gone = true;
             guest.closed = true;
-            guest.host.logins.left(guest, guest.closeReason.isEmpty() ? reason : guest.closeReason);
+            // the connection's own reason, as the official server logs it (after a kick: the client's end of stream)
+            guest.host.logins.left(guest, reason);
         }
     }
 

@@ -68,7 +68,7 @@ final class Logins {
         player.listen(player.playerMenu);
         host.log(g.name + " [/" + g.address + "] logged in with entity id " + player.networkId + " at ("
                 + player.x + ", " + EntityViews.feet(player) + ", " + player.z + ")");
-        host.console.broadcast("§e" + g.name + " joined the game.");
+        host.console.broadcast("§e" + g.name + " joined the game.", false, g);
     }
 
     private String refusal(Guest g) {
@@ -112,14 +112,38 @@ final class Logins {
         return world;
     }
 
-    /** The world spawn, raised to the first two air blocks; the original server uses its spawn fuzz. */
+    /**
+     * The official server's new player: near the world spawn, up to 10 blocks off on each axis, on the
+     * top solid block of a column that keeps the spawn's z (the official server picks the column's z
+     * before it moves z, a quirk kept), then raised while it would stand in a block.
+     */
     private void placeAtSpawn(GuestPlayer player) {
-        Vec3i spawn = host.world.getSpawnPoint();
-        int y = Math.max(1, host.world.getHeight(spawn.x, spawn.z));
-        while (y < 126 && (host.world.getBlock(spawn.x, y, spawn.z) != 0 || host.world.getBlock(spawn.x, y + 1, spawn.z) != 0)) {
-            y++;
+        World world = host.world;
+        Vec3i spawn = world.getSpawnPoint();
+        int x = spawn.x;
+        int y = spawn.y;
+        int z = spawn.z;
+        if (!world.dimension.noSky) {
+            x += player.random.nextInt(20) - 10;
+            y = topSolid(world, x, z);
+            z += player.random.nextInt(20) - 10;
         }
-        player.setPositionAndAngles(spawn.x + 0.5, y, spawn.z + 0.5, 0.0f, 0.0f);
+        player.setPositionAndAngles(x + 0.5, y, z + 0.5, 0.0f, 0.0f);
+        while (y < 127 && !world.getCollisions(player, player.shape).isEmpty()) {
+            player.setPositionAndAngles(x + 0.5, ++y, z + 0.5, 0.0f, 0.0f);
+        }
+    }
+
+    /** The official server's top solid block: above the highest block that blocks movement (not water). */
+    private static int topSolid(World world, int x, int z) {
+        for (int y = 127; y > 0; y--) {
+            int id = world.getBlock(x, y, z);
+            if (id != 0 && net.minecraft.block.Block.BY_ID[id] != null
+                    && net.minecraft.block.Block.BY_ID[id].material.blocksMovement()) {
+                return y + 1;
+            }
+        }
+        return -1;
     }
 
     /** The original server's position packet: its y field carries the eye, its stance the feet. */
@@ -176,6 +200,6 @@ final class Logins {
         p.world.removeEntity(p);
         g.realm().entities.forget(g);
         host.log(g.name + " lost connection: " + reason);
-        host.console.broadcast("§e" + g.name + " left the game.");
+        host.console.broadcast("§e" + g.name + " left the game.", false);
     }
 }

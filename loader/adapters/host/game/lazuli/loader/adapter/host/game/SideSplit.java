@@ -30,13 +30,33 @@ final class SideSplit {
             }
         }
         String once = settings.sideSplitOnce;
-        PlayerTicks.install(call -> {
-            Host host = Host.running;
-            if (host == null || host.context != null) {
-                return;
+        PlayerTicks.replay(settings.sideSplitReplay);
+        PlayerTicks.entities(name -> {
+            try {
+                return net.minecraft.entity.Entity.class.isAssignableFrom(Class.forName(name.replace('/', '.'), false,
+                        Minecraft.class.getClassLoader()));
+            } catch (ClassNotFoundException | LinkageError error) {
+                return false;
             }
-            for (Guest g : host.playing()) {
-                host.as(g.player, call);
+        });
+        PlayerTicks.install(new PlayerTicks.Guests() {
+            @Override
+            public void each(Runnable call) {
+                Host host = Host.running;
+                if (host == null || host.context != null) {
+                    return;
+                }
+                for (Guest g : host.playing()) {
+                    host.as(g.player, call);
+                }
+            }
+
+            @Override
+            public void replay(Object mod, Runnable call) {
+                Host host = Host.running;
+                if (host != null && host.context == null) {
+                    GuestReplay.replay(host, mod, call);
+                }
             }
         }, Minecraft.class.getName().replace('.', '/'), field, worlds, SideSplit::game,
                 new HashSet<>(Arrays.asList(once.isEmpty() ? new String[0] : once.split(","))));

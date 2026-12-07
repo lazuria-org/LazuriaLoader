@@ -126,7 +126,7 @@ site net.chunk-received client
   from lazuli:wide-ids
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleWorldChunk(Lnet/minecraft/network/packet/WorldChunkPacket;)V
   at return
-  pass this
+  pass this arg 1
 
 site net.block-received client
   from lazuli:wide-ids
@@ -139,6 +139,15 @@ site net.blocks-received client
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlocksUpdate(Lnet/minecraft/network/packet/BlocksUpdatePacket;)V
   at return
   pass this
+
+# A block or blocks packet's id, before the client's world writes it: the full id when its entry waits,
+# so the block's own callback (a block entity it builds) never runs for the low byte alone
+site net.block-id client
+  from lazuli:wide-ids
+  in net/minecraft/client/world/MultiplayerWorld#setBlockWithMetadataFromPacket(IIIII)Z
+  at head
+  pass arg 4 this arg 1 arg 2 arg 3
+  result int-arg
 
 site world.chunk-unpacked client
   from lazuli:wide-ids
@@ -225,6 +234,99 @@ site client.world-render client
   at wrap-invoke net/minecraft/client/render/GameRenderer#renderWorld(FJ)V
   pass this
 
+# Render probe (host.render-probe, off by default): a tesselator begun while it is already drawing
+site client.tesselator-begin client
+  from lazuli:host
+  in net/minecraft/client/render/vertex/Tesselator#begin(I)V
+  at head
+  pass this field tesselating
+
+site client.tesselator-end client
+  from lazuli:host
+  in net/minecraft/client/render/vertex/Tesselator#end()V
+  at return
+  pass this
+
+# A guest's replay of a mod's tick hook with the world muted (side_split.replay): the host's worlds
+# keep nothing it writes; a spawn is kept when the new entity is the replayed player's own; the
+# player's sounds go to that guest only
+site replay.set-block client
+  from lazuli:host
+  in net/minecraft/world/World#setBlockQuietly(IIII)Z
+  at head
+  pass this
+  result cancel
+
+site replay.set-metadata client
+  from lazuli:host
+  in net/minecraft/world/World#setBlockMetadataQuietly(IIII)Z
+  at head
+  pass this
+  result cancel
+
+site replay.set-block-metadata client
+  from lazuli:host
+  in net/minecraft/world/World#setBlockWithMetadataQuietly(IIIII)Z
+  at head
+  pass this
+  result cancel
+
+site replay.set-block-entity client
+  from lazuli:host
+  in net/minecraft/world/World#setBlockEntity(IIILnet/minecraft/block/entity/BlockEntity;)V
+  at head
+  pass this
+  result cancel
+
+site replay.remove-block-entity client
+  from lazuli:host
+  in net/minecraft/world/World#removeBlockEntity(III)V
+  at head
+  pass this
+  result cancel
+
+site replay.schedule-tick client
+  from lazuli:host
+  in net/minecraft/world/World#scheduleTick(IIIII)V
+  at head
+  pass this
+  result cancel
+
+site replay.block-event client
+  from lazuli:host
+  in net/minecraft/world/World#addBlockEvent(IIIII)V
+  at head
+  pass this
+  result cancel
+
+site replay.particle client
+  from lazuli:host
+  in net/minecraft/world/World#addParticle(Ljava/lang/String;DDDDDD)V
+  at head
+  pass this
+  result cancel
+
+site replay.add-entity client
+  from lazuli:host
+  in net/minecraft/world/World#addEntity(Lnet/minecraft/entity/Entity;)Z
+  at head
+  pass this arg 1
+  result cancel
+
+site replay.entity-remove client
+  from lazuli:host
+  in net/minecraft/entity/Entity#remove()V
+  at head
+  pass this
+  result cancel
+
+site replay.entity-sound client
+  from lazuli:host
+  in net/minecraft/world/World#playSound(Lnet/minecraft/entity/Entity;Ljava/lang/String;FF)V
+  at head
+  pass this arg 1 arg 2 arg 3 arg 4
+  result cancel
+
 # A joined client's world (host.join): blocks change only from the host's packets, the local
 # player's own actions (predicted, reset as the original client resets them) and block events
 site guest.set-block client
@@ -309,6 +411,7 @@ site world.sound client
   in net/minecraft/world/World#playSound(DDDLjava/lang/String;FF)V
   at head
   pass this arg 1 arg 2 arg 3 arg 4 arg 5 arg 6
+  result cancel
 
 site world.display-tick client
   from lazuli:host

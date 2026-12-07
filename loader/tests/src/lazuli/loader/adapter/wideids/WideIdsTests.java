@@ -71,8 +71,11 @@ public final class WideIdsTests {
         RuntimeMappings m = serverOfficial();
         String chunk = m.mapClass("intermediary", Access.chunk_get_ref[0]);
         String[] get = runtime(m, Access.chunk_get_ref);
+        String[] table = {m.mapClass("intermediary", Access.block_table_ref[0]), m.mapField("intermediary",
+            Access.block_table_ref[0], Access.block_table_ref[1], Access.block_table_ref[2]),
+            m.mapDescriptor("intermediary", Access.block_table_ref[2])};
         byte[] out = WideTransforms.chunk(serverJar().get(chunk + ".class"), get, runtime(m, Access.chunk_set_ref),
-                runtime(m, Access.chunk_set_plain_ref), runtime(m, Access.chunk_fill_ref));
+                runtime(m, Access.chunk_set_plain_ref), runtime(m, Access.chunk_fill_ref), table);
         ClassNode node = new ClassNode();
         new ClassReader(out).accept(node, 0);
         check(node.interfaces.contains(WideTransforms.CHUNK_API), "implements WideChunk");
@@ -84,7 +87,7 @@ public final class WideIdsTests {
         }
         check(found == 5, "renamed methods and the new getter: " + found);
         check(WideTransforms.chunk(out, get, runtime(m, Access.chunk_set_ref), runtime(m, Access.chunk_set_plain_ref),
-                runtime(m, Access.chunk_fill_ref)) == null, "applies once");
+                runtime(m, Access.chunk_fill_ref), table) == null, "applies once");
     }
 
     public static void testPacketClassSubclassesTheGamePacket() throws Exception {

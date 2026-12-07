@@ -33,7 +33,12 @@ final class GuestActions {
             return;
         }
         SurvivalInteractionManager manager = manager(g);
+        if (action == 0 && protectedSpawn(g, x, z)) {
+            g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+            return;
+        }
         if (action == 0) {
+            g.lateBreak = null;
             g.digX = x;
             g.digY = y;
             g.digZ = z;
@@ -46,11 +51,51 @@ final class GuestActions {
             float speed = block == null ? 1.0f : block.getMiningSpeed(p);
             if (same && block != null && speed * (host.ticks - g.digStart + 1) >= 0.7f) {
                 host.as(p, () -> manager.finishMiningBlock(x, y, z, face));
+            } else if (same && block != null) {
+                // the official server keeps a dig finished early and breaks the block once its time is up;
+                // meanwhile the guest gets the block back, as there
+                g.lateBreak = new int[] {x, y, z, face};
+                g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             } else {
-                host.log(g.name + " finished mining too early at " + x + " " + y + " " + z);
                 g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             }
             g.digY = -1;
+        }
+    }
+
+    /**
+     * The official server's spawn protection, on a dedicated host: a guest that is not an operator
+     * neither digs nor uses a block within 16 blocks of its world's spawn (the larger of the x and z
+     * distances); it gets the block back. A LAN host is a single-player world and has none.
+     */
+    static boolean protectedSpawn(Guest g, int x, int z) {
+        if (!g.host.settings.dedicated() || g.host.lists.op(g.name)) {
+            return false;
+        }
+        net.minecraft.util.math.Vec3i spawn = g.player.world.getSpawnPoint();
+        return Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z)) <= 16;
+    }
+
+    /**
+     * Each tick: a dig the guest finished too early breaks once the block's mining time from the
+     * dig's start is up, as the official server completes it ({@code ItemInWorldManager}'s delayed
+     * removal); a dig of something else meanwhile replaces it.
+     */
+    static void lateBreak(Guest g) {
+        int[] b = g.lateBreak;
+        if (b == null) {
+            return;
+        }
+        GuestPlayer p = g.player;
+        int id = p.world.getBlock(b[0], b[1], b[2]);
+        if (id <= 0 || id >= Block.BY_ID.length || Block.BY_ID[id] == null) {
+            g.lateBreak = null;
+            return;
+        }
+        if (Block.BY_ID[id].getMiningSpeed(p) * (g.host.ticks - g.digStart + 1) >= 1.0f) {
+            g.lateBreak = null;
+            SurvivalInteractionManager manager = manager(g);
+            g.host.as(p, () -> manager.finishMiningBlock(b[0], b[1], b[2], b[3]));
         }
     }
 
@@ -66,7 +111,7 @@ final class GuestActions {
                 host.as(p, () -> manager.useItem(p, world, held));
             }
         } else {
-            if (reach(p, x + 0.5, y + 0.5, z + 0.5)) {
+            if (reach(p, x + 0.5, y + 0.5, z + 0.5) && !protectedSpawn(g, x, z)) {
                 host.as(p, () -> manager.useBlock(p, world, held, x, y, z, face));
             }
             int[] side = side(x, y, z, face);

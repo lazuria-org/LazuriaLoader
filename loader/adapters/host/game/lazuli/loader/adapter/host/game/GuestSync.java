@@ -86,13 +86,18 @@ final class GuestSync {
     /**
      * Into the block entity the block at that place has (the world creates it). A single-player
      * mod's block may create its block entity only outside a network world; then the host's save
-     * data builds it here, as a world load would, so its menu and renderer have it.
+     * data builds it here, as a world load would, so its menu and renderer have it. A block entity of
+     * another kind than the host's (built while this client showed another block there) is replaced
+     * by the host's.
      */
     private static void blockEntity(MultiplayerWorld world, int x, int y, int z, NbtCompound nbt) {
         BlockEntity existing = world.getBlockEntity(x, y, z);
-        if (existing != null) {
+        if (existing != null && sameKind(existing, nbt)) {
             existing.readNbt(nbt);
             return;
+        }
+        if (existing != null) {
+            world.removeBlockEntity(x, y, z);
         }
         int id = world.getBlock(x, y, z);
         if (id > 0 && id < net.minecraft.block.Block.HAS_BLOCK_ENTITY.length
@@ -102,6 +107,17 @@ final class GuestSync {
                 world.setBlockEntity(x, y, z, built);
             }
         }
+    }
+
+    /** Whether a block entity is of the kind the host's save data names (its {@code id}). */
+    private static boolean sameKind(BlockEntity existing, NbtCompound nbt) {
+        NbtCompound own = new NbtCompound();
+        try {
+            existing.writeNbt(own);
+        } catch (RuntimeException error) {
+            return true; // a block entity that cannot save itself keeps what it is
+        }
+        return own.getString("id").equals(nbt.getString("id"));
     }
 
     /** An entity the original protocol cannot spawn: built from its own save data, as a mob packet builds one. */
@@ -141,8 +157,14 @@ final class GuestSync {
                     + use[0] + ")");
             return;
         }
+        String at = "";
+        if (use[0] == Use.BLOCK) {
+            BlockEntity be = world.getBlockEntity(use[1], use[2], use[3]);
+            at = " (block " + world.getBlock(use[1], use[2], use[3]) + " at " + use[1] + " " + use[2] + " " + use[3]
+                    + ", block entity " + (be == null ? "none" : be.getClass().getName()) + ")";
+        }
         settings.diagnostics.log(Severity.WARNING, "host opened " + menuClass + " but this client has "
-                + (open == null ? "none" : open.getClass().getName()));
+                + (open == null ? "none" : open.getClass().getName()) + at);
     }
 
     /**

@@ -40,60 +40,50 @@ public final class WideStorage {
 
     /**
      * The full id at a chunk position, from the low byte the game returned. An id with no block is
-     * never shown: a high byte whose full id has none is stale (the cell changed through a path that
-     * left it), and the cell reads as its low byte, as a world load's cleanup leaves a saved chunk.
+     * never shown, as a world load's cleanup leaves a saved chunk: a high byte whose full id has none
+     * is stale (the cell changed through a path that left it) and the cell reads as its low byte; a
+     * low byte with no block of its own (a wide id's low byte whose high byte has not arrived, or a
+     * stale one) reads as air. The game's renderers and block code index the block table with what
+     * this returns and fail on an empty slot. The table is the game's own, read where the chunk calls
+     * this: mods may replace the table after the game built it, and a copy kept here would show ids
+     * the game's table no longer has.
      */
-    public static int get(WideChunk chunk, int x, int y, int z, int low) {
-        byte[] high = chunk.lazuli$wide();
-        int h = high == null || !own ? 0 : high[index(x, y, z)] & 0xff;
-        if (h == 0) {
+    public static int get(WideChunk chunk, int x, int y, int z, int low, Object[] blocks) {
+        if (!own) {
             return low;
         }
-        Object[] blocks = blocks();
+        byte[] high = chunk.lazuli$wide();
+        int h = high == null ? 0 : high[index(x, y, z)] & 0xff;
         int id = h << 8 | low;
-        return id < blocks.length && blocks[id] != null ? id : low;
+        if (h != 0 && id < blocks.length && blocks[id] != null) {
+            return id;
+        }
+        return blocks[low] != null ? low : 0;
     }
 
-    /** The game's block table (read once: the game never replaces it). */
-    private static Object[] table;
-
-    private static Object[] blocks() {
-        Object[] blocks = table;
-        return blocks != null ? blocks : (table = (Object[]) Access.block_table(null));
+    /** Whether a full id has a block in the game's table (the ids {@link #get} shows). */
+    static boolean known(Object[] blocks, int id) {
+        return id > 0 && id < blocks.length && blocks[id] != null;
     }
 
     public static boolean set(WideChunk chunk, int x, int y, int z, int id, int metadata) {
-        int full = arriving(chunk, x, y, z, id);
-        return !dropped(chunk, x, y, z, full) && (!own || prepare(chunk, x, y, z, full, metadata))
-                && chunk.lazuli$set(x, y, z, full, metadata);
+        return !dropped(chunk, x, y, z, id) && (!own || prepare(chunk, x, y, z, id, metadata))
+                && chunk.lazuli$set(x, y, z, id, metadata);
     }
 
     /** The plain setter writes metadata 0, as the game's own does. */
     public static boolean setPlain(WideChunk chunk, int x, int y, int z, int id) {
-        int full = arriving(chunk, x, y, z, id);
-        return !dropped(chunk, x, y, z, full) && (!own || prepare(chunk, x, y, z, full, 0))
-                && chunk.lazuli$setPlain(x, y, z, full);
-    }
-
-    /**
-     * On a guest, the id a block packet carries is the low byte of a full id whose entry came just
-     * ahead of it ({@link WideWire}): the setter gets the full id, so the low byte's own block (or
-     * none) never has its callbacks run where the host has another block.
-     */
-    private static int arriving(WideChunk chunk, int x, int y, int z, int id) {
-        if (id <= 0 || id > 255 || !WideWire.waiting() || !multiplayer(chunk)) {
-            return id;
-        }
-        return WideWire.arrived(worldX(chunk, x), y, worldZ(chunk, z), id);
+        return !dropped(chunk, x, y, z, id) && (!own || prepare(chunk, x, y, z, id, 0))
+                && chunk.lazuli$setPlain(x, y, z, id);
     }
 
     /**
      * Whether a guest drops this change: an id with no block here, which the game's setter would
-     * call into and crash on. Elsewhere the game keeps its own behaviour.
+     * call into and crash on (a block packet's low byte whose full id never waited, see
+     * {@link WideWire#arrived}). Elsewhere the game keeps its own behaviour.
      */
     private static boolean dropped(WideChunk chunk, int x, int y, int z, int id) {
-        Object[] blocks = blocks();
-        if (id == 0 || id > 0 && id < blocks.length && blocks[id] != null || !multiplayer(chunk)) {
+        if (id == 0 || known((Object[]) Access.block_table(null), id) || !multiplayer(chunk)) {
             return false;
         }
         WideWire.unknown(worldX(chunk, x), y, worldZ(chunk, z), id);

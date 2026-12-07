@@ -3,8 +3,6 @@ package lazuli.loader.adapter.host;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Method;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -15,7 +13,6 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
-import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -34,16 +31,25 @@ public final class PlayerTicks {
     /** The game-linked side: runs one call for every guest, each in its player context. */
     public interface Guests {
         void each(Runnable call);
+
+        /**
+         * A replay of a mod's hook for every guest, each in its player context with the world muted:
+         * what the call does to the world is discarded, what it does to that player is kept, and the
+         * mod's own fields are that player's (see {@code GuestReplay}). The plain runner has no world.
+         */
+        default void replay(Object mod, Runnable call) {
+            each(call);
+        }
     }
 
     private static final String SELF = "lazuli/loader/adapter/host/PlayerTicks";
     private static final String INPUT = "lazuli/loader/adapter/host/game/GuestInput";
     private static final Map<Class<?>, Boolean> READS = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> HOOKS = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Boolean> REPLAYS = new ConcurrentHashMap<>();
+    private static volatile boolean replay = true;
     private static volatile Guests guests;
-    private static volatile String[] playerField;
-    private static volatile Set<String> worldFields = new HashSet<>();
-    private static volatile Predicate<String> game = name -> false;
+    private static final Map<Class<?>, Set<String>> STATE = new ConcurrentHashMap<>();
     private static Set<String> once = new HashSet<>();
     private static boolean guestPass;
 
@@ -53,10 +59,11 @@ public final class PlayerTicks {
     /** Set by the game-linked side when hosting starts: the guest runner and {@code Minecraft.player} in runtime names. */
     public static void install(Guests runner, String minecraftClass, String playerFieldName, Set<String> worldFieldNames,
             Predicate<String> gameClass, Set<String> runOnce) {
-        playerField = new String[] {minecraftClass, playerFieldName};
-        worldFields = worldFieldNames;
-        game = gameClass;
+        HookSurvey.playerField = new String[] {minecraftClass, playerFieldName};
+        HookSurvey.worldFields = worldFieldNames;
+        HookSurvey.game = gameClass;
         once = runOnce;
+        REPLAYS.clear();
         guests = runner;
     }
 
@@ -70,13 +77,63 @@ public final class PlayerTicks {
         }
         if (readsPlayer(mod.getClass(), hook)) {
             runner.each(() -> guestPass(mod, () -> call(hook, mod, minecraft)));
-        } else {
-            java.util.List<CallSplit.Part> parts = CallSplit.parts(mod.getClass(), hook);
-            if (!parts.isEmpty()) {
-                runner.each(() -> guestPass(mod, () -> CallSplit.run(parts, mod, minecraft)));
-            }
+            return keep;
+        }
+        java.util.List<CallSplit.Part> parts = CallSplit.parts(mod.getClass(), hook);
+        if (!parts.isEmpty()) {
+            runner.each(() -> guestPass(mod, () -> CallSplit.run(parts, mod, minecraft)));
+        } else if (replays(mod.getClass(), hook)) {
+            runner.replay(mod, () -> guestPass(mod, () -> call(hook, mod, minecraft)));
         }
         return keep;
+    }
+
+    /**
+     * Whether a hook that runs once is replayed for each guest with the world muted: it reads the local
+     * player and uses the world (a player effect mixed with world work in one method, which neither
+     * the per-player run nor the call split can take apart). {@code side_split.once} names mods whose
+     * hook is never replayed; {@code side_split.replay = false} turns replays off.
+     */
+    private static boolean replays(Class<?> type, Method hook) {
+        return REPLAYS.computeIfAbsent(type, t -> {
+            HookSurvey survey = once.contains(t.getName()) || !replay ? null : HookSurvey.of(t, hook);
+            int found = survey == null ? 0 : survey.found;
+            boolean mixed = (found & HookSurvey.PLAYER) != 0 && (found & HookSurvey.WORLD) != 0;
+            boolean each = mixed && (found & HookSurvey.FOREIGN) == 0;
+            if (mixed && !each) {
+                System.out.println("[host] side split: " + t.getName() + "'s tick hook is not replayed for guests: it "
+                        + "advances state of other mod classes (" + survey.foreign + ")");
+            }
+            if (each) {
+                STATE.put(t, survey.statics);
+                System.out.println("[host] side split: " + t.getName() + "'s tick hook runs once, then for each guest"
+                        + " with the world muted" + (survey.statics.isEmpty() ? "" : "; per player too: the static "
+                        + "fields of " + String.join(", ", new java.util.TreeSet<>(survey.statics))));
+            }
+            return each;
+        });
+    }
+
+    /**
+     * Mod classes that are entities: a hook writing their fields acts on the world's entities near
+     * its player (a shield turning arrows away), which is that player's effect, not a mod's own state.
+     */
+    public static void entities(Predicate<String> isEntity) {
+        HookSurvey.entity = isEntity;
+    }
+
+    /**
+     * The other mod classes whose static fields a replayed hook writes (a player's state the mod keeps
+     * there, such as a poison timer), which a replay keeps per player like the mod's own fields.
+     */
+    public static Set<String> playerState(Class<?> mod) {
+        Set<String> out = STATE.get(mod);
+        return out == null ? java.util.Collections.<String>emptySet() : out;
+    }
+
+    /** Whether replays are on ({@code side_split.replay}, on by default). */
+    public static void replay(boolean on) {
+        replay = on;
     }
 
     /** A call that may throw anything. */
@@ -136,47 +193,13 @@ public final class PlayerTicks {
      * that draws or reads input is client-side; either runs once.
      */
     static boolean scan(Class<?> type, Method hook) {
-        return scan(type.getClassLoader(), hook.getDeclaringClass().getName().replace('.', '/'), hook.getName(),
-                org.objectweb.asm.Type.getMethodDescriptor(hook));
+        return (HookSurvey.of(type, hook).found & ~HookSurvey.FOREIGN) == HookSurvey.PLAYER;
     }
 
     /** {@link #scan(Class, Method)} from any method the class loader can read. */
     static boolean scan(ClassLoader loader, String owner, String name, String desc) {
-        boolean player = false;
-        String[] field = playerField;
-        Deque<String[]> queue = new ArrayDeque<>();
-        Set<String> seen = new HashSet<>();
-        queue.add(new String[] {owner, name, desc});
-        while (!queue.isEmpty() && seen.size() < 400) {
-            String[] m = queue.poll();
-            if (!seen.add(m[0] + "." + m[1] + m[2]) || game.test(m[0]) || m[0].startsWith("java/")) {
-                continue;
-            }
-            MethodNode node = method(loader, m[0], m[1], m[2]);
-            if (node == null) {
-                continue;
-            }
-            for (AbstractInsnNode insn : node.instructions.toArray()) {
-                if (insn instanceof FieldInsnNode && insn.getOpcode() == Opcodes.GETFIELD
-                        && ((FieldInsnNode) insn).owner.equals(field[0])) {
-                    String read = ((FieldInsnNode) insn).name;
-                    AbstractInsnNode next = insn.getNext();
-                    boolean nullCheck = next != null && (next.getOpcode() == Opcodes.IFNULL || next.getOpcode() == Opcodes.IFNONNULL);
-                    if (worldFields.contains(read) && !nullCheck) {
-                        return false;
-                    }
-                    player |= read.equals(field[1]);
-                }
-                if (insn instanceof MethodInsnNode) {
-                    MethodInsnNode call = (MethodInsnNode) insn;
-                    if (call.owner.startsWith("org/lwjgl/")) {
-                        return false;
-                    }
-                    queue.add(new String[] {call.owner, call.name, call.desc});
-                }
-            }
-        }
-        return player;
+        return (HookSurvey.of(loader, owner, name, desc, new HashSet<String>()).found & ~HookSurvey.FOREIGN)
+                == HookSurvey.PLAYER;
     }
 
     static boolean once(Class<?> type) {
@@ -184,7 +207,7 @@ public final class PlayerTicks {
     }
 
     static boolean game(String owner) {
-        return game.test(owner);
+        return HookSurvey.game.test(owner);
     }
 
     static MethodNode method(ClassLoader loader, String owner, String name, String desc) {
