@@ -104,9 +104,22 @@ final class Scenery {
         int up = data.get("light").num("up", 24);
         int min = data.get("light").num("min", 8);
         Lighting before = new Lighting(site, guard, up);
+        Landscape land = new Landscape(this);
+        land.takeUpFloorLights();
         for (Node p : data.list("place")) {
             place(p);
         }
+        Frames frames = new Frames(this);
+        if (data.has("halls")) {
+            frames.halls(data.get("halls"));
+        }
+        if (data.has("plots")) {
+            frames.plots(data.get("plots"));
+        }
+        if (data.has("road_lamps")) {
+            frames.roadLamps(data.get("road_lamps"));
+        }
+        land.grow();
         say.accept("scenery placed; lighting the night");
         Ground.relight(site, guard.cx, guard.cz, guard.radius);
         new Nightlight(this, before, up, min).run();
