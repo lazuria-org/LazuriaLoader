@@ -115,6 +115,10 @@ final class EntityViews {
             return;
         }
         g.send(spawn);
+        Packet velocity = t.spawnVelocity();
+        if (velocity != null) {
+            g.send(velocity);
+        }
         if (t.entity.vehicle != null) {
             g.send(ride(t.entity));
         }

@@ -180,6 +180,18 @@ final class TrackedEntity {
         }
     }
 
+    /**
+     * With the spawn, as the original tracker sends it to a new watcher: the velocity of a kind that
+     * syncs it (a thrown egg or snowball, whose spawn carries none), else the first update, up to its
+     * interval later, finds a projectile that fell straight down on the guest's client meanwhile.
+     */
+    Packet spawnVelocity() {
+        if (!syncVelocity) {
+            return null;
+        }
+        return new EntityVelocityPacket(entity.networkId, entity.velocityX, entity.velocityY, entity.velocityZ);
+    }
+
     /** The velocity of a kind that syncs it, once it changed by more than 0.02 or came to rest. */
     Packet velocity() {
         if (!syncVelocity) {
