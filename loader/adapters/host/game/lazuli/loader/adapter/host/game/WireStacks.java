@@ -27,17 +27,17 @@ final class WireStacks {
     /** True when the slot's stack differs from the last one sent for it; records it as sent. */
     boolean changed(InventoryMenu menu, int slot, ItemStack stack) {
         long at = (long) menu.networkId << 32 | slot & 0xFFFFFFFFL;
-        Long now = stack == null ? null : key(stack);
-        Long before = sent.containsKey(at) ? sent.get(at) : Long.MIN_VALUE;
-        sent.put(at, now);
-        return before == null ? now != null : !before.equals(now);
+        Long now = stack == null ? null : Long.valueOf(key(stack));
+        boolean known = sent.containsKey(at);
+        Long before = sent.put(at, now);
+        return !known || (before == null ? now != null : !before.equals(now));
     }
 
     /** A whole window went out: its slots are what was sent. */
     void sentAll(InventoryMenu menu) {
         for (int i = 0; i < menu.slots.size(); i++) {
             ItemStack s = ((net.minecraft.inventory.slot.InventorySlot) menu.slots.get(i)).getItem();
-            sent.put((long) menu.networkId << 32 | i & 0xFFFFFFFFL, s == null ? null : key(s));
+            sent.put((long) menu.networkId << 32 | i & 0xFFFFFFFFL, s == null ? null : Long.valueOf(key(s)));
         }
     }
 }
