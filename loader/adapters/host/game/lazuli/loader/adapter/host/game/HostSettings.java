@@ -1,6 +1,7 @@
 package lazuli.loader.adapter.host.game;
 
 import java.nio.file.Path;
+import lazuli.loader.adapter.host.SpawnProtection;
 import lazuli.loader.spi.Diagnostics;
 import lazuli.loader.spi.Environment;
 
@@ -31,6 +32,8 @@ final class HostSettings {
     /** {@code allow-flight}: false kicks a guest that floats for 80 moves, as the official server does. */
     final boolean allowFlight;
     final boolean whiteList;
+    /** {@code host.spawn_protection}: the official server's spawn radius on a dedicated host; 0 on a LAN host. */
+    final int spawnProtection;
     final boolean guestCommands;
     /** The built-in commands in a single-player world that is not hosted. */
     final boolean commands;
@@ -80,6 +83,13 @@ final class HostSettings {
         allowNether = flag(env, "host.allow-nether", true);
         allowFlight = flag(env, "host.allow-flight", false);
         whiteList = flag(env, "host.white-list", false);
+        try {
+            spawnProtection = SpawnProtection.radius(mode, env.property("host.spawn-protection",
+                    String.valueOf(SpawnProtection.VANILLA_RADIUS)));
+        } catch (IllegalArgumentException error) {
+            throw diagnostics.fatal("host.spawn-protection", env.property("host.spawn-protection", ""),
+                    error.getMessage());
+        }
         guestCommands = env.property("commands.guests", "off").equals("on");
         commands = env.property("commands.singleplayer", "off").equals("on");
         unloadChunks = env.property("host.unload-chunks", "on").equals("on");

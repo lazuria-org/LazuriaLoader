@@ -32,6 +32,36 @@ public final class HostTests {
         check(WorldDraw.drawsWorld("lan") && WorldDraw.drawsWorld("off"), "a LAN host and a client draw it");
     }
 
+    /** The official server's spawn protection: a dedicated host's, never a LAN host's. */
+    public static void testOnlyADedicatedHostProtectsItsSpawn() {
+        check(SpawnProtection.radius("dedicated", "16") == 16, "a dedicated host keeps the official radius");
+        check(SpawnProtection.radius("lan", "16") == 0 && SpawnProtection.radius("lan", "40") == 0,
+                "a LAN host protects nothing, whatever lazuria.toml says");
+        check(SpawnProtection.radius("dedicated", "0") == 0, "0 turns it off");
+        boolean refused = false;
+        try {
+            SpawnProtection.radius("dedicated", "-1");
+        } catch (IllegalArgumentException expected) {
+            refused = true;
+        }
+        check(refused, "a negative radius is refused");
+    }
+
+    public static void testSpawnProtectionMatchesTheOfficialServer() {
+        int r = SpawnProtection.VANILLA_RADIUS;
+        check(SpawnProtection.refusesAction(r, false, 0, 100 + 16, 50 - 16, 100, 50), "16 away on both axes is in");
+        check(!SpawnProtection.refusesAction(r, false, 0, 100 + 17, 50, 100, 50), "17 on x is out");
+        check(!SpawnProtection.refusesAction(r, false, 0, 100, 50 - 17, 100, 50), "17 on z is out");
+        check(!SpawnProtection.refusesAction(r, true, 0, 100, 50, 100, 50), "an operator is exempt");
+        check(!SpawnProtection.refusesAction(r, false, -1, 100, 50, 100, 50), "the Nether is not protected");
+        check(!SpawnProtection.refusesAction(0, false, 0, 100, 50, 100, 50), "radius 0 protects nothing");
+        check(SpawnProtection.refusesAction(4, false, 0, 104, 50, 100, 50)
+                && !SpawnProtection.refusesAction(4, false, 0, 105, 50, 100, 50), "a configured radius");
+        check(SpawnProtection.refusesBucket(r, false, 100, 50, 100, 50), "a bucket at spawn is refused");
+        check(!SpawnProtection.refusesBucket(r, true, 100, 50, 100, 50), "an operator's bucket is not");
+        check(!SpawnProtection.refusesBucket(r, false, 117, 50, 100, 50), "a bucket 17 away is not");
+    }
+
     public static void testChunkDataFollowsItsAnnouncementOnALaterTick() {
         ChunkPacing pacing = new ChunkPacing(2);
         FakeLink link = new FakeLink();

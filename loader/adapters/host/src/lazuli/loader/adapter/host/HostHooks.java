@@ -71,6 +71,9 @@ public interface HostHooks {
     /** A sound at an entity; true when a guest's replay plays it (it goes to that guest only). */
     boolean replaySound(Object entity, Object name, float volume, float pitch);
 
+    /** A player asks the world whether it may change the block at x, z (a bucket does); true when it may not. */
+    boolean spawnProtected(Object world, Object player, int x, int z);
+
     /** The client's random display ticks around its player start ({@code true}) or end. */
     void displayTicks(boolean begin);
 }

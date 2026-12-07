@@ -398,6 +398,15 @@ site client.predict.use-item-end client
   at return
   pass this
 
+# A bucket asks the world whether the player may change a block: the official server answers with
+# its spawn protection, the client always allows it
+site world.can-modify client
+  from lazuli:host
+  in net/minecraft/world/World#canModify(Lnet/minecraft/entity/mob/player/PlayerEntity;III)Z
+  at head
+  pass this arg 1 arg 2 arg 4
+  result cancel
+
 site world.block-event-end client
   from lazuli:host
   in net/minecraft/world/World#addBlockEvent(IIIII)V

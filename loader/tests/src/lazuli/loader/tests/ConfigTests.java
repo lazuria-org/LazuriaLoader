@@ -106,6 +106,21 @@ public final class ConfigTests {
                 text);
     }
 
+    /** Beta's server has no spawn-protection key: a dedicated host reads the radius from lazuria.toml only. */
+    public static void testSpawnProtectionLivesInLazuriaToml() throws Exception {
+        Path game = Files.createTempDirectory("cfg");
+        Environment env = ConfiguredEnvironment.of(client(game, "dedicated"), "[host]\nspawn_protection = 0\n");
+        check(env.property("host.spawn-protection", "16").equals("0"), "lazuria.toml sets the radius");
+        Properties written = new Properties();
+        written.load(Files.newInputStream(game.resolve("server.properties")));
+        check(!written.containsKey("spawn-protection"), "no spawn-protection written to server.properties");
+        check(message(() -> ConfiguredEnvironment.of(client(game, "dedicated"), "[host]\nspawn_protection = \"x\"\n"))
+                .contains("must be an integer"), "type");
+        Files.write(game.resolve("server.properties"), "spawn-protection=4\n".getBytes(StandardCharsets.ISO_8859_1));
+        String text = message(() -> ConfiguredEnvironment.of(client(game, "dedicated"), ""));
+        check(text.contains("server.properties:1") && text.contains("host.spawn_protection"), text);
+    }
+
     public static void testSystemPropertiesWin() throws Exception {
         Path game = Files.createTempDirectory("cfg");
         System.setProperty("lazuli.loader.host.motd", "cli");

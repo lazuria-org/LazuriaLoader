@@ -33,6 +33,15 @@ public final class ConfiguredEnvironment implements Environment {
         }
         boolean dedicated = host.side() == Side.CLIENT && mode.equals("dedicated");
         this.server = dedicated ? new ServerPropertiesFile(host.gameDir().resolve("server.properties")) : null;
+        if (server != null) {
+            for (Map.Entry<String, String> later : ConfigKeys.LATER_VANILLA.entrySet()) {
+                int line = server.line(later.getKey());
+                if (line > 0) {
+                    throw new LoaderException("config.later", "server.properties:" + line + " sets " + later.getKey()
+                            + ", which Beta's server does not have; set " + later.getValue() + " in " + tomlName);
+                }
+            }
+        }
         StringBuilder owners = new StringBuilder();
         for (TomlFile.Entry entry : toml.values()) {
             String table = entry.key.contains(".") ? entry.key.substring(0, entry.key.indexOf('.')) : "";

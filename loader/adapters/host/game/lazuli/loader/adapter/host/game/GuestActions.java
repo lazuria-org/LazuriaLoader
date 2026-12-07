@@ -1,5 +1,6 @@
 package lazuli.loader.adapter.host.game;
 
+import lazuli.loader.adapter.host.SpawnProtection;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -63,17 +64,22 @@ final class GuestActions {
         }
     }
 
-    /**
-     * The official server's spawn protection, on a dedicated host: a guest that is not an operator
-     * neither digs nor uses a block within 16 blocks of its world's spawn (the larger of the x and z
-     * distances); it gets the block back. A LAN host is a single-player world and has none.
-     */
+    /** The official server's spawn protection ({@link SpawnProtection}) on a dig start or a block use. */
     static boolean protectedSpawn(Guest g, int x, int z) {
-        if (!g.host.settings.dedicated() || g.host.lists.op(g.name)) {
-            return false;
-        }
-        net.minecraft.util.math.Vec3i spawn = g.player.world.getSpawnPoint();
-        return Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z)) <= 16;
+        World world = g.player.world;
+        net.minecraft.util.math.Vec3i spawn = world.getSpawnPoint();
+        return SpawnProtection.refusesAction(g.host.settings.spawnProtection, g.host.lists.op(g.name),
+                world.dimension.id, x, z, spawn.x, spawn.z);
+    }
+
+    /**
+     * Whether a bucket the guest uses may not take or pour at x, z ({@code World.canModify}, which the
+     * official server answers with its spawn protection and the client always allows).
+     */
+    static boolean protectedBucket(Guest g, World world, int x, int z) {
+        net.minecraft.util.math.Vec3i spawn = world.getSpawnPoint();
+        return SpawnProtection.refusesBucket(g.host.settings.spawnProtection, g.host.lists.op(g.name), x, z,
+                spawn.x, spawn.z);
     }
 
     /**

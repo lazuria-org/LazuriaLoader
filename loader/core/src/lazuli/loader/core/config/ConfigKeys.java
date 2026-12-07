@@ -33,6 +33,13 @@ public final class ConfigKeys {
     /** Tables whose keys are open: {@code [command_owners]} maps command names to owners. */
     public static final List<String> OPEN_TABLES = Collections.singletonList("command_owners");
 
+    /**
+     * Keys of later official servers' {@code server.properties} that Beta's server does not read,
+     * with the {@code lazuria.toml} key that holds the setting here: a dedicated host refuses them.
+     */
+    public static final Map<String, String> LATER_VANILLA =
+            Collections.singletonMap("spawn-protection", "host.spawn_protection");
+
     private static final Map<String, Key> BY_TOML = new LinkedHashMap<>();
 
     static {
@@ -47,6 +54,7 @@ public final class ConfigKeys {
         add("host.name", "host.name", "string");
         add("host.unload_chunks", "host.unload-chunks", "on-off");
         add("host.stats_every", "host.stats-every", "integer");
+        add("host.spawn_protection", "host.spawn-protection", "integer");
         add("host.mirror_fields", "host.mirror-fields", "on-off");
         add("host.mirror_skip", "host.mirror-skip", "array of string");
         add("ids.extend", "ids.extend", "on-off");

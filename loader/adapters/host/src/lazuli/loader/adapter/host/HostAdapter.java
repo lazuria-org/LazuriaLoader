@@ -78,6 +78,13 @@ public final class HostAdapter implements Adapter {
         if (!WorldDraw.drawsWorld(mode)) {
             context.events().on("client.world-render", 0, e -> e.result(Boolean.TRUE));
         }
+        if (mode.equals("dedicated")) {
+            context.events().on("world.can-modify", 0, e -> {
+                if (hooks(context).spawnProtected(e.arg(0), e.arg(1), (Integer) e.arg(2), (Integer) e.arg(3))) {
+                    e.result(Boolean.TRUE);
+                }
+            });
+        }
         if (!mode.equals("off")) {
             sideSplit(context);
             if (env.property("side-split.replay", "on").equals("on")) {

@@ -29,6 +29,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.name` | `"Host"` | dedicated host: the client player's name |
 | `host.unload_chunks` | `true` | unload chunks single player would keep frozen (below) |
 | `host.stats_every` | `1200` | ticks between load lines in the log; `0` for none |
+| `host.spawn_protection` (`host.spawn-protection`) | `16` | dedicated host: spawn protection radius in blocks (below); `0` for none. Beta's `server.properties` has no key for it, so a dedicated host refuses `spawn-protection` there. A LAN host ignores it |
 | `ids.extend`, `ids.extend_packet`, `ids.remap` | | wide block ids, below |
 | `commands.guest_commands` (`commands.guests`) | `false` | LAN: guests may run op commands, mod commands and plugin commands |
 | `commands.singleplayer` | `false` | the built-in commands in a single-player world that is not hosted |
@@ -97,8 +98,12 @@ are system properties only.
   player to it keep working; they tick as the original client's network player does (the arm
   swing runs its 8 ticks and ends).
 - **Spawn protection** (dedicated host): as the official server, a guest that is not an operator
-  neither digs nor uses a block within 16 blocks of its world's spawn, and gets the block back. A LAN
-  host has none.
+  can't start digging or use a block (which includes placing against it) when the larger of its
+  x and z distances from the spawn is at most `host.spawn_protection` (16, the official server's
+  fixed radius). The guest gets the block back. The Nether is not protected, as on the official
+  server. A bucket can't fill or empty there in any dimension, because the official server checks
+  it against the spawn's coordinates in every world. Operators are exempt. A LAN host never
+  protects its spawn.
 - **Actions.** Each guest action runs the game's own single-player code (a survival interaction
   manager per guest) with the game's player context (`Minecraft.player`) pointed at that guest:
   mining (timed as the original server times it), using blocks and items, attacking, interacting,

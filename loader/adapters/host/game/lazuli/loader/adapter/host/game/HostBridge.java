@@ -179,6 +179,13 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public boolean spawnProtected(Object world, Object player, int x, int z) {
+        Host host = Host.running;
+        return host != null && player instanceof GuestPlayer
+                && GuestActions.protectedBucket(((GuestPlayer) player).guest, (net.minecraft.world.World) world, x, z);
+    }
+
+    @Override
     public boolean replayMuted() {
         return GuestReplay.muted();
     }
