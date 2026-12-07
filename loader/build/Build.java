@@ -132,8 +132,11 @@ public final class Build {
                 dep("feather").toString(), "--from", "named", "--to", "intermediary", "--in", mlJar.toString(),
                 "--out", ml.toString(), "--cp", named.get("server").toString());
         Path hostSpi = compile("host-adapter", cp(asm, spi), "loader/adapters/host/src");
-        Map<String, byte[]> hostGame = hostGame(tools, cp(asm, spi, launch, core, hooks, wideIds, hostSpi,
-                named.get("client")), named.get("client"));
+        Map<String, byte[]> hostGame = gameHalf("host-game", "loader/adapters/host/game", tools, cp(asm, spi, launch,
+                core, hooks, wideIds, hostSpi, named.get("client")), named.get("client"));
+        Path worldKit = compile("worldkit", cp(asm, spi), "loader/tools/worldkit/src");
+        Map<String, byte[]> worldKitGame = gameHalf("worldkit-game", "loader/tools/worldkit/game", tools, cp(asm, spi,
+                launch, core, hooks, worldKit, named.get("client")), named.get("client"));
         Path tests = compile("tests", cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon,
                 mlClient, hostSpi), "loader/tests/src");
         run(cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient, hostSpi, tests),
@@ -169,8 +172,11 @@ public final class Build {
                 entries.putAll(tree(mlClient));
                 entries.putAll(tree(hostSpi));
                 entries.putAll(hostGame);
+                entries.putAll(tree(worldKit));
+                entries.putAll(worldKitGame);
                 services += "lazuli.loader.adapter.modloader.client.ClientAdapter\n"
-                        + "lazuli.loader.adapter.host.HostAdapter\n";
+                        + "lazuli.loader.adapter.host.HostAdapter\n"
+                        + "lazuli.loader.tool.worldkit.WorldKitAdapter\n";
             }
             entries.remove("fabric.mod.json.template");
             entries.put("fabric.mod.json", new String(Files.readAllBytes(root.resolve(
@@ -190,19 +196,22 @@ public final class Build {
     }
 
     /**
-     * The host adapter's game-linked classes: compiled against the named client, then remapped once
-     * per runtime namespace into nested archives the adapter picks from at run time.
+     * A module's game-linked classes ({@code host-game}: {@code lazuli/host/game-NS.jar}): compiled
+     * against the named client, then remapped once per runtime namespace into nested archives the
+     * module's adapter picks from at run time.
      */
-    private Map<String, byte[]> hostGame(List<Path> tools, List<Path> classPath, Path client) throws Exception {
-        Path named = out.resolve("classes/host-game-named.jar");
-        jar(named, tree(compile("host-game", classPath, "loader/adapters/host/game")));
+    private Map<String, byte[]> gameHalf(String module, String sources, List<Path> tools, List<Path> classPath,
+            Path client) throws Exception {
+        Path named = out.resolve("classes/" + module + "-named.jar");
+        jar(named, tree(compile(module, classPath, sources)));
         Map<String, byte[]> nested = new TreeMap<>();
         for (String ns : Arrays.asList("intermediary", "clientOfficial")) {
-            Path mapped = out.resolve("classes/host-game-" + ns + ".jar");
+            Path mapped = out.resolve("classes/" + module + "-" + ns + ".jar");
             run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
                     dep("feather").toString(), "--from", "named", "--to", ns, "--in", named.toString(), "--out",
                     mapped.toString(), "--cp", client.toString());
-            nested.put("lazuli/host/game-" + ns + ".jar", Files.readAllBytes(mapped));
+            nested.put("lazuli/" + module.substring(0, module.indexOf("-game")) + "/game-" + ns + ".jar",
+                    Files.readAllBytes(mapped));
         }
         return nested;
     }
