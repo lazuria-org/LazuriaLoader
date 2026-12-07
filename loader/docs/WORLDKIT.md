@@ -135,5 +135,7 @@ and a fixture's `expect`, `conserve`, `boundary`, `notes`), `failures` (first 50
 
 `worldkit.shots=FILE` (with `worldkit.open=WORLD`, `worldkit.shot-ticks=N`, default 200) in a
 windowed client: opens the save `WORLD` from the title screen, holds the player at each
-`LABEL X Y Z YAW PITCH` line of `FILE` for `N` ticks with the HUD hidden, saves the game's own
-screenshot, and ends the process after the last one.
+`LABEL X Y Z YAW PITCH` line of `FILE` for `N` ticks with the HUD hidden, saves the frame as
+`screenshots/worldkit-N.png` (read from the back buffer, not through the game's screenshot class,
+which a pack may patch), and ends the process after the last one. It logs `[worldkit] hold LABEL`
+40 ticks before each picture, so a script can also grab the display then.
