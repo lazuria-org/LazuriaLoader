@@ -33,6 +33,10 @@ final class GuestActions {
             return;
         }
         SurvivalInteractionManager manager = manager(g);
+        if (action == 0 && protectedSpawn(g, x, z)) {
+            g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+            return;
+        }
         if (action == 0) {
             g.lateBreak = null;
             g.digX = x;
@@ -57,6 +61,19 @@ final class GuestActions {
             }
             g.digY = -1;
         }
+    }
+
+    /**
+     * The official server's spawn protection, on a dedicated host: a guest that is not an operator
+     * neither digs nor uses a block within 16 blocks of its world's spawn (the larger of the x and z
+     * distances); it gets the block back. A LAN host is a single-player world and has none.
+     */
+    static boolean protectedSpawn(Guest g, int x, int z) {
+        if (!g.host.settings.dedicated() || g.host.lists.op(g.name)) {
+            return false;
+        }
+        net.minecraft.util.math.Vec3i spawn = g.player.world.getSpawnPoint();
+        return Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z)) <= 16;
     }
 
     /**
@@ -94,7 +111,7 @@ final class GuestActions {
                 host.as(p, () -> manager.useItem(p, world, held));
             }
         } else {
-            if (reach(p, x + 0.5, y + 0.5, z + 0.5)) {
+            if (reach(p, x + 0.5, y + 0.5, z + 0.5) && !protectedSpawn(g, x, z)) {
                 host.as(p, () -> manager.useBlock(p, world, held, x, y, z, face));
             }
             int[] side = side(x, y, z, face);

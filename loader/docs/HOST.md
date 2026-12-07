@@ -96,6 +96,9 @@ are system properties only.
   entity events. A guest builds other players with its own player class, so mods that cast any
   player to it keep working; they tick as the original client's network player does (the arm
   swing runs its 8 ticks and ends).
+- **Spawn protection** (dedicated host): as the official server, a guest that is not an operator
+  neither digs nor uses a block within 16 blocks of its world's spawn, and gets the block back. A LAN
+  host has none.
 - **Actions.** Each guest action runs the game's own single-player code (a survival interaction
   manager per guest) with the game's player context (`Minecraft.player`) pointed at that guest:
   mining (timed as the original server times it), using blocks and items, attacking, interacting,
