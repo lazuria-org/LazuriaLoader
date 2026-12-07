@@ -37,7 +37,11 @@ final class Host {
     final HostConsole console;
     final String registry = Registry.snapshot();
     final HostNet net;
-    /** Dedicated: the client's own player, which stands for no one and stays out of the world's players. */
+    /**
+     * Dedicated: the client's own player, which stands for no one. It stays out of the world's players
+     * (mobs, sleep, the player list) and out of the entity tick: an official server has no such player,
+     * and ticking, it picked up items, took hits and stood on plates where it was left at spawn.
+     */
     final Entity hidden;
     /** The guest whose action runs now; the game's player context points at it. */
     GuestPlayer context;
@@ -91,6 +95,7 @@ final class Host {
         ticks++;
         if (hidden != null) {
             world.players.remove(hidden);
+            world.entities.remove(hidden);
         }
         for (Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
