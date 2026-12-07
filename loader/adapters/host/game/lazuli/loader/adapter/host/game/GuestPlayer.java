@@ -2,6 +2,7 @@ package lazuli.loader.adapter.host.game;
 
 import java.util.ArrayList;
 import java.util.List;
+import lazuli.loader.core.Hooks;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -33,6 +34,8 @@ import net.minecraft.world.World;
  * when one arrives, as an original server's player does. Menus it opens are mirrored to the guest.
  */
 public final class GuestPlayer extends ClientPlayerEntity implements InventoryMenuListener {
+    /** The event a guest's own tick fires, with the player context on that guest: (player, game). */
+    public static final String GUEST_TICK = "hosting.guest-tick";
     final Guest guest;
     /** Slot changes the guest already predicted (a click it sent) are not echoed. */
     boolean quantityOnly;
@@ -69,9 +72,16 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /**
      * The guest's own tick, driven by a movement packet, with the player context on this guest: mod
      * code in the player's tick (player bases, armour and accessory effects) reads it as the local player.
+     * Then {@code hosting.guest-tick} (this player, the game), still in that context: a per-mod patch
+     * runs there the player part of a mod's tick hook that the hook runs only for the local player.
      */
     void movedTick() {
-        guest.host.as(this, super::tick);
+        guest.host.as(this, () -> {
+            super.tick();
+            if (!removed) {
+                Hooks.fire(GUEST_TICK, this, guest.host.mc);
+            }
+        });
     }
 
     @Override

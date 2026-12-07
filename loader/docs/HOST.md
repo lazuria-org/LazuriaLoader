@@ -63,9 +63,12 @@ properties only.
   that place; at login and respawn the place goes out once the guest's own chunk has. A knockback
   reaches the guest once and is then spent, as the original server's player loses it to friction.
 - **Entities.** The original tracker's ranges and intervals; base-game entities by the original
-  spawn packets, any other registered entity by its save data on the side channel; absolute
-  moves, velocity, synced data, riders, equipment, entity events. A guest builds other players
-  with its own player class, so mods that cast any player to it keep working.
+  spawn packets, any other registered entity by its save data on the side channel; then what the
+  original tracker sends each update: a relative move and look (a teleport when a move leaves a
+  byte or every 400 ticks), velocity for the kinds that carry it, synced data, riders, equipment,
+  entity events. A guest builds other players with its own player class, so mods that cast any
+  player to it keep working; they tick as the original client's network player does (the arm
+  swing runs its 8 ticks and ends).
 - **Actions.** Each guest action runs the game's own single-player code (a survival interaction
   manager per guest) with the game's player context (`Minecraft.player`) pointed at that guest:
   mining (timed as the original server times it), using blocks and items, attacking, interacting,
@@ -86,6 +89,12 @@ properties only.
   same rule finds player-only, that return nothing and take only the mod and the hook's
   `Minecraft` (logged as "runs once; per player: ..."). During a guest's pass, mod calls to `Keyboard.isKeyDown` and
   `Mouse.isButtonDown` answer "no": input stays on each player's own client.
+- **Per-mod patches** (`loader/mod-patches/<mod>`). When a mod's hook mixes its player part into one
+  method with world work, a patch runs that part again for each guest. A guest's own tick fires
+  `hosting.guest-tick` (the guest's player, the game) with the player context on that guest; a patch
+  listens there. Each patch names the classes of the mod version it targets by SHA-256 and stays off
+  for any other bytes (`mod-patch.version` in the report); a patch that throws is turned off and
+  reported. The core and the adapters name no mod.
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other
@@ -166,6 +175,6 @@ sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chu
 
 - The dedicated host is a client with no window: it needs a null-GL LWJGL on the class path.
 - The side split is a static rule: player effects a hook makes inline, among its world work, or
-  behind a branch or a game class, run for the host's player only; `side_split.once` can only
-  narrow it.
+  behind a branch or a game class, run for the host's player only unless a per-mod patch covers
+  them; `side_split.once` can only narrow it.
 - Sounds a mod plays on the host stay there; explosions reach guests as block changes only.

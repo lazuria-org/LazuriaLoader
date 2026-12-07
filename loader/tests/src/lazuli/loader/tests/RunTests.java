@@ -22,7 +22,8 @@ public final class RunTests {
             Class.forName("lazuli.loader.adapter.jarmod.PrecedenceTests"),
             Class.forName("lazuli.loader.adapter.jarmodagent.RefmapTests"),
             Class.forName("lazuli.loader.adapter.wideids.WideIdsTests"),
-            Class.forName("lazuli.loader.adapter.host.HostTests")};
+            Class.forName("lazuli.loader.adapter.host.HostTests"),
+            Class.forName("lazuli.loader.modpatch.ModPatchTests")};
         List<String> failures = new ArrayList<>();
         int passed = 0;
         for (Class<?> suite : suites) {

@@ -92,8 +92,8 @@ public final class Build {
 
     private void check() throws Exception {
         List<Path> asm = Arrays.asList(dep("asm"), dep("asm-tree"), dep("asm-commons"), dep("asm-analysis"));
-        Path spi = compile("spi", list(), "loader/spi/src");
-        Path launch = compile("launch", list(), "loader/launch/src");
+        Path spi = compile("spi", new ArrayList<>(), "loader/spi/src");
+        Path launch = compile("launch", new ArrayList<>(), "loader/launch/src");
         Path core = compile("core", cp(asm, spi, launch), "loader/core/src");
         Path idl = compile("idl", cp(asm, spi, core), "loader/idl/src");
         List<Path> tools = cp(asm, spi, launch, core, idl);
@@ -131,7 +131,8 @@ public final class Build {
         run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
                 dep("feather").toString(), "--from", "named", "--to", "intermediary", "--in", mlJar.toString(),
                 "--out", ml.toString(), "--cp", named.get("server").toString());
-        Path hostSpi = compile("host-adapter", cp(asm, spi), "loader/adapters/host/src");
+        // the host adapter and the per-mod patches that run at its guests' ticks (lazuli.loader.modpatch.<mod>.*Patch)
+        Path hostSpi = compile("host-adapter", cp(asm, spi, core, hooks), "loader/adapters/host/src:loader/mod-patches");
         Map<String, byte[]> hostGame = gameHalf("host-game", "loader/adapters/host/game", tools, cp(asm, spi, launch,
                 core, hooks, wideIds, hostSpi, named.get("client")), named.get("client"));
         Path worldKit = compile("worldkit", cp(asm, spi), "loader/tools/worldkit/src");
@@ -176,7 +177,9 @@ public final class Build {
                 entries.putAll(worldKitGame);
                 services += "lazuli.loader.adapter.modloader.client.ClientAdapter\n"
                         + "lazuli.loader.adapter.host.HostAdapter\n"
-                        + "lazuli.loader.tool.worldkit.WorldKitAdapter\n";
+                        + "lazuli.loader.tool.worldkit.WorldKitAdapter\n" + tree(hostSpi).keySet().stream().filter(k -> k
+                        .matches("lazuli/loader/modpatch/\\w+/\\w+Patch\\.class")).map(k -> k.replace(".class", "\n")
+                        .replace('/', '.')).collect(Collectors.joining());
             }
             entries.remove("fabric.mod.json.template");
             entries.put("fabric.mod.json", new String(Files.readAllBytes(root.resolve(
@@ -220,10 +223,11 @@ public final class Build {
         Path dest = out.resolve("classes/" + module);
         deleteTree(dest);
         Files.createDirectories(dest);
-        List<String> files;
-        try (Stream<Path> walk = Files.walk(root.resolve(sources))) {
-            files = walk.filter(p -> p.toString().endsWith(".java")).map(Path::toString).sorted()
-                    .collect(Collectors.toList());
+        List<String> files = new ArrayList<>();
+        for (String dir : sources.split(":")) {
+            try (Stream<Path> walk = Files.walk(root.resolve(dir))) {
+                walk.filter(p -> p.toString().endsWith(".java")).map(Path::toString).sorted().forEach(files::add);
+            }
         }
         List<String> args = new ArrayList<>(JAVAC);
         args.addAll(Arrays.asList("-d", dest.toString(), "-cp",
@@ -259,10 +263,6 @@ public final class Build {
             }
         }
         return out;
-    }
-
-    private static List<Path> list() {
-        return new ArrayList<>();
     }
 
     private static Map<String, byte[]> tree(Path dir) throws IOException {

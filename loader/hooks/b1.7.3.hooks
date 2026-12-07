@@ -423,3 +423,9 @@ access world.loaded-chunks client
 
 access world.scheduled-ticks client
   field net/minecraft/world/World#scheduledTicksInOrder
+
+access player.dimension both
+  field net/minecraft/entity/mob/player/PlayerEntity#dimension
+
+access entity.y both
+  field net/minecraft/entity/Entity#y
