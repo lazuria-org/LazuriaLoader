@@ -12,7 +12,8 @@ import net.minecraft.world.World;
 /**
  * Another player in a guest's world, as the client's own player class with the network player's
  * behaviour: feet at its y, no input, positions interpolated over the steps the packets give, held
- * item and armor from equipment packets, damage left to the host.
+ * item and armor from equipment packets, damage left to the host. Its ticks are the original
+ * multiplayer client's network player's: the arm swing runs and ends, bob and tilt follow its velocity.
  */
 final class RemotePlayer extends ClientPlayerEntity {
     private int lerpSteps;
@@ -29,6 +30,9 @@ final class RemotePlayer extends ClientPlayerEntity {
         this.noClip = true;
         this.ignoreCameraFrustum = true;
         this.eyeHeight = 0.0f;
+        this.stepHeight = 0.0f;
+        this.sleepingCameraOffsetY = 0.25f;
+        this.viewDistanceScaling = 10.0;
     }
 
     @Override
@@ -54,10 +58,11 @@ final class RemotePlayer extends ClientPlayerEntity {
     @Override
     public void tick() {
         eyeHeightSneakOffset = 0.0f;
+        sleepingCameraOffsetY = 0.0f;
         super.tick();
         lastWalkAnimationSpeed = walkAnimationSpeed;
-        double dx = x - prevX;
-        double dz = z - prevZ;
+        double dx = x - lastX;
+        double dz = z - lastZ;
         float speed = Math.min(1.0f, MathHelper.sqrt(dx * dx + dz * dz) * 4.0f);
         walkAnimationSpeed += (speed - walkAnimationSpeed) * 0.4f;
         walkAnimationProgress += walkAnimationSpeed;
@@ -67,8 +72,22 @@ final class RemotePlayer extends ClientPlayerEntity {
     public void aiTick() {
     }
 
+    /**
+     * The network player's living tick: the swing first (the player class's own AI tick, inlined so
+     * the client player's input and the mods that hook it stay out), then the steps the packets
+     * give, then bob and tilt.
+     */
     @Override
     public void mobTick() {
+        if (swingArm) {
+            if (++swingArmTicks >= 8) {
+                swingArmTicks = 0;
+                swingArm = false;
+            }
+        } else {
+            swingArmTicks = 0;
+        }
+        attackAnimationProgress = swingArmTicks / 8.0f;
         if (lerpSteps > 0) {
             double nx = x + (lerpX - x) / lerpSteps;
             double ny = y + (lerpY - y) / lerpSteps;
@@ -87,6 +106,19 @@ final class RemotePlayer extends ClientPlayerEntity {
             setRotation(yaw, pitch);
         }
         lastBob = bob;
+        float speed = MathHelper.sqrt(velocityX * velocityX + velocityZ * velocityZ);
+        float lean = (float) Math.atan(-velocityY * 0.20000000298023224) * 15.0f;
+        if (speed > 0.1f) {
+            speed = 0.1f;
+        }
+        if (!onGround || health <= 0) {
+            speed = 0.0f;
+        }
+        if (onGround || health <= 0) {
+            lean = 0.0f;
+        }
+        bob += (speed - bob) * 0.4f;
+        tilt += (lean - tilt) * 0.8f;
     }
 
     @Override
