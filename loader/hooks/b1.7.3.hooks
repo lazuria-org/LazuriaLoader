@@ -429,3 +429,15 @@ access player.dimension both
 
 access entity.y both
   field net/minecraft/entity/Entity#y
+
+access entity.x both
+  field net/minecraft/entity/Entity#x
+
+access entity.z both
+  field net/minecraft/entity/Entity#z
+
+access entity.yaw both
+  field net/minecraft/entity/Entity#yaw
+
+access entity.place both
+  virtual net/minecraft/entity/Entity#setPositionAndAngles(DDDFF)V
