@@ -1,6 +1,7 @@
 package lazuli.loader.adapter.host.game;
 
 import java.net.Socket;
+import lazuli.loader.adapter.host.Placement;
 import lazuli.loader.adapter.wideids.WideWire;
 import lazuli.loader.core.net.LoginFeatures;
 import net.minecraft.network.Connection;
@@ -33,6 +34,8 @@ final class Guest {
     boolean clicksRefused;
     /** The block the guest's current action uses, {@code y = -1} for none: a menu it opens is replayed there. */
     int[] lastUse = {0, -1, 0};
+    /** The last place the host put this guest at, until its client confirms it. */
+    final Placement placement = new Placement();
     /** Login or respawn: the place is sent once the chunk the guest stands in has gone out. */
     boolean placeWhenFilled;
     /** The guest's own single-player interaction manager, so its mining state is its own. */
@@ -71,13 +74,15 @@ final class Guest {
         send(packet);
     }
 
-    /** Puts the guest's client at its player's place. */
+    /** Puts the guest's client at its player's place; its moves count again once it echoes that place. */
     void place() {
+        placement.sent(player.x, EntityViews.feet(player), player.z);
         send(Logins.position(player));
     }
 
-    /** Login or respawn: the place is sent once the guest's own chunk has gone out. */
+    /** Login or respawn: no move counts until the place is sent, once the guest's own chunk is out. */
     void placeWhenFilled() {
+        placement.hold();
         placeWhenFilled = true;
     }
 

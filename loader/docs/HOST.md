@@ -32,7 +32,9 @@ setting below at its default the adapter registers nothing and the game is uncha
   the send queue and while fewer than four packets wait in the chunk data queue, as the original
   server paces it. Sent together, the data could overtake its announcement and the guest would
   keep an empty chunk.
-- **Movement.** At login and respawn the guest's place goes out once its own chunk has.
+- **Movement.** A guest's moves are checked as the original server checks them. Once the host
+  places a guest (login, respawn, a correction, `tp`), its moves are ignored until its client echoes
+  that place; at login and respawn the place goes out once the guest's own chunk has.
 - **Entities.** The original tracker's ranges and intervals; base-game entities by the original
   spawn packets, any other registered entity by its save data on the side channel; absolute
   moves, velocity, synced data, riders, equipment, entity events. A guest builds other players

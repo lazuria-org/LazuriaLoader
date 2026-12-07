@@ -114,7 +114,7 @@ final class HostCommands {
             return;
         }
         a.player.setPositionAndAngles(b.player.x, EntityViews.feet(b.player), b.player.z, b.player.yaw, b.player.pitch);
-        a.send(Logins.position(a.player));
+        a.place();
     }
 
     Guest find(String name) {
