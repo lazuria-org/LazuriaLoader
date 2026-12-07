@@ -134,10 +134,10 @@ final class ConsoleCommands {
         try {
             int value = Integer.parseInt(w[2]);
             if ("add".equalsIgnoreCase(w[1])) {
-                host.setTime(host.world.getTime() + value);
+                host.world.setTime(host.world.getTime() + value);
                 success(who, "Added " + value + " to time");
             } else if ("set".equalsIgnoreCase(w[1])) {
-                host.setTime(value);
+                host.world.setTime(value);
                 success(who, "Set time to " + value);
             } else {
                 source.send("Unknown method, use either \"add\" or \"set\"");

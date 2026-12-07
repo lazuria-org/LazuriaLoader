@@ -22,4 +22,11 @@ final class ServerLog {
             System.out.println("[host] cannot write server.log: " + error);
         }
     }
+
+    /** An error with its stack trace, for the log. */
+    static String stack(Throwable error) {
+        java.io.StringWriter out = new java.io.StringWriter();
+        error.printStackTrace(new java.io.PrintWriter(out));
+        return out.toString();
+    }
 }

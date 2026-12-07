@@ -139,7 +139,7 @@ final class Host {
                 g.connection.tick();
             }
         } catch (RuntimeException error) {
-            settings.diagnostics.log(Severity.ERROR, "guest " + g.name + ": " + stack(error));
+            settings.diagnostics.log(Severity.ERROR, "guest " + g.name + ": " + ServerLog.stack(error));
             g.kick("Internal server error");
         }
     }
@@ -265,10 +265,6 @@ final class Host {
         }
     }
 
-    void setTime(long time) {
-        world.setTime(time);
-    }
-
     /** {@code save-all}: every guest's file, then the world. */
     void saveAll() {
         for (Guest g : playing()) {
@@ -276,11 +272,5 @@ final class Host {
         }
         world.save(true, null);
         realms.saveOthers();
-    }
-
-    static String stack(Throwable error) {
-        java.io.StringWriter out = new java.io.StringWriter();
-        error.printStackTrace(new java.io.PrintWriter(out));
-        return out.toString();
     }
 }
