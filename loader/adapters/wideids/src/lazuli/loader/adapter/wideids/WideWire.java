@@ -167,13 +167,8 @@ public final class WideWire {
         if (packet.getClass().getName().equals(WideTransforms.PACKET.replace('/', '.')) || !marked(handler)) {
             return;
         }
-        int[] box = regions.box(packet);
-        if (box == null) {
-            return;
-        }
-        Object world = Access.entity_world(Access.play_player(handler));
-        List<int[]> entries = box.length == 6 ? regions.collect(world, box) : regions.points(world, box);
-        if (!entries.isEmpty()) {
+        List<int[]> entries = regions.entries(Access.entity_world(Access.play_player(handler)), packet);
+        if (entries != null && !entries.isEmpty()) {
             Object wide = packet(encode(1, entries));
             // the same send queue as the packet it precedes: the game delays chunk data behind other packets
             Access.packet_delayed_set(wide, Access.packet_delayed(packet));
@@ -197,12 +192,8 @@ public final class WideWire {
      * when the packet carries no id above 255.
      */
     public static Object precede(Object world, Object packet) {
-        int[] box = regions == null ? null : regions.box(packet);
-        if (box == null) {
-            return null;
-        }
-        List<int[]> entries = box.length == 6 ? regions.collect(world, box) : regions.points(world, box);
-        if (entries.isEmpty()) {
+        List<int[]> entries = regions == null ? null : regions.entries(world, packet);
+        if (entries == null || entries.isEmpty()) {
             return null;
         }
         Object wide = packet(encode(1, entries));

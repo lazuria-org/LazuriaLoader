@@ -22,6 +22,19 @@ final class WideRegions {
     }
 
     /**
+     * The entries {@code x y z id metadata} above 255 a chunk, block or blocks packet carries, read from
+     * {@code world}, or {@code null} for any other packet. A chunk packet is a box; a block or blocks
+     * packet is its positions (two positions are six numbers too, so the kind decides, not the length).
+     */
+    List<int[]> entries(Object world, Object packet) {
+        int[] at = box(packet);
+        if (at == null) {
+            return null;
+        }
+        return packet.getClass().getName().equals(chunkPacket) ? collect(world, at) : points(world, at);
+    }
+
+    /**
      * A chunk packet's box {@code x0 y0 z0 x1 y1 z1} (end exclusive), the positions of a block or
      * blocks packet as {@code x y z} triples, or {@code null} for any other packet.
      */
