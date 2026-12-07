@@ -247,8 +247,8 @@ final class WorldChanges implements WorldEventListener {
             return;
         }
         byte[] nbt = nbt(be);
-        if (Arrays.equals(nbt, sent.get(key))) {
-            return;
+        if (nbt == null || Arrays.equals(nbt, sent.get(key))) {
+            return; // a save that throws: guests keep what they had, as without this sync
         }
         sent.put(key, nbt);
         Packet packet = SyncPacket.blockEntity(be.x, be.y, be.z, nbt);
@@ -264,16 +264,26 @@ final class WorldChanges implements WorldEventListener {
     /** A block entity a guest just received the chunk of: in the chunk data's (delayed) send queue. */
     void sendBlockEntity(Guest guest, BlockEntity be) {
         byte[] nbt = nbt(be);
+        if (nbt == null) {
+            return;
+        }
         sent.putIfAbsent(position(be), nbt);
         Packet packet = SyncPacket.blockEntity(be.x, be.y, be.z, nbt);
         packet.shouldDelay = true;
         guest.send(packet);
     }
 
-    private static byte[] nbt(BlockEntity be) {
-        NbtCompound tag = new NbtCompound();
-        be.writeNbt(tag);
-        return SyncPacket.nbt(tag);
+    /**
+     * The block entity's save data, or {@code null} when its save code throws (a BuildCraft engine saved
+     * before its first tick): that block entity alone is left out of the sync, logged once.
+     */
+    private byte[] nbt(BlockEntity be) {
+        String key = be.getClass().getName() + " at " + be.x + " " + be.y + " " + be.z;
+        return host.faults.call(key, "the save code of " + key, host.ticks, () -> {
+            NbtCompound tag = new NbtCompound();
+            be.writeNbt(tag);
+            return SyncPacket.nbt(tag);
+        });
     }
 
     private static long position(BlockEntity be) {

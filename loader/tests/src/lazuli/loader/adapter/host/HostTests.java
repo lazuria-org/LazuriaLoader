@@ -26,6 +26,32 @@ public final class HostTests {
         }
     }
 
+    /**
+     * A BuildCraft engine whose save code threw on every sync failed the hosting tick for every guest
+     * (progression bots, round 7). Its save is isolated now: it alone is left out, logged once, tried again
+     * after the back-off; another block entity in the same tick still syncs.
+     */
+    public static void testAThrowingBlockEntitySaveFailsOnlyItsOwnCall() {
+        List<String> lines = new ArrayList<>();
+        ModFaults faults = new ModFaults(lines::add);
+        int[] calls = {0};
+        java.util.function.Supplier<byte[]> engine = () -> {
+            calls[0]++;
+            throw new NullPointerException("engine");
+        };
+        for (long tick = 0; tick < 100; tick++) {
+            check(faults.call("engine at 1 64 1", "the engine's save", tick, engine) == null, "a failing save gives nothing");
+            check(faults.call("chest at 2 64 1", "the chest's save", tick, () -> new byte[] {1}) != null,
+                    "another block entity syncs in the same tick");
+        }
+        check(calls[0] == 1, "tried once within the back-off: " + calls[0]);
+        check(lines.size() == 1 && lines.get(0).contains("the engine's save"), "logged once: " + lines);
+        faults.call("engine at 1 64 1", "the engine's save", ModFaults.BACKOFF, engine);
+        check(calls[0] == 2 && lines.size() == 1, "tried again after the back-off, not logged again");
+        check(faults.call("engine at 1 64 1", "the engine's save", 2 * ModFaults.BACKOFF + 1, () -> new byte[] {2}) != null,
+                "a save that works again syncs again");
+    }
+
     /** A dedicated host draws no world (its renderers would run on the null GL); a LAN host and a guest do. */
     public static void testOnlyADedicatedHostSkipsItsWorldDraw() {
         check(!WorldDraw.drawsWorld("dedicated"), "a dedicated host skips the world draw");

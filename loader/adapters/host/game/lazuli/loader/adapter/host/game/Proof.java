@@ -94,7 +94,11 @@ final class Proof {
                 BlockEntity be = (BlockEntity) o;
                 if (inside(be.x, be.y, be.z) && !be.isRemoved()) {
                     NbtCompound tag = new NbtCompound();
-                    be.writeNbt(tag);
+                    try {
+                        be.writeNbt(tag);
+                    } catch (RuntimeException error) {
+                        tag.putString("unsaved", String.valueOf(error)); // the trace notes it; the host goes on
+                    }
                     blockEntities.put(be.x + " " + be.y + " " + be.z, crc(SyncPacket.nbt(tag)));
                 }
             }

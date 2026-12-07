@@ -1,6 +1,5 @@
 package lazuli.loader.adapter.host.game;
 
-import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import lazuli.loader.spi.Severity;
@@ -49,6 +48,8 @@ final class Host {
     /** While an RCON command runs: the lines it logs, for its reply. */
     StringBuilder capture;
     long ticks;
+    /** Mod code the sync calls that throws: isolated per call, logged once ({@link lazuli.loader.adapter.host.ModFaults}). */
+    final lazuli.loader.adapter.host.ModFaults faults = new lazuli.loader.adapter.host.ModFaults(this::log);
     private long stopAt = Long.MAX_VALUE;
 
     private Host(Minecraft mc, World world, HostSettings settings) throws java.io.IOException {
@@ -96,7 +97,7 @@ final class Host {
             world.players.remove(hidden);
             world.entities.remove(hidden);
         }
-        for (Socket socket; net != null && (socket = net.accepted()) != null;) {
+        for (java.net.Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
                 guests.add(new Guest(this, socket));
             } catch (java.io.IOException error) {

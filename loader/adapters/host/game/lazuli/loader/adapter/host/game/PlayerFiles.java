@@ -21,6 +21,8 @@ import net.minecraft.world.storage.AlphaWorldStorage;
 final class PlayerFiles {
     private final File dir;
     private final HostSettings settings;
+    /** Players whose save code failed, logged once each. */
+    private final java.util.Set<String> failed = new java.util.HashSet<>();
 
     PlayerFiles(World world, HostSettings settings) {
         this.settings = settings;
@@ -46,9 +48,26 @@ final class PlayerFiles {
         }
     }
 
+    /**
+     * A guest's file. A mod's addition to the player's save code that throws (Single Player Commands writing
+     * its waypoints through a player helper a guest does not have) fails after the game's own part: the file
+     * then keeps what the game wrote, when that holds the player's place and inventory; otherwise the old file
+     * stays. Logged once per player; the other players' saves go on.
+     */
     void save(PlayerEntity player) {
         NbtCompound tag = new NbtCompound();
-        player.writeNbtWithoutId(tag);
+        try {
+            player.writeNbtWithoutId(tag);
+        } catch (RuntimeException | LinkageError error) {
+            boolean kept = tag.contains("Pos") && tag.contains("Inventory");
+            if (failed.add(player.name)) {
+                settings.diagnostics.log(Severity.WARNING, "the save code of " + player.name + " failed ("
+                        + (kept ? "the game's part is saved" : "the old file stays") + ", logged once): " + error);
+            }
+            if (!kept) {
+                return;
+            }
+        }
         File temp = new File(dir, player.name + ".dat.tmp");
         File file = new File(dir, player.name + ".dat");
         try (OutputStream out = new FileOutputStream(temp)) {

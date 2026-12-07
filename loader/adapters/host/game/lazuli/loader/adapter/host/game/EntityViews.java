@@ -110,7 +110,8 @@ final class EntityViews {
     }
 
     private void spawn(TrackedEntity t, Guest g) {
-        Packet spawn = SpawnPackets.of(t.entity);
+        Packet spawn = host.faults.call(t.entity, "the spawn data of " + t.entity.getClass().getName() + " #"
+                + t.entity.networkId, host.ticks, () -> SpawnPackets.of(t.entity));
         if (spawn == null) {
             return;
         }
