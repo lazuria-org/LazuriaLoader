@@ -66,7 +66,9 @@ properties only.
   guest's own code drops are removed the same way.
 - **Block entity state.** Besides its save data, a block entity's plain fields (primitives and
   strings, not static or final) are compared every 5 ticks within 80 blocks of a guest, and those
-  that changed on the host go to the guest, which redraws the block when a flag changed. A single
+  that changed on the host go to the guest, which redraws the block when a flag changed. A guest whose block
+  entity at a place is of another kind than the host's save data names (one its own code built while
+  it showed another block there) replaces it with the host's. A single
   block a mod asks to redraw (it does so when a block entity's state changed and its block did not,
   a machine lit while running) is redrawn on guests too, after its new state.
 - **Sounds.** The host's positional sounds (a machine's loop, a block's click, an explosion) go to
