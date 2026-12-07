@@ -408,3 +408,9 @@ access world.hostile-spawns client
 
 access world.peaceful-spawns client
   field net/minecraft/world/World#spawnMonsters
+
+access world.chunks-to-unload client
+  field net/minecraft/world/chunk/ChunkCache#chunksToUnload
+
+access world.loaded-chunks client
+  field net/minecraft/world/chunk/ChunkCache#chunks

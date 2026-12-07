@@ -46,6 +46,7 @@ public final class ConfigKeys {
         add("host.chunks_per_tick", "host.chunks-per-tick", "integer");
         add("host.name", "host.name", "string");
         add("host.unload_chunks", "host.unload-chunks", "on-off");
+        add("host.stats_every", "host.stats-every", "integer");
         add("ids.extend", "ids.extend", "on-off");
         add("ids.extend_packet", "ids.extend.packet", "integer");
         add("ids.remap", "ids.remap", "string");

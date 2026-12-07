@@ -37,6 +37,7 @@ final class HostSettings {
     /** Mod classes whose per-tick hook runs once, for the host's player only. */
     final String sideSplitOnce;
     final String name;
+    final int statsEvery;
     final Diagnostics diagnostics;
 
     HostSettings(Environment env, Diagnostics diagnostics) {
@@ -70,6 +71,7 @@ final class HostSettings {
         owners = env.property("commands.owners", "");
         sideSplitOnce = env.property("side-split.once", "");
         name = env.property("host.name", "Host");
+        statsEvery = Integer.parseInt(env.property("host.stats-every", "1200"));
         this.diagnostics = diagnostics;
     }
 

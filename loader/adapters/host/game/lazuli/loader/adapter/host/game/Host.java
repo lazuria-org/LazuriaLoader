@@ -25,6 +25,7 @@ final class Host {
     final HostSettings settings;
     final List<Guest> guests = new ArrayList<>();
     final Realms realms;
+    final HostStats stats = new HostStats(this);
     /** The home world's sync. */
     final WorldChanges changes;
     final EntityViews entities;
@@ -99,6 +100,8 @@ final class Host {
         }
         guests.removeIf(g -> g.gone);
         realms.tick();
+        ChunkUnloader.tick(this);
+        stats.tick();
         for (Realms.Realm r : realms.all()) {
             r.changes.flush();
             r.entities.tick();

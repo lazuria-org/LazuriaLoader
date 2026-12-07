@@ -65,6 +65,7 @@ final class Guest {
 
     void send(Packet packet) {
         if (!closed) {
+            host.stats.sent(packet);
             connection.send(packet);
         }
     }
