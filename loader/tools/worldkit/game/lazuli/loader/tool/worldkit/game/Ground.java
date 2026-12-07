@@ -27,9 +27,17 @@ final class Ground {
     /**
      * Flattens chunk by chunk ({@code lights}: a glowstone in the floor every that many blocks each
      * way, so the dark ground between lots spawns no hostile mobs at night; 0 for none): each chunk is fetched, levelled and relit before the next, so a chunk
-     * cache that evicts chunks while many are touched never sees a half-levelled one.
+     * cache that evicts chunks while many are touched never sees a half-levelled one. The square is
+     * levelled twice: fetching a chunk can still set off decoration (a mod's trees) that lands in
+     * columns already levelled, and the second pass takes it off again.
      */
     static void flatten(Site site, int cx, int cz, int radius, int floor, int top, int lights) {
+        for (int pass = 0; pass < 2; pass++) {
+            flattenOnce(site, cx, cz, radius, floor, top, lights);
+        }
+    }
+
+    private static void flattenOnce(Site site, int cx, int cz, int radius, int floor, int top, int lights) {
         for (int chunkX = (cx - radius) >> 4; chunkX <= (cx + radius) >> 4; chunkX++) {
             for (int chunkZ = (cz - radius) >> 4; chunkZ <= (cz + radius) >> 4; chunkZ++) {
                 WorldChunk chunk = site.world.getChunk(chunkX, chunkZ);
