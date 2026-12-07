@@ -38,11 +38,27 @@ public final class WideStorage {
         return x << 11 | z << 7 | y;
     }
 
-    /** The full id at a chunk position, from the low byte the game returned. */
+    /**
+     * The full id at a chunk position, from the low byte the game returned. An id with no block is
+     * never shown: a high byte whose full id has none is stale (the cell changed through a path that
+     * left it), and the cell reads as its low byte, as a world load's cleanup leaves a saved chunk.
+     */
     public static int get(WideChunk chunk, int x, int y, int z, int low) {
         byte[] high = chunk.lazuli$wide();
-        return high == null || !own ? low : (high[index(x, y, z)] & 0xff) << 8 | low;
+        int h = high == null || !own ? 0 : high[index(x, y, z)] & 0xff;
+        if (h == 0) {
+            return low;
+        }
+        Object[] blocks = table;
+        if (blocks == null) {
+            blocks = table = (Object[]) Access.block_table(null);
+        }
+        int id = h << 8 | low;
+        return id < blocks.length && blocks[id] != null ? id : low;
     }
+
+    /** The game's block table (read once: the game never replaces it). */
+    private static Object[] table;
 
     public static boolean set(WideChunk chunk, int x, int y, int z, int id, int metadata) {
         return (!own || prepare(chunk, x, y, z, id, metadata)) && chunk.lazuli$set(x, y, z, id, metadata);
