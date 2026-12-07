@@ -123,6 +123,59 @@ public final class WideWire {
     }
 
     /**
+     * Client, after a chunk packet wrote its box, where the game keeps wide ids itself (a jar-mod's
+     * own high bytes, {@code WideStorage.own} false): the packet wrote low bytes only and left that
+     * storage's high bytes as they were, so a cell that held a wide id shows a stale one (an id of no
+     * block, which the game's renderers fail on, or another block). Each cell of the box above 255
+     * gets what the packet's entries say: an entry's id where one waits for that cell (a cell that
+     * already shows it is left alone, with its block entity), else the low byte the packet carried.
+     */
+    static void clearStale(Object handler, Object packet, WideRegions regions) {
+        int[] box = WideStorage.own ? null : regions.box(packet);
+        Object world = box == null ? null : Access.client_world(handler);
+        if (world == null) {
+            return;
+        }
+        java.util.Map<Long, int[]> waiting = new java.util.HashMap<>();
+        synchronized (PENDING) {
+            for (int[] e : PENDING) {
+                waiting.put(pos(e[0], e[1], e[2]), e);
+            }
+        }
+        for (int cx = box[0] >> 4; cx <= box[3] - 1 >> 4; cx++) {
+            for (int cz = box[2] >> 4; cz <= box[5] - 1 >> 4; cz++) {
+                Object chunk = Access.world_chunk(world, cx, cz);
+                for (int x = Math.max(box[0], cx * 16); x < Math.min(box[3], cx * 16 + 16); x++) {
+                    for (int z = Math.max(box[2], cz * 16); z < Math.min(box[5], cz * 16 + 16); z++) {
+                        for (int y = Math.max(0, box[1]); y < Math.min(128, box[4]); y++) {
+                            settle(world, chunk, x, y, z, waiting.get(pos(x, y, z)));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void settle(Object world, Object chunk, int x, int y, int z, int[] entry) {
+        int id = (Integer) Access.chunk_get(chunk, x & 15, y, z & 15);
+        if (entry != null && (entry[3] & 0xFF) == (id & 0xFF)) {
+            synchronized (PENDING) {
+                PENDING.remove(entry);
+            }
+            if (id != entry[3]) {
+                Access.world_packet_block(world, x, y, z, entry[3], entry[4]);
+            }
+        } else if (id > 255) {
+            Access.chunk_set(chunk, x & 15, y, z & 15, id & 0xFF,
+                    (Integer) Access.nibble_get(Access.chunk_metadata(chunk), x & 15, y, z & 15));
+        }
+    }
+
+    private static long pos(int x, int y, int z) {
+        return ((long) x & 0x3FFFFFF) << 38 | ((long) z & 0x3FFFFFF) << 12 | y & 0xFFF;
+    }
+
+    /**
      * Client, as a block or blocks packet writes one block: the full id when an entry for that place
      * with that low byte waits, which it then replaces. The game's setter runs the new block's own
      * callback, and a callback run for the low byte alone builds that block's block entity (another

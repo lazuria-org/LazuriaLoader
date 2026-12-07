@@ -126,7 +126,7 @@ site net.chunk-received client
   from lazuli:wide-ids
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleWorldChunk(Lnet/minecraft/network/packet/WorldChunkPacket;)V
   at return
-  pass this
+  pass this arg 1
 
 site net.block-received client
   from lazuli:wide-ids
