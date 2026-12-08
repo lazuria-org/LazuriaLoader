@@ -21,6 +21,8 @@ final class Guest {
     boolean closed;
     long closeAt = Long.MAX_VALUE;
     boolean gone;
+    /** Its player left the world (a kick, a lost connection): once. */
+    boolean loggedOut;
     /** Ticks the connection waited for its login; the original server kicks at 600. */
     int loginTicks;
     /** online-mode: the handshake's key, and the check's answer (a login packet, or the refusal). */
@@ -133,6 +135,8 @@ final class Guest {
         }
         connection.send(new DisconnectPacket(reason));
         closed = true;
+        // the official server logs a kicked player out at once: the others read it left (rule logout.on-kick)
+        host.logins.left(this, reason);
         // the writer thread still sends the kick; the socket closes half a second later
         closeAt = host.ticks + 10;
     }

@@ -208,9 +208,10 @@ final class Logins {
     }
 
     void left(Guest g, String reason) {
-        if (g.player == null) {
+        if (g.player == null || g.loggedOut) {
             return;
         }
+        g.loggedOut = true;
         GuestPlayer p = g.player;
         if (p.menu != p.playerMenu) {
             host.as(p, p::closeMenu);

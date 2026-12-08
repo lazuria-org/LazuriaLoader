@@ -813,3 +813,10 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.j
 patterns = [
     "new BlockEventPacket()",
 ]
+
+[responsibility.logout.on-kick]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java"
+patterns = [
+    "host.logins.left(this, reason)",
+]
