@@ -219,6 +219,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ModState.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/OnlineMode.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlainFields.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlayerDirectory.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlayerFiles.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Proof.java",
@@ -244,6 +245,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/LineEditor.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWorld.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/MovedFields.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerTicks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/RenderProbe.java",
@@ -489,6 +491,7 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockEntityFields.java"
 methods = [
     "compare",
+    "sendMoved",
 ]
 patterns = [
     "FieldValues.write(",

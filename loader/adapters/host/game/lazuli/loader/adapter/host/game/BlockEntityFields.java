@@ -3,11 +3,7 @@ package lazuli.loader.adapter.host.game;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +11,7 @@ import java.util.Objects;
 import java.util.Set;
 import lazuli.loader.adapter.host.FieldValues;
 import lazuli.loader.adapter.host.HostWire;
+import lazuli.loader.adapter.host.MovedFields;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.world.MultiplayerWorld;
 import net.minecraft.network.packet.Packet;
@@ -28,6 +25,13 @@ import net.minecraft.world.World;
  * last, every {@link #EVERY} ticks, and sends the ones that changed; a guest sets them on its copy and
  * redraws the block when a flag changed. A field is sent only once it changed on the host, so what a
  * block entity set up once for itself (its own registration flags) stays the guest's.
+ *
+ * <p>A change goes only to a guest that has its chunk's data: one sent between the chunk's announcement
+ * and its data would land on no block entity. When a chunk's data goes out, the fields the host has
+ * changed since the mirror first saw that block entity follow it ({@link #sendMoved}), so a guest that
+ * gets the chunk late (a join, a walk back, a chunk sent again) starts from the host's state. A snapshot
+ * is kept while a guest has its chunk, not only within {@link #RANGE}: a change made while every guest
+ * was farther away goes out when one comes back in range.
  *
  * <p>A change that flips a state (a flag, or a number leaving or reaching zero: an engine's stroke starting)
  * reaches guests on its tick, with the block entity's save data, and that block entity is then compared every
@@ -43,17 +47,16 @@ import net.minecraft.world.World;
 final class BlockEntityFields {
     static final int EVERY = 10;
     private static final int RANGE = 80;
-    private static final int MAX_FIELDS = 64;
     /** Block entities compared in one tick at most; the rest wait for their next turn. */
     static final int PER_TICK = 200;
     /** Ticks a block entity whose state flipped is compared every tick. */
     static final int HOT = 100;
-    private static final Map<Class<?>, Field[]> FIELDS = new HashMap<>();
     private final Map<BlockEntity, long[]> seen = new IdentityHashMap<>();
     private final Map<BlockEntity, String[]> texts = new IdentityHashMap<>();
     private final List<String> skip = new ArrayList<>();
-    private final int[] changed = new int[MAX_FIELDS];
+    private final int[] changed = new int[PlainFields.MAX];
     private final Map<BlockEntity, Integer> hot = new IdentityHashMap<>();
+    private final MovedFields<BlockEntity> moved = new MovedFields<>();
     private final Set<BlockEntity> every = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
     private final WorldChanges changes;
     private boolean flipped;
@@ -74,13 +77,15 @@ final class BlockEntityFields {
             seen.clear();
             texts.clear();
             hot.clear();
+            moved.forget(BlockEntity::isRemoved);
             return;
         }
         int phase = (int) (ticks % EVERY);
         if (phase == 0) {
-            seen.keySet().removeIf(be -> be.isRemoved() || near(guests, be) == null);
+            seen.keySet().removeIf(be -> be.isRemoved() || !viewed(guests, be));
             texts.keySet().retainAll(seen.keySet());
             hot.keySet().retainAll(seen.keySet());
+            moved.forget(BlockEntity::isRemoved);
         }
         hot.replaceAll((be, left) -> left - 1);
         hot.values().removeIf(left -> left <= 0);
@@ -95,7 +100,7 @@ final class BlockEntityFields {
         for (BlockEntity be : every) {
             if (!be.isRemoved() && ChunkView.placed(world, be) && near(guests, be) != null
                     && !skipped(be.getClass())) {
-                compare(guests, be, fields(be.getClass()));
+                compare(guests, be, PlainFields.of(be.getClass()));
             }
         }
         int budget = PER_TICK;
@@ -108,7 +113,7 @@ final class BlockEntityFields {
             if (budget-- <= 0) {
                 break;
             }
-            compare(guests, be, fields(be.getClass()));
+            compare(guests, be, PlainFields.of(be.getClass()));
         }
         every.clear();
     }
@@ -139,7 +144,7 @@ final class BlockEntityFields {
                     strings[i] = now;
                     continue;
                 }
-                long now = bits(fields[i], t, be);
+                long now = PlainFields.bits(fields[i], t, be);
                 if (!first && now != bits[i]) {
                     changed[count++] = i;
                     flipped |= now == 0 || bits[i] == 0;
@@ -150,32 +155,17 @@ final class BlockEntityFields {
             throw new IllegalStateException(error);
         }
         if (count > 0) {
+            long mask = 0;
+            for (int n = 0; n < count; n++) {
+                mask |= 1L << changed[n];
+            }
+            moved.changed(be, mask);
             send(guests, be, fields, bits, strings, count);
         }
         if (flipped) {
             hot.put(be, HOT);
             changes.touch(be); // its save data this tick too, behind these fields
         }
-    }
-
-    /** A primitive field's value as raw bits (floating point by its bit pattern). */
-    private static long bits(Field f, Class<?> t, Object be) throws IllegalAccessException {
-        if (t == int.class) {
-            return f.getInt(be);
-        } else if (t == boolean.class) {
-            return f.getBoolean(be) ? 1 : 0;
-        } else if (t == float.class) {
-            return Float.floatToRawIntBits(f.getFloat(be));
-        } else if (t == double.class) {
-            return Double.doubleToRawLongBits(f.getDouble(be));
-        } else if (t == long.class) {
-            return f.getLong(be);
-        } else if (t == byte.class) {
-            return f.getByte(be);
-        } else if (t == short.class) {
-            return f.getShort(be);
-        }
-        return f.getChar(be);
     }
 
     private static Guest near(List<Guest> guests, BlockEntity be) {
@@ -189,6 +179,47 @@ final class BlockEntityFields {
         return null;
     }
 
+    private static boolean viewed(List<Guest> guests, BlockEntity be) {
+        for (Guest g : guests) {
+            if (g.view.hasBlock(be.x, be.z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Right after a chunk's data and save data went to {@code g}: the fields of {@code be} the host has
+     * changed, at their values now, so the guest's copy starts from the host's state.
+     */
+    void sendMoved(Guest g, BlockEntity be) {
+        long mask = moved.since(be);
+        if (mask == 0 || skipped(be.getClass())) {
+            return;
+        }
+        Field[] fields = PlainFields.of(be.getClass());
+        long[] bits = new long[fields.length];
+        String[] strings = new String[fields.length];
+        int count = 0;
+        try {
+            for (int i = 0; i < fields.length; i++) {
+                if ((mask >>> i & 1) == 0) {
+                    continue;
+                }
+                Class<?> t = fields[i].getType();
+                if (t == String.class) {
+                    strings[i] = (String) fields[i].get(be);
+                } else {
+                    bits[i] = PlainFields.bits(fields[i], t, be);
+                }
+                changed[count++] = i;
+            }
+        } catch (IllegalAccessException error) {
+            throw new IllegalStateException(error);
+        }
+        g.send(packet(be, fields, bits, strings, count));
+    }
+
     private boolean skipped(Class<?> type) {
         for (String name : skip) {
             if (name.endsWith("*") ? type.getName().startsWith(name.substring(0, name.length() - 1))
@@ -200,6 +231,16 @@ final class BlockEntityFields {
     }
 
     private void send(List<Guest> guests, BlockEntity be, Field[] fields, long[] bits, String[] strings, int count) {
+        Packet packet = packet(be, fields, bits, strings, count);
+        for (Guest g : guests) {
+            if (MovedFields.reaches(g.view.filled(be.x, be.z))) {
+                g.send(packet);
+            }
+        }
+    }
+
+    /** The fields message for the first {@code count} indices of {@link #changed}, in the chunk data's queue. */
+    private Packet packet(BlockEntity be, Field[] fields, long[] bits, String[] strings, int count) {
         Packet packet = SyncPacket.of(SyncPacket.FIELDS, out -> {
             HostWire.writeFieldsHead(out, be.x, be.y, be.z, be.getClass().getName(), count);
             for (int n = 0; n < count; n++) {
@@ -209,11 +250,7 @@ final class BlockEntityFields {
             }
         });
         packet.shouldDelay = true; // behind the chunk data and the save data
-        for (Guest g : guests) {
-            if (g.view.hasBlock(be.x, be.z)) {
-                g.send(packet);
-            }
-        }
+        return packet;
     }
 
     /** On a guest: the changed fields of the block entity at that place, when it is of the host's class. */
@@ -225,7 +262,7 @@ final class BlockEntityFields {
         String type = in.readUTF();
         int count = in.readShort();
         BlockEntity be = world.getBlockEntity(x, y, z);
-        Field[] fields = be != null && be.getClass().getName().equals(type) ? fields(be.getClass()) : null;
+        Field[] fields = be != null && be.getClass().getName().equals(type) ? PlainFields.of(be.getClass()) : null;
         boolean redraw = false;
         for (int n = 0; n < count; n++) {
             int i = in.readShort();
@@ -243,32 +280,5 @@ final class BlockEntityFields {
         if (redraw) {
             world.notifyRegionChanged(x, y, z, x, y, z);
         }
-    }
-
-    /** The plain fields below the game's block entity class, in an order both sides compute alike. */
-    static synchronized Field[] fields(Class<?> type) {
-        Field[] cached = FIELDS.get(type);
-        if (cached != null) {
-            return cached;
-        }
-        List<Field> out = new ArrayList<>();
-        for (Class<?> c = type; c != null && c != BlockEntity.class && c != Object.class; c = c.getSuperclass()) {
-            Field[] declared = c.getDeclaredFields();
-            Arrays.sort(declared, Comparator.comparing(f -> f.getName() + " " + f.getType().getName()));
-            for (Field f : declared) {
-                int m = f.getModifiers();
-                if (!Modifier.isStatic(m) && !Modifier.isFinal(m) && plain(f.getType()) && out.size() < MAX_FIELDS) {
-                    f.setAccessible(true);
-                    out.add(f);
-                }
-            }
-        }
-        cached = out.toArray(new Field[0]);
-        FIELDS.put(type, cached);
-        return cached;
-    }
-
-    private static boolean plain(Class<?> t) {
-        return t.isPrimitive() || t == String.class;
     }
 }

@@ -78,6 +78,27 @@ public final class HostTests {
         check(LoginWorld.of(7, 0, "overworld", realms, true).equals("overworld"), "a dimension the host lacks: home");
     }
 
+    /**
+     * The field mirror's known gap (round 8): a change sent to a guest whose chunk was announced but whose
+     * data had not gone out landed on no block entity and never came again. Now a change reaches only a guest
+     * with the chunk's data, and every field the host changed follows each send of that data.
+     */
+    public static void testAFieldChangeIsNeverLostBeforeItsChunkData() {
+        check(!MovedFields.reaches(false), "a guest with only the announcement gets no change");
+        check(MovedFields.reaches(true), "a guest with the chunk's data gets it");
+        MovedFields<Object> book = new MovedFields<>();
+        Object generator = new Object();
+        Object chest = new Object();
+        check(book.since(generator) == 0, "nothing changed yet: only the save data follows the chunk");
+        book.changed(generator, 1L << 3);
+        book.changed(generator, 1L << 63);
+        book.changed(chest, 0);
+        check(book.since(generator) == (1L << 3 | 1L << 63), "every changed field follows the chunk data, field 63 too");
+        check(book.since(chest) == 0, "an unchanged block entity sends no fields");
+        book.forget(be -> be == generator);
+        check(book.since(generator) == 0, "a block entity that left the world is forgotten");
+    }
+
     /** Stand-ins for two kinds of block entity: a machine's and a chest's. */
     private static final class Machine {
     }

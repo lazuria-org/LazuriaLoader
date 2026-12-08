@@ -98,6 +98,9 @@ final class ChunkView implements ChunkPacing.Link {
         Proof.chunkSent(guest.name, chunkX, chunkZ, sends.merge(key(chunkX, chunkZ), 1, Integer::sum));
         for (Object be : new ArrayList<Object>((java.util.Collection<?>) chunk.blockEntities.values())) {
             guest.realm().changes.sendBlockEntity(guest, (BlockEntity) be);
+            if (guest.realm().fields != null) {
+                guest.realm().fields.sendMoved(guest, (BlockEntity) be);
+            }
         }
     }
 

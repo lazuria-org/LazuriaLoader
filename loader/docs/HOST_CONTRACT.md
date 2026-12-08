@@ -119,11 +119,12 @@ directions.
 | Negotiation | `host.mirror_fields` (on by default); `host.mirror_skip` skips classes |
 | Format | [host-fields.format](../formats/host-fields.format): kind 6, place, class, then changed fields by index |
 | Fields | Plain fields (primitives and strings, not static, not final) of the class and its superclasses below the game's block entity class, each class's fields sorted by name and type, at most 64. Both sides compute the same list |
-| When | Each block entity within 80 blocks of a guest is compared on its own tick of 10, at most 200 a tick. A flip (a flag, or a number leaving or reaching zero) goes out on its tick, schedules the save data the same tick, and keeps that block entity compared every tick for 100 ticks. A menu's block entity is compared every tick |
-| Ordering | Delayed queue, before that tick's save data |
+| When | Each block entity within 80 blocks of a guest is compared on its own tick of 10, at most 200 a tick, against a snapshot kept while a guest has its chunk. A flip (a flag, or a number leaving or reaching zero) goes out on its tick, schedules the save data the same tick, and keeps that block entity compared every tick for 100 ticks. A menu's block entity is compared every tick. Right after each send of a chunk's data and save data, every field the host has changed since the mirror first saw that block entity follows, at its value then (`MovedFields`) |
+| Who | A change goes only to a guest that has the chunk's data, never to one with only its announcement |
+| Ordering | Delayed queue, before that tick's save data; after the save data when it follows chunk data |
 | On the guest | Fields are set on its block entity when the class matches; a changed flag redraws the block. Another class there: the rest of the message is skipped |
 | Evidence | Pack scene `engine-stroke`; IC2 `sound-missing` and generator rows (round 6) |
-| Known gap | A guest is eligible once a chunk is announced, before its data. A field change sent then lands on no block entity and is not resent, since only changes are sent |
+| Known gap | A field the host changed only before the mirror first saw its block entity (no guest had the chunk) is never sent: a running machine's flag set before anyone joined stays the guest's own until it changes again |
 
 ### Redraw requests
 
@@ -227,7 +228,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `chunks.pacing` | pace chunk data behind its announcement | `ChunkPacing` | scene `chunks-walk` |
 | `chunks.unload` | unload only chunks single player could not show | `ChunkUnloader` | scenes `unload-return`, `unload-wireless` |
 | `block-entities.save-data` | send a block entity's save data when it changed, behind its chunk, only for the one its chunk holds at its place | `WorldChanges.syncIfChanged` | scenes `engine-place`, `fossils-menu-cadence` |
-| `block-entities.fields` | mirror changed plain fields, a flip on its tick, of placed block entities only | `BlockEntityFields` | scene `engine-stroke`, `fossils-menu-cadence` |
+| `block-entities.fields` | mirror changed plain fields, a flip on its tick, of placed block entities only, to guests with the chunk's data, and send the changed ones again after each chunk data | `BlockEntityFields` | scene `engine-stroke`, `fossils-menu-cadence`; `testAFieldChangeIsNeverLostBeforeItsChunkData` |
 | `block-entities.redraw` | pass on a single-block redraw after the new state | `WorldChanges.notifyRegionChanged` | gap |
 | `sounds.positional` | send world sounds only to guests in hearing range, never the ones they play | `HostSounds` | gap |
 | `entities.spawn-data` | spawn entities the protocol cannot by their save data | `SpawnPackets` | gap |
