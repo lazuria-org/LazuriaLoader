@@ -28,7 +28,7 @@ final class ChunkData {
         WorldChunk chunk = world.getChunkAt(x >> 4, z >> 4);
         int columns = sizeX * sizeZ;
         int height = y1 - y0;
-        byte[] raw = new byte[columns * height * 5 / 2];
+        byte[] raw = new byte[columns * Math.max(height, sizeY) * 5 / 2]; // the official buffer is sized by the asked height
         int at = 0;
         for (int dx = 0; dx < sizeX; dx++) {
             for (int dz = 0; dz < sizeZ; dz++) {
@@ -53,7 +53,7 @@ final class ChunkData {
         packet.y = y0;
         packet.z = z;
         packet.sizeX = sizeX;
-        packet.sizeY = height;
+        packet.sizeY = sizeY; // the official server writes the asked height and clamps only the data (World#getChunkData)
         packet.sizeZ = sizeZ;
         packet.data = deflate(raw);
         packet.shouldDelay = true;
