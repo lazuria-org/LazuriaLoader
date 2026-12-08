@@ -143,6 +143,7 @@ final class WorldChanges implements WorldEventListener {
         }
     }
 
+    /** A block event once it ran: the official server sends it after the block's own work (a piston's push). */
     void blockEvent(int x, int y, int z, int type, int data) {
         BlockEventPacket packet = new BlockEventPacket();
         packet.x = x;

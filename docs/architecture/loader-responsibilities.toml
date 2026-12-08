@@ -806,3 +806,10 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/DedicatedHost.
 methods = [
     "cull",
 ]
+
+[responsibility.blocks.event-after]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java"
+patterns = [
+    "new BlockEventPacket()",
+]

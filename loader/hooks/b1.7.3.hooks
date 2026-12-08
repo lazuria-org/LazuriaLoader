@@ -482,7 +482,7 @@ site world.block-event-end client
   from lazuli:host
   in net/minecraft/world/World#addBlockEvent(IIIII)V
   at return
-  pass this
+  pass this arg 1 arg 2 arg 3 arg 4 arg 5
 
 # A host's positional sounds (block entities, blocks, explosions) reach guests nearby; the client's
 # own random display ticks (ambient sounds every client plays itself) do not
