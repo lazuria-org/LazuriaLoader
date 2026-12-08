@@ -93,8 +93,11 @@ public final class SyncPacket extends Packet {
         return of(() -> HostWire.hello(registry));
     }
 
+    /** Save data, in the chunk data's (delayed) queue: behind the chunk and block changes it belongs to. */
     static SyncPacket blockEntity(int x, int y, int z, byte[] nbt) {
-        return of(() -> HostWire.blockEntity(x, y, z, nbt));
+        SyncPacket packet = of(() -> HostWire.blockEntity(x, y, z, nbt));
+        packet.shouldDelay = true;
+        return packet;
     }
 
     static SyncPacket spawn(int id, byte[] nbt) {

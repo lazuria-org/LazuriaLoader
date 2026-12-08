@@ -147,12 +147,12 @@ final class WorldChanges implements WorldEventListener {
         }
     }
 
-    /** Once per tick, after the world ticked. */
     /** A block entity whose save data is compared at this tick's flush. */
     void touch(BlockEntity be) {
         touched.add(be);
     }
 
+    /** Once per tick, after the world ticked. */
     void flush() {
         for (Map.Entry<Long, Set<Short>> e : blocks.entrySet()) {
             int cx = (int) (e.getKey() >> 32);
@@ -257,8 +257,6 @@ final class WorldChanges implements WorldEventListener {
         }
         sent.put(key, nbt);
         Packet packet = SyncPacket.blockEntity(be.x, be.y, be.z, nbt);
-        // behind chunk data and block changes, so the block it belongs to is there first
-        packet.shouldDelay = true;
         for (Guest g : host.playingIn(world)) {
             if (g.view.hasBlock(be.x, be.z)) {
                 g.send(packet);
@@ -273,9 +271,7 @@ final class WorldChanges implements WorldEventListener {
             return;
         }
         sent.putIfAbsent(position(be), nbt);
-        Packet packet = SyncPacket.blockEntity(be.x, be.y, be.z, nbt);
-        packet.shouldDelay = true;
-        guest.send(packet);
+        guest.send(SyncPacket.blockEntity(be.x, be.y, be.z, nbt));
     }
 
     /**
