@@ -1,0 +1,258 @@
+# Host contract
+
+This page is the contract of the lazuli-loader host: what the host decides, what a guest may predict,
+and every byte and rule the host adds to the Beta 1.7.3 protocol. Read it before you fix or extend the
+host or the guest side, and cite its rule ids in every host fix commit ([Citing a rule](#citing-a-rule-in-a-fix)).
+
+The host is the `hosting` adapter in `loader/adapters/host` plus wide ids in `loader/adapters/wideids`.
+[HOST.md](HOST.md) is the user guide (settings, commands, console); this page is the reference for
+people changing the code. Where the two disagree, the code and this page win, and HOST.md is the bug.
+
+## Authority
+
+The host's world is the only world. A guest's client is a thin, untrusted view that predicts a few
+things for responsiveness and gives way when the host answers.
+
+| Area | The host decides | A guest may predict | A prediction ends when |
+| --- | --- | --- | --- |
+| Blocks | every block and its metadata | its own player's mining and use, and the blocks a block event moves (pistons) | the host's block packet arrives, or the original client's own reset 80 ticks later |
+| Block entities | save data and plain fields | nothing; the guest's own block entity code still runs but its block changes are refused | the next save data or fields message |
+| Items on the ground | every item entity | nothing; items the guest's own code drops are removed each tick | at once |
+| Entities | spawn, position, motion, synced data, removal | interpolation between the host's updates | each tracker update |
+| Its own player | health, inventory, menus, placement | movement, within the original server's checks | a placement (login, respawn, correction, teleport) the guest must echo |
+| Menus | contents and every click's result | the click's result | the host refuses the click and resends the menu |
+| Sounds | positional sounds of world code that does not run on guests | sounds of its own actions, block events and random display ticks | not applicable |
+| Mod state | mod fields, per guest during a replay | nothing | not applicable |
+
+A guest's own code (single-player mods' block entities, neighbour updates, tick hooks) runs on its
+copy too. Every block change it makes outside a prediction is refused (rule `guest.world-owned`).
+
+## Channels
+
+| Channel | Direction | Carries | Negotiated by |
+| --- | --- | --- | --- |
+| Vanilla packets, unchanged | both | everything the original server sends, in its order | nothing; always on |
+| Login seed | guest to host | the features a guest asks for | itself ([Login negotiation](#login-negotiation)) |
+| Packet 208 (`ids.extend.packet`) | host to guest | wide block ids | the `wide-ids` feature bit |
+| Packet 209 (`host.packet`) | both | the host's sync messages | the `host-sync` feature bit |
+| UDP 4445, group 224.0.2.60 | host to LAN | the LAN announcement | `host.broadcast`, `host.discover` |
+| RCON, TCP 25575 | console client to dedicated host | console commands | `rcon.enabled` and a password |
+
+No extension byte reaches a connection that did not ask for it. Packet ids 208 and 209 must be free
+on every peer; a taken id fails at start (`wide-ids.packet-id`).
+
+### The side frame
+
+Packets 208 and 209 carry one frame each: an `int` length, then that many bytes of a deflated payload
+whose first byte is the message kind. A length below 0 or above 2,097,152 ends the connection, as the
+stream's own errors do. Format: [side-frame.format](../formats/side-frame.format). Code: `SideFrame` in
+`loader/core/src/lazuli/loader/core/net`.
+
+### Login negotiation
+
+The original login request has a `long` seed the server ignores. A lazuli-loader client writes
+`Lazuli` (`0x4C617A756C69`) into its high 48 bits and one bit per feature into the low 16: bit 0
+`wide-ids`, bit 1 `host-sync`. A seed without the prefix asks for nothing. Format:
+[login-features.format](../formats/login-features.format). Code: `LoginFeatures`.
+
+The host refuses, with a message saying how to join:
+
+- a guest that did not ask for `host-sync`;
+- a guest that did not ask for `wide-ids` when the host keeps wide ids;
+- an invalid name, a listed name or address, or a full server (the original server's own checks).
+
+### Login order
+
+After a login is accepted the host sends, in this order: the login packet, the spawn point, the wide
+ids hello (when negotiated), the id tables hello, the world time and rain. Chunks follow by
+[chunk pacing](#chunk-pacing), and the guest's place goes out once its own chunk's data has.
+
+## Extensions
+
+Every extension below is version 1. Each `.format` file in `loader/formats` describes one, and
+`WireFormatTests` (and `WideIdsTests` for wide ids) writes and reads every message against it in both
+directions.
+
+### Wide block ids
+
+| | |
+| --- | --- |
+| Purpose | Block ids above 255, which the original protocol carries only as their low byte |
+| Negotiation | `ids.extend=on` on both peers and the `wide-ids` login bit; the host refuses a guest without it |
+| Format | [wide-ids.format](../formats/wide-ids.format): kind 0 hello, kind 1 entries (`x`, `y`, `z`, `id`, `metadata`) |
+| Ordering | An entries message goes right before the chunk, block or blocks packet it describes, in that packet's send queue (chunk data waits in the slower queue). A new connection's hello drops entries left from an earlier one |
+| On the guest | A block or blocks packet writing a low byte takes the full id of the latest waiting entry there whose low byte matches, once (`net.block-id`). After a chunk packet, entries apply once the world shows their low byte. An entry waits for at most 256 handled packets |
+| Failure | A change to an id with no block is dropped and logged once per id. A malformed payload throws `wide-ids.payload` and ends the connection |
+| Reproduces | The single-player world's block at that place; no frame ever shows the low byte's block |
+| Evidence | Pack scenes `wide-ids`, `wide-low-byte-blockless`, `wide-chunks-walk`; `WideIdsTests` |
+
+### ID tables
+
+| | |
+| --- | --- |
+| Purpose | The original protocol carries only numbers, so a guest with other mods would silently show other blocks |
+| Negotiation | The first host side channel message on every connection |
+| Format | [host-hello.format](../formats/host-hello.format): kind 0, `version`, then the tables as text |
+| Failure | A guest whose blocks, items, entities or block entities differ leaves, naming the first 8 differences. Another version fails closed |
+| Evidence | Round 1A acceptance (`phase1a-host/logs/acceptance-s11.txt` in the Worldline archive) |
+
+### Block entity save data
+
+| | |
+| --- | --- |
+| Purpose | Block entities as their own save data, so mods' machines show their stored state |
+| Format | [host-block-entity.format](../formats/host-block-entity.format): kind 1, place, NBT |
+| When | With its chunk's data; then whenever its save data changed: on the game's notice, on a block change there, every 10 ticks for every block entity, and every tick for the block entity of a menu a guest has open |
+| Ordering | In the chunk data's (delayed) queue, behind the chunk and block changes it belongs to |
+| On the guest | Read into the block entity there. A block entity of another kind than the save data names is replaced. A block that creates its block entity only outside network worlds gets one built from the save data |
+| Failure | A save that throws leaves that block entity out of the sync ([mod faults](#mod-faults)) |
+| Evidence | Pack scenes `engine-place`, `engine-stroke` |
+
+### Block entity field mirror
+
+| | |
+| --- | --- |
+| Purpose | State the save data leaves out (a machine's running flag, a counter its renderer reads) |
+| Negotiation | `host.mirror_fields` (on by default); `host.mirror_skip` skips classes |
+| Format | [host-fields.format](../formats/host-fields.format): kind 6, place, class, then changed fields by index |
+| Fields | Plain fields (primitives and strings, not static, not final) of the class and its superclasses below the game's block entity class, each class's fields sorted by name and type, at most 64. Both sides compute the same list |
+| When | Each block entity within 80 blocks of a guest is compared on its own tick of 10, at most 200 a tick. A flip (a flag, or a number leaving or reaching zero) goes out on its tick, schedules the save data the same tick, and keeps that block entity compared every tick for 100 ticks. A menu's block entity is compared every tick |
+| Ordering | Delayed queue, before that tick's save data |
+| On the guest | Fields are set on its block entity when the class matches; a changed flag redraws the block. Another class there: the rest of the message is skipped |
+| Evidence | Pack scene `engine-stroke`; IC2 `sound-missing` and generator rows (round 6) |
+| Known gap | A guest is eligible once a chunk is announced, before its data. A field change sent then lands on no block entity and is not resent, since only changes are sent |
+
+### Redraw requests
+
+| | |
+| --- | --- |
+| Purpose | Mods ask the world to redraw a block after changing a block entity's state or a block's metadata quietly |
+| Format | [host-redraw.format](../formats/host-redraw.format): kind 5, place |
+| When | A redraw of one or two blocks on the host becomes a block change for guests, and for a block with a block entity, a redraw after its new state. Larger regions are light updates the guest computes |
+| Ordering | Delayed queue, after the block entity's save data |
+| Evidence | Round 6 IC2 generator screenshot; no scene (gap) |
+
+### Positional sounds
+
+| | |
+| --- | --- |
+| Purpose | Mods play machine loops and clicks only where the world is not multiplayer, so guests heard nothing |
+| Format | [host-sound.format](../formats/host-sound.format): kind 4, name, place in eighths of a block, volume, pitch |
+| When | To each guest in that world within 16 blocks, or 16 times the volume when louder |
+| Not sent | Sounds of a guest's own action, of a block event and of the random display ticks around the host's player: each client plays those itself. Sounds at an entity stay where they play |
+| During a replay | A guest's replay sends its sounds to that guest only |
+| Evidence | IC2 `sound-missing machineMaceratorLoop` and `generatorGeneratorLoop` gone (round 5); no scene (gap) |
+
+### Entities
+
+| | |
+| --- | --- |
+| Purpose | Base-game entities by the original spawn packets; any other registered entity by its save data |
+| Format | [host-spawn.format](../formats/host-spawn.format): kind 2, network id, NBT |
+| Then | What the original tracker sends: moves, looks, teleports, velocity, synced data, riders, equipment, events, at its ranges and intervals (`TrackedEntity`) |
+| Failure | Spawn data that throws leaves that entity out ([mod faults](#mod-faults)) |
+| Evidence | Scenes `swing-tracker`, `projectiles`, `entities-vanish`, `camera-others` |
+
+### Menus
+
+| | |
+| --- | --- |
+| Purpose | A menu a mod opens during a guest's action is shown on that guest with the host's window id |
+| Format | [host-menu.format](../formats/host-menu.format): kind 3 menu (window id, class, what the action used), kind 16 declare (guest to host: the class its client has open) |
+| On the guest | When its client did not open the same class, it replays the action that opened it as single player would |
+| On the host | A click in a menu the host does not have open for that guest is refused and the guest resynchronised; refusals are kept per menu, as the official server keeps them per container |
+| Evidence | Gap: `fossils-menu-cadence` has no fix yet |
+
+### Chunk pacing
+
+No wire format: vanilla packets in the original server's order. A chunk is announced as it enters the
+guest's square; its data follows on a later tick, nearest first, once the announcement left the send
+queue and while fewer than 4 packets wait in the chunk data queue, at most `host.chunks_per_tick` (6)
+a tick. Sent together, the data could overtake its announcement and the guest would keep an empty
+chunk. Code: `ChunkPacing`. Evidence: scene `chunks-walk`; `testChunkDataFollowsItsAnnouncementOnALaterTick`,
+`testChunkDataWaitsForItsAnnouncementToLeaveTheSendQueue`, `testChunkDataKeepsFewerThanFourPacketsWaiting`.
+
+### Muted replay
+
+No wire format. A tick hook that runs once, reads the local player and uses the world is run again
+for each guest with the player context on that guest and the host's worlds muted: world writes are
+dropped (except the player's own entities and a travel's world work), random numbers are the guest's,
+sounds go to that guest, and the mod's fields are that guest's. An inventory change in a replay whose
+world work was dropped is undone. Failure: a replay that throws turns that mod's replay off and is
+logged. Code: `GuestReplay`, `PlayerTicks`, `HookSurvey`. Evidence:
+`testAHookMixingPlayerAndWorldIsReplayedForEachGuest`, `testReplaysCanBeTurnedOff`.
+
+### Spawn protection
+
+A dedicated host refuses a dig start or a block use by a non-operator when the larger of its x and z
+distances to the spawn is at most `host.spawn_protection` (16, the official server's fixed radius),
+in the overworld only; a bucket is refused there in every dimension. The guest gets the block back. A
+LAN host protects nothing. Code: `SpawnProtection`. Evidence: `testSpawnProtectionMatchesTheOfficialServer`,
+`testOnlyADedicatedHostProtectsItsSpawn`.
+
+### Mod faults
+
+Mod code the host calls where single player would not (a block entity's save code every few ticks,
+an entity's spawn data) runs through `ModFaults`: one that throws fails only its own call, is logged
+once, and is tried again after 100 ticks. Evidence: scene `engine-place`;
+`testAThrowingBlockEntitySaveFailsOnlyItsOwnCall`.
+
+### LAN announcement
+
+Every 1.5 s, `[MOTD]text[/MOTD][AD]port[/AD]` in UTF-8 over UDP to port 4445 of 224.0.2.60, of the
+LAN broadcast address and of this machine. A joining client with `host.discover` logs each host and
+fills the address field. Format: [lan-announce.format](../formats/lan-announce.format).
+
+## Rules
+
+Each rule has one implementing place, registered in `docs/architecture/loader-responsibilities.toml`
+and enforced by the gate stage `java loader responsibilities`. A guard is the test or twin scene that
+fails when the rule breaks; "gap" means none exists yet.
+
+| Rule | The host or guest must | Implemented in | Guard |
+| --- | --- | --- | --- |
+| `login.features` | ask for and grant features only through the login seed bits | `LoginFeatures` | `testLoginFeaturesMatchTheirFormat` |
+| `login.refusal` | refuse a guest without `host-sync`, or without `wide-ids` when the host keeps wide ids | `Logins.refusal` | gap |
+| `login.order` | send the login packets in the [login order](#login-order) | `Logins` | gap |
+| `ids.same-tables` | leave a host whose id tables differ | `Registry`, `GuestSync.hello` | gap |
+| `side-frame.bounds` | end a connection on a frame outside 0 to 2 MiB | `SideFrame` | `testSideFrameMatchesItsFormat` |
+| `host-wire.codec` | write and read every host message in one place | `HostWire` | `testHostWriterMatchesItsFormats`, `testHostReaderMatchesItsFormats` |
+| `wide-ids.precede` | send a packet's wide ids right before it, in its queue | `WideWire.precede` | scene `wide-ids`; `testWideIdsMatchTheirFormat` |
+| `wide-ids.arrival` | give a block packet's low byte its waiting full id, once | `WideWire.arrived` | scene `wide-low-byte-blockless`; `testABlockPacketsLowByteTakesItsWaitingFullId` |
+| `wide-ids.pending` | apply a chunk packet's entries once the world shows their low byte | `WideWire.applyPending` | scene `wide-ids` |
+| `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `ForeignHigh` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |
+| `chunks.pacing` | pace chunk data behind its announcement | `ChunkPacing` | scene `chunks-walk` |
+| `chunks.unload` | unload only chunks single player could not show | `ChunkUnloader` | scenes `unload-return`, `unload-wireless` |
+| `block-entities.save-data` | send a block entity's save data when it changed, behind its chunk | `WorldChanges.syncIfChanged` | scene `engine-place` |
+| `block-entities.fields` | mirror changed plain fields, a flip on its tick | `BlockEntityFields` | scene `engine-stroke` |
+| `block-entities.redraw` | pass on a single-block redraw after the new state | `WorldChanges.notifyRegionChanged` | gap |
+| `sounds.positional` | send world sounds only to guests in hearing range, never the ones they play | `HostSounds` | gap |
+| `entities.spawn-data` | spawn entities the protocol cannot by their save data | `SpawnPackets` | gap |
+| `guest.world-owned` | refuse a joined client's own block changes outside a prediction | `GuestWorld.refuse` | gap |
+| `guest.items-owned` | remove items a joined client's own code drops | `GuestSync.tick` | scene `pipe-items` |
+| `time.sync` | send the time every 20 ticks and within 5 ticks of a jump | `Guest.sendTime` | gap |
+| `spawn.protection` | protect a dedicated host's spawn as the official server | `SpawnProtection` | `testSpawnProtectionMatchesTheOfficialServer` |
+| `faults.isolated` | fail only the throwing mod call, retried after 100 ticks | `ModFaults` | scene `engine-place` |
+| `side-split.muted-replay` | replay a mixed tick hook per guest with the world muted | `GuestReplay` | `testAHookMixingPlayerAndWorldIsReplayedForEachGuest` |
+| `lan.announce` | announce in the format later games' LAN lists read | `HostWire.announcement` | `testLanAnnouncementMatchesItsFormat` |
+
+Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-sessions.md`
+(Regression index). Pack scenes live in Worldline `local/twins/scenes/regressions/mango-v3/`.
+
+## Citing a rule in a fix
+
+A `fix` commit that touches the host (`loader/adapters/host`, `loader/adapters/wideids`,
+`loader/core/src/lazuli/loader/core/net`, or a `host`, `guest` or `wideids` scope) names the rule it
+restores and the guard that proves it, as trailers in the body:
+
+```text
+fix(host): send a block entity's state flip on its tick
+
+Restores: block-entities.fields
+Guard: twin:engine-stroke
+```
+
+`Restores:` is a rule id from the table above, or `twin:<scene>` for a parity row the table does not
+have yet. `Guard:` names the test or scene. The `commit-msg` hook and the gate refuse a host fix
+without both (`[host_fixes]` in `docs/architecture/discipline.toml`). A fix whose rule is missing here
+adds the row in the same commit.
