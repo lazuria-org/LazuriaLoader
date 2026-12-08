@@ -47,7 +47,7 @@ final class SpawnPackets {
         }
         if (e instanceof PlayerEntity) {
             AddPlayerPacket packet = new AddPlayerPacket((PlayerEntity) e);
-            packet.y = MathHelper.floor(EntityViews.feet(e) * 32.0);
+            packet.y = MathHelper.floor(EntityViews.wireY(e) * 32.0);
             return packet;
         }
         if (e instanceof PaintingEntity) {

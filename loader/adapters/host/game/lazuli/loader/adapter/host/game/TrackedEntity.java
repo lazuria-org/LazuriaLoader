@@ -164,7 +164,7 @@ final class TrackedEntity {
 
     private void place(int[] out) {
         out[0] = MathHelper.floor(entity.x * 32.0);
-        out[1] = MathHelper.floor(EntityViews.feet(entity) * 32.0);
+        out[1] = MathHelper.floor(EntityViews.wireY(entity) * 32.0);
         out[2] = MathHelper.floor(entity.z * 32.0);
         out[3] = MathHelper.floor(entity.yaw * 256.0f / 360.0f);
         out[4] = MathHelper.floor(entity.pitch * 256.0f / 360.0f);

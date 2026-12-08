@@ -146,7 +146,7 @@ public final class HostBridge implements HostHooks {
     public void entityEvent(Object world, Object entity, byte event) {
         Host host = Host.running;
         Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
-        if (realm != null) {
+        if (realm != null && !(event == 3 && GuestBody.dying)) {
             realm.entities.entityEvent((Entity) entity, event);
         }
     }

@@ -202,6 +202,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestBody.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestHandler.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestInput.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMenus.java",
@@ -719,4 +720,25 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"
 patterns = [
     "new PingHostPacket()",
+]
+
+[responsibility.guest.server-player]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+patterns = [
+    "SERVER_EYE_HEIGHT = 1.62f",
+]
+
+[responsibility.motion.wrong]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java"
+methods = [
+    "refused",
+]
+
+[responsibility.stats.sync]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestBody.java"
+patterns = [
+    "new net.minecraft.network.packet.StatPacket()",
 ]

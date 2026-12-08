@@ -20,7 +20,6 @@ import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.ChatMessagePacket;
 import net.minecraft.network.packet.InventoryMenuDataPacket;
-import net.minecraft.network.packet.OpenInventoryMenuPacket;
 import net.minecraft.world.World;
 
 /**
@@ -33,7 +32,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** The event a guest's own tick fires, with the player context on that guest: (player, game). */
     public static final String GUEST_TICK = "hosting.guest-tick";
     /** The original server's player eye height, above its y (its feet). */
-    private static final double SERVER_EYE_HEIGHT = 1.62;
+    static final float SERVER_EYE_HEIGHT = 1.62f;
     final Guest guest;
     /** Slot changes the guest already predicted (a click it sent) are not echoed. */
     boolean quantityOnly;
@@ -55,17 +54,55 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** The equipment stacks last sent to watchers, compared by identity as the official server does. */
     private final net.minecraft.item.ItemStack[] shownEquipment = new net.minecraft.item.ItemStack[5];
 
+    /** The stack last sent to watchers for an equipment slot: what a new watcher gets. */
+    net.minecraft.item.ItemStack shown(int slot) {
+        return shownEquipment[slot];
+    }
+
     private GuestPlayer(Minecraft minecraft, World world, Guest guest) {
         super(minecraft, world, new Session(guest.name, "-"), world.dimension.id);
         this.guest = guest;
         this.input = new Input();
         this.name = guest.name;
+        // the official server's player: its y is its feet (rule guest.feet-y); the client's constructor
+        // placed it with the eye offset, and its box stays there until the next move, as there
+        this.eyeHeight = 0.0f;
+    }
+
+    /** Waking up keeps the y at the feet, as the official server's player. */
+    @Override
+    public void setEyeHeight() {
+        eyeHeight = 0.0f;
+    }
+
+    @Override
+    public void resetPos() {
+        super.resetPos();
+        eyeHeight = 0.0f;
     }
 
     /**
-     * The world's tick: menus, then the equipment its watchers see, as the official server's player
-     * tick sends it: a slot whose stack is another object than the one last sent goes out. Movement,
-     * pickups and damage timers tick with the guest's packets.
+     * The official server's player falls only by the moves its client reports ({@link #fall}): its own
+     * moves (its tick's, a move check's) count no fall.
+     */
+    @Override
+    public void checkFallDamage(double dy, boolean onGround) {
+    }
+
+    /** A move the client reported: its height change and whether it landed count toward a fall. */
+    void fall(double dy, boolean onGround) {
+        super.checkFallDamage(dy, onGround);
+    }
+
+    /** The official server's player's eyes: what it throws, drops and sees starts there. */
+    @Override
+    public float getEyeHeight() {
+        return SERVER_EYE_HEIGHT;
+    }
+
+    /**
+     * The world's tick: menus, then the equipment its watchers see ({@link GuestBody#equipment}).
+     * Movement, pickups and damage timers tick with the guest's packets.
      */
     @Override
     public void tick() {
@@ -74,13 +111,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
             closeMenu();
             guest.send(new net.minecraft.network.packet.CloseInventoryMenuPacket(0));
         }
-        for (int slot = 0; slot < shownEquipment.length; slot++) {
-            net.minecraft.item.ItemStack stack = EntityViews.stack(this, slot);
-            if (stack != shownEquipment[slot]) {
-                shownEquipment[slot] = stack;
-                guest.realm().entities.toWatchers(this, EntityViews.equipment(this, slot), false);
-            }
-        }
+        GuestBody.equipment(this, shownEquipment);
     }
 
     /**
@@ -125,24 +156,16 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         }
     }
 
-    /**
-     * A guest's death runs the player class's death code (mods' player bases) in that guest's player
-     * context, wherever it is caught (a mob's hit in the world's tick): code that resets what "the
-     * local player's" client draws (the Moon mod's terrain texture) changes the guest context's copy,
-     * not the host's display.
-     */
+    /** A statistic the player gained: its guest's ({@link GuestBody#stat}). */
+    @Override
+    public void incrementStat(net.minecraft.stat.Stat stat, int amount) {
+        GuestBody.stat(this, stat, amount);
+    }
+
+    /** A guest's death: the official server's player's ({@link GuestBody#die}). */
     @Override
     public void die(Entity killer) {
-        // a mod's death hook that throws: the game's own part it skipped, the items dropped and the death shown
-        Runnable death = () -> guest.host.logins.deaths.die(name, () -> super.die(killer), () -> {
-            inventory.dropAll();
-            world.doEntityEvent(this, (byte) 3);
-        });
-        if (guest.host.context == this) {
-            death.run();
-        } else {
-            guest.host.as(this, death);
-        }
+        GuestBody.die(this, killer, () -> super.die(killer));
     }
 
     /**
@@ -231,16 +254,9 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         menu.updateListeners();
     }
 
-    /**
-     * A guest's drop leaves 1.32 above its feet, as an original server's player drops (its y is its
-     * feet, its eye height 1.62). This player keeps the client's eye level in y and the client's
-     * eye height (0.12), which put the drop at 1.44 above the feet: lowered by the difference. It
-     * used to be lowered by the whole eye level, into the block under the feet, where items thrown
-     * together were pushed out in random order and picked up so.
-     */
+    /** A guest's drop leaves 1.32 above its feet, as an original server's player drops. */
     @Override
     public void spawnItem(net.minecraft.entity.ItemEntity item) {
-        item.setPosition(item.x, item.y - getEyeHeight() + SERVER_EYE_HEIGHT - eyeHeight, item.z);
         world.addEntity(item);
     }
 
@@ -284,30 +300,12 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     /** A vanilla menu type the guest's client builds itself from {@code type}. */
     private void open(InventoryMenu opened, int type, String title, int size) {
-        if (menu != playerMenu) {
-            closeMenu();
-        }
-        OpenInventoryMenuPacket packet = new OpenInventoryMenuPacket();
-        packet.menuId = nextWindowId();
-        packet.type = type;
-        packet.displayName = title;
-        packet.size = size;
-        guest.send(packet);
-        opened.networkId = packet.menuId;
-        menu = opened;
-        listen(opened);
+        GuestMenus.open(this, opened, type, title, size);
     }
 
     /** A menu a mod opened for this guest: the guest's client opened its own copy; it learns the id. */
     void adopt(InventoryMenu opened) {
-        if (menu != playerMenu && menu != opened) {
-            closeMenu();
-        }
-        opened.networkId = nextWindowId();
-        menu = opened;
-        guest.menuBlock = guest.lastUse[0] == Use.BLOCK ? guest.lastUse : null;
-        guest.send(SyncPacket.menu(opened.networkId, opened.getClass().getName(), guest.lastUse));
-        listen(opened);
+        GuestMenus.adopt(this, opened);
     }
 
     int nextWindowId() {

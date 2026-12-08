@@ -42,9 +42,14 @@ final class EntityViews {
         this.world = world;
     }
 
-    /** The y of an entity's feet: players keep their eye height in y on the client side. */
+    /** The y of an entity's feet: a player's y is its feet plus its eye height (none for a guest's). */
     static double feet(Entity e) {
         return e instanceof PlayerEntity ? e.y - e.eyeHeight : e.y;
+    }
+
+    /** The y the official server sends for an entity: a guest's is its y, as the official server's player's. */
+    static double wireY(Entity e) {
+        return e instanceof GuestPlayer ? e.y : feet(e);
     }
 
     /** An entity joins the world: tracked, and seen at once by the guests in range. */
@@ -182,7 +187,8 @@ final class EntityViews {
         if (t.entity instanceof PlayerEntity) {
             PlayerEntity p = (PlayerEntity) t.entity;
             for (int slot = 0; slot < 5; slot++) {
-                g.send(equipment(p, slot));
+                // a guest's: the equipment last sent, as the official server's player keeps it
+                g.send(equipment(p, slot, p instanceof GuestPlayer ? ((GuestPlayer) p).shown(slot) : stack(p, slot)));
             }
         }
     }
@@ -220,13 +226,6 @@ final class EntityViews {
         if (e.damaged) {
             e.damaged = false;
             send(t, new EntityVelocityPacket(e), true);
-        }
-        if (e instanceof GuestPlayer) {
-            // the guest's client owns its motion: a knockback is sent once, then spent, as the
-            // original server's player loses it to friction; kept, every later hit would add to it
-            e.velocityX = 0.0;
-            e.velocityY = 0.0;
-            e.velocityZ = 0.0;
         }
     }
 
@@ -278,8 +277,7 @@ final class EntityViews {
         return slot == 0 ? p.inventory.getSelectedItem() : p.inventory.armor[slot - 1];
     }
 
-    static EntityEquipmentPacket equipment(PlayerEntity p, int slot) {
-        ItemStack stack = stack(p, slot);
+    static EntityEquipmentPacket equipment(PlayerEntity p, int slot, ItemStack stack) {
         EntityEquipmentPacket packet = new EntityEquipmentPacket();
         packet.id = p.networkId;
         packet.slot = slot;

@@ -269,6 +269,9 @@ fails when the rule breaks; "gap" means none exists yet.
 | `entities.tracking` | track an entity from the moment it joins the world, in the official tracker's hash order: its watchers at once and when it or a guest moved 4 blocks, by the last place sent and a range of at most the view distance less one chunk; synced data by the game's own change flags; a player's equipment from its world tick, by stack identity | `EntityViews` | gold lockstep `players-actions` (ticks 3, 4 and 153) |
 | `health.sync` | send a guest's health when it changed, after its move's tick and chunk data | `Guest.afterMoveTick` | gold lockstep `players-actions` (tick 5) |
 | `keep-alive.quiet` | send a keep-alive only to a guest that got no packet for 20 ticks | `Host` | gold lockstep `players-actions` (tick 20) |
+| `guest.server-player` | give a guest's player the official server's player's body: its y is its feet (it keeps none of the client's eye offset), its eyes 1.62 above them, and its motion its own physics' between moves | `GuestPlayer` | gold lockstep `players-actions` (ticks 3 and 76), `mp-blocks-fire-redstone-tail4` (tick 6) |
+| `stats.sync` | send each statistic a guest's player gains that its client does not count itself, in steps of at most 100 | `GuestBody.stat` | gold lockstep `players-actions` (tick 76) |
+| `motion.wrong` | check a guest's move from its last place after its tick, as the official server: over 10 blocks kicks (`You moved too quickly :( (Hacking?)`); a move that ends over a quarter block sideways off the place sent, or inside a block, from a free place, sends it back | `GuestMotion.refused` | gold lockstep `mp-blocks-tail3` (tick 14), `players-actions` (tick 209) |
 
 Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-sessions.md`
 (Regression index). Pack scenes live in Worldline `local/twins/scenes/regressions/mango-v3/`.

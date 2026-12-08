@@ -87,8 +87,9 @@ final class GuestReplay {
      * The player class's own living update for a guest (where player bases of mods keep a player's
      * effects: air on another planet, an accessory's effect), which the host otherwise leaves to the
      * guest's client: replayed with the world muted, each replayed mod's fields set to this guest's,
-     * and the player's place and motion (the client's) put back afterwards. Its falls are the
-     * client's too: the update starts with no fall distance.
+     * and the player's place (the client's) put back afterwards. Its motion is kept, as the official
+     * server's player keeps the motion of its own update (a hit with it falling hits harder; rule
+     * {@code guest.server-player}). Its falls are the client's: the update starts with no fall distance.
      */
     static void living(Host host, GuestPlayer p, Runnable update) {
         if (player != null || !host.settings.sideSplitReplay || p.health <= 0) {
@@ -117,9 +118,6 @@ final class GuestReplay {
             }
         } finally {
             p.setPosition(at[0], at[1], at[2]);
-            p.velocityX = at[3];
-            p.velocityY = at[4];
-            p.velocityZ = at[5];
             p.prevX = at[6];
             p.prevY = at[7];
             p.prevZ = at[8];

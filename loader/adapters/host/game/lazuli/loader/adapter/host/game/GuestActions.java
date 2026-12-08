@@ -182,7 +182,7 @@ final class GuestActions {
 
     private static boolean reach(GuestPlayer p, double x, double y, double z) {
         double dx = p.x - x;
-        double dy = p.y - y;
+        double dy = p.y + GuestPlayer.SERVER_EYE_HEIGHT - y;
         double dz = p.z - z;
         return dx * dx + dy * dy + dz * dz <= (REACH + 2.0) * (REACH + 2.0);
     }

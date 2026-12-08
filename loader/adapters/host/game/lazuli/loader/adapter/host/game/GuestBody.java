@@ -1,0 +1,79 @@
+package lazuli.loader.adapter.host.game;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.item.ItemStack;
+
+/**
+ * What a guest's player does as the official server's player does (rule {@code guest.server-player}),
+ * where the client's player class would do more: its equipment as its watchers see it, and its death.
+ */
+final class GuestBody {
+    /** True while a guest's player dies: its death shows nothing and counts no statistic. */
+    static boolean dying;
+
+    private GuestBody() {
+    }
+
+    /**
+     * The equipment its watchers see, as the official server's player tick sends it: a slot whose
+     * stack is another object than the one last sent goes out.
+     */
+    static void equipment(GuestPlayer p, ItemStack[] shown) {
+        for (int slot = 0; slot < shown.length; slot++) {
+            ItemStack stack = EntityViews.stack(p, slot);
+            if (stack != shown[slot]) {
+                shown[slot] = stack;
+                p.guest.realm().entities.toWatchers(p, EntityViews.equipment(p, slot, stack), false);
+            }
+        }
+    }
+
+    /**
+     * A guest's death runs the player class's death code (mods' player bases) in that guest's player
+     * context, wherever it is caught (a mob's hit in the world's tick): code that resets what "the
+     * local player's" client draws (the Moon mod's terrain texture) changes the guest context's copy,
+     * not the host's display. A death hook that throws is completed by dropping the items. Then the
+     * player is the official server's dead player, which only dropped its items: no death shown, no
+     * statistic, and its motion, place and shape as they were.
+     */
+    static void die(GuestPlayer p, Entity killer, Runnable classDeath) {
+        Runnable death = () -> p.guest.host.logins.deaths.die(p.name, classDeath, () -> p.inventory.dropAll());
+        double[] motion = {p.velocityX, p.velocityY, p.velocityZ, p.x, p.y, p.z};
+        dying = true;
+        try {
+            if (p.guest.host.context == p) {
+                death.run();
+            } else {
+                p.guest.host.as(p, death);
+            }
+        } finally {
+            dying = false;
+        }
+        p.setSize(0.6f, 1.8f);
+        p.eyeHeight = 0.0f;
+        p.setPosition(motion[3], motion[4], motion[5]);
+        p.velocityX = motion[0];
+        p.velocityY = motion[1];
+        p.velocityZ = motion[2];
+    }
+
+    /**
+     * A statistic the player gained goes to its guest as the official server sends it, in steps of at
+     * most 100, unless the client counts it itself or the player is dying (rule {@code stats.sync});
+     * none goes to the host's own statistics.
+     */
+    static void stat(GuestPlayer p, net.minecraft.stat.Stat stat, int amount) {
+        if (stat == null || stat.local || dying) {
+            return;
+        }
+        for (int left = amount; ; left -= 100) {
+            net.minecraft.network.packet.StatPacket packet = new net.minecraft.network.packet.StatPacket();
+            packet.statId = stat.id;
+            packet.value = Math.min(left, 100);
+            p.guest.send(packet);
+            if (left <= 100) {
+                return;
+            }
+        }
+    }
+}

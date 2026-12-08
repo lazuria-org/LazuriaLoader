@@ -65,7 +65,9 @@ final class GuestHandler extends PacketHandler {
     public void handlePlayerMove(PlayerMovePacket packet) {
         if (playing()) {
             GuestMotion.moved(guest, packet);
-            if (playing()) {
+            // as the official server's move handler ends: the square follows a move it took, not one
+            // it refused while a place it sent waits for its echo
+            if (playing() && !guest.placement.pending()) {
                 guest.view.moved();
             }
         }

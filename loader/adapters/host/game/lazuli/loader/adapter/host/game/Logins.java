@@ -124,7 +124,8 @@ final class Logins {
      * top solid block of a column that keeps the spawn's z (the official server picks the column's z
      * before it moves z, a quirk kept), then raised while it would stand in a block. Its feet are a
      * player's eye height above that block, as the official server places them (it sets the place
-     * before it zeroes the player's eye offset), so a new player appears in the air and lands.
+     * before it zeroes the player's eye offset), so a new player appears in the air and lands; its
+     * first collision check still sees its box on the block.
      */
     private void placeAtSpawn(GuestPlayer player) {
         World world = host.world;
@@ -137,10 +138,14 @@ final class Logins {
             y = topSolid(world, x, z);
             z += player.random.nextInt(20) - 10;
         }
-        double feet = (double) y + player.eyeHeight;
+        // the official check still sees the player's box on the block, where it stood before the lift
+        player.setPositionAndAngles(x + 0.5, y, z + 0.5, 0.0f, 0.0f);
+        double feet = (double) y + GuestPlayer.SERVER_EYE_HEIGHT;
+        boolean blocked = !world.getCollisions(player, player.shape).isEmpty();
         player.setPositionAndAngles(x + 0.5, feet, z + 0.5, 0.0f, 0.0f);
-        while (feet < 127 && !world.getCollisions(player, player.shape).isEmpty()) {
+        while (blocked && feet < 127) {
             player.setPositionAndAngles(x + 0.5, ++feet, z + 0.5, 0.0f, 0.0f);
+            blocked = !world.getCollisions(player, player.shape).isEmpty();
         }
     }
 
@@ -156,10 +161,10 @@ final class Logins {
         return -1;
     }
 
-    /** The original server's position packet: its y field carries the eye, its stance the feet. */
+    /** The original server's position packet: its y field carries the eye, its stance the player's y (the feet). */
     static PlayerMovePacket position(GuestPlayer p) {
-        return new net.minecraft.network.packet.PlayerMovePacket__PositionAndAngles(p.x, p.y, EntityViews.feet(p), p.z,
-                p.yaw, p.pitch, false);
+        return new net.minecraft.network.packet.PlayerMovePacket__PositionAndAngles(p.x,
+                p.y + GuestPlayer.SERVER_EYE_HEIGHT, p.y, p.z, p.yaw, p.pitch, false);
     }
 
     /**

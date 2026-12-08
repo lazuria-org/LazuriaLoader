@@ -31,23 +31,13 @@ final class GuestMotion {
             g.kick("Illegal position");
             return;
         }
-        double feet = EntityViews.feet(p);
-        double x = p.x;
-        double z = p.z;
-        if (verdict == MoveChecks.Verdict.PLACE) {
-            double dx = packet.x - p.x;
-            double dy = packet.minY - feet;
-            double dz = packet.z - p.z;
-            if (dx * dx + dy * dy + dz * dz > 100.0) {
-                g.host.log(g.name + " moved too quickly!");
-                g.place();
-                return;
-            }
-            x = packet.x;
-            z = packet.z;
-            p.checkFallDamage(packet.minY - feet, packet.onGround);
-            feet = packet.minY;
-        }
+        double lastFeet = EntityViews.feet(p);
+        double lastX = p.x;
+        double lastZ = p.z;
+        boolean place = verdict == MoveChecks.Verdict.PLACE;
+        double x = place ? packet.x : lastX;
+        double feet = place ? packet.minY : lastFeet;
+        double z = place ? packet.z : lastZ;
         float yaw = packet.hasAngles ? packet.yaw : p.yaw;
         float pitch = packet.hasAngles ? packet.pitch : p.pitch;
         p.movedTick();
@@ -62,11 +52,53 @@ final class GuestMotion {
             p.onGround = packet.onGround;
             return;
         }
+        // as the official server: the tick's own motion is dropped, the move is checked from the last place
+        p.setPositionAndAngles(lastX, lastFeet, lastZ, yaw, pitch);
+        if (refused(g, x - lastX, feet - lastFeet, z - lastZ)) {
+            return;
+        }
         p.setPositionAndAngles(x, feet, z, yaw, pitch);
         if (floatedTooLong(g)) {
             return;
         }
         p.onGround = packet.onGround;
+        if (place) {
+            p.fall(feet - lastFeet, packet.onGround);
+        }
+    }
+
+    /**
+     * The official server's checks of a move from the player's last place (rule {@code motion.wrong}):
+     * over 10 blocks kicks; then the player moves there through the world, and when it was free where
+     * it stood and either ends more than a quarter block off the place sent (sideways: the height is
+     * never counted, as there) or the place sent is inside a block, it goes back to its last place.
+     */
+    private static boolean refused(Guest g, double dx, double dy, double dz) {
+        GuestPlayer p = g.player;
+        if (dx * dx + dy * dy + dz * dz > 100.0) {
+            g.host.log(g.name + " moved too quickly!");
+            g.kick("You moved too quickly :( (Hacking?)");
+            return true;
+        }
+        double fromX = p.x;
+        double fromFeet = EntityViews.feet(p);
+        double fromZ = p.z;
+        boolean free = p.world.getCollisions(p, p.shape.copy().contract(0.0625, 0.0625, 0.0625)).isEmpty();
+        p.move(dx, dy, dz);
+        double offX = fromX + dx - p.x;
+        double offZ = fromZ + dz - p.z;
+        boolean wrong = offX * offX + offZ * offZ > 0.0625 && !p.isSleeping();
+        if (wrong) {
+            g.host.log(g.name + " moved wrongly!");
+        }
+        p.setPositionAndAngles(fromX + dx, fromFeet + dy, fromZ + dz, p.yaw, p.pitch);
+        boolean clear = p.world.getCollisions(p, p.shape.copy().contract(0.0625, 0.0625, 0.0625)).isEmpty();
+        if (free && (wrong || !clear) && !p.isSleeping()) {
+            p.setPositionAndAngles(fromX, fromFeet, fromZ, p.yaw, p.pitch);
+            g.place();
+            return true;
+        }
+        return false;
     }
 
     /**

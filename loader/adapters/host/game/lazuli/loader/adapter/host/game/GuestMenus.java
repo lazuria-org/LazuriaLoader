@@ -10,6 +10,7 @@ import net.minecraft.network.packet.InventoryMenuClickSlotPacket;
 import net.minecraft.network.packet.InventoryMenuConfirmPacket;
 import net.minecraft.network.packet.InventoryMenuContentPacket;
 import net.minecraft.network.packet.InventoryMenuSlotContentPacket;
+import net.minecraft.network.packet.OpenInventoryMenuPacket;
 
 /**
  * Menus run on the host; the guest's client shows a copy and sends clicks. A click runs the game's
@@ -111,5 +112,33 @@ final class GuestMenus {
     @SuppressWarnings("unchecked")
     static java.util.List<Object> listeners(net.minecraft.inventory.menu.InventoryMenu menu) {
         return (java.util.List<Object>) menu.listeners;
+    }
+
+    /** A menu the game opened for the guest: the guest's client opens it too, and gets its content. */
+    static void open(GuestPlayer p, InventoryMenu opened, int type, String title, int size) {
+        if (p.menu != p.playerMenu) {
+            p.closeMenu();
+        }
+        OpenInventoryMenuPacket packet = new OpenInventoryMenuPacket();
+        packet.menuId = p.nextWindowId();
+        packet.type = type;
+        packet.displayName = title;
+        packet.size = size;
+        p.guest.send(packet);
+        opened.networkId = packet.menuId;
+        p.menu = opened;
+        p.listen(opened);
+    }
+
+    /** A menu a mod opened for this guest: the guest's client opened its own copy; it learns the id. */
+    static void adopt(GuestPlayer p, InventoryMenu opened) {
+        if (p.menu != p.playerMenu && p.menu != opened) {
+            p.closeMenu();
+        }
+        opened.networkId = p.nextWindowId();
+        p.menu = opened;
+        p.guest.menuBlock = p.guest.lastUse[0] == Use.BLOCK ? p.guest.lastUse : null;
+        p.guest.send(SyncPacket.menu(opened.networkId, opened.getClass().getName(), p.guest.lastUse));
+        p.listen(opened);
     }
 }

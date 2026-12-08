@@ -100,7 +100,7 @@ final class Guest {
 
     /** Puts the guest's client at its player's place; its moves count again once it echoes that place. */
     void place() {
-        placement.sent(player.x, EntityViews.feet(player), player.z);
+        placement.sent(player.x, player.y, player.z);
         send(Logins.position(player));
     }
 
