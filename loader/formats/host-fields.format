@@ -1,0 +1,24 @@
+# The block-entity field mirror: the plain fields of a block entity that changed on the host.
+# "index" is the field's place in both sides' field list (the class and its superclasses below
+# the game's BlockEntity, each class's declared fields sorted by name and type, not static or
+# final, primitives and strings, at most 64). A guest whose block entity there is of another
+# class reads no further.
+format host-fields
+status stable
+versions 1
+kind binary
+frame side-frame
+channel host.packet 209
+doc loader/docs/HOST_CONTRACT.md#block-entity-field-mirror
+writer loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java writeFieldsHead
+reader loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java readPlace
+
+message 6 fields host-to-guest
+  x i32
+  y i16
+  z i32
+  class utf
+  count i16
+  each count
+    index i16
+    value field-value

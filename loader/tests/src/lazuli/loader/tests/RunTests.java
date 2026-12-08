@@ -23,6 +23,7 @@ public final class RunTests {
             Class.forName("lazuli.loader.adapter.jarmodagent.RefmapTests"),
             Class.forName("lazuli.loader.adapter.wideids.WideIdsTests"),
             Class.forName("lazuli.loader.adapter.host.HostTests"),
+            Class.forName("lazuli.loader.adapter.host.WireFormatTests"),
             Class.forName("lazuli.loader.modpatch.ModPatchTests"),
             Class.forName("lazuli.loader.tool.worldkit.ClassOwnersTests"),
             Class.forName("lazuli.loader.tool.worldkit.StorageTests")};

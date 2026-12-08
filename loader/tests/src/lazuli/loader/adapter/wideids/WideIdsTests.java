@@ -115,6 +115,37 @@ public final class WideIdsTests {
         }
     }
 
+    /** Entries written by the server read back through {@code wide-ids.format}, and the format's bytes through the client. */
+    @SuppressWarnings("unchecked")
+    public static void testWideIdsMatchTheirFormat() throws Exception {
+        lazuli.loader.tests.Formats.Format f = lazuli.loader.tests.Formats.parse(
+                lazuli.loader.tests.Formats.DIR.resolve("wide-ids.format"));
+        lazuli.loader.tests.Formats.Message m = f.message("entries");
+        java.util.Map<String, Object> values = lazuli.loader.tests.Formats.sample(m, i -> null);
+        java.util.List<int[]> entries = new java.util.ArrayList<>();
+        for (Object o : (java.util.List<Object>) values.get("each")) {
+            java.util.Map<String, Object> e = (java.util.Map<String, Object>) o;
+            entries.add(new int[] {(Integer) e.get("x"), (Integer) e.get("y"), (Integer) e.get("z"), (Integer) e.get("id"),
+                (Integer) e.get("metadata"), 0});
+        }
+        try (DataInputStream in = lazuli.loader.core.net.SideFrame.inflate(WideWire.encode(m.kind, entries))) {
+            check(in.readByte() == m.kind, "entries kind");
+            check(lazuli.loader.tests.Formats.same(values, lazuli.loader.tests.Formats.decode(m, in, i -> null)),
+                    "the encoder writes the format");
+            lazuli.loader.tests.Formats.drained(in, "wide-ids entries");
+        }
+        byte[] payload = lazuli.loader.core.net.SideFrame.deflate(m.kind,
+                out -> lazuli.loader.tests.Formats.encode(m, values, out, i -> null));
+        java.util.List<int[]> read = WideWire.decode(payload);
+        check(read.size() == entries.size(), "the decoder reads every entry");
+        for (int i = 0; i < read.size(); i++) {
+            check(Arrays.equals(read.get(i), entries.get(i)), "entry " + i);
+        }
+        lazuli.loader.tests.Formats.Message hello = f.message("hello");
+        check(hello.kind == 0 && WideWire.decode(WideWire.encode(0, Collections.<int[]>emptyList())) == null,
+                "a hello decodes as the hello");
+    }
+
     /**
      * The guest crash on the Beekeeping comb presser (870): the host's echo of a clicked block carries
      * the low byte 102, which no block has, and the setter called its add callback. The entry that came

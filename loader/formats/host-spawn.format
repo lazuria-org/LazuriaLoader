@@ -1,0 +1,14 @@
+# An entity the original protocol has no spawn packet for: its network id and save data.
+format host-spawn
+status stable
+versions 1
+kind binary
+frame side-frame
+channel host.packet 209
+doc loader/docs/HOST_CONTRACT.md#entities
+writer loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java spawn
+reader loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java readNbt
+
+message 2 spawn host-to-guest
+  id i32
+  nbt bytes

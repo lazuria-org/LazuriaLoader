@@ -1,0 +1,16 @@
+# A single block the host's code asked to redraw (its block entity's state changed, its block
+# did not), sent after the block entity's new state.
+format host-redraw
+status stable
+versions 1
+kind binary
+frame side-frame
+channel host.packet 209
+doc loader/docs/HOST_CONTRACT.md#redraw-requests
+writer loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java redraw
+reader loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java readPlace
+
+message 5 redraw host-to-guest
+  x i32
+  y i16
+  z i32
