@@ -60,7 +60,7 @@ final class Logins {
             g.send((Packet) WideWire.hello());
         }
         g.send(SyncPacket.hello(host.registry));
-        sendWorldState(g);
+        sendWorldState(g, world);
         world.addEntity(player);
         g.placeWhenFilled();
         g.view.tick(host.settings.chunksPerTick);
@@ -87,9 +87,10 @@ final class Logins {
         return host.playing().size() >= host.settings.maxPlayers ? "The server is full!" : null;
     }
 
-    private void sendWorldState(Guest g) {
-        g.sendTimeNow(host.ticks, host.world.getTime());
-        if (host.world.isRaining()) {
+    /** The time and rain of the world the guest logs in to, as the official server sends its player's world's. */
+    private void sendWorldState(Guest g, World world) {
+        g.sendTimeNow(host.ticks, world.getTime());
+        if (world.isRaining()) {
             GameEventPacket rain = new GameEventPacket();
             rain.event = 1;
             g.send(rain);
