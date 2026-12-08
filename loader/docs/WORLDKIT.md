@@ -49,7 +49,7 @@ static field.
   "floor": 63, "radius": 200, "clear_to": 127, "floor_lights": 6, "avenue": 2, "hub": 15,
   "districts": [
     {"name": "Museum", "where": "north", "kind": "museum", "dir": -1, "start": 12, "x": [-295, 295],
-     "plot_width": 34, "fill_slots": 9, "fill_count": 4, "skip": ["game"], "skip_entities": [],
+     "plot_width": 34, "fill_slots": 9, "fill_count": 4, "skip": ["game"], "skip_entities": [], "skip_displays": [],
      "power": [{"mod": "ARCHIVE", "block": "class:Name", "meta": 0, "fuel": {"item": "263", "count": 64, "slot": 1}}]},
     {"name": "Industrial", "kind": "fixtures", "dir": 1, "start": 12, "x": [3, 295],
      "fixtures": ["fixtures/a.json"]}
@@ -90,7 +90,10 @@ game block) gets no plot. A plot holds, from the street back:
 - its items as dropped items in glass cases, a wall sign naming each (`item_rows`, default 2 rows),
   and up to `recipes` (default 3) of its crafting recipes: the ingredients as dropped items on a 3x3
   grid under glass, read as a crafting grid from the street, the result beside it; recipes go beside
-  a single row of cases when they fit there. b1.7.3 has no item frames, and a dropped item is removed
+  a single row of cases when they fit there. A dropped item is a live entity that mobs see through
+  glass: items whose translation key is in `skip_displays` are never dropped, only kept in the chests
+  (Mango City: `item.SioChiuLe`, which Fossils' penned Mosasaurus chases from 120 blocks away while
+  its mod prints a chat line every tick). b1.7.3 has no item frames, and a dropped item is removed
   6000 ticks after it was dropped (a saved one keeps at most 32768 more), so on a world that runs
   longer than that the items stay on show only with `worldkit.keep` (below); the chests and signs stay;
 - a glass pen with a glowstone roof per entity, starting `pen_setback` (default 9) or more rows behind

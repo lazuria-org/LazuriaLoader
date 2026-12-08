@@ -14,14 +14,19 @@ import net.minecraft.nbt.NbtCompound;
  * cases with one dropped item each and a wall sign naming it above, and recipe displays: a 3x3 grid of
  * dropped ingredients under glass, as a crafting grid reads from the street (top row furthest), and
  * the result beside it. Glass all round keeps the items out of a player's reach. Every dropped item is
- * recorded in the lot's {@code displays}.
+ * recorded in the lot's {@code displays}. A dropped item is a live entity that mobs see: an item named in
+ * {@code skip_displays} stays in the chests only (Fossils' Mosasaurus chases a Sio-Chiu-Le within 120
+ * blocks from its pen, through glass, and its mod prints a chat line on every tick it does).
  */
 final class Showcase {
     private static final int CHEST = 54;
     private final Site site;
+    /** Translation keys of items never dropped as displays ({@code skip_displays}). */
+    private final List<String> undropped;
 
-    Showcase(Site site) {
+    Showcase(Site site, List<String> undropped) {
         this.site = site;
+        this.undropped = undropped;
     }
 
     /** Chests from front-row spot {@code u} holding one of each item; the next free spot. */
@@ -153,6 +158,10 @@ final class Showcase {
      */
     private boolean dropItem(double x, double y, double z, int id, int damage) {
         if (id <= 0 || id >= Item.BY_ID.length || Item.BY_ID[id] == null) {
+            return false;
+        }
+        if (undropped.contains(Survey.itemName(id, damage))) {
+            site.failures.add("drop " + id + ":" + damage + ": not dropped (skip_displays)");
             return false;
         }
         ItemEntity e;

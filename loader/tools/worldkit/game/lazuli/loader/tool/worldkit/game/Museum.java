@@ -94,7 +94,11 @@ final class Museum {
     boolean build(Lot lot) {
         int per = (lot.width - 2) / 2;
         List<int[]> items = Showcase.items(catalog, lot.mod);
-        Showcase showcase = new Showcase(site);
+        List<String> undropped = new ArrayList<>();
+        for (Node n : config.list("skip_displays")) {
+            undropped.add(n.text());
+        }
+        Showcase showcase = new Showcase(site, undropped);
         site.sign(lot.x(0), lot.y(1), lot.z(0), lot.signToStreet(), split(lot.title));
         List<Catalog.BlockKind> blocks = new ArrayList<>();
         for (Catalog.BlockKind k : catalog.blocks) {
