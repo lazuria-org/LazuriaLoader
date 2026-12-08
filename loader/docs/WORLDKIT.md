@@ -93,7 +93,9 @@ game block) gets no plot. A plot holds, from the street back:
   a single row of cases when they fit there. b1.7.3 has no item frames, and a dropped item is removed
   6000 ticks after it was dropped (a saved one keeps at most 32768 more), so on a world that runs
   longer than that the items stay on show only with `worldkit.keep` (below); the chests and signs stay;
-- a glass pen with a glowstone roof per entity, and a mob spawner cage behind each mob (its delay set
+- a glass pen with a glowstone roof per entity, starting `pen_setback` (default 9) or more rows behind
+  the front row, so a visitor on the street stays out of reach of a mob that hits through glass (a
+  creeper's lightning), and a mob spawner cage behind each mob (its delay set
   to `cage_delay`, default 32767, the most a saved spawner keeps; it counts down only while a player is
   within 16 blocks, so without `worldkit.keep`, which holds it there, a cage spawns its mob after 27
   minutes of a player nearby: serve a museum with `worldkit.keep`). The game removes a mob some time after every player is 32 blocks off; the cage

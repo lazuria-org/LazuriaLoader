@@ -147,7 +147,7 @@ final class Museum {
         Pens pens = new Pens(site, catalog, skipped());
         v = pens.itemUse(lot, v, per);
         v = showcase.band(lot, v + 1, items, recipes(lot.mod), config.num("item_rows", 2), config.num("recipes", 3));
-        v = pens.pens(lot, v, config.num("cage_delay", Short.MAX_VALUE));
+        v = pens.pens(lot, v, config.num("cage_delay", Short.MAX_VALUE), config.num("pen_setback", 9));
         lot.depth = v + 1;
         boolean shown = variants > 0 || !lot.stations.isEmpty() || !lot.displays.isEmpty()
                 || (Integer) lot.facts.get("items_placing") > 0 || (Integer) lot.facts.get("pens") > 0;

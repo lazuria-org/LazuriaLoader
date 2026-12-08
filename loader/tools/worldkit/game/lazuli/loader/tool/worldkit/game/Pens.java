@@ -76,9 +76,11 @@ final class Pens {
      * for the pen), the water goes and it is made once more on land. A living one also gets a mob spawner cage behind it,
      * which shows the mob for as long as the block stays (a mob despawns, b1.7.3 has no way to keep one)
      * and only counts down to spawning while a player is within 16 blocks ({@code cage_delay} ticks
-     * of that, default 32767, the most a saved spawner keeps).
+     * of that, default 32767, the most a saved spawner keeps). Pens start {@code setback} rows or more
+     * behind the front row: some mobs reach through glass (a creeper's lightning), and a visitor on
+     * the street keeps out of their range.
      */
-    int pens(Lot lot, int v, int cageDelay) {
+    int pens(Lot lot, int v, int cageDelay, int setback) {
         int pens = 0;
         int cages = 0;
         int u = 0;
@@ -96,6 +98,7 @@ final class Pens {
                 lot.standIns.add(k.key);
                 continue;
             }
+            v = Math.max(v, setback);
             if (u + 5 > lot.width) {
                 u = 0;
                 v += 6;
