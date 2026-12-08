@@ -799,3 +799,10 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkResidency
 patterns = [
     "Access.chunk_cache_empty(",
 ]
+
+[responsibility.dedicated.mob-settings]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/DedicatedHost.java"
+methods = [
+    "cull",
+]

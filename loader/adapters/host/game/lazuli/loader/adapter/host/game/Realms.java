@@ -124,8 +124,15 @@ final class Realms {
             }
             r.emptySince = -1;
             host.as(there.get(0).player, () -> {
-                r.world.setAllowedMobSpawns(host.mc.options.difficulty > 0, true);
+                if (host.settings.dedicated()) {
+                    r.world.difficulty = host.settings.spawnMonsters ? 1 : 0;
+                }
+                r.world.setAllowedMobSpawns((host.settings.dedicated() ? r.world.difficulty : host.mc.options.difficulty) > 0,
+                        true);
                 r.world.tick();
+                if (host.settings.dedicated()) {
+                    DedicatedHost.cull(r.world, host.settings);
+                }
                 r.world.tickEntities();
             });
         }

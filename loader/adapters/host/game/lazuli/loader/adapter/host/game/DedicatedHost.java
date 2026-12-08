@@ -95,12 +95,14 @@ public final class DedicatedHost extends Minecraft {
             return;
         }
         Host.running.sendTimes(Host.running.ticks + 1);
-        world.difficulty = options.difficulty;
-        world.setAllowedMobSpawns(options.difficulty > 0, true);
+        // the official server's difficulty: easy with spawn-monsters on, else peaceful (rule dedicated.mob-settings)
+        world.difficulty = Host.running.settings.spawnMonsters ? 1 : 0;
+        world.setAllowedMobSpawns(world.difficulty > 0, true);
         world.tick();
         while (world.doLightUpdates()) {
             // the official server lights the world after its tick, before the entities
         }
+        cull(world, Host.running.settings);
         world.tickEntities();
         lazuli.loader.core.Hooks.fire(lazuli.loader.spi.Lifecycle.CLIENT_TICK, this);
         lastTickTime = System.currentTimeMillis();
@@ -131,6 +133,23 @@ public final class DedicatedHost extends Minecraft {
         if (player != null && (Integer) lazuli.loader.hooks.b173.Access.entity_next_id(null) == player.networkId + 1) {
             lazuli.loader.hooks.b173.Access.entity_next_id_set(null, player.networkId);
             player.networkId = -1;
+        }
+    }
+
+    /**
+     * The official server's {@code spawn-animals} and {@code spawn-monsters} off: every such mob dies
+     * at its next update, a spawned or loaded one too (rule {@code dedicated.mob-settings}).
+     */
+    static void cull(net.minecraft.world.World world, HostSettings settings) {
+        if (settings.spawnAnimals && settings.spawnMonsters) {
+            return;
+        }
+        for (Object o : world.entities) {
+            boolean animal = o instanceof net.minecraft.entity.mob.animal.AnimalEntity;
+            boolean monster = o instanceof net.minecraft.entity.mob.monster.Monster;
+            if (animal && !settings.spawnAnimals || monster && !settings.spawnMonsters) {
+                ((net.minecraft.entity.Entity) o).remove();
+            }
         }
     }
 
