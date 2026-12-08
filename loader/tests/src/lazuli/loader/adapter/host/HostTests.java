@@ -60,7 +60,9 @@ public final class HostTests {
         check(!TimeSync.due(45, 6005, 6000, 40), "a steady clock waits for tick 60");
         check(!TimeSync.due(44, 9000, 6000, 40), "a jump waits 5 ticks after the last send");
         check(TimeSync.due(45, 9000, 6000, 40), "a jump goes out 5 ticks after the last send");
-        check(TimeSync.due(45, 6000, 6000, 40), "a clock that stood still differs from the expected time too");
+        check(!TimeSync.due(45, 6000, 6000, 40), "a clock that stood still since the last send is no jump");
+        check(!TimeSync.due(50, 6000, 6000, 45), "nor 5 ticks later: no resend every 5 ticks");
+        check(TimeSync.due(50, 6002, 6000, 45), "a clock that moves again off its expected time is a jump");
     }
 
     /** Stand-ins for two kinds of block entity: a machine's and a chest's. */
