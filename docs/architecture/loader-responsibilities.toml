@@ -190,6 +190,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockContact.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockEntityFields.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChatCommands.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChangedBlocks.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkData.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkUnloader.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkView.java",
@@ -688,4 +689,11 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostConsole.java"
 methods = [
     "later",
+]
+
+[responsibility.blocks.changes]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChangedBlocks.java"
+patterns = [
+    "static final int LIST = 10;",
 ]

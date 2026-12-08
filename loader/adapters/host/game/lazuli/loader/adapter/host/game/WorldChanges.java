@@ -13,7 +13,6 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.BlockEventPacket;
 import net.minecraft.network.packet.BlockUpdatePacket;
-import net.minecraft.network.packet.BlocksUpdatePacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.WorldEventPacket;
 import net.minecraft.util.math.BlockPos;
@@ -22,7 +21,9 @@ import net.minecraft.world.WorldEventListener;
 
 /**
  * The host world's listener, as an original server's world listener: block changes collected per
- * chunk and sent once per tick (one block, a list under ten, else the changed box as chunk data),
+ * chunk as the original's player manager keeps them (the first ten distinct blocks, and the box of
+ * every change) and sent once per tick (one block, a list under ten, else the box as chunk data, its
+ * height rounded out to even rows; rule {@code blocks.changes}),
  * entities handed to the tracker, world events to guests nearby. Block entities go to guests as
  * their own save data whenever it changed: on the game's notice, from a scan every 10 ticks, and
  * every tick for a block whose menu a guest has open.
@@ -31,7 +32,7 @@ final class WorldChanges implements WorldEventListener {
     private final Host host;
     private final World world;
     private final EntityViews entities;
-    private final Map<Long, Set<Short>> blocks = new LinkedHashMap<>();
+    private final Map<Long, ChangedBlocks> blocks = new LinkedHashMap<>();
     private final Set<BlockEntity> touched = new LinkedHashSet<>();
     private final Map<Long, byte[]> sent = new HashMap<>();
     /** Single blocks with a block entity the world's code asked to redraw this tick. */
@@ -46,8 +47,7 @@ final class WorldChanges implements WorldEventListener {
     @Override
     public void notifyBlockChanged(int x, int y, int z) {
         if (y >= 0 && y < 128) {
-            blocks.computeIfAbsent(ChunkView.key(x >> 4, z >> 4), k -> new LinkedHashSet<>())
-                    .add((short) ((x & 15) << 12 | (z & 15) << 8 | y));
+            blocks.computeIfAbsent(ChunkView.key(x >> 4, z >> 4), k -> new ChangedBlocks()).add(x & 15, y, z & 15);
         }
     }
 
@@ -56,7 +56,9 @@ final class WorldChanges implements WorldEventListener {
      * metadata quietly (no notice: a crank's stage) or a block entity's state (a machine lit while
      * running), where the original server's code would have notified the change. So the block goes to
      * guests as a change, and a block with a block entity is redrawn there after its new state. Larger
-     * regions are light and column updates, which guests compute themselves.
+     * regions are light and column updates, which guests compute themselves. A game block's redraw is
+     * the official server's no-op (its own fluids ask for one after a quiet change every client
+     * makes itself), so only a mod's block goes out.
      */
     @Override
     public void notifyRegionChanged(int x0, int y0, int z0, int x1, int y1, int z1) {
@@ -69,6 +71,10 @@ final class WorldChanges implements WorldEventListener {
                     continue;
                 }
                 for (int y = y0; y <= y1; y++) {
+                    net.minecraft.block.Block block = net.minecraft.block.Block.BY_ID[world.getBlock(x, y, z)];
+                    if (block == null || block.getClass().getName().startsWith("net.minecraft.")) {
+                        continue;
+                    }
                     notifyBlockChanged(x, y, z);
                     Object be = world.getChunkAt(x >> 4, z >> 4).blockEntities.get(new BlockPos(x & 15, y, z & 15));
                     if (be instanceof BlockEntity && !((BlockEntity) be).isRemoved()) {
@@ -154,16 +160,17 @@ final class WorldChanges implements WorldEventListener {
 
     /** Once per tick, after the world ticked. */
     void flush() {
-        for (Map.Entry<Long, Set<Short>> e : blocks.entrySet()) {
+        for (Map.Entry<Long, ChangedBlocks> e : blocks.entrySet()) {
             int cx = (int) (e.getKey() >> 32);
             int cz = (int) (long) e.getKey();
-            Short[] changed = e.getValue().toArray(new Short[0]);
+            ChangedBlocks changed = e.getValue();
             for (Guest g : host.playingIn(world)) {
                 if (g.view.has(e.getKey())) {
-                    g.sendBlocks(packet(world, cx, cz, changed));
+                    g.sendBlocks(changed.packet(world, cx, cz));
                 }
             }
-            for (Short s : changed) {
+            for (int i = 0; i < changed.count; i++) {
+                short s = changed.list[i];
                 BlockEntity be = world.getBlockEntity(cx * 16 + (s >> 12 & 15), s & 255, cz * 16 + (s >> 8 & 15));
                 if (be != null) {
                     touched.add(be);
@@ -199,40 +206,6 @@ final class WorldChanges implements WorldEventListener {
             }
         }
         redraws.clear();
-    }
-
-    private static Packet packet(World world, int cx, int cz, Short[] changed) {
-        if (changed.length == 1) {
-            return block(world, cx * 16 + (changed[0] >> 12 & 15), changed[0] & 255, cz * 16 + (changed[0] >> 8 & 15));
-        }
-        if (changed.length < 10) {
-            BlocksUpdatePacket packet = new BlocksUpdatePacket();
-            packet.chunkX = cx;
-            packet.chunkZ = cz;
-            packet.blockChangeCount = changed.length;
-            packet.positions = new short[changed.length];
-            packet.blockIds = new byte[changed.length];
-            packet.blockMetadata = new byte[changed.length];
-            for (int i = 0; i < changed.length; i++) {
-                short s = changed[i];
-                int x = cx * 16 + (s >> 12 & 15);
-                int z = cz * 16 + (s >> 8 & 15);
-                packet.positions[i] = s;
-                packet.blockIds[i] = (byte) world.getBlock(x, s & 255, z);
-                packet.blockMetadata[i] = (byte) world.getBlockMetadata(x, s & 255, z);
-            }
-            return packet;
-        }
-        int[] box = {16, 128, 16, -1, -1, -1};
-        for (Short s : changed) {
-            int[] p = {s >> 12 & 15, s & 255, s >> 8 & 15};
-            for (int i = 0; i < 3; i++) {
-                box[i] = Math.min(box[i], p[i]);
-                box[i + 3] = Math.max(box[i + 3], p[i]);
-            }
-        }
-        return ChunkData.region(world, cx * 16 + box[0], box[1], cz * 16 + box[2], box[3] - box[0] + 1,
-                box[4] - box[1] + 1, box[5] - box[2] + 1);
     }
 
     static BlockUpdatePacket block(World world, int x, int y, int z) {

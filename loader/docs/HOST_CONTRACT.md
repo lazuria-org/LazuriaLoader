@@ -255,6 +255,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `dedicated.no-own-player` | keep a dedicated host's own player out of the world: out of its lists and chunks before every tick, and again after a save that lent it the players' first slot | `DedicatedHost.withdraw` | gold lockstep `arrow-explosion` (world `entities`, `rng`) |
 | `world.explosion` | break an explosion's blocks as the official server (a dedicated host draws no particles) and send it to each guest within 64 blocks, with no host sound | `HostExplosions` | gold lockstep `arrow-explosion` |
 | `commands.queue` | run an operator guest's command with the console's at the end of the tick, after the trackers, as the official server queues it | `HostConsole.later` | gold lockstep `players-actions` (tick 8) |
+| `blocks.changes` | batch a tick's block changes per chunk as the official player manager: its first ten distinct blocks and the box of every change, sent as one block, a list, or the box as chunk data with its height rounded out to even rows; a game block's redraw is no change | `ChangedBlocks` | gold lockstep `players-actions` (ticks 4 and 9) |
 
 Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-sessions.md`
 (Regression index). Pack scenes live in Worldline `local/twins/scenes/regressions/mango-v3/`.
