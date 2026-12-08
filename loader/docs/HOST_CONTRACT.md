@@ -220,7 +220,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `wide-ids.precede` | send a packet's wide ids right before it, in its queue | `WideWire.precede` | scene `wide-ids`; `testWideIdsMatchTheirFormat` |
 | `wide-ids.arrival` | give a block packet's low byte its waiting full id, once | `WideWire.arrived` | scene `wide-low-byte-blockless`; `testABlockPacketsLowByteTakesItsWaitingFullId` |
 | `wide-ids.pending` | apply a chunk packet's entries once the world shows their low byte | `WideWire.applyPending` | scene `wide-ids` |
-| `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `ForeignHigh` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |
+| `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `WideRegions.clearStale` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |
 | `chunks.pacing` | pace chunk data behind its announcement | `ChunkPacing` | scene `chunks-walk` |
 | `chunks.unload` | unload only chunks single player could not show | `ChunkUnloader` | scenes `unload-return`, `unload-wireless` |
 | `block-entities.save-data` | send a block entity's save data when it changed, behind its chunk | `WorldChanges.syncIfChanged` | scene `engine-place` |

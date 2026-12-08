@@ -1,0 +1,594 @@
+# Responsibility map of the Java lazuli-loader (loader/), enforced fail-closed by `cargo gate`
+# (stage "java loader responsibilities"). The loader's counterpart of responsibilities.toml.
+#
+# Rules:
+# 1. Every Java file under loader/ is listed under exactly one [owner.*]. A new file is added
+#    here, under the owner whose job it does; a file that fits no owner's summary is a sign the
+#    code belongs elsewhere.
+# 2. Every rule of the host contract (loader/docs/HOST_CONTRACT.md, section "Rules") is one
+#    [responsibility.<rule id>] with exactly one implementing `file`, owned by `owner`. The
+#    contract's "Implemented in" column names that file's class.
+# 3. A responsibility is recognised by what a second implementation would have to repeat:
+#    - `methods`: method names declared only in `file`;
+#    - `sites`: hook sites subscribed (`.on("<site>"`) in one file only;
+#    - `patterns`: code (whitespace-insensitive, comments ignored) found only in `file` and
+#      `callers`;
+#    - `callers`: when set, the only files besides `file` that may call `methods`.
+#    Test roots are not scanned. Fixing a rule's bug means fixing its registered place; a fix
+#    that needs a second place changes this map in the same commit, with the reason.
+# Editing this file requires an "Architecture-Change:" trailer (docs/architecture/discipline.toml).
+
+[policy]
+root = "loader"
+contract = "loader/docs/HOST_CONTRACT.md"
+test_roots = [
+    "loader/tests",
+]
+
+[owner.core]
+summary = "Loader core: SPI, launch, discovery, mappings, hook IDL and generated sites"
+files = [
+    "loader/core/src/lazuli/loader/core/Classifier.java",
+    "loader/core/src/lazuli/loader/core/CoreContext.java",
+    "loader/core/src/lazuli/loader/core/GamePackages.java",
+    "loader/core/src/lazuli/loader/core/Hooks.java",
+    "loader/core/src/lazuli/loader/core/Host.java",
+    "loader/core/src/lazuli/loader/core/LoaderCore.java",
+    "loader/core/src/lazuli/loader/core/Registrar.java",
+    "loader/core/src/lazuli/loader/core/RuntimeNames.java",
+    "loader/core/src/lazuli/loader/core/SiteInjector.java",
+    "loader/core/src/lazuli/loader/core/archive/Jars.java",
+    "loader/core/src/lazuli/loader/core/config/ConfigKeys.java",
+    "loader/core/src/lazuli/loader/core/config/ConfiguredEnvironment.java",
+    "loader/core/src/lazuli/loader/core/config/ServerPropertiesFile.java",
+    "loader/core/src/lazuli/loader/core/config/TomlFile.java",
+    "loader/core/src/lazuli/loader/core/discovery/ArchiveFile.java",
+    "loader/core/src/lazuli/loader/core/discovery/Discovery.java",
+    "loader/core/src/lazuli/loader/core/events/Bus.java",
+    "loader/core/src/lazuli/loader/core/events/FiredEvent.java",
+    "loader/core/src/lazuli/loader/core/hooks/Patching.java",
+    "loader/core/src/lazuli/loader/core/hooks/Reflect.java",
+    "loader/core/src/lazuli/loader/core/hooks/SiteInfo.java",
+    "loader/core/src/lazuli/loader/core/hooks/SiteSet.java",
+    "loader/core/src/lazuli/loader/core/mapping/ArchiveRemap.java",
+    "loader/core/src/lazuli/loader/core/mapping/DescriptorMapper.java",
+    "loader/core/src/lazuli/loader/core/mapping/Hierarchy.java",
+    "loader/core/src/lazuli/loader/core/mapping/MappingModel.java",
+    "loader/core/src/lazuli/loader/core/mapping/Names.java",
+    "loader/core/src/lazuli/loader/core/mapping/ReflectNames.java",
+    "loader/core/src/lazuli/loader/core/mapping/ReflectRedirect.java",
+    "loader/core/src/lazuli/loader/core/mapping/RemapTool.java",
+    "loader/core/src/lazuli/loader/core/mapping/RuntimeMappings.java",
+    "loader/core/src/lazuli/loader/core/mapping/TreeRemapper.java",
+    "loader/core/src/lazuli/loader/core/mapping/Widen.java",
+    "loader/core/src/lazuli/loader/core/pipeline/TransformTable.java",
+    "loader/core/src/lazuli/loader/core/registry/BlockIds.java",
+    "loader/core/src/lazuli/loader/core/registry/RegistryTable.java",
+    "loader/core/src/lazuli/loader/core/report/Report.java",
+    "loader/idl/src/lazuli/loader/idl/HookGen.java",
+    "loader/idl/src/lazuli/loader/idl/HookParser.java",
+    "loader/idl/src/lazuli/loader/idl/HookSpec.java",
+    "loader/idl/src/lazuli/loader/idl/JavaBackend.java",
+    "loader/idl/src/lazuli/loader/idl/LazuliBackend.java",
+    "loader/idl/src/lazuli/loader/idl/PatchEmitter.java",
+    "loader/idl/src/lazuli/loader/idl/Resolver.java",
+    "loader/idl/src/lazuli/loader/idl/Sides.java",
+    "loader/idl/src/lazuli/loader/idl/Types.java",
+    "loader/launch/src/lazuli/loader/launch/AgentSpecialMods.java",
+    "loader/launch/src/lazuli/loader/launch/Launch.java",
+    "loader/launch/src/lazuli/loader/launch/NameMode.java",
+    "loader/launch/src/lazuli/loader/launch/PreDiscovery.java",
+    "loader/spi/src/lazuli/loader/spi/Adapter.java",
+    "loader/spi/src/lazuli/loader/spi/AdapterContext.java",
+    "loader/spi/src/lazuli/loader/spi/Archive.java",
+    "loader/spi/src/lazuli/loader/spi/Claim.java",
+    "loader/spi/src/lazuli/loader/spi/ClassPath.java",
+    "loader/spi/src/lazuli/loader/spi/ClassTransform.java",
+    "loader/spi/src/lazuli/loader/spi/Diagnostics.java",
+    "loader/spi/src/lazuli/loader/spi/Environment.java",
+    "loader/spi/src/lazuli/loader/spi/Event.java",
+    "loader/spi/src/lazuli/loader/spi/EventBus.java",
+    "loader/spi/src/lazuli/loader/spi/Lifecycle.java",
+    "loader/spi/src/lazuli/loader/spi/LoaderException.java",
+    "loader/spi/src/lazuli/loader/spi/Mappings.java",
+    "loader/spi/src/lazuli/loader/spi/Registries.java",
+    "loader/spi/src/lazuli/loader/spi/RemapHook.java",
+    "loader/spi/src/lazuli/loader/spi/Severity.java",
+    "loader/spi/src/lazuli/loader/spi/Side.java",
+    "loader/spi/src/lazuli/loader/spi/Transforms.java",
+]
+
+[owner.wire]
+summary = "The loader's side-channel bytes: login features, the side frame, the host's messages"
+files = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/SyncPacket.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/FieldValues.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java",
+    "loader/core/src/lazuli/loader/core/net/LoginFeatures.java",
+    "loader/core/src/lazuli/loader/core/net/SideFrame.java",
+]
+
+[owner.ornithe]
+summary = "The Ornithe/Fabric bridge that boots the loader inside the game"
+files = [
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/BridgePlugin.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/NodeCopy.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheEnvironment.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheHost.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/ReplaceFirst.java",
+    "loader/host-ornithe/tools/lazuli/loader/host/ornithe/tools/MixinTargets.java",
+]
+
+[owner.installer]
+summary = "Installers and packagers"
+files = [
+    "loader/installer/src/lazuli/loader/installer/ArchiveWriter.java",
+    "loader/installer/src/lazuli/loader/installer/DepsManifest.java",
+    "loader/installer/src/lazuli/loader/installer/InstallerBuilder.java",
+    "loader/installer/src/lazuli/loader/installer/InstallerCli.java",
+    "loader/installer/src/lazuli/loader/installer/PrismPackager.java",
+    "loader/installer/src/lazuli/loader/installer/ServerInstaller.java",
+    "loader/installer/src/lazuli/loader/installer/VanillaClientInstaller.java",
+]
+
+[owner.jarmod]
+summary = "Jar-mod and jar-mod agent adapters"
+files = [
+    "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/ClassPrecedence.java",
+    "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModAdapter.java",
+    "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModSource.java",
+    "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/AgentLibrary.java",
+    "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/JarModAgentAdapter.java",
+    "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/Refmap.java",
+    "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/SpecialArchives.java",
+]
+
+[owner.modloader]
+summary = "ModLoader and ModLoaderMP adapters (client and server)"
+files = [
+    "loader/adapters/modloader/client/src/lazuli/loader/adapter/modloader/client/ClientAdapter.java",
+    "loader/adapters/modloader/common/src/lazuli/loader/adapter/modloader/ModArchives.java",
+    "loader/adapters/modloader/server/src/BaseMod.java",
+    "loader/adapters/modloader/server/src/BaseModMp.java",
+    "loader/adapters/modloader/server/src/EntityTrackerEntry2.java",
+    "loader/adapters/modloader/server/src/ISpawnable.java",
+    "loader/adapters/modloader/server/src/LazuliModCheck.java",
+    "loader/adapters/modloader/server/src/LazuliModLoaderHooks.java",
+    "loader/adapters/modloader/server/src/MLProp.java",
+    "loader/adapters/modloader/server/src/ModLoader.java",
+    "loader/adapters/modloader/server/src/ModLoaderMp.java",
+    "loader/adapters/modloader/server/src/Packet230ModLoader.java",
+    "loader/adapters/modloader/server/src/Pair.java",
+    "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/Content.java",
+    "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/Network.java",
+    "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/Players.java",
+    "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/PrivateFields.java",
+    "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/Props.java",
+    "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/ServerAdapter.java",
+    "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/SiteHandler.java",
+    "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/Spawns.java",
+    "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/Stats.java",
+]
+
+[owner.wideids]
+summary = "Wide block ids: storage, transforms and the wide-id channel"
+files = [
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/ForeignHigh.java",
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideChunk.java",
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideIdsAdapter.java",
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideRegions.java",
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideStorage.java",
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideTransforms.java",
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideWire.java",
+]
+
+[owner.host]
+summary = "The host: serves a single-player world to guests (LAN and dedicated)"
+files = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/AccessCommands.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/AccessLists.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockContact.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockEntityFields.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChatCommands.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkData.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkUnloader.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkView.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/CommandSource.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Conservation.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ConsoleCommands.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/DedicatedHost.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/DimensionTravel.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestHandler.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestInput.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMenus.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestReplay.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestTextures.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostCommands.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostConsole.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostNet.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostSettings.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostSounds.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostStats.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ModState.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/OnlineMode.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlayerDirectory.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlayerFiles.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Proof.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ProofScript.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Rcon.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Realms.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Registry.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ServerLog.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/SideSplit.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/SpawnPackets.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/TrackedEntity.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Use.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/WireStacks.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/CallSplit.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/ChatCommandScan.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/ChunkPacing.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/CommandRoutes.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/ConsoleTerminal.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/HookSurvey.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/HostHooks.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/LineEditor.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerTicks.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/RenderProbe.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/SpawnProtection.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/TimeSync.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/WorldDraw.java",
+]
+
+[owner.guest]
+summary = "A joined client's side of a host: applies the host's sync and keeps the world the host's"
+files = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestSync.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/LanDiscovery.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/RemotePlayer.java",
+]
+
+[owner.mod-patch]
+summary = "Per-mod patches that plug in through the host's public hooks"
+files = [
+    "loader/mod-patches/common/src/lazuli/loader/modpatch/GuestTickPatch.java",
+]
+
+[owner.worldkit]
+summary = "The world-building tool (worldkit)"
+files = [
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Attribution.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Board.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Catalog.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/City.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Export.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Fixtures.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Frames.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Greens.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Ground.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Guard.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Keep.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Landscape.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Lighting.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Lot.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Lots.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Museum.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Nightlight.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Pens.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Plan.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Recipes.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Refs.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Scenery.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Shots.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Showcase.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Site.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Stamp.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Survey.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Watch.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/WorldKit.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/ClassOwners.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/Json.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/LayoutCheck.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/Node.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/PlanText.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/Region.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/SceneText.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/Scenes.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/StandIns.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/Storage.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/WorldKitAdapter.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/WorldKitHooks.java",
+]
+
+[owner.build]
+summary = "The loader build harness"
+files = [
+    "loader/build/Build.java",
+]
+
+[owner.tests]
+summary = "Loader tests"
+files = [
+    "loader/tests/src/lazuli/loader/adapter/host/ForeignMod.java",
+    "loader/tests/src/lazuli/loader/adapter/host/HostTests.java",
+    "loader/tests/src/lazuli/loader/adapter/host/ReplayMod.java",
+    "loader/tests/src/lazuli/loader/adapter/host/SplitGame.java",
+    "loader/tests/src/lazuli/loader/adapter/host/SplitMod.java",
+    "loader/tests/src/lazuli/loader/adapter/host/WireFormatTests.java",
+    "loader/tests/src/lazuli/loader/adapter/host/WorldMod.java",
+    "loader/tests/src/lazuli/loader/adapter/jarmod/PrecedenceTests.java",
+    "loader/tests/src/lazuli/loader/adapter/jarmodagent/RefmapTests.java",
+    "loader/tests/src/lazuli/loader/adapter/wideids/WideIdsTests.java",
+    "loader/tests/src/lazuli/loader/modpatch/ModPatchTests.java",
+    "loader/tests/src/lazuli/loader/tests/BlockIdTests.java",
+    "loader/tests/src/lazuli/loader/tests/CommandTests.java",
+    "loader/tests/src/lazuli/loader/tests/ConfigTests.java",
+    "loader/tests/src/lazuli/loader/tests/CoreTests.java",
+    "loader/tests/src/lazuli/loader/tests/DiscoveryTests.java",
+    "loader/tests/src/lazuli/loader/tests/Formats.java",
+    "loader/tests/src/lazuli/loader/tests/HookTests.java",
+    "loader/tests/src/lazuli/loader/tests/OfficialNamesTests.java",
+    "loader/tests/src/lazuli/loader/tests/PassThroughTests.java",
+    "loader/tests/src/lazuli/loader/tests/RunTests.java",
+    "loader/tests/src/lazuli/loader/tests/StandInTests.java",
+    "loader/tests/src/lazuli/loader/tool/worldkit/ClassOwnersTests.java",
+    "loader/tests/src/lazuli/loader/tool/worldkit/StorageTests.java",
+]
+
+[responsibility.login.features]
+owner = "wire"
+file = "loader/core/src/lazuli/loader/core/net/LoginFeatures.java"
+methods = [
+    "request",
+    "asked",
+]
+patterns = [
+    "0x4C617A756C69",
+]
+
+[responsibility.login.refusal]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java"
+patterns = [
+    "host.join=on",
+]
+
+[responsibility.login.order]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java"
+methods = [
+    "sendWorldState",
+    "placeAtSpawn",
+]
+patterns = [
+    "new LoginPacket(",
+    "new SpawnPointPacket(",
+]
+
+[responsibility.ids.same-tables]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Registry.java"
+methods = [
+    "differences",
+]
+
+[responsibility.side-frame.bounds]
+owner = "wire"
+file = "loader/core/src/lazuli/loader/core/net/SideFrame.java"
+methods = [
+    "readBytes",
+    "writeBytes",
+    "inflate",
+]
+patterns = [
+    "new DeflaterOutputStream(",
+    "new InflaterInputStream(",
+]
+
+[responsibility.host-wire.codec]
+owner = "wire"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java"
+methods = [
+    "readPlace",
+    "writePlace",
+    "readHello",
+    "writeFieldsHead",
+]
+
+[responsibility.wide-ids.precede]
+owner = "wideids"
+file = "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideWire.java"
+methods = [
+    "precede",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
+]
+
+[responsibility.wide-ids.arrival]
+owner = "wideids"
+file = "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideWire.java"
+methods = [
+    "arrived",
+]
+sites = [
+    "net.block-id",
+]
+callers = [
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideIdsAdapter.java",
+]
+
+[responsibility.wide-ids.pending]
+owner = "wideids"
+file = "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideWire.java"
+methods = [
+    "applyPending",
+]
+sites = [
+    "net.chunk-received",
+]
+callers = [
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideIdsAdapter.java",
+]
+
+[responsibility.wide-ids.stale-high-byte]
+owner = "wideids"
+file = "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideRegions.java"
+methods = [
+    "clearStale",
+    "settle",
+]
+
+[responsibility.chunks.pacing]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/ChunkPacing.java"
+patterns = [
+    "MAX_IN_FLIGHT",
+    "new ChunkPacing(",
+    "new LoadWorldChunkPacket(",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkView.java",
+]
+
+[responsibility.chunks.unload]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkUnloader.java"
+methods = [
+    "wanted",
+    "sweep",
+]
+
+[responsibility.block-entities.save-data]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java"
+methods = [
+    "syncIfChanged",
+    "sendBlockEntity",
+]
+patterns = [
+    "SyncPacket.blockEntity(",
+]
+
+[responsibility.block-entities.fields]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockEntityFields.java"
+methods = [
+    "compare",
+]
+patterns = [
+    "FieldValues.write(",
+    "FieldValues.read(",
+]
+
+[responsibility.block-entities.redraw]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java"
+methods = [
+    "notifyRegionChanged",
+]
+patterns = [
+    "SyncPacket.redraw(",
+]
+
+[responsibility.sounds.positional]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostSounds.java"
+patterns = [
+    "SyncPacket.sound(",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestReplay.java",
+]
+
+[responsibility.entities.spawn-data]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/SpawnPackets.java"
+patterns = [
+    "SyncPacket.spawn(",
+]
+
+[responsibility.guest.world-owned]
+owner = "guest"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java"
+patterns = [
+    "GuestWorld.refuse(",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
+]
+
+[responsibility.guest.items-owned]
+owner = "guest"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestSync.java"
+patterns = [
+    "ItemEntity && world.getEntity(",
+]
+
+[responsibility.time.sync]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java"
+methods = [
+    "sendTime",
+    "sendTimeNow",
+]
+patterns = [
+    "WorldTimePacket()",
+]
+
+[responsibility.spawn.protection]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/SpawnProtection.java"
+methods = [
+    "refusesAction",
+    "refusesBucket",
+]
+sites = [
+    "world.can-modify",
+]
+
+[responsibility.faults.isolated]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java"
+patterns = [
+    "new lazuli.loader.adapter.host.ModFaults(",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java",
+]
+
+[responsibility.side-split.muted-replay]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestReplay.java"
+methods = [
+    "sandboxed",
+    "spawnMuted",
+    "removeMuted",
+]
+sites = [
+    "replay.add-entity",
+    "replay.entity-remove",
+    "replay.entity-sound",
+]
+
+[responsibility.lan.announce]
+owner = "wire"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java"
+methods = [
+    "announcement",
+]
+patterns = [
+    "[MOTD]",
+]
