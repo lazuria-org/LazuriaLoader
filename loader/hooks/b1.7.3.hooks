@@ -194,6 +194,14 @@ site world.saving client
   pass this
   result cancel
 
+# An explosion's block half: a host sends the explosion to guests nearby as the official server does,
+# and a dedicated host shows no particles (whose positions draw from the world's generator)
+site world.explosion-blocks client
+  from lazuli:host
+  in net/minecraft/world/World#explode(Lnet/minecraft/entity/Entity;DDDFZ)Lnet/minecraft/world/explosion/Explosion;
+  at wrap-invoke net/minecraft/world/explosion/Explosion#damageBlocks(Z)V
+  pass this
+
 # The save is over: the host takes its own player back out of the players it lent the save
 site world.saved client
   from lazuli:host

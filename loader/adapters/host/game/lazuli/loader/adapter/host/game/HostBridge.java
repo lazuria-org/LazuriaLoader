@@ -82,6 +82,17 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public Boolean explosionBlocks(Object explosion, Object world) {
+        Host host = Host.running;
+        Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
+        if (realm == null || GuestReplay.muted()) {
+            return null;
+        }
+        HostExplosions.blocks(host, realm.world, (net.minecraft.world.explosion.Explosion) explosion);
+        return Boolean.TRUE;
+    }
+
+    @Override
     public void saved(Object world) {
         Host host = Host.running;
         if (host != null && host.hidden != null && host.realms.game.world == world) {
@@ -197,7 +208,8 @@ public final class HostBridge implements HostHooks {
         }
         Host host = Host.running;
         Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
-        if (realm != null && host.context == null && !displayTicks && !GuestWorld.predicting() && name != null) {
+        if (realm != null && host.context == null && !displayTicks && !HostExplosions.running && !GuestWorld.predicting()
+                && name != null) {
             HostSounds.sound(host, realm.world, (String) name, x, y, z, volume, pitch);
         }
         return false;

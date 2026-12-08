@@ -253,6 +253,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `lan.announce` | announce in the format later games' LAN lists read | `HostWire.announcement` | `testLanAnnouncementMatchesItsFormat` |
 | `dedicated.server-tick` | load and tick a dedicated host's world as the official server: its start region, the world's tick then its entities, and none of the client's own work (texture animation, particles, display ticks) | `DedicatedHost` | gold lockstep `arrow-explosion` |
 | `dedicated.no-own-player` | keep a dedicated host's own player out of the world: out of its lists and chunks before every tick, and again after a save that lent it the players' first slot | `DedicatedHost.withdraw` | gold lockstep `arrow-explosion` (world `entities`, `rng`) |
+| `world.explosion` | break an explosion's blocks as the official server (a dedicated host draws no particles) and send it to each guest within 64 blocks, with no host sound | `HostExplosions` | gold lockstep `arrow-explosion` |
 
 Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-sessions.md`
 (Regression index). Pack scenes live in Worldline `local/twins/scenes/regressions/mango-v3/`.

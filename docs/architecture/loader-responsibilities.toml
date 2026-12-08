@@ -210,6 +210,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestTextures.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostCommands.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostConsole.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostNet.java",
@@ -675,3 +676,9 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
 ]
 
+[responsibility.world.explosion]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"
+patterns = [
+    "new ExplosionPacket()",
+]

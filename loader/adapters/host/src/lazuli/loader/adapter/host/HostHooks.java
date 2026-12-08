@@ -22,6 +22,9 @@ public interface HostHooks {
     /** A dedicated host's world opens: loads its start region instead of single player's warm-up; true. */
     Boolean prepareWorld(Object minecraft);
 
+    /** An explosion is about to break its blocks: TRUE when the host did it (and told its guests), else null. */
+    Boolean explosionBlocks(Object explosion, Object world);
+
     /** A world finished saving. */
     void saved(Object world);
 
