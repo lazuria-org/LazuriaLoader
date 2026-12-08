@@ -93,6 +93,11 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public Boolean lightsBetweenTicks() {
+        return DedicatedHost.ticking ? null : Boolean.TRUE;
+    }
+
+    @Override
     public void saved(Object world) {
         Host host = Host.running;
         if (host != null && host.hidden != null && host.realms.game.world == world) {

@@ -248,6 +248,14 @@ site client.world-prepare client
   at wrap-invoke net/minecraft/client/Minecraft#prepareWorld(Ljava/lang/String;)V
   pass this
 
+# A dedicated host lights its world in its tick only, as the official server, not between frames
+site world.light-updates client
+  from lazuli:host
+  in net/minecraft/world/World#doLightUpdates()Z
+  at head
+  pass this
+  result cancel
+
 # A dedicated host draws no world: the frame skips the world and its entities (mods' renderers would
 # run on the null GL for every guest in view); the rest of the frame (the loader's tick call) runs
 site client.world-render client

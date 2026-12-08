@@ -25,6 +25,9 @@ public interface HostHooks {
     /** An explosion is about to break its blocks: TRUE when the host did it (and told its guests), else null. */
     Boolean explosionBlocks(Object explosion, Object world);
 
+    /** A dedicated host's world would light itself: TRUE (refused) outside the host's tick, else null. */
+    Boolean lightsBetweenTicks();
+
     /** A world finished saving. */
     void saved(Object world);
 

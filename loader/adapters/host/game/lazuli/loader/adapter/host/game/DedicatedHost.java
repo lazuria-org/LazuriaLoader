@@ -16,7 +16,7 @@ import net.minecraft.util.crash.CrashReport;
  * {@code Launch host} starts it after the loader booted.
  *
  * <p>Once the world is open a tick is the official server's (rule {@code dedicated.server-tick}): the
- * world's tick, then its entities, then the loader's tick (the host's). None of the client's own work
+ * world's tick, its lighting, then its entities, then the loader's tick (the host's). None of the client's own work
  * runs: no texture animation, particles, random display ticks, camera or world renderer, which would
  * draw from the world's generator and {@code Math.random()}. The client's own player stands for no
  * one and takes no part in the world (rule {@code dedicated.no-own-player}): it is out of the world's
@@ -26,6 +26,11 @@ public final class DedicatedHost extends Minecraft {
     private static final PrintStream OUT = System.out;
     /** The official server's start region reaches this far from the spawn on each axis. */
     private static final int START_REGION = 196;
+    /**
+     * True during the game's tick. Between ticks (the frame loop) the world does not light itself: its
+     * pending light updates wait for the next tick's lighting, as on the official server.
+     */
+    static boolean ticking;
     private final String worldName;
     private final long seed;
     private int titleTicks;
@@ -43,10 +48,15 @@ public final class DedicatedHost extends Minecraft {
      */
     @Override
     public void tick() {
-        if (world != null) {
-            serverTick();
-        } else {
-            super.tick();
+        ticking = true;
+        try {
+            if (world != null) {
+                serverTick();
+            } else {
+                super.tick();
+            }
+        } finally {
+            ticking = false;
         }
         if (world != null && screen != null) {
             // the death screen of the host's own player comes back every tick: named once
@@ -68,15 +78,26 @@ public final class DedicatedHost extends Minecraft {
             if (world != null && worldRenderer != null) {
                 world.removeEventListener(worldRenderer);
             }
+            giveBackId(player);
         }
     }
 
-    /** One tick of the open world, in the official server's order; then the loader's tick. */
+    /**
+     * One tick of the open world, in the official server's order; then the loader's tick. The first,
+     * which starts the host, ticks no world: the official server's first tick follows its start.
+     */
     private void serverTick() {
         withdraw(world, player);
+        if (Host.running == null) {
+            lazuli.loader.core.Hooks.fire(lazuli.loader.spi.Lifecycle.CLIENT_TICK, this);
+            return;
+        }
         world.difficulty = options.difficulty;
         world.setAllowedMobSpawns(options.difficulty > 0, true);
         world.tick();
+        while (world.doLightUpdates()) {
+            // the official server lights the world after its tick, before the entities
+        }
         world.tickEntities();
         lazuli.loader.core.Hooks.fire(lazuli.loader.spi.Lifecycle.CLIENT_TICK, this);
         lastTickTime = System.currentTimeMillis();
@@ -96,6 +117,17 @@ public final class DedicatedHost extends Minecraft {
                     // lights the chunk just loaded, as the official server does before the next
                 }
             }
+        }
+    }
+
+    /**
+     * The client's own player took the next entity id, which the official server's first player gets:
+     * it hands it back (and keeps an id no entity has), so ids number entities as the official's do.
+     */
+    private static void giveBackId(net.minecraft.entity.Entity player) {
+        if (player != null && (Integer) lazuli.loader.hooks.b173.Access.entity_next_id(null) == player.networkId + 1) {
+            lazuli.loader.hooks.b173.Access.entity_next_id_set(null, player.networkId);
+            player.networkId = -1;
         }
     }
 

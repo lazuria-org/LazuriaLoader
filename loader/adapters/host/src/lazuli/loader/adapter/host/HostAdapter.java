@@ -80,6 +80,7 @@ public final class HostAdapter implements Adapter {
         }
         if (mode.equals("dedicated")) {
             context.events().on("client.world-prepare", 0, e -> e.result(hooks(context).prepareWorld(e.arg(0))));
+            context.events().on("world.light-updates", 0, e -> e.result(hooks(context).lightsBetweenTicks()));
             context.events().on("world.can-modify", 0, e -> {
                 if (hooks(context).spawnProtected(e.arg(0), e.arg(1), (Integer) e.arg(2), (Integer) e.arg(3))) {
                     e.result(Boolean.TRUE);

@@ -83,8 +83,9 @@ final class Host {
             } catch (java.io.IOException error) {
                 settings.diagnostics.log(Severity.ERROR, "cannot host (port " + settings.port + "): " + error);
                 settings.diagnostics.report(Severity.ERROR, "host.listen", String.valueOf(settings.port), error.toString());
-                return;
             }
+            // the start is not a tick: the host's first tick is the next
+            return;
         }
         if (running != null) {
             running.tick();
