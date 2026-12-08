@@ -121,20 +121,21 @@ final class Guest {
         }
     }
 
-    /**
-     * The world time, as the official server sends it every 20 ticks; and within 5 ticks of a jump
-     * (a command, a mod or a night slept set it).
-     */
+    /** Each tick: the world time when {@link lazuli.loader.adapter.host.TimeSync} says it is due. */
     void sendTime(long ticks) {
         long now = player.world.getTime();
-        boolean jumped = sentTime >= 0 && now != sentTime + (ticks - sentAt) && ticks - sentAt >= 5;
-        if (ticks % 20 == 0 || jumped) {
-            net.minecraft.network.packet.WorldTimePacket time = new net.minecraft.network.packet.WorldTimePacket();
-            time.time = now;
-            send(time);
-            sentTime = now;
-            sentAt = ticks;
+        if (lazuli.loader.adapter.host.TimeSync.due(ticks, now, sentTime, sentAt)) {
+            sendTimeNow(ticks, now);
         }
+    }
+
+    /** The world time {@code time} now (a login, a dimension change), remembered for the jump check. */
+    void sendTimeNow(long ticks, long time) {
+        net.minecraft.network.packet.WorldTimePacket packet = new net.minecraft.network.packet.WorldTimePacket();
+        packet.time = time;
+        send(packet);
+        sentTime = time;
+        sentAt = ticks;
     }
 
     void kick(String reason) {

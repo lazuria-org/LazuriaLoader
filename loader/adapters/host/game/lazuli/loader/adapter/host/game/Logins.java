@@ -9,7 +9,6 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PlayerMovePacket;
 import net.minecraft.network.packet.PlayerRespawnPacket;
 import net.minecraft.network.packet.SpawnPointPacket;
-import net.minecraft.network.packet.WorldTimePacket;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
@@ -89,9 +88,7 @@ final class Logins {
     }
 
     private void sendWorldState(Guest g) {
-        WorldTimePacket time = new WorldTimePacket();
-        time.time = host.world.getTime();
-        g.send(time);
+        g.sendTimeNow(host.ticks, host.world.getTime());
         if (host.world.isRaining()) {
             GameEventPacket rain = new GameEventPacket();
             rain.event = 1;

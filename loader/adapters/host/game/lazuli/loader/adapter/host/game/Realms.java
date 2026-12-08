@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.packet.PlayerRespawnPacket;
-import net.minecraft.network.packet.WorldTimePacket;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.Dimension;
 
@@ -168,9 +167,7 @@ final class Realms {
         g.view.reset();
         g.placeWhenFilled();
         g.view.tick(host.settings.chunksPerTick);
-        WorldTimePacket time = new WorldTimePacket();
-        time.time = g.player.world.getTime();
-        g.send(time);
+        g.sendTimeNow(host.ticks, g.player.world.getTime());
         g.player.listen(g.player.playerMenu);
         host.log(g.name + " moved to dimension " + g.player.world.dimension.id + " at " + (int) g.player.x + " "
                 + (int) EntityViews.feet(g.player) + " " + (int) g.player.z);

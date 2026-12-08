@@ -53,6 +53,16 @@ public final class HostTests {
     }
 
     /** A dedicated host draws no world (its renderers would run on the null GL); a LAN host and a guest do. */
+    /** The time goes out every 20 ticks, as the official server sends it, and within 5 ticks of a jump. */
+    public static void testTimeGoesOutEvery20TicksAndAfterAJump() {
+        check(TimeSync.due(40, 1000, -1, 0), "every 20 ticks, before the first send too");
+        check(!TimeSync.due(41, 1000, -1, 0), "nothing to compare before the first send");
+        check(!TimeSync.due(45, 6005, 6000, 40), "a steady clock waits for tick 60");
+        check(!TimeSync.due(44, 9000, 6000, 40), "a jump waits 5 ticks after the last send");
+        check(TimeSync.due(45, 9000, 6000, 40), "a jump goes out 5 ticks after the last send");
+        check(TimeSync.due(45, 6000, 6000, 40), "a clock that stood still differs from the expected time too");
+    }
+
     public static void testOnlyADedicatedHostSkipsItsWorldDraw() {
         check(!WorldDraw.drawsWorld("dedicated"), "a dedicated host skips the world draw");
         check(WorldDraw.drawsWorld("lan") && WorldDraw.drawsWorld("off"), "a LAN host and a client draw it");
