@@ -236,6 +236,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `guest.block-entity-kept` | keep the block entity a host block packet finds there when the new block builds one of the same kind (a machine's on/off swap); retire one of another kind | `KeptBlockEntity` | scene `btw-millstone-cranked` (Moments ladder); `testAJoinedClientKeepsTheBlockEntityTheHostKeptThroughASwap` |
 | `guest.items-owned` | remove items a joined client's own code drops | `GuestSync.tick` | scene `pipe-items` |
 | `time.sync` | send the time every 20 ticks and within 5 ticks of a jump (a clock that stood still is none), and at login the time of the world the player logs in to | `Guest.sendTime` | `testTimeGoesOutEvery20TicksAndAfterAJump` |
+| `motion.checks` | take a riding guest's move (rider input, y and stance -999) before any check of a place, then the stance, then the place's bounds, in the official server's order | `MoveChecks` | `testARidingMoveIsTakenBeforeTheStanceCheck`; Moment `ride-cart` |
 | `spawn.protection` | protect a dedicated host's spawn as the official server | `SpawnProtection` | `testSpawnProtectionMatchesTheOfficialServer` |
 | `faults.isolated` | fail only the throwing mod call, retried after 100 ticks | `ModFaults` | scene `engine-place` |
 | `side-split.muted-replay` | replay a mixed tick hook per guest with the world muted | `GuestReplay` | `testAHookMixingPlayerAndWorldIsReplayedForEachGuest` |

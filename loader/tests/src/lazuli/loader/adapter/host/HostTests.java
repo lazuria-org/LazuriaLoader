@@ -219,6 +219,28 @@ public final class HostTests {
         check(placement.accepts(true, 11.0, 70.0, -3.5), "moves count again after the echo");
     }
 
+    public static void testARidingMoveIsTakenBeforeTheStanceCheck() {
+        double input = MoveChecks.RIDER_INPUT;
+        check(MoveChecks.judge(true, false, true, 0.12, input, input, -0.3) == MoveChecks.Verdict.RIDE,
+                "a riding client's input (y and stance -999) rides, never an illegal stance");
+        check(MoveChecks.judge(true, false, true, 5.0, 70.0, 75.0, 5.0) == MoveChecks.Verdict.RIDE,
+                "a rider's move is not checked as a place, as on the official server");
+        check(MoveChecks.judge(false, false, true, 0.12, input, input, -0.3) == MoveChecks.Verdict.LOOK,
+                "rider input just after leaving the vehicle carries no place");
+        check(MoveChecks.judge(false, false, true, 5.0, 64.0, 64.05, 5.0) == MoveChecks.Verdict.ILLEGAL_STANCE,
+                "a stance under 0.1 still kicks a walking guest");
+        check(MoveChecks.judge(false, false, true, 5.0, 64.0, 65.7, 5.0) == MoveChecks.Verdict.ILLEGAL_STANCE,
+                "a stance over 1.65 still kicks a walking guest");
+        check(MoveChecks.judge(false, true, true, 5.0, 64.0, 64.0, 5.0) == MoveChecks.Verdict.PLACE,
+                "a sleeper's stance is not checked");
+        check(MoveChecks.judge(false, false, true, 3.3E7, 64.0, 65.62, 5.0) == MoveChecks.Verdict.ILLEGAL_POSITION,
+                "the position bound");
+        check(MoveChecks.judge(false, false, true, 3.3E7, 64.0, 64.0, 5.0) == MoveChecks.Verdict.ILLEGAL_STANCE,
+                "the stance is checked before the position, as there");
+        check(MoveChecks.judge(false, false, false, 0.0, 0.0, 0.0, 0.0) == MoveChecks.Verdict.LOOK, "a look only");
+        check(MoveChecks.judge(false, false, true, 5.0, 64.0, 65.62, 5.0) == MoveChecks.Verdict.PLACE, "a walk");
+    }
+
     public static void testAHeldPlaceRefusesEveryMoveUntilSentAndEchoed() {
         Placement placement = new Placement();
         placement.hold();

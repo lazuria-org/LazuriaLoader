@@ -1,5 +1,6 @@
 package lazuli.loader.adapter.host.game;
 
+import lazuli.loader.adapter.host.MoveChecks;
 import net.minecraft.network.packet.PlayerMovePacket;
 
 /** A guest's movement: trusted within the original server's limits, then the guest's own tick. */
@@ -7,25 +8,33 @@ final class GuestMotion {
     private GuestMotion() {
     }
 
+    /**
+     * A move, in the official server's order ({@link MoveChecks}): a riding guest's first, before
+     * any check of a place; then a place, checked as there.
+     */
     static void moved(Guest g, PlayerMovePacket packet) {
         GuestPlayer p = g.player;
         if (!g.placement.accepts(packet.hasPos, packet.x, packet.minY, packet.z)) {
             return;
         }
+        MoveChecks.Verdict verdict = MoveChecks.judge(p.vehicle != null, p.isSleeping(), packet.hasPos, packet.x,
+                packet.minY, packet.y, packet.z);
+        if (verdict == MoveChecks.Verdict.RIDE) {
+            ride(g, packet);
+            return;
+        }
+        if (verdict == MoveChecks.Verdict.ILLEGAL_STANCE) {
+            g.kick("Illegal stance");
+            return;
+        }
+        if (verdict == MoveChecks.Verdict.ILLEGAL_POSITION) {
+            g.kick("Illegal position");
+            return;
+        }
         double feet = EntityViews.feet(p);
         double x = p.x;
         double z = p.z;
-        if (packet.hasPos) {
-            if (!finite(packet.x, packet.minY, packet.y, packet.z) || Math.abs(packet.x) > 3.2E7
-                    || Math.abs(packet.z) > 3.2E7) {
-                g.kick("Illegal position");
-                return;
-            }
-            double stance = packet.y - packet.minY;
-            if (!p.isSleeping() && (stance > 1.65 || stance < 0.1)) {
-                g.kick("Illegal stance");
-                return;
-            }
+        if (verdict == MoveChecks.Verdict.PLACE) {
             double dx = packet.x - p.x;
             double dy = packet.minY - feet;
             double dz = packet.z - p.z;
@@ -47,6 +56,7 @@ final class GuestMotion {
             return;
         }
         if (p.vehicle != null) {
+            // the tick mounted it: the vehicle places it from now on
             p.yaw = yaw;
             p.pitch = pitch;
             p.onGround = packet.onGround;
@@ -57,6 +67,35 @@ final class GuestMotion {
             return;
         }
         p.onGround = packet.onGround;
+    }
+
+    /**
+     * A riding guest's move, as the official server takes it: the look; with rider input, the
+     * client's motion becomes the player's (a boat steers by its rider's motion); the player's own
+     * tick; the player stays where the vehicle carries it. No place is checked: a riding client
+     * sends none.
+     */
+    private static void ride(Guest g, PlayerMovePacket packet) {
+        GuestPlayer p = g.player;
+        boolean riderInput = MoveChecks.riderInput(packet.hasPos, packet.minY, packet.y);
+        float yaw = packet.hasAngles ? packet.yaw : p.yaw;
+        float pitch = packet.hasAngles ? packet.pitch : p.pitch;
+        double feet = EntityViews.feet(p);
+        double x = p.x;
+        double z = p.z;
+        p.onGround = packet.onGround;
+        p.movedTick();
+        if (g.placement.pending()) {
+            return;
+        }
+        if (p.vehicle == null) {
+            p.setPositionAndAngles(p.x, EntityViews.feet(p), p.z, yaw, pitch);
+            return;
+        }
+        p.setPositionAndAngles(x, feet, z, yaw, pitch);
+        p.velocityX = riderInput ? packet.x : 0.0;
+        p.velocityZ = riderInput ? packet.z : 0.0;
+        p.heldRiderMotion = true;
     }
 
     /**
@@ -102,15 +141,6 @@ final class GuestMotion {
 
     private static int floor(double v) {
         return net.minecraft.util.math.MathHelper.floor(v);
-    }
-
-    private static boolean finite(double... values) {
-        for (double v : values) {
-            if (Double.isNaN(v) || Double.isInfinite(v)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /** Sneaking, standing up, leaving a bed. */

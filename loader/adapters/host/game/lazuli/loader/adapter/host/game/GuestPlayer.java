@@ -89,6 +89,26 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     }
 
     /**
+     * The motion of the guest's last riding move waits for its vehicle's tick: the official server
+     * ticks the vehicle right after it takes that move, before the world's tick zeroes the rider's
+     * motion. Set by {@link GuestMotion}.
+     */
+    boolean heldRiderMotion;
+
+    @Override
+    public void rideTick() {
+        double vx = velocityX;
+        double vz = velocityZ;
+        boolean held = heldRiderMotion;
+        heldRiderMotion = false;
+        super.rideTick();
+        if (held && vehicle != null) {
+            velocityX = vx;
+            velocityZ = vz;
+        }
+    }
+
+    /**
      * A guest's death runs the player class's death code (mods' player bases) in that guest's player
      * context, wherever it is caught (a mob's hit in the world's tick): code that resets what "the
      * local player's" client draws (the Moon mod's terrain texture) changes the guest context's copy,
