@@ -132,6 +132,20 @@ final class ConsoleCommands {
         }
     }
 
+    /**
+     * The official server's time command: every world's scheduled ticks move with the clock, so a
+     * jump runs none of them early (rule {@code time.command}).
+     */
+    private void shiftTime(long time) {
+        for (Realms.Realm r : host.realms.all()) {
+            long shift = time - r.world.getTime();
+            for (Object o : (java.util.Collection<?>) lazuli.loader.hooks.b173.Access.world_scheduled_ticks(r.world)) {
+                ((net.minecraft.world.ScheduledTick) o).time += shift;
+            }
+            r.world.setTime(time);
+        }
+    }
+
     private void time(CommandSource source, String who, String[] w) {
         if (w.length != 3) {
             return;
@@ -139,10 +153,10 @@ final class ConsoleCommands {
         try {
             int value = Integer.parseInt(w[2]);
             if ("add".equalsIgnoreCase(w[1])) {
-                host.world.setTime(host.world.getTime() + value);
+                shiftTime(host.world.getTime() + value);
                 success(who, "Added " + value + " to time");
             } else if ("set".equalsIgnoreCase(w[1])) {
-                host.world.setTime(value);
+                shiftTime(value);
                 success(who, "Set time to " + value);
             } else {
                 source.send("Unknown method, use either \"add\" or \"set\"");
