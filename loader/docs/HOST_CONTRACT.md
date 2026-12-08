@@ -45,7 +45,9 @@ on every peer; a taken id fails at start (`wide-ids.packet-id`).
 
 Packets 208 and 209 carry one frame each: an `int` length, then that many bytes of a deflated payload
 whose first byte is the message kind. A length below 0 or above 2,097,152 ends the connection, as the
-stream's own errors do. Format: [side-frame.format](../formats/side-frame.format). Code: `SideFrame` in
+stream's own errors do. A payload is written whole into memory, then deflated in one pass at the fastest
+level, and read back through a buffer: written field by field into the deflater, a chunk's wide ids cost
+the sending thread one deflate call per field (29 ms for a chunk full of them, 2.4 ms now). Format: [side-frame.format](../formats/side-frame.format). Code: `SideFrame` in
 `loader/core/src/lazuli/loader/core/net`.
 
 ### Login negotiation
@@ -220,6 +222,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `login.order` | send the login packets in the [login order](#login-order), of the player's own world | `Logins` | `testALoginIsServedFromThePlayersOwnWorld` |
 | `ids.same-tables` | leave a host whose id tables differ | `Registry`, `GuestSync.hello` | gap |
 | `side-frame.bounds` | end a connection on a frame outside 0 to 2 MiB | `SideFrame` | `testSideFrameMatchesItsFormat` |
+| `side-frame.one-pass` | deflate a side frame's payload whole, in one pass at the fastest level, and inflate it through a buffer | `SideFrame` | `testASideFrameIsDeflatedAtTheFastestLevelAndReadsBack` |
 | `host-wire.codec` | write and read every host message in one place | `HostWire` | `testHostWriterMatchesItsFormats`, `testHostReaderMatchesItsFormats` |
 | `wide-ids.precede` | send a packet's wide ids right before it, in its queue | `WideWire.precede` | scene `wide-ids`; `testWideIdsMatchTheirFormat` |
 | `wide-ids.arrival` | give a block or blocks packet's low byte its waiting full id, once | `WideWire.arrived` | scenes `wide-low-byte-blockless`, `rp-wireless-receiver`; `testABlockPacketsLowByteTakesItsWaitingFullId` |

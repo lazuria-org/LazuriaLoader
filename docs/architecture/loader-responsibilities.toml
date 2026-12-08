@@ -402,6 +402,13 @@ patterns = [
     "new InflaterInputStream(",
 ]
 
+[responsibility.side-frame.one-pass]
+owner = "wire"
+file = "loader/core/src/lazuli/loader/core/net/SideFrame.java"
+patterns = [
+    "Deflater.BEST_SPEED",
+]
+
 [responsibility.host-wire.codec]
 owner = "wire"
 file = "loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java"

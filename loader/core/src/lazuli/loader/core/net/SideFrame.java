@@ -1,5 +1,6 @@
 package lazuli.loader.core.net;
 
+import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -26,20 +27,34 @@ public final class SideFrame {
     private SideFrame() {
     }
 
-    /** A deflated payload: {@code byte kind}, then the body. */
+    /**
+     * A deflated payload: {@code byte kind}, then the body. The body is written whole into memory and
+     * deflated in one pass: written field by field into the deflater, each field was its own deflate
+     * call, on the thread that sends chunks (rule {@code side-frame.buffered}).
+     */
     public static byte[] deflate(int kind, Body body) throws IOException {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (DataOutputStream out = new DataOutputStream(new DeflaterOutputStream(bytes))) {
-            out.writeByte(kind);
-            body.write(out);
+        ByteArrayOutputStream raw = new ByteArrayOutputStream();
+        DataOutputStream out = new DataOutputStream(raw);
+        out.writeByte(kind);
+        body.write(out);
+        out.flush();
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream(Math.max(64, raw.size() / 4));
+        java.util.zip.Deflater deflater = new java.util.zip.Deflater(java.util.zip.Deflater.BEST_SPEED);
+        try (DeflaterOutputStream deflated = new DeflaterOutputStream(bytes, deflater, BUFFER)) {
+            raw.writeTo(deflated);
+        } finally {
+            deflater.end();
         }
         return bytes.toByteArray();
     }
 
-    /** The payload inflated, positioned at its kind byte. */
+    /** The payload inflated, positioned at its kind byte, read through a buffer (one inflate call per buffer, not per field). */
     public static DataInputStream inflate(byte[] payload) {
-        return new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(payload)));
+        return new DataInputStream(new BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(payload)),
+                BUFFER));
     }
+
+    private static final int BUFFER = 8192;
 
     /** A length-prefixed byte run (a frame's payload, an NBT blob, a long text): {@code int length}, then the bytes. */
     public static byte[] readBytes(DataInputStream in, String what) throws IOException {

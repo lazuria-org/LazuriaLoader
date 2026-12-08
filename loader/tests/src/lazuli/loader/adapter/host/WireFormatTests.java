@@ -272,6 +272,28 @@ public final class WireFormatTests {
         }
     }
 
+    public static void testASideFrameIsDeflatedAtTheFastestLevelAndReadsBack() throws Exception {
+        byte[] payload = SideFrame.deflate(7, out -> {
+            for (int i = 0; i < 32768; i++) {
+                out.writeInt(i & 15);
+                out.writeByte(i & 127);
+                out.writeInt((i >> 7) & 15);
+                out.writeShort(300 + (i >> 9) % 4);
+                out.writeByte(i % 3);
+            }
+        });
+        check((payload[0] & 0xFF) == 0x78 && (payload[1] & 0xFF) == 0x01,
+                "deflated at the fastest level (zlib header 78 01)");
+        try (DataInputStream in = SideFrame.inflate(payload)) {
+            check(in.readByte() == 7, "the kind reads back");
+            for (int i = 0; i < 32768; i++) {
+                check(in.readInt() == (i & 15) && in.readByte() == (i & 127) && in.readInt() == ((i >> 7) & 15)
+                        && in.readShort() == 300 + (i >> 9) % 4 && in.readByte() == i % 3, "entry " + i + " reads back");
+            }
+            check(in.read() == -1, "nothing after the body");
+        }
+    }
+
     public static void testLoginFeaturesMatchTheirFormat() throws Exception {
         Formats.Format f = Formats.parse(Formats.DIR.resolve("login-features.format"));
         Map<String, Integer> bits = new LinkedHashMap<>();
