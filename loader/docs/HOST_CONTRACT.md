@@ -102,6 +102,7 @@ directions.
 | --- | --- |
 | Purpose | Block entities as their own save data, so mods' machines show their stored state |
 | Format | [host-block-entity.format](../formats/host-block-entity.format): kind 1, place, NBT |
+| Which | Only the block entity its chunk holds at its place. A mod that swaps a machine's block sets its block entity again over the empty one the new block built, and the game leaves that empty one ticking in the world's list (single player too); its save data and fields are never sent, or an open menu would show the machine empty every other round |
 | When | With its chunk's data; then whenever its save data changed: on the game's notice, on a block change there, every 10 ticks for every block entity, and every tick for the block entity of a menu a guest has open |
 | Ordering | In the chunk data's (delayed) queue, behind the chunk and block changes it belongs to |
 | On the guest | Read into the block entity there. While a block or blocks packet applies, the new block's own empty block entity does not replace one of the same kind (`guest.block-entity-kept`): the original client would leave the old one ticking in the world's list, a ghost that drops and holds its contents. A block entity of another kind than the save data names is replaced. A block that creates its block entity only outside network worlds gets one built from the save data |
@@ -223,8 +224,8 @@ fails when the rule breaks; "gap" means none exists yet.
 | `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `WideRegions.clearStale` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |
 | `chunks.pacing` | pace chunk data behind its announcement | `ChunkPacing` | scene `chunks-walk` |
 | `chunks.unload` | unload only chunks single player could not show | `ChunkUnloader` | scenes `unload-return`, `unload-wireless` |
-| `block-entities.save-data` | send a block entity's save data when it changed, behind its chunk | `WorldChanges.syncIfChanged` | scene `engine-place` |
-| `block-entities.fields` | mirror changed plain fields, a flip on its tick | `BlockEntityFields` | scene `engine-stroke` |
+| `block-entities.save-data` | send a block entity's save data when it changed, behind its chunk, only for the one its chunk holds at its place | `WorldChanges.syncIfChanged` | scenes `engine-place`, `fossils-menu-cadence` |
+| `block-entities.fields` | mirror changed plain fields, a flip on its tick, of placed block entities only | `BlockEntityFields` | scene `engine-stroke`, `fossils-menu-cadence` |
 | `block-entities.redraw` | pass on a single-block redraw after the new state | `WorldChanges.notifyRegionChanged` | gap |
 | `sounds.positional` | send world sounds only to guests in hearing range, never the ones they play | `HostSounds` | gap |
 | `entities.spawn-data` | spawn entities the protocol cannot by their save data | `SpawnPackets` | gap |

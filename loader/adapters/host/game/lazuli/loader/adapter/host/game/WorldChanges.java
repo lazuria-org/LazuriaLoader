@@ -251,6 +251,9 @@ final class WorldChanges implements WorldEventListener {
             sent.remove(key);
             return;
         }
+        if (!ChunkView.placed(world, be)) {
+            return;
+        }
         byte[] nbt = nbt(be);
         if (nbt == null || Arrays.equals(nbt, sent.get(key))) {
             return; // a save that throws: guests keep what they had, as without this sync

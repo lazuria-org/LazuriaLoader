@@ -9,7 +9,9 @@ import lazuli.loader.hooks.b173.Access;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.LoadWorldChunkPacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 
 /**
@@ -105,5 +107,19 @@ final class ChunkView implements ChunkPacing.Link {
         packet.chunkZ = chunkZ;
         packet.load = load;
         return packet;
+    }
+
+    /**
+     * Whether a block entity is the one its chunk holds at its place. A mod that swaps a machine's
+     * block keeps its block entity by setting it again after the new block built an empty one; the
+     * game never removes that empty one from the world's list (single player keeps it ticking too).
+     * Only the placed one stands for its place: the other's save data and fields would show guests an
+     * empty machine every other round.
+     */
+    static boolean placed(World world, BlockEntity be) {
+        if (!world.getChunkSource().hasChunk(be.x >> 4, be.z >> 4)) {
+            return false;
+        }
+        return world.getChunkAt(be.x >> 4, be.z >> 4).blockEntities.get(new BlockPos(be.x & 15, be.y, be.z & 15)) == be;
     }
 }

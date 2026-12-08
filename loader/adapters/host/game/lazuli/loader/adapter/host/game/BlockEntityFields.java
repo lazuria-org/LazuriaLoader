@@ -93,7 +93,8 @@ final class BlockEntityFields {
             }
         }
         for (BlockEntity be : every) {
-            if (!be.isRemoved() && near(guests, be) != null && !skipped(be.getClass())) {
+            if (!be.isRemoved() && ChunkView.placed(world, be) && near(guests, be) != null
+                    && !skipped(be.getClass())) {
                 compare(guests, be, fields(be.getClass()));
             }
         }
@@ -101,7 +102,7 @@ final class BlockEntityFields {
         for (Object o : world.blockEntities) {
             BlockEntity be = (BlockEntity) o;
             if ((System.identityHashCode(be) & 0x7fffffff) % EVERY != phase || be.isRemoved() || every.contains(be)
-                    || near(guests, be) == null || skipped(be.getClass())) {
+                    || near(guests, be) == null || skipped(be.getClass()) || !ChunkView.placed(world, be)) {
                 continue;
             }
             if (budget-- <= 0) {
