@@ -784,3 +784,10 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostSettings.j
 patterns = [
     "serverProperties().folder()",
 ]
+
+[responsibility.whitelist.at-start]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/AccessLists.java"
+patterns = [
+    "if (live) {",
+]

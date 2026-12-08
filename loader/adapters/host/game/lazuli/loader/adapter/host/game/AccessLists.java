@@ -20,8 +20,12 @@ final class AccessLists {
     private final Path dir;
     boolean whitelistOn;
 
-    AccessLists(Path dir, boolean whiteList) throws IOException {
+    /** {@code host.whitelist_live}: {@code whitelist on|off} applies at once. */
+    private final boolean live;
+
+    AccessLists(Path dir, boolean whiteList, boolean live) throws IOException {
         this.dir = dir;
+        this.live = live;
         if (read("lazuli-host.properties").contains("white-list=true") && !whiteList) {
             throw new IOException("lazuli-host.properties turns the white list on, but that setting moved to "
                     + "server.properties (white-list=true); move it there and delete lazuli-host.properties");
@@ -63,9 +67,15 @@ final class AccessLists {
         whitelist.addAll(read("white-list.txt"));
     }
 
-    /** {@code whitelist on|off}: the official server sets the key and writes server.properties back. */
+    /**
+     * {@code whitelist on|off}: the official server sets the key and writes server.properties back; the
+     * list it enforces is the one it started with, until it restarts (rule {@code whitelist.at-start}).
+     * {@code host.whitelist_live} applies it at once instead.
+     */
     void whitelist(boolean on) {
-        whitelistOn = on;
+        if (live) {
+            whitelistOn = on;
+        }
         lazuli.loader.spi.Environment env = lazuli.loader.core.config.ConfiguredEnvironment.active();
         if (env instanceof lazuli.loader.core.config.ConfiguredEnvironment) {
             lazuli.loader.core.config.ServerPropertiesFile file =

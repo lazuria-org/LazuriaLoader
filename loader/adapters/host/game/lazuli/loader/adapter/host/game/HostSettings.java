@@ -33,6 +33,8 @@ final class HostSettings {
     /** {@code allow-flight}: false kicks a guest that floats for 80 moves, as the official server does. */
     final boolean allowFlight;
     final boolean whiteList;
+    /** {@code whitelist on|off} applies at once; the official server applies it at its next start. */
+    final boolean whitelistLive;
     /** {@code host.spawn_protection}: the official server's spawn radius on a dedicated host; 0 on a LAN host. */
     final int spawnProtection;
     final boolean guestCommands;
@@ -84,6 +86,7 @@ final class HostSettings {
         allowNether = flag(env, "host.allow-nether", true);
         allowFlight = flag(env, "host.allow-flight", false);
         whiteList = flag(env, "host.white-list", false);
+        whitelistLive = env.property("host.whitelist-live", "off").equals("on");
         try {
             spawnProtection = SpawnProtection.radius(mode, env.property("host.spawn-protection",
                     String.valueOf(SpawnProtection.VANILLA_RADIUS)));

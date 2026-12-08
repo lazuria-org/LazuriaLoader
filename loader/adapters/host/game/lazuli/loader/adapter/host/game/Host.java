@@ -57,7 +57,7 @@ final class Host {
         this.settings = settings;
         this.hidden = settings.dedicated() ? mc.player : null;
         this.files = new PlayerFiles(world, settings);
-        this.lists = new AccessLists(settings.gameDir, settings.whiteList);
+        this.lists = new AccessLists(settings.gameDir, settings.whiteList, settings.whitelistLive);
         this.console = new HostConsole(this);
         this.realms = new Realms(this);
         this.changes = realms.home.changes;

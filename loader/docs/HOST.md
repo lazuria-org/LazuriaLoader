@@ -34,6 +34,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `commands.guest_commands` (`commands.guests`) | `false` | LAN: guests may run op commands, mod commands and plugin commands |
 | `commands.singleplayer` | `false` | the built-in commands in a single-player world that is not hosted |
 | `host.mirror_fields` (`host.mirror-fields`) | `true` | block entities' changing plain fields reach guests (below) |
+| `host.whitelist_live` (`host.whitelist-live`) | `off` | `whitelist on` and `off` apply at once; the official server writes the setting and applies it at its next start |
 | `host.mirror_skip` (`host.mirror-skip`) | `[]` | block entity classes (a name, or a prefix ending in `*`) whose fields are not mirrored |
 | `side_split.once` | `[]` | mod classes whose per-tick hook runs once, for the host's own player only |
 | `side_split.replay` | `true` | a tick hook that mixes the local player's effects with world work is replayed for each guest with the world muted (below) |
@@ -206,7 +207,9 @@ quirks): `help`/`?`, `list`, `stop`, `save-all`, `save-off`, `save-on`, `op`, `d
 players `/me`, `/kill`, `/tell`. They run from the dedicated host's console (standard input; a
 dedicated host also writes `server.log`), from players' chat, and from the LAN host's own chat,
 which also reaches every guest. Lists live in `ops.txt`, `white-list.txt`, `banned-players.txt`
-and `banned-ips.txt`; `whitelist on|off` writes `white-list` back to `server.properties`.
+and `banned-ips.txt`; `whitelist on|off` writes `white-list` back to `server.properties`, and as on the
+official server the white list starts or stops being enforced at the next start (`host.whitelist_live`
+applies it at once).
 
 - **Owners.** Every command has an owner: `minecraft` (built in), `plugin:<id>` or `mod:<id>`.
   Mod commands are found from bytecode: the words the mods' chat handlers (from the local
