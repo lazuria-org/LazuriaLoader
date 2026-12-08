@@ -24,6 +24,8 @@ import net.minecraft.util.crash.CrashReport;
  */
 public final class DedicatedHost extends Minecraft {
     private static final PrintStream OUT = System.out;
+    /** When the host started, for the official server's "Done" line. */
+    static final long STARTED = System.nanoTime();
     /** The official server's start region reaches this far from the spawn on each axis. */
     private static final int START_REGION = 196;
     /**
@@ -154,6 +156,7 @@ public final class DedicatedHost extends Minecraft {
     }
 
     public static void main(String[] args) {
+        OUT.println("[host] Starting minecraft server version Beta 1.7.3");
         lazuli.loader.spi.Environment env = lazuli.loader.core.config.ConfiguredEnvironment.active();
         String world = env.property("host.world", "world");
         long seed = HostSettings.seed(env.property("host.seed", ""));

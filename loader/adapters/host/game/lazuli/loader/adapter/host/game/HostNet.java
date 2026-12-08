@@ -33,6 +33,10 @@ final class HostNet {
         accept.setDaemon(true);
         accept.start();
         host.log("Done: hosting " + host.settings.mode + " on " + host.settings.bind + ":" + server.getLocalPort());
+        if (host.settings.dedicated()) {
+            // the official server's console lines a server panel waits for (rule console.startup)
+            host.log("Done (" + (System.nanoTime() - DedicatedHost.STARTED) + "ns)! For help, type \"help\" or \"?\"");
+        }
         if (host.settings.broadcast) {
             Thread announce = new Thread(this::announce, "Host LAN announcement");
             announce.setDaemon(true);
