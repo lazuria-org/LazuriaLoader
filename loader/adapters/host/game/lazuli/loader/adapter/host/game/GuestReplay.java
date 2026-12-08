@@ -15,6 +15,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
@@ -147,6 +148,7 @@ final class GuestReplay {
         World world = p.world;
         Random random = world.random;
         ItemStack[][] before = {copy(p.inventory.items), copy(p.inventory.armor)};
+        Map<ItemEntity, Integer> near = items(world, p);
         player = p;
         start = world;
         discarded = 0;
@@ -160,7 +162,9 @@ final class GuestReplay {
             player = null;
             start = null;
             OWNED.clear();
-            if (discarded > 0 && (!same(before[0], p.inventory.items) || !same(before[1], p.inventory.armor))) {
+            // a pickup is the host's own work: the item left the world, so it is never undone
+            if (discarded > 0 && near.entrySet().stream().noneMatch(e -> e.getKey().removed || e.getKey().item == null
+                    || e.getKey().item.size < e.getValue()) && (!same(before[0], p.inventory.items) || !same(before[1], p.inventory.armor))) {
                 restore(before[0], p.inventory.items);
                 restore(before[1], p.inventory.armor);
                 host.log("replay for " + p.name + ": inventory change undone (its world work was discarded)");
@@ -240,6 +244,17 @@ final class GuestReplay {
             }
         }
         return false;
+    }
+
+    /** The items lying within the player's reach, with their stack sizes; a pickup shrinks or removes one. */
+    private static Map<ItemEntity, Integer> items(World world, Entity p) {
+        Map<ItemEntity, Integer> out = new IdentityHashMap<>();
+        for (Object o : world.getEntities(p, p.shape.grown(4.0, 4.0, 4.0))) {
+            if (o instanceof ItemEntity && !((ItemEntity) o).removed && ((ItemEntity) o).item != null) {
+                out.put((ItemEntity) o, ((ItemEntity) o).item.size);
+            }
+        }
+        return out;
     }
 
     private static ItemStack[] copy(ItemStack[] stacks) {
