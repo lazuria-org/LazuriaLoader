@@ -79,6 +79,7 @@ public final class HostAdapter implements Adapter {
             context.events().on("client.world-render", 0, e -> e.result(Boolean.TRUE));
         }
         if (mode.equals("dedicated")) {
+            context.events().on("client.world-prepare", 0, e -> e.result(hooks(context).prepareWorld(e.arg(0))));
             context.events().on("world.can-modify", 0, e -> {
                 if (hooks(context).spawnProtected(e.arg(0), e.arg(1), (Integer) e.arg(2), (Integer) e.arg(3))) {
                     e.result(Boolean.TRUE);
@@ -137,6 +138,7 @@ public final class HostAdapter implements Adapter {
                 e.result(Boolean.TRUE);
             }
         });
+        events.on("world.saved", 0, e -> hooks(context).saved(e.arg(0)));
         events.on("world.entity-event", 0, e -> hooks(context).entityEvent(e.arg(0), e.arg(1), (Byte) e.arg(2)));
         events.on("world.block-event", 0, e -> hooks(context).blockEvent(e.arg(0), (Integer) e.arg(1),
                 (Integer) e.arg(2), (Integer) e.arg(3), (Integer) e.arg(4), (Integer) e.arg(5)));

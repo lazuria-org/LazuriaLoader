@@ -93,10 +93,6 @@ final class Host {
 
     private void tick() {
         ticks++;
-        if (hidden != null) {
-            world.players.remove(hidden);
-            world.entities.remove(hidden);
-        }
         for (java.net.Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
                 guests.add(new Guest(this, socket));

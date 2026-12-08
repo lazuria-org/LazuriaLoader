@@ -656,3 +656,22 @@ methods = [
 patterns = [
     "[MOTD]",
 ]
+
+[responsibility.dedicated.server-tick]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/DedicatedHost.java"
+methods = [
+    "serverTick",
+    "loadStartRegion",
+]
+
+[responsibility.dedicated.no-own-player]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/DedicatedHost.java"
+methods = [
+    "withdraw",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
+]
+

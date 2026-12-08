@@ -19,6 +19,12 @@ public interface HostHooks {
     /** A world about to save; true when it must not ({@code save-off}). */
     boolean saving(Object world);
 
+    /** A dedicated host's world opens: loads its start region instead of single player's warm-up; true. */
+    Boolean prepareWorld(Object minecraft);
+
+    /** A world finished saving. */
+    void saved(Object world);
+
     /** The local player sends a chat line; true when the host answered it (the mods' chain must not run). */
     boolean chatSend(Object player, Object text);
 

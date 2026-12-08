@@ -194,6 +194,13 @@ site world.saving client
   pass this
   result cancel
 
+# The save is over: the host takes its own player back out of the players it lent the save
+site world.saved client
+  from lazuli:host
+  in net/minecraft/world/World#save(ZLnet/minecraft/util/ProgressListener;)V
+  at return
+  pass this
+
 site world.entity-event client
   from lazuli:host
   in net/minecraft/world/World#doEntityEvent(Lnet/minecraft/entity/Entity;B)V
@@ -224,6 +231,13 @@ site client.mining-stop client
   from lazuli:host
   in net/minecraft/client/Minecraft#handleMouseDown(IZ)V
   at wrap-invoke net/minecraft/client/ClientPlayerInteractionManager#stopMiningBlock()V
+  pass this
+
+# A dedicated host loads the official server's start region instead of single player's terrain warm-up
+site client.world-prepare client
+  from lazuli:host
+  in net/minecraft/client/Minecraft#setWorld(Lnet/minecraft/world/World;Ljava/lang/String;Lnet/minecraft/entity/mob/player/PlayerEntity;)V
+  at wrap-invoke net/minecraft/client/Minecraft#prepareWorld(Ljava/lang/String;)V
   pass this
 
 # A dedicated host draws no world: the frame skips the world and its entities (mods' renderers would

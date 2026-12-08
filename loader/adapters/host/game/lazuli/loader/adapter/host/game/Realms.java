@@ -101,7 +101,10 @@ final class Realms {
         return r.world;
     }
 
-    /** Ticks the worlds the game does not, each with the player context on a guest who is there. */
+    /**
+     * Ticks the worlds the game does not, each with the player context on a guest who is there, in the
+     * official server's order: the world's tick, then its entities.
+     */
     void tick() {
         for (Realm r : all()) {
             if (r.fields != null) {
@@ -122,8 +125,8 @@ final class Realms {
             r.emptySince = -1;
             host.as(there.get(0).player, () -> {
                 r.world.setAllowedMobSpawns(host.mc.options.difficulty > 0, true);
-                r.world.tickEntities();
                 r.world.tick();
+                r.world.tickEntities();
             });
         }
     }

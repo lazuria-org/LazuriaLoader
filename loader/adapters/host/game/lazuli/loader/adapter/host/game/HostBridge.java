@@ -76,6 +76,21 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public Boolean prepareWorld(Object minecraft) {
+        DedicatedHost.loadStartRegion(((Minecraft) minecraft).world);
+        return Boolean.TRUE;
+    }
+
+    @Override
+    public void saved(Object world) {
+        Host host = Host.running;
+        if (host != null && host.hidden != null && host.realms.game.world == world) {
+            // the save is over: the client's own player leaves the players it was lent again
+            DedicatedHost.withdraw(host.realms.game.world, host.hidden);
+        }
+    }
+
+    @Override
     public boolean chatSend(Object player, Object text) {
         Host host = Host.running;
         String line = (String) text;

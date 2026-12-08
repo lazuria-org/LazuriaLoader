@@ -251,6 +251,8 @@ fails when the rule breaks; "gap" means none exists yet.
 | `faults.isolated` | fail only the throwing mod call, retried after 100 ticks | `ModFaults` | scene `engine-place` |
 | `side-split.muted-replay` | replay a mixed tick hook per guest with the world muted | `GuestReplay` | `testAHookMixingPlayerAndWorldIsReplayedForEachGuest` |
 | `lan.announce` | announce in the format later games' LAN lists read | `HostWire.announcement` | `testLanAnnouncementMatchesItsFormat` |
+| `dedicated.server-tick` | load and tick a dedicated host's world as the official server: its start region, the world's tick then its entities, and none of the client's own work (texture animation, particles, display ticks) | `DedicatedHost` | gold lockstep `arrow-explosion` |
+| `dedicated.no-own-player` | keep a dedicated host's own player out of the world: out of its lists and chunks before every tick, and again after a save that lent it the players' first slot | `DedicatedHost.withdraw` | gold lockstep `arrow-explosion` (world `entities`, `rng`) |
 
 Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-sessions.md`
 (Regression index). Pack scenes live in Worldline `local/twins/scenes/regressions/mango-v3/`.

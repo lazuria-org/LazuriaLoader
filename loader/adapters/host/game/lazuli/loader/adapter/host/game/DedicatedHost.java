@@ -14,9 +14,18 @@ import net.minecraft.util.crash.CrashReport;
  * ticks it opens the single-player world {@code host.world} (seed {@code host.seed} when new), which
  * the host then serves. It needs a null-GL LWJGL and sound off; the launch entry
  * {@code Launch host} starts it after the loader booted.
+ *
+ * <p>Once the world is open a tick is the official server's (rule {@code dedicated.server-tick}): the
+ * world's tick, then its entities, then the loader's tick (the host's). None of the client's own work
+ * runs: no texture animation, particles, random display ticks, camera or world renderer, which would
+ * draw from the world's generator and {@code Math.random()}. The client's own player stands for no
+ * one and takes no part in the world (rule {@code dedicated.no-own-player}): it is out of the world's
+ * lists and chunks before every tick, so nothing spawns, random-ticks or collides around it.
  */
 public final class DedicatedHost extends Minecraft {
     private static final PrintStream OUT = System.out;
+    /** The official server's start region reaches this far from the spawn on each axis. */
+    private static final int START_REGION = 196;
     private final String worldName;
     private final long seed;
     private int titleTicks;
@@ -34,7 +43,11 @@ public final class DedicatedHost extends Minecraft {
      */
     @Override
     public void tick() {
-        super.tick();
+        if (world != null) {
+            serverTick();
+        } else {
+            super.tick();
+        }
         if (world != null && screen != null) {
             // the death screen of the host's own player comes back every tick: named once
             if (closed.add(screen.getClass().getName())) {
@@ -48,10 +61,55 @@ public final class DedicatedHost extends Minecraft {
         }
         if (world == null && ++titleTicks == 20) {
             OUT.println("[host] opening world " + worldName);
+            OUT.println("Preparing start region for level 0");
             interactionManager = new SurvivalInteractionManager(this);
             startGame(worldName, worldName, seed);
             openScreen(null);
+            if (world != null && worldRenderer != null) {
+                world.removeEventListener(worldRenderer);
+            }
         }
+    }
+
+    /** One tick of the open world, in the official server's order; then the loader's tick. */
+    private void serverTick() {
+        withdraw(world, player);
+        world.difficulty = options.difficulty;
+        world.setAllowedMobSpawns(options.difficulty > 0, true);
+        world.tick();
+        world.tickEntities();
+        lazuli.loader.core.Hooks.fire(lazuli.loader.spi.Lifecycle.CLIENT_TICK, this);
+        lastTickTime = System.currentTimeMillis();
+    }
+
+    /**
+     * The official server's start region: the chunks of the 25 by 25 grid of points 16 blocks apart
+     * around the spawn, in its order (rows along x), each one lit before the next (rule
+     * {@code dedicated.server-tick}).
+     */
+    static void loadStartRegion(net.minecraft.world.World world) {
+        net.minecraft.util.math.Vec3i spawn = world.getSpawnPoint();
+        for (int dx = -START_REGION; dx <= START_REGION; dx += 16) {
+            for (int dz = -START_REGION; dz <= START_REGION; dz += 16) {
+                world.getChunkSource().loadChunk(spawn.x + dx >> 4, spawn.z + dz >> 4);
+                while (world.doLightUpdates()) {
+                    // lights the chunk just loaded, as the official server does before the next
+                }
+            }
+        }
+    }
+
+    /** Takes the client's own player out of the world: its lists and the chunk that holds it. */
+    static void withdraw(net.minecraft.world.World world, net.minecraft.entity.Entity player) {
+        if (world == null || player == null) {
+            return;
+        }
+        if (player.inChunk && player.world == world) {
+            world.getChunkAt(player.chunkX, player.chunkZ).removeEntity(player);
+            player.inChunk = false;
+        }
+        world.entities.remove(player);
+        world.players.remove(player);
     }
 
     @Override
