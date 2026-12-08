@@ -1,7 +1,5 @@
 package lazuli.loader.adapter.wideids;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -11,10 +9,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
-import java.util.zip.DeflaterOutputStream;
-import java.util.zip.InflaterInputStream;
 import lazuli.loader.core.Hooks;
 import lazuli.loader.core.net.LoginFeatures;
+import lazuli.loader.core.net.SideFrame;
 import lazuli.loader.hooks.b173.Access;
 import lazuli.loader.spi.Diagnostics;
 import lazuli.loader.spi.LoaderException;
@@ -29,8 +26,8 @@ import lazuli.loader.spi.Severity;
  * then writes them over the low bytes it carried, the way it applies a block packet, so no frame
  * renders a low byte alone. Nothing reaches a connection that did not ask.
  *
- * <p>Payload, deflated: {@code byte kind} (0 hello, 1 entries), {@code int count}, then per entry
- * {@code int x, ubyte y, int z, ushort id, ubyte metadata}.
+ * <p>Payload, a {@link SideFrame}: {@code byte kind} (0 hello, 1 entries), {@code int count}, then per
+ * entry {@code int x, ubyte y, int z, ushort id, ubyte metadata} ({@code loader/formats/wide-ids.format}).
  */
 public final class WideWire {
     /**
@@ -40,7 +37,6 @@ public final class WideWire {
     static int packetId = 208;
     /** The login seed a client that wants wide ids sends: "Lazuli" and the wide-ids feature bit. */
     public static final long MAGIC = LoginFeatures.PREFIX | LoginFeatures.WIDE_IDS;
-    private static final int MAX_PAYLOAD = 1 << 21;
 
     static Diagnostics diagnostics;
     static WideRegions regions;
@@ -57,18 +53,11 @@ public final class WideWire {
     }
 
     public static byte[] read(DataInputStream in) throws IOException {
-        int length = in.readInt();
-        if (length < 0 || length > MAX_PAYLOAD) {
-            throw new IOException("wide-ids payload of " + length + " bytes");
-        }
-        byte[] payload = new byte[length];
-        in.readFully(payload);
-        return payload;
+        return SideFrame.readBytes(in, "wide-ids payload");
     }
 
     public static void write(DataOutputStream out, byte[] payload) throws IOException {
-        out.writeInt(payload.length);
-        out.write(payload);
+        SideFrame.writeBytes(out, payload);
     }
 
     public static int size(byte[] payload) {
@@ -77,27 +66,39 @@ public final class WideWire {
 
     /** Client: a hello marks the connection as negotiated; entries are written into the world. */
     public static void handle(Object handler, byte[] payload) {
-        try (DataInputStream in = new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(payload)))) {
+        List<int[]> entries = decode(payload);
+        if (entries == null) {
+            hello = true;
+            synchronized (PENDING) {
+                PENDING.clear(); // entries of an earlier connection never meet their packet
+                waiting = false;
+            }
+            diagnostics.log(Severity.INFO, "negotiated wide block ids with the server");
+            return;
+        }
+        synchronized (PENDING) {
+            PENDING.addAll(entries);
+            waiting = !PENDING.isEmpty();
+        }
+    }
+
+    /** A payload's entries ({@code x, y, z, id, metadata, 0}), or {@code null} for a hello. */
+    static List<int[]> decode(byte[] payload) {
+        try (DataInputStream in = SideFrame.inflate(payload)) {
             int kind = in.readByte();
             int count = in.readInt();
             if (kind == 0) {
-                hello = true;
-                synchronized (PENDING) {
-                    PENDING.clear(); // entries of an earlier connection never meet their packet
-                    waiting = false;
-                }
-                diagnostics.log(Severity.INFO, "negotiated wide block ids with the server");
-                return;
+                return null;
+            }
+            if (count < 0 || count > SideFrame.MAX) {
+                throw new IOException("wide-ids entry count " + count);
             }
             List<int[]> entries = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
                 entries.add(new int[] {in.readInt(), in.readUnsignedByte(), in.readInt(), in.readUnsignedShort(),
                     in.readUnsignedByte(), 0});
             }
-            synchronized (PENDING) {
-                PENDING.addAll(entries);
-                waiting = !PENDING.isEmpty();
-            }
+            return entries;
         } catch (IOException error) {
             throw new LoaderException("wide-ids.payload", error.toString(), error);
         }
@@ -230,7 +231,7 @@ public final class WideWire {
         Object handler = Access.player_handler(player);
         if (marked(handler)) {
             diagnostics.log(Severity.INFO, "wide block ids negotiated with " + handler);
-            Access.play_send(handler, packet(encode(0, new ArrayList<int[]>())));
+            Access.play_send(handler, hello());
             return;
         }
         diagnostics.log(Severity.INFO, "refused a client without wide block ids: " + handler);
@@ -245,15 +246,12 @@ public final class WideWire {
     }
 
     /** Server, before a packet goes to a player: the full ids of the region it carries, when any is above 255. */
-    static void sending(Object handler, Object packet, WideRegions regions) {
+    static void sending(Object handler, Object packet) {
         if (packet.getClass().getName().equals(WideTransforms.PACKET.replace('/', '.')) || !marked(handler)) {
             return;
         }
-        List<int[]> entries = regions.entries(Access.entity_world(Access.play_player(handler)), packet);
-        if (entries != null && !entries.isEmpty()) {
-            Object wide = packet(encode(1, entries));
-            // the same send queue as the packet it precedes: the game delays chunk data behind other packets
-            Access.packet_delayed_set(wide, Access.packet_delayed(packet));
+        Object wide = precede(Access.entity_world(Access.play_player(handler)), packet);
+        if (wide != null) {
             Access.play_send(handler, wide);
         }
     }
@@ -269,9 +267,10 @@ public final class WideWire {
     }
 
     /**
-     * For a world served to a negotiated peer by other code than the original server: the packet of
-     * full ids that must precede a chunk, block or blocks packet, in its send queue, or {@code null}
-     * when the packet carries no id above 255.
+     * The packet of full ids that must precede a chunk, block or blocks packet to a negotiated peer,
+     * in that packet's send queue (the game delays chunk data behind other packets), or {@code null}
+     * when the packet carries no id above 255. The one place both servers (the original server and
+     * the host) build it.
      */
     public static Object precede(Object world, Object packet) {
         List<int[]> entries = regions == null ? null : regions.entries(world, packet);
@@ -284,21 +283,20 @@ public final class WideWire {
     }
 
     static byte[] encode(int kind, List<int[]> entries) {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (DataOutputStream out = new DataOutputStream(new DeflaterOutputStream(bytes))) {
-            out.writeByte(kind);
-            out.writeInt(entries.size());
-            for (int[] e : entries) {
-                out.writeInt(e[0]);
-                out.writeByte(e[1]);
-                out.writeInt(e[2]);
-                out.writeShort(e[3]);
-                out.writeByte(e[4]);
-            }
+        try {
+            return SideFrame.deflate(kind, out -> {
+                out.writeInt(entries.size());
+                for (int[] e : entries) {
+                    out.writeInt(e[0]);
+                    out.writeByte(e[1]);
+                    out.writeInt(e[2]);
+                    out.writeShort(e[3]);
+                    out.writeByte(e[4]);
+                }
+            });
         } catch (IOException error) {
             throw new LoaderException("wide-ids.payload", error.toString(), error);
         }
-        return bytes.toByteArray();
     }
 
     private static synchronized Object packet(byte[] payload) {

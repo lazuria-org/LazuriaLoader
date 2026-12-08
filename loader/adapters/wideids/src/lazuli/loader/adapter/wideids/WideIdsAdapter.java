@@ -115,7 +115,7 @@ public final class WideIdsAdapter implements Adapter {
         }
         events.on("net.login-accept", 0, e -> WideWire.accepted(e.arg(0), e.arg(1)));
         events.on("player.login", 100, e -> WideWire.joined(e.arg(0)));
-        events.on("net.packet-sending", 0, e -> WideWire.sending(e.arg(0), e.arg(1), regions));
+        events.on("net.packet-sending", 0, e -> WideWire.sending(e.arg(0), e.arg(1)));
     }
 
     private static String[] runtime(Mappings m, String[] ref) {
