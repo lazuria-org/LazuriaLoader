@@ -239,6 +239,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/ChunkPacing.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/CommandRoutes.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ConsoleTerminal.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/DeathFaults.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HookSurvey.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostHooks.java",
@@ -248,6 +249,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/MovedFields.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MoveChecks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerHealth.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerTicks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/RenderProbe.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/SpawnProtection.java",
@@ -591,6 +593,27 @@ methods = [
 ]
 patterns = [
     "-999.0",
+]
+
+[responsibility.health.carried]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerHealth.java"
+methods = [
+    "carried",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlayerFiles.java",
+]
+
+[responsibility.death.completed]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/DeathFaults.java"
+patterns = [
+    "new lazuli.loader.adapter.host.DeathFaults(",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
 ]
 
 [responsibility.faults.isolated]

@@ -121,7 +121,7 @@ final class Host {
             if (g.player.health != g.lastHealth) {
                 g.lastHealth = g.player.health;
                 PlayerHealthPacket health = new PlayerHealthPacket();
-                health.health = g.player.health;
+                health.health = lazuli.loader.adapter.host.PlayerHealth.carried(g.player.health);
                 g.send(health);
             }
             if (ticks % 20 == 0) {

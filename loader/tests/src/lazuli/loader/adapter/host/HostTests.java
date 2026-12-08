@@ -241,6 +241,33 @@ public final class HostTests {
         check(MoveChecks.judge(false, false, true, 5.0, 64.0, 65.62, 5.0) == MoveChecks.Verdict.PLACE, "a walk");
     }
 
+    public static void testADeadPlayersHealthStaysDeadOnTheWireAndInItsFile() {
+        int killed = 20 - (int) ((2147483647L * 25 % (1L << 32)) / 25); // /kill through no armour: -85899324
+        check(killed == -85899324, "the game's health after PlayerHelper's /kill: " + killed);
+        check((short) killed == 18372, "as a bare short it reads alive (18372)");
+        check(PlayerHealth.carried(killed) == Short.MIN_VALUE, "carried, it stays dead");
+        check(PlayerHealth.carried(Integer.MAX_VALUE) == Short.MAX_VALUE, "a health past the top stays the top");
+        for (int h : new int[] {-20, -1, 0, 1, 14, 20, 32767, -32768}) {
+            check(PlayerHealth.carried(h) == h, "a health in range is carried unchanged: " + h);
+        }
+    }
+
+    public static void testAThrowingDeathHookStillCompletesTheDeath() {
+        List<String> logs = new ArrayList<>();
+        DeathFaults deaths = new DeathFaults(logs::add);
+        int[] completed = {0};
+        for (int i = 0; i < 3; i++) {
+            check(deaths.die("Guest", () -> {
+                Object texture = null;
+                texture.hashCode(); // a death hook's NPE
+            }, () -> completed[0]++), "a throwing death is reported");
+        }
+        check(completed[0] == 3, "every throwing death is completed");
+        check(logs.size() == 1 && logs.get(0).contains("NullPointerException"), "logged once per origin: " + logs);
+        check(!deaths.die("Guest", () -> { }, () -> completed[0]++) && completed[0] == 3,
+                "a death that ends normally is not completed again");
+    }
+
     public static void testAHeldPlaceRefusesEveryMoveUntilSentAndEchoed() {
         Placement placement = new Placement();
         placement.hold();

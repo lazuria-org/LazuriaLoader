@@ -198,6 +198,10 @@ LAN host protects nothing. Code: `SpawnProtection`. Evidence: `testSpawnProtecti
 
 ### Mod faults
 
+A guest's death runs the player class's death code, where mods hook in; one that throws stops at the
+death, is logged once per origin, and the game's part of the death it skipped is completed: the items
+still held are dropped and watchers see the death (`DeathFaults`).
+
 Mod code the host calls where single player would not (a block entity's save code every few ticks,
 an entity's spawn data) runs through `ModFaults`: one that throws fails only its own call, is logged
 once, and is tried again after 100 ticks. Evidence: scene `engine-place`;
@@ -240,6 +244,8 @@ fails when the rule breaks; "gap" means none exists yet.
 | `guest.items-owned` | remove items a joined client's own code drops | `GuestSync.tick` | scene `pipe-items` |
 | `time.sync` | send the time every 20 ticks and within 5 ticks of a jump (a clock that stood still is none), and at login the time of the world the player logs in to | `Guest.sendTime` | `testTimeGoesOutEvery20TicksAndAfterAJump` |
 | `motion.checks` | take a riding guest's move (rider input, y and stance -999) before any check of a place, then the stance, then the place's bounds, in the official server's order | `MoveChecks` | `testARidingMoveIsTakenBeforeTheStanceCheck`; Moment `ride-cart` |
+| `health.carried` | send and save a player's health as the protocol's and the player file's short, clamped to its range, so a dead player (a hit past the range: PlayerHelper's `/kill`) stays dead on its client and in its file | `PlayerHealth` | `testADeadPlayersHealthStaysDeadOnTheWireAndInItsFile`; scene `death-kill` |
+| `death.completed` | complete a guest's death when a mod's death hook throws: the exception stops at the death, is logged once per origin, and the held items are dropped and the death shown | `DeathFaults` | `testAThrowingDeathHookStillCompletesTheDeath`; scenes `death-mob`, `death-kill` |
 | `spawn.protection` | protect a dedicated host's spawn as the official server | `SpawnProtection` | `testSpawnProtectionMatchesTheOfficialServer` |
 | `faults.isolated` | fail only the throwing mod call, retried after 100 ticks | `ModFaults` | scene `engine-place` |
 | `side-split.muted-replay` | replay a mixed tick hook per guest with the world muted | `GuestReplay` | `testAHookMixingPlayerAndWorldIsReplayedForEachGuest` |

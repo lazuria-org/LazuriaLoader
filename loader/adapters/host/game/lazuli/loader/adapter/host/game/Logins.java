@@ -16,9 +16,12 @@ import net.minecraft.world.World;
 /** Joining, respawning and leaving, in the order the original server sends things. */
 final class Logins {
     private final Host host;
+    /** A guest's death whose mod hook throws: completed, logged once per origin. */
+    final lazuli.loader.adapter.host.DeathFaults deaths;
 
     Logins(Host host) {
         this.host = host;
+        this.deaths = new lazuli.loader.adapter.host.DeathFaults(host::log);
     }
 
     void login(Guest g, LoginPacket packet) {

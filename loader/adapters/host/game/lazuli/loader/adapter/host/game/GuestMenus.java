@@ -43,7 +43,7 @@ final class GuestMenus {
             p.quantityOnly = true;
             menu.updateListeners();
             p.quantityOnly = false;
-            p.sendCursor();
+            sendCursor(p);
         } else {
             refuse(g, packet);
         }
@@ -93,7 +93,7 @@ final class GuestMenus {
         }
         p.guest.send(content);
         p.sent.sentAll(opened);
-        p.sendCursor();
+        sendCursor(p);
     }
 
     static InventoryMenuSlotContentPacket slotPacket(int menuId, int slot, ItemStack stack) {
@@ -102,5 +102,14 @@ final class GuestMenus {
         packet.slot = slot;
         packet.item = ItemStack.copyOf(stack);
         return packet;
+    }
+
+    static void sendCursor(GuestPlayer p) {
+        p.guest.send(slotPacket(-1, -1, p.inventory.getCursorItem()));
+    }
+
+    @SuppressWarnings("unchecked")
+    static java.util.List<Object> listeners(net.minecraft.inventory.menu.InventoryMenu menu) {
+        return (java.util.List<Object>) menu.listeners;
     }
 }

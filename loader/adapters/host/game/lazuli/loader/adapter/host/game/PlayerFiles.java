@@ -68,6 +68,9 @@ final class PlayerFiles {
                 return;
             }
         }
+        if (tag.contains("Health")) {
+            tag.putShort("Health", lazuli.loader.adapter.host.PlayerHealth.carried(player.health));
+        }
         File temp = new File(dir, player.name + ".dat.tmp");
         File file = new File(dir, player.name + ".dat");
         try (OutputStream out = new FileOutputStream(temp)) {

@@ -116,10 +116,15 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
      */
     @Override
     public void die(Entity killer) {
+        // a mod's death hook that throws: the game's own part it skipped, the items dropped and the death shown
+        Runnable death = () -> guest.host.logins.deaths.die(name, () -> super.die(killer), () -> {
+            inventory.dropAll();
+            world.doEntityEvent(this, (byte) 3);
+        });
         if (guest.host.context == this) {
-            super.die(killer);
+            death.run();
         } else {
-            guest.host.as(this, () -> super.die(killer));
+            guest.host.as(this, death);
         }
     }
 
@@ -296,23 +301,14 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** Becomes a listener of the menu and sends its whole content, as the original server does. */
     void listen(InventoryMenu opened) {
         if (!opened.listeners.contains(this)) {
-            listeners(opened).add(this);
+            GuestMenus.listeners(opened).add(this);
         }
         sendContent(opened);
         opened.updateListeners();
     }
 
-    @SuppressWarnings("unchecked")
-    private static List<Object> listeners(InventoryMenu menu) {
-        return (List<Object>) menu.listeners;
-    }
-
     void sendContent(InventoryMenu opened) {
         GuestMenus.sendContent(this, opened);
-    }
-
-    void sendCursor() {
-        guest.send(GuestMenus.slotPacket(-1, -1, inventory.getCursorItem()));
     }
 
     @Override
