@@ -180,8 +180,10 @@ final class GuestMotion {
         GuestPlayer p = g.player;
         if (action == 1) {
             p.input.sneaking = true;
+            p.setFlag(1, true); // the official server sets the sneaking flag its watchers see at once
         } else if (action == 2) {
             p.input.sneaking = false;
+            p.setFlag(1, false);
         } else if (action == 3) {
             p.wakeUp(false, true, true);
         }

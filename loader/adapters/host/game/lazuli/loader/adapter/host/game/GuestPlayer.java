@@ -52,12 +52,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     }
 
     /** The equipment stacks last sent to watchers, compared by identity as the official server does. */
-    private final net.minecraft.item.ItemStack[] shownEquipment = new net.minecraft.item.ItemStack[5];
-
-    /** The stack last sent to watchers for an equipment slot: what a new watcher gets. */
-    net.minecraft.item.ItemStack shown(int slot) {
-        return shownEquipment[slot];
-    }
+    final net.minecraft.item.ItemStack[] shownEquipment = new net.minecraft.item.ItemStack[5];
 
     private GuestPlayer(Minecraft minecraft, World world, Guest guest) {
         super(minecraft, world, new Session(guest.name, "-"), world.dimension.id);
@@ -106,6 +101,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
      */
     @Override
     public void tick() {
+        spawnShield = Math.max(0, spawnShield - 1);
         menu.updateListeners();
         if (menu != playerMenu && !menu.isValid(this)) {
             closeMenu();
@@ -162,6 +158,24 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         GuestBody.stat(this, stat, amount);
     }
 
+    /**
+     * Getting in or out of a vehicle: the official server's player tells only its own client, then
+     * places it (rule {@code guest.server-player}).
+     */
+    @Override
+    public void startRiding(Entity vehicle) {
+        super.startRiding(vehicle);
+        GuestBody.placed(this, EntityViews.ride(this));
+    }
+
+    /** The official server's new player takes no damage for its first 60 ticks (rule guest.server-player). */
+    int spawnShield = 60;
+
+    @Override
+    public boolean takeDamage(Entity attacker, int amount) {
+        return spawnShield <= 0 && super.takeDamage(attacker, amount);
+    }
+
     /** A guest's death: the official server's player's ({@link GuestBody#die}). */
     @Override
     public void die(Entity killer) {
@@ -192,14 +206,18 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         if (portalCooldown > 0) {
             portalCooldown--;
         }
-        List<?> near = world.getEntities(this, shape.grown(1.0, 0.0, 1.0));
-        for (Object e : near) {
-            Entity entity = (Entity) e;
-            if (!entity.removed) {
-                entity.onPlayerCollision(this);
+        Runnable touch = () -> {
+            List<?> near = world.getEntities(this, shape.grown(1.0, 0.0, 1.0));
+            for (Object e : near) {
+                Entity entity = (Entity) e;
+                if (!entity.removed) {
+                    entity.onPlayerCollision(this);
+                }
             }
+        };
+        if (!GuestReplay.living(guest.host, this, () -> super.mobTick(), touch)) {
+            touch.run();
         }
-        GuestReplay.living(guest.host, this, () -> super.mobTick());
     }
 
     /**
@@ -260,19 +278,12 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         world.addEntity(item);
     }
 
-    /** A guest who lies down: watchers and the guest see it, as the official server's player shows them. */
+    /** A guest who lies down: watchers and the guest see it ({@link GuestBody#slept}). */
     @Override
     public net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus trySleep(int x, int y, int z) {
         net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus result = super.trySleep(x, y, z);
         if (result == net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus.OK && guest != null) {
-            net.minecraft.network.packet.PlayerSleepPacket sleep = new net.minecraft.network.packet.PlayerSleepPacket();
-            sleep.id = networkId;
-            sleep.x = x;
-            sleep.y = y;
-            sleep.z = z;
-            guest.realm().entities.toWatchers(this, sleep, false);
-            guest.place();
-            guest.send(sleep);
+            GuestBody.slept(this, x, y, z);
         }
         return result;
     }
@@ -280,13 +291,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** Leaving a bed: the leave-bed animation to everyone who sees it, then the guest's place. */
     @Override
     public void wakeUp(boolean resetTimer, boolean update, boolean setSpawn) {
-        if (guest != null && isSleeping()) {
-            guest.realm().entities.toWatchers(this, new net.minecraft.network.packet.EntityAnimationPacket(this, 3), true);
-        }
-        super.wakeUp(resetTimer, update, setSpawn);
-        if (guest != null && guest.player == this) {
-            guest.place();
-        }
+        GuestBody.wake(this, () -> super.wakeUp(resetTimer, update, setSpawn));
     }
 
     @Override

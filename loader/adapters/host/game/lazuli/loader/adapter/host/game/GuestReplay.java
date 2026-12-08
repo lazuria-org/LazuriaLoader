@@ -88,12 +88,12 @@ final class GuestReplay {
      * effects: air on another planet, an accessory's effect), which the host otherwise leaves to the
      * guest's client: replayed with the world muted, each replayed mod's fields set to this guest's,
      * and the player's place (the client's) put back afterwards. Its motion is kept, as the official
-     * server's player keeps the motion of its own update (a hit with it falling hits harder; rule
+     * server's player keeps the motion of its own update; {@code moved} runs where the update moved it (a hit with it falling hits harder; rule
      * {@code guest.server-player}). Its falls are the client's: the update starts with no fall distance.
      */
-    static void living(Host host, GuestPlayer p, Runnable update) {
+    static boolean living(Host host, GuestPlayer p, Runnable update, Runnable moved) {
         if (player != null || !host.settings.sideSplitReplay || p.health <= 0) {
-            return;
+            return false;
         }
         List<Object[]> swapped = new ArrayList<>();
         for (Map.Entry<Object, Map<GuestPlayer, Object[]>> e : STATES.entrySet()) {
@@ -117,6 +117,8 @@ final class GuestReplay {
                 host.log("the player living update for guests turned off: " + cause(error));
             }
         } finally {
+            // what the official server's player touches after its living update moved it (rule guest.server-player)
+            moved.run();
             p.setPosition(at[0], at[1], at[2]);
             p.prevX = at[6];
             p.prevY = at[7];
@@ -136,6 +138,7 @@ final class GuestReplay {
                 ModState.write(s[0], fields, (Object[]) s[1]);
             }
         }
+        return true;
     }
 
     private static boolean livingOff;

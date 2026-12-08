@@ -76,4 +76,35 @@ final class GuestBody {
             }
         }
     }
+
+    /** A guest who lay down: watchers and the guest see it, as the official server's player shows them. */
+    static void slept(GuestPlayer p, int x, int y, int z) {
+        net.minecraft.network.packet.PlayerSleepPacket sleep = new net.minecraft.network.packet.PlayerSleepPacket();
+        sleep.id = p.networkId;
+        sleep.x = x;
+        sleep.y = y;
+        sleep.z = z;
+        p.guest.realm().entities.toWatchers(p, sleep, false);
+        p.guest.place();
+        p.guest.send(sleep);
+    }
+
+    /** Leaving a bed: the leave-bed animation to everyone who sees it, then the guest's place. */
+    static void wake(GuestPlayer p, Runnable wakeUp) {
+        if (p.guest != null && p.isSleeping()) {
+            p.guest.realm().entities.toWatchers(p, new net.minecraft.network.packet.EntityAnimationPacket(p, 3), true);
+        }
+        wakeUp.run();
+        placed(p, null);
+    }
+
+    /** The guest's own client hears {@code first} (when any), then gets its place: its moves wait for the echo. */
+    static void placed(GuestPlayer p, net.minecraft.network.packet.Packet first) {
+        if (p.guest != null && p.guest.player == p) {
+            if (first != null) {
+                p.guest.send(first);
+            }
+            p.guest.place();
+        }
+    }
 }

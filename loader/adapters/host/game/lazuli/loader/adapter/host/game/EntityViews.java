@@ -188,7 +188,7 @@ final class EntityViews {
             PlayerEntity p = (PlayerEntity) t.entity;
             for (int slot = 0; slot < 5; slot++) {
                 // a guest's: the equipment last sent, as the official server's player keeps it
-                g.send(equipment(p, slot, p instanceof GuestPlayer ? ((GuestPlayer) p).shown(slot) : stack(p, slot)));
+                g.send(equipment(p, slot, p instanceof GuestPlayer ? ((GuestPlayer) p).shownEquipment[slot] : stack(p, slot)));
             }
         }
     }
@@ -214,7 +214,10 @@ final class EntityViews {
         int vehicle = e.vehicle == null ? -1 : e.vehicle.networkId;
         if (vehicle != t.vehicle) {
             t.vehicle = vehicle;
-            send(t, ride(e), true);
+            // a guest's own mount goes to it alone, as the official server's player sends it ({@link GuestPlayer#startRiding})
+            if (!(e instanceof GuestPlayer)) {
+                send(t, ride(e), true);
+            }
         }
         t.sent();
         knockback(t);
@@ -266,7 +269,7 @@ final class EntityViews {
         return packet;
     }
 
-    private static RideEntityPacket ride(Entity e) {
+    static RideEntityPacket ride(Entity e) {
         RideEntityPacket packet = new RideEntityPacket();
         packet.id = e.networkId;
         packet.mountId = e.vehicle == null ? -1 : e.vehicle.networkId;
