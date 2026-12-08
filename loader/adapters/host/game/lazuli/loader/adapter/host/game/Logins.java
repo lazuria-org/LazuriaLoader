@@ -1,5 +1,6 @@
 package lazuli.loader.adapter.host.game;
 
+import lazuli.loader.adapter.host.LoginWorld;
 import lazuli.loader.adapter.wideids.WideWire;
 import lazuli.loader.core.net.LoginFeatures;
 import net.minecraft.nbt.NbtCompound;
@@ -99,8 +100,9 @@ final class Logins {
 
     /** The world of the dimension the player was saved in; the home world when the game has no such dimension. */
     private World dimension(GuestPlayer player) {
-        World world = player.dimension == host.world.dimension.id ? host.world : host.realms.world(player.dimension, null);
-        if (world == null || player.dimension == -1 && !host.settings.allowNether) {
+        World world = LoginWorld.of(player.dimension, host.world.dimension.id, host.world,
+                d -> host.realms.world(d, null), host.settings.allowNether);
+        if (world == host.world && player.dimension != world.dimension.id) {
             host.log(player.name + " was saved in dimension " + player.dimension + ", which this host does not have");
             world = host.world;
             player.dimension = world.dimension.id;

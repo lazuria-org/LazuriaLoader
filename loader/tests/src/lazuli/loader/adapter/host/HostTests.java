@@ -65,6 +65,19 @@ public final class HostTests {
         check(TimeSync.due(50, 6002, 6000, 45), "a clock that moves again off its expected time is a jump");
     }
 
+    /**
+     * A guest saved in the Nether logs in to the Nether, and its login carries the Nether's time and rain
+     * (round 8: it got the overworld's, as a fixed 6 against the Nether's 14044).
+     */
+    public static void testALoginIsServedFromThePlayersOwnWorld() {
+        java.util.function.IntFunction<String> realms = d -> d == LoginWorld.NETHER ? "nether" : null;
+        check(LoginWorld.of(-1, 0, "overworld", realms, true).equals("nether"), "a Nether player logs in to the Nether");
+        check(LoginWorld.of(0, 0, "overworld", realms, true).equals("overworld"), "an overworld player to the overworld");
+        check(LoginWorld.of(-1, 0, "overworld", realms, false).equals("overworld"),
+                "with the Nether off, the home world");
+        check(LoginWorld.of(7, 0, "overworld", realms, true).equals("overworld"), "a dimension the host lacks: home");
+    }
+
     /** Stand-ins for two kinds of block entity: a machine's and a chest's. */
     private static final class Machine {
     }

@@ -242,6 +242,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostHooks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/LineEditor.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWorld.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerTicks.java",

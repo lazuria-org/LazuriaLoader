@@ -64,7 +64,9 @@ The host refuses, with a message saying how to join:
 ### Login order
 
 After a login is accepted the host sends, in this order: the login packet, the spawn point, the wide
-ids hello (when negotiated), the id tables hello, the world time and rain. Chunks follow by
+ids hello (when negotiated), the id tables hello, the world time and rain. The login, spawn point,
+time and rain are those of the world the player was saved in (the home world when the host has no
+such world), as the official server sends its player's world's (`LoginWorld`). Chunks follow by
 [chunk pacing](#chunk-pacing), and the guest's place goes out once its own chunk's data has.
 
 ## Extensions
@@ -214,7 +216,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | --- | --- | --- | --- |
 | `login.features` | ask for and grant features only through the login seed bits | `LoginFeatures` | `testLoginFeaturesMatchTheirFormat` |
 | `login.refusal` | refuse a guest without `host-sync`, or without `wide-ids` when the host keeps wide ids | `Logins.refusal` | gap |
-| `login.order` | send the login packets in the [login order](#login-order) | `Logins` | gap |
+| `login.order` | send the login packets in the [login order](#login-order), of the player's own world | `Logins` | `testALoginIsServedFromThePlayersOwnWorld` |
 | `ids.same-tables` | leave a host whose id tables differ | `Registry`, `GuestSync.hello` | gap |
 | `side-frame.bounds` | end a connection on a frame outside 0 to 2 MiB | `SideFrame` | `testSideFrameMatchesItsFormat` |
 | `host-wire.codec` | write and read every host message in one place | `HostWire` | `testHostWriterMatchesItsFormats`, `testHostReaderMatchesItsFormats` |
