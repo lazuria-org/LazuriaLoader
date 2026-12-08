@@ -3,6 +3,7 @@ package lazuli.loader.adapter.host.game;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.List;
+import lazuli.loader.adapter.host.HostWire;
 import lazuli.loader.hooks.b173.Access;
 import lazuli.loader.spi.Severity;
 import net.minecraft.block.entity.BlockEntity;
@@ -43,13 +44,13 @@ final class GuestSync {
                 hello(client, in);
                 return;
             case SyncPacket.BLOCK_ENTITY:
-                blockEntity(world, in.readInt(), in.readShort(), in.readInt(), SyncPacket.readNbt(in));
+                blockEntity(world, HostWire.readPlace(in), SyncPacket.readNbt(in));
                 return;
             case SyncPacket.SPAWN:
                 spawn(world, in.readInt(), SyncPacket.readNbt(in));
                 return;
             case SyncPacket.MENU:
-                menu(world, in.readInt(), in.readUTF(), new int[] {in.readInt(), in.readInt(), in.readInt(), in.readInt()});
+                menu(world, new HostWire.Menu(in));
                 return;
             case SyncPacket.SOUND:
                 GuestWorld.sound(world, in);
@@ -66,8 +67,7 @@ final class GuestSync {
     }
 
     private static void hello(ClientNetworkHandler client, DataInputStream in) throws IOException {
-        in.readInt();
-        String host = SyncPacket.readLong(in);
+        String host = HostWire.readHello(in);
         List<String> differences = Registry.differences(host, Registry.snapshot(), 8);
         if (differences.isEmpty()) {
             joined = true;
@@ -90,7 +90,10 @@ final class GuestSync {
      * another kind than the host's (built while this client showed another block there) is replaced
      * by the host's.
      */
-    private static void blockEntity(MultiplayerWorld world, int x, int y, int z, NbtCompound nbt) {
+    private static void blockEntity(MultiplayerWorld world, int[] at, NbtCompound nbt) {
+        int x = at[0];
+        int y = at[1];
+        int z = at[2];
         BlockEntity existing = world.getBlockEntity(x, y, z);
         if (existing != null && sameKind(existing, nbt)) {
             existing.readNbt(nbt);
@@ -142,7 +145,10 @@ final class GuestSync {
      * with the same action; a mod that opens menus only in single player (it leaves them to a server
      * in a network world) gets that action replayed here as in single player, so its own screen opens.
      */
-    private static void menu(MultiplayerWorld world, int windowId, String menuClass, int[] use) {
+    private static void menu(MultiplayerWorld world, HostWire.Menu message) {
+        int windowId = message.windowId;
+        String menuClass = message.menuClass;
+        int[] use = message.use;
         if (minecraft.player == null) {
             return;
         }

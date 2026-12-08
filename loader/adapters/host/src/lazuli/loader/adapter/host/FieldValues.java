@@ -1,15 +1,18 @@
-package lazuli.loader.adapter.host.game;
+package lazuli.loader.adapter.host;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-/** A mirrored block entity field's value on the wire ({@link BlockEntityFields}): its type's own size, a float or double by its bits. */
-final class FieldValues {
+/**
+ * A mirrored block entity field's value on the wire (the host's field mirror, {@code host-fields.format}):
+ * its type's own size, a float or double by its bits, a string as a presence flag and {@code writeUTF}.
+ */
+public final class FieldValues {
     private FieldValues() {
     }
 
-    static void write(DataOutputStream out, Class<?> t, long v, String text) throws IOException {
+    public static void write(DataOutputStream out, Class<?> t, long v, String text) throws IOException {
         if (t == String.class) {
             out.writeBoolean(text != null);
             if (text != null) {
@@ -30,7 +33,7 @@ final class FieldValues {
         }
     }
 
-    static Object read(DataInputStream in, Class<?> t) throws IOException {
+    public static Object read(DataInputStream in, Class<?> t) throws IOException {
         if (t == String.class) {
             return in.readBoolean() ? in.readUTF() : null;
         } else if (t == boolean.class) {

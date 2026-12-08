@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
  * the first one in the multiplayer screen's address field when that is empty. Beta has no LAN list.
  */
 final class LanDiscovery {
-    private static final Pattern AD = Pattern.compile("\\[MOTD\\](.*)\\[/MOTD\\]\\[AD\\](\\d+)\\[/AD\\]");
+    private static final Pattern AD = lazuli.loader.adapter.host.HostWire.ANNOUNCEMENT;
 
     private LanDiscovery() {
     }

@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import lazuli.loader.adapter.host.FieldValues;
+import lazuli.loader.adapter.host.HostWire;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.world.MultiplayerWorld;
 import net.minecraft.network.packet.Packet;
@@ -198,11 +200,7 @@ final class BlockEntityFields {
 
     private void send(List<Guest> guests, BlockEntity be, Field[] fields, long[] bits, String[] strings, int count) {
         Packet packet = SyncPacket.of(SyncPacket.FIELDS, out -> {
-            out.writeInt(be.x);
-            out.writeShort(be.y);
-            out.writeInt(be.z);
-            out.writeUTF(be.getClass().getName());
-            out.writeShort(count);
+            HostWire.writeFieldsHead(out, be.x, be.y, be.z, be.getClass().getName(), count);
             for (int n = 0; n < count; n++) {
                 int i = changed[n];
                 out.writeShort(i);
@@ -219,9 +217,10 @@ final class BlockEntityFields {
 
     /** On a guest: the changed fields of the block entity at that place, when it is of the host's class. */
     static void apply(MultiplayerWorld world, DataInputStream in) throws IOException {
-        int x = in.readInt();
-        int y = in.readShort();
-        int z = in.readInt();
+        int[] at = HostWire.readPlace(in);
+        int x = at[0];
+        int y = at[1];
+        int z = at[2];
         String type = in.readUTF();
         int count = in.readShort();
         BlockEntity be = world.getBlockEntity(x, y, z);

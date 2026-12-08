@@ -61,7 +61,7 @@ final class HostNet {
     }
 
     private void announce() {
-        byte[] message = ("[MOTD]" + host.settings.motd + "[/MOTD][AD]" + port() + "[/AD]")
+        byte[] message = lazuli.loader.adapter.host.HostWire.announcement(host.settings.motd, port())
                 .getBytes(StandardCharsets.UTF_8);
         try (DatagramSocket socket = new DatagramSocket()) {
             socket.setBroadcast(true);

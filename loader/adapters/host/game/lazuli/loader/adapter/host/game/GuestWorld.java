@@ -2,6 +2,7 @@ package lazuli.loader.adapter.host.game;
 
 import java.io.DataInputStream;
 import java.io.IOException;
+import lazuli.loader.adapter.host.HostWire;
 import lazuli.loader.spi.Severity;
 import net.minecraft.client.world.MultiplayerWorld;
 
@@ -16,7 +17,7 @@ import net.minecraft.client.world.MultiplayerWorld;
  * only from a packet, during the local player's own mining or use (the original prediction, reset as
  * the original resets it) or during a block event the host sent (pistons move their blocks on the
  * client too); every other change is refused. The host's positional sounds and its requests to
- * redraw a block arrive here too ({@link SyncPacket#SOUND}, {@link SyncPacket#REDRAW}).
+ * redraw a block arrive here too ({@link HostWire#SOUND}, {@link HostWire#REDRAW}).
  */
 final class GuestWorld {
     /** Depth of the local player's actions and of block events now running. */
@@ -61,18 +62,13 @@ final class GuestWorld {
 
     /** A sound the host played at a place near this guest. */
     static void sound(MultiplayerWorld world, DataInputStream in) throws IOException {
-        String name = in.readUTF();
-        double x = in.readInt() / 8.0;
-        double y = in.readInt() / 8.0;
-        double z = in.readInt() / 8.0;
-        world.playSound(x, y, z, name, in.readFloat(), in.readFloat());
+        HostWire.Sound sound = new HostWire.Sound(in);
+        world.playSound(sound.x, sound.y, sound.z, sound.name, sound.volume, sound.pitch);
     }
 
     /** A block the host's code asked to redraw (its block entity's state changed, not its block). */
     static void redraw(MultiplayerWorld world, DataInputStream in) throws IOException {
-        int x = in.readInt();
-        int y = in.readShort();
-        int z = in.readInt();
-        world.notifyRegionChanged(x, y, z, x, y, z);
+        int[] at = HostWire.readPlace(in);
+        world.notifyRegionChanged(at[0], at[1], at[2], at[0], at[1], at[2]);
     }
 }
