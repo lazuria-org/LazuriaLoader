@@ -104,7 +104,7 @@ directions.
 | Format | [host-block-entity.format](../formats/host-block-entity.format): kind 1, place, NBT |
 | When | With its chunk's data; then whenever its save data changed: on the game's notice, on a block change there, every 10 ticks for every block entity, and every tick for the block entity of a menu a guest has open |
 | Ordering | In the chunk data's (delayed) queue, behind the chunk and block changes it belongs to |
-| On the guest | Read into the block entity there. A block entity of another kind than the save data names is replaced. A block that creates its block entity only outside network worlds gets one built from the save data |
+| On the guest | Read into the block entity there. While a block or blocks packet applies, the new block's own empty block entity does not replace one of the same kind (`guest.block-entity-kept`): the original client would leave the old one ticking in the world's list, a ghost that drops and holds its contents. A block entity of another kind than the save data names is replaced. A block that creates its block entity only outside network worlds gets one built from the save data |
 | Failure | A save that throws leaves that block entity out of the sync ([mod faults](#mod-faults)) |
 | Evidence | Pack scenes `engine-place`, `engine-stroke` |
 
@@ -229,6 +229,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `sounds.positional` | send world sounds only to guests in hearing range, never the ones they play | `HostSounds` | gap |
 | `entities.spawn-data` | spawn entities the protocol cannot by their save data | `SpawnPackets` | gap |
 | `guest.world-owned` | refuse a joined client's own block changes outside a prediction | `GuestWorld.refuse` | gap |
+| `guest.block-entity-kept` | keep the block entity a host block packet finds there when the new block builds one of the same kind (a machine's on/off swap); retire one of another kind | `KeptBlockEntity` | scene `btw-millstone-cranked` (Moments ladder); `testAJoinedClientKeepsTheBlockEntityTheHostKeptThroughASwap` |
 | `guest.items-owned` | remove items a joined client's own code drops | `GuestSync.tick` | scene `pipe-items` |
 | `time.sync` | send the time every 20 ticks and within 5 ticks of a jump | `Guest.sendTime` | gap |
 | `spawn.protection` | protect a dedicated host's spawn as the official server | `SpawnProtection` | `testSpawnProtectionMatchesTheOfficialServer` |

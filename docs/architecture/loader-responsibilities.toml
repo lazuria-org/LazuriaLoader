@@ -258,6 +258,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/LanDiscovery.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/RemotePlayer.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/KeptBlockEntity.java",
 ]
 
 [owner.mod-patch]
@@ -528,6 +529,16 @@ patterns = [
 ]
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
+]
+
+[responsibility.guest.block-entity-kept]
+owner = "guest"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/KeptBlockEntity.java"
+patterns = [
+    "KeptBlockEntity.decide(",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java",
 ]
 
 [responsibility.guest.items-owned]

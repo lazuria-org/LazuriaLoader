@@ -163,6 +163,16 @@ public final class HostAdapter implements Adapter {
                     }
                 });
             }
+            for (String packet : new String[] {"guest.block-packet", "guest.blocks-packet"}) {
+                events.on(packet, 0, e -> hooks(context).blockPacket(true));
+                events.on(packet + "-end", 0, e -> hooks(context).blockPacket(false));
+            }
+            events.on("guest.set-block-entity", 0, e -> {
+                if (hooks(context).blockEntitySet(e.arg(0), (Integer) e.arg(1), (Integer) e.arg(2), (Integer) e.arg(3),
+                        e.arg(4))) {
+                    e.result(Boolean.TRUE);
+                }
+            });
             events.on("net.login-request", 10, e -> hooks(context).loginRequest(e.arg(0)));
             events.on("net.add-player", 0, e -> {
                 if (hooks(context).addPlayer(e.arg(0), e.arg(1))) {

@@ -156,6 +156,16 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public void blockPacket(boolean begin) {
+        GuestWorld.blockPacket(begin);
+    }
+
+    @Override
+    public boolean blockEntitySet(Object world, int x, int y, int z, Object blockEntity) {
+        return GuestWorld.keepBlockEntity(world, x, y, z, blockEntity);
+    }
+
+    @Override
     public void predicting(boolean begin) {
         GuestWorld.predicting(begin);
     }

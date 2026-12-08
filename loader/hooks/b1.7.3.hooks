@@ -350,6 +350,39 @@ site guest.set-block-metadata client
   pass this arg 1 arg 2 arg 3
   result cancel
 
+# The host's block and blocks packets while the client's world applies them: a block entity the
+# new block builds there meets the one the host kept through the change (a machine's on/off swap)
+site guest.block-packet client
+  from lazuli:host
+  in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlockUpdate(Lnet/minecraft/network/packet/BlockUpdatePacket;)V
+  at head
+  pass this
+
+site guest.block-packet-end client
+  from lazuli:host
+  in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlockUpdate(Lnet/minecraft/network/packet/BlockUpdatePacket;)V
+  at return
+  pass this
+
+site guest.blocks-packet client
+  from lazuli:host
+  in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlocksUpdate(Lnet/minecraft/network/packet/BlocksUpdatePacket;)V
+  at head
+  pass this
+
+site guest.blocks-packet-end client
+  from lazuli:host
+  in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlocksUpdate(Lnet/minecraft/network/packet/BlocksUpdatePacket;)V
+  at return
+  pass this
+
+site guest.set-block-entity client
+  from lazuli:host
+  in net/minecraft/world/World#setBlockEntity(IIILnet/minecraft/block/entity/BlockEntity;)V
+  at head
+  pass this arg 1 arg 2 arg 3 arg 4
+  result cancel
+
 site client.predict.mining-start client
   from lazuli:host
   in net/minecraft/client/MultiplayerInteractionManager#startMiningBlock(IIII)V

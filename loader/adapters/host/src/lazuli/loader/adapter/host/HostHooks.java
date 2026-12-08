@@ -53,6 +53,15 @@ public interface HostHooks {
     /** A joined client's own code changes a block; true when it must not (the host's world decides). */
     boolean localBlockChange(Object world, int x, int y, int z);
 
+    /** The host's block or blocks packet starts ({@code true}) or ends applying on a joined client. */
+    void blockPacket(boolean begin);
+
+    /**
+     * A block entity is about to be set at a place of a joined client's world; true when it must not
+     * be (the block entity the host kept through that block change stays).
+     */
+    boolean blockEntitySet(Object world, int x, int y, int z, Object blockEntity);
+
     /** The local player's own action (mining, use) or a block event starts ({@code true}) or ends. */
     void predicting(boolean begin);
 

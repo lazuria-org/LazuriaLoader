@@ -63,6 +63,27 @@ public final class HostTests {
         check(TimeSync.due(45, 6000, 6000, 40), "a clock that stood still differs from the expected time too");
     }
 
+    /** Stand-ins for two kinds of block entity: a machine's and a chest's. */
+    private static final class Machine {
+    }
+
+    private static final class Chest {
+    }
+
+    public static void testAJoinedClientKeepsTheBlockEntityTheHostKeptThroughASwap() {
+        Machine kept = new Machine();
+        Machine built = new Machine();
+        check(KeptBlockEntity.decide(true, kept, false, built) == KeptBlockEntity.KEEP,
+                "a machine's on/off swap keeps the block entity with its contents");
+        check(KeptBlockEntity.decide(true, kept, false, new Chest()) == KeptBlockEntity.REPLACE,
+                "another kind replaces it, and the old one leaves the world");
+        check(KeptBlockEntity.decide(true, null, false, built) == KeptBlockEntity.SET, "an empty place gets it");
+        check(KeptBlockEntity.decide(true, kept, true, built) == KeptBlockEntity.SET, "a removed one is not kept");
+        check(KeptBlockEntity.decide(true, kept, false, kept) == KeptBlockEntity.SET, "the same one is set again");
+        check(KeptBlockEntity.decide(false, kept, false, built) == KeptBlockEntity.SET,
+                "outside a host's block packet the game decides");
+    }
+
     public static void testOnlyADedicatedHostSkipsItsWorldDraw() {
         check(!WorldDraw.drawsWorld("dedicated"), "a dedicated host skips the world draw");
         check(WorldDraw.drawsWorld("lan") && WorldDraw.drawsWorld("off"), "a LAN host and a client draw it");

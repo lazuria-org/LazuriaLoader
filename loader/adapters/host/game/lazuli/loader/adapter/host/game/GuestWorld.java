@@ -3,8 +3,12 @@ package lazuli.loader.adapter.host.game;
 import java.io.DataInputStream;
 import java.io.IOException;
 import lazuli.loader.adapter.host.HostWire;
+import lazuli.loader.adapter.host.KeptBlockEntity;
 import lazuli.loader.spi.Severity;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.world.MultiplayerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.chunk.WorldChunk;
 
 /**
  * A joined client's world belongs to the host, as the original multiplayer client's does. The
@@ -22,6 +26,8 @@ import net.minecraft.client.world.MultiplayerWorld;
 final class GuestWorld {
     /** Depth of the local player's actions and of block events now running. */
     private static int predicting;
+    /** Depth of the host's block packets now applying. */
+    private static int applying;
     private static int refused;
     private static long lastReport;
     private static String first;
@@ -49,9 +55,37 @@ final class GuestWorld {
         return true;
     }
 
+    static void blockPacket(boolean begin) {
+        applying = Math.max(0, applying + (begin ? 1 : -1));
+    }
+
+    /**
+     * True when a block entity must not be set at a place of a joined world: the one already there
+     * stays through a host's block change ({@link KeptBlockEntity}).
+     */
+    static boolean keepBlockEntity(Object world, int x, int y, int z, Object incoming) {
+        if (applying == 0 || !(incoming instanceof BlockEntity) || !(world instanceof MultiplayerWorld)
+                || !GuestSync.joined()) {
+            return false;
+        }
+        WorldChunk chunk = ((MultiplayerWorld) world).getChunkAt(x >> 4, z >> 4);
+        Object old = chunk == null ? null : chunk.blockEntities.get(new BlockPos(x & 15, y, z & 15));
+        BlockEntity existing = old instanceof BlockEntity ? (BlockEntity) old : null;
+        switch (KeptBlockEntity.decide(true, existing, existing != null && existing.isRemoved(), incoming)) {
+            case KEEP:
+                return true;
+            case REPLACE:
+                existing.markRemoved();
+                return false;
+            default:
+                return false;
+        }
+    }
+
     /** Each tick: an action that threw left no depth behind; a count of what was refused, once a minute. */
     static void tick(long ticks) {
         predicting = 0;
+        applying = 0;
         if (refused > 0 && ticks - lastReport >= 1200 && GuestSync.settings != null) {
             lastReport = ticks;
             GuestSync.settings.diagnostics.log(Severity.INFO, "kept the host's blocks: refused " + refused
