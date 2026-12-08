@@ -67,14 +67,29 @@ public final class WideStorage {
     }
 
     public static boolean set(WideChunk chunk, int x, int y, int z, int id, int metadata) {
-        return !dropped(chunk, x, y, z, id) && (!own || prepare(chunk, x, y, z, id, metadata))
-                && chunk.lazuli$set(x, y, z, id, metadata);
+        int full = fullId(chunk, x, y, z, id);
+        return !dropped(chunk, x, y, z, full) && (!own || prepare(chunk, x, y, z, full, metadata))
+                && chunk.lazuli$set(x, y, z, full, metadata);
     }
 
     /** The plain setter writes metadata 0, as the game's own does. */
     public static boolean setPlain(WideChunk chunk, int x, int y, int z, int id) {
-        return !dropped(chunk, x, y, z, id) && (!own || prepare(chunk, x, y, z, id, 0))
-                && chunk.lazuli$setPlain(x, y, z, id);
+        int full = fullId(chunk, x, y, z, id);
+        return !dropped(chunk, x, y, z, full) && (!own || prepare(chunk, x, y, z, full, 0))
+                && chunk.lazuli$setPlain(x, y, z, full);
+    }
+
+    /**
+     * On a guest, a low byte written straight into a chunk takes the full id waiting for it
+     * ({@link WideWire#arrived}): the blocks packet's handler writes each block into its chunk without
+     * the world's packet setter ({@code net.block-id}), so the low byte's own block ran its callbacks
+     * there (a wireless receiver, 31958, built the block entity of 214, an aggregator, at every toggle).
+     */
+    private static int fullId(WideChunk chunk, int x, int y, int z, int id) {
+        if (id <= 0 || id > 255 || !WideWire.waiting() || !multiplayer(chunk)) {
+            return id;
+        }
+        return WideWire.arrived(worldX(chunk, x), y, worldZ(chunk, z), id);
     }
 
     /**

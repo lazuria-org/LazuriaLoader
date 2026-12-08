@@ -83,7 +83,7 @@ directions.
 | Negotiation | `ids.extend=on` on both peers and the `wide-ids` login bit; the host refuses a guest without it |
 | Format | [wide-ids.format](../formats/wide-ids.format): kind 0 hello, kind 1 entries (`x`, `y`, `z`, `id`, `metadata`) |
 | Ordering | An entries message goes right before the chunk, block or blocks packet it describes, in that packet's send queue (chunk data waits in the slower queue). A new connection's hello drops entries left from an earlier one |
-| On the guest | A block or blocks packet writing a low byte takes the full id of the latest waiting entry there whose low byte matches, once (`net.block-id`). After a chunk packet, entries apply once the world shows their low byte. An entry waits for at most 256 handled packets |
+| On the guest | A block or blocks packet writing a low byte takes the full id of the latest waiting entry there whose low byte matches, once (`net.block-id`; a blocks packet's handler writes into the chunk itself, where `WideStorage` asks the same), so the low byte's block never runs its callbacks there. After a chunk packet, entries apply once the world shows their low byte. An entry waits for at most 256 handled packets |
 | Failure | A change to an id with no block is dropped and logged once per id. A malformed payload throws `wide-ids.payload` and ends the connection |
 | Reproduces | The single-player world's block at that place; no frame ever shows the low byte's block |
 | Evidence | Pack scenes `wide-ids`, `wide-low-byte-blockless`, `wide-chunks-walk`; `WideIdsTests` |
@@ -222,7 +222,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `side-frame.bounds` | end a connection on a frame outside 0 to 2 MiB | `SideFrame` | `testSideFrameMatchesItsFormat` |
 | `host-wire.codec` | write and read every host message in one place | `HostWire` | `testHostWriterMatchesItsFormats`, `testHostReaderMatchesItsFormats` |
 | `wide-ids.precede` | send a packet's wide ids right before it, in its queue | `WideWire.precede` | scene `wide-ids`; `testWideIdsMatchTheirFormat` |
-| `wide-ids.arrival` | give a block packet's low byte its waiting full id, once | `WideWire.arrived` | scene `wide-low-byte-blockless`; `testABlockPacketsLowByteTakesItsWaitingFullId` |
+| `wide-ids.arrival` | give a block or blocks packet's low byte its waiting full id, once | `WideWire.arrived` | scenes `wide-low-byte-blockless`, `rp-wireless-receiver`; `testABlockPacketsLowByteTakesItsWaitingFullId` |
 | `wide-ids.pending` | apply a chunk packet's entries once the world shows their low byte | `WideWire.applyPending` | scene `wide-ids` |
 | `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `WideRegions.clearStale` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |
 | `chunks.pacing` | pace chunk data behind its announcement | `ChunkPacing` | scene `chunks-walk` |

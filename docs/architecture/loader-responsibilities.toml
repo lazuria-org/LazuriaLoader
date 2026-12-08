@@ -432,6 +432,7 @@ sites = [
 ]
 callers = [
     "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideIdsAdapter.java",
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideStorage.java",
 ]
 
 [responsibility.wide-ids.pending]
