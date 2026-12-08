@@ -168,9 +168,9 @@ final class Realms {
         }
         g.send(new PlayerRespawnPacket((byte) g.player.world.dimension.id));
         g.view.reset();
-        g.placeWhenFilled();
-        g.view.tick(host.settings.chunksPerTick);
-        g.sendTimeNow(host.ticks, g.player.world.getTime());
+        g.place();
+        g.sendTime(g.player.world.getTime());
+        g.view.join();
         g.player.listen(g.player.playerMenu);
         host.log(g.name + " moved to dimension " + g.player.world.dimension.id + " at " + (int) g.player.x + " "
                 + (int) EntityViews.feet(g.player) + " " + (int) g.player.z);

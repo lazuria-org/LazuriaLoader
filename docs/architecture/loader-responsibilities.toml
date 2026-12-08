@@ -570,7 +570,6 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java"
 methods = [
     "sendTime",
-    "sendTimeNow",
 ]
 patterns = [
     "WorldTimePacket()",
@@ -604,7 +603,7 @@ methods = [
     "carried",
 ]
 callers = [
-    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlayerFiles.java",
 ]
 
@@ -703,4 +702,21 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java"
 methods = [
     "unwatchAll",
+]
+
+[responsibility.health.sync]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java"
+methods = [
+    "afterMoveTick",
+]
+patterns = [
+    "new net.minecraft.network.packet.PlayerHealthPacket()",
+]
+
+[responsibility.keep-alive.quiet]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"
+patterns = [
+    "new PingHostPacket()",
 ]

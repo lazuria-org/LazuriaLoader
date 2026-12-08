@@ -15,14 +15,14 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 
 /**
- * The chunks one guest has: a square of the view distance around it. Each chunk is announced as
- * it enters the square and its data follows on a later tick, paced by {@link ChunkPacing}.
+ * The chunks one guest has, as the official server's player manager keeps them ({@link ChunkPacing}):
+ * its square is announced at login in the official spiral, cells enter and leave it as the guest
+ * moves, and each of its moves sends the next waiting chunk's data (rule {@code chunks.pacing}). A
+ * chunk is loaded when it is announced, as there.
  */
 final class ChunkView implements ChunkPacing.Link {
     private final Guest guest;
     private final ChunkPacing pacing;
-    /** Announcements not yet known to have left the send queue. */
-    private final Map<Long, Packet> announcements = new HashMap<>();
     /** How many times each chunk's data went to this guest (the proof trace's {@code K} lines). */
     private final Map<Long, Integer> sends = new HashMap<>();
 
@@ -37,8 +37,7 @@ final class ChunkView implements ChunkPacing.Link {
 
     /** The guest's client dropped its world (a dimension change): nothing of the old one is loaded there. */
     void reset() {
-        pacing.reset();
-        announcements.clear();
+        pacing.leave();
     }
 
     boolean has(long key) {
@@ -54,41 +53,50 @@ final class ChunkView implements ChunkPacing.Link {
         return pacing.filled(key(x >> 4, z >> 4));
     }
 
-    /** Unloads what left the square, announces what entered it, then sends up to {@code budget} chunks' data. */
-    void tick(int budget) {
-        int cx = MathHelper.floor(guest.player.x) >> 4;
-        int cz = MathHelper.floor(guest.player.z) >> 4;
-        ChunkPacing.Plan plan = pacing.tick(cx, cz, budget, this);
-        for (long k : plan.unload) {
-            announcements.remove(k);
-            guest.send(load(ChunkPacing.x(k), ChunkPacing.z(k), false));
+    /** The guest joins its world (a login, a respawn): its square is announced around it. */
+    void join() {
+        send(pacing.join(guest.player.x, guest.player.z));
+    }
+
+    /** The guest leaves its square: every chunk of it is unloaded on its client. */
+    void leave() {
+        send(pacing.leave());
+    }
+
+    /** The guest moved: the cells that entered and left its square. */
+    void moved() {
+        if (!pacing.joined()) {
+            join();
+        } else {
+            send(pacing.move(guest.player.x, guest.player.z));
         }
-        for (long k : plan.announce) {
-            Packet packet = load(ChunkPacing.x(k), ChunkPacing.z(k), true);
-            announcements.put(k, packet);
-            guest.send(packet);
-        }
-        for (long k : plan.data) {
-            announcements.remove(k);
+    }
+
+    /** A move of the guest's: the next waiting chunk's data, up to {@code budget} of them. */
+    void sendNext(int budget) {
+        for (int i = 0; i < budget; i++) {
+            Long k = pacing.next(this);
+            if (k == null) {
+                return;
+            }
             send(ChunkPacing.x(k), ChunkPacing.z(k));
         }
     }
 
-    @Override
-    public boolean announced(long key) {
-        Packet packet = announcements.get(key);
-        return packet == null || !queue(guest, false).contains(packet);
+    private void send(List<ChunkPacing.Step> steps) {
+        for (ChunkPacing.Step step : steps) {
+            int x = ChunkPacing.x(step.key);
+            int z = ChunkPacing.z(step.key);
+            if (step.load) {
+                guest.player.world.getChunkSource().loadChunk(x, z);
+            }
+            guest.send(load(x, z, step.load));
+        }
     }
 
     @Override
     public int waiting() {
-        return queue(guest, true).size();
-    }
-
-    @SuppressWarnings("unchecked")
-    private static List<Object> queue(Guest guest, boolean delayed) {
-        return (List<Object>) (delayed ? Access.connection_delayed_send_queue(guest.connection)
-                : Access.connection_send_queue(guest.connection));
+        return ((List<?>) Access.connection_delayed_send_queue(guest.connection)).size();
     }
 
     /** The chunk's full data and its block entities, in the queue chunk data shares. */

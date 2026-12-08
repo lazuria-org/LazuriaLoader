@@ -74,7 +74,7 @@ final class DimensionTravel {
      * revives it, so the old world would keep it in its lists, ticked and seen, as single player
      * never notices (it drops the whole old world).
      */
-    private static void leave(Host host, PlayerEntity p, World old) {
+    static void leave(Host host, PlayerEntity p, World old) {
         if (p.inChunk) {
             old.getChunkAt(p.chunkX, p.chunkZ).removeEntity(p);
             p.inChunk = false;

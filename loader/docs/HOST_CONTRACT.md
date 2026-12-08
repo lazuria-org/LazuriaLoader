@@ -66,10 +66,15 @@ The host refuses, with a message saying how to join:
 ### Login order
 
 After a login is accepted the host sends, in this order: the login packet, the spawn point, the wide
-ids hello (when negotiated), the id tables hello, the world time and rain. The login, spawn point,
-time and rain are those of the world the player was saved in (the home world when the host has no
-such world), as the official server sends its player's world's (`LoginWorld`). Chunks follow by
-[chunk pacing](#chunk-pacing), and the guest's place goes out once its own chunk's data has.
+ids hello (when negotiated), the id tables hello, the world time and rain; the other players get the
+join line; the guest's player joins the world, so the entities in its range spawn on its client and it
+spawns on theirs; its square is announced by [chunk pacing](#chunk-pacing); then its place, the time
+again and its inventory, as the official server sends them. The login, spawn point, time and rain are
+those of the world the player was saved in (the home world when the host has no such world), as the
+official server sends its player's world's (`LoginWorld`). A new player stands a player's eye height
+above its spawn block and lands, as there. A respawn removes every entity from the guest's client
+and unloads its square, then sends the respawn, the place, the time and rain, the new square, the
+spawns and the inventory; the player keeps its entity id.
 
 ## Extensions
 
@@ -171,12 +176,17 @@ directions.
 
 ### Chunk pacing
 
-No wire format: vanilla packets in the original server's order. A chunk is announced as it enters the
-guest's square; its data follows on a later tick, nearest first, once the announcement left the send
-queue and while fewer than 4 packets wait in the chunk data queue, at most `host.chunks_per_tick` (6)
-a tick. Sent together, the data could overtake its announcement and the guest would keep an empty
-chunk. Code: `ChunkPacing`. Evidence: scene `chunks-walk`; `testChunkDataFollowsItsAnnouncementOnALaterTick`,
-`testChunkDataWaitsForItsAnnouncementToLeaveTheSendQueue`, `testChunkDataKeepsFewerThanFourPacketsWaiting`.
+No wire format: vanilla packets in the original server's order. A login announces the guest's square
+in the official spiral from its chunk (the truncated coordinate shifted, `(int) x >> 4`); a move of 8
+blocks or more from where the square was laid out announces the cells that entered it and unloads
+the cells that left, cell by cell along x. Each announced chunk is loaded and waits in one queue in
+announcement order; each of the guest's moves, once its client echoed its place, sends the first
+one's data (`host.chunks_per_move`, 1 as the official server) while fewer than 4 packets wait in the
+chunk data queue. The data so goes at least one move after its announcement, which travels in the
+faster queue. At the end of each tick the host wakes each guest's writer, so what the tick queued
+goes out before the next. Code: `ChunkPacing`. Evidence: gold lockstep `players-actions`;
+`testALoginAnnouncesTheSquareInTheOfficialSpiral`, `testEachMoveSendsTheFirstWaitingChunk`,
+`testChunkDataKeepsFewerThanFourPacketsWaiting`.
 
 ### Muted replay
 
@@ -223,7 +233,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | --- | --- | --- | --- |
 | `login.features` | ask for and grant features only through the login seed bits | `LoginFeatures` | `testLoginFeaturesMatchTheirFormat` |
 | `login.refusal` | refuse a guest without `host-sync`, or without `wide-ids` when the host keeps wide ids | `Logins.refusal` | gap |
-| `login.order` | send the login packets in the [login order](#login-order), of the player's own world | `Logins` | `testALoginIsServedFromThePlayersOwnWorld` |
+| `login.order` | send the login and respawn packets in the [login order](#login-order), of the player's own world | `Logins` | `testALoginIsServedFromThePlayersOwnWorld`; gold lockstep `players-actions` (ticks 3 and 153) |
 | `ids.same-tables` | leave a host whose id tables differ | `Registry`, `GuestSync.hello` | gap |
 | `side-frame.bounds` | end a connection on a frame outside 0 to 2 MiB | `SideFrame` | `testSideFrameMatchesItsFormat` |
 | `side-frame.one-pass` | deflate a side frame's payload whole, in one pass at the fastest level, and inflate it through a buffer | `SideFrame` | `testASideFrameIsDeflatedAtTheFastestLevelAndReadsBack` |
@@ -232,7 +242,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `wide-ids.arrival` | give a block or blocks packet's low byte its waiting full id, once | `WideWire.arrived` | scenes `wide-low-byte-blockless`, `rp-wireless-receiver`; `testABlockPacketsLowByteTakesItsWaitingFullId` |
 | `wide-ids.pending` | apply a chunk packet's entries once the world shows their low byte | `WideWire.applyPending` | scene `wide-ids` |
 | `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `WideRegions.clearStale` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |
-| `chunks.pacing` | pace chunk data behind its announcement | `ChunkPacing` | scene `chunks-walk` |
+| `chunks.pacing` | announce, unload and send chunks by the official [chunk pacing](#chunk-pacing) | `ChunkPacing` | scene `chunks-walk`; gold lockstep `players-actions` |
 | `chunks.unload` | unload only chunks single player could not show | `ChunkUnloader` | scenes `unload-return`, `unload-wireless` |
 | `block-entities.save-data` | send a block entity's save data when it changed, behind its chunk, only for the one its chunk holds at its place | `WorldChanges.syncIfChanged` | scenes `engine-place`, `fossils-menu-cadence` |
 | `block-entities.fields` | mirror changed plain fields, a flip on its tick, of placed block entities only, to guests with the chunk's data, and send the changed ones again after each chunk data | `BlockEntityFields` | scene `engine-stroke`, `fossils-menu-cadence`; `testAFieldChangeIsNeverLostBeforeItsChunkData` |
@@ -242,7 +252,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `guest.world-owned` | refuse a joined client's own block changes outside a prediction | `GuestWorld.refuse` | gap |
 | `guest.block-entity-kept` | keep the block entity a host block packet finds there when the new block builds one of the same kind (a machine's on/off swap); retire one of another kind | `KeptBlockEntity` | scene `btw-millstone-cranked` (Moments ladder); `testAJoinedClientKeepsTheBlockEntityTheHostKeptThroughASwap` |
 | `guest.items-owned` | remove items a joined client's own code drops | `GuestSync.tick` | scene `pipe-items` |
-| `time.sync` | send the time every 20 ticks and within 5 ticks of a jump (a clock that stood still is none), and at login the time of the world the player logs in to | `Guest.sendTime` | `testTimeGoesOutEvery20TicksAndAfterAJump` |
+| `time.sync` | send the time at the start of every 20th tick (before the world's tick) and at a login, a respawn and a dimension change, of the player's world | `Guest.sendTime` | `testTimeGoesOutEvery20Ticks`; gold lockstep `players-actions` (tick 20) |
 | `motion.checks` | take a riding guest's move (rider input, y and stance -999) before any check of a place, then the stance, then the place's bounds, in the official server's order | `MoveChecks` | `testARidingMoveIsTakenBeforeTheStanceCheck`; Moment `ride-cart` |
 | `health.carried` | send and save a player's health as the protocol's and the player file's short, clamped to its range, so a dead player (a hit past the range: PlayerHelper's `/kill`) stays dead on its client and in its file | `PlayerHealth` | `testADeadPlayersHealthStaysDeadOnTheWireAndInItsFile`; scene `death-kill` |
 | `death.completed` | complete a guest's death when a mod's death hook throws: the exception stops at the death, is logged once per origin, and the held items are dropped and the death shown | `DeathFaults` | `testAThrowingDeathHookStillCompletesTheDeath`; scenes `death-mob`, `death-kill` |
@@ -257,6 +267,8 @@ fails when the rule breaks; "gap" means none exists yet.
 | `commands.queue` | run an operator guest's command with the console's at the end of the tick, after the trackers, as the official server queues it | `HostConsole.later` | gold lockstep `players-actions` (tick 8) |
 | `blocks.changes` | batch a tick's block changes per chunk as the official player manager: its first ten distinct blocks and the box of every change, sent as one block, a list, or the box as chunk data with its height rounded out to even rows; a game block's redraw is no change | `ChangedBlocks` | gold lockstep `players-actions` (ticks 4 and 9) |
 | `entities.tracking` | track an entity from the moment it joins the world, in the official tracker's hash order: its watchers at once and when it or a guest moved 4 blocks, by the last place sent and a range of at most the view distance less one chunk; synced data by the game's own change flags; a player's equipment from its world tick, by stack identity | `EntityViews` | gold lockstep `players-actions` (ticks 3, 4 and 153) |
+| `health.sync` | send a guest's health when it changed, after its move's tick and chunk data | `Guest.afterMoveTick` | gold lockstep `players-actions` (tick 5) |
+| `keep-alive.quiet` | send a keep-alive only to a guest that got no packet for 20 ticks | `Host` | gold lockstep `players-actions` (tick 20) |
 
 Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-sessions.md`
 (Regression index). Pack scenes live in Worldline `local/twins/scenes/regressions/mango-v3/`.

@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.packet.PingHostPacket;
-import net.minecraft.network.packet.PlayerHealthPacket;
 import net.minecraft.world.World;
 
 /**
@@ -92,8 +91,23 @@ final class Host {
         }
     }
 
+    /**
+     * Before the world's tick: the world time every 20 ticks, as the official server sends it at the
+     * start of its tick (rule {@code time.sync}).
+     */
+    void sendTimes(long tick) {
+        if (lazuli.loader.adapter.host.TimeSync.due(tick)) {
+            for (Guest g : playing()) {
+                g.sendTime(g.player.world.getTime());
+            }
+        }
+    }
+
     private void tick() {
         ticks++;
+        if (hidden == null) {
+            sendTimes(ticks);
+        }
         for (java.net.Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
                 guests.add(new Guest(this, socket));
@@ -113,19 +127,14 @@ final class Host {
             r.entities.tick();
         }
         for (Guest g : playing()) {
-            g.view.tick(settings.chunksPerTick);
-            g.placeIfFilled();
-            if (g.player.health != g.lastHealth) {
-                g.lastHealth = g.player.health;
-                PlayerHealthPacket health = new PlayerHealthPacket();
-                health.health = lazuli.loader.adapter.host.PlayerHealth.carried(g.player.health);
-                g.send(health);
-            }
-            if (ticks % 20 == 0) {
+            if (ticks - g.lastSent > 20) {
+                // the official server's keep-alive goes only to a connection that has been quiet
                 g.send(new PingHostPacket());
             }
-            g.sendTime(ticks);
             GuestActions.lateBreak(g);
+            // what the tick queued goes out now, not after the writer's idle sleep: the chunk queue a
+            // guest's next move counts is the official server's in step with its ticks
+            g.connection.interrupt();
         }
         console.process();
         if (ticks >= stopAt) {

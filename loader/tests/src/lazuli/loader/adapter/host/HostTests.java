@@ -10,15 +10,9 @@ public final class HostTests {
     private HostTests() {
     }
 
-    /** A connection whose send queue holds the given announcements and whose chunk queue holds {@code waiting} packets. */
+    /** A connection whose chunk queue holds {@code waiting} packets. */
     private static final class FakeLink implements ChunkPacing.Link {
-        final Set<Long> queued = new HashSet<>();
         int waiting;
-
-        @Override
-        public boolean announced(long key) {
-            return !queued.contains(key);
-        }
 
         @Override
         public int waiting() {
@@ -53,16 +47,10 @@ public final class HostTests {
     }
 
     /** A dedicated host draws no world (its renderers would run on the null GL); a LAN host and a guest do. */
-    /** The time goes out every 20 ticks, as the official server sends it, and within 5 ticks of a jump. */
-    public static void testTimeGoesOutEvery20TicksAndAfterAJump() {
-        check(TimeSync.due(40, 1000, -1, 0), "every 20 ticks, before the first send too");
-        check(!TimeSync.due(41, 1000, -1, 0), "nothing to compare before the first send");
-        check(!TimeSync.due(45, 6005, 6000, 40), "a steady clock waits for tick 60");
-        check(!TimeSync.due(44, 9000, 6000, 40), "a jump waits 5 ticks after the last send");
-        check(TimeSync.due(45, 9000, 6000, 40), "a jump goes out 5 ticks after the last send");
-        check(!TimeSync.due(45, 6000, 6000, 40), "a clock that stood still since the last send is no jump");
-        check(!TimeSync.due(50, 6000, 6000, 45), "nor 5 ticks later: no resend every 5 ticks");
-        check(TimeSync.due(50, 6002, 6000, 45), "a clock that moves again off its expected time is a jump");
+    /** The time goes out every 20 ticks, as the official server sends it; a jump waits for the next. */
+    public static void testTimeGoesOutEvery20Ticks() {
+        check(TimeSync.due(40), "every 20 ticks");
+        check(!TimeSync.due(45), "only every 20 ticks: a jump waits for the next");
     }
 
     /**
@@ -155,57 +143,55 @@ public final class HostTests {
         check(!SpawnProtection.refusesBucket(r, false, 117, 50, 100, 50), "a bucket 17 away is not");
     }
 
-    public static void testChunkDataFollowsItsAnnouncementOnALaterTick() {
+    /** Gold lockstep players-actions: the official server announces a new player's square in a spiral. */
+    public static void testALoginAnnouncesTheSquareInTheOfficialSpiral() {
         ChunkPacing pacing = new ChunkPacing(2);
-        FakeLink link = new FakeLink();
-        ChunkPacing.Plan first = pacing.tick(10, -4, 6, link);
-        check(first.announce.size() == 25, "the whole 5x5 square is announced at once: " + first.announce.size());
-        check(first.announce.get(0) == ChunkPacing.key(10, -4), "the guest's own chunk first");
-        check(first.data.isEmpty(), "no data in the tick its chunk is announced");
-        check(pacing.has(ChunkPacing.key(11, -3)) && !pacing.filled(ChunkPacing.key(11, -3)), "announced, not filled");
-        ChunkPacing.Plan second = pacing.tick(10, -4, 6, link);
-        check(second.announce.isEmpty(), "nothing announced twice");
-        check(second.data.size() == ChunkPacing.MAX_IN_FLIGHT, "data waits for the chunk queue: " + second.data.size());
-        check(second.data.get(0) == ChunkPacing.key(10, -4), "the guest's own chunk's data first");
-        check(pacing.filled(ChunkPacing.key(10, -4)), "own chunk filled");
+        List<ChunkPacing.Step> steps = pacing.join(-190.5, 25.5);
+        check(steps.size() == 25, "the whole 5x5 square is announced at once: " + steps.size());
+        long[] spiral = {ChunkPacing.key(-12, 1), ChunkPacing.key(-11, 1), ChunkPacing.key(-11, 2),
+            ChunkPacing.key(-12, 2), ChunkPacing.key(-13, 2), ChunkPacing.key(-13, 1), ChunkPacing.key(-13, 0),
+            ChunkPacing.key(-12, 0), ChunkPacing.key(-11, 0), ChunkPacing.key(-10, 0)};
+        for (int i = 0; i < spiral.length; i++) {
+            check(steps.get(i).key == spiral[i] && steps.get(i).load, "spiral step " + i);
+        }
+        check(ChunkPacing.column(-0.5) == 0, "the column of a truncated coordinate, as the official server's");
     }
 
-    public static void testChunkDataWaitsForItsAnnouncementToLeaveTheSendQueue() {
-        ChunkPacing pacing = new ChunkPacing(1);
+    public static void testEachMoveSendsTheFirstWaitingChunk() {
+        ChunkPacing pacing = new ChunkPacing(2);
         FakeLink link = new FakeLink();
-        pacing.tick(0, 0, 9, link);
-        link.queued.add(ChunkPacing.key(0, 0));
-        ChunkPacing.Plan plan = pacing.tick(0, 0, 9, link);
-        check(!plan.data.contains(ChunkPacing.key(0, 0)), "data sent while its announcement still waits");
-        link.queued.clear();
-        plan = pacing.tick(0, 0, 9, link);
-        check(plan.data.contains(ChunkPacing.key(0, 0)), "data once the announcement left");
+        List<ChunkPacing.Step> steps = pacing.join(8.0, 8.0);
+        check(pacing.has(steps.get(1).key) && !pacing.filled(steps.get(1).key), "announced, not filled");
+        check(pacing.next(link) == steps.get(0).key, "the first announced chunk's data first");
+        check(pacing.next(link) == steps.get(1).key, "then the next, in announcement order");
+        check(pacing.filled(steps.get(0).key), "own chunk filled");
     }
 
     public static void testChunkDataKeepsFewerThanFourPacketsWaiting() {
         ChunkPacing pacing = new ChunkPacing(3);
         FakeLink link = new FakeLink();
-        pacing.tick(0, 0, 49, link);
+        pacing.join(0.0, 0.0);
         link.waiting = 3;
-        check(pacing.tick(0, 0, 49, link).data.size() == 1, "one more chunk while three wait");
+        check(pacing.next(link) != null, "one more chunk while three wait");
         link.waiting = ChunkPacing.MAX_IN_FLIGHT;
-        check(pacing.tick(0, 0, 49, link).data.isEmpty(), "no chunk while four wait");
+        check(pacing.next(link) == null, "no chunk while four wait");
     }
 
     public static void testAChunkThatLeftTheSquareIsUnloadedAndNotSent() {
         ChunkPacing pacing = new ChunkPacing(1);
         FakeLink link = new FakeLink();
-        link.waiting = ChunkPacing.MAX_IN_FLIGHT;
-        pacing.tick(0, 0, 9, link);
-        ChunkPacing.Plan moved = pacing.tick(5, 0, 9, link);
-        check(moved.unload.size() == 9 && moved.announce.size() == 9, "the old square unloads, the new one is announced");
-        link.waiting = 0;
-        ChunkPacing.Plan later = pacing.tick(5, 0, 9, link);
-        for (long k : later.data) {
+        pacing.join(8.0, 8.0);
+        check(pacing.move(14.0, 8.0).isEmpty(), "a move under 8 blocks keeps the square");
+        List<ChunkPacing.Step> moved = pacing.move(88.0, 8.0);
+        int loads = 0;
+        for (ChunkPacing.Step step : moved) {
+            loads += step.load ? 1 : 0;
+        }
+        check(moved.size() == 18 && loads == 9, "the old square unloads, the new one is announced: " + moved.size());
+        for (Long k = pacing.next(link); k != null; k = pacing.next(link)) {
             check(ChunkPacing.x(k) >= 4, "data for a chunk that left: " + ChunkPacing.x(k));
         }
-        ChunkPacing.Plan back = pacing.tick(0, 0, 9, link);
-        check(back.announce.contains(ChunkPacing.key(0, 0)), "a chunk that comes back is announced again");
+        check(pacing.move(8.0, 8.0).get(0).load, "a chunk that comes back is announced again");
     }
 
     public static void testMovesCountOnlyOnceThePlaceIsEchoed() {

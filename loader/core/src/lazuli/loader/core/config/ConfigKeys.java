@@ -50,7 +50,7 @@ public final class ConfigKeys {
         add("host.broadcast", "host.broadcast", "on-off");
         add("host.motd", "host.motd", "string");
         add("host.packet", "host.packet", "integer");
-        add("host.chunks_per_tick", "host.chunks-per-tick", "integer");
+        add("host.chunks_per_move", "host.chunks-per-move", "integer");
         add("host.name", "host.name", "string");
         add("host.unload_chunks", "host.unload-chunks", "on-off");
         add("host.stats_every", "host.stats-every", "integer");

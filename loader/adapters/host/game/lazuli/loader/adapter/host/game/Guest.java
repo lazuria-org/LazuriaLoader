@@ -29,9 +29,6 @@ final class Guest {
     /** Moves in a row with only air around the player (the official flying kick counts them). */
     int floating;
     int lastHealth = Integer.MIN_VALUE;
-    /** The world time last sent to this guest (-1 before the first), and the host tick it went out. */
-    long sentTime = -1;
-    long sentAt;
     int digX;
     int digY = -1;
     int digZ;
@@ -55,8 +52,8 @@ final class Guest {
     int[] menuBlock;
     /** The last place the host put this guest at, until its client confirms it. */
     final Placement placement = new Placement();
-    /** Login or respawn: the place is sent once the chunk the guest stands in has gone out. */
-    boolean placeWhenFilled;
+    /** The host tick at which a packet last went to this guest (the keep-alive's silence). */
+    long lastSent;
     /** The guest's own single-player interaction manager, so its mining state is its own. */
     net.minecraft.client.SurvivalInteractionManager manager;
 
@@ -84,6 +81,7 @@ final class Guest {
 
     void send(Packet packet) {
         if (!closed) {
+            lastSent = host.ticks;
             host.stats.sent(packet);
             connection.send(packet);
         }
@@ -106,36 +104,27 @@ final class Guest {
         send(Logins.position(player));
     }
 
-    /** Login or respawn: no move counts until the place is sent, once the guest's own chunk is out. */
-    void placeWhenFilled() {
-        placement.hold();
-        placeWhenFilled = true;
-    }
-
-    /** Each tick: sends a held place once the chunk under the guest has gone out. */
-    void placeIfFilled() {
-        if (placeWhenFilled && view.filled(net.minecraft.util.math.MathHelper.floor(player.x),
-                net.minecraft.util.math.MathHelper.floor(player.z))) {
-            placeWhenFilled = false;
-            place();
+    /**
+     * What the official server does on each of the guest's moves after its player's tick: the next
+     * waiting chunk's data, then the health when it changed (rules {@code chunks.pacing},
+     * {@code health.sync}).
+     */
+    void afterMoveTick() {
+        view.sendNext(host.settings.chunksPerMove);
+        if (player.health != lastHealth) {
+            lastHealth = player.health;
+            net.minecraft.network.packet.PlayerHealthPacket health = new net.minecraft.network.packet.PlayerHealthPacket();
+            health.health = lazuli.loader.adapter.host.PlayerHealth.carried(player.health);
+            send(health);
         }
     }
 
-    /** Each tick: the world time when {@link lazuli.loader.adapter.host.TimeSync} says it is due. */
-    void sendTime(long ticks) {
-        long now = player.world.getTime();
-        if (lazuli.loader.adapter.host.TimeSync.due(ticks, now, sentTime, sentAt)) {
-            sendTimeNow(ticks, now);
-        }
-    }
 
-    /** The world time {@code time} now (a login, a dimension change), remembered for the jump check. */
-    void sendTimeNow(long ticks, long time) {
+    /** The world time {@code time}: every 20 ticks, at a login, a respawn and a dimension change. */
+    void sendTime(long time) {
         net.minecraft.network.packet.WorldTimePacket packet = new net.minecraft.network.packet.WorldTimePacket();
         packet.time = time;
         send(packet);
-        sentTime = time;
-        sentAt = ticks;
     }
 
     void kick(String reason) {

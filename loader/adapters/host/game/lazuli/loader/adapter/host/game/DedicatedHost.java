@@ -92,6 +92,7 @@ public final class DedicatedHost extends Minecraft {
             lazuli.loader.core.Hooks.fire(lazuli.loader.spi.Lifecycle.CLIENT_TICK, this);
             return;
         }
+        Host.running.sendTimes(Host.running.ticks + 1);
         world.difficulty = options.difficulty;
         world.setAllowedMobSpawns(options.difficulty > 0, true);
         world.tick();

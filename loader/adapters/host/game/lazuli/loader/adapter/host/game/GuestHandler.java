@@ -65,6 +65,9 @@ final class GuestHandler extends PacketHandler {
     public void handlePlayerMove(PlayerMovePacket packet) {
         if (playing()) {
             GuestMotion.moved(guest, packet);
+            if (playing()) {
+                guest.view.moved();
+            }
         }
     }
 

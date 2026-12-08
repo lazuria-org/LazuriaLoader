@@ -13,7 +13,10 @@ import net.minecraft.network.packet.SpawnPointPacket;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
-/** Joining, respawning and leaving, in the order the original server sends things. */
+/**
+ * Joining, respawning and leaving, in the order the original server sends things (rule
+ * {@code login.order}).
+ */
 final class Logins {
     private final Host host;
     /** A guest's death whose mod hook throws: completed, logged once per origin. */
@@ -65,13 +68,14 @@ final class Logins {
         }
         g.send(SyncPacket.hello(host.registry));
         sendWorldState(g, world);
+        host.console.broadcast("§e" + g.name + " joined the game.", false, g);
         world.addEntity(player);
-        g.placeWhenFilled();
-        g.view.tick(host.settings.chunksPerTick);
+        g.view.join();
+        g.place();
+        g.sendTime(world.getTime());
         player.listen(player.playerMenu);
         host.log(g.name + " [/" + g.address + "] logged in with entity id " + player.networkId + " at ("
                 + player.x + ", " + EntityViews.feet(player) + ", " + player.z + ")");
-        host.console.broadcast("§e" + g.name + " joined the game.", false, g);
     }
 
     private String refusal(Guest g) {
@@ -93,7 +97,7 @@ final class Logins {
 
     /** The time and rain of the world the guest logs in to, as the official server sends its player's world's. */
     private void sendWorldState(Guest g, World world) {
-        g.sendTimeNow(host.ticks, world.getTime());
+        g.sendTime(world.getTime());
         if (world.isRaining()) {
             GameEventPacket rain = new GameEventPacket();
             rain.event = 1;
@@ -118,7 +122,9 @@ final class Logins {
     /**
      * The official server's new player: near the world spawn, up to 10 blocks off on each axis, on the
      * top solid block of a column that keeps the spawn's z (the official server picks the column's z
-     * before it moves z, a quirk kept), then raised while it would stand in a block.
+     * before it moves z, a quirk kept), then raised while it would stand in a block. Its feet are a
+     * player's eye height above that block, as the official server places them (it sets the place
+     * before it zeroes the player's eye offset), so a new player appears in the air and lands.
      */
     private void placeAtSpawn(GuestPlayer player) {
         World world = host.world;
@@ -131,9 +137,10 @@ final class Logins {
             y = topSolid(world, x, z);
             z += player.random.nextInt(20) - 10;
         }
-        player.setPositionAndAngles(x + 0.5, y, z + 0.5, 0.0f, 0.0f);
-        while (y < 127 && !world.getCollisions(player, player.shape).isEmpty()) {
-            player.setPositionAndAngles(x + 0.5, ++y, z + 0.5, 0.0f, 0.0f);
+        double feet = (double) y + player.eyeHeight;
+        player.setPositionAndAngles(x + 0.5, feet, z + 0.5, 0.0f, 0.0f);
+        while (feet < 127 && !world.getCollisions(player, player.shape).isEmpty()) {
+            player.setPositionAndAngles(x + 0.5, ++feet, z + 0.5, 0.0f, 0.0f);
         }
     }
 
@@ -161,12 +168,14 @@ final class Logins {
      */
     void respawn(Guest g) {
         GuestPlayer old = g.player;
-        old.world.removeEntity(old);
         Realms.Realm left = host.realms.of(old.world);
         if (left != null) {
-            left.entities.forget(g);
+            left.entities.unwatchAll(g);
             left.entities.remove(old);
         }
+        g.view.leave();
+        DimensionTravel.leave(host, old, old.world);
+        old.removed = true;
         GuestPlayer player = GuestPlayer.create(host.mc, host.world, g);
         // the official server's respawned player keeps the entity id, which the guest's client keeps too
         player.networkId = old.networkId;
@@ -184,13 +193,12 @@ final class Logins {
             }
         }
         g.player = player;
-        if (old.world != host.world) {
-            g.view.reset();
-        }
         g.lastHealth = Integer.MIN_VALUE;
         g.send(new PlayerRespawnPacket((byte) host.world.dimension.id));
+        g.place();
+        sendWorldState(g, host.world);
+        g.view.join();
         host.world.addEntity(player);
-        g.placeWhenFilled();
         player.listen(player.playerMenu);
     }
 

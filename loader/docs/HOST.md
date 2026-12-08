@@ -25,7 +25,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.discover` | `false` | listen for LAN announcements; logs each host and fills the multiplayer address field |
 | `host.broadcast`, `host.motd` | `true`, `"A lazuli-loader world"` | LAN announcement, `[MOTD]motd[/MOTD][AD]port[/AD]` to UDP 4445 of 224.0.2.60, the LAN broadcast address and this machine, every 1.5 s |
 | `host.packet` | `209` | packet id of the host side channel; must be free on every peer |
-| `host.chunks_per_tick` (`host.chunks-per-tick`) | `6` | chunks sent to a guest per tick |
+| `host.chunks_per_move` (`host.chunks-per-move`) | `1` | chunks' data sent to a guest on each of its moves (the official server sends one) |
 | `host.name` | `"Host"` | dedicated host: the client player's name |
 | `host.unload_chunks` | `true` | unload chunks single player would keep frozen (below) |
 | `host.stats_every` | `1200` | ticks between load lines in the log; `0` for none |

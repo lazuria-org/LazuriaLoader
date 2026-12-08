@@ -2,42 +2,50 @@ package lazuli.loader.adapter.host;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Which chunks one guest gets, and when, in the original server's order: a chunk is announced
- * (the guest's client makes an empty chunk) as soon as it enters the guest's square, and its data
- * follows later, nearest first, only once the announcement left the connection's send queue and
- * while fewer than {@link #MAX_IN_FLIGHT} packets wait in the queue that chunk data shares. Chunk
- * data travels in a slower queue than the announcement; sent together, the data could overtake
- * its own announcement and land on no chunk, and the guest would keep an empty chunk there.
+ * Which chunks one guest has, and when their data goes, as the official server's player manager
+ * decides it. A login announces the guest's square in the official spiral from its own chunk; a
+ * move of 8 blocks or more from where the square was last laid out (into another chunk) announces
+ * the cells that entered it and unloads the cells that left, cell by cell along x. Every announced
+ * chunk waits in one queue in announcement order; each of the guest's moves (once its client has
+ * echoed its place) sends the first one's data, while fewer than {@link #MAX_IN_FLIGHT} packets wait
+ * in the connection's chunk queue. A chunk's column is the truncated block coordinate shifted, as
+ * there ({@code (int) x >> 4}). A chunk's data so goes at least one move after its announcement,
+ * which travels in the faster queue: it cannot overtake it.
  */
 public final class ChunkPacing {
     /** Chunk data packets the original server lets wait in a connection's queue before sending another. */
     public static final int MAX_IN_FLIGHT = 4;
+    /** The spiral's steps: +x, +z, -x, -z. */
+    private static final int[][] STEPS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
     /** What the connection tells the pacing. */
     public interface Link {
-        /** Whether the announcement of this chunk has left the send queue. */
-        boolean announced(long key);
-
         /** Packets waiting in the queue chunk data shares. */
         int waiting();
     }
 
-    /** One tick's work, each list nearest first. */
-    public static final class Plan {
-        public final List<Long> unload = new ArrayList<>();
-        public final List<Long> announce = new ArrayList<>();
-        public final List<Long> data = new ArrayList<>();
+    /** One announcement ({@code load}) or unload of a chunk, in the order they go out. */
+    public static final class Step {
+        public final long key;
+        public final boolean load;
+
+        Step(long key, boolean load) {
+            this.key = key;
+            this.load = load;
+        }
     }
 
     private final int radius;
     private final Set<Long> announced = new HashSet<>();
-    private final Set<Long> awaitingData = new LinkedHashSet<>();
+    /** Announced chunks whose data has not gone out, in announcement order. */
+    private final List<Long> awaitingData = new ArrayList<>();
+    private boolean joined;
+    private double managedX;
+    private double managedZ;
 
     public ChunkPacing(int radius) {
         this.radius = radius;
@@ -55,10 +63,9 @@ public final class ChunkPacing {
         return (int) key;
     }
 
-    /** Forgets every chunk: the guest's client dropped its world. */
-    public void reset() {
-        announced.clear();
-        awaitingData.clear();
+    /** The official server's chunk column of a block coordinate. */
+    public static int column(double coordinate) {
+        return (int) coordinate >> 4;
     }
 
     /** Whether the guest's client has this chunk (announced; its data may still be on the way). */
@@ -71,55 +78,124 @@ public final class ChunkPacing {
         return announced.contains(key) && !awaitingData.contains(key);
     }
 
-    /**
-     * For a guest in chunk ({@code cx}, {@code cz}): chunks that left the square are unloaded,
-     * every chunk that entered it is announced, and up to {@code budget} announced chunks get
-     * their data.
-     */
-    public Plan tick(int cx, int cz, int budget, Link link) {
-        Plan plan = new Plan();
-        for (Iterator<Long> it = announced.iterator(); it.hasNext();) {
-            long k = it.next();
-            if (Math.abs(x(k) - cx) > radius || Math.abs(z(k) - cz) > radius) {
-                it.remove();
-                awaitingData.remove(k);
-                plan.unload.add(k);
-            }
-        }
-        List<Long> square = square(cx, cz);
-        for (long k : square) {
-            if (announced.add(k)) {
-                awaitingData.add(k);
-                plan.announce.add(k);
-            }
-        }
-        Set<Long> fresh = new HashSet<>(plan.announce);
-        int waiting = link.waiting();
-        for (long k : square) {
-            if (plan.data.size() >= budget || waiting >= MAX_IN_FLIGHT) {
-                break;
-            }
-            if (awaitingData.contains(k) && !fresh.contains(k) && link.announced(k)) {
-                awaitingData.remove(k);
-                plan.data.add(k);
-                waiting++;
-            }
-        }
-        return plan;
+    /** Whether the guest has a square (from its login or respawn until it leaves). */
+    public boolean joined() {
+        return joined;
     }
 
-    /** The guest's square, ring by ring from its own chunk. */
-    private List<Long> square(int cx, int cz) {
-        List<Long> out = new ArrayList<>();
-        for (int ring = 0; ring <= radius; ring++) {
-            for (int x = cx - ring; x <= cx + ring; x++) {
-                for (int z = cz - ring; z <= cz + ring; z++) {
-                    if (Math.max(Math.abs(x - cx), Math.abs(z - cz)) == ring) {
-                        out.add(key(x, z));
-                    }
+    /** The guest joins at ({@code x}, {@code z}): its square, announced in the official spiral. */
+    public List<Step> join(double x, double z) {
+        List<Step> out = new ArrayList<>();
+        int cx = column(x);
+        int cz = column(z);
+        managedX = x;
+        managedZ = z;
+        joined = true;
+        int step = 0;
+        int dx = 0;
+        int dz = 0;
+        announce(cx, cz, out);
+        for (int length = 1; length <= radius * 2; length++) {
+            for (int side = 0; side < 2; side++) {
+                int[] d = STEPS[step++ % 4];
+                for (int i = 0; i < length; i++) {
+                    dx += d[0];
+                    dz += d[1];
+                    announce(cx + dx, cz + dz, out);
                 }
             }
         }
+        int[] d = STEPS[step % 4];
+        for (int i = 0; i < radius * 2; i++) {
+            dx += d[0];
+            dz += d[1];
+            announce(cx + dx, cz + dz, out);
+        }
         return out;
+    }
+
+    /**
+     * The guest stands at ({@code x}, {@code z}): once it is 8 blocks or more from where its square was
+     * laid out and in another chunk, the cells that entered the square are announced and the cells
+     * that left it unloaded.
+     */
+    public List<Step> move(double x, double z) {
+        List<Step> out = new ArrayList<>();
+        double mx = managedX - x;
+        double mz = managedZ - z;
+        if (!joined || mx * mx + mz * mz < 64.0) {
+            return out;
+        }
+        int cx = column(x);
+        int cz = column(z);
+        int ox = column(managedX);
+        int oz = column(managedZ);
+        int sx = cx - ox;
+        int sz = cz - oz;
+        if (sx == 0 && sz == 0) {
+            return out;
+        }
+        for (int x1 = cx - radius; x1 <= cx + radius; x1++) {
+            for (int z1 = cz - radius; z1 <= cz + radius; z1++) {
+                if (!inSquare(x1, z1, ox, oz)) {
+                    announce(x1, z1, out);
+                }
+                if (!inSquare(x1 - sx, z1 - sz, cx, cz)) {
+                    unload(x1 - sx, z1 - sz, out);
+                }
+            }
+        }
+        managedX = x;
+        managedZ = z;
+        return out;
+    }
+
+    /** The guest leaves its square (a respawn, a dimension change): every chunk of it unloads, along x. */
+    public List<Step> leave() {
+        List<Step> out = new ArrayList<>();
+        if (joined) {
+            int cx = column(managedX);
+            int cz = column(managedZ);
+            for (int x1 = cx - radius; x1 <= cx + radius; x1++) {
+                for (int z1 = cz - radius; z1 <= cz + radius; z1++) {
+                    unload(x1, z1, out);
+                }
+            }
+        }
+        joined = false;
+        announced.clear();
+        awaitingData.clear();
+        return out;
+    }
+
+    /**
+     * A move of the guest's: the first chunk waiting for its data, which leaves the queue, or none
+     * while {@link #MAX_IN_FLIGHT} packets wait in the chunk queue.
+     */
+    public Long next(Link link) {
+        if (awaitingData.isEmpty() || link.waiting() >= MAX_IN_FLIGHT) {
+            return null;
+        }
+        return awaitingData.remove(0);
+    }
+
+    private boolean inSquare(int x1, int z1, int cx, int cz) {
+        return Math.abs(x1 - cx) <= radius && Math.abs(z1 - cz) <= radius;
+    }
+
+    private void announce(int chunkX, int chunkZ, List<Step> out) {
+        long k = key(chunkX, chunkZ);
+        if (announced.add(k)) {
+            awaitingData.add(k);
+            out.add(new Step(k, true));
+        }
+    }
+
+    private void unload(int chunkX, int chunkZ, List<Step> out) {
+        long k = key(chunkX, chunkZ);
+        if (announced.remove(k)) {
+            awaitingData.remove(k);
+            out.add(new Step(k, false));
+        }
     }
 }

@@ -96,6 +96,9 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
                 Hooks.fire(GUEST_TICK, this, guest.host.mc);
             }
         });
+        if (guest.player == this) {
+            guest.afterMoveTick();
+        }
     }
 
     @Override
