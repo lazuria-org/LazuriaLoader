@@ -291,7 +291,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void addMessage(String message) {
-        guest.send(new ChatMessagePacket(message));
+        guest.send(new ChatMessagePacket(net.minecraft.locale.Language.getInstance().translate(message)));
     }
 
     @Override

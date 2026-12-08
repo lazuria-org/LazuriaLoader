@@ -742,3 +742,10 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestBody.java
 patterns = [
     "new net.minecraft.network.packet.StatPacket()",
 ]
+
+[responsibility.chat.translated]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+patterns = [
+    "net.minecraft.locale.Language.getInstance().translate(",
+]

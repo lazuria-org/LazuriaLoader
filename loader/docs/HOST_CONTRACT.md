@@ -271,6 +271,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `keep-alive.quiet` | send a keep-alive only to a guest that got no packet for 20 ticks | `Host` | gold lockstep `players-actions` (tick 20) |
 | `guest.server-player` | give a guest's player the official server's player's body: its y is its feet (it keeps none of the client's eye offset), its eyes 1.62 above them, and its motion its own physics' between moves | `GuestPlayer` | gold lockstep `players-actions` (ticks 3 and 76), `mp-blocks-fire-redstone-tail4` (tick 6) |
 | `stats.sync` | send each statistic a guest's player gains that its client does not count itself, in steps of at most 100 | `GuestBody.stat` | gold lockstep `players-actions` (tick 76) |
+| `chat.translated` | translate a message the game addresses to a guest's player, as the official server does | `GuestPlayer.addMessage` | gold lockstep `mp-blocks-redstone-tail2` |
 | `motion.wrong` | check a guest's move from its last place after its tick, as the official server: over 10 blocks kicks (`You moved too quickly :( (Hacking?)`); a move that ends over a quarter block sideways off the place sent, or inside a block, from a free place, sends it back | `GuestMotion.refused` | gold lockstep `mp-blocks-tail3` (tick 14), `players-actions` (tick 209) |
 
 Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-sessions.md`
