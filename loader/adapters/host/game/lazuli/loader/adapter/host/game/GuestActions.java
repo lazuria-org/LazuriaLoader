@@ -44,14 +44,14 @@ final class GuestActions {
             g.digY = y;
             g.digZ = z;
             g.digStart = host.ticks;
-            host.as(p, () -> manager.startMiningBlock(x, y, z, face));
+            breaking(g, x, y, z, () -> manager.startMiningBlock(x, y, z, face));
         } else if (action == 2) {
             boolean same = g.digX == x && g.digY == y && g.digZ == z;
             int id = p.world.getBlock(x, y, z);
             Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
             float speed = block == null ? 1.0f : block.getMiningSpeed(p);
             if (same && block != null && speed * (host.ticks - g.digStart + 1) >= 0.7f) {
-                host.as(p, () -> manager.finishMiningBlock(x, y, z, face));
+                breaking(g, x, y, z, () -> manager.finishMiningBlock(x, y, z, face));
             } else if (same && block != null) {
                 // the official server keeps a dig finished early and breaks the block once its time is up;
                 // meanwhile the guest gets the block back, as there
@@ -61,6 +61,19 @@ final class GuestActions {
                 g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             }
             g.digY = -1;
+        }
+    }
+
+    /**
+     * A dig step in the guest's player context; when it broke the block, the guest gets the block's
+     * new state at once, as the official server's harvest ends (rule {@code dig.harvest-echo}).
+     */
+    private static void breaking(Guest g, int x, int y, int z, Runnable step) {
+        World world = g.player.world;
+        int before = world.getBlock(x, y, z);
+        g.host.as(g.player, step);
+        if (world.getBlock(x, y, z) != before) {
+            g.sendBlocks(WorldChanges.block(world, x, y, z));
         }
     }
 
@@ -101,11 +114,11 @@ final class GuestActions {
         if (Block.BY_ID[id].getMiningSpeed(p) * (g.host.ticks - g.digStart + 1) >= 1.0f) {
             g.lateBreak = null;
             SurvivalInteractionManager manager = manager(g);
-            g.host.as(p, () -> manager.finishMiningBlock(b[0], b[1], b[2], b[3]));
+            breaking(g, b[0], b[1], b[2], () -> manager.finishMiningBlock(b[0], b[1], b[2], b[3]));
         }
     }
 
-    static void use(Guest g, int x, int y, int z, int face) {
+    static void use(Guest g, int x, int y, int z, int face, ItemStack predicted) {
         GuestPlayer p = g.player;
         Host host = g.host;
         World world = p.world;
@@ -128,7 +141,30 @@ final class GuestActions {
         int slot = p.inventory.selectedSlot;
         ItemStack after = p.inventory.items[slot];
         p.inventory.items[slot] = after != null && after.size <= 0 ? null : ItemStack.copyOf(after);
-        p.menu.updateListeners();
+        // as the official server: the use's changes are the client's own prediction and are not echoed;
+        // only the held stack goes out, when it is not what the client said it held (rule menus.use-echo)
+        p.quantityOnly = true;
+        try {
+            p.menu.updateListeners();
+        } finally {
+            p.quantityOnly = false;
+        }
+        ItemStack now = p.inventory.items[slot];
+        if (!ItemStack.matches(now, predicted)) {
+            g.send(GuestMenus.slotPacket(p.menu.networkId, heldSlot(p, slot), now));
+        }
+    }
+
+    /** The menu slot that shows the inventory's held slot: its stack's, else the player menu's hotbar slot. */
+    private static int heldSlot(GuestPlayer p, int slot) {
+        ItemStack held = p.inventory.items[slot];
+        for (Object o : p.menu.slots) {
+            net.minecraft.inventory.slot.InventorySlot s = (net.minecraft.inventory.slot.InventorySlot) o;
+            if (held != null && s.getItem() == held) {
+                return s.index;
+            }
+        }
+        return 36 + slot;
     }
 
     static void interact(Guest g, int targetId, int action) {

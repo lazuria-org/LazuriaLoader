@@ -273,6 +273,8 @@ fails when the rule breaks; "gap" means none exists yet.
 | `stats.sync` | send each statistic a guest's player gains that its client does not count itself, in steps of at most 100 | `GuestBody.stat` | gold lockstep `players-actions` (tick 76) |
 | `chat.translated` | translate a message the game addresses to a guest's player, as the official server does | `GuestPlayer.addMessage` | gold lockstep `mp-blocks-redstone-tail2` |
 | `motion.wrong` | check a guest's move from its last place after its tick, as the official server: over 10 blocks kicks (`You moved too quickly :( (Hacking?)`); a move that ends over a quarter block sideways off the place sent, or inside a block, from a free place, sends it back | `GuestMotion.refused` | gold lockstep `mp-blocks-tail3` (tick 14), `players-actions` (tick 209) |
+| `menus.use-echo` | after a guest's use (an item, a block) or an accepted click, echo none of the slot or cursor changes its client predicted; after a use, send the held stack only when it is not the one the client said it held | `GuestActions.use` | gold lockstep `players-actions` (ticks 96 and 110) |
+| `dig.harvest-echo` | send a guest the block it dug out as soon as its dig breaks it, and its break effect only to the others nearby | `GuestActions` | gold lockstep `players-actions` (tick 103) |
 
 Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-sessions.md`
 (Regression index). Pack scenes live in Worldline `local/twins/scenes/regressions/mango-v3/`.

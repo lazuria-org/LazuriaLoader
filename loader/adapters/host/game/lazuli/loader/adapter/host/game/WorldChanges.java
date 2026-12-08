@@ -123,6 +123,10 @@ final class WorldChanges implements WorldEventListener {
     /** A world event (sounds and particles of doors, records, breaking): guests within 64 blocks but its player. */
     @Override
     public void doEvent(PlayerEntity player, int event, int x, int y, int z, int data) {
+        if (player == null && event == 2001 && host.context != null) {
+            // a guest's dig: single player's interaction names no player, the official server names the digger
+            player = host.context;
+        }
         WorldEventPacket packet = new WorldEventPacket();
         packet.event = event;
         packet.x = x;

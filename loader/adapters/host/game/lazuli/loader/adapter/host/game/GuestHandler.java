@@ -83,7 +83,7 @@ final class GuestHandler extends PacketHandler {
     @Override
     public void handlePlayerUse(PlayerUsePacket packet) {
         if (playing()) {
-            GuestActions.use(guest, packet.x, packet.y, packet.z, packet.face);
+            GuestActions.use(guest, packet.x, packet.y, packet.z, packet.face, packet.itemInHand);
         }
     }
 

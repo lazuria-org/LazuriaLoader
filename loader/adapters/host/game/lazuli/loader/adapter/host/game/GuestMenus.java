@@ -41,10 +41,10 @@ final class GuestMenus {
         g.host.as(p, () -> result[0] = menu.onClickSlot(packet.slot, packet.clickData, packet.quickMove, p));
         if (WireStacks.same(packet.item, result[0])) {
             g.send(new InventoryMenuConfirmPacket(packet.menuId, packet.interactionId, true));
+            // the client predicted the click: neither its slots nor its cursor are echoed (rule menus.use-echo)
             p.quantityOnly = true;
             menu.updateListeners();
             p.quantityOnly = false;
-            sendCursor(p);
         } else {
             refuse(g, packet);
         }

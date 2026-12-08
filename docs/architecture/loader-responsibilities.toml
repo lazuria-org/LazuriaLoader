@@ -749,3 +749,17 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.ja
 patterns = [
     "net.minecraft.locale.Language.getInstance().translate(",
 ]
+
+[responsibility.menus.use-echo]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java"
+methods = [
+    "heldSlot",
+]
+
+[responsibility.dig.harvest-echo]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java"
+methods = [
+    "breaking",
+]
