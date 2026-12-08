@@ -53,7 +53,17 @@ final class HostConsole {
         }
     }
 
+    /** Commands players issued this tick, run with the console's at the end of the tick. */
+    private final java.util.Queue<Runnable> queued = new java.util.ArrayDeque<>();
+
+    void later(Runnable command) {
+        queued.add(command);
+    }
+
     void process() {
+        for (Runnable command; (command = queued.poll()) != null;) {
+            command.run();
+        }
         if (host.ticks % 20 == 0) {
             List<String> names = new ArrayList<>();
             for (Guest g : host.playing()) {

@@ -113,7 +113,8 @@ final class HostCommands {
             }
         } else if (source.op()) {
             host.log(source.name() + " issued server command: " + line);
-            console.run(source, line);
+            // the official server queues an op's command with the console's, run after the tick's trackers
+            host.console.later(() -> console.run(source, line));
         } else {
             host.log(source.name() + " tried command: " + line);
         }
