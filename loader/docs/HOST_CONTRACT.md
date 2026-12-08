@@ -1,12 +1,12 @@
 # Host contract
 
-This page is the contract of the lazuli-loader host: what the host decides, what a guest may predict,
-and every byte and rule the host adds to the Beta 1.7.3 protocol. Read it before you fix or extend the
-host or the guest side, and cite its rule ids in every host fix commit ([Citing a rule](#citing-a-rule-in-a-fix)).
+What the lazuli-loader host decides, what a guest may predict, and every byte and rule the host adds
+to the Beta 1.7.3 protocol. Read it before you fix or extend the host or the guest side, and cite its
+rule ids in every host fix commit ([Citing a rule](#citing-a-rule-in-a-fix)).
 
 The host is the `hosting` adapter in `loader/adapters/host` plus wide ids in `loader/adapters/wideids`.
-[HOST.md](HOST.md) is the user guide (settings, commands, console); this page is the reference for
-people changing the code. Where the two disagree, the code and this page win, and HOST.md is the bug.
+[HOST.md](HOST.md) is the user guide (settings, commands, console). Where the two disagree, the code
+and this contract win, and HOST.md is the bug.
 
 ## Authority
 
