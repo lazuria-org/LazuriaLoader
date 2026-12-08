@@ -196,7 +196,9 @@ final class GuestReplay {
 
     /** A removal during a replay: kept for the player and for what the replay itself spawned. */
     static boolean removeMuted(Object entity) {
-        return entity != player && !OWNED.contains(entity) && muted();
+        // an item whose stack the replay's player took is a pickup, the host's own: its removal stays
+        return entity != player && !OWNED.contains(entity) && !(entity instanceof ItemEntity
+                && (((ItemEntity) entity).item == null || ((ItemEntity) entity).item.size <= 0)) && muted();
     }
 
     /** A sound during a replay: played for the replayed guest only. */
