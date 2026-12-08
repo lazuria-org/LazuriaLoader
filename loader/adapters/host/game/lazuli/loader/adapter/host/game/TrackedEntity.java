@@ -28,8 +28,10 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * One entity in the host's tracker, as the original server's tracked entity keeps it: its range,
- * update interval and whether its velocity travels, by kind; who watches it; and the last place,
- * angles and velocity sent, from which the next update's packets follow.
+ * update interval and whether its velocity travels, by kind; who watches it; the last place,
+ * angles and velocity sent, from which the next update's packets follow; and where it was when its
+ * watchers were last worked out. Like the original's, it hashes and equals by the entity's id, so
+ * a hash set of them iterates in the original tracker's order.
  */
 final class TrackedEntity {
     final Entity entity;
@@ -50,9 +52,12 @@ final class TrackedEntity {
     private final int[] now = new int[5];
     private boolean moved;
     private boolean turned;
-    byte[] data;
     int vehicle = -1;
-    final int[] equipment = new int[10];
+    /** Where the watchers were last worked out; none before the first update. */
+    private boolean scanned;
+    private double scanX;
+    private double scanY;
+    private double scanZ;
 
     TrackedEntity(Entity entity) {
         this.entity = entity;
@@ -112,6 +117,43 @@ final class TrackedEntity {
             return new int[] {160, Integer.MAX_VALUE, 0};
         }
         return new int[] {160, 3, 1};
+    }
+
+    @Override
+    public int hashCode() {
+        return entity.networkId;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof TrackedEntity && ((TrackedEntity) other).entity.networkId == entity.networkId;
+    }
+
+    /** The last place sent, in blocks: the original works out watchers from it. */
+    double sentX() {
+        return lastX / 32.0;
+    }
+
+    double sentZ() {
+        return lastZ / 32.0;
+    }
+
+    /**
+     * Whether the watchers are due again: at the first update, and whenever the entity moved more than
+     * 4 blocks from where they were last worked out.
+     */
+    boolean rescan() {
+        double dx = entity.x - scanX;
+        double dy = entity.y - scanY;
+        double dz = entity.z - scanZ;
+        if (scanned && dx * dx + dy * dy + dz * dz <= 16.0) {
+            return false;
+        }
+        scanned = true;
+        scanX = entity.x;
+        scanY = entity.y;
+        scanZ = entity.z;
+        return true;
     }
 
     /** Counts a tick; whether this tick is an update, as the original counts them per entity. */
@@ -209,5 +251,26 @@ final class TrackedEntity {
         velocity[1] = entity.velocityY;
         velocity[2] = entity.velocityZ;
         return new EntityVelocityPacket(entity.networkId, velocity[0], velocity[1], velocity[2]);
+    }
+
+    /**
+     * The synced data changed since the last look, as the original's: every entry not yet sent in a
+     * data packet or changed since, in id order, or null when nothing changed. The entries' and the
+     * data's own change flags are the ones the game keeps.
+     */
+    @SuppressWarnings("unchecked")
+    static java.util.List<Object> changedData(net.minecraft.entity.data.SyncedData data) {
+        if (!(Boolean) lazuli.loader.hooks.b173.Access.synced_data_dirty(data)) {
+            return null;
+        }
+        java.util.List<Object> out = new java.util.ArrayList<>();
+        for (Object entry : ((java.util.Map<Object, Object>) lazuli.loader.hooks.b173.Access.synced_data_entries(data)).values()) {
+            if ((Boolean) lazuli.loader.hooks.b173.Access.synced_data_entry_dirty(entry)) {
+                lazuli.loader.hooks.b173.Access.synced_data_entry_dirty_set(entry, Boolean.FALSE);
+                out.add(entry);
+            }
+        }
+        lazuli.loader.hooks.b173.Access.synced_data_dirty_set(data, Boolean.FALSE);
+        return out;
     }
 }

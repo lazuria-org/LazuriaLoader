@@ -256,6 +256,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `world.explosion` | break an explosion's blocks as the official server (a dedicated host draws no particles) and send it to each guest within 64 blocks, with no host sound | `HostExplosions` | gold lockstep `arrow-explosion` |
 | `commands.queue` | run an operator guest's command with the console's at the end of the tick, after the trackers, as the official server queues it | `HostConsole.later` | gold lockstep `players-actions` (tick 8) |
 | `blocks.changes` | batch a tick's block changes per chunk as the official player manager: its first ten distinct blocks and the box of every change, sent as one block, a list, or the box as chunk data with its height rounded out to even rows; a game block's redraw is no change | `ChangedBlocks` | gold lockstep `players-actions` (ticks 4 and 9) |
+| `entities.tracking` | track an entity from the moment it joins the world, in the official tracker's hash order: its watchers at once and when it or a guest moved 4 blocks, by the last place sent and a range of at most the view distance less one chunk; synced data by the game's own change flags; a player's equipment from its world tick, by stack identity | `EntityViews` | gold lockstep `players-actions` (ticks 3, 4 and 153) |
 
 Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-sessions.md`
 (Regression index). Pack scenes live in Worldline `local/twins/scenes/regressions/mango-v3/`.

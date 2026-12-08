@@ -52,6 +52,9 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         return player;
     }
 
+    /** The equipment stacks last sent to watchers, compared by identity as the official server does. */
+    private final net.minecraft.item.ItemStack[] shownEquipment = new net.minecraft.item.ItemStack[5];
+
     private GuestPlayer(Minecraft minecraft, World world, Guest guest) {
         super(minecraft, world, new Session(guest.name, "-"), world.dimension.id);
         this.guest = guest;
@@ -59,13 +62,24 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         this.name = guest.name;
     }
 
-    /** The world's tick: menus only. Movement, pickups and damage timers tick with the guest's packets. */
+    /**
+     * The world's tick: menus, then the equipment its watchers see, as the official server's player
+     * tick sends it: a slot whose stack is another object than the one last sent goes out. Movement,
+     * pickups and damage timers tick with the guest's packets.
+     */
     @Override
     public void tick() {
         menu.updateListeners();
         if (menu != playerMenu && !menu.isValid(this)) {
             closeMenu();
             guest.send(new net.minecraft.network.packet.CloseInventoryMenuPacket(0));
+        }
+        for (int slot = 0; slot < shownEquipment.length; slot++) {
+            net.minecraft.item.ItemStack stack = EntityViews.stack(this, slot);
+            if (stack != shownEquipment[slot]) {
+                shownEquipment[slot] = stack;
+                guest.realm().entities.toWatchers(this, EntityViews.equipment(this, slot), false);
+            }
         }
     }
 

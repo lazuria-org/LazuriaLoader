@@ -1,18 +1,13 @@
 package lazuli.loader.adapter.host.game;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lazuli.loader.hooks.b173.Access;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.EntityDataPacket;
@@ -26,15 +21,21 @@ import net.minecraft.network.packet.RideEntityPacket;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * The host's entity tracker: which guest sees which entity, by the original tracker's range and
- * update interval per kind ({@link TrackedEntity}). A guest gets the spawn when the entity comes in
- * range, then relative moves and looks (a teleport now and then), velocity, synced data, rider and
- * equipment changes, and the removal.
+ * The host's entity tracker, as the original server's: which guest sees which entity, by the original
+ * tracker's range (at most the view distance less one chunk) and update interval per kind
+ * ({@link TrackedEntity}). An entity is tracked the moment it joins the world: the guests in range get
+ * its spawn at once, and a joining guest gets the spawn of every entity in its range. Each tick, in
+ * the original's hash order, an entity that moved 4 blocks since its watchers were worked out has
+ * them worked out again, and on its interval its moves, velocity, synced data, rider and equipment
+ * go out; then every entity is checked against each guest that so moved. A guest is in range of the
+ * last place sent of the entity (rule {@code entities.tracking}).
  */
 final class EntityViews {
     private final Host host;
     private final net.minecraft.world.World world;
-    private final Map<Integer, TrackedEntity> tracked = new LinkedHashMap<>();
+    private final Map<Integer, TrackedEntity> byId = new HashMap<>();
+    /** The tracked entities in the original tracker's iteration order (a hash set by entity id). */
+    private final Set<TrackedEntity> tracked = new HashSet<>();
 
     EntityViews(Host host, net.minecraft.world.World world) {
         this.host = host;
@@ -46,61 +47,81 @@ final class EntityViews {
         return e instanceof PlayerEntity ? e.y - e.eyeHeight : e.y;
     }
 
+    /** An entity joins the world: tracked, and seen at once by the guests in range. */
     void add(Entity e) {
-        if (e != host.hidden && !tracked.containsKey(e.networkId)) {
-            tracked.put(e.networkId, new TrackedEntity(e));
+        if (e == host.hidden || byId.containsKey(e.networkId)) {
+            return;
+        }
+        TrackedEntity t = new TrackedEntity(e);
+        byId.put(e.networkId, t);
+        tracked.add(t);
+        for (Guest g : guests()) {
+            watch(t, g);
+        }
+        if (e instanceof GuestPlayer) {
+            for (TrackedEntity other : new ArrayList<>(tracked)) {
+                watch(other, ((GuestPlayer) e).guest);
+            }
         }
     }
 
     /** Drops an entity's view; a respawned player that took the id over keeps its own. */
     void remove(Entity e) {
-        TrackedEntity t = tracked.get(e.networkId);
+        TrackedEntity t = byId.remove(e.networkId);
         if (t != null && t.entity == e) {
-            tracked.remove(e.networkId);
+            tracked.remove(t);
             RemoveEntityPacket packet = removal(e.networkId);
             for (Guest g : t.watchers) {
                 g.send(packet);
             }
+        } else if (t != null) {
+            byId.put(e.networkId, t);
         }
     }
 
     Entity byId(int id) {
-        TrackedEntity t = tracked.get(id);
+        TrackedEntity t = byId.get(id);
         return t == null ? null : t.entity;
     }
 
+    /** The guest leaves this world's tracker: it stops watching every entity, without packets. */
     void forget(Guest guest) {
-        for (TrackedEntity t : tracked.values()) {
+        for (TrackedEntity t : tracked) {
             t.watchers.remove(guest);
+        }
+    }
+
+    /** The guest's player is replaced (a respawn): each entity it watched is removed from its client. */
+    void unwatchAll(Guest guest) {
+        for (TrackedEntity t : tracked) {
+            if (t.watchers.remove(guest)) {
+                guest.send(removal(t.entity.networkId));
+            }
         }
     }
 
     /**
      * Each tick: an entity that left the world without the world's removal callback (a mod that takes
-     * it out of the entity list itself, as pipes do with the items they carry) or that is marked removed
-     * is dropped and its watchers told, as a removal through the callback would; then spawns,
-     * removals by range, and the update of each entity whose interval is due.
+     * it out of the entity list itself, as pipes do with the items they carry) is dropped and its
+     * watchers told, as a removal through the callback would; then the original tracker's tick. One
+     * marked removed is dropped when the world drops it, on its next tick, as there.
      */
     void tick() {
-        int limit = host.settings.viewDistance * 16;
         Set<Object> live = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         live.addAll(world.entities);
-        for (TrackedEntity t : new ArrayList<>(tracked.values())) {
-            Entity e = t.entity;
-            if (e.removed || !live.contains(e)) {
-                remove(e);
-                continue;
+        for (TrackedEntity t : new ArrayList<>(tracked)) {
+            if (!live.contains(t.entity)) {
+                remove(t.entity);
             }
-            for (Guest g : host.playingIn(world)) {
-                double dx = g.player.x - e.x;
-                double dz = g.player.z - e.z;
-                int range = Math.min(t.range, limit);
-                boolean in = g.player != e && !e.removed && Math.abs(dx) <= range && Math.abs(dz) <= range
-                        && g.view.hasBlock(MathHelper.floor(e.x), MathHelper.floor(e.z));
-                if (in && t.watchers.add(g)) {
-                    spawn(t, g);
-                } else if (!in && t.watchers.remove(g)) {
-                    g.send(removal(e.networkId));
+        }
+        List<Guest> moved = new ArrayList<>();
+        for (TrackedEntity t : tracked) {
+            if (t.rescan()) {
+                for (Guest g : guests()) {
+                    watch(t, g);
+                }
+                if (t.entity instanceof GuestPlayer) {
+                    moved.add(((GuestPlayer) t.entity).guest);
                 }
             }
             if (t.due()) {
@@ -108,6 +129,39 @@ final class EntityViews {
             } else {
                 knockback(t);
             }
+        }
+        for (Guest g : moved) {
+            for (TrackedEntity t : tracked) {
+                watch(t, g);
+            }
+        }
+    }
+
+    /** The guests in this world, in the order their players joined it. */
+    private List<Guest> guests() {
+        List<Guest> out = new ArrayList<>();
+        for (Object o : world.players) {
+            if (o instanceof GuestPlayer && ((GuestPlayer) o).guest.playing() && ((GuestPlayer) o).guest.player == o) {
+                out.add(((GuestPlayer) o).guest);
+            }
+        }
+        return out;
+    }
+
+    /** Whether {@code g} sees the entity now: spawned when it came in range, removed when it left. */
+    private void watch(TrackedEntity t, Guest g) {
+        Entity e = t.entity;
+        if (g.player == e) {
+            return;
+        }
+        int range = Math.min(t.range, host.settings.viewDistance * 16 - 16);
+        double dx = g.player.x - t.sentX();
+        double dz = g.player.z - t.sentZ();
+        boolean in = dx >= -range && dx <= range && dz >= -range && dz <= range;
+        if (in && t.watchers.add(g)) {
+            spawn(t, g);
+        } else if (!in && t.watchers.remove(g)) {
+            g.send(removal(e.networkId));
         }
     }
 
@@ -144,30 +198,17 @@ final class EntityViews {
         if (move != null) {
             send(t, move, false);
         }
-        byte[] data = serialize(e.getSyncedData());
-        if (t.data != null && !Arrays.equals(data, t.data)) {
+        java.util.List<Object> changed = TrackedEntity.changedData(e.getSyncedData());
+        if (changed != null) {
             EntityDataPacket packet = new EntityDataPacket();
             packet.id = e.networkId;
-            Access.entity_data_packet_entries_set(packet, entries(data));
+            Access.entity_data_packet_entries_set(packet, changed);
             send(t, packet, true);
         }
-        t.data = data;
         int vehicle = e.vehicle == null ? -1 : e.vehicle.networkId;
         if (vehicle != t.vehicle) {
             t.vehicle = vehicle;
             send(t, ride(e), true);
-        }
-        if (e instanceof PlayerEntity) {
-            for (int slot = 0; slot < 5; slot++) {
-                ItemStack stack = stack((PlayerEntity) e, slot);
-                int id = stack == null ? -1 : stack.id;
-                int meta = stack == null ? 0 : stack.getMetadata();
-                if (t.equipment[slot * 2] != id || t.equipment[slot * 2 + 1] != meta) {
-                    t.equipment[slot * 2] = id;
-                    t.equipment[slot * 2 + 1] = meta;
-                    send(t, equipment((PlayerEntity) e, slot), false);
-                }
-            }
         }
         t.sent();
         knockback(t);
@@ -200,7 +241,7 @@ final class EntityViews {
 
     /** A packet to everyone who sees the entity, and to the entity itself when it is a guest. */
     void toWatchers(Entity e, Packet packet, boolean self) {
-        TrackedEntity t = tracked.get(e.networkId);
+        TrackedEntity t = byId.get(e.networkId);
         if (t != null) {
             send(t, packet, self);
         }
@@ -211,9 +252,6 @@ final class EntityViews {
         packet.id = item.networkId;
         packet.collectorId = player.networkId;
         toWatchers(item, packet, false);
-        if (player instanceof GuestPlayer) {
-            ((GuestPlayer) player).guest.send(packet);
-        }
     }
 
     void entityEvent(Entity e, byte event) {
@@ -236,11 +274,11 @@ final class EntityViews {
         return packet;
     }
 
-    private static ItemStack stack(PlayerEntity p, int slot) {
+    static ItemStack stack(PlayerEntity p, int slot) {
         return slot == 0 ? p.inventory.getSelectedItem() : p.inventory.armor[slot - 1];
     }
 
-    private static EntityEquipmentPacket equipment(PlayerEntity p, int slot) {
+    static EntityEquipmentPacket equipment(PlayerEntity p, int slot) {
         ItemStack stack = stack(p, slot);
         EntityEquipmentPacket packet = new EntityEquipmentPacket();
         packet.id = p.networkId;
@@ -248,19 +286,5 @@ final class EntityViews {
         packet.item = stack == null ? -1 : stack.id;
         packet.metadata = stack == null ? 0 : stack.getMetadata();
         return packet;
-    }
-
-    private static byte[] serialize(SyncedData data) {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (DataOutputStream out = new DataOutputStream(bytes)) {
-            data.serialize(out);
-        } catch (IOException error) {
-            throw new IllegalStateException(error);
-        }
-        return bytes.toByteArray();
-    }
-
-    private static java.util.List<?> entries(byte[] data) {
-        return SyncedData.readEntries(new DataInputStream(new ByteArrayInputStream(data)));
     }
 }

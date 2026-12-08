@@ -697,3 +697,10 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChangedBlocks.
 patterns = [
     "static final int LIST = 10;",
 ]
+
+[responsibility.entities.tracking]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java"
+methods = [
+    "unwatchAll",
+]

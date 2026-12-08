@@ -654,6 +654,18 @@ access chunk-packet.compressed-size client
 access entity-data-packet.entries client
   field net/minecraft/network/packet/EntityDataPacket#dataEntries
 
+access synced-data.entries client
+  field net/minecraft/entity/data/SyncedData#entries
+
+access synced-data.dirty client
+  field net/minecraft/entity/data/SyncedData#dirty
+
+access synced-data-entry.dirty client
+  field net/minecraft/entity/data/SyncedData__Entry#dirty
+
+access entity.next-id client
+  field net/minecraft/entity/Entity#nextNetworkId
+
 access connection.listener client
   field net/minecraft/network/Connection#listener
 
