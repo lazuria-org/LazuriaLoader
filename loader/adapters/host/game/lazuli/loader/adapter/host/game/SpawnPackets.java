@@ -74,8 +74,8 @@ final class SpawnPackets {
             return add(e, 1, 0);
         }
         if (e instanceof FishingBobberEntity) {
-            PlayerEntity thrower = ((FishingBobberEntity) e).thrower;
-            return add(e, 90, thrower == null ? 0 : thrower.networkId);
+            // the official server names no angler: the client takes its nearest player (rule entities.spawn-data)
+            return add(e, 90, 0);
         }
         if (e instanceof ArrowEntity) {
             MobEntity shooter = ((ArrowEntity) e).shooter;
