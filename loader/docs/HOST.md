@@ -47,6 +47,9 @@ are system properties only.
 
 ## What a guest sees, and how
 
+The wire formats, the rules each part follows and the guard that proves each are in the
+[host contract](HOST_CONTRACT.md).
+
 - **Login.** A guest asks for the host side channel in the login seed (`LoginFeatures`); a client
   that did not ask is refused with a message saying how to join. When the host keeps wide block ids
   (`ids.extend=on`), the guest must have asked for them too. The host's first side-channel packet
@@ -71,7 +74,10 @@ are system properties only.
   strings, not static or final) are compared every 10 ticks within 80 blocks of a guest, and those
   that changed on the host go to the guest, which redraws the block when a flag changed. Each block
   entity has its own tick of the ten, at most 200 are compared in a tick, and the last values are
-  kept as raw bits updated in place, so a steady world allocates nothing for it. A guest whose block
+  kept as raw bits updated in place, so a steady world allocates nothing for it. A change that flips a
+  state (a flag, or a number leaving or reaching zero) goes out on its tick with the save data, and
+  that block entity is then compared every tick for 100 ticks, as is the block entity of a menu a
+  guest has open. A guest whose block
   entity at a place is of another kind than the host's save data names (one its own code built while
   it showed another block there) replaces it with the host's. A single
   block a mod asks to redraw (it does so when a block entity's state changed and its block did not,
