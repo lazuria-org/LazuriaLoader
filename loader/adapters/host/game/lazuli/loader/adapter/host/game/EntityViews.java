@@ -52,9 +52,11 @@ final class EntityViews {
         }
     }
 
+    /** Drops an entity's view; a respawned player that took the id over keeps its own. */
     void remove(Entity e) {
-        TrackedEntity t = tracked.remove(e.networkId);
-        if (t != null) {
+        TrackedEntity t = tracked.get(e.networkId);
+        if (t != null && t.entity == e) {
+            tracked.remove(e.networkId);
             RemoveEntityPacket packet = removal(e.networkId);
             for (Guest g : t.watchers) {
                 g.send(packet);

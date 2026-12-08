@@ -616,6 +616,13 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
 ]
 
+[responsibility.respawn.entity-id]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java"
+patterns = [
+    "player.networkId = old.networkId",
+]
+
 [responsibility.faults.isolated]
 owner = "host"
 file = "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java"

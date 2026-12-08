@@ -165,8 +165,11 @@ final class Logins {
         Realms.Realm left = host.realms.of(old.world);
         if (left != null) {
             left.entities.forget(g);
+            left.entities.remove(old);
         }
         GuestPlayer player = GuestPlayer.create(host.mc, host.world, g);
+        // the official server's respawned player keeps the entity id, which the guest's client keeps too
+        player.networkId = old.networkId;
         placeAtSpawn(player);
         Vec3i bed = old.getSpawnPoint();
         if (bed != null) {
