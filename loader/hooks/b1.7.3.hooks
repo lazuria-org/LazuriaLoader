@@ -256,6 +256,14 @@ site world.light-updates client
   pass this
   result cancel
 
+# A dedicated host answers a chunk nobody loaded with the empty chunk, as the official server's cache
+site world.chunk-get client
+  from lazuli:host
+  in net/minecraft/world/chunk/ChunkCache#getChunk(II)Lnet/minecraft/world/chunk/WorldChunk;
+  at head
+  pass this arg 1 arg 2
+  result object-if-set
+
 # A dedicated host draws no world: the frame skips the world and its entities (mods' renderers would
 # run on the null GL for every guest in view); the rest of the frame (the loader's tick call) runs
 site client.world-render client
@@ -709,6 +717,9 @@ access world.peaceful-spawns client
 
 access world.chunks-to-unload client
   field net/minecraft/world/chunk/ChunkCache#chunksToUnload
+
+access chunk-cache.empty client
+  field net/minecraft/world/chunk/ChunkCache#empty
 
 access world.loaded-chunks client
   field net/minecraft/world/chunk/ChunkCache#chunks

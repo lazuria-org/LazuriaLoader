@@ -36,8 +36,10 @@ final class ChunkView implements ChunkPacing.Link {
     }
 
     /** The guest's client dropped its world (a dimension change): nothing of the old one is loaded there. */
-    void reset() {
-        pacing.leave();
+    void reset(World from) {
+        for (ChunkPacing.Step step : pacing.leave()) {
+            ChunkResidency.release(from, ChunkPacing.x(step.key), ChunkPacing.z(step.key));
+        }
     }
 
     boolean has(long key) {
@@ -88,7 +90,9 @@ final class ChunkView implements ChunkPacing.Link {
             int x = ChunkPacing.x(step.key);
             int z = ChunkPacing.z(step.key);
             if (step.load) {
-                guest.player.world.getChunkSource().loadChunk(x, z);
+                ChunkResidency.hold(guest.player.world, x, z);
+            } else {
+                ChunkResidency.release(guest.player.world, x, z);
             }
             guest.send(load(x, z, step.load));
         }

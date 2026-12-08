@@ -218,6 +218,7 @@ final class Logins {
         host.files.save(p);
         p.world.removeEntity(p);
         g.realm().entities.forget(g);
+        g.view.leave();
         host.log(g.name + " lost connection: " + reason);
         host.console.broadcast("§e" + g.name + " left the game.", false);
     }

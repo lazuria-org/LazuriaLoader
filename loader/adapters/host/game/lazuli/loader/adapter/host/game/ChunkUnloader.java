@@ -42,7 +42,8 @@ final class ChunkUnloader {
         }
         for (Realms.Realm r : host.realms.all()) {
             sweep(r.world);
-            if (host.ticks % 20 == 0) {
+            // a dedicated host unloads as the official server ({@link ChunkResidency})
+            if (host.hidden == null && host.ticks % 20 == 0) {
                 queue(host, r.world, r.world == host.realms.home.world);
             }
         }

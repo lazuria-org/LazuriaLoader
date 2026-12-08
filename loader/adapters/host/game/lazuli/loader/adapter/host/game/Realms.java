@@ -167,7 +167,7 @@ final class Realms {
             old.entities.forget(g);
         }
         g.send(new PlayerRespawnPacket((byte) g.player.world.dimension.id));
-        g.view.reset();
+        g.view.reset(from);
         g.place();
         g.sendTime(g.player.world.getTime());
         g.view.join();

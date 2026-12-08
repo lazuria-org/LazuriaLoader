@@ -192,6 +192,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChatCommands.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChangedBlocks.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkData.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkResidency.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkUnloader.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkView.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/CommandSource.java",
@@ -790,4 +791,11 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/AccessLists.java"
 patterns = [
     "if (live) {",
+]
+
+[responsibility.chunks.residency]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkResidency.java"
+patterns = [
+    "Access.chunk_cache_empty(",
 ]

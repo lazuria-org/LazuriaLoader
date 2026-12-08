@@ -28,6 +28,9 @@ public interface HostHooks {
     /** A dedicated host's world would light itself: TRUE (refused) outside the host's tick, else null. */
     Boolean lightsBetweenTicks();
 
+    /** A dedicated host's chunk cache is asked for a chunk: the empty chunk for one nobody loaded, else null. */
+    Object chunk(Object cache, int x, int z);
+
     /** A world finished saving. */
     void saved(Object world);
 
