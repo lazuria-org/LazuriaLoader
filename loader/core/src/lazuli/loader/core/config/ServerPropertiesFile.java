@@ -49,6 +49,11 @@ public final class ServerPropertiesFile {
         }
     }
 
+    /** The folder the file is in: a dedicated host keeps its other files there too. */
+    public Path folder() {
+        return file.toAbsolutePath().getParent();
+    }
+
     public String get(String vanillaKey) {
         return properties.getProperty(vanillaKey);
     }

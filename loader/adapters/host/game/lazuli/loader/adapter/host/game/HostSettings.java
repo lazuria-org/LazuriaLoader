@@ -71,7 +71,7 @@ final class HostSettings {
         motd = env.property("host.motd", "A lazuli-loader world");
         world = env.property("host.world", "world");
         seed = seed(env.property("host.seed", ""));
-        gameDir = env.gameDir();
+        gameDir = folder(env);
         trace = env.property("host.trace", "");
         traceEvery = Integer.parseInt(env.property("host.trace-every", "20"));
         traceBox = env.property("host.trace-box", "");
@@ -106,6 +106,20 @@ final class HostSettings {
         rconPort = Integer.parseInt(env.property("rcon.port", "25575"));
         rconPassword = env.property("rcon.password", "");
         this.diagnostics = diagnostics;
+    }
+
+    /**
+     * Where a dedicated host keeps its files (the lists, {@code server.log}): the folder its
+     * {@code server.properties} is read from, the game directory, as the official server keeps them
+     * all in its folder (rule {@code files.one-folder}); else the game's directory.
+     */
+    private static Path folder(Environment env) {
+        Environment active = lazuli.loader.core.config.ConfiguredEnvironment.active();
+        if (active instanceof lazuli.loader.core.config.ConfiguredEnvironment
+                && ((lazuli.loader.core.config.ConfiguredEnvironment) active).serverProperties() != null) {
+            return ((lazuli.loader.core.config.ConfiguredEnvironment) active).serverProperties().folder();
+        }
+        return env.gameDir();
     }
 
     private static boolean flag(Environment env, String key, boolean fallback) {
