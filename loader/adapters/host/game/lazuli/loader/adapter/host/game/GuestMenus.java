@@ -26,12 +26,13 @@ final class GuestMenus {
     static void click(Guest g, InventoryMenuClickSlotPacket packet) {
         GuestPlayer p = g.player;
         InventoryMenu menu = p.menu;
-        if (packet.menuId != menu.networkId || g.refused.containsKey(menu)) {
+        int window = packet.menuId; // replies name the window as the guest knows it
+        if (!pending(g, window, menu) && window != menu.networkId || g.refused.containsKey(menu)) {
             return;
         }
         if (!g.declaredMenu.isEmpty() && !g.declaredMenu.equals(menu.getClass().getName())) {
             g.host.log(g.name + " clicked in " + g.declaredMenu + " but has " + menu.getClass().getName() + " open");
-            refuse(g, packet);
+            refuse(g, packet, window);
             return;
         }
         long before = g.host.conservation.count();
@@ -40,19 +41,29 @@ final class GuestMenus {
         ItemStack[] result = new ItemStack[1];
         g.host.as(p, () -> result[0] = menu.onClickSlot(packet.slot, packet.clickData, packet.quickMove, p));
         if (WireStacks.same(packet.item, result[0])) {
-            g.send(new InventoryMenuConfirmPacket(packet.menuId, packet.interactionId, true));
+            g.send(new InventoryMenuConfirmPacket(window, packet.interactionId, true));
             // the client predicted the click: neither its slots nor its cursor are echoed (rule menus.use-echo)
             p.quantityOnly = true;
             menu.updateListeners();
             p.quantityOnly = false;
         } else {
-            refuse(g, packet);
+            refuse(g, packet, window);
         }
         g.host.conservation.moved(g.name + " click " + packet.slot, before, crafting);
     }
 
-    private static void refuse(Guest g, InventoryMenuClickSlotPacket packet) {
-        g.send(new InventoryMenuConfirmPacket(packet.menuId, packet.interactionId, false));
+    /**
+     * A guest opens its own copy of a menu with the action that opened it on the host, and learns the
+     * host's window id only when the host's menu message arrives; until then its copy is window 0.
+     * A click in window 0 while the guest has declared the same menu class the host has open is a
+     * click in that menu, made before the id arrived, so it is taken as one instead of dropped.
+     */
+    static boolean pending(Guest g, int menuId, InventoryMenu menu) {
+        return menuId == 0 && menu.networkId != 0 && g.declaredMenu.equals(menu.getClass().getName());
+    }
+
+    private static void refuse(Guest g, InventoryMenuClickSlotPacket packet, int window) {
+        g.send(new InventoryMenuConfirmPacket(window, packet.interactionId, false));
         g.refused.put(g.player.menu, packet.interactionId);
         g.player.sendContent(g.player.menu);
     }
