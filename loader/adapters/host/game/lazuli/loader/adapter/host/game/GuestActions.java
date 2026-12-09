@@ -142,8 +142,10 @@ final class GuestActions {
         ItemStack after = p.inventory.items[slot];
         p.inventory.items[slot] = after != null && after.size <= 0 ? null : ItemStack.copyOf(after);
         // as the official server: the use's changes are the client's own prediction and are not echoed;
-        // only the held stack goes out, when it is not what the client said it held (rule menus.use-echo)
-        p.quantityOnly = true;
+        // only the held stack goes out, when it is not what the client said it held (rule menus.use-echo).
+        // A mod's item predicts nothing on a network client (its use runs only in single player), so
+        // what its use changed goes out (rule menus.mod-use-echo)
+        p.quantityOnly = held == null || !SideSplit.modClass(held.getItem().getClass());
         try {
             p.menu.updateListeners();
         } finally {

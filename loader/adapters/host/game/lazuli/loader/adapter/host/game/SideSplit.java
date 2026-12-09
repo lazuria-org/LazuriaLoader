@@ -19,6 +19,21 @@ final class SideSplit {
         context = adapter;
     }
 
+    /** A mod's class, jar-mods included: one the game's mappings do not name in another namespace. */
+    static boolean modClass(Class<?> type) {
+        if (context == null) {
+            return false;
+        }
+        String name = type.getName().replace('.', '/');
+        for (String namespace : context.mappings().namespaces()) {
+            if (!namespace.equals(context.mappings().runtimeNamespace())
+                    && !context.mappings().unmapClass(namespace, name).equals(name)) {
+                return false;
+            }
+        }
+        return !name.startsWith("lazuli/");
+    }
+
     static void install(HostSettings settings) {
         String field = null;
         java.util.Set<String> worlds = new HashSet<>();
