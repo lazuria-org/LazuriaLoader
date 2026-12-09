@@ -252,6 +252,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWorld.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModLocalPlayer.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/ModPlayerY.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MovedFields.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MoveChecks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/NetworkWorldTest.java",
@@ -724,6 +725,16 @@ owner = "host"
 file = "loader/adapters/host/src/lazuli/loader/adapter/host/ModLocalPlayer.java"
 patterns = [
     "ModLocalPlayer.register(",
+]
+callers = [
+    "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
+]
+
+[responsibility.mods.player-eye-y]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/ModPlayerY.java"
+patterns = [
+    "ModPlayerY.register(",
 ]
 callers = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",

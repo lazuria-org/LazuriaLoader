@@ -87,6 +87,7 @@ final class Host {
             return;
         }
         lazuli.loader.adapter.host.ModLocalPlayer.nearest = running == null ? null : NearestPlayer::of;
+        lazuli.loader.adapter.host.ModPlayerY.guests = running == null ? null : GuestPlayer.class;
         if (running != null) {
             running.tick();
         }

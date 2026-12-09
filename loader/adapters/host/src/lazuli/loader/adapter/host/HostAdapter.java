@@ -91,6 +91,7 @@ public final class HostAdapter implements Adapter {
         context.transforms().register("network-world-test", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 NetworkWorldTest.targets(context, world), (name, bytes) -> NetworkWorldTest.rewrite(bytes, world));
         ModLocalPlayer.register(context); // a mod entity's "the player" is the real player nearest it
+        ModPlayerY.register(context); // a mod reads a guest's y at its eyes, as single player's player
         if (!mode.equals("off")) {
             sideSplit(context);
             if (env.property("side-split.replay", "on").equals("on")) {

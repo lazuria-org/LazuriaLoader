@@ -417,6 +417,87 @@ public final class HostTests {
         check(ModLocalPlayer.of("host", "guy").equals("host"), "with no host running the read is the original");
     }
 
+    /**
+     * The portal gun fires from {@code y + 1.88 - height}, single player's eye y; a guest's player keeps the
+     * official server's feet y, so its shot left 1.62 lower and hit the floor (coverage, portal gun Moment).
+     */
+    public static void testAModsReadOfAGuestsYIsAtItsEyes() throws Exception {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_FRAMES);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "t/Gun", null, "java/lang/Object", null);
+        w.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "aN", "D", null, null).visitEnd();
+        w.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "set", "D", null, null).visitEnd();
+        org.objectweb.asm.MethodVisitor m = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_STATIC,
+                "shot", "(Lt/Gun;)D", null, null);
+        m.visitCode();
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        m.visitFieldInsn(org.objectweb.asm.Opcodes.GETFIELD, "t/Gun", "aN", "D");
+        m.visitLdcInsn(1.88);
+        m.visitInsn(org.objectweb.asm.Opcodes.DADD);
+        m.visitInsn(org.objectweb.asm.Opcodes.DRETURN);
+        m.visitMaxs(4, 1);
+        m.visitEnd();
+        org.objectweb.asm.MethodVisitor c = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        c.visitCode();
+        c.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        c.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        c.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        c.visitMaxs(1, 1);
+        c.visitEnd();
+        org.objectweb.asm.MethodVisitor l = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_STATIC,
+                "lift", "(Lt/Gun;)V", null, null);
+        l.visitCode();
+        l.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        l.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        l.visitFieldInsn(org.objectweb.asm.Opcodes.GETFIELD, "t/Gun", "aN", "D");
+        l.visitInsn(org.objectweb.asm.Opcodes.DCONST_1);
+        l.visitInsn(org.objectweb.asm.Opcodes.DADD);
+        l.visitFieldInsn(org.objectweb.asm.Opcodes.PUTFIELD, "t/Gun", "aN", "D");
+        l.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        l.visitMaxs(5, 1);
+        l.visitEnd();
+        org.objectweb.asm.MethodVisitor e = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "e", "(DDD)V", null, null);
+        e.visitCode();
+        e.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        e.visitVarInsn(org.objectweb.asm.Opcodes.DLOAD, 3);
+        e.visitFieldInsn(org.objectweb.asm.Opcodes.PUTFIELD, "t/Gun", "set", "D"); // the game's setter: not rewritten
+        e.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        e.visitMaxs(3, 7);
+        e.visitEnd();
+        org.objectweb.asm.MethodVisitor stay = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_STATIC,
+                "stay", "(Lt/Gun;)V", null, null);
+        stay.visitCode();
+        stay.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        stay.visitInsn(org.objectweb.asm.Opcodes.DCONST_1);
+        stay.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        stay.visitFieldInsn(org.objectweb.asm.Opcodes.GETFIELD, "t/Gun", "aN", "D");
+        stay.visitInsn(org.objectweb.asm.Opcodes.DCONST_0);
+        stay.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "t/Gun", "e", "(DDD)V", false);
+        stay.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        stay.visitMaxs(8, 1);
+        stay.visitEnd();
+        byte[] bytes = ModPlayerY.rewrite(w.toByteArray(), "aN", new HashSet<String>(java.util.Collections.singleton("e(DDD)V")));
+        check(bytes != null, "a class reading y is rewritten");
+        Class<?> gun = new ClassLoader(HostTests.class.getClassLoader()) {
+            Class<?> load() {
+                return defineClass("t.Gun", bytes, 0, bytes.length);
+            }
+        }.load();
+        Object g = gun.getConstructor().newInstance();
+        gun.getField("aN").setDouble(g, 64.0);
+        java.lang.reflect.Method shot = gun.getMethod("shot", gun);
+        try {
+            check((Double) shot.invoke(null, g) == 65.88, "no host: the y as it is");
+            ModPlayerY.guests = gun;
+            check(Math.abs((Double) shot.invoke(null, g) - 67.5) < 1e-9, "a guest's player: its y at its eyes");
+            gun.getMethod("lift", gun).invoke(null, g);
+            check(Math.abs(gun.getField("aN").getDouble(g) - 65.0) < 1e-9, "a write gives the feet back: one block up");
+            gun.getMethod("stay", gun).invoke(null, g);
+            check(Math.abs(gun.getField("set").getDouble(g) - 65.0) < 1e-9, "a setter given the read y keeps the guest in place");
+        } finally {
+            ModPlayerY.guests = null;
+        }
+    }
+
     private static void type(LineEditor e, String text) {
         for (char c : text.toCharArray()) {
             e.insert(c);
