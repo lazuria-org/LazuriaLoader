@@ -102,10 +102,6 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public void tick() {
         spawnShield = Math.max(0, spawnShield - 1);
         menu.updateListeners();
-        if (menu != playerMenu && !menu.isValid(this)) {
-            closeMenu();
-            guest.send(new net.minecraft.network.packet.CloseInventoryMenuPacket(0));
-        }
         GuestBody.equipment(this, shownEquipment);
     }
 
@@ -116,6 +112,12 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
      * runs there the player part of a mod's tick hook that the hook runs only for the local player.
      */
     void movedTick() {
+        // the official player's own tick, after the world's: a window it can no longer use closes by its id
+        if (menu != playerMenu && !menu.isValid(this)) {
+            int window = menu.networkId;
+            closeMenu();
+            guest.send(new net.minecraft.network.packet.CloseInventoryMenuPacket(window));
+        }
         guest.host.as(this, () -> {
             super.tick();
             if (!removed) {

@@ -754,6 +754,13 @@ patterns = [
     "host.settings.showRiders",
 ]
 
+[responsibility.menus.close-invalid]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+patterns = [
+    "new net.minecraft.network.packet.CloseInventoryMenuPacket(window)",
+]
+
 [responsibility.keep-alive.quiet]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"
