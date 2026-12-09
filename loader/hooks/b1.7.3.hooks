@@ -512,6 +512,14 @@ site world.display-tick-end client
   at return
   pass this
 
+# The launcher's --gameDir is the game's folder: Beta's getWorkingDirectory() otherwise picks the OS
+# default (%APPDATA%/.minecraft on Windows), so mods read another install's files (rule client.game-dir)
+site client.working-directory client
+  from lazuli:launch
+  in net/minecraft/client/Minecraft#getWorkingDirectory()Ljava/io/File;
+  at head
+  result object-if-set
+
 site client.chat-send client
   from lazuli:host
   in net/minecraft/client/entity/mob/player/ClientPlayerEntity#sendChat(Ljava/lang/String;)V

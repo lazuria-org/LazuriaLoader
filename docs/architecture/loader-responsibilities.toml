@@ -768,6 +768,13 @@ patterns = [
     "public String winner(String name, boolean guest)",
 ]
 
+[responsibility.client.game-dir]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java"
+sites = [
+    "client.working-directory",
+]
+
 [responsibility.keep-alive.quiet]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"

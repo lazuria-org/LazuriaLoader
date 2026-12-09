@@ -52,6 +52,9 @@ public final class HostAdapter implements Adapter {
     @Override
     public void configure(AdapterContext context) {
         Environment env = context.environment();
+        if (env.side() == Side.CLIENT) { // every client's game folder is its --gameDir (rule client.game-dir)
+            context.events().on("client.working-directory", 0, e -> e.result(env.gameDir().toFile()));
+        }
         String mode = env.property("host.mode", "off");
         boolean join = env.property("host.join", "off").equals("on");
         boolean proof = !env.property("host.trace", "").isEmpty() || !env.property("host.script", "").isEmpty();
