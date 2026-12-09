@@ -16,6 +16,7 @@ data files.
 | `worldkit.settle=N` | Ticks to run after the build (or export) before saving (default 200) |
 | `worldkit.exit=on` | Save and end the process after settling |
 | `worldkit.watch=LOTS`, `worldkit.watch-out=FILE`, `worldkit.watch-every=N` | Observation rows per lot every `N` ticks (default 200) while the world runs |
+| `worldkit.keep-alive=NAME,...` | While the world runs, put each named player whose health falls under 10 back at 20, where the world's authority is (single player, or a host for its guests), so a scripted test player hit by a mob plays on |
 | `worldkit.keep=LOTS`, `worldkit.keep-every=N` | While the world runs, every `N` ticks (default 100), in loaded chunks: set back the age of each dropped item of the lots' `displays` (or drop it again when gone), and spawn again each living entity a pen showed when its pen holds none of its kind (and the last one seen there despawned inside its whole pen); every tick, set each spawner cage's delay back to 32767, so a cage never spawns |
 | `worldkit.shots=FILE`, `worldkit.open=WORLD`, `worldkit.shot-ticks=N` | Overview screenshots in a windowed client (below) |
 

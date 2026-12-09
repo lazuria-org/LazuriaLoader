@@ -129,12 +129,34 @@ public final class WorldKit implements WorldKitHooks {
             }
             watch.tick(mc.world);
         }
+        String alive = env.property("worldkit.keep-alive", "");
+        if (!alive.isEmpty()) {
+            keepAlive(mc.world, alive);
+        }
         String kept = env.property("worldkit.keep", "");
         if (!kept.isEmpty()) {
             if (keeper == null) {
                 keeper = new Keep(Paths.get(kept), Integer.parseInt(env.property("worldkit.keep-every", "100")));
             }
             keeper.tick(mc.world);
+        }
+    }
+
+    /**
+     * {@code worldkit.keep-alive=NAME,...}: a named player whose health falls under 10 is put back at 20,
+     * so a scripted test player hit by a mob plays on instead of ending on the death screen. It runs
+     * where the world's authority is (single player, or a host for its guests).
+     */
+    private static void keepAlive(net.minecraft.world.World world, String names) {
+        if (world.isMultiplayer) {
+            return; // a guest's world is the host's copy: the host keeps its guests alive
+        }
+        java.util.List<String> wanted = java.util.Arrays.asList(names.split("\\s*,\\s*"));
+        for (Object o : world.players) {
+            net.minecraft.entity.mob.player.PlayerEntity p = (net.minecraft.entity.mob.player.PlayerEntity) o;
+            if (wanted.contains(p.name) && p.health > 0 && p.health < 10) {
+                p.health = 20;
+            }
         }
     }
 
