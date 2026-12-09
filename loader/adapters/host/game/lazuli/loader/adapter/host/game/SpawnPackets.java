@@ -47,13 +47,38 @@ final class SpawnPackets {
     /** A guest's copy of a mod's unregistered entity, from its class and save data; null when it cannot be built. */
     static Entity unregistered(net.minecraft.world.World world, NbtCompound nbt) {
         try {
-            Entity entity = (Entity) Class.forName(nbt.getString(CLASS), true, SpawnPackets.class.getClassLoader())
-                    .getConstructor(net.minecraft.world.World.class).newInstance(world);
-            entity.readNbt(nbt);
-            return entity;
+            Class<?> type = Class.forName(nbt.getString(CLASS), true, SpawnPackets.class.getClassLoader());
+            // the world constructor, else the world and place one (projectiles), else any taking the world first
+            java.lang.reflect.Constructor<?>[] all = type.getDeclaredConstructors();
+            java.util.Arrays.sort(all, java.util.Comparator.comparingInt(c -> rank(c.getParameterTypes())));
+            for (java.lang.reflect.Constructor<?> c : all) {
+                Class<?>[] p = c.getParameterTypes();
+                if (p.length == 0 || !net.minecraft.world.World.class.isAssignableFrom(p[0])) {
+                    continue;
+                }
+                Object[] args = new Object[p.length];
+                args[0] = world;
+                for (int i = 1; i < p.length; i++) {
+                    args[i] = p[i] == double.class ? 0.0 : p[i] == float.class ? 0.0f : p[i] == int.class ? 0
+                            : p[i] == boolean.class ? Boolean.FALSE : p[i].isPrimitive() ? (byte) 0 : null;
+                }
+                try {
+                    c.setAccessible(true);
+                    Entity entity = (Entity) c.newInstance(args);
+                    entity.readNbt(nbt);
+                    return entity;
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    // this constructor needs more than defaults: the next one
+                }
+            }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            return null;
+            // no constructor of its can be found
         }
+        return null;
+    }
+
+    private static int rank(Class<?>[] p) {
+        return p.length == 1 ? 0 : p.length == 4 && p[1] == double.class ? 1 : 2 + p.length;
     }
 
     static Packet of(Entity e) {
