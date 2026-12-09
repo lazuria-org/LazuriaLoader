@@ -15,6 +15,20 @@ final class GuestBody {
     }
 
     /**
+     * With {@code pvp} off the official server's player refuses a player's hit and an arrow a player
+     * shot (rule {@code players.pvp}); the attacker's own side of the hit still runs.
+     */
+    static boolean pvpRefused(GuestPlayer p, net.minecraft.entity.Entity attacker) {
+        if (p.guest.host.settings.pvp) {
+            return false;
+        }
+        return attacker instanceof net.minecraft.entity.mob.player.PlayerEntity
+                || attacker instanceof net.minecraft.entity.projectile.ArrowEntity
+                        && ((net.minecraft.entity.projectile.ArrowEntity) attacker).shooter
+                                instanceof net.minecraft.entity.mob.player.PlayerEntity;
+    }
+
+    /**
      * The equipment its watchers see, as the official server's player tick sends it: a slot whose
      * stack is another object than the one last sent goes out.
      */

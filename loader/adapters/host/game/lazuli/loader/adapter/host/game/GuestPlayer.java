@@ -174,7 +174,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public boolean takeDamage(Entity attacker, int amount) {
-        return spawnShield <= 0 && super.takeDamage(attacker, amount);
+        return spawnShield <= 0 && !GuestBody.pvpRefused(this, attacker) && super.takeDamage(attacker, amount);
     }
 
     /** A guest's death: the official server's player's ({@link GuestBody#die}). */

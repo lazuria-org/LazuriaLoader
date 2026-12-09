@@ -689,6 +689,13 @@ methods = [
     "solidLeaves",
 ]
 
+[responsibility.players.pvp]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestBody.java"
+methods = [
+    "pvpRefused",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"
