@@ -229,7 +229,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         double[] at = {x, y, z, velocityX, velocityY, velocityZ};
         portalTime = 1.0f - 0.0125f;
         inPortal = true;
-        super.mobTick();
+        ChunkResidency.loadingWhile(() -> super.mobTick());
         if (world == before) {
             setPosition(at[0], at[1], at[2]);
             velocityX = at[3];

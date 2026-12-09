@@ -55,6 +55,21 @@ final class ChunkResidency {
         }
     }
 
+    /**
+     * Runs a trip to another dimension with the chunks it asks for loaded, as the official server lets its
+     * portal forcer load them (rule {@code chunks.residency}): read as empty, the forcer's column of air
+     * never ends and the host hung.
+     */
+    static void loadingWhile(Runnable trip) {
+        boolean was = loading;
+        loading = true;
+        try {
+            trip.run();
+        } finally {
+            loading = was;
+        }
+    }
+
     /** Loads a chunk on the host's own behalf (a square, a login's place). */
     static void load(World world, int x, int z) {
         boolean was = loading;
