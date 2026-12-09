@@ -219,6 +219,7 @@ final class GuestSync {
         net.minecraft.client.entity.mob.player.ClientPlayerEntity player = minecraft.player;
         world.isMultiplayer = false;
         GuestWorld.predicting(true); // as the local player's own use: what it changes is predicted
+        lazuli.loader.adapter.host.NetworkWorldTest.replaying = true; // a mod's "network world?" test answers no
         try {
             if (use[0] == Use.BLOCK) {
                 int id = world.getBlock(use[1], use[2], use[3]);
@@ -239,6 +240,7 @@ final class GuestSync {
         } finally {
             world.isMultiplayer = true;
             GuestWorld.predicting(false);
+            lazuli.loader.adapter.host.NetworkWorldTest.replaying = false;
         }
     }
 

@@ -86,6 +86,10 @@ public final class HostAdapter implements Adapter {
             context.events().on("world.can-modify", 0, e -> e.result(hooks(context).spawnProtected(e.arg(0), e.arg(1),
                     (Integer) e.arg(2), (Integer) e.arg(3)) ? Boolean.TRUE : null));
         }
+        // a joined guest's replay of a menu's action: mods' "network world?" test answers as in single player
+        String world = context.mappings().mapClass("intermediary", "net/minecraft/unmapped/C_34399650");
+        context.transforms().register("network-world-test", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
+                NetworkWorldTest.targets(context, world), (name, bytes) -> NetworkWorldTest.rewrite(bytes, world));
         if (!mode.equals("off")) {
             sideSplit(context);
             if (env.property("side-split.replay", "on").equals("on")) {
