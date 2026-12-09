@@ -129,13 +129,13 @@ final class TrackedEntity {
         return other instanceof TrackedEntity && ((TrackedEntity) other).entity.networkId == entity.networkId;
     }
 
-    /** The last place sent, in blocks: the original works out watchers from it. */
+    /** The last place sent, in whole blocks as the original's range test takes it: an int division, toward zero. */
     double sentX() {
-        return lastX / 32.0;
+        return lastX / 32;
     }
 
     double sentZ() {
-        return lastZ / 32.0;
+        return lastZ / 32;
     }
 
     /**
