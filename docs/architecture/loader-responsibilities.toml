@@ -718,6 +718,16 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java",
 ]
 
+[responsibility.players.swing]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestBody.java"
+methods = [
+    "swung",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"
@@ -778,9 +788,9 @@ callers = [
 
 [responsibility.menus.open-order]
 owner = "host"
-file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMenus.java"
 patterns = [
-    "sent.forget(opened)",
+    "p.sent.forget(opened)",
 ]
 
 [responsibility.entities.riders]
@@ -792,7 +802,7 @@ patterns = [
 
 [responsibility.menus.close-invalid]
 owner = "host"
-file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestBody.java"
 patterns = [
     "new net.minecraft.network.packet.CloseInventoryMenuPacket(window)",
 ]

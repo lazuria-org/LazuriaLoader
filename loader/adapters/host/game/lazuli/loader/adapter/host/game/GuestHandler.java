@@ -104,8 +104,7 @@ final class GuestHandler extends PacketHandler {
     @Override
     public void handleEntityAnimation(EntityAnimationPacket packet) {
         if (playing() && packet.action == 1) {
-            guest.player.swingArm();
-            guest.realm().entities.toWatchers(guest.player, new EntityAnimationPacket(guest.player, 1), false);
+            guest.player.swingArm(); // shown to its watchers only when it was not swinging yet (rule players.swing)
         }
     }
 

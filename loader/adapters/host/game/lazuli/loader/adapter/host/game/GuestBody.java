@@ -14,6 +14,31 @@ final class GuestBody {
     private GuestBody() {
     }
 
+    /** The official player's own tick, after the world's: a window it can no longer use closes by its id. */
+    static void closeInvalidMenu(GuestPlayer p) {
+        if (p.menu != p.playerMenu && !p.menu.isValid(p)) {
+            int window = p.menu.networkId;
+            p.closeMenu();
+            p.guest.send(new net.minecraft.network.packet.CloseInventoryMenuPacket(window));
+        }
+    }
+
+    /** A swing lasts eight of the player's own ticks, as the player's action tick counts it (rule {@code players.swing}). */
+    static void swingTick(GuestPlayer p) {
+        if (!p.swingArm) {
+            p.swingArmTicks = 0;
+        } else if (++p.swingArmTicks >= 8) {
+            p.swingArmTicks = 0;
+            p.swingArm = false;
+        }
+        p.attackAnimationProgress = p.swingArmTicks / 8.0F;
+    }
+
+    /** A swing its watchers see, as the official player's swing sends it (rule {@code players.swing}). */
+    static void swung(GuestPlayer p) {
+        p.guest.realm().entities.toWatchers(p, new net.minecraft.network.packet.EntityAnimationPacket(p, 1), false);
+    }
+
     /**
      * With {@code pvp} off the official server's player refuses a player's hit and an arrow a player
      * shot (rule {@code players.pvp}); the attacker's own side of the hit still runs.

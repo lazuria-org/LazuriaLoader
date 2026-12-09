@@ -96,6 +96,18 @@ final class GuestMenus {
     }
 
     /** A whole window to the guest, then its cursor, as the original server sends a menu it opens. */
+    /** Makes the guest a listener of the menu and sends its whole content, as the original server does. */
+    static void listen(GuestPlayer p, InventoryMenu opened) {
+        if (!opened.listeners.contains(p)) {
+            listeners(opened).add(p);
+        }
+        p.sendContent(opened);
+        // the original's menu remembers no stack yet when its listener is added, so the pass that follows
+        // the whole window sends each stack the window holds once more (rule menus.open-order)
+        p.sent.forget(opened);
+        opened.updateListeners();
+    }
+
     static void sendContent(GuestPlayer p, InventoryMenu opened) {
         InventoryMenuContentPacket content = new InventoryMenuContentPacket();
         content.menuId = opened.networkId;

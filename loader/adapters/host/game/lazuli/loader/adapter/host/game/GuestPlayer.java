@@ -112,12 +112,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
      * runs there the player part of a mod's tick hook that the hook runs only for the local player.
      */
     void movedTick() {
-        // the official player's own tick, after the world's: a window it can no longer use closes by its id
-        if (menu != playerMenu && !menu.isValid(this)) {
-            int window = menu.networkId;
-            closeMenu();
-            guest.send(new net.minecraft.network.packet.CloseInventoryMenuPacket(window));
-        }
+        GuestBody.closeInvalidMenu(this);
         guest.host.as(this, () -> {
             super.tick();
             if (!removed) {
@@ -131,6 +126,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void aiTick() {
+        GuestBody.swingTick(this); // the player's own action tick, without the client player's local input
     }
 
     /**
@@ -167,6 +163,15 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public void startRiding(Entity vehicle) {
         super.startRiding(vehicle);
         GuestBody.placed(this, EntityViews.ride(this));
+    }
+
+    /** The official server's player swings only when it is not swinging yet, and shows it (rule players.swing). */
+    @Override
+    public void swingArm() {
+        if (!swingArm) {
+            super.swingArm();
+            GuestBody.swung(this);
+        }
     }
 
     /** The official server's new player takes no damage for its first 60 ticks (rule guest.server-player). */
@@ -321,14 +326,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     /** Becomes a listener of the menu and sends its whole content, as the original server does. */
     void listen(InventoryMenu opened) {
-        if (!opened.listeners.contains(this)) {
-            GuestMenus.listeners(opened).add(this);
-        }
-        sendContent(opened);
-        // the original's menu remembers no stack yet when its listener is added, so the pass that follows
-        // the whole window sends each stack the window holds once more (rule menus.open-order)
-        sent.forget(opened);
-        opened.updateListeners();
+        GuestMenus.listen(this, opened);
     }
 
     void sendContent(InventoryMenu opened) {
