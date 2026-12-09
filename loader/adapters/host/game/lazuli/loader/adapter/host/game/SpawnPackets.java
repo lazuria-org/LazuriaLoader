@@ -129,7 +129,8 @@ final class SpawnPackets {
         }
         if (e instanceof ArrowEntity) {
             MobEntity shooter = ((ArrowEntity) e).shooter;
-            return add(e, 60, shooter == null ? 0 : shooter.networkId);
+            // no shooter (a dispenser's): the official tracker names the arrow itself, so its motion goes out
+            return add(e, 60, shooter == null ? e.networkId : shooter.networkId);
         }
         if (e instanceof SnowballEntity) {
             return add(e, 61, 0);
