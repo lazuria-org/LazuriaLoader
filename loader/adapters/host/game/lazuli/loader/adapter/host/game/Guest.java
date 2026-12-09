@@ -114,6 +114,7 @@ final class Guest {
      * {@code health.sync}).
      */
     void afterMoveTick() {
+        GuestMaps.sendCarriedMaps(player); // the official player's tick, then its maps, then its chunks (rule items.maps)
         view.sendNext(host.settings.chunksPerMove);
         if (player.health != lastHealth) {
             lastHealth = player.health;

@@ -12,7 +12,7 @@ import net.minecraft.world.map.SavedMapData__Decoration;
 import net.minecraft.world.map.SavedMapData__Holder;
 
 /**
- * The map updates a guest gets, as the official server's player sends them at the start of its own tick
+ * The map updates a guest gets, as the official server's player sends them in its own tick, after its living update and before its chunks
  * (rule {@code items.maps}). The client's game draws a held map into its saved data and keeps a holder
  * per player with each column's dirty rows, a column cursor and a cooldown, but has no code that turns
  * a holder into packet bytes, since single player draws from the data directly. For each map in the

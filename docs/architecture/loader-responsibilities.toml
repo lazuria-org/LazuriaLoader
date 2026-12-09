@@ -704,7 +704,7 @@ methods = [
     "sendCarriedMaps",
 ]
 callers = [
-    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
 ]
 
 [responsibility.world.explosion]

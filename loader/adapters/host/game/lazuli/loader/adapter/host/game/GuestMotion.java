@@ -40,7 +40,6 @@ final class GuestMotion {
         double z = place ? packet.z : lastZ;
         float yaw = packet.hasAngles ? packet.yaw : p.yaw;
         float pitch = packet.hasAngles ? packet.pitch : p.pitch;
-        GuestMaps.sendCarriedMaps(p); // the official player's own tick starts with its maps (rule items.maps)
         p.movedTick();
         if (g.placement.pending()) {
             // the tick put the guest somewhere (a portal, a bed): that place wins over this packet's
@@ -117,7 +116,6 @@ final class GuestMotion {
         double x = p.x;
         double z = p.z;
         p.onGround = packet.onGround;
-        GuestMaps.sendCarriedMaps(p); // the official player's own tick starts with its maps (rule items.maps)
         p.movedTick();
         if (g.placement.pending()) {
             return;
