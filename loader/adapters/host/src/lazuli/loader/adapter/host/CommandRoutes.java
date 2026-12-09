@@ -12,7 +12,9 @@ import java.util.TreeSet;
  * Which owner answers a command. Owners are {@code minecraft} (the host's built-in vanilla
  * commands), {@code plugin:<id>} and {@code mod:<id>}. An unqualified name goes to the owner a
  * {@code [command_owners]} pin names, else a mod, else a plugin, else the built-in, so a pack keeps
- * the behaviour its mods expect; {@code /<owner>:<name>} always reaches that owner. A name no owner
+ * the behaviour its mods expect. A guest's name goes to a plugin, else the built-in, else a mod: a
+ * client on a server expects the official server's commands (a cheat menu sends its {@code give})
+ * (rule {@code commands.guest-original}). {@code /<owner>:<name>} always reaches that owner. A name no owner
  * declares goes to the mods' chat chain when any mod reads chat (it may know commands a scan missed).
  */
 public final class CommandRoutes {
@@ -76,8 +78,13 @@ public final class CommandRoutes {
         return out;
     }
 
-    /** Routes a command line given without its slash. */
+    /** Routes a command line given without its slash, as the host's own player or the console types it. */
     public Route route(String line) {
+        return route(line, false);
+    }
+
+    /** Routes a command line given without its slash; a guest's unqualified name prefers the built-in. */
+    public Route route(String line, boolean guest) {
         String head = line.split(" ", 2)[0];
         String rest = line.substring(head.length());
         int colon = head.indexOf(':');
@@ -88,7 +95,7 @@ public final class CommandRoutes {
             return new Route(owner, name, name + rest);
         }
         String name = head.toLowerCase();
-        return new Route(winner(name), name, line);
+        return new Route(winner(name, guest), name, line);
     }
 
     private String ownerById(String id, String name) {
@@ -100,12 +107,27 @@ public final class CommandRoutes {
         return "none";
     }
 
-    /** The owner an unqualified name goes to. */
+    /** The owner an unqualified name goes to, for the host's own player and the console. */
     public String winner(String name) {
+        return winner(name, false);
+    }
+
+    /** The owner an unqualified name goes to; a guest gets the built-in before any mod. */
+    public String winner(String name, boolean guest) {
         Set<String> all = owners.getOrDefault(name, Collections.<String>emptySet());
         String pin = pins.get(name);
         if (pin != null && (all.contains(pin) || pin.startsWith("mod:") && chatMods)) {
             return pin;
+        }
+        if (guest) {
+            for (String owner : all) {
+                if (owner.startsWith("plugin:")) {
+                    return owner;
+                }
+            }
+            if (all.contains("minecraft")) {
+                return "minecraft";
+            }
         }
         for (String kind : new String[] {"mod:", "plugin:"}) {
             for (String owner : all) {

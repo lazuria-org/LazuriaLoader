@@ -216,7 +216,9 @@ applies it at once).
   Mod commands are found from bytecode: the words the mods' chat handlers (from the local
   player's chat method) compare the line with; the owner id is the class that holds them. An
   unqualified name goes to the owner `[command_owners]` pins, else a mod, else a plugin, else the
-  built-in; a name nobody declares goes to the mods' chat handlers when a mod reads chat.
+  built-in; a name nobody declares goes to the mods' chat handlers when a mod reads chat. A guest's
+  unqualified name goes to the pin, else a plugin, else the built-in, else a mod: a client on a
+  server expects the official server's commands (a cheat menu's `/give <player> <id> <count>`).
   `/<owner>:<name>` always reaches that owner (`/minecraft:tp`). Collisions are logged at the
   first command; `/help <cmd>` names who answers it.
 - **Who runs it.** A guest's mod command runs through the mods' own chat chain with the player

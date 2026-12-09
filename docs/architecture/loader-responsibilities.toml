@@ -761,6 +761,13 @@ patterns = [
     "new net.minecraft.network.packet.CloseInventoryMenuPacket(window)",
 ]
 
+[responsibility.commands.guest-original]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/CommandRoutes.java"
+patterns = [
+    "public String winner(String name, boolean guest)",
+]
+
 [responsibility.keep-alive.quiet]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"

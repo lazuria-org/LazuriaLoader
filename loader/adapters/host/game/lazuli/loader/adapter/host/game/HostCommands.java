@@ -61,7 +61,7 @@ final class HostCommands {
             passing = null;
             return false;
         }
-        CommandRoutes.Route route = routes().route(line);
+        CommandRoutes.Route route = routes().route(line, source.guest != null);
         if (route.builtIn() || route.owner.equals("none")) {
             builtIn(source, route.builtIn() ? route.line : line);
             return true;

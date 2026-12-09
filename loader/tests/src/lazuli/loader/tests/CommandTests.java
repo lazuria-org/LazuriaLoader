@@ -40,6 +40,16 @@ public final class CommandTests {
                 "collision listed " + r.collisions());
     }
 
+    /** A guest expects the official server's commands: TooManyItems sends "/give <player> <id> <n>". */
+    public static void testAGuestGetsThePluginThenTheBuiltInBeforeAMod() {
+        CommandRoutes r = routes("");
+        check(r.route("tp a b", true).builtIn(), "guest: vanilla beats the mod");
+        check(r.route("give a 1", true).owner.equals("plugin:essentials"), "guest: a plugin still wins");
+        check(r.route("heal", true).owner.equals("mod:spc"), "guest: a name only a mod has");
+        check(r.route("tp a b").owner.equals("mod:spc"), "the host's own player keeps single player's mod");
+        check(routes("tp=mod:spc").route("tp a b", true).owner.equals("mod:spc"), "a pin wins for guests too");
+    }
+
     public static void testQualifiedNamesReachEveryOwner() {
         CommandRoutes r = routes("");
         CommandRoutes.Route route = r.route("minecraft:tp a b");
