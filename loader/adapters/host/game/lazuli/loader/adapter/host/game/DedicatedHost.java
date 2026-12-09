@@ -45,6 +45,15 @@ public final class DedicatedHost extends Minecraft {
     }
 
     /**
+     * Leaves as the official server has them (rule {@code dedicated.solid-leaves}): solid, so snow the
+     * weather lays settles on a tree. The client makes them see-through with fancy graphics, which the
+     * world renderer applies when the world opens; a host draws nothing, so its graphics are fast.
+     */
+    private void solidLeaves() {
+        options.fancyGraphics = false;
+    }
+
+    /**
      * A dedicated host has no screen: one that opens in the world (a pause or a mod's notice) would
      * pause single player, so it is closed, and named in the log.
      */
@@ -75,6 +84,7 @@ public final class DedicatedHost extends Minecraft {
             OUT.println("[host] opening world " + worldName);
             OUT.println("Preparing start region for level 0");
             interactionManager = new SurvivalInteractionManager(this);
+            solidLeaves();
             startGame(worldName, worldName, seed);
             openScreen(null);
             if (world != null && worldRenderer != null) {
