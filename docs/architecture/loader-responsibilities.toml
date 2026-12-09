@@ -189,8 +189,8 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/AccessLists.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockContact.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockEntityFields.java",
-    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChatCommands.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChangedBlocks.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChatCommands.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkData.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkResidency.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkUnloader.java",
@@ -206,6 +206,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestBody.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestHandler.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestInput.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMaps.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMenus.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
@@ -213,9 +214,9 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestTextures.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
-    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostCommands.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostConsole.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostNet.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostSettings.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostSounds.java",
@@ -253,8 +254,8 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModLocalPlayer.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModPlayerY.java",
-    "loader/adapters/host/src/lazuli/loader/adapter/host/MovedFields.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MoveChecks.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/MovedFields.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/NetworkWorldTest.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerHealth.java",
@@ -694,6 +695,16 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestBody.java"
 methods = [
     "pvpRefused",
+]
+
+[responsibility.items.maps]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMaps.java"
+methods = [
+    "sendCarriedMaps",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java",
 ]
 
 [responsibility.world.explosion]
