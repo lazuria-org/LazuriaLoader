@@ -740,6 +740,13 @@ callers = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
 ]
 
+[responsibility.menus.open-order]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+patterns = [
+    "sent.forget(opened)",
+]
+
 [responsibility.keep-alive.quiet]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"

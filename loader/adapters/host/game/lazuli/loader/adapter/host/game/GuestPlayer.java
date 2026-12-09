@@ -13,7 +13,6 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.menu.DispenserMenu;
-import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
 import net.minecraft.inventory.slot.CraftingResultSlot;
@@ -251,7 +250,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void openFurnaceMenu(FurnaceBlockEntity furnace) {
-        open(new FurnaceMenu(inventory, furnace), 2, furnace.getInventoryName(), furnace.getSize());
+        GuestMenus.openFurnace(this, furnace);
     }
 
     @Override
@@ -324,6 +323,9 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
             GuestMenus.listeners(opened).add(this);
         }
         sendContent(opened);
+        // the original's menu remembers no stack yet when its listener is added, so the pass that follows
+        // the whole window sends each stack the window holds once more (rule menus.open-order)
+        sent.forget(opened);
         opened.updateListeners();
     }
 

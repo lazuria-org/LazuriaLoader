@@ -152,6 +152,15 @@ final class GuestMenus {
         p.listen(opened);
     }
 
+    /** A furnace's menu; the original server's sends its three bars to a new listener (rule menus.open-order). */
+    static void openFurnace(GuestPlayer p, net.minecraft.block.entity.FurnaceBlockEntity furnace) {
+        InventoryMenu menu = new net.minecraft.inventory.menu.FurnaceMenu(p.inventory, furnace);
+        open(p, menu, 2, furnace.getInventoryName(), furnace.getSize());
+        p.onDataChanged(menu, 0, furnace.cookTime);
+        p.onDataChanged(menu, 1, furnace.fuelTime);
+        p.onDataChanged(menu, 2, furnace.totalFuelTime);
+    }
+
     /** A menu a mod opened for this guest: the guest's client opened its own copy; it learns the id. */
     static void adopt(GuestPlayer p, InventoryMenu opened) {
         if (p.menu != p.playerMenu && p.menu != opened) {

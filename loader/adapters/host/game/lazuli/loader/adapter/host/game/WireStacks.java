@@ -33,6 +33,13 @@ final class WireStacks {
         return !known || (before == null ? now != null : !before.equals(now));
     }
 
+    /** Nothing of this menu counts as sent: the next pass sends each stack it holds. */
+    void forget(InventoryMenu menu) {
+        for (int i = 0; i < menu.slots.size(); i++) {
+            sent.remove((long) menu.networkId << 32 | i & 0xFFFFFFFFL);
+        }
+    }
+
     /** A whole window went out: its slots are what was sent. */
     void sentAll(InventoryMenu menu) {
         for (int i = 0; i < menu.slots.size(); i++) {
