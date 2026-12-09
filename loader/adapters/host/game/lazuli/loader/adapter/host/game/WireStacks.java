@@ -39,12 +39,4 @@ final class WireStacks {
             sent.remove((long) menu.networkId << 32 | i & 0xFFFFFFFFL);
         }
     }
-
-    /** A whole window went out: its slots are what was sent. */
-    void sentAll(InventoryMenu menu) {
-        for (int i = 0; i < menu.slots.size(); i++) {
-            ItemStack s = ((net.minecraft.inventory.slot.InventorySlot) menu.slots.get(i)).getItem();
-            sent.put((long) menu.networkId << 32 | i & 0xFFFFFFFFL, s == null ? null : Long.valueOf(key(s)));
-        }
-    }
 }
