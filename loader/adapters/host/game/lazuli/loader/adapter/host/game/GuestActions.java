@@ -57,7 +57,8 @@ final class GuestActions {
                 // meanwhile the guest gets the block back, as there
                 g.lateBreak = new int[] {x, y, z, face};
                 g.sendBlocks(WorldChanges.block(p.world, x, y, z));
-            } else {
+            } else if (id != 0) {
+                // the official finish sends the block back only when it is not air (rule dig.harvest-echo)
                 g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             }
             g.digY = -1;
