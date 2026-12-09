@@ -16,6 +16,9 @@ public interface HostHooks {
     /** A screen about to open; true when it must not open (a menu a guest's action opened). */
     boolean screen(Object minecraft, Object screen);
 
+    /** A guest's slot packet: true when the loader applied it itself. */
+    boolean slotReceived(Object handler, Object packet);
+
     /** A world about to save; true when it must not ({@code save-off}). */
     boolean saving(Object world);
 

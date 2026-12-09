@@ -178,7 +178,9 @@ final class GuestHandler extends PacketHandler {
     /** The host side channel from a guest: the menu its client has open. */
     void sideChannel(int kind, java.io.DataInputStream in) throws java.io.IOException {
         if (kind == SyncPacket.DECLARE && guest.player != null) {
-            guest.declaredMenu = new lazuli.loader.adapter.host.HostWire.Declare(in).menuClass;
+            lazuli.loader.adapter.host.HostWire.Declare declare = new lazuli.loader.adapter.host.HostWire.Declare(in);
+            guest.declaredMenu = declare.menuClass;
+            guest.declaredSlots = declare.slots;
         }
     }
 

@@ -66,6 +66,11 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public boolean slotReceived(Object handler, Object packet) {
+        return GuestSync.slot((net.minecraft.network.packet.InventoryMenuSlotContentPacket) packet);
+    }
+
+    @Override
     public boolean saving(Object world) {
         Host host = Host.running;
         if (host != null && host.realms.other((net.minecraft.world.World) world)) {

@@ -99,45 +99,22 @@ public final class HostAdapter implements Adapter {
                         chatScan.add(name, bytes);
                         return null;
                     });
-            context.events().on("client.chat-send", 0, e -> {
-                if (hooks(context).chatSend(e.arg(0), e.arg(1))) {
-                    e.result(Boolean.TRUE);
-                }
-            });
-            context.events().on("client.chat-line", 0, e -> {
-                if (hooks(context).chatLine(e.arg(1))) {
-                    e.result(Boolean.TRUE);
-                }
-            });
+            cancelWhen(context.events(), "client.chat-send", e -> hooks(context).chatSend(e.arg(0), e.arg(1)));
+            cancelWhen(context.events(), "client.chat-line", e -> hooks(context).chatLine(e.arg(1)));
             context.events().on("world.mob-spawns", 0, e -> hooks(context).mobSpawns(e.arg(0)));
         }
         if (!env.property("host.script", "").isEmpty()) {
-            context.events().on("client.mining-stop", 0, e -> {
-                if (hooks(context).holdMining()) {
-                    e.result(Boolean.TRUE);
-                }
-            });
+            cancelWhen(context.events(), "client.mining-stop", e -> hooks(context).holdMining());
         }
     }
 
     private static void listen(AdapterContext context, EventBus events, boolean join) {
         events.on(Lifecycle.CLIENT_STARTED, 1000, e -> hooks(context).started(context, e.arg(0)));
         events.on(Lifecycle.CLIENT_TICK, 1000, e -> hooks(context).tick(e.arg(0)));
-        events.on("client.screen-open", 0, e -> {
-            if (hooks(context).screen(e.arg(0), e.arg(1))) {
-                e.result(Boolean.TRUE);
-            }
-        });
-        events.on("client.world-set", 0, e -> {
-            if (hooks(context).worldSet(e.arg(0), e.arg(1), e.arg(2), e.arg(3))) {
-                e.result(Boolean.TRUE);
-            }
-        });
-        events.on("world.saving", 0, e -> {
-            if (hooks(context).saving(e.arg(0))) {
-                e.result(Boolean.TRUE);
-            }
-        });
+        cancelWhen(events, "client.screen-open", e -> hooks(context).screen(e.arg(0), e.arg(1)));
+        cancelWhen(events, "net.slot-received", e -> hooks(context).slotReceived(e.arg(0), e.arg(1)));
+        cancelWhen(events, "client.world-set", e -> hooks(context).worldSet(e.arg(0), e.arg(1), e.arg(2), e.arg(3)));
+        cancelWhen(events, "world.saving", e -> hooks(context).saving(e.arg(0)));
         events.on("world.explosion-blocks", 0, e -> e.result(hooks(context).explosionBlocks(e.arg(0), e.arg(2))));
         events.on("world.saved", 0, e -> hooks(context).saved(e.arg(0)));
         events.on("world.entity-event", 0, e -> hooks(context).entityEvent(e.arg(0), e.arg(1), (Byte) e.arg(2)));
@@ -177,11 +154,7 @@ public final class HostAdapter implements Adapter {
                 }
             });
             events.on("net.login-request", 10, e -> hooks(context).loginRequest(e.arg(0)));
-            events.on("net.add-player", 0, e -> {
-                if (hooks(context).addPlayer(e.arg(0), e.arg(1))) {
-                    e.result(Boolean.TRUE);
-                }
-            });
+            cancelWhen(events, "net.add-player", e -> hooks(context).addPlayer(e.arg(0), e.arg(1)));
         }
     }
 
@@ -276,5 +249,14 @@ public final class HostAdapter implements Adapter {
             }
         }
         return hooks;
+    }
+
+    /** A hook site whose original code is skipped when the host's answer is true. */
+    private static void cancelWhen(EventBus events, String id, java.util.function.Predicate<lazuli.loader.spi.Event> skip) {
+        events.on(id, 0, e -> {
+            if (skip.test(e)) {
+                e.result(Boolean.TRUE);
+            }
+        });
     }
 }

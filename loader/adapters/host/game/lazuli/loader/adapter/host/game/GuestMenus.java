@@ -99,13 +99,24 @@ final class GuestMenus {
     static void sendContent(GuestPlayer p, InventoryMenu opened) {
         InventoryMenuContentPacket content = new InventoryMenuContentPacket();
         content.menuId = opened.networkId;
-        content.items = new ItemStack[opened.slots.size()];
+        int size = opened.slots.size();
+        content.items = new ItemStack[beyond(p.guest, opened, size - 1) ? p.guest.declaredSlots : size];
         for (int i = 0; i < content.items.length; i++) {
             content.items[i] = ItemStack.copyOf(((net.minecraft.inventory.slot.InventorySlot) opened.slots.get(i)).getItem());
         }
         p.guest.send(content);
         p.sent.sentAll(opened);
         sendCursor(p);
+    }
+
+    /**
+     * A slot the guest's own copy of this menu does not have: a mod's client-side menu may hold fewer
+     * slots than the host's (a settings screen with none), and the original client fails on a slot
+     * packet past its list, so such a slot is never sent.
+     */
+    static boolean beyond(Guest g, InventoryMenu menu, int slot) {
+        return menu != g.player.playerMenu && g.declaredSlots >= 0 && g.declaredMenu.equals(menu.getClass().getName())
+                && slot >= g.declaredSlots;
     }
 
     static InventoryMenuSlotContentPacket slotPacket(int menuId, int slot, ItemStack stack) {

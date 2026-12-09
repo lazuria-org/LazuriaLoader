@@ -193,6 +193,27 @@ final class GuestSync {
         return false;
     }
 
+    /**
+     * A slot packet on a joined client. A mod's menu this client opened
+     * on its own is window 0 until the host names it, the window the player's own slots use: a packet
+     * for window 0 then goes to the player's own menu, as the client of later versions does, never into
+     * the mod's menu, which may have none of those slots. A slot past the open menu's list is dropped.
+     */
+    static boolean slot(net.minecraft.network.packet.InventoryMenuSlotContentPacket packet) {
+        if (!joined || minecraft.player == null || packet.menuId < 0) {
+            return false;
+        }
+        InventoryMenu open = minecraft.player.menu;
+        InventoryMenu own = minecraft.player.playerMenu;
+        if (packet.menuId == 0 && open != own && open.networkId == 0) {
+            if (packet.slot >= 0 && packet.slot < own.slots.size()) {
+                own.setItem(packet.slot, packet.item);
+            }
+            return true;
+        }
+        return packet.menuId == open.networkId && (packet.slot < 0 || packet.slot >= open.slots.size());
+    }
+
     /** The action that opened the host's menu, run here as single player runs it: a block, an item or an entity. */
     private static void replay(MultiplayerWorld world, int[] use) {
         net.minecraft.client.entity.mob.player.ClientPlayerEntity player = minecraft.player;

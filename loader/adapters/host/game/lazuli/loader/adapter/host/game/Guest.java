@@ -39,6 +39,8 @@ final class Guest {
     int[] lateBreak;
     /** The menu class the guest's client says it has open, from the side channel. */
     String declaredMenu = "";
+    /** The slot count of the menu the guest's client declared (its own copy may have fewer than the host's). */
+    int declaredSlots = -1;
     /**
      * Menus whose clicks are refused until the guest acknowledges the refusal (the action id it
      * refused), one entry per menu as the official server keeps it per container: a menu the guest

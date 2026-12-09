@@ -128,6 +128,13 @@ site net.chunk-received client
   at return
   pass this arg 1
 
+site net.slot-received client
+  from lazuli:host
+  in net/minecraft/client/network/handler/ClientNetworkHandler#handleInventoryMenuSlotContent(Lnet/minecraft/network/packet/InventoryMenuSlotContentPacket;)V
+  at head
+  pass this arg 1
+  result cancel
+
 site net.block-received client
   from lazuli:wide-ids
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlockUpdate(Lnet/minecraft/network/packet/BlockUpdatePacket;)V

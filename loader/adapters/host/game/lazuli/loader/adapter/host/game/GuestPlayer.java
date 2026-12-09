@@ -333,7 +333,8 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void onSlotChanged(InventoryMenu changed, int slot, ItemStack stack) {
-        if (!sent.changed(changed, slot, stack) || changed.getSlot(slot) instanceof CraftingResultSlot || quantityOnly) {
+        if (!sent.changed(changed, slot, stack) || changed.getSlot(slot) instanceof CraftingResultSlot || quantityOnly
+                || GuestMenus.beyond(guest, changed, slot)) {
             return;
         }
         guest.send(GuestMenus.slotPacket(changed.networkId, slot, stack));
