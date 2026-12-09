@@ -90,6 +90,7 @@ public final class HostAdapter implements Adapter {
         String world = context.mappings().mapClass("intermediary", "net/minecraft/unmapped/C_34399650");
         context.transforms().register("network-world-test", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 NetworkWorldTest.targets(context, world), (name, bytes) -> NetworkWorldTest.rewrite(bytes, world));
+        ModLocalPlayer.register(context); // a mod entity's "the player" is the real player nearest it
         if (!mode.equals("off")) {
             sideSplit(context);
             if (env.property("side-split.replay", "on").equals("on")) {

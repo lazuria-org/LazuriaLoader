@@ -86,6 +86,7 @@ final class Host {
             // the start is not a tick: the host's first tick is the next
             return;
         }
+        lazuli.loader.adapter.host.ModLocalPlayer.nearest = running == null ? null : NearestPlayer::of;
         if (running != null) {
             running.tick();
         }

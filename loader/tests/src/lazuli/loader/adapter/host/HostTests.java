@@ -384,6 +384,39 @@ public final class HostTests {
         }
     }
 
+    /**
+     * More Creeps' loyal army guy lets go of a player target within 6 blocks of the game's player; on a host
+     * that player was the host's own, so the ally killed the guest beside it (coverage, More Creeps Moment 1).
+     * A mod's instance method now asks which player it means; a static one has no entity to ask for.
+     */
+    public static void testAModEntitysReadOfTheGamesPlayerAsksForTheNearest() {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+        w.visit(org.objectweb.asm.Opcodes.V1_5, org.objectweb.asm.Opcodes.ACC_PUBLIC, "t/Guy", null, "java/lang/Object", null);
+        for (int access : new int[] {org.objectweb.asm.Opcodes.ACC_PUBLIC, org.objectweb.asm.Opcodes.ACC_STATIC}) {
+            boolean own = access == org.objectweb.asm.Opcodes.ACC_PUBLIC;
+            org.objectweb.asm.MethodVisitor m = w.visitMethod(access, own ? "near" : "any", "(Lt/Game;)Lt/Player;", null, null);
+            m.visitCode();
+            m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, own ? 1 : 0);
+            m.visitFieldInsn(org.objectweb.asm.Opcodes.GETFIELD, "t/Game", "player", "Lt/Player;");
+            m.visitInsn(org.objectweb.asm.Opcodes.ARETURN);
+            m.visitMaxs(1, 2);
+            m.visitEnd();
+        }
+        byte[] out = ModLocalPlayer.rewrite(w.toByteArray(), "t/Game", "player", "Lt/Player;");
+        check(out != null, "a class reading the game's player is rewritten");
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(out).accept(node, 0);
+        for (org.objectweb.asm.tree.MethodNode m : node.methods) {
+            boolean asks = false;
+            for (org.objectweb.asm.tree.AbstractInsnNode i : m.instructions.toArray()) {
+                asks |= i instanceof org.objectweb.asm.tree.MethodInsnNode
+                        && ((org.objectweb.asm.tree.MethodInsnNode) i).owner.equals("lazuli/loader/adapter/host/ModLocalPlayer");
+            }
+            check(asks == m.name.equals("near"), m.name + ": only an instance method asks, asks=" + asks);
+        }
+        check(ModLocalPlayer.of("host", "guy").equals("host"), "with no host running the read is the original");
+    }
+
     private static void type(LineEditor e, String text) {
         for (char c : text.toCharArray()) {
             e.insert(c);

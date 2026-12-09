@@ -222,6 +222,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostStats.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ModState.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/NearestPlayer.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/OnlineMode.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlainFields.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlayerDirectory.java",
@@ -250,6 +251,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/LineEditor.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWorld.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/ModLocalPlayer.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MovedFields.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MoveChecks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/NetworkWorldTest.java",
@@ -715,6 +717,16 @@ methods = [
 ]
 patterns = [
     "new net.minecraft.network.packet.PlayerHealthPacket()",
+]
+
+[responsibility.mods.local-player]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/ModLocalPlayer.java"
+patterns = [
+    "ModLocalPlayer.register(",
+]
+callers = [
+    "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
 ]
 
 [responsibility.keep-alive.quiet]
