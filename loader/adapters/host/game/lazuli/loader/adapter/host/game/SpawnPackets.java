@@ -82,7 +82,10 @@ final class SpawnPackets {
     }
 
     static Packet of(Entity e) {
-        if (e instanceof ItemEntity) {
+        // a mod's subclass of a game kind (a thrown donut is a dropped item) is the mod's own entity: the game
+        // kind's packet would build the plain game entity on the guest (rule entities.spawn-data)
+        boolean game = !SideSplit.modClass(e.getClass());
+        if (game && e instanceof ItemEntity) {
             return new AddItemPacket((ItemEntity) e);
         }
         if (e instanceof PlayerEntity) {
@@ -90,14 +93,14 @@ final class SpawnPackets {
             packet.y = MathHelper.floor(EntityViews.wireY(e) * 32.0);
             return packet;
         }
-        if (e instanceof PaintingEntity) {
+        if (game && e instanceof PaintingEntity) {
             return new AddPaintingPacket((PaintingEntity) e);
         }
         String key = Entities.getKey(e);
         if (e instanceof MobEntity && GAME_MOBS.contains(key)) {
             return new AddMobPacket((MobEntity) e);
         }
-        Packet vehicle = vehicle(e);
+        Packet vehicle = game ? vehicle(e) : null;
         if (vehicle != null) {
             return vehicle;
         }

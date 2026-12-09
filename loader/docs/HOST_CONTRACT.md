@@ -249,7 +249,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `block-entities.fields` | mirror changed plain fields, a flip on its tick, of placed block entities only, to guests with the chunk's data, and send the changed ones again after each chunk data | `BlockEntityFields` | scene `engine-stroke`, `fossils-menu-cadence`; `testAFieldChangeIsNeverLostBeforeItsChunkData` |
 | `block-entities.redraw` | pass on a single-block redraw after the new state | `WorldChanges.notifyRegionChanged` | gap |
 | `sounds.positional` | send world sounds only to guests in hearing range, never the ones they play | `HostSounds` | gap |
-| `entities.spawn-data` | spawn entities the protocol cannot by their save data | `SpawnPackets` | gap |
+| `entities.spawn-data` | spawn entities the protocol cannot by their save data, a mod's subclass of a game kind (a thrown item that is a dropped item to the game) among them | `SpawnPackets` | gap |
 | `guest.world-owned` | refuse a joined client's own block changes outside a prediction | `GuestWorld.refuse` | gap |
 | `guest.block-entity-kept` | keep the block entity a host block packet finds there when the new block builds one of the same kind (a machine's on/off swap); retire one of another kind | `KeptBlockEntity` | scene `btw-millstone-cranked` (Moments ladder); `testAJoinedClientKeepsTheBlockEntityTheHostKeptThroughASwap` |
 | `guest.items-owned` | remove items a joined client's own code drops | `GuestSync.tick` | scene `pipe-items` |
