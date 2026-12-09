@@ -7,7 +7,6 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.SurvivalInteractionManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.packet.SignUpdatePacket;
 import net.minecraft.world.World;
 
 /**
@@ -200,13 +199,7 @@ final class GuestActions {
         SignBlockEntity sign = (SignBlockEntity) be;
         System.arraycopy(lines, 0, sign.lines, 0, 4);
         sign.markDirty();
-        world.notifyBlockChanged(x, y, z);
-        SignUpdatePacket packet = new SignUpdatePacket(x, y, z, sign.lines);
-        for (Guest other : g.host.playingIn(world)) {
-            if (other.view.hasBlock(x, z)) {
-                other.send(packet);
-            }
-        }
+        world.notifyBlockChanged(x, y, z); // its lines go out with the tick's changes (rule block-entities.description)
     }
 
     private static SurvivalInteractionManager manager(Guest g) {

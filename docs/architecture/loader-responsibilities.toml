@@ -199,6 +199,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Conservation.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ConsoleCommands.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/DedicatedHost.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Descriptions.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/DimensionTravel.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
@@ -705,6 +706,16 @@ methods = [
 ]
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
+]
+
+[responsibility.block-entities.description]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Descriptions.java"
+methods = [
+    "afterChanges",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java",
 ]
 
 [responsibility.world.explosion]

@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.block.entity.BlockEntity;
@@ -169,9 +170,11 @@ final class WorldChanges implements WorldEventListener {
             int cx = (int) (e.getKey() >> 32);
             int cz = (int) (long) e.getKey();
             ChangedBlocks changed = e.getValue();
+            List<Packet> descriptions = Descriptions.afterChanges(world, cx, cz, changed);
             for (Guest g : host.playingIn(world)) {
                 if (g.view.has(e.getKey())) {
                     g.sendBlocks(changed.packet(world, cx, cz));
+                    descriptions.forEach(g::sendBlocks);
                 }
             }
             for (int i = 0; i < changed.count; i++) {
@@ -247,6 +250,10 @@ final class WorldChanges implements WorldEventListener {
 
     /** A block entity a guest just received the chunk of: in the chunk data's (delayed) send queue. */
     void sendBlockEntity(Guest guest, BlockEntity be) {
+        Packet description = Descriptions.of(be);
+        if (description != null) {
+            guest.send(description);
+        }
         byte[] nbt = nbt(be);
         if (nbt == null) {
             return;
