@@ -37,6 +37,8 @@ final class HostSettings {
     final boolean whitelistLive;
     /** {@code host.spawn_protection}: the official server's spawn radius on a dedicated host; 0 on a LAN host. */
     final int spawnProtection;
+    /** {@code host.show_riders}: other guests see who rides what; the official server never tells them. */
+    final boolean showRiders;
     final boolean guestCommands;
     /** The built-in commands in a single-player world that is not hosted. */
     final boolean commands;
@@ -98,6 +100,7 @@ final class HostSettings {
         commands = env.property("commands.singleplayer", "off").equals("on");
         unloadChunks = env.property("host.unload-chunks", "on").equals("on");
         mirrorFields = env.property("host.mirror-fields", "on").equals("on");
+        showRiders = env.property("host.show-riders", "off").equals("on");
         mirrorSkip = env.property("host.mirror-skip", "");
         owners = env.property("commands.owners", "");
         sideSplitOnce = env.property("side-split.once", "");

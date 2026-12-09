@@ -747,6 +747,13 @@ patterns = [
     "sent.forget(opened)",
 ]
 
+[responsibility.entities.riders]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java"
+patterns = [
+    "host.settings.showRiders",
+]
+
 [responsibility.keep-alive.quiet]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"

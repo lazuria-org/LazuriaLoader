@@ -56,6 +56,7 @@ public final class ConfigKeys {
         add("host.stats_every", "host.stats-every", "integer");
         add("host.spawn_protection", "host.spawn-protection", "integer");
         add("host.mirror_fields", "host.mirror-fields", "on-off");
+        add("host.show_riders", "host.show-riders", "on-off");
         add("host.mirror_skip", "host.mirror-skip", "array of string");
         add("host.whitelist_live", "host.whitelist-live", "on-off");
         add("ids.extend", "ids.extend", "on-off");

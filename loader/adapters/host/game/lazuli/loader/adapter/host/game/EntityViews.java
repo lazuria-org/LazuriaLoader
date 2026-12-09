@@ -181,7 +181,7 @@ final class EntityViews {
         if (velocity != null) {
             g.send(velocity);
         }
-        if (t.entity.vehicle != null) {
+        if (t.entity.vehicle != null && host.settings.showRiders) {
             g.send(ride(t.entity));
         }
         if (t.entity instanceof PlayerEntity) {
@@ -214,8 +214,9 @@ final class EntityViews {
         int vehicle = e.vehicle == null ? -1 : e.vehicle.networkId;
         if (vehicle != t.vehicle) {
             t.vehicle = vehicle;
-            // a guest's own mount goes to it alone, as the official server's player sends it ({@link GuestPlayer#startRiding})
-            if (!(e instanceof GuestPlayer)) {
+            // the official tracker tells no one who rides what (rule entities.riders); a guest's own mount goes to
+            // it alone, as the official server's player sends it ({@link GuestPlayer#startRiding})
+            if (!(e instanceof GuestPlayer) && host.settings.showRiders) {
                 send(t, ride(e), true);
             }
         }

@@ -33,6 +33,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `ids.extend`, `ids.extend_packet`, `ids.remap` | | wide block ids, below |
 | `commands.guest_commands` (`commands.guests`) | `false` | LAN: guests may run op commands, mod commands and plugin commands |
 | `commands.singleplayer` | `false` | the built-in commands in a single-player world that is not hosted |
+| `host.show_riders` (`host.show-riders`) | `off` | other guests see who rides what (a player in a minecart, a mob on a mob). The official Beta server never tells them, so it is off, as there |
 | `host.mirror_fields` (`host.mirror-fields`) | `true` | block entities' changing plain fields reach guests (below) |
 | `host.whitelist_live` (`host.whitelist-live`) | `off` | `whitelist on` and `off` apply at once; the official server writes the setting and applies it at its next start |
 | `host.mirror_skip` (`host.mirror-skip`) | `[]` | block entity classes (a name, or a prefix ending in `*`) whose fields are not mirrored |
