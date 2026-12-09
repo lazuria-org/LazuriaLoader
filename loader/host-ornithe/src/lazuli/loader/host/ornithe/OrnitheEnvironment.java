@@ -15,6 +15,12 @@ import net.fabricmc.loader.api.FabricLoader;
 final class OrnitheEnvironment implements Environment {
     private final FabricLoader fabric = FabricLoader.getInstance();
     private final Properties settings = new Properties();
+    /**
+     * The launcher's game folder, read at boot: once the game starts, Fabric's own game directory
+     * becomes the working directory, which a launcher need not have set to the game folder.
+     */
+    private final Path gameDir = fabric.getGameDir().toAbsolutePath().normalize();
+    private final Path configDir = fabric.getConfigDir().toAbsolutePath().normalize();
 
     OrnitheEnvironment() {
         Path file = configDir().resolve("lazuli-loader.properties");
@@ -56,7 +62,7 @@ final class OrnitheEnvironment implements Environment {
 
     @Override
     public Path gameDir() {
-        return fabric.getGameDir().toAbsolutePath().normalize();
+        return gameDir;
     }
 
     @Override
@@ -66,7 +72,7 @@ final class OrnitheEnvironment implements Environment {
 
     @Override
     public Path configDir() {
-        return fabric.getConfigDir().toAbsolutePath().normalize();
+        return configDir;
     }
 
     @Override
