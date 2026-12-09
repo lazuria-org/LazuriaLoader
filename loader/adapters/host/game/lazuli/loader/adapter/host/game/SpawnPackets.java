@@ -38,7 +38,22 @@ final class SpawnPackets {
             "Skeleton", "Spider", "Giant", "Zombie", "Slime", "Ghast", "PigZombie", "Pig", "Sheep", "Cow", "Chicken",
             "Squid", "Wolf"));
 
+    /** The save-data key naming an unregistered entity's class in a host spawn message. */
+    static final String CLASS = "lazuli:class";
+
     private SpawnPackets() {
+    }
+
+    /** A guest's copy of a mod's unregistered entity, from its class and save data; null when it cannot be built. */
+    static Entity unregistered(net.minecraft.world.World world, NbtCompound nbt) {
+        try {
+            Entity entity = (Entity) Class.forName(nbt.getString(CLASS), true, SpawnPackets.class.getClassLoader())
+                    .getConstructor(net.minecraft.world.World.class).newInstance(world);
+            entity.readNbt(nbt);
+            return entity;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return null;
+        }
     }
 
     static Packet of(Entity e) {
@@ -58,10 +73,17 @@ final class SpawnPackets {
             return new AddMobPacket((MobEntity) e);
         }
         Packet vehicle = vehicle(e);
-        if (vehicle != null || key == null) {
+        if (vehicle != null) {
             return vehicle;
         }
         NbtCompound nbt = new NbtCompound();
+        if (key == null) {
+            // a mod's entity it never registered (a projectile, a ray): its class and its save data, so a
+            // guest builds it as single player has it (rule entities.unregistered)
+            e.writeNbtWithoutId(nbt);
+            nbt.putString(CLASS, e.getClass().getName());
+            return SyncPacket.spawn(e.networkId, SyncPacket.nbt(nbt));
+        }
         return e.writeNbt(nbt) ? SyncPacket.spawn(e.networkId, SyncPacket.nbt(nbt)) : null;
     }
 

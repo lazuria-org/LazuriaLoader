@@ -125,7 +125,8 @@ final class GuestSync {
 
     /** An entity the original protocol cannot spawn: built from its own save data, as a mob packet builds one. */
     private static void spawn(MultiplayerWorld world, int id, NbtCompound nbt) {
-        Entity entity = Entities.create(nbt, world);
+        Entity entity = nbt.contains(SpawnPackets.CLASS) ? SpawnPackets.unregistered(world, nbt)
+                : Entities.create(nbt, world);
         if (entity == null) {
             settings.diagnostics.log(Severity.WARNING, "host spawned an unknown entity " + nbt.getString("id"));
             return;
