@@ -21,7 +21,8 @@ final class PrismPackager {
         files.put("mmc-pack.json", ArchiveWriter.utf8(mmcPackJson()));
         files.put("patches/org.lazuria.lazuli-loader.json", ArchiveWriter.utf8(loaderPatchJson(deps)));
         files.put("libraries/lazuli-loader-launch-" + DepsManifest.LOADER_VERSION + ".jar", launchJar);
-        files.put("minecraft/mods/lazuli-loader-b1.7.3-client-" + DepsManifest.LOADER_VERSION + ".jar",
+        // MultiMC reads only ".minecraft"; Prism reads either name
+        files.put(".minecraft/mods/lazuli-loader-b1.7.3-client-" + DepsManifest.LOADER_VERSION + ".jar",
                 clientModJar);
         files.put("NOTICES", deps.readNotices());
         files.put("LICENSE", deps.readLicense());
@@ -81,6 +82,8 @@ final class PrismPackager {
                 + "  \"order\": 10,\n"
                 + "  \"requires\": [{\"equals\": \"b1.7.3\", \"uid\": \"net.minecraft\"}],\n"
                 + "  \"+jvmArgs\": [\"-Dfabric.fixPackageAccess=true\", \"-Dfabric.gameVersion=b1.7.3\"],\n"
+                // Beta runs in the launcher's applet frame, which ignores mainClass, unless noapplet is set
+                + "  \"+traits\": [\"noapplet\"],\n"
                 + "  \"mainClass\": \"lazuli.loader.launch.Launch\",\n"
                 + "  \"minecraftArguments\": \"client ${auth_player_name} ${auth_session} "
                 + "--gameDir ${game_directory} --assetsDir ${game_assets}\",\n"
