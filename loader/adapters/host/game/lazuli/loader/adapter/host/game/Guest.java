@@ -23,6 +23,8 @@ final class Guest {
     boolean gone;
     /** The guest sent its quit: it leaves once the packets already read this tick ran. */
     boolean quitting;
+    /** Its player stood in a portal this tick: the official player closes its menu after its chunk. */
+    boolean inPortal;
     /** Why it leaves, as the official server logs it. */
     String leaveReason = "disconnect.quitting";
     /** Its player left the world (a kick, a lost connection): once. */
@@ -132,6 +134,10 @@ final class Guest {
     void afterMoveTick() {
         GuestMaps.sendCarriedMaps(player); // the official player's tick, then its maps, then its chunks (rule items.maps)
         view.sendNext(host.settings.chunksPerMove);
+        if (inPortal) {
+            inPortal = false;
+            GuestBody.closeInPortal(player);
+        }
         if (player.travelPending) { // the official player's portal trip comes after its chunk
             player.travelPending = false;
             host.as(player, player::travel); // in the player's context; the new world's respawn goes out at once

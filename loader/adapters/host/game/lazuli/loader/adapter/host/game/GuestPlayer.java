@@ -200,6 +200,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         }
         BlockContact.touch(this);
         if (inPortal) {
+            guest.inPortal = true;
             portalTime += 0.0125f;
             if (portalTime >= 1.0f) {
                 travelPending = true; // the official player travels after its chunk, at its tick's end
@@ -209,9 +210,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         } else {
             portalTime = Math.max(0.0f, portalTime - 0.05f);
         }
-        if (portalCooldown > 0) {
-            portalCooldown--;
-        }
+        portalCooldown = Math.max(0, portalCooldown - 1);
         Runnable touch = () -> {
             List<?> near = world.getEntities(this, shape.grown(1.0, 0.0, 1.0));
             for (Object e : near) {

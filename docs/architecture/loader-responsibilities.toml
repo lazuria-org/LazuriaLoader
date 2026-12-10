@@ -782,6 +782,16 @@ patterns = [
     "all.sort(java.util.Comparator.comparing(g -> g.player != null));",
 ]
 
+[responsibility.dimensions.portal-menu]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestBody.java"
+methods = [
+    "closeInPortal",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"

@@ -23,6 +23,18 @@ final class GuestBody {
         }
     }
 
+    /**
+     * In a portal the official player closes the menu it has open, each tick it stands there, after
+     * its chunk and before its trip (rule {@code dimensions.portal-menu}).
+     */
+    static void closeInPortal(GuestPlayer p) {
+        if (p.guest.host.settings.allowNether && p.menu != p.playerMenu) {
+            int window = p.menu.networkId;
+            p.closeMenu();
+            p.guest.send(new net.minecraft.network.packet.CloseInventoryMenuPacket(window));
+        }
+    }
+
     /** A swing lasts eight of the player's own ticks, as the player's action tick counts it (rule {@code players.swing}). */
     static void swingTick(GuestPlayer p) {
         if (!p.swingArm) {
