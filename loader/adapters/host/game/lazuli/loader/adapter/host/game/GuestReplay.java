@@ -208,6 +208,14 @@ final class GuestReplay {
                 && !(entity instanceof ItemEntity);
     }
 
+    /**
+     * A hit from an entity on the replayed player (a slime it touches): the replay's touch is not taken,
+     * the touch after the replay hits once, as the official player's one touch (rule items.pickup-once).
+     */
+    static boolean hitMuted(GuestPlayer p, Object attacker) {
+        return attacker != null && player == p;
+    }
+
     /** A sound during a replay: played for the replayed guest only. */
     static boolean sound(String name, double x, double y, double z, float volume, float pitch) {
         if (player == null) {
