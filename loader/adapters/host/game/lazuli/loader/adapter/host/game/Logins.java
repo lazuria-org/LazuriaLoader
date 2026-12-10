@@ -44,7 +44,7 @@ final class Logins {
                 other.kick("You logged in from another location");
             }
         }
-        GuestPlayer player = GuestPlayer.create(host.mc, host.world, g);
+        GuestPlayer player = GuestBody.create(host.mc, host.world, g);
         NbtCompound saved = host.files.load(g.name);
         if (saved != null) {
             player.readNbt(saved);
@@ -181,7 +181,7 @@ final class Logins {
         g.view.leave();
         DimensionTravel.leave(host, old, old.world);
         old.removed = true;
-        GuestPlayer player = GuestPlayer.create(host.mc, host.world, g);
+        GuestPlayer player = GuestBody.create(host.mc, host.world, g);
         // the official server's respawned player keeps the entity id, which the guest's client keeps too
         player.networkId = old.networkId;
         placeAtSpawn(player);

@@ -39,21 +39,10 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     final WireStacks sent = new WireStacks();
     private int windowId;
 
-    /**
-     * A guest player. Building one runs the client's player class, whose mods may point the game's
-     * camera at "the local player" they just built; the camera stays where it was.
-     */
-    static GuestPlayer create(Minecraft minecraft, World world, Guest guest) {
-        net.minecraft.entity.mob.MobEntity camera = minecraft.camera;
-        GuestPlayer player = new GuestPlayer(minecraft, world, guest);
-        minecraft.camera = camera;
-        return player;
-    }
-
     /** The equipment stacks last sent to watchers, compared by identity as the official server does. */
     final net.minecraft.item.ItemStack[] shownEquipment = new net.minecraft.item.ItemStack[5];
 
-    private GuestPlayer(Minecraft minecraft, World world, Guest guest) {
+    GuestPlayer(Minecraft minecraft, World world, Guest guest) {
         super(minecraft, world, new Session(guest.name, "-"), world.dimension.id);
         this.guest = guest;
         this.input = new Input();
@@ -147,6 +136,12 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
             velocityX = vx;
             velocityZ = vz;
         }
+    }
+
+    /** The client player's push out of a block it stands in is the client's own: the official server's player has none. */
+    @Override
+    public boolean pushAwayFrom(double x, double y, double z) {
+        return false;
     }
 
     /** A statistic the player gained: its guest's ({@link GuestBody#stat}). */

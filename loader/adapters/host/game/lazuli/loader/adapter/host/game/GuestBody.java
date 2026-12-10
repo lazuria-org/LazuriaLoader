@@ -35,6 +35,17 @@ final class GuestBody {
         }
     }
 
+    /**
+     * A guest player. Building one runs the client's player class, whose mods may point the game's
+     * camera at "the local player" they just built; the camera stays where it was.
+     */
+    static GuestPlayer create(net.minecraft.client.Minecraft minecraft, net.minecraft.world.World world, Guest guest) {
+        net.minecraft.entity.mob.MobEntity camera = minecraft.camera;
+        GuestPlayer player = new GuestPlayer(minecraft, world, guest);
+        minecraft.camera = camera;
+        return player;
+    }
+
     /** A swing lasts eight of the player's own ticks, as the player's action tick counts it (rule {@code players.swing}). */
     static void swingTick(GuestPlayer p) {
         if (!p.swingArm) {
