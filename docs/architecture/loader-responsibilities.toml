@@ -893,6 +893,13 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Realms.java",
 ]
 
+[responsibility.dimensions.lighting]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Realms.java"
+patterns = [
+    "host.settings.dedicated() && r.world.doLightUpdates()",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"

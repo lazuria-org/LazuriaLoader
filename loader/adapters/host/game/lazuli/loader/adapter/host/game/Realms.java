@@ -60,6 +60,9 @@ final class Realms {
                 for (int k = -196; k <= 196; k += 16) {
                     for (int l = -196; l <= 196; l += 16) {
                         ChunkResidency.load(nether, spawn.x + k >> 4, spawn.z + l >> 4);
+                        while (nether.doLightUpdates()) {
+                            continue;
+                        }
                     }
                 }
             }
@@ -157,6 +160,10 @@ final class Realms {
         r.world.setAllowedMobSpawns((host.settings.dedicated() ? r.world.difficulty : host.mc.options.difficulty) > 0, true);
         r.world.tick();
         Weather.ticked(host, r.world);
+        // the official server lights each of its worlds after its tick, before its entities (rule dimensions.lighting)
+        while (host.settings.dedicated() && r.world.doLightUpdates()) {
+            continue;
+        }
         r.world.tickEntities();
     }
 
