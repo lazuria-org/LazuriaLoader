@@ -28,8 +28,15 @@ final class GuestActions {
             host.as(p, p::dropItem);
             return;
         }
-        if (!reach(p, x + 0.5, y + 0.5, z + 0.5)) {
-            g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+        // as the official server: a start or finish out of reach is dropped; a client that broke a block
+        // on its own (status 3) gets it back within 16 blocks (rule dig.client-break)
+        if ((action == 0 || action == 2) && !reach(p, x + 0.5, y + 0.5, z + 0.5)) {
+            return;
+        }
+        if (action == 3) {
+            if (distanceSq(p, x + 0.5, y + 0.5, z + 0.5) < 256.0) {
+                g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+            }
             return;
         }
         SurvivalInteractionManager manager = manager(g);
@@ -220,10 +227,14 @@ final class GuestActions {
     }
 
     private static boolean reach(GuestPlayer p, double x, double y, double z) {
+        return distanceSq(p, x, y, z) <= (REACH + 2.0) * (REACH + 2.0);
+    }
+
+    private static double distanceSq(GuestPlayer p, double x, double y, double z) {
         double dx = p.x - x;
         double dy = p.y + GuestPlayer.SERVER_EYE_HEIGHT - y;
         double dz = p.z - z;
-        return dx * dx + dy * dy + dz * dz <= (REACH + 2.0) * (REACH + 2.0);
+        return dx * dx + dy * dy + dz * dz;
     }
 
     private static int[] side(int x, int y, int z, int face) {

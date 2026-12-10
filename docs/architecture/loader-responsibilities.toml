@@ -756,6 +756,13 @@ patterns = [
     "if (g.quitting && !g.gone) {",
 ]
 
+[responsibility.dig.client-break]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java"
+patterns = [
+    "if (distanceSq(p, x + 0.5, y + 0.5, z + 0.5) < 256.0) {",
+]
+
 [responsibility.guests.login-first]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"
