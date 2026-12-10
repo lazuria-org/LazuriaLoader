@@ -98,9 +98,20 @@ final class ChunkView implements ChunkPacing.Link {
         }
     }
 
+    /**
+     * The official chunk-data packets waiting in the guest's delayed queue: the host's side channel
+     * (block entity data, wide ids) waits there too but is no packet of the official server, so it does
+     * not count against the chunks in flight (rule {@code chunks.pacing}).
+     */
     @Override
     public int waiting() {
-        return ((List<?>) Access.connection_delayed_send_queue(guest.connection)).size();
+        int count = 0;
+        for (Object o : (List<?>) Access.connection_delayed_send_queue(guest.connection)) {
+            if (((Packet) o).getId() != guest.host.settings.packet) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /** The chunk's full data and its block entities, in the queue chunk data shares. */
