@@ -869,6 +869,13 @@ patterns = [
     "if (!g.placement.pending() && dx * dx + dy * dy + dz * dz < 64.0 && !protectedSpawn(g, x, z)) {",
 ]
 
+[responsibility.entities.sleeper-spawn]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java"
+patterns = [
+    "g.send(GuestBody.sleep(p, (int) Math.floor(p.x), (int) Math.floor(wireY(p)), (int) Math.floor(p.z)));",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"

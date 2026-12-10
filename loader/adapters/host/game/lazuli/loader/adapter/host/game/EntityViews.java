@@ -194,6 +194,9 @@ final class EntityViews {
                 // a guest's: the equipment last sent, as the official server's player keeps it
                 g.send(equipment(p, slot, p instanceof GuestPlayer ? ((GuestPlayer) p).shownEquipment[slot] : stack(p, slot)));
             }
+            if (p.isSleeping()) { // the official tracker shows a sleeping player in its bed to a new watcher
+                g.send(GuestBody.sleep(p, (int) Math.floor(p.x), (int) Math.floor(wireY(p)), (int) Math.floor(p.z)));
+            }
         }
     }
 
