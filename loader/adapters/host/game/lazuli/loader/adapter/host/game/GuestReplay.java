@@ -93,7 +93,7 @@ final class GuestReplay {
      * {@code guest.server-player}). Its falls are the client's: the update starts with no fall distance.
      */
     static boolean living(Host host, GuestPlayer p, Runnable update, Runnable moved) {
-        if (player != null || !host.settings.sideSplitReplay || p.health <= 0) {
+        if (player != null || !host.settings.sideSplitReplay) {
             return false;
         }
         List<Object[]> swapped = new ArrayList<>();

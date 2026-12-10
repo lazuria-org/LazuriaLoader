@@ -811,6 +811,13 @@ patterns = [
     "entity.x = now[0] / 32.0;",
 ]
 
+[responsibility.players.dead-motion]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+patterns = [
+    "GuestReplay.living(guest.host, this, () -> super.mobTick(), () -> { });",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"

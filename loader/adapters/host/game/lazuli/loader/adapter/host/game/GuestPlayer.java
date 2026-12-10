@@ -195,7 +195,8 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
      */
     @Override
     public void mobTick() {
-        if (health <= 0) {
+        if (health <= 0) { // the official dead player's living update still runs its motion (rule players.dead-motion)
+            GuestReplay.living(guest.host, this, () -> super.mobTick(), () -> { });
             return;
         }
         BlockContact.touch(this);
