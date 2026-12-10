@@ -55,6 +55,8 @@ final class GuestActions {
             // only a start that breaks at once harvests; a click that changes the block (redstone ore lights)
             // reaches the guest with the tick's changes, as on the official server
             boolean instant = block != null && block.getMiningSpeed(p) >= 1.0f;
+            // the official start puts out a fire with no player, so its fizz reaches the digger too (rule dig.fire-fizz)
+            p.world.extinguishFire(null, x, y, z, face);
             breaking(g, x, y, z, () -> manager.startMiningBlock(x, y, z, face), instant);
         } else if (action == 2) {
             boolean same = g.digX == x && g.digY == y && g.digZ == z;

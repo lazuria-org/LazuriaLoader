@@ -839,6 +839,13 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java",
 ]
 
+[responsibility.dig.fire-fizz]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java"
+patterns = [
+    "p.world.extinguishFire(null, x, y, z, face);",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"
