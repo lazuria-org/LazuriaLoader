@@ -217,7 +217,10 @@ final class Logins {
         }
     }
 
-    /** At the end of the tick, after the trackers still wrote to them, the quitting guests close. */
+    /**
+     * The quitting guests close in the next tick's network work, as the official server drops a closed
+     * connection there: until then the trackers and the world's tick still write to them.
+     */
     void closeQuits(java.util.List<Guest> guests) {
         for (Guest g : guests) {
             if (g.quitting && !g.gone) {
@@ -235,10 +238,11 @@ final class Logins {
         if (g.player == null || g.loggedOut) {
             return;
         }
-        g.loggedOut = true;
-        // the official server logs it and tells every player, then logs the player out (rule guests.quit)
+        // the official server logs it and tells every player, then logs the player out, which takes it off the
+        // players a broadcast reaches (rule guests.quit)
         host.log(g.name + " lost connection: " + reason);
         host.console.broadcast("§e" + g.name + " left the game.", false);
+        g.loggedOut = true;
         GuestPlayer p = g.player;
         if (p.menu != p.playerMenu) {
             host.as(p, p::closeMenu);

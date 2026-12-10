@@ -76,7 +76,7 @@ final class Guest {
     }
 
     boolean playing() {
-        return player != null && !closed;
+        return player != null && !closed && !loggedOut;
     }
 
     boolean wide() {

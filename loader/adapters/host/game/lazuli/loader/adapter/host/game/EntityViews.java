@@ -72,6 +72,10 @@ final class EntityViews {
 
     /** Drops an entity's view; a respawned player that took the id over keeps its own. */
     void remove(Entity e) {
+        if (e instanceof GuestPlayer && ((GuestPlayer) e).guest.player == e) {
+            // as the official tracker: a player that leaves stops watching first, then its watchers lose it
+            forget(((GuestPlayer) e).guest);
+        }
         TrackedEntity t = byId.remove(e.networkId);
         if (t != null && t.entity == e) {
             tracked.remove(t);

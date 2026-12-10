@@ -110,6 +110,7 @@ final class Host {
             sendTimes(ticks);
         }
         Weather.ticked(this, world); // the game's world ticked before the host's tick
+        logins.closeQuits(guests);
         for (java.net.Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
                 guests.add(new Guest(this, socket));
@@ -131,7 +132,6 @@ final class Host {
             r.changes.flush();
             r.entities.tick();
         }
-        logins.closeQuits(guests);
         for (Guest g : playing()) {
             g.endTick();
         }
