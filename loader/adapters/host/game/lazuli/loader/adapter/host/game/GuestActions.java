@@ -51,6 +51,10 @@ final class GuestActions {
             float speed = block == null ? 1.0f : block.getMiningSpeed(p);
             if (same && block != null && speed * (host.ticks - g.digStart + 1) >= 0.7f) {
                 breaking(g, x, y, z, () -> manager.finishMiningBlock(x, y, z, face));
+                if (p.world.getBlock(x, y, z) != 0) {
+                    // the official finish sends the block back once more when it is not air (ice left water)
+                    g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+                }
             } else if (same && block != null) {
                 // the official server keeps a dig finished early and breaks the block once its time is up;
                 // meanwhile the guest gets the block back, as there
