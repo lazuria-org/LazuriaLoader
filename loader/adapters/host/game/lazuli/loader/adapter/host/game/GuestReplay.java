@@ -1,8 +1,5 @@
 package lazuli.loader.adapter.host.game;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -52,9 +49,6 @@ final class GuestReplay {
     private static final Set<Class<?>> OFF = new HashSet<>();
     private static final Map<Object, Map<GuestPlayer, Object[]>> STATES = new IdentityHashMap<>();
     private static final Map<GuestPlayer, Random> RANDOM = new WeakHashMap<>();
-    private static MethodHandle colorMask;
-    private static MethodHandle depthMask;
-    private static boolean glMissing;
 
     private GuestReplay() {
     }
@@ -110,6 +104,7 @@ final class GuestReplay {
         float[] look = {p.yaw, p.pitch, p.lastYaw, p.lastPitch, p.fallDistance, p.portalTime, p.lastPortalTime};
         int cooldown = p.portalCooldown;
         p.fallDistance = 0.0f;
+        collided = null;
         try {
             sandboxed(host, p, update, !host.settings.dedicated());
         } catch (RuntimeException error) {
@@ -153,11 +148,11 @@ final class GuestReplay {
         discarded = 0;
         step = new Random[] {random, null};
         world.random = RANDOM.computeIfAbsent(p, k -> new Random(world.getSeed() ^ p.name.hashCode()));
-        mask(draws, false);
+        ReplayMask.mask(draws, false);
         try {
             host.as(p, call);
         } finally {
-            mask(draws, true);
+            ReplayMask.mask(draws, true);
             world.random = random;
             player = null;
             step = null;
@@ -186,6 +181,25 @@ final class GuestReplay {
             step[1] = null;
         }
     }
+
+    /**
+     * The replayed player touches an entity (an item or an arrow it picks up, a slime): the touch is the
+     * world's own work, kept in the official player's order, and the touch after the replay is not run
+     * (rule {@code items.pickup-once}).
+     */
+    static void collideKept(Object entity, boolean on) {
+        if (on && player != null && entity == player) {
+            collided = player;
+        }
+        stepKept(entity, on);
+    }
+
+    /** Whether {@code p}'s last replay touched the entities around it itself. */
+    static boolean collided(GuestPlayer p) {
+        return collided == p;
+    }
+
+    private static GuestPlayer collided;
 
     /** True when the world must not keep a write: a replay runs and its player is still in its world. */
     static boolean muted() {
@@ -222,7 +236,7 @@ final class GuestReplay {
      */
     static boolean pickupMuted(Object entity) {
         return player != null && player.world == start && player.health > 0 && !OWNED.contains(entity)
-                && !(entity instanceof ItemEntity);
+                && !(entity instanceof ItemEntity) && step[1] == null;
     }
 
     /**
@@ -230,7 +244,7 @@ final class GuestReplay {
      * the touch after the replay hits once, as the official player's one touch (rule items.pickup-once).
      */
     static boolean hitMuted(GuestPlayer p, Object attacker) {
-        return attacker != null && player == p;
+        return attacker != null && player == p && step[1] == null;
     }
 
     /** A sound during a replay: played for the replayed guest only. */
@@ -291,25 +305,6 @@ final class GuestReplay {
         return out;
     }
 
-    /** Colour and depth writes off ({@code false}) or back on, on a host that draws. */
-    private static void mask(boolean draws, boolean on) {
-        if (!draws || glMissing) {
-            return;
-        }
-        try {
-            if (colorMask == null) {
-                Class<?> gl = Class.forName("org.lwjgl.opengl.GL11");
-                colorMask = MethodHandles.publicLookup().findStatic(gl, "glColorMask", MethodType.methodType(void.class,
-                        boolean.class, boolean.class, boolean.class, boolean.class));
-                depthMask = MethodHandles.publicLookup().findStatic(gl, "glDepthMask",
-                        MethodType.methodType(void.class, boolean.class));
-            }
-            colorMask.invoke(on, on, on, on);
-            depthMask.invoke(on);
-        } catch (Throwable error) {
-            glMissing = true;
-        }
-    }
 
     private static String cause(Throwable error) {
         Throwable root = error;

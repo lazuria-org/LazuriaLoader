@@ -104,6 +104,9 @@ public interface HostHooks {
     /** An entity starts ({@code on}) or ends a step on a block; a guest's replay keeps the step's world work. */
     void replayStep(Object entity, boolean on);
 
+    /** A player starts ({@code on}) or ends a touch of an entity; a guest's replay keeps the touch's world work. */
+    void replayCollide(Object player, boolean on);
+
     /** A player asks the world whether it may change the block at x, z (a bucket does); true when it may not. */
     boolean spawnProtected(Object world, Object player, int x, int z);
 

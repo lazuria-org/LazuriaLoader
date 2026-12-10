@@ -197,6 +197,9 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         }
         portalCooldown = Math.max(0, portalCooldown - 1);
         Runnable touch = () -> {
+            if (GuestReplay.collided(this)) {
+                return;
+            }
             List<?> near = world.getEntities(this, shape.grown(1.0, 0.0, 1.0));
             for (Object e : near) {
                 Entity entity = (Entity) e;

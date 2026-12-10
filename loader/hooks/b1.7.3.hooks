@@ -394,6 +394,19 @@ site replay.step-end client
   at after-invoke net/minecraft/block/Block#onSteppedOn(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;)V 0
   pass this
 
+# A player's touch of an entity (an item it picks up) is the world's own work, in the player's order
+site replay.collide client
+  from lazuli:host
+  in net/minecraft/entity/mob/player/PlayerEntity#onEntityCollision(Lnet/minecraft/entity/Entity;)V
+  at head
+  pass this
+
+site replay.collide-end client
+  from lazuli:host
+  in net/minecraft/entity/mob/player/PlayerEntity#onEntityCollision(Lnet/minecraft/entity/Entity;)V
+  at return
+  pass this
+
 # A joined client's world (host.join): blocks change only from the host's packets, the local
 # player's own actions (predicted, reset as the original client resets them) and block events
 site guest.set-block client

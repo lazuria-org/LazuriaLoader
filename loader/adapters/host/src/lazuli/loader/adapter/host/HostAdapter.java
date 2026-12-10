@@ -205,6 +205,8 @@ public final class HostAdapter implements Adapter {
         });
         events.on("replay.step", 0, e -> hooks(context).replayStep(e.arg(0), true));
         events.on("replay.step-end", 0, e -> hooks(context).replayStep(e.arg(0), false));
+        events.on("replay.collide", 0, e -> hooks(context).replayCollide(e.arg(0), true));
+        events.on("replay.collide-end", 0, e -> hooks(context).replayCollide(e.arg(0), false));
         events.on("replay.entity-sound", 0, e -> {
             if (hooks(context).replaySound(e.arg(1), e.arg(2), (Float) e.arg(3), (Float) e.arg(4))) {
                 e.result(Boolean.TRUE);

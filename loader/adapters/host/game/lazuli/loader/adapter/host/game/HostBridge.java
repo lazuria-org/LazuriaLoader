@@ -273,6 +273,11 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public void replayCollide(Object player, boolean on) {
+        GuestReplay.collideKept(player, on);
+    }
+
+    @Override
     public void displayTicks(boolean begin) {
         displayTicks = begin;
     }

@@ -234,6 +234,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Rcon.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Realms.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Registry.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ReplayMask.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ServerLog.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/SideSplit.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Signs.java",
@@ -825,9 +826,15 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestReplay.ja
 methods = [
     "pickupMuted",
     "hitMuted",
+    "collideKept",
+]
+sites = [
+    "replay.collide",
+    "replay.collide-end",
 ]
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
 ]
 
