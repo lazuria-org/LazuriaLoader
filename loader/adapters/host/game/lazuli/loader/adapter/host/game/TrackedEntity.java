@@ -185,6 +185,12 @@ final class TrackedEntity {
         turned = Math.abs(now[3] - lastYaw) >= 8 || Math.abs(now[4] - lastPitch) >= 8;
         if (dx < -128 || dx >= 128 || dy < -128 || dy >= 128 || dz < -128 || dz >= 128 || ticksSinceTeleport > 400) {
             ticksSinceTeleport = 0;
+            // as the official tracker, the place it sends becomes the entity's own (its fields, not its box):
+            // the entity's next steps start from the 1/32 grid (rule entities.teleport-snap)
+            double above = entity.y - EntityViews.wireY(entity);
+            entity.x = now[0] / 32.0;
+            entity.y = now[1] / 32.0 + above;
+            entity.z = now[2] / 32.0;
             EntityTeleportPacket teleport = new EntityTeleportPacket();
             teleport.id = entity.networkId;
             teleport.x = now[0];

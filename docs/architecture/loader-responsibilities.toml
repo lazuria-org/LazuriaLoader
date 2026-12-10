@@ -804,6 +804,13 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Realms.java",
 ]
 
+[responsibility.entities.teleport-snap]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/TrackedEntity.java"
+patterns = [
+    "entity.x = now[0] / 32.0;",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"
