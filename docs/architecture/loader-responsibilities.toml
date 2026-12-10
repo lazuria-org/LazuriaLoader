@@ -238,6 +238,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/SideSplit.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Signs.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/SpawnPackets.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Stacks.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/TrackedEntity.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Use.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Weather.java",
@@ -816,6 +817,16 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
 patterns = [
     "GuestReplay.living(guest.host, this, () -> super.mobTick(), () -> { });",
+]
+
+[responsibility.items.pickup-once]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestReplay.java"
+methods = [
+    "pickupMuted",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java",
 ]
 
 [responsibility.world.explosion]

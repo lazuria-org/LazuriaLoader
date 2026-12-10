@@ -278,7 +278,6 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     @Override
     public void pickUp(Entity item, int count) {
         guest.realm().entities.pickedUp(item, this);
-        menu.updateListeners();
     }
 
     /** A guest's drop leaves 1.32 above its feet, as an original server's player drops. */

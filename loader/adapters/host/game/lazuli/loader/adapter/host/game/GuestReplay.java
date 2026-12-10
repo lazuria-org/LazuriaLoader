@@ -147,7 +147,7 @@ final class GuestReplay {
     private static void sandboxed(Host host, GuestPlayer p, Runnable call, boolean draws) {
         World world = p.world;
         Random random = world.random;
-        ItemStack[][] before = {copy(p.inventory.items), copy(p.inventory.armor)};
+        ItemStack[][] before = {Stacks.copy(p.inventory.items), Stacks.copy(p.inventory.armor)};
         Map<ItemEntity, Integer> near = items(world, p);
         player = p;
         start = world;
@@ -164,9 +164,9 @@ final class GuestReplay {
             OWNED.clear();
             // a pickup is the host's own work: the item left the world, so it is never undone
             if (discarded > 0 && near.entrySet().stream().noneMatch(e -> e.getKey().removed || e.getKey().item == null
-                    || e.getKey().item.size < e.getValue()) && (!same(before[0], p.inventory.items) || !same(before[1], p.inventory.armor))) {
-                restore(before[0], p.inventory.items);
-                restore(before[1], p.inventory.armor);
+                    || e.getKey().item.size < e.getValue()) && (!Stacks.same(before[0], p.inventory.items) || !Stacks.same(before[1], p.inventory.armor))) {
+                Stacks.restore(before[0], p.inventory.items);
+                Stacks.restore(before[1], p.inventory.armor);
                 host.log("replay for " + p.name + ": inventory change undone (its world work was discarded)");
             }
         }
@@ -199,6 +199,15 @@ final class GuestReplay {
         // an item whose stack the replay's player took is a pickup, the host's own: its removal stays
         return entity != player && !OWNED.contains(entity) && !(entity instanceof ItemEntity
                 && (((ItemEntity) entity).item == null || ((ItemEntity) entity).item.size <= 0)) && muted();
+    }
+
+    /**
+     * A pickup during a replay that the replay discards (an arrow, whose removal is muted): its collect
+     * is not sent, the pickup after the replay sends it, once (rule items.pickup-once).
+     */
+    static boolean pickupMuted(Object entity) {
+        return player != null && player.world == start && player.health > 0 && !OWNED.contains(entity)
+                && !(entity instanceof ItemEntity);
     }
 
     /** A sound during a replay: played for the replayed guest only. */
@@ -257,29 +266,6 @@ final class GuestReplay {
             }
         }
         return out;
-    }
-
-    private static ItemStack[] copy(ItemStack[] stacks) {
-        ItemStack[] out = new ItemStack[stacks.length];
-        for (int i = 0; i < stacks.length; i++) {
-            out[i] = stacks[i] == null ? null : stacks[i].copy();
-        }
-        return out;
-    }
-
-    private static boolean same(ItemStack[] a, ItemStack[] b) {
-        for (int i = 0; i < a.length; i++) {
-            if (!ItemStack.matches(a[i], b[i])) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static void restore(ItemStack[] from, ItemStack[] to) {
-        for (int i = 0; i < from.length; i++) {
-            to[i] = from[i] == null ? null : from[i].copy();
-        }
     }
 
     /** Colour and depth writes off ({@code false}) or back on, on a host that draws. */

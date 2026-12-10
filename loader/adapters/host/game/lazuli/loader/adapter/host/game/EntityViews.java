@@ -250,11 +250,16 @@ final class EntityViews {
         }
     }
 
-    void pickedUp(Entity item, PlayerEntity player) {
+    /** A guest's pickup, as the official player's: the collect to the item's watchers, then its menu's changes. */
+    void pickedUp(Entity item, GuestPlayer player) {
+        if (GuestReplay.pickupMuted(item)) {
+            return;
+        }
         EntityPickupPacket packet = new EntityPickupPacket();
         packet.id = item.networkId;
         packet.collectorId = player.networkId;
         toWatchers(item, packet, false);
+        player.menu.updateListeners();
     }
 
     void entityEvent(Entity e, byte event) {
