@@ -99,9 +99,12 @@ final class GuestBody {
      * statistic, and its motion, place and shape as they were.
      */
     static void die(GuestPlayer p, Entity killer, Runnable classDeath) {
-        Runnable death = () -> p.guest.host.logins.deaths.die(p.name, classDeath, () -> p.inventory.dropAll());
+        String name = p.name;
+        Runnable death = () -> p.guest.host.logins.deaths.die(name, classDeath, () -> p.inventory.dropAll());
         double[] motion = {p.velocityX, p.velocityY, p.velocityZ, p.x, p.y, p.z};
         dying = true;
+        // the client's player death drops an apple for "Notch"; the official server's player drops only its items
+        p.name = "Notch".equals(name) ? "notch" : name;
         try {
             if (p.guest.host.context == p) {
                 death.run();
@@ -110,6 +113,7 @@ final class GuestBody {
             }
         } finally {
             dying = false;
+            p.name = name;
         }
         p.setSize(0.6f, 1.8f);
         p.eyeHeight = 0.0f;
