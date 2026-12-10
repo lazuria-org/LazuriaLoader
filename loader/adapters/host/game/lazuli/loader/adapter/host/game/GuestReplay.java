@@ -88,8 +88,8 @@ final class GuestReplay {
      * The player class's own living update for a guest (where player bases of mods keep a player's
      * effects: air on another planet, an accessory's effect), which the host otherwise leaves to the
      * guest's client: replayed with the world muted, each replayed mod's fields set to this guest's,
-     * and the player's place (the client's) put back afterwards. Its motion is kept, as the official
-     * server's player keeps the motion of its own update; {@code moved} runs where the update moved it (a hit with it falling hits harder; rule
+     * and the player's place (the client's) put back afterwards. Its motion and its ground are kept, as the
+     * official server's player keeps those of its own update (its next move's checks read them); {@code moved} runs where the update moved it (a hit with it falling hits harder; rule
      * {@code guest.server-player}). Its falls are the client's: the update starts with no fall distance.
      */
     static boolean living(Host host, GuestPlayer p, Runnable update, Runnable moved) {
@@ -107,7 +107,6 @@ final class GuestReplay {
         }
         double[] at = {p.x, p.y, p.z, p.velocityX, p.velocityY, p.velocityZ, p.prevX, p.prevY, p.prevZ};
         float[] look = {p.yaw, p.pitch, p.lastYaw, p.lastPitch, p.fallDistance, p.portalTime, p.lastPortalTime};
-        boolean ground = p.onGround;
         int cooldown = p.portalCooldown;
         p.fallDistance = 0.0f;
         try {
@@ -131,7 +130,6 @@ final class GuestReplay {
             p.fallDistance = look[4];
             p.portalTime = look[5];
             p.lastPortalTime = look[6];
-            p.onGround = ground;
             p.portalCooldown = cooldown;
             for (Object[] s : swapped) {
                 Field[] fields = ModState.fields(s[0].getClass());
