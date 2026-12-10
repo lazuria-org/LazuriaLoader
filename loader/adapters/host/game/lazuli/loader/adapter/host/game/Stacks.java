@@ -24,9 +24,15 @@ final class Stacks {
         return true;
     }
 
+    /**
+     * Puts the stacks back; a slot the replay left as it was keeps its own stack, so what its watchers see
+     * (equipment, compared by the stack itself as on the official server) does not change.
+     */
     static void restore(ItemStack[] from, ItemStack[] to) {
         for (int i = 0; i < from.length; i++) {
-            to[i] = from[i] == null ? null : from[i].copy();
+            if (!ItemStack.matches(from[i], to[i])) {
+                to[i] = from[i] == null ? null : from[i].copy();
+            }
         }
     }
 }
