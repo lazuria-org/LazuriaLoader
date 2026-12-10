@@ -23,6 +23,10 @@ final class GuestMotion {
             ride(g, packet);
             return;
         }
+        if (p.isSleeping()) {
+            sleeping(g);
+            return;
+        }
         if (verdict == MoveChecks.Verdict.ILLEGAL_STANCE) {
             g.kick("Illegal stance");
             return;
@@ -135,6 +139,24 @@ final class GuestMotion {
         // then the official server updates the rider in its world: its riding tick zeroes its motion and
         // turns it with its vehicle (rule vehicles.rider-tick)
         p.heldRiderMotion = false;
+        p.world.tickEntity(p, true);
+    }
+
+    /**
+     * A sleeping guest's move, as the official server takes it: the player's own tick, then it stays
+     * where it lies, with its own look (the packet's place and look are not taken), and it is updated
+     * in its world (rule players.sleep-move).
+     */
+    private static void sleeping(Guest g) {
+        GuestPlayer p = g.player;
+        double feet = EntityViews.feet(p);
+        double x = p.x;
+        double z = p.z;
+        p.movedTick();
+        if (g.placement.pending() || !p.isSleeping()) {
+            return;
+        }
+        p.setPositionAndAngles(x, feet, z, p.yaw, p.pitch);
         p.world.tickEntity(p, true);
     }
 

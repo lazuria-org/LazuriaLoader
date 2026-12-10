@@ -829,6 +829,16 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java",
 ]
 
+[responsibility.players.sleep-move]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java"
+methods = [
+    "sleeping",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"
