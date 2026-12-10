@@ -47,8 +47,11 @@ final class WorldChanges implements WorldEventListener {
 
     @Override
     public void notifyBlockChanged(int x, int y, int z) {
-        if (y >= 0 && y < 128) {
-            blocks.computeIfAbsent(ChunkView.key(x >> 4, z >> 4), k -> new ChangedBlocks()).add(x & 15, y, z & 15);
+        long key = ChunkView.key(x >> 4, z >> 4);
+        // a chunk loading for a guest's square goes out with its load's changes in its data, as the official
+        // player manager's chunk watcher loads the chunk before it starts keeping changes (rule blocks.changes)
+        if (y >= 0 && y < 128 && !ChunkResidency.loadingChunk(key)) {
+            blocks.computeIfAbsent(key, k -> new ChangedBlocks()).add(x & 15, y, z & 15);
         }
     }
 

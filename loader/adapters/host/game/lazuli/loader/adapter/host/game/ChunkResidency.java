@@ -73,12 +73,22 @@ final class ChunkResidency {
     /** Loads a chunk on the host's own behalf (a square, a login's place). */
     static void load(World world, int x, int z) {
         boolean was = loading;
+        long before = loadingKey;
         loading = true;
+        loadingKey = ChunkView.key(x, z);
         try {
             world.getChunkSource().loadChunk(x, z);
         } finally {
             loading = was;
+            loadingKey = before;
         }
+    }
+
+    /** The chunk the host is loading for a guest's square, or {@link Long#MIN_VALUE}: its load's changes are its data. */
+    private static long loadingKey = Long.MIN_VALUE;
+
+    static boolean loadingChunk(long key) {
+        return loadingKey == key;
     }
 
     /**
