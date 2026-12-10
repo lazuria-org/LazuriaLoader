@@ -40,6 +40,9 @@ final class DimensionTravel {
         p.world = target;
         p.removed = false;
         if (!target.players.contains(p)) {
+            // the official transfer sends the respawn before the new world takes the player and shows it what is there
+            p.guest.send(new net.minecraft.network.packet.PlayerRespawnPacket((byte) target.dimension.id));
+            p.guest.respawnSent = true;
             target.addEntity(p);
         }
         return true;

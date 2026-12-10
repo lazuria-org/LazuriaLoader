@@ -23,6 +23,8 @@ final class Guest {
     boolean gone;
     /** The guest sent its quit: it leaves once the packets already read this tick ran. */
     boolean quitting;
+    /** A trip sent its respawn already, before the new world took the player ({@link DimensionTravel}). */
+    boolean respawnSent;
     /** It left riding a live vehicle: the official dead rider still watches, but nothing goes down its closed connection. */
     boolean ghost;
     /** Its player stood in a portal this tick: the official player closes its menu after its chunk. */

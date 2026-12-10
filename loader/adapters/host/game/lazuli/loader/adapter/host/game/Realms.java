@@ -197,12 +197,16 @@ final class Realms {
         }
         // as the official server's transfer: respawn, the old square unloaded, the new one announced, the place,
         // the time, then the inventory (rule dimensions.portal-order)
-        g.send(new PlayerRespawnPacket((byte) g.player.world.dimension.id));
+        if (!g.respawnSent) {
+            g.send(new PlayerRespawnPacket((byte) g.player.world.dimension.id));
+        }
+        g.respawnSent = false;
         g.view.reset(from);
         g.view.join();
         g.place();
         g.sendTime(g.player.world.getTime());
         g.player.listen(g.player.playerMenu);
+        g.lastHealth = Integer.MIN_VALUE; // and its health again, at the end of its tick (rule dimensions.portal-order)
         host.log(g.name + " moved to dimension " + g.player.world.dimension.id + " at " + (int) g.player.x + " "
                 + (int) EntityViews.feet(g.player) + " " + (int) g.player.z);
     }
