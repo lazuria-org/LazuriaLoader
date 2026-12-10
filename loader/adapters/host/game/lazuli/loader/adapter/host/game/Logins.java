@@ -207,20 +207,45 @@ final class Logins {
         player.listen(player.playerMenu);
     }
 
+    /**
+     * A guest that sent its quit leaves once the packets already read this tick ran: the official
+     * server announces it to every player, the leaving one too, then logs the player out (rule guests.quit).
+     */
+    void quit(Guest g) {
+        if (g.quitting) {
+            left(g, "disconnect.quitting");
+        }
+    }
+
+    /** At the end of the tick, after the trackers still wrote to them, the quitting guests close. */
+    void closeQuits(java.util.List<Guest> guests) {
+        for (Guest g : guests) {
+            if (g.quitting && !g.gone) {
+                g.realm().entities.forget(g);
+                g.gone = true;
+                g.closed = true;
+                g.connection.close("disconnect.quitting", new Object[0]);
+            }
+        }
+    }
+
     void left(Guest g, String reason) {
         if (g.player == null || g.loggedOut) {
             return;
         }
         g.loggedOut = true;
+        // the official server logs it and tells every player, then logs the player out (rule guests.quit)
+        host.log(g.name + " lost connection: " + reason);
+        host.console.broadcast("§e" + g.name + " left the game.", false);
         GuestPlayer p = g.player;
         if (p.menu != p.playerMenu) {
             host.as(p, p::closeMenu);
         }
         host.files.save(p);
         p.world.removeEntity(p);
-        g.realm().entities.forget(g);
+        if (!g.quitting) {
+            g.realm().entities.forget(g);
+        }
         g.view.leave();
-        host.log(g.name + " lost connection: " + reason);
-        host.console.broadcast("§e" + g.name + " left the game.", false);
     }
 }

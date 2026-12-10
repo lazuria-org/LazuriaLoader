@@ -161,7 +161,8 @@ final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleDisconnect(DisconnectPacket packet) {
-        guest.connection.close("disconnect.quitting", new Object[0]);
+        // as the official server: the packets already read this tick still run, then the leave (rule guests.quit)
+        guest.quitting = true;
     }
 
     @Override

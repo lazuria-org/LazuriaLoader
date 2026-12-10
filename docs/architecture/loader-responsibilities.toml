@@ -749,6 +749,13 @@ patterns = [
     "g.view.reset(from);",
 ]
 
+[responsibility.guests.quit]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java"
+patterns = [
+    "if (g.quitting && !g.gone) {",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"
@@ -844,9 +851,9 @@ sites = [
 
 [responsibility.keep-alive.quiet]
 owner = "host"
-file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java"
 patterns = [
-    "new PingHostPacket()",
+    "new net.minecraft.network.packet.PingHostPacket()",
 ]
 
 [responsibility.guest.server-player]

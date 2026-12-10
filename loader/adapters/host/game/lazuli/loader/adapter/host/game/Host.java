@@ -6,7 +6,6 @@ import lazuli.loader.spi.Severity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
-import net.minecraft.network.packet.PingHostPacket;
 import net.minecraft.world.World;
 
 /**
@@ -128,15 +127,9 @@ final class Host {
             r.changes.flush();
             r.entities.tick();
         }
+        logins.closeQuits(guests);
         for (Guest g : playing()) {
-            if (ticks - g.lastSent > 20) {
-                // the official server's keep-alive goes only to a connection that has been quiet
-                g.send(new PingHostPacket());
-            }
-            GuestActions.lateBreak(g);
-            // what the tick queued goes out now, not after the writer's idle sleep: the chunk queue a
-            // guest's next move counts is the official server's in step with its ticks
-            g.connection.interrupt();
+            g.endTick();
         }
         console.process();
         if (ticks >= stopAt) {
@@ -147,6 +140,7 @@ final class Host {
     private void handle(Guest g) {
         try {
             g.connection.tick();
+            logins.quit(g);
             OnlineMode.poll(g);
             if (g.player == null && !g.closed && ++g.loginTicks >= 600) {
                 g.kick("Took too long to log in");

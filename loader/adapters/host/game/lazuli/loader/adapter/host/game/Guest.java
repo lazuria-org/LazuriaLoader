@@ -21,6 +21,8 @@ final class Guest {
     boolean closed;
     long closeAt = Long.MAX_VALUE;
     boolean gone;
+    /** The guest sent its quit: it leaves once the packets already read this tick ran. */
+    boolean quitting;
     /** Its player left the world (a kick, a lost connection): once. */
     boolean loggedOut;
     /** Ticks the connection waited for its login; the original server kicks at 600. */
@@ -113,6 +115,18 @@ final class Guest {
      * waiting chunk's data, then the health when it changed (rules {@code chunks.pacing},
      * {@code health.sync}).
      */
+    /** The end of the host's tick for a playing guest. */
+    void endTick() {
+        if (host.ticks - lastSent > 20) {
+            // the official server's keep-alive goes only to a connection that has been quiet
+            send(new net.minecraft.network.packet.PingHostPacket());
+        }
+        GuestActions.lateBreak(this);
+        // what the tick queued goes out now, not after the writer's idle sleep: the chunk queue a
+        // guest's next move counts is the official server's in step with its ticks
+        connection.interrupt();
+    }
+
     void afterMoveTick() {
         GuestMaps.sendCarriedMaps(player); // the official player's tick, then its maps, then its chunks (rule items.maps)
         view.sendNext(host.settings.chunksPerMove);
