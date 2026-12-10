@@ -109,6 +109,7 @@ final class Host {
         if (hidden == null) {
             sendTimes(ticks);
         }
+        Weather.ticked(this, world); // the game's world ticked before the host's tick
         for (java.net.Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
                 guests.add(new Guest(this, socket));

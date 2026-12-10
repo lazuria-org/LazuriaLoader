@@ -130,6 +130,7 @@ final class Realms {
                 r.world.setAllowedMobSpawns((host.settings.dedicated() ? r.world.difficulty : host.mc.options.difficulty) > 0,
                         true);
                 r.world.tick();
+                Weather.ticked(host, r.world);
                 if (host.settings.dedicated()) {
                     DedicatedHost.cull(r.world, host.settings);
                 }

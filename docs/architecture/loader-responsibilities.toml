@@ -240,6 +240,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/SpawnPackets.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/TrackedEntity.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Use.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Weather.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/WireStacks.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/CallSplit.java",
@@ -790,6 +791,17 @@ methods = [
 ]
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
+]
+
+[responsibility.weather.changes]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Weather.java"
+methods = [
+    "ticked",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Realms.java",
 ]
 
 [responsibility.world.explosion]
