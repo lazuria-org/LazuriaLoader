@@ -883,6 +883,16 @@ patterns = [
     "stopAt = ticks;",
 ]
 
+[responsibility.dimensions.nether-start]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Realms.java"
+methods = [
+    "keepsNether",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Realms.java",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"

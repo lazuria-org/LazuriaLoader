@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.packet.PlayerRespawnPacket;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.Dimension;
 
@@ -50,6 +51,24 @@ final class Realms {
         this.home = new Realm(host, host.world);
         this.game = home;
         host.world.addEventListener(home.changes);
+        if (keepsNether()) {
+            // the official server opens its Nether with the overworld and prepares its start region (rule dimensions.nether-start)
+            World nether = world(-1, null);
+            if (nether != null) {
+                host.log("Preparing start region for level 1");
+                Vec3i spawn = nether.getSpawnPoint();
+                for (int k = -196; k <= 196; k += 16) {
+                    for (int l = -196; l <= 196; l += 16) {
+                        ChunkResidency.load(nether, spawn.x + k >> 4, spawn.z + l >> 4);
+                    }
+                }
+            }
+        }
+    }
+
+    /** A dedicated host with the Nether allowed keeps it open and ticking, as the official server does. */
+    private boolean keepsNether() {
+        return host.settings.dedicated() && host.settings.allowNether;
     }
 
     Realm of(World world) {
@@ -115,6 +134,10 @@ final class Realms {
                 continue;
             }
             List<Guest> there = host.playingIn(r.world);
+            if (there.isEmpty() && keepsNether() && r.world.dimension.id == -1) {
+                tickWorld(r);
+                continue;
+            }
             if (there.isEmpty()) {
                 r.emptySince = r.emptySince < 0 ? host.ticks : r.emptySince;
                 if (r != home && host.ticks - r.emptySince > 600) {
@@ -123,17 +146,18 @@ final class Realms {
                 continue;
             }
             r.emptySince = -1;
-            host.as(there.get(0).player, () -> {
-                if (host.settings.dedicated()) {
-                    r.world.difficulty = host.settings.spawnMonsters ? 1 : 0;
-                }
-                r.world.setAllowedMobSpawns((host.settings.dedicated() ? r.world.difficulty : host.mc.options.difficulty) > 0,
-                        true);
-                r.world.tick();
-                Weather.ticked(host, r.world);
-                r.world.tickEntities();
-            });
+            host.as(there.get(0).player, () -> tickWorld(r));
         }
+    }
+
+    private void tickWorld(Realm r) {
+        if (host.settings.dedicated()) {
+            r.world.difficulty = host.settings.spawnMonsters ? 1 : 0;
+        }
+        r.world.setAllowedMobSpawns((host.settings.dedicated() ? r.world.difficulty : host.mc.options.difficulty) > 0, true);
+        r.world.tick();
+        Weather.ticked(host, r.world);
+        r.world.tickEntities();
     }
 
     private void close(Realm r) {
