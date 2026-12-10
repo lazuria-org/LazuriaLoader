@@ -43,14 +43,19 @@ final class GuestActions {
             g.digY = y;
             g.digZ = z;
             g.digStart = host.ticks;
-            breaking(g, x, y, z, () -> manager.startMiningBlock(x, y, z, face));
+            int id = p.world.getBlock(x, y, z);
+            Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
+            // only a start that breaks at once harvests; a click that changes the block (redstone ore lights)
+            // reaches the guest with the tick's changes, as on the official server
+            boolean instant = block != null && block.getMiningSpeed(p) >= 1.0f;
+            breaking(g, x, y, z, () -> manager.startMiningBlock(x, y, z, face), instant);
         } else if (action == 2) {
             boolean same = g.digX == x && g.digY == y && g.digZ == z;
             int id = p.world.getBlock(x, y, z);
             Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
             float speed = block == null ? 1.0f : block.getMiningSpeed(p);
             if (same && block != null && speed * (host.ticks - g.digStart + 1) >= 0.7f) {
-                breaking(g, x, y, z, () -> manager.finishMiningBlock(x, y, z, face));
+                breaking(g, x, y, z, () -> manager.finishMiningBlock(x, y, z, face), true);
                 if (p.world.getBlock(x, y, z) != 0) {
                     // the official finish sends the block back once more when it is not air (ice left water)
                     g.sendBlocks(WorldChanges.block(p.world, x, y, z));
@@ -72,11 +77,11 @@ final class GuestActions {
      * A dig step in the guest's player context; when it broke the block, the guest gets the block's
      * new state at once, as the official server's harvest ends (rule {@code dig.harvest-echo}).
      */
-    private static void breaking(Guest g, int x, int y, int z, Runnable step) {
+    private static void breaking(Guest g, int x, int y, int z, Runnable step, boolean harvests) {
         World world = g.player.world;
         int before = world.getBlock(x, y, z);
         g.host.as(g.player, step);
-        if (world.getBlock(x, y, z) != before) {
+        if (harvests && world.getBlock(x, y, z) != before) {
             g.sendBlocks(WorldChanges.block(world, x, y, z));
         }
     }
@@ -118,7 +123,7 @@ final class GuestActions {
         if (Block.BY_ID[id].getMiningSpeed(p) * (g.host.ticks - g.digStart + 1) >= 1.0f) {
             g.lateBreak = null;
             SurvivalInteractionManager manager = manager(g);
-            breaking(g, b[0], b[1], b[2], () -> manager.finishMiningBlock(b[0], b[1], b[2], b[3]));
+            breaking(g, b[0], b[1], b[2], () -> manager.finishMiningBlock(b[0], b[1], b[2], b[3]), true);
         }
     }
 
