@@ -72,8 +72,12 @@ public final class HostBridge implements HostHooks {
 
     @Override
     public boolean skipsEntityTick(Object world, Object entity) {
-        return Host.running != null && ((net.minecraft.entity.Entity) entity).rider instanceof GuestPlayer
-                && !GuestMotion.tickingVehicle;
+        Host host = Host.running;
+        if (host == null) {
+            return false;
+        }
+        DedicatedHost.cull(host.settings, (net.minecraft.entity.Entity) entity);
+        return ((net.minecraft.entity.Entity) entity).rider instanceof GuestPlayer && !GuestMotion.tickingVehicle;
     }
 
     @Override

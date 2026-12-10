@@ -1036,6 +1036,9 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/DedicatedHost.
 methods = [
     "cull",
 ]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
+]
 
 [responsibility.blocks.event-after]
 owner = "host"

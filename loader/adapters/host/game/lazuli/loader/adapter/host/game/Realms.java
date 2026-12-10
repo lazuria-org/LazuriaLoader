@@ -131,9 +131,6 @@ final class Realms {
                         true);
                 r.world.tick();
                 Weather.ticked(host, r.world);
-                if (host.settings.dedicated()) {
-                    DedicatedHost.cull(r.world, host.settings);
-                }
                 r.world.tickEntities();
             });
         }

@@ -112,7 +112,6 @@ public final class DedicatedHost extends Minecraft {
         while (world.doLightUpdates()) {
             // the official server lights the world after its tick, before the entities
         }
-        cull(world, Host.running.settings);
         world.tickEntities();
         lazuli.loader.core.Hooks.fire(lazuli.loader.spi.Lifecycle.CLIENT_TICK, this);
         lastTickTime = System.currentTimeMillis();
@@ -147,19 +146,15 @@ public final class DedicatedHost extends Minecraft {
     }
 
     /**
-     * The official server's {@code spawn-animals} and {@code spawn-monsters} off: every such mob dies
-     * at its next update, a spawned or loaded one too (rule {@code dedicated.mob-settings}).
+     * The official server's {@code spawn-animals} off: an animal or water mob dies at its own update, in
+     * the world's entity loop, so one spawned in the loop (an egg's chicken) dies in that tick; it still
+     * takes that update. Monsters die by themselves on the peaceful difficulty {@code spawn-monsters} off
+     * gives (rule {@code dedicated.mob-settings}).
      */
-    static void cull(net.minecraft.world.World world, HostSettings settings) {
-        if (settings.spawnAnimals && settings.spawnMonsters) {
-            return;
-        }
-        for (Object o : world.entities) {
-            boolean animal = o instanceof net.minecraft.entity.mob.animal.AnimalEntity;
-            boolean monster = o instanceof net.minecraft.entity.mob.monster.Monster;
-            if (animal && !settings.spawnAnimals || monster && !settings.spawnMonsters) {
-                ((net.minecraft.entity.Entity) o).remove();
-            }
+    static void cull(HostSettings settings, net.minecraft.entity.Entity e) {
+        if (settings.dedicated() && !settings.spawnAnimals && (e instanceof net.minecraft.entity.mob.animal.AnimalEntity
+                || e instanceof net.minecraft.entity.mob.water.WaterMobEntity)) {
+            e.remove();
         }
     }
 
