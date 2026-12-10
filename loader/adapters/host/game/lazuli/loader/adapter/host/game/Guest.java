@@ -23,6 +23,8 @@ final class Guest {
     boolean gone;
     /** The guest sent its quit: it leaves once the packets already read this tick ran. */
     boolean quitting;
+    /** It left riding a live vehicle: the official dead rider still watches, but nothing goes down its closed connection. */
+    boolean ghost;
     /** Its player stood in a portal this tick: the official player closes its menu after its chunk. */
     boolean inPortal;
     /** Why it leaves, as the official server logs it. */
@@ -93,7 +95,9 @@ final class Guest {
         if (!closed) {
             lastSent = host.ticks;
             host.stats.sent(packet);
-            connection.send(packet);
+            if (!ghost) {
+                connection.send(packet);
+            }
         }
     }
 

@@ -36,7 +36,7 @@ final class GuestHandler extends PacketHandler {
     }
 
     private boolean playing() {
-        if (guest.closed) {
+        if (guest.closed || guest.ghost) {
             return false;
         }
         if (guest.player == null) {

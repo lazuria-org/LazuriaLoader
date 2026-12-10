@@ -224,11 +224,15 @@ final class Logins {
     void closeQuits(java.util.List<Guest> guests) {
         for (Guest g : guests) {
             if (g.quitting && !g.gone) {
-                if (g.player != null) {
+                // the official world never drops a dead player that rides a live vehicle, nor one that left dead: it keeps
+                // watching what it watched and its connection is still written to (rule guests.quit)
+                boolean rides = g.player != null && (g.player.vehicle != null && !g.player.vehicle.removed || g.player.health <= 0);
+                if (g.player != null && !rides) {
                     g.realm().entities.forget(g);
                 }
                 g.gone = true;
-                g.closed = true;
+                g.closed = !rides;
+                g.ghost = rides;
                 g.connection.close("disconnect.quitting", new Object[0]);
             }
         }
