@@ -47,6 +47,7 @@ final class GuestReplay {
     private static GuestPlayer player;
     private static World start;
     private static int discarded;
+    private static Random[] step;
     private static final Set<Object> OWNED = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
     private static final Set<Class<?>> OFF = new HashSet<>();
     private static final Map<Object, Map<GuestPlayer, Object[]>> STATES = new IdentityHashMap<>();
@@ -150,6 +151,7 @@ final class GuestReplay {
         player = p;
         start = world;
         discarded = 0;
+        step = new Random[] {random, null};
         world.random = RANDOM.computeIfAbsent(p, k -> new Random(world.getSeed() ^ p.name.hashCode()));
         mask(draws, false);
         try {
@@ -158,6 +160,7 @@ final class GuestReplay {
             mask(draws, true);
             world.random = random;
             player = null;
+            step = null;
             start = null;
             OWNED.clear();
             // a pickup is the host's own work: the item left the world, so it is never undone
@@ -170,9 +173,23 @@ final class GuestReplay {
         }
     }
 
+    /**
+     * The replayed player steps on a block (farmland it tramples): the step is the world's own work, with
+     * the world's random, kept, as the official server's player's (rule {@code guest.server-player}).
+     */
+    static void stepKept(Object entity, boolean on) {
+        if (on && player != null && entity == player && player.world == start && step[1] == null) {
+            step[1] = start.random;
+            start.random = step[0];
+        } else if (!on && entity == player && step != null && step[1] != null) {
+            start.random = step[1];
+            step[1] = null;
+        }
+    }
+
     /** True when the world must not keep a write: a replay runs and its player is still in its world. */
     static boolean muted() {
-        if (player == null || player.world != start || player.health <= 0) {
+        if (player == null || player.world != start || player.health <= 0 || step[1] != null) {
             return false;
         }
         discarded++;
@@ -181,7 +198,7 @@ final class GuestReplay {
 
     /** A spawn during a replay: kept when the entity is the player or the player's own. */
     static boolean spawnMuted(Object entity) {
-        if (player == null || entity == player || player.world != start || player.health <= 0) {
+        if (player == null || entity == player || player.world != start || player.health <= 0 || step[1] != null) {
             return false;
         }
         if (owned(entity)) {

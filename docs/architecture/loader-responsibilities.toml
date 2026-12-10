@@ -1000,6 +1000,17 @@ patterns = [
     "SERVER_EYE_HEIGHT = 1.62f",
 ]
 
+[responsibility.players.step-kept]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestReplay.java"
+methods = [
+    "stepKept",
+]
+sites = [
+    "replay.step",
+    "replay.step-end",
+]
+
 [responsibility.motion.wrong]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java"

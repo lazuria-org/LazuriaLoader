@@ -268,6 +268,11 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public void replayStep(Object entity, boolean on) {
+        GuestReplay.stepKept(entity, on);
+    }
+
+    @Override
     public void displayTicks(boolean begin) {
         displayTicks = begin;
     }

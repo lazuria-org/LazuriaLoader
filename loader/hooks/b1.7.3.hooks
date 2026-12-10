@@ -381,6 +381,19 @@ site replay.entity-sound client
   pass this arg 1 arg 2 arg 3 arg 4
   result cancel
 
+# A step on a block (farmland trampled) is the world's own work, as the official server's player's
+site replay.step client
+  from lazuli:host
+  in net/minecraft/entity/Entity#move(DDD)V
+  at before-invoke net/minecraft/block/Block#onSteppedOn(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;)V 0
+  pass this
+
+site replay.step-end client
+  from lazuli:host
+  in net/minecraft/entity/Entity#move(DDD)V
+  at after-invoke net/minecraft/block/Block#onSteppedOn(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;)V 0
+  pass this
+
 # A joined client's world (host.join): blocks change only from the host's packets, the local
 # player's own actions (predicted, reset as the original client resets them) and block events
 site guest.set-block client

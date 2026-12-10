@@ -101,6 +101,9 @@ public interface HostHooks {
     /** A sound at an entity; true when a guest's replay plays it (it goes to that guest only). */
     boolean replaySound(Object entity, Object name, float volume, float pitch);
 
+    /** An entity starts ({@code on}) or ends a step on a block; a guest's replay keeps the step's world work. */
+    void replayStep(Object entity, boolean on);
+
     /** A player asks the world whether it may change the block at x, z (a bucket does); true when it may not. */
     boolean spawnProtected(Object world, Object player, int x, int z);
 
