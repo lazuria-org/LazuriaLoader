@@ -118,30 +118,16 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         GuestBody.swingTick(this); // the player's own action tick, without the client player's local input
     }
 
-    /**
-     * The motion of the guest's last riding move waits for its vehicle's tick: the official server
-     * ticks the vehicle right after it takes that move, before the world's tick zeroes the rider's
-     * motion. Set by {@link GuestMotion}.
-     */
-    boolean heldRiderMotion;
-
-    @Override
-    public void rideTick() {
-        double vx = velocityX;
-        double vz = velocityZ;
-        boolean held = heldRiderMotion;
-        heldRiderMotion = false;
-        super.rideTick();
-        if (held && vehicle != null) {
-            velocityX = vx;
-            velocityZ = vz;
-        }
-    }
-
     /** The client player's push out of a block it stands in is the client's own: the official server's player has none. */
     @Override
     public boolean pushAwayFrom(double x, double y, double z) {
         return false;
+    }
+
+    /** The official server's player answers PvP from the server's setting: a hit between players calls wolves with it on. */
+    @Override
+    public boolean pvpEnabled() {
+        return guest.host.settings.pvp;
     }
 
     /** A statistic the player gained: its guest's ({@link GuestBody#stat}). */
