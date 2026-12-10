@@ -202,7 +202,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         if (inPortal) {
             portalTime += 0.0125f;
             if (portalTime >= 1.0f) {
-                travel();
+                travelPending = true; // the official player travels after its chunk, at its tick's end
                 return;
             }
             inPortal = false;
@@ -231,7 +231,10 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
      * (a nether portal, or a mod's portal that a mod's player class sends to its own dimension). A
      * tick that did not travel leaves the player where its packets put it.
      */
-    private void travel() {
+    /** A portal trip due at the end of the guest's own tick (rule {@code dimensions.portal-order}). */
+    boolean travelPending;
+
+    void travel() {
         net.minecraft.world.World before = world;
         double[] at = {x, y, z, velocityX, velocityY, velocityZ};
         portalTime = 1.0f - 0.0125f;

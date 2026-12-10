@@ -39,6 +39,8 @@ final class ChunkView implements ChunkPacing.Link {
     void reset(World from) {
         for (ChunkPacing.Step step : pacing.leave()) {
             ChunkResidency.release(from, ChunkPacing.x(step.key), ChunkPacing.z(step.key));
+            // the official player manager still unloads each chunk of the old square (rule dimensions.portal-order)
+            guest.send(load(ChunkPacing.x(step.key), ChunkPacing.z(step.key), false));
         }
     }
 

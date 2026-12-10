@@ -116,6 +116,10 @@ final class Guest {
     void afterMoveTick() {
         GuestMaps.sendCarriedMaps(player); // the official player's tick, then its maps, then its chunks (rule items.maps)
         view.sendNext(host.settings.chunksPerMove);
+        if (player.travelPending) { // the official player's portal trip comes after its chunk
+            player.travelPending = false;
+            host.as(player, player::travel); // in the player's context; the new world's respawn goes out at once
+        }
         if (player.health != lastHealth) {
             lastHealth = player.health;
             net.minecraft.network.packet.PlayerHealthPacket health = new net.minecraft.network.packet.PlayerHealthPacket();
