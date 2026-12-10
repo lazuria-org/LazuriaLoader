@@ -22,6 +22,9 @@ public interface HostHooks {
     /** A world about to save; true when it must not ({@code save-off}). */
     boolean saving(Object world);
 
+    /** Whether the world skips ticking this entity: a vehicle a guest rides ticks in the guest's move. */
+    boolean skipsEntityTick(Object world, Object entity);
+
     /** A dedicated host's world opens: loads its start region instead of single player's warm-up; true. */
     Boolean prepareWorld(Object minecraft);
 

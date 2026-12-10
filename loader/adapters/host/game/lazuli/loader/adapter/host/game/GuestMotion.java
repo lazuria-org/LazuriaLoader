@@ -112,6 +112,9 @@ final class GuestMotion {
         boolean riderInput = MoveChecks.riderInput(packet.hasPos, packet.minY, packet.y);
         float yaw = packet.hasAngles ? packet.yaw : p.yaw;
         float pitch = packet.hasAngles ? packet.pitch : p.pitch;
+        if (p.vehicle != null) {
+            p.vehicle.updateRiderPositon();
+        }
         double feet = EntityViews.feet(p);
         double x = p.x;
         double z = p.z;
@@ -128,6 +131,24 @@ final class GuestMotion {
         p.velocityX = riderInput ? packet.x : 0.0;
         p.velocityZ = riderInput ? packet.z : 0.0;
         p.heldRiderMotion = true;
+        tickVehicle(p);
+    }
+
+    /** True while a guest's move ticks its vehicle, which the world's own tick skips (rule vehicles.rider-tick). */
+    static boolean tickingVehicle;
+
+    /** The official server ticks the vehicle a player rides in that player's move, then places the rider. */
+    private static void tickVehicle(GuestPlayer p) {
+        net.minecraft.entity.Entity vehicle = p.vehicle;
+        tickingVehicle = true;
+        try {
+            p.world.tickEntity(vehicle, true);
+        } finally {
+            tickingVehicle = false;
+        }
+        if (p.vehicle != null) {
+            p.vehicle.updateRiderPositon();
+        }
     }
 
     /**

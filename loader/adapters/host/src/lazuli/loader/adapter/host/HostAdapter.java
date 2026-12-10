@@ -124,6 +124,11 @@ public final class HostAdapter implements Adapter {
         cancelWhen(events, "net.slot-received", e -> hooks(context).slotReceived(e.arg(0), e.arg(1)));
         cancelWhen(events, "client.world-set", e -> hooks(context).worldSet(e.arg(0), e.arg(1), e.arg(2), e.arg(3)));
         cancelWhen(events, "world.saving", e -> hooks(context).saving(e.arg(0)));
+        events.on("world.tick-entity", 0, e -> { // rule vehicles.rider-tick
+            if (hooks(context).skipsEntityTick(e.arg(0), e.arg(1))) {
+                e.result(Boolean.TRUE);
+            }
+        });
         events.on("world.explosion-blocks", 0, e -> e.result(hooks(context).explosionBlocks(e.arg(0), e.arg(2))));
         events.on("world.saved", 0, e -> hooks(context).saved(e.arg(0)));
         events.on("world.entity-event", 0, e -> hooks(context).entityEvent(e.arg(0), e.arg(1), (Byte) e.arg(2)));

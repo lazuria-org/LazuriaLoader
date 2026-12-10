@@ -728,6 +728,13 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
 ]
 
+[responsibility.vehicles.rider-tick]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java"
+sites = [
+    "world.tick-entity",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"

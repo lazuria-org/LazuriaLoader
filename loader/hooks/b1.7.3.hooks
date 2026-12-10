@@ -194,6 +194,15 @@ site world.mob-spawns client
   at return
   pass this
 
+# A vehicle a guest rides is not ticked by the world: the official server skips an entity a player rides
+# and ticks it in that player's move (rule vehicles.rider-tick)
+site world.tick-entity client
+  from lazuli:host
+  in net/minecraft/world/World#tickEntity(Lnet/minecraft/entity/Entity;Z)V
+  at head
+  pass this arg 1
+  result cancel
+
 site world.saving client
   from lazuli:host
   in net/minecraft/world/World#save(ZLnet/minecraft/util/ProgressListener;)V
