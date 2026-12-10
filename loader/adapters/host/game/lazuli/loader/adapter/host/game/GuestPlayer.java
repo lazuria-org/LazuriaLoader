@@ -50,6 +50,8 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         // the official server's player: its y is its feet (rule guest.feet-y); the client's constructor
         // placed it with the eye offset, and its box stays there until the next move, as there
         this.eyeHeight = 0.0f;
+        // nor a step up: the official server's player has no step height, its moves climb only by the y sent
+        this.stepHeight = 0.0f;
     }
 
     /** Waking up keeps the y at the feet, as the official server's player. */
