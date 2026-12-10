@@ -41,7 +41,7 @@ final class Guest {
     int digY = -1;
     int digZ;
     long digStart;
-    /** A dig finished too early, broken once its time is up: x, y, z, face. */
+    /** The first dig finished too early, broken once its time is up: x, y, z, face, its start tick. */
     int[] lateBreak;
     /** The menu class the guest's client says it has open, from the side channel. */
     String declaredMenu = "";
@@ -125,7 +125,6 @@ final class Guest {
             // the official server's keep-alive goes only to a connection that has been quiet
             send(new net.minecraft.network.packet.PingHostPacket());
         }
-        GuestActions.lateBreak(this);
         // what the tick queued goes out now, not after the writer's idle sleep: the chunk queue a
         // guest's next move counts is the official server's in step with its ticks
         connection.interrupt();

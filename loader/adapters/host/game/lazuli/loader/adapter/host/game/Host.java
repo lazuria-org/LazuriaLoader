@@ -111,6 +111,7 @@ final class Host {
         }
         Weather.ticked(this, world); // the game's world ticked before the host's tick
         logins.closeQuits(guests);
+        GuestActions.lateBreaks(this); // the official player's dig manager ticks in the world's tick (rule dig.late-break)
         for (java.net.Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
                 guests.add(new Guest(this, socket));

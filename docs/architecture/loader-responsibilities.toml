@@ -846,6 +846,13 @@ patterns = [
     "p.world.extinguishFire(null, x, y, z, face);",
 ]
 
+[responsibility.dig.late-break]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java"
+patterns = [
+    "g.lateBreak = new int[] {x, y, z, face, (int) g.digStart};",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"

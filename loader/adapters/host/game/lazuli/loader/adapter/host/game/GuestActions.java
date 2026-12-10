@@ -45,7 +45,6 @@ final class GuestActions {
             return;
         }
         if (action == 0) {
-            g.lateBreak = null;
             g.digX = x;
             g.digY = y;
             g.digZ = z;
@@ -72,13 +71,16 @@ final class GuestActions {
             } else if (same && block != null) {
                 // the official server keeps a dig finished early and breaks the block once its time is up;
                 // meanwhile the guest gets the block back, as there
-                g.lateBreak = new int[] {x, y, z, face};
+                if (g.lateBreak == null) {
+                    // the official keeps the first early finish and its start (rule dig.late-break)
+                    g.lateBreak = new int[] {x, y, z, face, (int) g.digStart};
+                }
                 g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             } else if (id != 0) {
                 // the official finish sends the block back only when it is not air (rule dig.harvest-echo)
                 g.sendBlocks(WorldChanges.block(p.world, x, y, z));
             }
-            g.digY = -1;
+            // the official manager keeps its dig's place after a finish: a second finish there counts too
         }
     }
 
@@ -118,7 +120,13 @@ final class GuestActions {
      * dig's start is up, as the official server completes it ({@code ItemInWorldManager}'s delayed
      * removal); a dig of something else meanwhile replaces it.
      */
-    static void lateBreak(Guest g) {
+    static void lateBreaks(Host host) {
+        for (Guest g : host.playing()) {
+            lateBreak(g);
+        }
+    }
+
+    private static void lateBreak(Guest g) {
         int[] b = g.lateBreak;
         if (b == null) {
             return;
@@ -129,7 +137,7 @@ final class GuestActions {
             g.lateBreak = null;
             return;
         }
-        if (Block.BY_ID[id].getMiningSpeed(p) * (g.host.ticks - g.digStart + 1) >= 1.0f) {
+        if (Block.BY_ID[id].getMiningSpeed(p) * (g.host.ticks - b[4] + 1) >= 1.0f) {
             g.lateBreak = null;
             SurvivalInteractionManager manager = manager(g);
             breaking(g, b[0], b[1], b[2], () -> manager.finishMiningBlock(b[0], b[1], b[2], b[3]), true);
