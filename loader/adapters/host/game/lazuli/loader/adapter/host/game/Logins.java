@@ -213,7 +213,7 @@ final class Logins {
      */
     void quit(Guest g) {
         if (g.quitting) {
-            left(g, "disconnect.quitting");
+            left(g, g.leaveReason);
         }
     }
 
@@ -221,7 +221,9 @@ final class Logins {
     void closeQuits(java.util.List<Guest> guests) {
         for (Guest g : guests) {
             if (g.quitting && !g.gone) {
-                g.realm().entities.forget(g);
+                if (g.player != null) {
+                    g.realm().entities.forget(g);
+                }
                 g.gone = true;
                 g.closed = true;
                 g.connection.close("disconnect.quitting", new Object[0]);

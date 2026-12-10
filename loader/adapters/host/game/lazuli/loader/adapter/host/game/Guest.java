@@ -23,6 +23,8 @@ final class Guest {
     boolean gone;
     /** The guest sent its quit: it leaves once the packets already read this tick ran. */
     boolean quitting;
+    /** Why it leaves, as the official server logs it. */
+    String leaveReason = "disconnect.quitting";
     /** Its player left the world (a kick, a lost connection): once. */
     boolean loggedOut;
     /** Ticks the connection waited for its login; the original server kicks at 600. */

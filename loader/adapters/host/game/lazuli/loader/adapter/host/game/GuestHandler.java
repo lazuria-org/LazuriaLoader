@@ -167,11 +167,11 @@ final class GuestHandler extends PacketHandler {
 
     @Override
     public void onDisconnect(String reason, Object[] args) {
-        if (!guest.gone) {
-            guest.gone = true;
-            guest.closed = true;
-            // the connection's own reason, as the official server logs it (after a kick: the client's end of stream)
-            guest.host.logins.left(guest, reason);
+        if (!guest.gone && !guest.quitting) {
+            // as a quit: the official server's error handling tells every player, the leaving one too, then
+            // logs the player out, with the connection's own reason (after a kick: the client's end of stream)
+            guest.quitting = true;
+            guest.leaveReason = reason;
         }
     }
 
