@@ -64,10 +64,11 @@ final class GuestHandler extends PacketHandler {
     @Override
     public void handlePlayerMove(PlayerMovePacket packet) {
         if (playing()) {
+            boolean asleep = guest.player.isSleeping();
             GuestMotion.moved(guest, packet);
             // as the official server's move handler ends: the square follows a move it took, not one
-            // it refused while a place it sent waits for its echo
-            if (playing() && !guest.placement.pending()) {
+            // it refused while a place it sent waits for its echo, nor a sleeping player's (rule players.sleep-move)
+            if (playing() && !guest.placement.pending() && !asleep) {
                 guest.view.moved();
             }
         }
