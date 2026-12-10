@@ -876,6 +876,13 @@ patterns = [
     "g.send(GuestBody.sleep(p, (int) Math.floor(p.x), (int) Math.floor(wireY(p)), (int) Math.floor(p.z)));",
 ]
 
+[responsibility.dedicated.stop]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"
+patterns = [
+    "stopAt = ticks;",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"

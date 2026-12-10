@@ -213,9 +213,7 @@ final class Host {
         if (savingOff) {
             return true;
         }
-        for (Guest g : playing()) {
-            files.save(g.player);
-        }
+        logins.savePlayers();
         if (hidden != null && !world.players.contains(hidden)) {
             players(world).add(0, hidden);
         }
@@ -234,13 +232,15 @@ final class Host {
             return;
         }
         if (stopAt == Long.MAX_VALUE) {
+            // the official server's stop kicks no one: once the tick ended it saves the players, then the
+            // worlds, and exits (rule dedicated.stop)
             log("Stopping server");
-            close("Server closed");
-            stopAt = ticks + 10;
+            stopAt = ticks;
         }
     }
 
     private void finishStop() {
+        logins.savePlayers();
         log("Saving chunks");
         world.save(true, null);
         realms.saveOthers();
@@ -291,9 +291,7 @@ final class Host {
 
     /** {@code save-all}: every guest's file, the game's world (with level.dat), then the host's other worlds. */
     void saveAll() {
-        for (Guest g : playing()) {
-            files.save(g.player);
-        }
+        logins.savePlayers();
         realms.game.world.save(true, null);
         realms.saveOthers();
     }

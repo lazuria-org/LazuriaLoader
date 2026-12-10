@@ -238,6 +238,13 @@ final class Logins {
         }
     }
 
+    /** Every playing guest's file. */
+    void savePlayers() {
+        for (Guest g : host.playing()) {
+            host.files.save(g.player);
+        }
+    }
+
     void left(Guest g, String reason) {
         if (g.player == null || g.loggedOut) {
             return;
