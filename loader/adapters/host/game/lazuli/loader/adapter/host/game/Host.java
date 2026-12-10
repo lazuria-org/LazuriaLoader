@@ -116,7 +116,10 @@ final class Host {
                 log("connection failed: " + error);
             }
         }
-        for (Guest g : new ArrayList<>(guests)) {
+        // the official server ticks its pending logins before the players' connections (rule guests.login-first)
+        List<Guest> all = new ArrayList<>(guests);
+        all.sort(java.util.Comparator.comparing(g -> g.player != null));
+        for (Guest g : all) {
             handle(g);
         }
         guests.removeIf(g -> g.gone);

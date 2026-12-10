@@ -756,6 +756,13 @@ patterns = [
     "if (g.quitting && !g.gone) {",
 ]
 
+[responsibility.guests.login-first]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"
+patterns = [
+    "all.sort(java.util.Comparator.comparing(g -> g.player != null));",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"
