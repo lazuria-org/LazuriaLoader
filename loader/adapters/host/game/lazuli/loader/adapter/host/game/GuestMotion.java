@@ -57,11 +57,11 @@ final class GuestMotion {
             return;
         }
         // as the official server: the tick's own motion is dropped, the move is checked from the last place
-        p.setPositionAndAngles(lastX, lastFeet, lastZ, yaw, pitch);
+        place(p, lastX, lastFeet, lastZ, yaw, pitch);
         if (refused(g, x - lastX, feet - lastFeet, z - lastZ)) {
             return;
         }
-        p.setPositionAndAngles(x, feet, z, yaw, pitch);
+        place(p, x, feet, z, yaw, pitch);
         if (floatedTooLong(g)) {
             return;
         }
@@ -95,10 +95,10 @@ final class GuestMotion {
         if (wrong) {
             g.host.log(g.name + " moved wrongly!");
         }
-        p.setPositionAndAngles(fromX + dx, fromFeet + dy, fromZ + dz, p.yaw, p.pitch);
+        place(p, fromX + dx, fromFeet + dy, fromZ + dz, p.yaw, p.pitch);
         boolean clear = p.world.getCollisions(p, p.shape.copy().contract(0.0625, 0.0625, 0.0625)).isEmpty();
         if (free && (wrong || !clear) && !p.isSleeping()) {
-            p.setPositionAndAngles(fromX, fromFeet, fromZ, p.yaw, p.pitch);
+            place(p, fromX, fromFeet, fromZ, p.yaw, p.pitch);
             g.place();
             return true;
         }
@@ -128,10 +128,10 @@ final class GuestMotion {
             return;
         }
         if (p.vehicle == null) {
-            p.setPositionAndAngles(p.x, EntityViews.feet(p), p.z, yaw, pitch);
+            place(p, p.x, EntityViews.feet(p), p.z, yaw, pitch);
             return;
         }
-        p.setPositionAndAngles(x, feet, z, yaw, pitch);
+        place(p, x, feet, z, yaw, pitch);
         p.velocityX = riderInput ? packet.x : 0.0;
         p.velocityZ = riderInput ? packet.z : 0.0;
         p.heldRiderMotion = true;
@@ -156,8 +156,18 @@ final class GuestMotion {
         if (g.placement.pending() || !p.isSleeping()) {
             return;
         }
-        p.setPositionAndAngles(x, feet, z, p.yaw, p.pitch);
+        place(p, x, feet, z, p.yaw, p.pitch);
         p.world.tickEntity(p, true);
+    }
+
+    /**
+     * Places the player as the official server's player is placed: its step offset goes back to 0, so the
+     * box stands where the place says (a step up onto a slab does not lift the check of the place sent;
+     * rule motion.wrong).
+     */
+    private static void place(GuestPlayer p, double x, double feet, double z, float yaw, float pitch) {
+        p.eyeHeightSneakOffset = 0.0f;
+        p.setPositionAndAngles(x, feet, z, yaw, pitch);
     }
 
     /** True while a guest's move ticks its vehicle, which the world's own tick skips (rule vehicles.rider-tick). */
