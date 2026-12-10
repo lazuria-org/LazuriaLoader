@@ -855,6 +855,13 @@ patterns = [
     "g.lateBreak = new int[] {x, y, z, face, (int) g.digStart};",
 ]
 
+[responsibility.dimensions.tick-order]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java"
+patterns = [
+    "realms.tick();",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"
