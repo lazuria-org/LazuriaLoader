@@ -132,6 +132,10 @@ final class GuestMotion {
         p.velocityZ = riderInput ? packet.z : 0.0;
         p.heldRiderMotion = true;
         tickVehicle(p);
+        // then the official server updates the rider in its world: its riding tick zeroes its motion and
+        // turns it with its vehicle (rule vehicles.rider-tick)
+        p.heldRiderMotion = false;
+        p.world.tickEntity(p, true);
     }
 
     /** True while a guest's move ticks its vehicle, which the world's own tick skips (rule vehicles.rider-tick). */
