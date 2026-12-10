@@ -57,8 +57,17 @@ final class ChunkView implements ChunkPacing.Link {
         return pacing.filled(key(x >> 4, z >> 4));
     }
 
+    /** The world the square is of: the guest's when it joined (its player may already be elsewhere on a trip). */
+    private World of;
+
+    /** Whether the square has this chunk of {@code world}. */
+    boolean has(World world, long key) {
+        return of == world && pacing.has(key);
+    }
+
     /** The guest joins its world (a login, a respawn): its square is announced around it. */
     void join() {
+        of = guest.player.world;
         send(pacing.join(guest.player.x, guest.player.z));
     }
 

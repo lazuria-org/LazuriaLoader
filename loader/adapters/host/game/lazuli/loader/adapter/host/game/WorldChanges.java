@@ -62,7 +62,7 @@ final class WorldChanges implements WorldEventListener {
      */
     private boolean watched(long key) {
         for (Guest g : host.playingIn(world)) {
-            if (g.view.has(key)) {
+            if (g.view.has(world, key)) {
                 return true;
             }
         }
