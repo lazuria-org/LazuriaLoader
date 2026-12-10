@@ -181,7 +181,8 @@ final class GuestActions {
     static void interact(Guest g, int targetId, int action) {
         GuestPlayer p = g.player;
         Entity target = g.realm().entities.byId(targetId);
-        if (target == null || target == p || p.squaredDistanceTo(target) >= 36.0) {
+        // as the official server: the target must be in the player's sight, then within 6 blocks (rule players.use-entity)
+        if (target == null || target == p || !p.canSee(target) || p.squaredDistanceTo(target) >= 36.0) {
             return;
         }
         SurvivalInteractionManager manager = manager(g);
