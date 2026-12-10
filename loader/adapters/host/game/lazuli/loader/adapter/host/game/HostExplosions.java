@@ -1,6 +1,6 @@
 package lazuli.loader.adapter.host.game;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import net.minecraft.network.packet.ExplosionPacket;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -34,7 +34,8 @@ final class HostExplosions {
                 packet.y = explosion.y;
                 packet.z = explosion.z;
                 packet.power = explosion.power;
-                packet.damagedBlocks = new HashSet<Object>(explosion.damagedBlocks);
+                // the official packet keeps the explosion's own set, so its cells go out in that set's order (rule world.explosion)
+                packet.damagedBlocks = new LinkedHashSet<Object>(explosion.damagedBlocks);
                 g.send(packet);
             }
         }
