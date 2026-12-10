@@ -862,6 +862,13 @@ patterns = [
     "realms.tick();",
 ]
 
+[responsibility.players.use-block]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java"
+patterns = [
+    "if (!g.placement.pending() && dx * dx + dy * dy + dz * dz < 64.0 && !protectedSpawn(g, x, z)) {",
+]
+
 [responsibility.world.explosion]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostExplosions.java"

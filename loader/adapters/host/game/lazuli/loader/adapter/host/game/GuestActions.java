@@ -156,7 +156,10 @@ final class GuestActions {
                 host.as(p, () -> manager.useItem(p, world, held));
             }
         } else {
-            if (reach(p, x + 0.5, y + 0.5, z + 0.5) && !protectedSpawn(g, x, z)) {
+            // as the official server: no use while a place it sent waits for its echo, and within 8 blocks of the
+            // player's feet (rule players.use-block)
+            double dx = p.x - (x + 0.5), dy = p.y - (y + 0.5), dz = p.z - (z + 0.5);
+            if (!g.placement.pending() && dx * dx + dy * dy + dz * dz < 64.0 && !protectedSpawn(g, x, z)) {
                 host.as(p, () -> manager.useBlock(p, world, held, x, y, z, face));
             }
             int[] side = side(x, y, z, face);
