@@ -236,6 +236,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Registry.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ServerLog.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/SideSplit.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Signs.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/SpawnPackets.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/TrackedEntity.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Use.java",
@@ -754,6 +755,17 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java"
 patterns = [
     "if (g.quitting && !g.gone) {",
+]
+
+[responsibility.signs.edit-once]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Signs.java"
+methods = [
+    "editable",
+    "lock",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java",
 ]
 
 [responsibility.dig.client-break]

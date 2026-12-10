@@ -214,7 +214,12 @@ final class GuestActions {
             }
         }
         SignBlockEntity sign = (SignBlockEntity) be;
+        if (!Signs.editable(sign)) {
+            g.host.log("Player " + g.name + " just tried to change non-editable sign");
+            return;
+        }
         System.arraycopy(lines, 0, sign.lines, 0, 4);
+        Signs.lock(sign);
         sign.markDirty();
         world.notifyBlockChanged(x, y, z); // its lines go out with the tick's changes (rule block-entities.description)
     }
