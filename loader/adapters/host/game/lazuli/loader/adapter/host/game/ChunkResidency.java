@@ -44,6 +44,11 @@ final class ChunkResidency {
             return;
         }
         held.remove(ChunkView.key(x, z));
+        // the official chunk watcher goes with its last player, and its changes not yet sent with it (rule blocks.changes)
+        Realms.Realm realm = Host.running == null ? null : Host.running.realms.of(world);
+        if (realm != null) {
+            realm.changes.drop(ChunkView.key(x, z));
+        }
         if (Host.running == null || Host.running.hidden == null) {
             return; // a LAN host's own player still sees around it: its unloader decides
         }

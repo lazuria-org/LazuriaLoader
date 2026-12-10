@@ -50,9 +50,23 @@ final class WorldChanges implements WorldEventListener {
         long key = ChunkView.key(x >> 4, z >> 4);
         // a chunk loading for a guest's square goes out with its load's changes in its data, as the official
         // player manager's chunk watcher loads the chunk before it starts keeping changes (rule blocks.changes)
-        if (y >= 0 && y < 128 && !ChunkResidency.loadingChunk(key)) {
+        if (y >= 0 && y < 128 && !ChunkResidency.loadingChunk(key) && watched(key)) {
             blocks.computeIfAbsent(key, k -> new ChangedBlocks()).add(x & 15, y, z & 15);
         }
+    }
+
+    /**
+     * Whether a guest watches the chunk now: the official player manager keeps a chunk's changes only
+     * while it has a watcher, so a change before anyone watched (a world the guest is just arriving in)
+     * goes out in the chunk's data, not as a change (rule blocks.changes).
+     */
+    private boolean watched(long key) {
+        for (Guest g : host.playingIn(world)) {
+            if (g.view.has(key)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -165,6 +179,11 @@ final class WorldChanges implements WorldEventListener {
     /** A block entity whose save data is compared at this tick's flush. */
     void touch(BlockEntity be) {
         touched.add(be);
+    }
+
+    /** The chunk's last watcher let it go: its changes not yet sent go with it. */
+    void drop(long key) {
+        blocks.remove(key);
     }
 
     /** Once per tick, after the world ticked. */
