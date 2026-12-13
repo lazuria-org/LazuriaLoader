@@ -26,6 +26,7 @@ Classic packs run under the names their code was written against. The setting `r
 | `auto` finds | Runtime namespace |
 | --- | --- |
 | a Fabric mod that names `stationapi` | `intermediary` |
+| any other Fabric mod in `mods/` (not an adapter archive, not one a pre-discovery step withholds) | `intermediary`: Fabric Loader remaps a mod's intermediary names only in development, so under official names its first game class would not load |
 | an archive in `jarmods.list`, or (client) a `mods/` archive with a root `mod_*` class | `clientOfficial` / `serverOfficial` |
 | anything else | `intermediary` |
 

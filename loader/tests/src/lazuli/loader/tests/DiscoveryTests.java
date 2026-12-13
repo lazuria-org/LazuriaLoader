@@ -42,6 +42,40 @@ public final class DiscoveryTests {
         check(found.get(2).origin() == Archive.Origin.MODS, "mods origin");
     }
 
+    /**
+     * A Fabric mod beside jar-mods runs the game under intermediary names: Fabric Loader remaps a mod's
+     * intermediary names only in development, and under official names its first game class failed to load
+     * (the mixed-host acceptance, {@code loader/tests/accept}). The loader's own archive and one an adapter
+     * withholds do not count.
+     */
+    public static void testAFabricModBesideJarModsRunsUnderIntermediaryNames() throws Exception {
+        Path game = Files.createTempDirectory("lazuli-names");
+        Files.createDirectories(game.resolve("mods"));
+        Files.createDirectories(game.resolve("jarmods"));
+        archive(game.resolve("jarmods/forge.zip"), "forge/ForgeHooks.class");
+        Files.write(game.resolve(Discovery.JARMODS_LIST), Arrays.asList("jarmods/forge.zip"), StandardCharsets.UTF_8);
+        archive(game.resolve("mods/loader.jar"), "fabric.mod.json", "META-INF/services/lazuli.loader.spi.Adapter");
+        String withheld = System.getProperty(lazuli.loader.launch.PreDiscovery.WITHHELD);
+        try {
+            check(lazuli.loader.launch.NameMode.choose(game, false).mode.equals("official"),
+                    "an adapter archive keeps the jar-mods' official names");
+            Path special = game.resolve("mods/special.jar");
+            archive(special, "fabric.mod.json");
+            System.setProperty(lazuli.loader.launch.PreDiscovery.WITHHELD, "jarmodagent-special=" + special);
+            check(lazuli.loader.launch.NameMode.choose(game, false).mode.equals("official"),
+                    "a withheld archive is no Fabric mod");
+            archive(game.resolve("mods/block.jar"), "fabric.mod.json", "a/Block.class");
+            lazuli.loader.launch.NameMode.Choice choice = lazuli.loader.launch.NameMode.choose(game, false);
+            check(choice.mode.equals("intermediary") && choice.reason.equals("1 Fabric mods"), choice.reason);
+        } finally {
+            if (withheld == null) {
+                System.clearProperty(lazuli.loader.launch.PreDiscovery.WITHHELD);
+            } else {
+                System.setProperty(lazuli.loader.launch.PreDiscovery.WITHHELD, withheld);
+            }
+        }
+    }
+
     static void archive(Path file, String... entries) throws Exception {
         TreeMap<String, byte[]> map = new TreeMap<>();
         for (String entry : entries) {
