@@ -6,8 +6,6 @@ import lazuli.loader.core.LoaderCore;
 import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.fabricmc.loader.impl.game.GameProvider;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
-import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -15,7 +13,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 /**
  * The bridge from Mixin to the core's pipeline. It adds one empty mixin that names every game
  * class of the runtime namespace ({@link #getMixins}); {@link #shouldApplyMixin} keeps it only for the classes the core may change, and
- * {@link #postApply} runs the pipeline over each of them. Loading the config boots the core, before
+ * {@link PipelineExtension} runs the pipeline over each of them. Loading the config boots the core, before
  * the first game class is defined.
  */
 public final class BridgePlugin implements IMixinConfigPlugin {
@@ -26,6 +24,7 @@ public final class BridgePlugin implements IMixinConfigPlugin {
         OrnitheHost host = new OrnitheHost();
         core = LoaderCore.boot(host);
         ReplaceFirst.install(core, host);
+        PipelineExtension.install(core);
     }
 
     @Override
@@ -57,19 +56,9 @@ public final class BridgePlugin implements IMixinConfigPlugin {
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
     }
 
+    /** Nothing here: {@link PipelineExtension} runs the pipeline once MixinExtras' late injectors are in. */
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        ClassWriter writer = new ClassWriter(0);
-        targetClass.accept(writer);
-        byte[] changed = core.transformGame(targetClass.name, writer.toByteArray(), ReplaceFirst.saw(targetClass.name));
-        if (changed != null) {
-            ClassNode replacement = new ClassNode();
-            new ClassReader(changed).accept(replacement, 0);
-            NodeCopy.into(replacement, targetClass);
-            if (widensPackageAccess(targetClassName)) {
-                NodeCopy.widen(targetClass);
-            }
-        }
     }
 
     /**
