@@ -395,6 +395,7 @@ files = [
     "loader/tests/accept/audit/lazuli/loader/accept/audit/AuditGame.java",
     "loader/tests/accept/audit/lazuli/loader/accept/audit/AuditLog.java",
     "loader/tests/accept/audit/lazuli/loader/accept/audit/AuditRun.java",
+    "loader/tests/accept/audit/lazuli/loader/accept/audit/Injections.java",
     "loader/tests/accept/audit/lazuli/loader/accept/audit/MixinPatch.java",
     "loader/tests/accept/fabric/lazuli/loader/accept/fabric/FabricFixture.java",
     "loader/tests/accept/forge/LzCharger.java",

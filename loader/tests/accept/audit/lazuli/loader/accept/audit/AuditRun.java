@@ -29,7 +29,9 @@ import java.util.stream.Stream;
  *       none, for StationAPI alone.
  * </ul>
  *
- * <p>The JVM is this one's (StationAPI needs Java 17). Each failure is printed and written to
+ * <p>With jar-mods the game runs twice, without them first, and an injector that applies fewer times
+ * with them is a failure too ({@link Injections}). The JVM is this one's (StationAPI needs Java 17).
+ * Each failure is printed and written to
  * {@code target/loader/accept/stationapi-audit.tsv}; the return value is their number.
  */
 public final class AuditRun {
@@ -51,7 +53,21 @@ public final class AuditRun {
                 .resolve("minecraft-b1.7.3-client.jar"), "set LAZULI_GAME_JARS to the folder of the official JARs");
         Path station = need(Path.of(env("LAZULI_STATIONAPI", root.resolve("local/stationapi").toString())),
                 "set LAZULI_STATIONAPI to the folder of StationAPI's mods");
-        Path run = loader.resolve("accept/audit-run");
+        List<Path> jarMods = jarMods(args);
+        Path run = play(loader, deps, client, station, jarMods, "audit-run");
+        List<String> silent = new ArrayList<>();
+        if (!jarMods.isEmpty()) {
+            Path base = play(loader, deps, client, station, List.of(), "audit-base");
+            silent = Injections.silent(Injections.count(base.resolve(".mixin.out/class")),
+                    Injections.count(run.resolve(".mixin.out/class")));
+        }
+        return report(run.resolve("audit.log"), silent, loader.resolve("accept/stationapi-audit.tsv"));
+    }
+
+    /** Runs the audit's game over the jar-mods in {@code target/loader/accept/NAME}; returns that folder. */
+    private static Path play(Path loader, Path deps, Path client, Path station, List<Path> jarMods, String name)
+            throws Exception {
+        Path run = loader.resolve("accept/" + name);
         deleteTree(run);
         Path game = run.resolve(".minecraft");
         Files.createDirectories(game.resolve("mods"));
@@ -67,7 +83,7 @@ public final class AuditRun {
         Files.copy(loader.resolve("dist/lazuli-loader-b1.7.3-client-0.1.0.jar"),
                 game.resolve("mods/lazuli-loader-b1.7.3-client-0.1.0.jar"));
         StringBuilder list = new StringBuilder();
-        for (Path jarMod : jarMods(args)) {
+        for (Path jarMod : jarMods) {
             Files.copy(jarMod, game.resolve("jarmods/" + jarMod.getFileName()));
             list.append("jarmods/").append(jarMod.getFileName()).append('\n');
         }
@@ -91,6 +107,7 @@ public final class AuditRun {
         Path log = run.resolve("audit.log");
         Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Xmx2g", "-Djava.awt.headless=true", "-Duser.home=" + run, "-Dfabric.gameVersion=b1.7.3",
+                "-Dmixin.debug.export=true",
                 "--add-opens", "java.base/java.net=ALL-UNNAMED", "-cp", String.join(java.io.File.pathSeparator, classPath),
                 "lazuli.loader.accept.audit.AuditGame", game.toString()).directory(run.toFile()).redirectErrorStream(true)
                 .redirectOutput(log.toFile()).start();
@@ -99,11 +116,11 @@ public final class AuditRun {
             process.destroyForcibly();
             throw new IllegalStateException("the audit did not end in 10 minutes: " + log);
         }
-        return report(log, loader.resolve("accept/stationapi-audit.tsv"));
+        return run;
     }
 
     /** Prints and writes the failures of the run's log; fails when the run did not finish. */
-    private static int report(Path log, Path tsv) throws IOException {
+    private static int report(Path log, List<String> silent, Path tsv) throws IOException {
         List<String> failures = new ArrayList<>();
         String done = null;
         for (String line : Files.readAllLines(log, StandardCharsets.ISO_8859_1)) {
@@ -116,6 +133,7 @@ public final class AuditRun {
         if (done == null) {
             throw new IllegalStateException("the audit did not finish: " + log);
         }
+        failures.addAll(silent);
         Files.write(tsv, failures, StandardCharsets.UTF_8);
         failures.forEach(f -> System.out.println(f.replace('\t', ' ')));
         System.out.println("stationapi audit: " + failures.size() + " failing (" + done.replace('\t', ' ') + "); " + tsv);

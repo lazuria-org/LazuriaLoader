@@ -288,7 +288,9 @@ Policy, smallest change first:
 Each patch is a `stationapi.compat` finding. The check is `java loader/tests/accept/StationApiAudit.java
 [JARMODS_DIR | jarmods.list]`: it boots class loading with the mods in `local/stationapi/mods/`, has
 Mixin apply every StationAPI mixin, and lists each injector, accessor, shadow or mixin that fails, with
-Mixin's reason; it exits 1 when any fails.
+Mixin's reason; it exits 1 when any fails. With jar-mods it also runs once without them and compares
+how often each injector applied: an injector a mod marks optional matches nothing in a jar-mod's copy
+without an error, and is listed as `silent` when it applies fewer times than without the jar-mods.
 
 | Jar-mods (StationAPI 2.0.0-alpha.6.5, Stone Walls) | Failing before | Failing now |
 | --- | --- | --- |
@@ -296,12 +298,11 @@ Mixin's reason; it exits 1 when any fails.
 | MangoPack's ModLoader, ModLoaderMP, Forge 1.0.6 | 13 | 0 |
 | MangoPack's full jar-mod list | 59 | 35 |
 
-**Not yet working.** With every mixin applied, the game still stops at start: StationAPI freezes its
-stat registry before ModLoader creates its stats (`ModLoader.initStats`), and with Forge the block
-stats made in `Block`'s static init meet an item StationAPI's item registry does not hold. MangoPack's other jar-mods (Block ID
-Expansion, ForgeGLSL, PlayerAPI) still break 35 injectors, most of them flattening's block id limits.
-A windowed client and a server are not tested. A dedicated host's null-GL LWJGL needs
-`Display.getDrawable` and the GL calls of StationAPI's loading screen.
+**Start.** A headless host with StationAPI, Stone Walls, ModLoaderMP, ModLoader and Forge 1.0.7
+starts and ticks a world: ModLoader starts before StationAPI freezes its registries, and the loader's
+`PATCH` transforms run after MixinExtras' late injectors (loader/docs/RESOLVER.md). MangoPack's other
+jar-mods (Block ID Expansion, ForgeGLSL, PlayerAPI) still break 35 injectors, most of them
+flattening's block id limits. A windowed client and a server are not tested.
 
 ## Remap hooks
 
