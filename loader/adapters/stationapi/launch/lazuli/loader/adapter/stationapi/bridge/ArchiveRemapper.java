@@ -93,12 +93,18 @@ public final class ArchiveRemapper {
         return new Result(changed ? write(order, contents) : archive, changed, calamus, rewritten);
     }
 
-    /** Fabric metadata that names game classes or members. Assets and data files are not rewritten. */
+    /**
+     * Fabric metadata that names game classes or members: JSON, access wideners and class tweakers.
+     * Extensions are matched in any case ({@code aether.accessWidener}, {@code farn.util.classTweaker}).
+     * Assets and data files are not rewritten.
+     */
     static boolean metadata(String path) {
         if (path.startsWith("assets/") || path.startsWith("data/") || path.startsWith("META-INF/")) {
             return false;
         }
-        return path.endsWith(".json") || path.endsWith(".accesswidener") || path.endsWith(".aw");
+        String lower = path.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".json") || lower.endsWith(".accesswidener") || lower.endsWith(".aw")
+                || lower.endsWith(".classtweaker");
     }
 
     private static boolean signature(String path) {

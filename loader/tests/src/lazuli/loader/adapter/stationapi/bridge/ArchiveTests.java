@@ -56,6 +56,18 @@ public final class ArchiveTests {
         check(!untouched.changed && untouched.bytes == libraryJar, "an archive with no Babric name keeps its bytes");
     }
 
+    public static void testWidenerNamesInAnyCase() throws Exception {
+        String tweaker = WIDENER.replace("accessWidener\tv2", "classTweaker\tv1");
+        Map<String, byte[]> entries = new LinkedHashMap<>();
+        entries.put("fabric.mod.json", utf8("{\"id\":\"m\",\"accessWidener\":\"m.accessWidener\"}"));
+        entries.put("m.accessWidener", utf8(WIDENER));
+        entries.put("farn.util.classTweaker", utf8(tweaker));
+        Map<String, byte[]> out = unzip(new ArchiveRemapper(Fixtures.mappings()).remap(Fixtures.zip(entries), "m.jar").bytes);
+        String calamus = "net/minecraft/unmapped/C_1\tf_1";
+        equal(WIDENER.replace("net/minecraft/class_1\tfield_1", calamus), text(out, "m.accessWidener"));
+        equal(tweaker.replace("net/minecraft/class_1\tfield_1", calamus), text(out, "farn.util.classTweaker"));
+    }
+
     public static void testMixedNamespacesAreRefused() throws Exception {
         Map<String, byte[]> entries = new LinkedHashMap<>();
         entries.put("m.accesswidener", utf8(WIDENER));
