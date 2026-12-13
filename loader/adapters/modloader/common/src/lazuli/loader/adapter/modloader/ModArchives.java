@@ -73,22 +73,27 @@ public final class ModArchives {
     }
 
     /**
-     * Whether a root {@code mod_*} class has the 1.2.5 ModLoader/Forge {@code BaseMod} shape: it
-     * declares {@code load()V} and {@code getVersion()Ljava/lang/String;}. Such archives are the
-     * 1.2.5 bridge's; every other {@code mod_*} class is a Beta ModLoader mod.
+     * Whether a {@code mod_*} class has the 1.2.5 ModLoader/Forge {@code BaseMod} shape: it, or a
+     * parent class of the same archive, declares {@code load()V} and {@code getVersion()Ljava/lang/String;}.
+     * Such archives are the 1.2.5 bridge's; every other {@code mod_*} class is a Beta ModLoader mod.
      */
     public static boolean baseMod125(Archive archive, String entry) {
         boolean[] found = new boolean[2];
+        String type = entry;
         try {
-            new ClassReader(archive.read(entry)).accept(new ClassVisitor(Opcodes.ASM9) {
-                @Override
-                public MethodVisitor visitMethod(int access, String name, String desc, String signature,
-                        String[] exceptions) {
-                    found[0] |= name.equals("load") && desc.equals("()V");
-                    found[1] |= name.equals("getVersion") && desc.equals("()Ljava/lang/String;");
-                    return null;
-                }
-            }, ClassReader.SKIP_CODE);
+            for (int depth = 0; type != null && archive.has(type) && depth < 16; depth++) {
+                ClassReader reader = new ClassReader(archive.read(type));
+                type = reader.getSuperName() == null ? null : reader.getSuperName() + ".class";
+                reader.accept(new ClassVisitor(Opcodes.ASM9) {
+                    @Override
+                    public MethodVisitor visitMethod(int access, String name, String desc, String signature,
+                            String[] exceptions) {
+                        found[0] |= name.equals("load") && desc.equals("()V");
+                        found[1] |= name.equals("getVersion") && desc.equals("()Ljava/lang/String;");
+                        return null;
+                    }
+                }, ClassReader.SKIP_CODE);
+            }
         } catch (IOException error) {
             throw new LoaderException("modloader.read", archive.fileName() + "!" + entry, error);
         }

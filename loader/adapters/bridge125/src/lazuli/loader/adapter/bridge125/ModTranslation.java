@@ -78,7 +78,7 @@ public final class ModTranslation {
             new ClassReader(e.getValue()).accept(new ReferenceCheck(names, game, api, problems), 0);
         }
         for (String mod : modClasses) {
-            for (String callback : overridden(classes.get(mod))) {
+            for (String callback : overridden(classes, mod)) {
                 problems.add("bridge125.unbridged\t" + mod + "\toverrides the BaseMod callback " + callback
                         + ", which the 1.2.5 bridge does not call yet");
             }
@@ -126,12 +126,20 @@ public final class ModTranslation {
         };
     }
 
-    private static List<String> overridden(byte[] bytes) {
+    /** The callbacks a mod class or one of its parents in the archive overrides. */
+    private static List<String> overridden(Map<String, byte[]> classes, String mod) {
         List<String> out = new ArrayList<>();
-        if (bytes == null) {
-            return out;
+        String type = mod;
+        for (int depth = 0; classes.containsKey(type) && depth < 64; depth++) {
+            ClassReader reader = new ClassReader(classes.get(type));
+            type = reader.getSuperName();
+            declared(reader, out);
         }
-        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+        return out;
+    }
+
+    private static void declared(ClassReader reader, List<String> out) {
+        reader.accept(new ClassVisitor(Opcodes.ASM9) {
             @Override
             public MethodVisitor visitMethod(int access, String name, String desc, String signature,
                     String[] exceptions) {
@@ -141,6 +149,5 @@ public final class ModTranslation {
                 return null;
             }
         }, ClassReader.SKIP_CODE);
-        return out;
     }
 }

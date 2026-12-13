@@ -23,6 +23,57 @@ final class Refusals {
     }
 
     /**
+     * A Forge-style mod in a package: {@code pkg/core_Base extends BaseMod} declares {@code load()}
+     * (and {@code onTickInGame} when {@code tick}), {@code pkg/mod_Packaged extends pkg/core_Base}
+     * declares {@code getVersion()} and clones an array of itself, as an enum's {@code values()} does.
+     */
+    static TreeMap<String, byte[]> packaged(boolean tick) {
+        TreeMap<String, byte[]> out = new TreeMap<>();
+        ClassWriter base = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        base.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, "pkg/core_Base", null, "BaseMod", null);
+        method(base, "<init>", "()V", Opcodes.ALOAD, "BaseMod");
+        method(base, "load", "()V", Opcodes.RETURN, null);
+        if (tick) {
+            MethodVisitor m = base.visitMethod(Opcodes.ACC_PUBLIC, "onTickInGame",
+                    "(FLnet/minecraft/client/Minecraft;)Z", null, null);
+            m.visitCode();
+            m.visitInsn(Opcodes.ICONST_1);
+            m.visitInsn(Opcodes.IRETURN);
+            m.visitMaxs(0, 0);
+            m.visitEnd();
+        }
+        out.put("pkg/core_Base.class", base.toByteArray());
+        ClassWriter mod = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        mod.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "pkg/mod_Packaged", null, "pkg/core_Base", null);
+        method(mod, "<init>", "()V", Opcodes.ALOAD, "pkg/core_Base");
+        MethodVisitor version = mod.visitMethod(Opcodes.ACC_PUBLIC, "getVersion", "()Ljava/lang/String;", null, null);
+        version.visitCode();
+        version.visitInsn(Opcodes.ICONST_0);
+        version.visitTypeInsn(Opcodes.ANEWARRAY, "pkg/mod_Packaged");
+        version.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "[Lpkg/mod_Packaged;", "clone", "()Ljava/lang/Object;", false);
+        version.visitInsn(Opcodes.POP);
+        version.visitLdcInsn("1");
+        version.visitInsn(Opcodes.ARETURN);
+        version.visitMaxs(0, 0);
+        version.visitEnd();
+        out.put("pkg/mod_Packaged.class", mod.toByteArray());
+        return out;
+    }
+
+    /** A constructor calling its parent's ({@code ALOAD}), or an empty void method ({@code RETURN}). */
+    private static void method(ClassWriter w, String name, String desc, int shape, String parent) {
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, name, desc, null, null);
+        m.visitCode();
+        if (shape == Opcodes.ALOAD) {
+            m.visitVarInsn(Opcodes.ALOAD, 0);
+            m.visitMethodInsn(Opcodes.INVOKESPECIAL, parent, "<init>", "()V", false);
+        }
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+    }
+
+    /**
      * {@code mod_Broken extends BaseMod}, in the 1.2.5 client's names: it reads a 1.2.5-only item
      * ({@code yr.bx}), builds a 1.2.5-only class ({@code aic}), calls a ModLoader method the bridge
      * lacks, calls the Forge API, and overrides {@code onTickInGame}.

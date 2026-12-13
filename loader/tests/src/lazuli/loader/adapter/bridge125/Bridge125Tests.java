@@ -59,6 +59,23 @@ public final class Bridge125Tests {
         check(!adapter.classify(jarMod, Refusals.client()).owns(), "jar-mods are not claimed");
     }
 
+    public static void testClaimsPackagedModsWithAnInheritedShape() throws Exception {
+        Archive packaged = new ArchiveFile("p.zip", Paths.get("p.zip"), "1", Archive.Origin.MODS, 0,
+                Refusals.packaged(false));
+        check(new Bridge125Adapter().classify(packaged, Refusals.client()).owns(), "a packaged 1.2.5 mod is claimed");
+        check(Bridge125Adapter.modClasses(packaged).equals(Collections.singletonList("pkg/mod_Packaged")),
+                "its mod class, not the abstract parent: " + Bridge125Adapter.modClasses(packaged));
+        ModTranslation.Result ok = ModTranslation.translate(Refusals.packaged(false),
+                Collections.singletonList("pkg/mod_Packaged"), tiny(), "clientOfficial", mappings("intermediary"),
+                game("intermediary")::get, api("intermediary")::get);
+        check(ok.problems.isEmpty(), "an array's clone() is the JDK's: " + ok.problems);
+        ModTranslation.Result tick = ModTranslation.translate(Refusals.packaged(true),
+                Collections.singletonList("pkg/mod_Packaged"), tiny(), "clientOfficial", mappings("intermediary"),
+                game("intermediary")::get, api("intermediary")::get);
+        check(String.join("\n", tick.problems).contains("pkg/mod_Packaged\toverrides the BaseMod callback onTickInGame"),
+                "a callback a parent class overrides is seen: " + tick.problems);
+    }
+
     public static void testTranslatesIntoIntermediaryNames() throws Exception {
         ModTranslation.Result result = translate("intermediary", fixture());
         check(result.problems.isEmpty(), "nothing refused: " + result.problems);

@@ -15,8 +15,8 @@ import org.objectweb.asm.Type;
 /**
  * Proves, before anything is rewritten, that every class and member a 1.2.5 mod class names exists
  * where the bridge sends it: in the mod archive, in Beta 1.7.3 (through Calamus gen2 intermediary),
- * in the bridge's relocated ModLoader API, or in the JDK. Anything else is a problem, one line
- * {@code <code>\t<class>\t<message>}:
+ * in the bridge's relocated API, or in the JDK or the game's libraries. Anything else is a problem,
+ * one line {@code <code>\t<class>\t<message>}:
  *
  * <ul>
  *   <li>{@code bridge125.missing-class}: a 1.2.5 game class Beta 1.7.3 does not have;
@@ -30,6 +30,9 @@ final class ReferenceCheck extends ClassVisitor {
     private final Function<String, byte[]> game;
     private final Function<String, byte[]> api;
     private final SortedSet<String> problems;
+    /** Packages found through the system class loader: the JDK's and the game's libraries. */
+    private static final String[] PLATFORM = {"java/", "javax/", "org/lwjgl/", "net/java/games/input/",
+        "paulscode/sound/"};
     private final java.util.Map<String, byte[]> jdkClasses = new java.util.HashMap<>();
     private String self;
 
@@ -129,7 +132,8 @@ final class ReferenceCheck extends ClassVisitor {
                 ? "bridge125.missing-class\t" + self + "\tnames the 1.2.5 class " + element + " (" + inter
                         + "), which Beta 1.7.3 does not have"
                 : "bridge125.library\t" + self + "\tnames " + element
-                        + ", which is not in the mod archive, the game, the bridge's ModLoader API or the JDK");
+                        + ", which is not in the mod archive, the game, the bridge's API, the JDK or the game's"
+                        + " libraries");
         return false;
     }
 
@@ -151,6 +155,9 @@ final class ReferenceCheck extends ClassVisitor {
     }
 
     private boolean exists(String owner, String name, String desc, boolean method) {
+        if (owner.startsWith("[")) {
+            return has("java/lang/Object", name, names.runtimeDesc(desc), method, 0); // an array's clone()
+        }
         if (names.inArchive(owner)) {
             if (declares(names.archiveBytes(owner), name, desc, method)) {
                 return true;
@@ -222,9 +229,16 @@ final class ReferenceCheck extends ClassVisitor {
         return found[0];
     }
 
-    /** A JDK class file ({@code java/} and {@code javax/} only), or {@code null}. */
+    /**
+     * A class file of the JDK or of a library the game ships on the class path beside it (LWJGL,
+     * JInput, the sound system), or {@code null}.
+     */
     private byte[] jdk(String name) {
-        if (!name.startsWith("java/") && !name.startsWith("javax/")) {
+        boolean platform = false;
+        for (String prefix : PLATFORM) {
+            platform |= name.startsWith(prefix);
+        }
+        if (!platform) {
             return null;
         }
         if (!jdkClasses.containsKey(name)) {

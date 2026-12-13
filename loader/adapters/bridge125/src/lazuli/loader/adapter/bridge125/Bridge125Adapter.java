@@ -48,11 +48,16 @@ public final class Bridge125Adapter implements Adapter {
                 ? Claim.own("mod-1.2.5") : Claim.none();
     }
 
-    /** The root {@code mod_*} classes with the 1.2.5 {@code BaseMod} shape, by name. */
+    /**
+     * The {@code mod_*} classes with the 1.2.5 {@code BaseMod} shape, by name. ModLoader 1.2.5 under
+     * Forge finds them in any package, not only at the archive's root.
+     */
     static List<String> modClasses(Archive archive) {
         List<String> out = new ArrayList<>();
         for (String entry : archive.entries()) {
-            if (entry.startsWith("mod_") && entry.endsWith(".class") && entry.indexOf('/') < 0
+            String simple = entry.substring(entry.lastIndexOf('/') + 1);
+            if (simple.startsWith("mod_") && simple.indexOf('$') < 0 && entry.endsWith(".class")
+                    && !entry.startsWith("META-INF/")
                     && ModArchives.baseMod125(archive, entry)) {
                 out.add(entry.substring(0, entry.length() - 6));
             }

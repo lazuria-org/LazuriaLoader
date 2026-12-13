@@ -9,7 +9,7 @@ provides in place of ModLoader 1.2.5, and what each refusal means.
 
 | Question | Answer |
 | --- | --- |
-| Which archives? | A `mods/` archive whose root `mod_*` class declares `load()` and `getVersion()` (the 1.2.5 `BaseMod` shape). Beta ModLoader mods declare `Version()` and stay with the `modloader` adapter. |
+| Which archives? | A `mods/` archive with a `mod_*` class, in any package as Forge 1.2.5 finds them, that declares or inherits from a class of the same archive `load()` and `getVersion()` (the 1.2.5 `BaseMod` shape). Beta ModLoader mods declare `Version()` and stay with the `modloader` adapter. |
 | Which side? | The client (single player). A server with a 1.2.5 mod stops at boot: `bridge125.side`. |
 | How are names found? | Calamus gen2 intermediary, shared by both versions (below). |
 | What runs the mod? | The bridge's own `BaseMod` and `ModLoader` (below), not ModLoader 1.2.5. |
@@ -35,7 +35,7 @@ pb.a_(I)I                                     m_79262324(I)I                    
 | A mod method that overrides a shared game method | renamed with it, so Beta's own code calls the override |
 | A class of the mod archive | unchanged |
 | `BaseMod`, `ModLoader` | `lazuli/loader/adapter/bridge125/api/BaseMod`, `.../api/ModLoader` |
-| A JDK class (`java/`, `javax/`) | unchanged |
+| A JDK class (`java/`, `javax/`) or a library the game ships (LWJGL, JInput, the sound system) | unchanged |
 
 The 1.2.5 class hierarchy is not read from a 1.2.5 JAR: a shared class's parents are Beta's. A
 member that 1.2.5 declares on a class Beta lacks is therefore never found, and is refused.
