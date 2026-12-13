@@ -194,7 +194,7 @@ public final class LoaderCore {
                 rows.add(entry.toString());
             }
             report.section("registry", rows);
-            report.section("changes", transforms.changes);
+            report.section("changes", transforms.changes());
             report.write();
         }
         return bus.fire(id, args);

@@ -86,6 +86,17 @@ public final class CoreTests {
         check(table.replace("m", new byte[] {1}, false)[0] == 9, "definition replaces the mod class");
     }
 
+    /** The report reads the changes while other threads still load classes: it gets a copy. */
+    public static void testChangesAreReadAsACopy() {
+        TransformTable table = new TransformTable();
+        table.view("a", 1).register("p", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                Collections.singleton("x"), (n, bytes) -> mark(new ArrayList<>(), "p", bytes));
+        table.run("x", new byte[] {1}, true);
+        List<String> read = table.changes();
+        table.run("x", new byte[] {1}, true);
+        check(read.size() == 1 && table.changes().size() == 2, "copy " + read);
+    }
+
     public static void testGameTransformsNeedTargetsAndTheSeal() {
         TransformTable table = new TransformTable();
         fails(() -> table.view("a", 1).register("t", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME, null,

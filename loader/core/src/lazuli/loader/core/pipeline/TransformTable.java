@@ -45,9 +45,17 @@ public final class TransformTable {
     }
 
     /** One change a transform made: {@code transform class sha256-in sha256-out}. */
-    public final List<String> changes = new ArrayList<>();
+    private final List<String> changes = new ArrayList<>();
     private final List<Entry> entries = new ArrayList<>();
     private boolean sealed;
+
+    /**
+     * The changes so far, copied under the table's lock: classes keep loading on other threads (a
+     * mod's or the game's own) while the report reads them.
+     */
+    public synchronized List<String> changes() {
+        return new ArrayList<>(changes);
+    }
 
     /** The registration view one adapter gets. */
     public Transforms view(String adapter, int adapterPriority) {
