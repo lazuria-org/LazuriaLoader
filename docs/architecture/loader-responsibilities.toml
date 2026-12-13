@@ -852,6 +852,16 @@ patterns = [
     "GuestReplay.living(guest.host, this, () -> super.mobTick(), () -> { });",
 ]
 
+[responsibility.players.move-tick]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+methods = [
+    "movedTick",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java",
+]
+
 [responsibility.items.pickup-once]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestReplay.java"
