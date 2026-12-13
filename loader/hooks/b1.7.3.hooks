@@ -430,6 +430,15 @@ site guest.set-block-metadata client
   pass this arg 1 arg 2 arg 3
   result cancel
 
+# A joined client's world takes no entity its own code spawns: the host runs that code too and sends
+# what it spawned. An entity the host's packet forces in (the world's forced set) passes
+site guest.add-entity client
+  from lazuli:host
+  in net/minecraft/client/world/MultiplayerWorld#addEntity(Lnet/minecraft/entity/Entity;)Z
+  at head
+  pass this arg 1
+  result cancel
+
 # The host's block and blocks packets while the client's world applies them: a block entity the
 # new block builds there meets the one the host kept through the change (a machine's on/off swap)
 site guest.block-packet client
@@ -779,6 +788,9 @@ access world.loaded-chunks client
 
 access world.scheduled-ticks client
   field net/minecraft/world/World#scheduledTicksInOrder
+
+access world.forced-entities client
+  field net/minecraft/client/world/MultiplayerWorld#forcedEntities
 
 access player.dimension both
   field net/minecraft/entity/mob/player/PlayerEntity#dimension

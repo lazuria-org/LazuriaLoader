@@ -74,6 +74,12 @@ public interface HostHooks {
     /** A joined client's own code changes a block; true when it must not (the host's world decides). */
     boolean localBlockChange(Object world, int x, int y, int z);
 
+    /**
+     * An entity joins a joined client's world; true when its own code spawned it (the host runs that
+     * code too and sends what it spawned), so the world must not take it.
+     */
+    boolean localSpawn(Object world, Object entity);
+
     /** The host's block or blocks packet starts ({@code true}) or ends applying on a joined client. */
     void blockPacket(boolean begin);
 

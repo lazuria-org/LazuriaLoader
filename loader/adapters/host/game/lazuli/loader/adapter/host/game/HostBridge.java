@@ -44,19 +44,18 @@ public final class HostBridge implements HostHooks {
 
     @Override
     public void tick(Object minecraft) {
-        Minecraft mc = (Minecraft) minecraft;
         if (settings == null) {
             return;
         }
         GuestWorld.tick(++ticks);
         displayTicks = false;
         if (settings.hosting()) {
-            Host.tick(mc, settings);
+            Host.tick((Minecraft) minecraft, settings);
         }
         if (settings.join) {
-            GuestSync.tick(mc);
+            GuestSync.tick((Minecraft) minecraft);
         }
-        Proof.tick(mc);
+        Proof.tick((Minecraft) minecraft);
     }
 
     @Override
@@ -204,6 +203,11 @@ public final class HostBridge implements HostHooks {
     @Override
     public boolean localBlockChange(Object world, int x, int y, int z) {
         return GuestWorld.refuse(world, x, y, z);
+    }
+
+    @Override
+    public boolean localSpawn(Object world, Object entity) {
+        return GuestWorld.refuseSpawn(world, entity);
     }
 
     @Override

@@ -157,6 +157,7 @@ public final class HostAdapter implements Adapter {
                     }
                 });
             }
+            cancelWhen(events, "guest.add-entity", e -> hooks(context).localSpawn(e.arg(0), e.arg(1)));
             for (String packet : new String[] {"guest.block-packet", "guest.blocks-packet"}) {
                 events.on(packet, 0, e -> hooks(context).blockPacket(true));
                 events.on(packet + "-end", 0, e -> hooks(context).blockPacket(false));

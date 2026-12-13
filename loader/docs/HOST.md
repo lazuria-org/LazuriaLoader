@@ -72,7 +72,10 @@ The wire formats, the rules each part follows and the guard that proves each are
   makes is refused: single-player mods' block entities, neighbour updates and tick hooks run on the
   guest's copy too and would fight the host's world (a lamp unlit here and lit on the host, a machine
   state recomputed from neighbours). The guest logs how many it refused, once a minute. Items the
-  guest's own code drops are removed the same way.
+  guest's own code drops are removed the same way. An entity the guest's own code spawns is refused
+  too: the host runs the same code and sends what it spawned, and a single-player mod's code spawns
+  on any world (a doll's soldier at a use, a thrown egg's slime at its landing). Only entities the
+  host's packets force in, and players, join the guest's world.
 - **Block entity state.** Besides its save data, a block entity's plain fields (primitives and
   strings, not static or final) are compared every 10 ticks within 80 blocks of a guest, and those
   that changed on the host go to the guest, which redraws the block when a flag changed. Each block

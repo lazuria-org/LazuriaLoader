@@ -704,6 +704,16 @@ patterns = [
     "ItemEntity && world.getEntity(",
 ]
 
+[responsibility.guest.entities-owned]
+owner = "guest"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java"
+methods = [
+    "refuseSpawn",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostBridge.java",
+]
+
 [responsibility.guest.own-death]
 owner = "guest"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestDeath.java"

@@ -4,9 +4,11 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import lazuli.loader.adapter.host.HostWire;
 import lazuli.loader.adapter.host.KeptBlockEntity;
+import lazuli.loader.hooks.b173.Access;
 import lazuli.loader.spi.Severity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.world.MultiplayerWorld;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.WorldChunk;
 
@@ -29,6 +31,8 @@ final class GuestWorld {
     /** Depth of the host's block packets now applying. */
     private static int applying;
     private static int refused;
+    private static int spawns;
+    private static String firstSpawn;
     private static long lastReport;
     private static String first;
 
@@ -53,6 +57,38 @@ final class GuestWorld {
             first = w.getBlock(x, y, z) + ":" + w.getBlockMetadata(x, y, z) + " at " + x + " " + y + " " + z;
         }
         return true;
+    }
+
+    /**
+     * True when a joined world must not take an entity: one its own code spawns, not the host's. The
+     * host runs the same code (a player's use, an entity's tick) and sends what it spawned; the original
+     * client's own code spawns nothing on a network world, but a single-player mod's code spawns on any
+     * world, so the guest saw such an entity twice: its own and the host's (rule guest.entities-owned).
+     * Players pass, and the host's spawns: a packet's entity joins the world's forced set before the
+     * world takes it, and stays there for the world's retries.
+     */
+    static boolean refuseSpawn(Object world, Object entity) {
+        if (!GuestSync.joined() || !(world instanceof MultiplayerWorld) || entity instanceof PlayerEntity
+                || forced(world, entity)) {
+            return false;
+        }
+        if (spawns++ == 0) {
+            firstSpawn = entity.getClass().getName();
+        }
+        return true;
+    }
+
+    /**
+     * Whether the world's forced set holds this very entity. Searched by identity: an entity's hash is
+     * its id, and the packet's id is set after the entity joined the set, so a hashed lookup misses it.
+     */
+    private static boolean forced(Object world, Object entity) {
+        for (Object e : (java.util.Set<?>) Access.world_forced_entities(world)) {
+            if (e == entity) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static void blockPacket(boolean begin) {
@@ -86,11 +122,13 @@ final class GuestWorld {
     static void tick(long ticks) {
         predicting = 0;
         applying = 0;
-        if (refused > 0 && ticks - lastReport >= 1200 && GuestSync.settings != null) {
+        if ((refused > 0 || spawns > 0) && ticks - lastReport >= 1200 && GuestSync.settings != null) {
             lastReport = ticks;
-            GuestSync.settings.diagnostics.log(Severity.INFO, "kept the host's blocks: refused " + refused
-                    + " local block changes in the last minute (first " + first + ")");
+            GuestSync.settings.diagnostics.log(Severity.INFO, "kept the host's world: refused " + refused
+                    + " local block changes (first " + first + ") and " + spawns
+                    + " local spawns (first " + firstSpawn + ") in the last minute");
             refused = 0;
+            spawns = 0;
         }
     }
 
