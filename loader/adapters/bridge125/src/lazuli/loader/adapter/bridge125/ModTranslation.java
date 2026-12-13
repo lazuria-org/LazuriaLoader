@@ -65,13 +65,27 @@ public final class ModTranslation {
     public static Result translate(SortedMap<String, byte[]> entries, List<String> modClasses, InputStream tiny,
             String side, Mappings mappings, Function<String, byte[]> game, Function<String, byte[]> api)
             throws IOException {
+        return translate(entries, java.util.Collections.<String, byte[]>emptyMap(), modClasses, tiny, side, mappings,
+                game, api);
+    }
+
+    /**
+     * {@link #translate(SortedMap, List, InputStream, String, Mappings, Function, Function)} with the
+     * classes of the other 1.2.5 archives beside it ({@code others}, by 1.2.5 name), which its classes
+     * may name: they are checked and translated with their own archive. A class of this archive hides
+     * another archive's class of the same name.
+     */
+    public static Result translate(SortedMap<String, byte[]> entries, Map<String, byte[]> others,
+            List<String> modClasses, InputStream tiny, String side, Mappings mappings, Function<String, byte[]> game,
+            Function<String, byte[]> api) throws IOException {
         Map<String, byte[]> classes = new TreeMap<>();
         for (Map.Entry<String, byte[]> e : entries.entrySet()) {
             if (e.getKey().endsWith(".class") && !e.getKey().startsWith("META-INF/")) {
                 classes.put(e.getKey().substring(0, e.getKey().length() - 6), e.getValue());
             }
         }
-        Era125Names names = new Era125Names(tiny, side, mappings, game, classes::get);
+        Era125Names names = new Era125Names(tiny, side, mappings, game,
+                n -> classes.containsKey(n) ? classes.get(n) : others.get(n));
         SortedSet<String> problems = new TreeSet<>();
         for (Map.Entry<String, byte[]> e : classes.entrySet()) {
             new ClassReader(e.getValue()).accept(new ReferenceCheck(names, game, api, problems), 0);

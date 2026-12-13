@@ -78,8 +78,16 @@ public final class Bridge125Adapter implements Adapter {
         SortedMap<String, byte[]> api = nested("lazuli/bridge125/game-" + runtime + ".jar");
         List<String> mods = new ArrayList<>();
         int refused = 0;
+        java.util.Map<String, byte[]> together = new java.util.HashMap<>();
         for (Archive archive : context.claimed()) {
-            ModTranslation.Result result = translate(context, archive, api);
+            for (String entry : archive.entries()) {
+                if (entry.endsWith(".class") && !together.containsKey(entry.substring(0, entry.length() - 6))) {
+                    together.put(entry.substring(0, entry.length() - 6), read(context, archive, entry));
+                }
+            }
+        }
+        for (Archive archive : context.claimed()) {
+            ModTranslation.Result result = translate(context, archive, api, together);
             for (String problem : result.problems) {
                 String[] p = problem.split("\t", 3);
                 context.diagnostics().report(Severity.ERROR, p[0], archive.fileName() + "!" + p[1], p[2]);
@@ -110,15 +118,24 @@ public final class Bridge125Adapter implements Adapter {
         context.events().on("item.smelted", 0, e -> callbacks.call("smelted", e.arg(0), e.arg(1)));
     }
 
+    private static byte[] read(AdapterContext context, Archive archive, String entry) {
+        try {
+            return archive.read(entry);
+        } catch (IOException error) {
+            throw context.diagnostics().fatal("bridge125.read", archive.fileName() + "!" + entry, error.toString());
+        }
+    }
+
+    /** One archive, with the classes of the 1.2.5 archives beside it ({@code together}) visible to it. */
     private static ModTranslation.Result translate(AdapterContext context, Archive archive,
-            SortedMap<String, byte[]> api) {
+            SortedMap<String, byte[]> api, java.util.Map<String, byte[]> together) {
         try (InputStream tiny = resource(TINY)) {
             SortedMap<String, byte[]> entries = new TreeMap<>();
             for (String entry : archive.entries()) {
                 entries.put(entry, archive.read(entry));
             }
             String side = context.environment().side() == Side.CLIENT ? "clientOfficial" : "serverOfficial";
-            return ModTranslation.translate(entries, modClasses(archive), tiny, side, context.mappings(),
+            return ModTranslation.translate(entries, together, modClasses(archive), tiny, side, context.mappings(),
                     context::gameClassBytes, n -> api.get(n + ".class"));
         } catch (IOException error) {
             throw context.diagnostics().fatal("bridge125.read", archive.fileName(), error.toString());

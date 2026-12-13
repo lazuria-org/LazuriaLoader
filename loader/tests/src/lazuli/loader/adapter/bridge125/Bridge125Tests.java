@@ -90,6 +90,25 @@ public final class Bridge125Tests {
                 "the main class extends the relocated BaseMod");
     }
 
+    public static void testSeesTheClassesOfOther125Archives() throws Exception {
+        TreeMap<String, byte[]> mod = new TreeMap<>();
+        Map<String, byte[]> library = new TreeMap<>();
+        for (Map.Entry<String, byte[]> e : fixture().entrySet()) {
+            if (e.getKey().startsWith(MOD)) {
+                mod.put(e.getKey(), e.getValue());
+            } else {
+                library.put(e.getKey().replace(".class", ""), e.getValue());
+            }
+        }
+        check(String.join("\n", translate("intermediary", mod).problems).contains("bridge125.library\t" + MOD
+                + "\tnames LazuliRubyBlock"), "alone, the mod misses the block class of the other archive");
+        ModTranslation.Result together = ModTranslation.translate(mod, library, Collections.singletonList(MOD), tiny(),
+                "clientOfficial", mappings("intermediary"), game("intermediary")::get, api("intermediary")::get);
+        check(together.problems.isEmpty(), "with the other 1.2.5 archive beside it: " + together.problems);
+        check(together.entries.keySet().equals(mod.keySet()), "only its own classes are translated: "
+                + together.entries.keySet());
+    }
+
     public static void testTheFixtureWorksOnTheBetaClient() throws Exception {
         RuntimeMappings m = mappings("clientOfficial");
         ModTranslation.Result result = translate("clientOfficial", fixture());
