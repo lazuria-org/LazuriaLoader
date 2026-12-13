@@ -23,7 +23,8 @@ import org.objectweb.asm.tree.VarInsnNode;
 /**
  * The loader's StationAPI and jar-mod patches on small classes built here: a recompiled method takes
  * the original's local slots, and keeps its own when the renaming would change what a load reads; a
- * folded int local is unfolded with the same results; Forge's tessellator gets the game's buffer size
+ * folded int local is unfolded with the same results; a Java 8 copy takes the game's shape unless its code
+ * needs Java 8; Forge's tessellator gets the game's buffer size
  * field and sized constructor; Forge's mining calls get the game's call and the per-block choice.
  */
 public final class CompatTests {
@@ -97,6 +98,20 @@ public final class CompatTests {
         check(buffer(sized.newInstance(48)).length == 48, "the sized constructor's buffer");
         Object plain = type.getConstructor().newInstance();
         check(buffer(plain).length == 65536 && size(plain) == 65536, "Forge's dropped buffer was not allocated again");
+    }
+
+    public static void testAJava8CopyTakesTheShapeUnlessItsCodeNeedsJava8() throws Exception {
+        ClassNode copy = new ClassNode();
+        copy.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "T", null, "java/lang/Object", null);
+        copy.methods.add(method(Opcodes.ACC_STATIC, "()I", 0, new InsnNode(Opcodes.ICONST_1), new InsnNode(Opcodes.IRETURN)));
+        check(ClassShape.reshapes(copy), "a Java 8 copy whose code runs as Java 6 keeps its frames");
+        copy.methods.add(method(Opcodes.ACC_STATIC, "()Ljava/util/List;", 0, new MethodInsnNode(Opcodes.INVOKESTATIC,
+                "java/util/Collections", "emptyList", "()Ljava/util/List;", false), new InsnNode(Opcodes.ARETURN)));
+        check(ClassShape.reshapes(copy), "a static call of a class method needs no Java 8");
+        copy.methods.add(method(Opcodes.ACC_STATIC, "()Ljava/util/Comparator;", 0, new MethodInsnNode(
+                Opcodes.INVOKESTATIC, "java/util/Comparator", "naturalOrder", "()Ljava/util/Comparator;", true),
+                new InsnNode(Opcodes.ARETURN)));
+        check(!ClassShape.reshapes(copy), "a static call of an interface method needs Java 8");
     }
 
     public static void testForgeMiningKeepsBothCalls() throws Exception {

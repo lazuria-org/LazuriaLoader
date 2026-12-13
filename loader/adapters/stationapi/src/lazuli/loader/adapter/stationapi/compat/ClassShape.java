@@ -2,8 +2,15 @@ package lazuli.loader.adapter.stationapi.compat;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.objectweb.asm.ConstantDynamic;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
+import org.objectweb.asm.tree.LdcInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.analysis.AnalyzerException;
 
@@ -12,16 +19,31 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * reads it: the game's class version, without stack map frames (the game's classes have none, and
  * Mixin counts frames as instructions when it shifts an injection point), and each method that has
  * a counterpart in the game's class renumbered to the game's local slots ({@link LocalLayout}). The
- * code itself is unchanged. A copy compiled for Java 7 or later keeps its shape: its frames are
- * required. The node must have been read without frames.
+ * code itself is unchanged. A copy compiled for Java 7 or later takes the shape too unless its code
+ * needs that version (a dynamic call or constant, a static or special call of an interface method):
+ * then its frames are required and it keeps its shape. The node must have been read without frames.
  */
 final class ClassShape {
     private ClassShape() {
     }
 
-    /** Whether a copy of this class version can take the game's shape (Java 6 or earlier). */
-    static boolean reshapes(int version) {
-        return (version & 0xFFFF) <= Opcodes.V1_6;
+    /** Whether the copy can take the game's shape: Java 6 or earlier, or code that runs as Java 6. */
+    static boolean reshapes(ClassNode copy) {
+        if ((copy.version & 0xFFFF) <= Opcodes.V1_6) {
+            return true;
+        }
+        for (MethodNode method : copy.methods) {
+            for (AbstractInsnNode insn : method.instructions) {
+                if (insn instanceof InvokeDynamicInsnNode || insn instanceof LdcInsnNode
+                        && (((LdcInsnNode) insn).cst instanceof Handle || ((LdcInsnNode) insn).cst instanceof ConstantDynamic
+                        || ((LdcInsnNode) insn).cst instanceof Type && ((Type) ((LdcInsnNode) insn).cst).getSort() == Type.METHOD)
+                        || insn instanceof MethodInsnNode && ((MethodInsnNode) insn).itf
+                        && insn.getOpcode() != Opcodes.INVOKEINTERFACE) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** Reshapes the copy in place; returns the methods it renumbered, space-separated. */

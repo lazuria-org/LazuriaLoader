@@ -61,12 +61,14 @@ public final class JarModCompat {
     /** The jar-mod's copy, reshaped and patched; null when it is the game's own class or kept as it is. */
     private static byte[] patch(AdapterContext context, String name, byte[] bytes) {
         byte[] game = context.gameClassBytes(name);
-        ClassReader reader = new ClassReader(bytes);
-        if (game == null || java.util.Arrays.equals(game, bytes) || !ClassShape.reshapes(reader.readInt(4))) {
+        if (game == null || java.util.Arrays.equals(game, bytes)) {
             return null;
         }
         ClassNode copy = new ClassNode();
-        reader.accept(copy, ClassReader.SKIP_FRAMES);
+        new ClassReader(bytes).accept(copy, ClassReader.SKIP_FRAMES);
+        if (!ClassShape.reshapes(copy)) {
+            return null;
+        }
         ClassNode original = new ClassNode();
         new ClassReader(game).accept(original, ClassReader.SKIP_FRAMES);
         String aligned = ClassShape.reshape(copy, original);
