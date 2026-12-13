@@ -48,6 +48,24 @@ public final class FinalFieldsTests {
         }
     }
 
+    /** ModLoader names its mods' classes after its own package: none for the unnamed package, on every JDK. */
+    public static void testAClassOfTheUnnamedPackageHasNoPackage() throws Exception {
+        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
+        writer.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC, "mod_Unnamed", null,
+                "java/lang/Object", null);
+        byte[] bytes = writer.toByteArray();
+        Class<?> unnamed = new ClassLoader(FinalFieldsTests.class.getClassLoader()) {
+            Class<?> define() {
+                return defineClass("mod_Unnamed", bytes, 0, bytes.length);
+            }
+        }.define();
+        check(ReflectNames.getPackage(unnamed) == null, "no package for the unnamed package");
+        check(ReflectNames.getPackage(Holder.class).getName().equals("lazuli.loader.core.mapping"), "a named package");
+        check("(Ljava/lang/Class;)Ljava/lang/Package;".equals(ReflectRedirect.redirect(
+                org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getPackage", "()Ljava/lang/Package;")),
+                "Class.getPackage is redirected");
+    }
+
     private static void check(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);

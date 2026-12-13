@@ -102,6 +102,15 @@ public final class ReflectNames {
         return official.substring(Math.max(official.lastIndexOf('.'), official.lastIndexOf('$')) + 1);
     }
 
+    /**
+     * {@code Class.getPackage}: none for a class of the unnamed package, as Java 8 answers. Java 9 and later
+     * answer a package named "", and ModLoader then prefixes its mods' class names with a dot.
+     */
+    public static Package getPackage(Class<?> type) {
+        Package found = type.getPackage();
+        return found == null || found.getName().isEmpty() ? null : found;
+    }
+
     /** Interned, as the JVM interns member names: code may compare them with {@code ==}. */
     public static String getName(Field field) {
         String official = member(field.getDeclaringClass(), field.getName(), null, false);

@@ -9,13 +9,14 @@ import org.objectweb.asm.Opcodes;
 
 /**
  * Sends a class's reflective lookups by name ({@code Class.forName}, {@code ClassLoader.loadClass},
- * {@code Class.getDeclaredField}, {@code getField}, {@code getDeclaredMethod}, {@code getMethod})
- * and its reads of class names ({@code Class.getName}, {@code getSimpleName},
- * {@code StackTraceElement.getClassName}, {@code Field.getName}, {@code Method.getName}), its writes through
- * {@code Field.modifiers} ({@code Field.getInt}, {@code setInt}, {@code set}: {@link FinalFields}) and the classes
- * it defines at run time ({@code Unsafe.defineAnonymousClass}) to {@link ReflectNames}, which translates between official
- * and runtime names. Each call keeps its stack shape: an instance call becomes a static
- * call taking the receiver first.
+ * {@code Class.getDeclaredField}, {@code getField}, {@code getDeclaredMethod}, {@code getMethod}),
+ * its reads of a class's package ({@code Class.getPackage}) and of class names ({@code Class.getName},
+ * {@code getSimpleName}, {@code StackTraceElement.getClassName}, {@code Field.getName}, {@code Method.getName}),
+ * its writes through {@code Field.modifiers} ({@code Field.getInt}, {@code setInt}, {@code set}:
+ * {@link FinalFields}) and the classes it defines at run time ({@code Unsafe.defineAnonymousClass}) to
+ * {@link ReflectNames}, which translates between official and runtime names. Each call keeps its stack shape: an instance call becomes a static
+ * call taking the receiver first. On Java 9 and later a collection's {@code toArray()} cast to a typed array is
+ * given that type first ({@link ArrayCasts}), as Java 8 answered it.
  */
 public final class ReflectRedirect implements ClassTransform {
     private static final String TARGET = "lazuli/loader/core/mapping/ReflectNames";
@@ -30,6 +31,7 @@ public final class ReflectRedirect implements ClassTransform {
         {"java/lang/Class", "getMethod", "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", "virtual"},
         {"java/lang/Class", "getName", "()Ljava/lang/String;", "virtual"},
         {"java/lang/Class", "getSimpleName", "()Ljava/lang/String;", "virtual"},
+        {"java/lang/Class", "getPackage", "()Ljava/lang/Package;", "virtual"},
         {"java/lang/StackTraceElement", "getClassName", "()Ljava/lang/String;", "virtual"},
         {"java/lang/reflect/Field", "getName", "()Ljava/lang/String;", "virtual"},
         {"java/lang/reflect/Method", "getName", "()Ljava/lang/String;", "virtual"},
@@ -41,6 +43,12 @@ public final class ReflectRedirect implements ClassTransform {
 
     @Override
     public byte[] transform(String name, byte[] bytes) {
+        byte[] cast = ArrayCasts.needed() ? ArrayCasts.transform(bytes) : null;
+        byte[] redirected = redirectCalls(cast != null ? cast : bytes);
+        return redirected != null ? redirected : cast;
+    }
+
+    private static byte[] redirectCalls(byte[] bytes) {
         if (!mentions(new ClassReader(bytes))) {
             return null;
         }
