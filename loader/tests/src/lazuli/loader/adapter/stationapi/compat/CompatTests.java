@@ -123,6 +123,54 @@ public final class CompatTests {
         check(StationBlocks.decides(new ArrayList<Object>()) && !StationBlocks.decides(null), "a mod's block decides");
     }
 
+    public static void testStaticAccessorSetterStoresItsArgument() throws Exception {
+        ClassNode node = new ClassNode();
+        node.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "S", null, "java/lang/Object", null);
+        node.fields.add(new FieldNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "s", "Ljava/lang/String;", null, null));
+        node.methods.add(method(0, "()V", 1, new VarInsnNode(Opcodes.ALOAD, 0),
+                new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false),
+                new InsnNode(Opcodes.RETURN)));
+        node.methods.get(0).name = "<init>";
+        MethodNode setter = method(0, "(Ljava/lang/String;)V", 2, new VarInsnNode(Opcodes.ALOAD, 0),
+                new FieldInsnNode(Opcodes.PUTSTATIC, "S", "s", "Ljava/lang/String;"), new InsnNode(Opcodes.RETURN));
+        node.methods.add(setter);
+        check(StaticAccessors.fix("S", setter), "the setter was not fixed");
+        check(!StaticAccessors.fix("S", setter), "a fixed setter was fixed again");
+        Class<?> type = define(node);
+        type.getMethod("f", String.class).invoke(type.getConstructor().newInstance(), "set");
+        check("set".equals(type.getField("s").get(null)), "the field holds " + type.getField("s").get(null));
+    }
+
+    public static void testModLoaderStartsRightAfterTheTextures() throws Exception {
+        ClassNode node = new ClassNode();
+        node.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, ModLoaderTiming.MINECRAFT, null, "java/lang/Object", null);
+        MethodNode start = method(0, "()V", 1, new VarInsnNode(Opcodes.ALOAD, 0), new InsnNode(Opcodes.ACONST_NULL),
+                new FieldInsnNode(Opcodes.PUTFIELD, ModLoaderTiming.MINECRAFT, "f_45465196", "Ljava/lang/Object;"),
+                new VarInsnNode(Opcodes.ALOAD, 0), new InsnNode(Opcodes.ACONST_NULL),
+                new FieldInsnNode(Opcodes.PUTFIELD, ModLoaderTiming.MINECRAFT, ModLoaderTiming.RENDERER,
+                        "Ljava/lang/Object;"), new InsnNode(Opcodes.RETURN));
+        start.name = "m_81815981";
+        node.methods.add(start);
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        ClassNode patched = new ClassNode();
+        new org.objectweb.asm.ClassReader(ModLoaderTiming.patch(writer.toByteArray())).accept(patched, 0);
+        List<String> order = new ArrayList<>();
+        for (AbstractInsnNode insn : patched.methods.get(0).instructions) {
+            if (insn instanceof FieldInsnNode || insn instanceof MethodInsnNode) {
+                order.add(insn instanceof FieldInsnNode ? ((FieldInsnNode) insn).name : ((MethodInsnNode) insn).name);
+            }
+        }
+        check(order.equals(Arrays.asList("f_45465196", "start", ModLoaderTiming.RENDERER, "keepRenderer")),
+                "order " + order);
+        start.instructions.remove(start.instructions.get(4));
+        start.instructions.remove(start.instructions.get(3));
+        start.instructions.remove(start.instructions.get(3));
+        ClassWriter partial = new ClassWriter(0);
+        node.accept(partial);
+        check(ModLoaderTiming.patch(partial.toByteArray()) == null, "a start without the renderer was patched");
+    }
+
     private static MethodNode method(int access, String desc, int maxLocals, AbstractInsnNode... insns) {
         MethodNode method = new MethodNode(Opcodes.ASM9, access | Opcodes.ACC_PUBLIC, "f", desc, null, null);
         for (AbstractInsnNode insn : insns) {

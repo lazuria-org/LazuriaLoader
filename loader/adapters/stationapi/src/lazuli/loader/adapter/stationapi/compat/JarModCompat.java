@@ -45,11 +45,17 @@ public final class JarModCompat {
             }
         }
         StationBlocks.classic(classic);
+        if (classic.contains("ModLoader") && classic.contains("BaseMod")) {
+            context.transforms().register("modloader-timing", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
+                    java.util.Collections.singleton(ModLoaderTiming.MINECRAFT), (name, bytes) -> ModLoaderTiming.patch(bytes));
+        }
         if (replaced.isEmpty()) {
             return;
         }
         context.transforms().register("jar-mod-compat", ClassTransform.Phase.REPLACE, 100, ClassTransform.Scope.GAME,
                 replaced, (name, bytes) -> patch(context, name, bytes));
+        context.transforms().register("jar-mod-static-accessors", ClassTransform.Phase.PATCH, 100,
+                ClassTransform.Scope.GAME, replaced, (name, bytes) -> StaticAccessors.patch(bytes));
     }
 
     /** The jar-mod's copy, reshaped and patched; null when it is the game's own class or kept as it is. */

@@ -1,0 +1,81 @@
+package lazuli.loader.adapter.stationapi.compat;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Registers in StationAPI's registries the blocks, items and stats classic mods made. StationAPI
+ * reserves a registry entry when a block, item or stat is constructed and freezes its registries
+ * once every entry has a name; ModLoader's mods and ModLoader itself construct theirs without one, so
+ * the freeze would refuse them. Each such entry left without a name when ModLoader has started gets
+ * {@code modloader:<kind>_<raw id>}, the raw id the game gave it, as Apron names them. Read through
+ * reflection: the loader does not link against StationAPI.
+ */
+final class ClassicEntries {
+    private static final String API = "net.modificationstation.stationapi.api.";
+
+    private ClassicEntries() {
+    }
+
+    /** Names each unnamed reserved entry of StationAPI's registries; returns how many. */
+    static int name(ClassLoader loader) throws ReflectiveOperationException {
+        Class<?> registry = Class.forName(API + "registry.Registry", true, loader);
+        Class<?> simple = Class.forName(API + "registry.SimpleRegistry", true, loader);
+        Class<?> identifier = Class.forName(API + "util.Identifier", true, loader);
+        Class<?> namespace = Class.forName(API + "util.Namespace", true, loader);
+        Object modloader = namespace.getMethod("of", String.class).invoke(null, "modloader");
+        Method id = namespace.getMethod("id", String.class);
+        Method getId = registry.getMethod("getId", Object.class);
+        Method register = registry.getMethod("register", registry, int.class, identifier, Object.class);
+        Field intrusive = simple.getDeclaredField("intrusiveValueToEntry");
+        intrusive.setAccessible(true);
+        Iterable<?> all = (Iterable<?>) Class.forName(API + "registry.Registries", true, loader).getField("REGISTRIES")
+                .get(null);
+        int named = 0;
+        for (Object each : all) {
+            Map<?, ?> reserved = simple.isInstance(each) ? (Map<?, ?>) intrusive.get(each) : null;
+            if (reserved == null) {
+                continue;
+            }
+            String kind = kind(each);
+            List<Map.Entry<?, ?>> entries = new ArrayList<>(reserved.entrySet());
+            for (Map.Entry<?, ?> entry : entries) {
+                Object rawId = rawId(entry.getValue());
+                if (getId.invoke(each, entry.getKey()) != null || rawId == null) {
+                    continue;
+                }
+                register.invoke(null, each, rawId, id.invoke(modloader, kind + "_" + rawId), entry.getKey());
+                named++;
+            }
+        }
+        return named;
+    }
+
+    /** The reserved raw id of an entry, or null when it reserved none. */
+    private static Object rawId(Object reference) throws ReflectiveOperationException {
+        for (Class<?> type = reference.getClass(); type != null; type = type.getSuperclass()) {
+            for (Method method : type.getDeclaredMethods()) {
+                if (method.getName().equals("reservedRawId") && method.getParameterCount() == 0) {
+                    method.setAccessible(true);
+                    return method.invoke(reference);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** {@code block}, {@code item}, {@code stat}: the registry class's name without "Registry". */
+    private static String kind(Object registry) {
+        for (Class<?> type = registry.getClass(); type != null; type = type.getSuperclass()) {
+            String name = type.getSimpleName().toLowerCase(Locale.ROOT).replace("registry", "");
+            if (!name.isEmpty() && !name.equals("simple")) {
+                return name;
+            }
+        }
+        return "entry";
+    }
+}
