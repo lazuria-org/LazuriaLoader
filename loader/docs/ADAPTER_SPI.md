@@ -262,15 +262,46 @@ closed when the bridged archives cannot run:
 | `stationapi.unbridged` | FATAL | a Fabric archive names Babric classes and the step did not remap it (the game was not started through `Launch`) |
 | `stationapi.names` | FATAL | the runtime namespace is not intermediary |
 
-**Not yet working.** StationAPI and its mods run on a dedicated host (`Launch host`, the client
-with no window); a windowed client and a server are not tested yet. With jar-mods that replace game
-classes StationAPI also mixes into, the game stops at the first injector the replacement breaks, so
-ModLoader, its mods and Forge do not run alongside StationAPI yet. A static check of StationAPI
-2.0.0-alpha.6.5 against MangoPack's ModLoader, ModLoaderMP and Forge 1.0.6 finds 5 injection points
-Forge removed (block hardness and removal in the two interaction managers) and 57 injectors that
-read the locals of a method a jar-mod recompiled, which may fail the same way (50 in
-`BlockRenderer`; StationAPI's bed renderer is the first to fail). A dedicated host's null-GL LWJGL
-needs `Display.getDrawable` and the GL calls of StationAPI's loading screen.
+### StationAPI with jar-mods
+
+StationAPI's mixins were written against the game's own classes. A jar-mod (ModLoader, ModLoaderMP,
+Forge) replaces some of them with a recompiled copy, so an injector can miss its target. The adapter
+patches the copy, never StationAPI or the jar-mod's file: a `REPLACE` transform (`jar-mod-compat`)
+runs after the jar-mod's copy is in place and before Mixin reads it. It is registered only when
+bridged StationAPI archives and jar-mods are both present.
+
+Policy, smallest change first:
+
+1. **Give the copy the game's shape.** Every replaced class gets the game's class version, without
+   stack map frames (Mixin counts frames as instructions when it shifts an injection point). Each
+   method with a game counterpart takes the game's local slots: instructions are aligned with the
+   original, each local takes the slot its counterpart uses, and the renaming is kept only if every
+   load still reads the same stores. A double local the decompiler folded from an int is unfolded
+   when that brings the copy closer to the original. The code computes the same values.
+2. **Give back a member the jar-mod removed**, when StationAPI reaches it: Forge's tessellator gets
+   the game's buffer size field (Forge's growing buffer, under the game's name) and the constructor
+   taking a size; its buffer is allocated where Forge drops it.
+3. **Keep both owners' calls** where both change one call. In Forge's interaction managers the
+   game's call is made again for StationAPI's redirect and item hook; the answer is StationAPI's for a
+   block a StationAPI mod defines, Forge's for every other block (`StationBlocks`).
+
+Each patch is a `stationapi.compat` finding. The check is `java loader/tests/accept/StationApiAudit.java
+[JARMODS_DIR | jarmods.list]`: it boots class loading with the mods in `local/stationapi/mods/`, has
+Mixin apply every StationAPI mixin, and lists each injector, accessor, shadow or mixin that fails, with
+Mixin's reason; it exits 1 when any fails.
+
+| Jar-mods (StationAPI 2.0.0-alpha.6.5, Stone Walls) | Failing before | Failing now |
+| --- | --- | --- |
+| ModLoader, ModLoaderMP, Forge 1.0.7 | 13 | 0 |
+| MangoPack's ModLoader, ModLoaderMP, Forge 1.0.6 | 13 | 0 |
+| MangoPack's full jar-mod list | 59 | 35 |
+
+**Not yet working.** With every mixin applied, the game still stops at start: StationAPI freezes its
+stat registry before ModLoader creates its stats (`ModLoader.initStats`), and with Forge the block
+stats made in `Block`'s static init meet an item StationAPI's item registry does not hold. MangoPack's other jar-mods (Block ID
+Expansion, ForgeGLSL, PlayerAPI) still break 35 injectors, most of them flattening's block id limits.
+A windowed client and a server are not tested. A dedicated host's null-GL LWJGL needs
+`Display.getDrawable` and the GL calls of StationAPI's loading screen.
 
 ## Remap hooks
 
