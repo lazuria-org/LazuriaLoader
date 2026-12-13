@@ -22,7 +22,15 @@ public final class BridgePlugin implements IMixinConfigPlugin {
     @Override
     public void onLoad(String mixinPackage) {
         OrnitheHost host = new OrnitheHost();
-        core = LoaderCore.boot(host);
+        try {
+            core = LoaderCore.boot(host);
+        } catch (lazuli.loader.spi.LoaderException refused) {
+            // Mixin only logs what a config plugin throws and goes on without it: the game would start
+            // without its mods. A refused boot stops the process instead (the report is already written).
+            System.err.println("lazuli-loader: the boot stopped: " + refused.getMessage());
+            System.err.flush();
+            System.exit(1);
+        }
         ReplaceFirst.install(core, host);
         PipelineExtension.install(core);
     }
