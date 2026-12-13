@@ -217,6 +217,8 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Mods.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Creative.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Guis.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Inventories.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Menus.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Tesselators.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Configuration.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IConnectionHandler.java",

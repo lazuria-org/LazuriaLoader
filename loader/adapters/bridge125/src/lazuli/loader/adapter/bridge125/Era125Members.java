@@ -36,6 +36,10 @@ final class Era125Members {
         REDIRECTS.put("adz.a()I", "Tesselators.end");
         // Forge's EntityPlayer.openGui: the mod's IGuiHandler builds the screen and the client shows it
         REDIRECTS.put("yw.openGui(LBaseMod;ILxd;III)V", "Guis.openGui");
+        // Container.mergeItemStack, and IInventory.openChest/closeChest Beta's interface lacks
+        REDIRECTS.put("dd.a(Laan;IIZ)Z", "Menus.moveItem");
+        REDIRECTS.put("io.e()V", "Inventories.onOpen");
+        REDIRECTS.put("io.f()V", "Inventories.onClose");
         // Forge's creative inventory lists: Beta has no creative inventory, so an override is never
         // missed; a mod's own call gets Forge's defaults
         REDIRECTS.put("pb.addCreativeItems(Ljava/util/ArrayList;)V", "Creative.block");

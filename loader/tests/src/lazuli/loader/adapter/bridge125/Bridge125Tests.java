@@ -239,6 +239,47 @@ public final class Bridge125Tests {
                 "the registry facade records the block: " + registries.snapshot());
     }
 
+    public static void testMergesStacksAs125ContainersDo() throws Exception {
+        ClassLoader game = client(new TreeMap<>());
+        Game beta = new Game(mappings("clientOfficial"), game);
+        beta.staticField("C_81592558", "f_44428008"); // Block's initialiser fills the block items
+        Class<?> inventory = beta.type("C_22967193");
+        Object chest = inventory.getConstructor(String.class, int.class).newInstance("chest", 27);
+        Object player = inventory.getConstructor(String.class, int.class).newInstance("player", 36);
+        Class<?> anyInventory = beta.type("C_43616774");
+        Object menu = beta.type("C_04419417").getConstructor(anyInventory, anyInventory).newInstance(player, chest);
+        Method slot = beta.method("C_46053237", "m_89372629", "(I)Lnet/minecraft/unmapped/C_12356698;");
+        Method get = beta.method("C_12356698", "m_96527510", "()Lnet/minecraft/unmapped/C_88708284;");
+        Method set = beta.method("C_12356698", "m_06487241", "(Lnet/minecraft/unmapped/C_88708284;)V");
+        set.invoke(slot.invoke(menu, 0), beta.stack(1, 30));
+        Object moving = beta.stack(1, 50);
+        Method move = game.loadClass("lazuli.loader.adapter.bridge125.api.era.Menus").getMethod("moveItem",
+                beta.type("C_46053237"), beta.type("C_88708284"), int.class, int.class, boolean.class);
+        check((Boolean) move.invoke(null, menu, moving, 0, 27, false), "something moved");
+        check(beta.sizeOf(get.invoke(slot.invoke(menu, 0))) == 64 && beta.sizeOf(get.invoke(slot.invoke(menu, 1))) == 16
+                && beta.sizeOf(moving) == 0, "the stack fills slot 0, then the first empty slot");
+        ModTranslation.Result result = ModTranslation.translate(ForgeFixture.menu(), Collections.<String>emptyList(),
+                tiny(), "clientOfficial", mappings("clientOfficial"), game("clientOfficial")::get,
+                api("clientOfficial")::get);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        java.util.Set<String> calls = new java.util.TreeSet<>();
+        for (MethodNode m : fullNode(result.entries.get("PlainMenu.class")).methods) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode) {
+                    org.objectweb.asm.tree.MethodInsnNode call = (org.objectweb.asm.tree.MethodInsnNode) insn;
+                    calls.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+                }
+            }
+        }
+        check(calls.equals(new java.util.TreeSet<>(Arrays.asList("Menus.moveItem", "Inventories.onOpen"))),
+                "mergeItemStack and openChest go to the bridge's helpers: " + calls);
+        boolean named = false;
+        for (MethodNode m : fullNode(result.entries.get("PlainChest.class")).methods) {
+            named |= m.name.equals("m_92895068");
+        }
+        check(named, "a mod's openChest keeps the intermediary name the helper calls");
+    }
+
     public static void testRefusesAForgeHookBetaNeverCalls() throws Exception {
         ModTranslation.Result result = ModTranslation.translate(new TreeMap<>(ForgeFixture.hook()),
                 Collections.<String>emptyList(), tiny(), "clientOfficial", mappings("intermediary"),

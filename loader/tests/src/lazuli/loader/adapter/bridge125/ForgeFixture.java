@@ -121,4 +121,39 @@ final class ForgeFixture {
         out.put("HookBlock.class", w.toByteArray());
         return out;
     }
+
+    /**
+     * {@code PlainMenu extends dd} (1.2.5's {@code Container}): {@code merge} calls the 1.2.5-only
+     * {@code mergeItemStack}, {@code open} calls {@code openChest()} on an {@code IInventory}; {@code PlainChest} implements it.
+     */
+    static TreeMap<String, byte[]> menu() {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, "PlainMenu", null, "dd", null);
+        MethodVisitor merge = w.visitMethod(Opcodes.ACC_PUBLIC, "merge", "(Laan;)Z", null, null);
+        merge.visitVarInsn(Opcodes.ALOAD, 0);
+        merge.visitVarInsn(Opcodes.ALOAD, 1);
+        merge.visitInsn(Opcodes.ICONST_0);
+        merge.visitIntInsn(Opcodes.BIPUSH, 27);
+        merge.visitInsn(Opcodes.ICONST_0);
+        merge.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "PlainMenu", "a", "(Laan;IIZ)Z", false);
+        merge.visitInsn(Opcodes.IRETURN);
+        merge.visitMaxs(0, 0);
+        MethodVisitor open = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "open", "(Lio;)V", null, null);
+        open.visitVarInsn(Opcodes.ALOAD, 0);
+        open.visitMethodInsn(Opcodes.INVOKEINTERFACE, "io", "e", "()V", true);
+        open.visitInsn(Opcodes.RETURN);
+        open.visitMaxs(0, 0);
+        w.visitEnd();
+        TreeMap<String, byte[]> out = new TreeMap<>();
+        out.put("PlainMenu.class", w.toByteArray());
+        ClassWriter chest = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        chest.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, "PlainChest", null, "java/lang/Object",
+                new String[] {"io"});
+        MethodVisitor opened = chest.visitMethod(Opcodes.ACC_PUBLIC, "e", "()V", null, null);
+        opened.visitInsn(Opcodes.RETURN);
+        opened.visitMaxs(0, 0);
+        chest.visitEnd();
+        out.put("PlainChest.class", chest.toByteArray());
+        return out;
+    }
 }
