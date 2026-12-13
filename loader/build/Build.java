@@ -94,6 +94,7 @@ public final class Build {
         List<Path> asm = Arrays.asList(dep("asm"), dep("asm-tree"), dep("asm-commons"), dep("asm-analysis"));
         Path spi = compile("spi", new ArrayList<>(), "loader/spi/src");
         Path launch = compile("launch", new ArrayList<>(), "loader/launch/src");
+        Path stationLaunch = compile("stationapi-launch", cp(launch), "loader/adapters/stationapi/launch");
         Path core = compile("core", cp(asm, spi, launch), "loader/core/src");
         Path idl = compile("idl", cp(asm, spi, core), "loader/idl/src");
         List<Path> tools = cp(asm, spi, launch, core, idl);
@@ -143,7 +144,7 @@ public final class Build {
         Map<String, byte[]> bridgeGame = gameHalf("bridge125-game", "loader/adapters/bridge125/game", tools, cp(asm,
                 spi, named.get("client")), named.get("client"));
         List<Path> testPath = cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient,
-                hostSpi, worldKit, bridge);
+                hostSpi, worldKit, stationLaunch, bridge);
         testPath.add(compile("tests", testPath, "loader/tests/src"));
         run(testPath, "lazuli.loader.tests.RunTests", inter.get("server").toString(), inter.get("client").toString(),
                 gen.resolve("lazuli-hooks-b1.7.3.tsv").toString(), dep("game-client").toString(), dep("calamus")

@@ -145,6 +145,18 @@ files = [
     "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/SpecialArchives.java",
 ]
 
+[owner.stationapi]
+summary = "The StationAPI bridge: Babric-named Fabric mods remapped for the Ornithe host, and their adapter"
+files = [
+    "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/BridgeException.java",
+    "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/BridgeMappings.java",
+    "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/ClassFileRemapper.java",
+    "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/ClassLayout.java",
+    "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/ConstantPool.java",
+    "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/NameRemapper.java",
+    "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/TinyFile.java",
+]
+
 [owner.modloader]
 summary = "ModLoader and ModLoaderMP adapters (client and server)"
 files = [
@@ -378,6 +390,8 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/host/WorldMod.java",
     "loader/tests/src/lazuli/loader/adapter/jarmod/PrecedenceTests.java",
     "loader/tests/src/lazuli/loader/adapter/jarmodagent/RefmapTests.java",
+    "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/Fixtures.java",
+    "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/RemapTests.java",
     "loader/tests/src/lazuli/loader/adapter/wideids/WideIdsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/FinalFieldsTests.java",
     "loader/tests/src/lazuli/loader/modpatch/ModPatchTests.java",
