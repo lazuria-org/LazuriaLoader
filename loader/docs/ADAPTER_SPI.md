@@ -211,14 +211,65 @@ runtime namespace is the official one). It sends these calls to `ReflectNames`:
 | `Class.getName`, `getSimpleName`, `StackTraceElement.getClassName` | report the official class name |
 | `Field.getName`, `Method.getName` | report the official member name |
 | `Unsafe.defineAnonymousClass` | a class built at run time in official names is remapped before it is defined |
+| `Class.getDeclaredField(Field.class, "modifiers")`, `Field.getInt`, `setInt`, `set` | on Java 12 and later, where the JDK hides `Field.modifiers`, a stand-in: clearing `final` through it lets `Field.set` write a static final field (ModLoader's armour list), as on Java 8 |
 
 Anything else, or a lookup the mapped name does not satisfy, is the plain JDK call. On Ornithe a
 game class a jar-mod replaced gets Fabric's package-access widening again (every non-private member
 public), as every other game class has it: jar-mods were written in the game's default package.
+Mixin's metadata of that class (`ClassInfo`) is the replaced class's too, so another mod's mixin
+into it sees the members it really has.
 
 Launch setting: some jar-mods cast the game class loader to `URLClassLoader`. The launch entry
 sets `-Dfabric.loader.useCompatibilityClassLoader=true` for official names; started another way,
 pass it to Knot, since Knot reads it before the loader boots.
+
+## StationAPI (`stationapi-bridge`)
+
+StationAPI and its mods are Fabric mods compiled against Babric's intermediary names
+(`net/minecraft/class_17`). Fabric loads a mod only in the host's runtime namespace, Calamus gen2
+on Ornithe (`net/minecraft/unmapped/C_...`), so as they are, none of their mixins find a target.
+The launch entry remaps them before Fabric looks. With no archive that names Babric classes in
+`mods/`, nothing below happens and nothing changes.
+
+**What the instance needs** (a missing one stops the launch with its name; Fabric checks the Java version):
+
+| Need | Why |
+| --- | --- |
+| Java 17 or later | StationAPI's classes are Java 17 bytecode |
+| `intermediary-upstream-b1.7.3-v2.jar` in the game directory (or `-Dlazuli.loader.stationapi.mappings=PATH`) | Babric's mappings, from `maven.glass-launcher.net/babric`; kept off the class path, where Fabric would read them as the host's |
+| Babric's instance libraries on the class path: log4j-api and log4j-core 2.16.0, slf4j-api 1.8.0-beta4, gson 2.8.9, guava 31.0.1-jre, failureaccess 1.0.1, commons-lang3 3.12.0, commons-io 2.11.0, commons-codec 1.15 | StationAPI calls them; Babric's launcher profile provides them |
+| `--add-opens java.base/java.net=ALL-UNNAMED`, only with jar-mods | ModLoader opens `URLClassLoader.addURL`, which Java 17 refuses |
+
+**What the launch step does.** Every Fabric archive of `mods/` goes to `.lazuli/stationapi/mods/`
+under its own name; the step sets `fabric.modsFolder` to that folder. An archive that names Babric
+classes is remapped: class files through their constant pool (names, descriptors, strings, mixin
+annotation values), `fabric.mod.json`, mixin configs, refmaps and access wideners, and the archives
+nested under `META-INF/jars/`. Other archives are copied unchanged. The join of the two mappings
+fails closed: each Babric class must meet exactly one Calamus class through the official names, and
+each `field_N`/`method_N` exactly one Calamus member. `bridge.report` lists each archive with its
+input and output SHA-256; an unchanged input keeps its output on the next launch. StationAPI itself
+is not patched: its classes only change names. Under `runtime-names=auto` a StationAPI mod selects
+intermediary names (table above).
+
+**The adapter** claims nothing (Fabric owns the archives). It copies the step's report and fails
+closed when the bridged archives cannot run:
+
+| Code | Severity | When |
+| --- | --- | --- |
+| `stationapi.bridged`, `stationapi.kept` | INFO | an archive the step remapped now, or kept from the last launch |
+| `stationapi.unknown-members` | INFO | `field_N`-shaped names Babric does not have (StationAPI's own), left as they are |
+| `stationapi.unbridged` | FATAL | a Fabric archive names Babric classes and the step did not remap it (the game was not started through `Launch`) |
+| `stationapi.names` | FATAL | the runtime namespace is not intermediary |
+
+**Not yet working.** StationAPI and its mods run on a dedicated host (`Launch host`, the client
+with no window); a windowed client and a server are not tested yet. With jar-mods that replace game
+classes StationAPI also mixes into, the game stops at the first injector the replacement breaks, so
+ModLoader, its mods and Forge do not run alongside StationAPI yet. A static check of StationAPI
+2.0.0-alpha.6.5 against MangoPack's ModLoader, ModLoaderMP and Forge 1.0.6 finds 5 injection points
+Forge removed (block hardness and removal in the two interaction managers) and 57 injectors that
+read the locals of a method a jar-mod recompiled, which may fail the same way (50 in
+`BlockRenderer`; StationAPI's bed renderer is the first to fail). A dedicated host's null-GL LWJGL
+needs `Display.getDrawable` and the GL calls of StationAPI's loading screen.
 
 ## Remap hooks
 
@@ -393,3 +444,6 @@ throw d.fatal("jarmod.zip-unreadable", archive.fileName(), cause.toString());
 - ModLoader is Risugami's; ModLoaderMP is its multiplayer extension. The modloader adapter keeps their
   public API so their mods run unchanged; it reimplements that API from observed behaviour and
   ships none of their code.
+- StationAPI is Modification Station's (MIT); Babric's intermediary mappings are the Babric
+  project's. The bridge reads both as the player installed them and ships neither; once StationAPI
+  publishes builds for Ornithe, the bridge has nothing to do.
