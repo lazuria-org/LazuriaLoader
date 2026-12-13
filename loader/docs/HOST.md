@@ -55,8 +55,9 @@ The wire formats, the rules each part follows and the guard that proves each are
 - **Login.** A guest asks for the host side channel in the login seed (`LoginFeatures`); a client
   that did not ask is refused with a message saying how to join. When the host keeps wide block ids
   (`ids.extend=on`), the guest must have asked for them too. The host's first side-channel packet
-  carries its id tables (blocks, items, entities, block entities by class); a guest whose tables
-  differ leaves, naming the first differences.
+  carries its id tables (blocks, items, entities, block entities by class) and, when several mod
+  ecosystems share the game, the resolver plan's lines and fingerprint (RESOLVER.md); a guest whose
+  tables or plan differ leaves, naming the first differences.
 - **World.** Chunks, block changes (one block, a list under ten, else the changed box), wide ids
   before each, block entities as their own save data whenever it changes (behind the chunk data in
   the send queue), time, weather, world events, block events. A chunk is announced as it enters a

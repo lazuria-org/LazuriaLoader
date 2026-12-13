@@ -80,6 +80,7 @@ public final class Launch {
     public static NameMode.Choice prepare(Path gameDir, boolean server) throws IOException {
         Resolve plan = Resolve.plan(gameDir, server);
         System.setProperty(Resolve.FINGERPRINT, plan.write(gameDir));
+        System.setProperty(Resolve.AGREEMENT, plan.agreement());
         PreDiscovery.run(gameDir, server);
         NameMode.Choice choice = NameMode.choose(gameDir, server);
         String namespace = choice.namespace(server);

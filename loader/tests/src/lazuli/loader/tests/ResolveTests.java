@@ -27,6 +27,23 @@ public final class ResolveTests {
         check(json.contains("\"rules\":[]") && json.contains("\"refusals\":[]"), json);
         check(json.contains("the last in jarmods.list wins: forge.zip"), "the jar-mod order is not reported: " + json);
         check(fingerprint.equals(Resolve.plan(game, false).write(game)), "the fingerprint is not stable");
+        check(plan.agreement().isEmpty(), "the identity plan adds lines to the host's tables");
+    }
+
+    public static void testGuestsShareThePlanWithoutFileNames() throws Exception {
+        Path game = Files.createTempDirectory("resolve");
+        archive(game.resolve("forge-1.0.7.zip"), "uu.class");
+        Files.write(game.resolve("jarmods.list"), "forge-1.0.7.zip\n".getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(game.resolve("mods"));
+        archive(game.resolve("mods/walls.jar"), "fabric.mod.json");
+        String host = Resolve.plan(game, false).agreement();
+        Files.move(game.resolve("forge-1.0.7.zip"), game.resolve("forge.zip"));
+        Files.write(game.resolve("jarmods.list"), "forge.zip\n".getBytes(StandardCharsets.UTF_8));
+        check(host.equals(Resolve.plan(game, false).agreement()), "a renamed archive changed the plan");
+        check(host.startsWith("plan fingerprint ") && host.contains("plan ecosystems classic stationapi\n")
+                && host.contains("plan rule mining: "), host);
+        Files.delete(game.resolve("mods/walls.jar"));
+        check(Resolve.plan(game, false).agreement().isEmpty(), "a classic pack alone has plan lines");
     }
 
     public static void testStationApiWithForgeIsResolvedAndRefusalsAreNamed() throws Exception {

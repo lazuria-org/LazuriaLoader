@@ -496,6 +496,13 @@ methods = [
     "differences",
 ]
 
+[responsibility.ids.same-plan]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/Resolve.java"
+methods = [
+    "agreement",
+]
+
 [responsibility.side-frame.bounds]
 owner = "wire"
 file = "loader/core/src/lazuli/loader/core/net/SideFrame.java"

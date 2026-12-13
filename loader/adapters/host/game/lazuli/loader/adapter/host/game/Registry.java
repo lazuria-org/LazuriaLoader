@@ -10,7 +10,7 @@ import net.minecraft.item.Item;
 
 /**
  * The id tables a guest must share with its host: blocks, items, entities and block entities, one
- * line per entry, by runtime class name. A guest compares the host's table with its own at login
+ * line per entry, by runtime class name, then the resolver's plan lines when it is not the identity. A guest compares the host's table with its own at login
  * and leaves, naming the first differences, when they differ: the original protocol carries only
  * numbers, so a different table would silently show other blocks.
  */
@@ -33,6 +33,8 @@ final class Registry {
         table(out, "entity", (Map<?, ?>) Access.entities_by_id(null));
         table(out, "entity-key", (Map<?, ?>) Access.entities_by_key(null));
         table(out, "block-entity", (Map<?, ?>) Access.block_entities_by_type(null));
+        // the resolver's plan when several ecosystems share the game (loader/docs/RESOLVER.md)
+        out.append(System.getProperty("lazuli.loader.resolve.agreement", ""));
         return out.toString();
     }
 

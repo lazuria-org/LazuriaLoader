@@ -29,6 +29,8 @@ public final class Resolve {
     public static final String REPORT = "resolver-report.txt";
     /** The plan's fingerprint (SHA-256 of the JSON), for the host to send to guests. */
     public static final String FINGERPRINT = "lazuli.loader.resolve.fingerprint";
+    /** The plan's lines host and guest must share ({@link #agreement}), for the host's first packet. */
+    public static final String AGREEMENT = "lazuli.loader.resolve.agreement";
 
     final Map<String, List<String>> ecosystems = new TreeMap<>();
     final Map<String, List<String>> classOwners = new TreeMap<>();
@@ -189,6 +191,29 @@ public final class Resolve {
         Files.write(gameDir.resolve(PLAN), json);
         Files.write(gameDir.resolve(REPORT), report(fingerprint).getBytes(StandardCharsets.UTF_8));
         return fingerprint;
+    }
+
+    /**
+     * The decisions a guest must share with its host, without file names (two machines name the same
+     * archive differently): the ecosystems, each conflict's kind, subject and reason, each rule and
+     * each refusal, under a first line with their SHA-256. Empty for the identity plan, so a single
+     * ecosystem's login is unchanged.
+     */
+    public String agreement() {
+        if (identity()) {
+            return "";
+        }
+        StringBuilder lines = new StringBuilder("plan ecosystems " + String.join(" ", ecosystems.keySet()) + "\n");
+        for (String[] c : conflicts) {
+            lines.append("plan conflict ").append(c[0]).append(' ').append(c[1]).append(": ").append(c[3]).append('\n');
+        }
+        for (String[] r : rules) {
+            lines.append("plan rule ").append(r[0]).append(": ").append(r[1]).append('\n');
+        }
+        for (String[] r : refusals) {
+            lines.append("plan refused ").append(r[0]).append(": ").append(r[2]).append('\n');
+        }
+        return "plan fingerprint " + sha256(lines.toString().getBytes(StandardCharsets.UTF_8)) + "\n" + lines;
     }
 
     /** The human report: one line per decision. */

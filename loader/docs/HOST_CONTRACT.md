@@ -238,6 +238,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `login.order` | send the login and respawn packets in the [login order](#login-order), of the player's own world | `Logins` | `testALoginIsServedFromThePlayersOwnWorld`; gold lockstep `players-actions` (ticks 3 and 153) |
 | `logout.on-kick` | log a kicked guest out at once (its file saved, its player out of the world, the others told it left), as the official server does when it kicks | `Guest.kick` | gold lockstep `mp-console-admin-tail` (tick 46) |
 | `ids.same-tables` | leave a host whose id tables differ | `Registry`, `GuestSync.hello` | gap |
+| `ids.same-plan` | leave a host whose resolver plan differs, when several ecosystems share the game (loader/docs/RESOLVER.md); the plan's lines ride with the id tables | `Resolve.agreement` | `testGuestsShareThePlanWithoutFileNames` |
 | `side-frame.bounds` | end a connection on a frame outside 0 to 2 MiB | `SideFrame` | `testSideFrameMatchesItsFormat` |
 | `side-frame.one-pass` | deflate a side frame's payload whole, in one pass at the fastest level, and inflate it through a buffer | `SideFrame` | `testASideFrameIsDeflatedAtTheFastestLevelAndReadsBack` |
 | `host-wire.codec` | write and read every host message in one place | `HostWire` | `testHostWriterMatchesItsFormats`, `testHostReaderMatchesItsFormats` |

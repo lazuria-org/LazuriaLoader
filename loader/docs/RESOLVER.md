@@ -115,6 +115,17 @@ the goal is 0 with all three packs installed.**
 The plan's fingerprint is the SHA-256 of the JSON file. The launch puts it in
 the system property `lazuli.loader.resolve.fingerprint`.
 
+### Host and guest
+
+When the plan is not the identity, the host's first side-channel packet
+carries the plan's decisions next to its id tables: `plan fingerprint <hash>`,
+then one line each for the ecosystems, conflicts, rules and refusals, without
+file names (two machines name the same archive differently). A guest whose
+lines differ leaves, naming the first difference (`ids.same-plan` in
+HOST_CONTRACT.md). **A guest plays the host's plan or leaves; it never plays
+one of its own.** An identity plan adds no lines, so a single-ecosystem login
+is unchanged.
+
 ## State
 
 Built: the plan, its JSON and report, and the dry run; the registration
@@ -124,7 +135,5 @@ per-block mining choice. With those, a headless host with StationAPI, Stone
 Walls, ModLoaderMP, ModLoader and Forge 1.0.7 starts and ticks a world.
 
 Not built yet: the shared id table across ecosystems (classic ids are known
-only once their mods run), the takeover of the 1.2.5 facade's ids, the rule
-table beyond mining, and the host sending the fingerprint so that a guest
-with a different plan leaves with the first difference named. A guest must
-use the host's plan, never compute its own.
+only once their mods run), the takeover of the 1.2.5 facade's ids and the rule
+table beyond mining.
