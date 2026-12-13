@@ -13,6 +13,7 @@ import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.monster.MonsterEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -27,12 +28,20 @@ import net.minecraft.world.World;
  * it, or whose walls broke is given up: its drops would pile up, or an exploding mob go on exploding.
  * Every tick, each pen's spawner cage in a loaded chunk has its delay set back to the most it holds,
  * so a cage only ever shows its mob and never spawns one.
+ *
+ * <p>A pen's mob may make others on its own: More Creeps' landed Floob ship drops 3 to 6 Floobs every
+ * 20 to 35 seconds. Single player always has a player, so they despawn once it is 128 blocks off or
+ * at random past 32; a host with no guest near has none, so nothing despawns and they fill its
+ * world. So each pass also removes a monster of a kind a pen shows, outside every pen of its kind,
+ * with no player within 128 blocks: the despawn single player would give it.
  */
 final class Keep {
     private final List<int[]> displays = new ArrayList<>();
     private final List<Object[]> mobs = new ArrayList<>();
     private final List<int[]> cages = new ArrayList<>();
     private static final int GLASS = 20;
+    /** How far a player despawns a mob at once, in blocks. */
+    private static final double FAR = 128;
     /** The entity last seen in each mob's pen. */
     private final Map<Integer, Entity> seen = new HashMap<>();
     /** Pens given up: their mob died, left the pen, or the pen was broken (an exploding mob would go on). */
@@ -90,6 +99,7 @@ final class Keep {
             e.age = Short.MIN_VALUE;
         }
         Map<?, ?> types = (Map<?, ?>) Access.entities_by_key(null);
+        strays(world, types);
         for (int i = 0; i < mobs.size(); i++) {
             Object[] m = mobs.get(i);
             int[] p = (int[]) m[1];
@@ -120,6 +130,31 @@ final class Keep {
                 }
             } catch (RuntimeException | LinkageError error) {
                 // a mob that cannot be made again stays shown by its cage
+            }
+        }
+    }
+
+    /** Removes the monsters of a penned kind outside its pens with no player within {@link #FAR} blocks. */
+    private void strays(World world, Map<?, ?> types) {
+        Map<Class<?>, List<int[]>> pens = new HashMap<>();
+        for (Object[] m : mobs) {
+            Object type = types.get(m[0]);
+            if (type instanceof Class) {
+                pens.computeIfAbsent((Class<?>) type, k -> new ArrayList<>()).add((int[]) m[1]);
+            }
+        }
+        for (Object o : world.entities) {
+            List<int[]> at = pens.get(o.getClass());
+            Entity e = (Entity) o;
+            if (at == null || !(o instanceof MonsterEntity) || e.removed || world.getNearestPlayer(e, FAR) != null) {
+                continue;
+            }
+            boolean home = false;
+            for (int[] p : at) {
+                home |= inside(e, p);
+            }
+            if (!home) {
+                e.remove();
             }
         }
     }
