@@ -9,19 +9,24 @@ import java.nio.file.Paths;
  * The launch entry of a lazuli-loader instance: sets the host's runtime namespace from
  * {@link NameMode}, then starts Fabric Loader's Knot for the side. Use it as the main class in
  * place of {@code KnotClient} or {@code KnotServer}: {@code Launch client|server [game args]}.
- * A host property set on the command line wins over the choice.
+ * A host property set on the command line wins over the choice. {@code Launch resolve} writes the
+ * resolver's plan for a game folder and starts nothing ({@link Resolve}).
  */
 public final class Launch {
     private Launch() {
     }
 
     public static void main(String[] args) throws Throwable {
+        if (args.length > 0 && args[0].equals("resolve")) {
+            Resolve.main(args);
+            return;
+        }
         if (args.length > 0 && args[0].equals("host")) {
             host(args);
             return;
         }
         if (args.length == 0 || !(args[0].equals("client") || args[0].equals("server"))) {
-            throw new IllegalArgumentException("usage: Launch client|server|host [game arguments]");
+            throw new IllegalArgumentException("usage: Launch client|server|host [game arguments] | resolve [--dry-run] [--server] --gameDir DIR");
         }
         boolean server = args[0].equals("server");
         String[] game = new String[args.length - 1];
@@ -73,6 +78,8 @@ public final class Launch {
      * the choice.
      */
     public static NameMode.Choice prepare(Path gameDir, boolean server) throws IOException {
+        Resolve plan = Resolve.plan(gameDir, server);
+        System.setProperty(Resolve.FINGERPRINT, plan.write(gameDir));
         PreDiscovery.run(gameDir, server);
         NameMode.Choice choice = NameMode.choose(gameDir, server);
         String namespace = choice.namespace(server);

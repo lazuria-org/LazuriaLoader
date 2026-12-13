@@ -11,7 +11,7 @@ This page is the design and its state. Rules a change must keep are in bold.
 
 ## What it decides
 
-The resolver runs at launch, after the adapters claimed the archives and
+The resolver runs at launch, before Fabric starts and
 before the first game class loads. It reads every installed archive and
 produces one plan with three tables.
 
@@ -70,30 +70,61 @@ mining rules follow `StationBlocks`: StationAPI decides for blocks its mods
 define, Forge for every other block. The resolver's table generalises this to
 other contested rules and reports each choice.
 
-## The report
+## The plan and the report
 
-The plan is written before boot, next to `lazuli-loader.log`, as
-`resolver-report.txt`. Each line is one claim and what happened to it:
+Each launch writes two files into the game folder before Fabric starts:
+`resolver-plan.json` for tools and `resolver-report.txt` for people. To get
+them without starting the game:
 
-```
-id block 200 mod_Foo kept
-id block 201 bridge-1.2.5:mod_Bar moved to 202 (201 is mod_Foo's)
-class C_81592558 forge replace, stationapi mixins, patch forge-mining
-rule hardness stonewall:wall stationapi
-refused id item 31000 mod_Baz: past the item limit 32000 with wide ids off
+```sh
+java -cp lazuli-loader-launch-0.1.0.jar lazuli.loader.launch.Launch resolve --dry-run --gameDir <dir> [--server]
 ```
 
-A conflict the resolver cannot settle is a named refusal in the report, not a
-crash halfway through the game's start. **The report is the scoreboard: the
-goal is zero refusals with all three packs installed.**
+It prints the report and exits 1 when anything is refused. Worldline's Doctor
+and Playtest read the JSON; **tools call this entry instead of computing a
+plan of their own.**
+
+The report, one decision per line:
+
+```
+lazuli.resolve.v1 resolved 64268e43...
+ecosystem classic jarmods/forge.zip jarmods/mlmp.zip jarmods/modloader.zip
+ecosystem stationapi mods/StationAPI-2.0.0-alpha.6.5.jar mods/stonewall-1.3.0.jar
+conflict class MLProp: replaced by several jar-mods -> the last in jarmods.list wins: jarmods/modloader.zip
+rule mining: StationAPI for the blocks its mods define, Forge for the others
+0 unresolved
+```
+
+A conflict the resolver cannot settle is a named refusal, not a crash halfway
+through the game's start. **The count of unresolved lines is the scoreboard:
+the goal is 0 with all three packs installed.**
+
+### Schema `lazuli.resolve.v1`
+
+| Key | Value |
+| --- | --- |
+| `schema` | `"lazuli.resolve.v1"` |
+| `identity` | `true` when at most one ecosystem is installed: the plan changes nothing |
+| `ecosystems` | ecosystem (`classic`, `stationapi`, `bridge-1.2.5`, `fabric`) to its archives, relative to the game folder |
+| `ids` | `planned` (false until the shared id table exists) and `entries`: `kind`, `id`, `owner`, `status` |
+| `classes` | per class a jar-mod holds: `class` (official name) and `order`, the steps that change it, first to last |
+| `rules` | `rule` and `authority`, who decides it |
+| `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution` |
+| `refusals` | `code`, `subject`, `reason` |
+
+The plan's fingerprint is the SHA-256 of the JSON file. The launch puts it in
+the system property `lazuli.loader.resolve.fingerprint`.
 
 ## State
 
-Built: the registration timing for ModLoader under StationAPI, the class
-ownership order (pipeline after MixinExtras, jar-mod reshaping), the Forge
-static accessor fix and the per-block mining choice. With those, a headless
-host with StationAPI, Stone Walls, ModLoaderMP, ModLoader and Forge 1.0.7
-starts and ticks a world.
+Built: the plan, its JSON and report, and the dry run; the registration
+timing for ModLoader under StationAPI; the class ownership order (pipeline
+after MixinExtras, jar-mod reshaping); the Forge static accessor fix and the
+per-block mining choice. With those, a headless host with StationAPI, Stone
+Walls, ModLoaderMP, ModLoader and Forge 1.0.7 starts and ticks a world.
 
-Not built yet: the shared id table across ecosystems, the takeover of the
-1.2.5 facade's ids, the rule table beyond mining, and the report file.
+Not built yet: the shared id table across ecosystems (classic ids are known
+only once their mods run), the takeover of the 1.2.5 facade's ids, the rule
+table beyond mining, and the host sending the fingerprint so that a guest
+with a different plan leaves with the first difference named. A guest must
+use the host's plan, never compute its own.
