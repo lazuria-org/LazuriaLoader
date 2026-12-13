@@ -158,6 +158,7 @@ files = [
     "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/ModsBridge.java",
     "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/NameRemapper.java",
     "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/TinyFile.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/StationApiAdapter.java",
 ]
 
 [owner.modloader]
@@ -393,6 +394,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/host/WorldMod.java",
     "loader/tests/src/lazuli/loader/adapter/jarmod/PrecedenceTests.java",
     "loader/tests/src/lazuli/loader/adapter/jarmodagent/RefmapTests.java",
+    "loader/tests/src/lazuli/loader/adapter/stationapi/AdapterTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/ArchiveTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/Fixtures.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/RemapTests.java",
