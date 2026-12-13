@@ -278,17 +278,9 @@ public final class Build {
     }
 
     private static Map<String, byte[]> unjar(Path jar) throws IOException {
-        Map<String, byte[]> entries = new TreeMap<>();
-        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
-            for (ZipEntry entry : java.util.Collections.list(zip.entries())) {
-                if (!entry.isDirectory()) {
-                    try (InputStream in = zip.getInputStream(entry)) {
-                        entries.put(entry.getName(), in.readAllBytes());
-                    }
-                }
-            }
+        try (java.nio.file.FileSystem zip = java.nio.file.FileSystems.newFileSystem(jar, (ClassLoader) null)) {
+            return tree(zip.getPath("/"));
         }
-        return entries;
     }
 
     /** A reproducible archive: sorted entries, fixed timestamps. */
