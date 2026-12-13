@@ -95,7 +95,7 @@ public final class ModTranslation {
                 continue;
             }
             ClassWriter writer = new ClassWriter(0);
-            new ClassReader(e.getValue()).accept(new ClassRemapper(writer, remapper), 0);
+            new ClassReader(e.getValue()).accept(new Redirects(names, new ClassRemapper(writer, remapper)), 0);
             out.put(names.runtimeClass(name) + ".class", writer.toByteArray());
         }
         return new Result(out, modClasses, problems);

@@ -94,28 +94,7 @@ public final class Bridge125Tests {
         RuntimeMappings m = mappings("clientOfficial");
         ModTranslation.Result result = translate("clientOfficial", fixture());
         check(result.problems.isEmpty(), "nothing refused: " + result.problems);
-        Map<String, byte[]> classes = new TreeMap<>();
-        for (Map.Entry<String, byte[]> e : Jars.read(Paths.get(RunTests.inputs[3])).entrySet()) {
-            classes.put(e.getKey(), e.getKey().endsWith(".class") ? packageOpen(e.getValue()) : e.getValue());
-        }
-        classes.putAll(Jars.read(apiJar("clientOfficial")));
-        classes.putAll(result.entries);
-        ClassLoader game = new ClassLoader(Bridge125Tests.class.getClassLoader()) {
-            @Override
-            protected Class<?> findClass(String name) throws ClassNotFoundException {
-                byte[] bytes = classes.get(name.replace('.', '/') + ".class");
-                if (bytes == null) {
-                    throw new ClassNotFoundException(name);
-                }
-                return defineClass(name, bytes, 0, bytes.length);
-            }
-
-            @Override
-            public InputStream getResourceAsStream(String name) {
-                byte[] bytes = classes.get(name.startsWith("/") ? name.substring(1) : name);
-                return bytes == null ? super.getResourceAsStream(name) : new java.io.ByteArrayInputStream(bytes);
-            }
-        };
+        ClassLoader game = client(result.entries);
         RegistryTable registries = new RegistryTable(null);
         game.loadClass("lazuli.loader.adapter.bridge125.api.Mods").getMethod("load", List.class, Registries.class)
                 .invoke(null, Collections.singletonList(MOD), registries);
@@ -146,6 +125,32 @@ public final class Bridge125Tests {
                 + "bridge-1.2.5:" + MOD + " LazuliRubyItem]"), "the registry facade records both: " + registries.snapshot());
     }
 
+    /** The official Beta client (package access opened as the host does), the bridge API and the translated mod. */
+    static ClassLoader client(Map<String, byte[]> translated) throws Exception {
+        Map<String, byte[]> classes = new TreeMap<>();
+        for (Map.Entry<String, byte[]> e : Jars.read(Paths.get(RunTests.inputs[3])).entrySet()) {
+            classes.put(e.getKey(), e.getKey().endsWith(".class") ? packageOpen(e.getValue()) : e.getValue());
+        }
+        classes.putAll(Jars.read(apiJar("clientOfficial")));
+        classes.putAll(translated);
+        return new ClassLoader(Bridge125Tests.class.getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                byte[] bytes = classes.get(name.replace('.', '/') + ".class");
+                if (bytes == null) {
+                    throw new ClassNotFoundException(name);
+                }
+                return defineClass(name, bytes, 0, bytes.length);
+            }
+
+            @Override
+            public InputStream getResourceAsStream(String name) {
+                byte[] bytes = classes.get(name.startsWith("/") ? name.substring(1) : name);
+                return bytes == null ? super.getResourceAsStream(name) : new java.io.ByteArrayInputStream(bytes);
+            }
+        };
+    }
+
     public static void testRefusesWhatBetaOrTheBridgeLacks() throws Exception {
         SortedMap<String, byte[]> entries = new TreeMap<>();
         entries.put("mod_Broken.class", Refusals.broken());
@@ -156,12 +161,65 @@ public final class Bridge125Tests {
         check(all.contains("bridge125.missing-class\tmod_Broken\tnames the 1.2.5 class aic"), "a 1.2.5-only class: " + all);
         check(all.contains("bridge125.missing-member\tmod_Broken\tuses the 1.2.5 member yr.bx Lyr; (net/minecraft/"
                 + "unmapped/C_98888256.f_01382254)"), "a 1.2.5-only field of a shared class: " + all);
-        check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the ModLoader API ModLoader.addOverride"),
+        check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API ModLoader.addOverride"),
                 "a ModLoader method the bridge lacks: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback onTickInGame"),
                 "a callback the bridge does not call: " + all);
-        check(all.contains("bridge125.library\tmod_Broken\tnames forge/MinecraftForge"), "the Forge API: " + all);
-        check(result.problems.size() == 5, "five problems: " + all);
+        check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/MinecraftForgeClient"),
+                "a Forge class the bridge lacks: " + all);
+        check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API forge/MinecraftForge.getDungeonLootTries"),
+                "a Forge member the bridge lacks: " + all);
+        check(all.contains("bridge125.library\tmod_Broken\tnames buildcraft/api/BuildCraftAPI"), "another mod: " + all);
+        check(result.problems.size() == 7, "seven problems: " + all);
+    }
+
+    public static void testRunsTheForgeApiOnTheBetaClient() throws Exception {
+        java.nio.file.Path config = Files.createTempDirectory("lazuli-forge125").resolve("config/LazuliForge.cfg");
+        System.setProperty("lazuli.test.config", config.toString());
+        TreeMap<String, byte[]> entries = fixture();
+        entries.putAll(ForgeFixture.mod());
+        ModTranslation.Result result = ModTranslation.translate(entries, Collections.singletonList(ForgeFixture.MOD),
+                tiny(), "clientOfficial", mappings("clientOfficial"), game("clientOfficial")::get,
+                api("clientOfficial")::get);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        boolean redirected = false;
+        for (MethodNode m : fullNode(result.entries.get(ForgeFixture.MOD + ".class")).methods) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+                redirected |= insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                        && ((org.objectweb.asm.tree.MethodInsnNode) insn).owner.endsWith("api/era/Tesselators");
+            }
+        }
+        check(redirected, "1.2.5's int Tesselator.end() goes to the bridge's helper");
+        ClassLoader game = client(result.entries);
+        RegistryTable registries = new RegistryTable(null);
+        game.loadClass("lazuli.loader.adapter.bridge125.api.Mods").getMethod("load", List.class, Registries.class)
+                .invoke(null, Collections.singletonList(ForgeFixture.MOD), registries);
+        Game beta = new Game(mappings("clientOfficial"), game);
+        Object block = Array.get(beta.staticField("C_81592558", "f_44428008"), 255);
+        check(block != null && block.getClass().getName().equals("LazuliRubyBlock"),
+                "Forge's id 300 does not fit Beta: the highest free id, 255, is taken");
+        String saved = new String(Files.readAllBytes(config), "ISO-8859-1");
+        check(saved.startsWith("# Configuration file\r\n") && saved.contains("block {\r\n   copperBlock=255\r\n}")
+                && saved.contains("general {\r\n   glow=true\r\n}"), "the configuration in Forge's layout: " + saved);
+        Object ores = game.loadClass("lazuli.loader.adapter.bridge125.api.forge.oredict.OreDictionary")
+                .getMethod("getOres", String.class).invoke(null, "blockCopper");
+        check(((List<?>) ores).size() == 1, "the block is in the ore dictionary");
+        check(registries.snapshot().toString().equals("[BLOCK 255 bridge-1.2.5:" + ForgeFixture.MOD + " LazuliRubyBlock]"),
+                "the registry facade records the block: " + registries.snapshot());
+    }
+
+    public static void testRefusesAForgeHookBetaNeverCalls() throws Exception {
+        ModTranslation.Result result = ModTranslation.translate(new TreeMap<>(ForgeFixture.hook()),
+                Collections.<String>emptyList(), tiny(), "clientOfficial", mappings("intermediary"),
+                game("intermediary")::get, api("intermediary")::get);
+        check(String.join("\n", result.problems).contains("bridge125.unhooked\tHookBlock\toverrides the Forge 1.2.5 hook "
+                + "getBlockDropped"), "an override Beta would never call is refused: " + result.problems);
+    }
+
+    private static ClassNode fullNode(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        return node;
     }
 
     static ModTranslation.Result translate(String runtime, SortedMap<String, byte[]> entries) throws Exception {

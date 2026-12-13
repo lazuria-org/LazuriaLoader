@@ -14,20 +14,24 @@ import net.minecraft.item.Item;
  */
 public final class Mods {
     static final List<BaseMod> LOADED = new ArrayList<>();
+    /** The registry facade, and the owner of what the mod being loaded registers: the one place ids are assigned. */
+    static Registries registries;
+    static String owner;
 
     private Mods() {
     }
 
     /** {@code mod.init}: constructs each mod, then calls its {@code load()}. */
     public static void load(List<String> classes, Registries registries) throws ReflectiveOperationException {
+        Mods.registries = registries;
         for (String name : classes) {
+            owner = "bridge-1.2.5:" + name.replace('/', '.');
             Block[] blocks = Block.BY_ID.clone();
             Item[] items = Item.BY_ID.clone();
             Class<?> type = Class.forName(name.replace('/', '.'), true, Mods.class.getClassLoader());
             BaseMod mod = (BaseMod) type.getConstructor().newInstance();
             mod.load();
             LOADED.add(mod);
-            String owner = "bridge-1.2.5:" + type.getName();
             for (int id = 0; id < Block.BY_ID.length; id++) {
                 if (Block.BY_ID[id] != null && blocks[id] == null) {
                     registries.register(Registries.Kind.BLOCK, owner, Block.BY_ID[id].getClass().getName(), id,

@@ -1,0 +1,159 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Game members a 1.2.5 mod reaches that Beta 1.7.3 lacks or declares differently, and what the
+ * bridge does about each.
+ *
+ * <ul>
+ *   <li>A <b>redirect</b> sends a call (or a field read or write) to a static method of the bridge's
+ *       API that does what 1.2.5 or Forge 1.2.5 does there, receiver first. Keys are in the 1.2.5
+ *       client's names as a mod is compiled against them: {@code <owner>.<name><descriptor>} for a
+ *       method, {@code <owner>.<name> <descriptor>} for a field, with the owner the class that
+ *       declares the member in 1.2.5.
+ *   <li>A <b>Forge hook</b> is a method Forge 1.2.5 adds to a game class so that its patched game
+ *       code calls a mod's override ({@code Block.getBlockDropped}, {@code Item.getTextureFile}).
+ *       Beta's code never calls it; a mod class overriding one is refused until the bridge calls it.
+ * </ul>
+ */
+final class Era125Members {
+    /** Package of the bridge's static helpers. */
+    static final String HELPERS = Era125Names.API_ROOT + "era/";
+
+    private static final Map<String, String> REDIRECTS = new HashMap<>();
+
+    /** Forge 1.2.5's added game methods a mod overrides for the game to call, by name and descriptor. */
+    private static final Set<String> FORGE_HOOKS = new HashSet<>();
+
+    static {
+        // Tesselator.end(): 1.2.5 returns the int count of buffer bytes drawn, Beta returns nothing
+        REDIRECTS.put("adz.a()I", "Tesselators.end");
+        // Forge's EntityPlayer.openGui: the mod's IGuiHandler builds the screen and the client shows it
+        REDIRECTS.put("yw.openGui(LBaseMod;ILxd;III)V", "Guis.openGui");
+        String[] hooks = {
+            // Block
+            "addCreativeItems(Ljava/util/ArrayList;)V", "beginLeavesDecay(Lxd;III)V", "blockStrength(Lxd;Lyw;III)F",
+            "blockStrength(Lyw;I)F", "canBeReplacedByLeaves(Lxd;III)Z", "canCreatureSpawn(Lacf;Lxd;III)Z",
+            "canHarvestBlock(Lyw;I)Z", "canSilkHarvest(Lxd;Lyw;IIII)Z", "canSustainLeaves(Lxd;III)Z",
+            "getBedDirection(Lali;III)I", "getBedSpawnPosition(Lxd;IIILyw;)Luh;",
+            "getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;", "getFireSpreadSpeed(Lxd;IIIII)I",
+            "getFlammability(Lali;IIIII)I", "getHardness(I)F", "getLightValue(Lali;III)I",
+            "getTextureFile()Ljava/lang/String;", "getTileEntity(I)Lkw;", "hasTileEntity(I)Z",
+            "isAirBlock(Lxd;III)Z", "isBed(Lxd;IIILacq;)Z", "isBedFoot(Lali;III)Z", "isBlockBurning(Lxd;III)Z",
+            "isBlockNormalCube(Lxd;III)Z", "isBlockReplaceable(Lxd;III)Z", "isBlockSolidOnSide(Lxd;IIII)Z",
+            "isFireSource(Lxd;IIIII)Z", "isFlammable(Lali;IIIII)Z", "isGenMineableReplaceable(Lxd;III)Z",
+            "isLadder(Lxd;III)Z", "isLeaves(Lxd;III)Z", "isWood(Lxd;III)Z", "quantityDropped(IILjava/util/Random;)I",
+            "removeBlockByPlayer(Lxd;Lyw;III)Z", "setBedOccupied(Lxd;IIILyw;Z)V", "getBlockEntity(I)Lkw;",
+            "isShearable(Laan;Lxd;III)Z", "onSheared(Laan;Lxd;IIII)Ljava/util/ArrayList;",
+            "canBlockCatchFire(Lali;IIII)Z", "getChanceToEncourageFire(Lxd;IIIII)I",
+            // Item
+            "getIconIndex(Laan;ILyw;Laan;I)I", "getRenderPasses(I)I", "getStrVsBlock(Laan;Lpb;I)F",
+            "isRepairable()Z", "onBlockStartBreak(Laan;IIILyw;)Z", "onDroppedByPlayer(Laan;Lyw;)Z",
+            "onItemUseFirst(Laan;Lyw;Lxd;IIII)Z", "onLeftClickEntity(Laan;Lyw;Lnn;)Z",
+            "onUsingItemTick(Laan;Lyw;I)V", "canEnchantItem(Laan;)Z",
+            // Entity, TileEntity, WorldProvider
+            "shouldRiderSit()Z", "canUpdate()Z", "onChunkUnload()V", "onDataPacket(Llg;Lait;)V",
+            "getDepartMessage()Ljava/lang/String;", "getMovementFactor()D", "getSaveFolder()Ljava/lang/String;",
+            "getWelcomeMessage()Ljava/lang/String;",
+            // rails and minecarts
+            "canMakeSlopes(Lxd;III)Z", "getBasicRailMetadata(Lali;Lama;III)I", "getRailMaxSpeed(Lxd;Lama;III)F",
+            "hasPowerBit(Lxd;III)Z", "isFlexibleRail(Lxd;III)Z", "onMinecartPass(Lxd;Lama;III)V",
+            "canBeRidden()Z", "canUseRail()Z", "dropCartAsItem()V", "getCartItem()Laan;", "getItemsDropped()Ljava/util/List;",
+            "getMinecartType()I", "isPoweredCart()Z", "isStorageCart()Z", "moveMinecartOnRail(III)V",
+            "updateFuel()V"};
+        FORGE_HOOKS.addAll(Arrays.asList(hooks));
+    }
+
+    private Era125Members() {
+    }
+
+    /** The redirect keys, for the report and the tests. */
+    static Set<String> redirects() {
+        return Collections.unmodifiableSet(REDIRECTS.keySet());
+    }
+
+    /**
+     * The helper {@code {owner, name}} a member reference (1.2.5 names) goes to, found through the
+     * owner's parents, or {@code null} when the bridge has none.
+     */
+    static String[] redirect(Era125Names names, String owner, String name, String desc, boolean method) {
+        String found = declaringKey(names, owner, method ? name + desc : name + " " + desc, 0);
+        if (found == null) {
+            return null;
+        }
+        String helper = REDIRECTS.get(found);
+        int dot = helper.indexOf('.');
+        return new String[] {HELPERS + helper.substring(0, dot), helper.substring(dot + 1),
+            found.substring(0, found.indexOf('.'))};
+    }
+
+    private static String declaringKey(Era125Names names, String owner, String member, int depth) {
+        if (owner == null || depth > 64) {
+            return null;
+        }
+        if (REDIRECTS.containsKey(owner + "." + member)) {
+            return owner + "." + member;
+        }
+        if (names.inArchive(owner) && declares(names.archiveBytes(owner), member)) {
+            return null; // the mod's own member, which hides the game's
+        }
+        for (String parent : names.parents(owner)) {
+            String found = declaringKey(names, parent, member, depth + 1);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private static boolean declares(byte[] bytes, String member) {
+        boolean[] found = new boolean[1];
+        new org.objectweb.asm.ClassReader(bytes).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+            @Override
+            public org.objectweb.asm.MethodVisitor visitMethod(int a, String n, String d, String s, String[] e) {
+                found[0] |= member.equals(n + d);
+                return null;
+            }
+
+            @Override
+            public org.objectweb.asm.FieldVisitor visitField(int a, String n, String d, String s, Object v) {
+                found[0] |= member.equals(n + " " + d);
+                return null;
+            }
+        }, org.objectweb.asm.ClassReader.SKIP_CODE);
+        return found[0];
+    }
+
+    /**
+     * The helper's descriptor in 1.2.5 names: the receiver ({@code declaring}) first for an instance
+     * member; a field read returns the field, a write takes it.
+     */
+    static String helperDesc(String declaring, String desc, int opcode) {
+        String receiver = "L" + declaring + ";";
+        switch (opcode) {
+            case org.objectweb.asm.Opcodes.INVOKESTATIC:
+                return desc;
+            case org.objectweb.asm.Opcodes.GETFIELD:
+                return "(" + receiver + ")" + desc;
+            case org.objectweb.asm.Opcodes.PUTFIELD:
+                return "(" + receiver + desc + ")V";
+            case org.objectweb.asm.Opcodes.GETSTATIC:
+                return "()" + desc;
+            case org.objectweb.asm.Opcodes.PUTSTATIC:
+                return "(" + desc + ")V";
+            default:
+                return "(" + receiver + desc.substring(1);
+        }
+    }
+
+    /** Whether a method a mod class declares overrides a Forge 1.2.5 hook (1.2.5 names). */
+    static boolean forgeHook(String name, String desc) {
+        return FORGE_HOOKS.contains(name + desc);
+    }
+}

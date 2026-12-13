@@ -37,6 +37,19 @@ public final class Era125Names {
         API = Collections.unmodifiableMap(api);
     }
 
+    /** Where the bridge's own 1.2.5 API classes live; the Forge 1.2.5 API keeps its package below it. */
+    static final String API_ROOT = "lazuli/loader/adapter/bridge125/api/";
+
+    /**
+     * The bridge's name for a 1.2.5 API class: ModLoader's {@code BaseMod} and {@code ModLoader}, or
+     * a class of the Forge 1.2.5 API ({@code forge/}) moved under {@link #API_ROOT}; else {@code null}.
+     * Whether the bridge provides that class is a separate question.
+     */
+    public static String api(String name) {
+        String exact = API.get(name);
+        return exact != null ? exact : name.startsWith("forge/") ? API_ROOT + name : null;
+    }
+
     /** A game member resolved to the class that declares it, in intermediary names. */
     public static final class Member {
         public final String owner;
@@ -114,7 +127,7 @@ public final class Era125Names {
         if (inArchive(name)) {
             return name;
         }
-        String api = API.get(name);
+        String api = api(name);
         if (api != null) {
             return api;
         }

@@ -1,0 +1,197 @@
+package lazuli.loader.adapter.bridge125.api.forge;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.util.Collection;
+import java.util.Date;
+import java.util.Map;
+import java.util.TreeMap;
+import lazuli.loader.adapter.bridge125.api.Ids;
+import net.minecraft.block.Block;
+
+/**
+ * Forge 1.2.5's configuration file: categories of {@code name=value} properties in ISO-8859-1 text,
+ * read and written in Forge's format so a configuration a 1.2.5 installation wrote keeps working.
+ * Block ids follow Forge's rule inside Beta's range ({@link Ids}).
+ */
+public class Configuration {
+    public static final String CATEGORY_GENERAL = "general";
+    public static final String CATEGORY_BLOCK = "block";
+    public static final String CATEGORY_ITEM = "item";
+    private static final String LINE = "\r\n";
+
+    public Map<String, Map<String, Property>> categories = new TreeMap<>();
+    public TreeMap<String, Property> blockProperties = new TreeMap<>();
+    public TreeMap<String, Property> itemProperties = new TreeMap<>();
+    public TreeMap<String, Property> generalProperties = new TreeMap<>();
+    private final File file;
+    private boolean[] claimedBlocks;
+
+    public Configuration(File file) {
+        this.file = file;
+        categories.put(CATEGORY_GENERAL, generalProperties);
+        categories.put(CATEGORY_BLOCK, blockProperties);
+        categories.put(CATEGORY_ITEM, itemProperties);
+    }
+
+    /** A block id: the configured one, else Forge's choice of a free id, recorded in the file's block category. */
+    public Property getOrCreateBlockIdProperty(String key, int wanted) {
+        if (claimedBlocks == null) {
+            claimedBlocks = new boolean[Block.BY_ID.length];
+            for (Property configured : blockProperties.values()) {
+                int id = configured.getInt(-1);
+                if (id >= 0 && id < claimedBlocks.length) {
+                    claimedBlocks[id] = true;
+                }
+            }
+        }
+        if (blockProperties.containsKey(key)) {
+            Property configured = getOrCreateIntProperty(key, CATEGORY_BLOCK, wanted);
+            claimedBlocks[Ids.configuredBlock(key, Integer.parseInt(configured.value))] = true;
+            return configured;
+        }
+        Property chosen = new Property();
+        chosen.name = key;
+        int id = Ids.newBlock(key, wanted, claimedBlocks);
+        chosen.value = Integer.toString(id);
+        claimedBlocks[id] = true;
+        blockProperties.put(key, chosen);
+        return chosen;
+    }
+
+    public Property getOrCreateIntProperty(String key, String category, int fallback) {
+        Property property = getOrCreateProperty(key, category, Integer.toString(fallback));
+        if (!property.isIntValue()) {
+            property.value = Integer.toString(fallback);
+        }
+        return property;
+    }
+
+    public Property getOrCreateBooleanProperty(String key, String category, boolean fallback) {
+        Property property = getOrCreateProperty(key, category, Boolean.toString(fallback));
+        if (!property.isBooleanValue()) {
+            property.value = Boolean.toString(fallback);
+        }
+        return property;
+    }
+
+    /** The property of a category (created when missing), or a new one with the value given; {@code null} without one. */
+    public Property getOrCreateProperty(String key, String category, String fallback) {
+        Map<String, Property> source = categories.get(category.toLowerCase());
+        if (source == null) {
+            source = new TreeMap<>();
+            categories.put(category.toLowerCase(), source);
+        }
+        if (source.containsKey(key)) {
+            return source.get(key);
+        }
+        if (fallback == null) {
+            return null;
+        }
+        Property property = new Property();
+        property.name = key;
+        property.value = fallback;
+        source.put(key, property);
+        return property;
+    }
+
+    /** Reads the file, creating it (and its folder) when missing. */
+    public void load() {
+        if (file.getParentFile() != null) {
+            file.getParentFile().mkdirs();
+        }
+        try {
+            if (!file.exists() && !file.createNewFile() || !file.canRead()) {
+                return;
+            }
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file),
+                    "8859_1"))) {
+                Map<String, Property> scope = null;
+                for (String line = reader.readLine(); line != null; line = reader.readLine()) {
+                    scope = parse(line, scope);
+                }
+            }
+        } catch (IOException error) {
+            error.printStackTrace();
+        }
+    }
+
+    /** One line: a {@code name {} opens a category, {@code }} closes it, {@code name=value} sets a property. */
+    private Map<String, Property> parse(String line, Map<String, Property> scope) {
+        int start = -1;
+        int end = -1;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (Character.isLetterOrDigit(c) || c == '.') {
+                start = start < 0 ? i : start;
+                end = i;
+            } else if (c == '#') {
+                return scope;
+            } else if (c == '{') {
+                String name = line.substring(start, end + 1);
+                if (!categories.containsKey(name)) {
+                    categories.put(name, new TreeMap<>());
+                }
+                scope = categories.get(name);
+            } else if (c == '}') {
+                scope = null;
+            } else if (c == '=') {
+                String name = line.substring(start, end + 1);
+                if (scope == null) {
+                    throw new RuntimeException("property " + name + " has no scope");
+                }
+                Property property = new Property();
+                property.name = name;
+                property.value = line.substring(i + 1);
+                scope.put(name, property);
+                return scope;
+            } else if (!Character.isWhitespace(c)) {
+                throw new RuntimeException("unknown character " + c);
+            }
+        }
+        return scope;
+    }
+
+    /** Writes the file in Forge's layout: a header, then each category, sorted by name. */
+    public void save() {
+        if (file.getParentFile() != null) {
+            file.getParentFile().mkdirs();
+        }
+        try {
+            if (!file.exists() && !file.createNewFile() || !file.canWrite()) {
+                return;
+            }
+            try (BufferedWriter out = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(file),
+                    "8859_1"))) {
+                out.write("# Configuration file" + LINE);
+                out.write("# Generated on " + java.text.DateFormat.getInstance().format(new Date()) + LINE);
+                out.write(LINE);
+                for (Map.Entry<String, Map<String, Property>> category : categories.entrySet()) {
+                    out.write("####################" + LINE);
+                    out.write("# " + category.getKey() + " " + LINE);
+                    out.write("####################" + LINE + LINE);
+                    out.write(category.getKey() + " {" + LINE);
+                    write(out, category.getValue().values());
+                    out.write("}" + LINE + LINE);
+                }
+            }
+        } catch (IOException error) {
+            error.printStackTrace();
+        }
+    }
+
+    private static void write(BufferedWriter out, Collection<Property> properties) throws IOException {
+        for (Property property : properties) {
+            if (property.comment != null) {
+                out.write("   # " + property.comment + LINE);
+            }
+            out.write("   " + property.name + "=" + property.value + LINE);
+        }
+    }
+}

@@ -5,9 +5,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.logging.Logger;
+import lazuli.loader.hooks.b173.Access;
+import lazuli.loader.spi.Registries;
 import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.SmeltingManager;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -27,6 +36,58 @@ public final class ModLoader {
 
     public static Logger getLogger() {
         return LOGGER;
+    }
+
+    public static Minecraft getMinecraftInstance() {
+        return (Minecraft) Access.minecraft_instance(null);
+    }
+
+    /** Shows a screen when the player is the client's own, as ModLoader 1.2.5 does. */
+    public static void openGUI(PlayerEntity player, Screen screen) {
+        Minecraft game = getMinecraftInstance();
+        if (game.player == player && screen != null) {
+            game.openScreen(screen);
+        }
+    }
+
+    /** Stops the game with the mod's error, as ModLoader 1.2.5 under Forge does. */
+    public static void throwException(String message, Throwable error) {
+        LOGGER.log(java.util.logging.Level.SEVERE, message, error);
+        throw new RuntimeException(message, error);
+    }
+
+    public static void throwException(Throwable error) {
+        throwException("Exception in ModLoader", error);
+    }
+
+    /** A translation of the game's language (Beta has en_US only, so another language is never shown). */
+    public static void addLocalization(String key, String value) {
+        translations().setProperty(key, value);
+    }
+
+    public static void addLocalization(String key, String language, String value) {
+        if (language.equals("en_US")) {
+            addLocalization(key, value);
+        }
+    }
+
+    /** A TileEntity class under its save id, through the registry facade. */
+    public static void registerTileEntity(Class<? extends BlockEntity> type, String id) {
+        Mods.registries.register(Registries.Kind.TILE_ENTITY, Mods.owner, id, -1, type);
+    }
+
+    /** {@link #registerTileEntity(Class, String)} drawn by the mod's renderer. */
+    @SuppressWarnings("unchecked")
+    public static void registerTileEntity(Class<? extends BlockEntity> type, String id, BlockEntityRenderer renderer) {
+        registerTileEntity(type, id);
+        BlockEntityRenderDispatcher dispatcher = BlockEntityRenderDispatcher.INSTANCE;
+        ((java.util.Map<Class<?>, BlockEntityRenderer>) Access.block_entity_renderers(dispatcher)).put(type, renderer);
+        renderer.init(dispatcher);
+    }
+
+    /** An entity class under its save name and network id, through the registry facade. */
+    public static void registerEntityID(Class<? extends Entity> type, String name, int id) {
+        Mods.registries.register(Registries.Kind.ENTITY, Mods.owner, name, id, type);
     }
 
     public static List<BaseMod> getLoadedMods() {

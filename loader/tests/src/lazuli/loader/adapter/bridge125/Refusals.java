@@ -76,7 +76,8 @@ final class Refusals {
     /**
      * {@code mod_Broken extends BaseMod}, in the 1.2.5 client's names: it reads a 1.2.5-only item
      * ({@code yr.bx}), builds a 1.2.5-only class ({@code aic}), calls a ModLoader method the bridge
-     * lacks, calls the Forge API, and overrides {@code onTickInGame}.
+     * lacks, calls a Forge class and a Forge member the bridge lacks and one it has, names another mod's
+     * class, and overrides {@code onTickInGame}.
      */
     static byte[] broken() {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
@@ -107,6 +108,11 @@ final class Refusals {
         load.visitInsn(Opcodes.POP);
         load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForge", "getVersionString", "()Ljava/lang/String;",
                 false);
+        load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForgeClient", "preloadTexture",
+                "(Ljava/lang/String;)V", false);
+        load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForge", "getDungeonLootTries", "()I", false);
+        load.visitInsn(Opcodes.POP);
+        load.visitTypeInsn(Opcodes.NEW, "buildcraft/api/BuildCraftAPI");
         load.visitInsn(Opcodes.POP);
         load.visitInsn(Opcodes.RETURN);
         load.visitMaxs(0, 0);

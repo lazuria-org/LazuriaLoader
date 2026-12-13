@@ -205,14 +205,30 @@ files = [
 ]
 
 [owner.bridge125]
-summary = "The 1.2.5 bridge: 1.2.5 ModLoader mods translated onto Beta 1.7.3 and its relocated ModLoader API"
+summary = "The 1.2.5 bridge: 1.2.5 ModLoader and Forge mods translated onto Beta 1.7.3 and its relocated 1.2.5 API"
 files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/BaseMod.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Ids.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModLoader.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Mods.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Guis.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Tesselators.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Configuration.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IConnectionHandler.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IGuiHandler.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IOreHandler.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IPacketHandler.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISidedInventory.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/MinecraftForge.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/NetworkMod.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Property.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/oredict/OreDictionary.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Bridge125Adapter.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Era125Members.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Era125Names.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ModTranslation.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/PlatformClasses.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Redirects.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ReferenceCheck.java",
 ]
 
@@ -424,6 +440,7 @@ files = [
     "loader/tests/fixtures/mod125/stubs/pb.java",
     "loader/tests/fixtures/mod125/stubs/yr.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Bridge125Tests.java",
+    "loader/tests/src/lazuli/loader/adapter/bridge125/ForgeFixture.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Refusals.java",
     "loader/tests/src/lazuli/loader/adapter/host/ForeignMod.java",
     "loader/tests/src/lazuli/loader/adapter/host/HostTests.java",

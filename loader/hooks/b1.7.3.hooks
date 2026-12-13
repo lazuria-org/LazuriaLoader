@@ -797,3 +797,13 @@ access entity.yaw both
 
 access entity.place both
   virtual net/minecraft/entity/Entity#setPositionAndAngles(DDDFF)V
+
+# The 1.2.5 bridge (loader/docs/BRIDGE_125.md)
+access minecraft.instance client
+  field net/minecraft/client/Minecraft#INSTANCE
+
+access tesselator.index client
+  field net/minecraft/client/render/vertex/Tesselator#index
+
+access block-entity-renderers client
+  field net/minecraft/client/render/block/entity/BlockEntityRenderDispatcher#renderers

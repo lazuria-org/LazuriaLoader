@@ -1,0 +1,114 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.util.TreeMap;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+
+/**
+ * A Forge 1.2.5 mod written as bytecode in the 1.2.5 client's names (Java cannot name the
+ * default-package game classes from Forge's package, so the fixture is not compiled from source).
+ */
+final class ForgeFixture {
+    static final String MOD = "mod_LazuliForge";
+
+    private ForgeFixture() {
+    }
+
+    /**
+     * {@code mod_LazuliForge extends forge/NetworkMod}: {@code load()} checks the Forge version, reads
+     * its configuration (the file named by {@code lazuli.test.config}), takes a block id that does not
+     * fit Beta, writes the file back, builds the fixture's ruby block with that id and registers it in
+     * the ore dictionary. {@code draw()} ends a 1.2.5 tesselation, a member Beta declares differently.
+     */
+    static TreeMap<String, byte[]> mod() {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, MOD, null, "forge/NetworkMod", null);
+        w.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "block", "Lpb;", null, null).visitEnd();
+        MethodVisitor init = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "forge/NetworkMod", "<init>", "()V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        MethodVisitor version = w.visitMethod(Opcodes.ACC_PUBLIC, "getVersion", "()Ljava/lang/String;", null, null);
+        version.visitLdcInsn("1");
+        version.visitInsn(Opcodes.ARETURN);
+        version.visitMaxs(0, 0);
+        load(w.visitMethod(Opcodes.ACC_PUBLIC, "load", "()V", null, null));
+        MethodVisitor draw = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "draw", "()I", null, null);
+        draw.visitFieldInsn(Opcodes.GETSTATIC, "adz", "a", "Ladz;");
+        draw.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "adz", "a", "()I", false);
+        draw.visitInsn(Opcodes.IRETURN);
+        draw.visitMaxs(0, 0);
+        w.visitEnd();
+        TreeMap<String, byte[]> out = new TreeMap<>();
+        out.put(MOD + ".class", w.toByteArray());
+        return out;
+    }
+
+    private static void load(MethodVisitor m) {
+        m.visitLdcInsn("LazuliForge");
+        m.visitInsn(Opcodes.ICONST_3);
+        m.visitInsn(Opcodes.ICONST_3);
+        m.visitIntInsn(Opcodes.BIPUSH, 8);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForge", "versionDetect", "(Ljava/lang/String;III)V",
+                false);
+        m.visitTypeInsn(Opcodes.NEW, "forge/Configuration");
+        m.visitInsn(Opcodes.DUP);
+        m.visitTypeInsn(Opcodes.NEW, "java/io/File");
+        m.visitInsn(Opcodes.DUP);
+        m.visitLdcInsn("lazuli.test.config");
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/System", "getProperty", "(Ljava/lang/String;)Ljava/lang/String;",
+                false);
+        m.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/io/File", "<init>", "(Ljava/lang/String;)V", false);
+        m.visitMethodInsn(Opcodes.INVOKESPECIAL, "forge/Configuration", "<init>", "(Ljava/io/File;)V", false);
+        m.visitVarInsn(Opcodes.ASTORE, 1);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "forge/Configuration", "load", "()V", false);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitLdcInsn("copperBlock");
+        m.visitIntInsn(Opcodes.SIPUSH, 300);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "forge/Configuration", "getOrCreateBlockIdProperty",
+                "(Ljava/lang/String;I)Lforge/Property;", false);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "forge/Property", "getInt", "()I", false);
+        m.visitVarInsn(Opcodes.ISTORE, 2);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitLdcInsn("glow");
+        m.visitLdcInsn("general");
+        m.visitInsn(Opcodes.ICONST_1);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "forge/Configuration", "getOrCreateBooleanProperty",
+                "(Ljava/lang/String;Ljava/lang/String;Z)Lforge/Property;", false);
+        m.visitInsn(Opcodes.POP);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "forge/Configuration", "save", "()V", false);
+        m.visitTypeInsn(Opcodes.NEW, "LazuliRubyBlock");
+        m.visitInsn(Opcodes.DUP);
+        m.visitVarInsn(Opcodes.ILOAD, 2);
+        m.visitMethodInsn(Opcodes.INVOKESPECIAL, "LazuliRubyBlock", "<init>", "(I)V", false);
+        m.visitFieldInsn(Opcodes.PUTSTATIC, MOD, "block", "Lpb;");
+        m.visitLdcInsn("blockCopper");
+        m.visitTypeInsn(Opcodes.NEW, "aan");
+        m.visitInsn(Opcodes.DUP);
+        m.visitFieldInsn(Opcodes.GETSTATIC, MOD, "block", "Lpb;");
+        m.visitMethodInsn(Opcodes.INVOKESPECIAL, "aan", "<init>", "(Lpb;)V", false);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForge", "registerOre", "(Ljava/lang/String;Laan;)V",
+                false);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+    }
+
+    /** {@code HookBlock extends pb} overriding Forge's {@code getBlockDropped}, which Beta never calls. */
+    static TreeMap<String, byte[]> hook() {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "HookBlock", null, "pb", null);
+        MethodVisitor drops = w.visitMethod(Opcodes.ACC_PUBLIC, "getBlockDropped", "(Lxd;IIIII)Ljava/util/ArrayList;",
+                null, null);
+        drops.visitInsn(Opcodes.ACONST_NULL);
+        drops.visitInsn(Opcodes.ARETURN);
+        drops.visitMaxs(0, 0);
+        w.visitEnd();
+        TreeMap<String, byte[]> out = new TreeMap<>();
+        out.put("HookBlock.class", w.toByteArray());
+        return out;
+    }
+}

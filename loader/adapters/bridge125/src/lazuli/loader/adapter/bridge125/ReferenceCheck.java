@@ -1,7 +1,5 @@
 package lazuli.loader.adapter.bridge125;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.SortedSet;
 import java.util.function.Function;
 import org.objectweb.asm.ClassReader;
@@ -30,10 +28,7 @@ final class ReferenceCheck extends ClassVisitor {
     private final Function<String, byte[]> game;
     private final Function<String, byte[]> api;
     private final SortedSet<String> problems;
-    /** Packages found through the system class loader: the JDK's and the game's libraries. */
-    private static final String[] PLATFORM = {"java/", "javax/", "org/lwjgl/", "net/java/games/input/",
-        "paulscode/sound/"};
-    private final java.util.Map<String, byte[]> jdkClasses = new java.util.HashMap<>();
+    private final PlatformClasses platform = new PlatformClasses();
     private String self;
 
     ReferenceCheck(Era125Names names, Function<String, byte[]> game, Function<String, byte[]> api,
@@ -65,6 +60,10 @@ final class ReferenceCheck extends ClassVisitor {
     @Override
     public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
         desc(desc);
+        if (Era125Members.forgeHook(name, desc) && gameAncestor(self, 0)) {
+            problems.add("bridge125.unhooked\t" + self + "\toverrides the Forge 1.2.5 hook " + name + desc
+                    + ", which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet");
+        }
         return new MethodVisitor(Opcodes.ASM9) {
             @Override
             public void visitTypeInsn(int opcode, String type) {
@@ -73,12 +72,12 @@ final class ReferenceCheck extends ClassVisitor {
 
             @Override
             public void visitFieldInsn(int opcode, String owner, String member, String fieldDesc) {
-                member(owner, member, fieldDesc, false);
+                member(opcode, owner, member, fieldDesc, false);
             }
 
             @Override
             public void visitMethodInsn(int opcode, String owner, String member, String methodDesc, boolean itf) {
-                member(owner, member, methodDesc, true);
+                member(opcode, owner, member, methodDesc, true);
             }
 
             @Override
@@ -121,8 +120,17 @@ final class ReferenceCheck extends ClassVisitor {
         if (name.startsWith("[") && Type.getType(name).getElementType().getSort() != Type.OBJECT) {
             return true;
         }
-        if (names.inArchive(element) || Era125Names.API.containsKey(element) || jdk(element) != null) {
+        if (names.inArchive(element) || platform.bytes(element) != null) {
             return true;
+        }
+        String relocated = Era125Names.api(element);
+        if (relocated != null) {
+            if (api.apply(relocated) != null) {
+                return true;
+            }
+            problems.add("bridge125.unbridged\t" + self + "\tnames the 1.2.5 API class " + element
+                    + ", which the 1.2.5 bridge does not provide yet");
+            return false;
         }
         String inter = names.intermediary(element);
         if (inter != null && game.apply(names.runtimeClass(element)) != null) {
@@ -137,15 +145,35 @@ final class ReferenceCheck extends ClassVisitor {
         return false;
     }
 
-    private void member(String owner, String name, String desc, boolean method) {
+    /** Whether a class has a game class among its parents (1.2.5 names). */
+    private boolean gameAncestor(String name, int depth) {
+        for (String parent : names.parents(name)) {
+            if (names.intermediary(parent) != null && !names.inArchive(parent) || depth < 64
+                    && gameAncestor(parent, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void member(int opcode, String owner, String name, String desc, boolean method) {
         boolean known = type(owner);
         desc(desc);
         if (!known || exists(owner, name, desc, method)) {
             return;
         }
         String shown = owner + "." + name + (method ? desc : " " + desc);
-        if (Era125Names.API.containsKey(owner)) {
-            problems.add("bridge125.unbridged\t" + self + "\tcalls the ModLoader API " + shown
+        String[] helper = Era125Members.redirect(names, owner, name, desc, method);
+        if (helper != null) {
+            String target = names.runtimeDesc(Era125Members.helperDesc(helper[2], desc, opcode));
+            if (!declares(api.apply(helper[0]), helper[1], target, true)) {
+                problems.add("bridge125.unbridged\t" + self + "\tuses the 1.2.5 member " + shown + ", whose bridge "
+                        + helper[0] + "." + helper[1] + target + " is missing");
+            }
+            return;
+        }
+        if (Era125Names.api(owner) != null) {
+            problems.add("bridge125.unbridged\t" + self + "\tcalls the 1.2.5 API " + shown
                     + ", which the 1.2.5 bridge does not provide yet");
             return;
         }
@@ -205,7 +233,7 @@ final class ReferenceCheck extends ClassVisitor {
         if (bytes == null) {
             bytes = api.apply(runtimeName);
         }
-        return bytes == null ? jdk(runtimeName) : bytes;
+        return bytes == null ? platform.bytes(runtimeName) : bytes;
     }
 
     private static boolean declares(byte[] bytes, String name, String desc, boolean method) {
@@ -227,39 +255,5 @@ final class ReferenceCheck extends ClassVisitor {
             }
         }, ClassReader.SKIP_CODE);
         return found[0];
-    }
-
-    /**
-     * A class file of the JDK or of a library the game ships on the class path beside it (LWJGL,
-     * JInput, the sound system), or {@code null}.
-     */
-    private byte[] jdk(String name) {
-        boolean platform = false;
-        for (String prefix : PLATFORM) {
-            platform |= name.startsWith(prefix);
-        }
-        if (!platform) {
-            return null;
-        }
-        if (!jdkClasses.containsKey(name)) {
-            jdkClasses.put(name, readJdk(name));
-        }
-        return jdkClasses.get(name);
-    }
-
-    private static byte[] readJdk(String name) {
-        try (InputStream in = ClassLoader.getSystemResourceAsStream(name + ".class")) {
-            if (in == null) {
-                return null;
-            }
-            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            for (int n; (n = in.read(buffer)) > 0;) {
-                out.write(buffer, 0, n);
-            }
-            return out.toByteArray();
-        } catch (IOException error) {
-            return null;
-        }
     }
 }
