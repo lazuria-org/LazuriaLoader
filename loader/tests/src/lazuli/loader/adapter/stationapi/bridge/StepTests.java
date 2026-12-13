@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 
 /**
  * The launcher's StationAPI step: it changes nothing without a Babric archive, bridges one into the
- * folder Fabric reads, keeps an unchanged output, and fails closed without the Babric mappings or the
+ * folder Fabric reads, keeps an unchanged output (an older bridge's is redone), and fails closed without the Babric mappings or the
  * Babric platform's libraries. With the real archives in {@code $LAZULI_STATIONAPI} (else
  * {@code local/stationapi}), it remaps StationAPI itself and checks that no Babric name is left.
  */
@@ -73,6 +73,12 @@ public final class StepTests {
             List<ModsBridge.Entry> again = BridgeStep.run(game, mods(game), LIBRARIES, Fixtures::calamusFile);
             equal("kept", again.get(0).action);
             equal(first.get(0).outputSha256, again.get(0).outputSha256);
+            Path report = out.resolve("bridge.report");
+            String older = new String(Files.readAllBytes(report), StandardCharsets.UTF_8).replace(" remap-2 ", " ");
+            Files.write(report, utf8(older));
+            clearProperties();
+            List<ModsBridge.Entry> upgraded = BridgeStep.run(game, mods(game), LIBRARIES, Fixtures::calamusFile);
+            equal("bridged", upgraded.get(0).action);
         } finally {
             clearProperties();
         }

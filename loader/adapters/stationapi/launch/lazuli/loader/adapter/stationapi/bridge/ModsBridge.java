@@ -20,13 +20,17 @@ import java.util.function.Supplier;
  * Writes the mods folder Fabric reads when StationAPI archives are present: each Fabric archive of
  * {@code mods/} under its own file name, a Babric one remapped to Calamus gen2, any other as it is.
  * {@value #REPORT} lists each archive with its input and output SHA-256, what was done and how many
- * entries were rewritten. An archive whose input and mappings did not change since the last launch
- * keeps its earlier output. Outputs are written through a sibling file, so a reader never sees half an
+ * entries were rewritten. An archive whose input, mappings and remap revision did not change since the
+ * last launch keeps its earlier output. Outputs are written through a sibling file, so a reader never sees half an
  * archive, and an archive no longer in {@code mods/} leaves the folder.
  */
 public final class ModsBridge {
     public static final String REPORT = "bridge.report";
-    static final String HEADER = "lazuli-bridge 1 babric-intermediary calamus-gen2 ";
+    /**
+     * Report format 1. {@code remap-N} is raised whenever the remapper writes other bytes for the same
+     * input, so an archive bridged by an older loader is bridged again instead of kept.
+     */
+    static final String HEADER = "lazuli-bridge 1 remap-2 babric-intermediary calamus-gen2 ";
 
     private ModsBridge() {
     }
