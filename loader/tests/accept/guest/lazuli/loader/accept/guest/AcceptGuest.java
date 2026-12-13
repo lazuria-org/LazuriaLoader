@@ -16,6 +16,10 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
     private int inWorld;
     private int waiting;
     private double[] stand = stand();
+    /** The block centre the player walks to now, on its way to {@link #stand} or a drop. */
+    private double[] waypoint;
+    /** How far from its block the way to a place is searched. */
+    private static final int REACH = 16;
     private int collect = Integer.getInteger("accept.collect", 0);
 
     private AcceptGuest(java.awt.Canvas canvas) {
@@ -77,9 +81,27 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
 
     /**
      * One walking step of at most 0.25 blocks toward {@code x}, {@code z} on flat ground, as the player's own move
-     * (a joining player lands up to 10 blocks off the spawn, and the host refuses a jump); true once there.
+     * (a joining player lands up to 10 blocks off the spawn, and the host refuses a jump); true once there. The
+     * way goes from block centre to block centre around what the player would bump into ({@link #next}): the
+     * scene's blocks on the pad can stand in a straight line's way, depending on where the player landed.
      */
     private boolean step(double x, double z) {
+        if (waypoint == null) {
+            waypoint = next(x, z);
+        }
+        if (walk(waypoint[0], waypoint[1])) {
+            if (near(x, z)) {
+                waypoint = null;
+                return true;
+            }
+            waypoint = next(x, z);
+            walk(waypoint[0], waypoint[1]);
+        }
+        return false;
+    }
+
+    /** One straight step of at most 0.25 blocks toward {@code x}, {@code z}; true once there. */
+    private boolean walk(double x, double z) {
         double dx = x - player.x;
         double dz = z - player.z;
         double distance = Math.sqrt(dx * dx + dz * dz);
@@ -89,6 +111,63 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         double step = Math.min(0.25, distance) / distance;
         player.setPosition(player.x + dx * step, player.y, player.z + dz * step);
         return false;
+    }
+
+    private boolean near(double x, double z) {
+        return Math.abs(x - player.x) < 0.01 && Math.abs(z - player.z) < 0.01;
+    }
+
+    /**
+     * Where to walk next on the way to {@code x}, {@code z}: the player's own block centre first, then the next
+     * block centre of the shortest way through blocks the player fits in at its height (a search within
+     * {@link #REACH} blocks), the place itself from its block, or straight there when no way is found.
+     */
+    private double[] next(double x, double z) {
+        int sx = (int) Math.floor(player.x);
+        int sz = (int) Math.floor(player.z);
+        int tx = (int) Math.floor(x);
+        int tz = (int) Math.floor(z);
+        int size = 2 * REACH + 1;
+        if (!near(sx + 0.5, sz + 0.5) && !(sx == tx && sz == tz)) {
+            return new double[] {sx + 0.5, sz + 0.5};
+        }
+        if (sx == tx && sz == tz || Math.abs(tx - sx) > REACH || Math.abs(tz - sz) > REACH) {
+            return new double[] {x, z};
+        }
+        int[] from = new int[size * size];
+        java.util.Arrays.fill(from, -1);
+        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>();
+        int start = REACH * size + REACH;
+        int end = (tx - sx + REACH) * size + tz - sz + REACH;
+        from[start] = start;
+        queue.add(start);
+        while (!queue.isEmpty() && from[end] < 0) {
+            int cell = queue.poll();
+            int cx = cell / size;
+            int cz = cell % size;
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int nx = cx + d[0];
+                int nz = cz + d[1];
+                int n = nx * size + nz;
+                if (nx >= 0 && nz >= 0 && nx < size && nz < size && from[n] < 0 && fits(sx + nx - REACH, sz + nz - REACH)) {
+                    from[n] = cell;
+                    queue.add(n);
+                }
+            }
+        }
+        if (from[end] < 0) {
+            return new double[] {x, z};
+        }
+        int cell = end;
+        while (from[cell] != start) {
+            cell = from[cell];
+        }
+        return cell == end ? new double[] {x, z} : new double[] {sx + cell / size - REACH + 0.5, sz + cell % size - REACH + 0.5};
+    }
+
+    /** Whether the player, at its height, fits at the centre of the block column {@code x}, {@code z}. */
+    private boolean fits(int x, int z) {
+        return world.getCollisions(player, player.shape.moved(x + 0.5 - player.x, 0.0, z + 0.5 - player.z)).isEmpty();
     }
 
     /**
