@@ -199,6 +199,9 @@ public final class Build {
         }
         Path launchJar = out.resolve("dist/lazuli-loader-launch-" + VERSION + ".jar");
         Map<String, byte[]> launchEntries = tree(launch);
+        launchEntries.putAll(tree(stationLaunch));
+        launchEntries.put("META-INF/services/lazuli.loader.launch.PreDiscovery",
+                "lazuli.loader.adapter.stationapi.bridge.BridgeStep\n".getBytes(StandardCharsets.UTF_8));
         launchEntries.put("META-INF/MANIFEST.MF", ("Manifest-Version: 1.0\nMain-Class: lazuli.loader.launch.Launch\n")
                 .getBytes(StandardCharsets.UTF_8));
         jar(launchJar, launchEntries);
