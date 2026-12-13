@@ -72,7 +72,7 @@ public final class Bridge125Tests {
         ModTranslation.Result tick = ModTranslation.translate(Refusals.packaged(true),
                 Collections.singletonList("pkg/mod_Packaged"), tiny(), "clientOfficial", mappings("intermediary"),
                 game("intermediary")::get, api("intermediary")::get);
-        check(String.join("\n", tick.problems).contains("pkg/mod_Packaged\toverrides the BaseMod callback onTickInGame"),
+        check(String.join("\n", tick.problems).contains("pkg/mod_Packaged\toverrides the BaseMod callback onTickInGUI"),
                 "a callback a parent class overrides is seen: " + tick.problems);
     }
 
@@ -121,6 +121,13 @@ public final class Bridge125Tests {
         Object smelted = beta.method("C_13858042", "m_22042144", "(I)Lnet/minecraft/unmapped/C_88708284;")
                 .invoke(smelting, 3356);
         check(beta.idOf(smelted) == 264, "a ruby smelts into a diamond");
+        Class<?> callbacks = game.loadClass("lazuli.loader.adapter.bridge125.api.Callbacks");
+        Method fuel = callbacks.getMethod("fuel", Object.class, int.class);
+        check(Integer.valueOf(1600).equals(fuel.invoke(null, beta.stack(3356, 1), 0)), "a ruby burns: addFuel");
+        check(fuel.invoke(null, beta.stack(3356, 1), 300) == null, "the furnace's own burn time stands");
+        check(fuel.invoke(null, beta.stack(1, 1), 0) == null, "no mod burns stone");
+        callbacks.getMethod("smelted", Object.class, Object.class).invoke(null, null, smelted);
+        check(game.loadClass(MOD).getField("smelted").getInt(null) == 1, "takenFromFurnace reaches the mod");
         check(registries.snapshot().toString().equals("[BLOCK 200 bridge-1.2.5:" + MOD + " LazuliRubyBlock, ITEM 3356 "
                 + "bridge-1.2.5:" + MOD + " LazuliRubyItem]"), "the registry facade records both: " + registries.snapshot());
     }
@@ -163,7 +170,7 @@ public final class Bridge125Tests {
                 + "unmapped/C_98888256.f_01382254)"), "a 1.2.5-only field of a shared class: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API ModLoader.addOverride"),
                 "a ModLoader method the bridge lacks: " + all);
-        check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback onTickInGame"),
+        check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback onTickInGUI"),
                 "a callback the bridge does not call: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/MinecraftForgeClient"),
                 "a Forge class the bridge lacks: " + all);

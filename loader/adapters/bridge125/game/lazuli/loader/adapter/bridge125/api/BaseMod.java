@@ -23,6 +23,20 @@ public abstract class BaseMod {
         return "";
     }
 
+    /** Called each game tick with a world while {@code setInGameHook} holds; {@code false} ends the hook. */
+    public boolean onTickInGame(float partialTick, net.minecraft.client.Minecraft game) {
+        return false;
+    }
+
+    /** The burn time of an item the furnace does not burn itself, or 0. */
+    public int addFuel(int id, int damage) {
+        return 0;
+    }
+
+    public void takenFromFurnace(net.minecraft.entity.mob.player.PlayerEntity player,
+            net.minecraft.item.ItemStack stack) {
+    }
+
     @Override
     public String toString() {
         return getName() + " " + getVersion();

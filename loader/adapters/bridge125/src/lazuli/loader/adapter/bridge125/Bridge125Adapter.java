@@ -99,6 +99,15 @@ public final class Bridge125Adapter implements Adapter {
         context.classPath().add(context.derive("bridge-1.2.5-api-" + runtime + ".jar", api));
         context.events().on(Lifecycle.INIT, 0, e -> start(context, "load", mods));
         context.events().on(Lifecycle.POST_INIT, 0, e -> start(context, "loaded", mods));
+        GameCall callbacks = new GameCall(context, "lazuli.loader.adapter.bridge125.api.Callbacks");
+        context.events().on(Lifecycle.CLIENT_TICK, 0, e -> callbacks.call("tick", e.arg(0)));
+        context.events().on("item.fuel", 0, e -> {
+            Object burnTime = callbacks.call("fuel", e.arg(0), e.arg(1));
+            if (burnTime != null) {
+                e.result(burnTime);
+            }
+        });
+        context.events().on("item.smelted", 0, e -> callbacks.call("smelted", e.arg(0), e.arg(1)));
     }
 
     private static ModTranslation.Result translate(AdapterContext context, Archive archive,

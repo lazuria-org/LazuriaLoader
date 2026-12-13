@@ -1,0 +1,71 @@
+package lazuli.loader.adapter.bridge125.api;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import lazuli.loader.hooks.b173.Access;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.TickTimer;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+
+/**
+ * The {@code BaseMod} callbacks the game's hook sites reach, called on the loaded mods in load order
+ * as ModLoader 1.2.5 under Forge calls them. The adapter wires each to its site.
+ */
+public final class Callbacks {
+    /** Mods whose in-game hook is on, ticked once per game tick (ModLoader's "clock" ticks). */
+    static final Set<BaseMod> IN_GAME = new LinkedHashSet<>();
+
+    private Callbacks() {
+    }
+
+    /** {@code ModLoader.setInGameHook}: per-frame ticks ({@code useClock} false) are not bridged yet. */
+    static void inGame(BaseMod mod, boolean enable, boolean useClock) {
+        if (enable && !useClock) {
+            throw new IllegalStateException("bridge125.unbridged: " + mod.getClass().getName()
+                    + " asks for an in-game hook every frame, which the 1.2.5 bridge does not run yet");
+        }
+        if (enable) {
+            IN_GAME.add(mod);
+        } else {
+            IN_GAME.remove(mod);
+        }
+    }
+
+    /** {@code client.tick}: each hooked mod's {@code onTickInGame} while a world is open. */
+    public static void tick(Object client) {
+        Minecraft game = (Minecraft) client;
+        if (game.world == null) {
+            return;
+        }
+        float partialTick = ((TickTimer) Access.minecraft_timer(game)).partialTick;
+        for (BaseMod mod : new ArrayList<>(IN_GAME)) {
+            if (!mod.onTickInGame(partialTick, game)) {
+                IN_GAME.remove(mod);
+            }
+        }
+    }
+
+    /** {@code item.fuel}: for an item the furnace does not burn, the first mod's nonzero burn time. */
+    public static Integer fuel(Object item, int burnTime) {
+        ItemStack stack = (ItemStack) item;
+        if (burnTime != 0 || stack == null) {
+            return null;
+        }
+        for (BaseMod mod : Mods.LOADED) {
+            int time = mod.addFuel(stack.id, stack.getDamage());
+            if (time != 0) {
+                return time;
+            }
+        }
+        return null;
+    }
+
+    /** {@code item.smelted}: each mod's {@code takenFromFurnace}. */
+    public static void smelted(Object player, Object stack) {
+        for (BaseMod mod : Mods.LOADED) {
+            mod.takenFromFurnace((PlayerEntity) player, (ItemStack) stack);
+        }
+    }
+}

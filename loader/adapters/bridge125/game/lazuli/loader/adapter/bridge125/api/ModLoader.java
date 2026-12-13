@@ -38,6 +38,11 @@ public final class ModLoader {
         return LOGGER;
     }
 
+    /** Ticks the mod's {@code onTickInGame} once per game tick while a world is open ({@code useClock}). */
+    public static void setInGameHook(BaseMod mod, boolean enable, boolean useClock) {
+        Callbacks.inGame(mod, enable, useClock);
+    }
+
     public static Minecraft getMinecraftInstance() {
         return (Minecraft) Access.minecraft_instance(null);
     }

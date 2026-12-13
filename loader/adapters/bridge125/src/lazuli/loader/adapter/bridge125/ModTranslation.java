@@ -34,10 +34,9 @@ public final class ModTranslation {
      * one is refused: its behaviour would silently be missing.
      */
     static final Set<String> UNBRIDGED_CALLBACKS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "addFuel", "addRenderer", "dispenseEntity", "generateNether", "generateSurface", "keyboardEvent",
-            "onItemPickup", "onTickInGame", "onTickInGUI", "receiveCustomPacket", "registerAnimation",
-            "renderInvBlock", "renderWorldBlock", "serverConnect", "serverDisconnect", "takenFromCrafting",
-            "takenFromFurnace")));
+            "addRenderer", "dispenseEntity", "generateNether", "generateSurface", "keyboardEvent",
+            "onItemPickup", "onTickInGUI", "receiveCustomPacket", "registerAnimation",
+            "renderInvBlock", "renderWorldBlock", "serverConnect", "serverDisconnect", "takenFromCrafting")));
 
     /** The translated entries, the archive's 1.2.5 mod classes, and the problems that refuse it. */
     public static final class Result {

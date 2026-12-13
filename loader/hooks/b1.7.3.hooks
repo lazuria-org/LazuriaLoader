@@ -807,3 +807,6 @@ access tesselator.index client
 
 access block-entity-renderers client
   field net/minecraft/client/render/block/entity/BlockEntityRenderDispatcher#renderers
+
+access minecraft.timer client
+  field net/minecraft/client/Minecraft#timer
