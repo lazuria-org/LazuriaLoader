@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Runs every public static no-argument {@code test*} method of the test classes:
  * {@code RunTests SERVER_INTERMEDIARY_JAR CLIENT_INTERMEDIARY_JAR LAZULI_SITE_TABLE CLIENT_OFFICIAL_JAR
- * CALAMUS_JAR SERVER_OFFICIAL_JAR}.
+ * CALAMUS_JAR SERVER_OFFICIAL_JAR CALAMUS_125_JAR LOADER_BUILD_DIR}.
  */
 public final class RunTests {
     public static String[] inputs;
@@ -22,6 +22,7 @@ public final class RunTests {
             Class.forName("lazuli.loader.adapter.jarmod.PrecedenceTests"),
             Class.forName("lazuli.loader.adapter.jarmodagent.RefmapTests"),
             Class.forName("lazuli.loader.adapter.wideids.WideIdsTests"),
+            Class.forName("lazuli.loader.adapter.bridge125.Bridge125Tests"),
             Class.forName("lazuli.loader.adapter.host.HostTests"),
             Class.forName("lazuli.loader.adapter.host.WireFormatTests"),
             Class.forName("lazuli.loader.modpatch.ModPatchTests"),

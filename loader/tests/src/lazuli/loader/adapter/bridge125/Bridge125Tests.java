@@ -1,0 +1,298 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.io.InputStream;
+import java.lang.reflect.Array;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.zip.ZipFile;
+import lazuli.loader.adapter.modloader.ModArchives;
+import lazuli.loader.core.archive.Jars;
+import lazuli.loader.core.discovery.ArchiveFile;
+import lazuli.loader.core.mapping.RuntimeMappings;
+import lazuli.loader.core.registry.RegistryTable;
+import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.Registries;
+import lazuli.loader.tests.RunTests;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodNode;
+
+/**
+ * The 1.2.5 bridge on the fixture mod ({@code loader/tests/fixtures/mod125}), written in the 1.2.5
+ * client's official names: it is claimed, translated into both runtime namespaces, and run on the
+ * official Beta 1.7.3 client, where its block, item, recipes and names work through the game's own
+ * code. What Beta or the bridge lacks is refused by name.
+ */
+public final class Bridge125Tests {
+    private static final String MOD = "mod_LazuliRuby";
+    private static TreeMap<String, byte[]> fixture;
+
+    private Bridge125Tests() {
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    public static void testClaimsTheFixtureAndLeavesBetaMods() throws Exception {
+        Archive fixture = new ArchiveFile("ruby.zip", Paths.get("ruby.zip"), "1", Archive.Origin.MODS, 0, fixture());
+        Archive jarMod = new ArchiveFile("ruby.zip", Paths.get("ruby.zip"), "1", Archive.Origin.JARMODS, 0, fixture());
+        Bridge125Adapter adapter = new Bridge125Adapter();
+        check(adapter.classify(fixture, Refusals.client()).owns(), "a 1.2.5 mod is claimed");
+        check(Bridge125Adapter.modClasses(fixture).equals(Collections.singletonList(MOD)), "its mod class");
+        check(ModArchives.modClasses(fixture).isEmpty(), "the Beta ModLoader adapter leaves it");
+        check(!adapter.classify(jarMod, Refusals.client()).owns(), "jar-mods are not claimed");
+    }
+
+    public static void testTranslatesIntoIntermediaryNames() throws Exception {
+        ModTranslation.Result result = translate("intermediary", fixture());
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        ClassNode block = node(result.entries.get("LazuliRubyBlock.class"));
+        check(block.superName.equals("net/minecraft/unmapped/C_81592558"), "Block by its Calamus name: " + block.superName);
+        boolean override = false;
+        for (MethodNode m : block.methods) {
+            override |= m.name.equals("m_79262324") && m.desc.equals("(I)I");
+        }
+        check(override, "the 1.2.5 sprite override a_ takes Beta's intermediary name");
+        check(node(result.entries.get(MOD + ".class")).superName.equals(Era125Names.API.get("BaseMod")),
+                "the main class extends the relocated BaseMod");
+    }
+
+    public static void testTheFixtureWorksOnTheBetaClient() throws Exception {
+        RuntimeMappings m = mappings("clientOfficial");
+        ModTranslation.Result result = translate("clientOfficial", fixture());
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        Map<String, byte[]> classes = new TreeMap<>();
+        for (Map.Entry<String, byte[]> e : Jars.read(Paths.get(RunTests.inputs[3])).entrySet()) {
+            classes.put(e.getKey(), e.getKey().endsWith(".class") ? packageOpen(e.getValue()) : e.getValue());
+        }
+        classes.putAll(Jars.read(apiJar("clientOfficial")));
+        classes.putAll(result.entries);
+        ClassLoader game = new ClassLoader(Bridge125Tests.class.getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                byte[] bytes = classes.get(name.replace('.', '/') + ".class");
+                if (bytes == null) {
+                    throw new ClassNotFoundException(name);
+                }
+                return defineClass(name, bytes, 0, bytes.length);
+            }
+
+            @Override
+            public InputStream getResourceAsStream(String name) {
+                byte[] bytes = classes.get(name.startsWith("/") ? name.substring(1) : name);
+                return bytes == null ? super.getResourceAsStream(name) : new java.io.ByteArrayInputStream(bytes);
+            }
+        };
+        RegistryTable registries = new RegistryTable(null);
+        game.loadClass("lazuli.loader.adapter.bridge125.api.Mods").getMethod("load", List.class, Registries.class)
+                .invoke(null, Collections.singletonList(MOD), registries);
+        Game beta = new Game(m, game);
+        Object block = Array.get(beta.staticField("C_81592558", "f_44428008"), 200);
+        check(block != null && block.getClass().getName().equals("LazuliRubyBlock"), "block 200 is the mod's");
+        Object item = Array.get(beta.staticField("C_98888256", "f_38445253"), 3356);
+        check(item != null && item.getClass().getName().equals("LazuliRubyItem"), "item 3356 is the mod's");
+        Method sprite = beta.method("C_81592558", "m_07414817", "(II)I");
+        check((Integer) sprite.invoke(block, 1, 0) == 23 && (Integer) sprite.invoke(block, 0, 0) == 22,
+                "Beta's sprite lookup reaches the mod's 1.2.5 override");
+        Object language = beta.method("C_16154270", "m_56062593", "()Lnet/minecraft/unmapped/C_16154270;").invoke(null);
+        Method translate = beta.method("C_16154270", "m_77288988", "(Ljava/lang/String;)Ljava/lang/String;");
+        check("Ruby Block".equals(translate.invoke(language, "tile.lazuliRubyBlock.name"))
+                && "Ruby".equals(translate.invoke(language, "item.lazuliRuby.name")), "names in the language table");
+        Object[] grid = new Object[9];
+        Arrays.fill(grid, beta.stack(3356, 1));
+        check(beta.idOf(beta.craft(grid)) == 200, "nine rubies craft the ruby block");
+        Object[] one = new Object[9];
+        one[4] = beta.stack(200, 1);
+        Object rubies = beta.craft(one);
+        check(beta.idOf(rubies) == 3356 && beta.sizeOf(rubies) == 9, "the block crafts back into nine rubies");
+        Object smelting = beta.method("C_13858042", "m_49255699", "()Lnet/minecraft/unmapped/C_13858042;").invoke(null);
+        Object smelted = beta.method("C_13858042", "m_22042144", "(I)Lnet/minecraft/unmapped/C_88708284;")
+                .invoke(smelting, 3356);
+        check(beta.idOf(smelted) == 264, "a ruby smelts into a diamond");
+        check(registries.snapshot().toString().equals("[BLOCK 200 bridge-1.2.5:" + MOD + " LazuliRubyBlock, ITEM 3356 "
+                + "bridge-1.2.5:" + MOD + " LazuliRubyItem]"), "the registry facade records both: " + registries.snapshot());
+    }
+
+    public static void testRefusesWhatBetaOrTheBridgeLacks() throws Exception {
+        SortedMap<String, byte[]> entries = new TreeMap<>();
+        entries.put("mod_Broken.class", Refusals.broken());
+        ModTranslation.Result result = ModTranslation.translate(entries, Collections.singletonList("mod_Broken"),
+                tiny(), "clientOfficial", mappings("intermediary"), game("intermediary")::get, api("intermediary")::get);
+        String all = String.join("\n", result.problems);
+        check(result.entries.isEmpty(), "nothing is translated when anything is refused");
+        check(all.contains("bridge125.missing-class\tmod_Broken\tnames the 1.2.5 class aic"), "a 1.2.5-only class: " + all);
+        check(all.contains("bridge125.missing-member\tmod_Broken\tuses the 1.2.5 member yr.bx Lyr; (net/minecraft/"
+                + "unmapped/C_98888256.f_01382254)"), "a 1.2.5-only field of a shared class: " + all);
+        check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the ModLoader API ModLoader.addOverride"),
+                "a ModLoader method the bridge lacks: " + all);
+        check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback onTickInGame"),
+                "a callback the bridge does not call: " + all);
+        check(all.contains("bridge125.library\tmod_Broken\tnames forge/MinecraftForge"), "the Forge API: " + all);
+        check(result.problems.size() == 5, "five problems: " + all);
+    }
+
+    static ModTranslation.Result translate(String runtime, SortedMap<String, byte[]> entries) throws Exception {
+        return ModTranslation.translate(entries, Collections.singletonList(MOD), tiny(), "clientOfficial",
+                mappings(runtime), game(runtime)::get, api(runtime)::get);
+    }
+
+    private static TreeMap<String, byte[]> fixture() throws Exception {
+        if (fixture == null) {
+            fixture = Refusals.compileFixture(Paths.get("loader/tests/fixtures/mod125"));
+        }
+        return new TreeMap<>(fixture);
+    }
+
+    private static java.nio.file.Path apiJar(String runtime) {
+        return Paths.get(RunTests.inputs[7], "classes", "bridge125-game-" + runtime + ".jar");
+    }
+
+    private static InputStream tiny() throws Exception {
+        try (ZipFile calamus = new ZipFile(RunTests.inputs[6])) {
+            return new java.io.ByteArrayInputStream(Jars.drain(calamus.getInputStream(
+                    calamus.getEntry("mappings/mappings.tiny"))));
+        }
+    }
+
+    /** Runtime game classes by internal name. */
+    private static Map<String, byte[]> game(String runtime) throws Exception {
+        Map<String, byte[]> out = new TreeMap<>();
+        String jar = RunTests.inputs[runtime.equals("intermediary") ? 1 : 3];
+        for (Map.Entry<String, byte[]> e : Jars.read(Paths.get(jar)).entrySet()) {
+            out.put(e.getKey().replace(".class", ""), e.getValue());
+        }
+        return out;
+    }
+
+    private static Map<String, byte[]> api(String runtime) throws Exception {
+        Map<String, byte[]> out = new TreeMap<>();
+        for (Map.Entry<String, byte[]> e : Jars.read(apiJar(runtime)).entrySet()) {
+            out.put(e.getKey().replace(".class", ""), e.getValue());
+        }
+        return out;
+    }
+
+    static RuntimeMappings mappings(String runtime) throws Exception {
+        Map<String, byte[]> game = game(runtime);
+        RuntimeMappings mappings = new RuntimeMappings(runtime, "clientOfficial", game::get,
+                Files.createTempDirectory("lazuli-bridge125"));
+        try (ZipFile calamus = new ZipFile(RunTests.inputs[4]);
+                InputStream tiny = calamus.getInputStream(calamus.getEntry("mappings/mappings.tiny"))) {
+            mappings.addTiny(tiny, "intermediary", "clientOfficial");
+        }
+        return mappings;
+    }
+
+    private static ClassNode node(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, ClassReader.SKIP_CODE);
+        return node;
+    }
+
+    /** Package-private game members made public, as the Ornithe host's package-access widening does. */
+    private static byte[] packageOpen(byte[] bytes) {
+        ClassWriter writer = new ClassWriter(0);
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9, writer) {
+            @Override
+            public FieldVisitor visitField(int access, String name, String desc, String signature, Object value) {
+                return super.visitField(open(access), name, desc, signature, value);
+            }
+
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] ex) {
+                return super.visitMethod(open(access), name, desc, signature, ex);
+            }
+        }, 0);
+        return writer.toByteArray();
+    }
+
+    private static int open(int access) {
+        int visibility = Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED | Opcodes.ACC_PRIVATE;
+        return (access & visibility) == 0 ? access | Opcodes.ACC_PUBLIC : access;
+    }
+
+    /** The official Beta client, reached by Calamus names. */
+    private static final class Game {
+        private final RuntimeMappings m;
+        private final ClassLoader loader;
+
+        Game(RuntimeMappings m, ClassLoader loader) {
+            this.m = m;
+            this.loader = loader;
+        }
+
+        Class<?> type(String calamus) throws ClassNotFoundException {
+            return loader.loadClass(m.mapClass("intermediary", "net/minecraft/unmapped/" + calamus).replace('/', '.'));
+        }
+
+        Object staticField(String owner, String field) throws Exception {
+            Field f = type(owner).getDeclaredField(m.mapField("intermediary", "net/minecraft/unmapped/" + owner, field, null));
+            f.setAccessible(true);
+            return f.get(null);
+        }
+
+        Method method(String owner, String name, String desc) throws Exception {
+            String full = "net/minecraft/unmapped/" + owner;
+            String runtime = m.mapMethod("intermediary", full, name, desc);
+            org.objectweb.asm.Type wanted = org.objectweb.asm.Type.getMethodType(m.mapDescriptor("intermediary", desc));
+            for (Method method : type(owner).getDeclaredMethods()) {
+                if (method.getName().equals(runtime) && org.objectweb.asm.Type.getType(method).equals(wanted)) {
+                    method.setAccessible(true);
+                    return method;
+                }
+            }
+            throw new NoSuchMethodException(owner + "." + name + desc);
+        }
+
+        Object stack(int id, int size) throws Exception {
+            return type("C_88708284").getConstructor(int.class, int.class, int.class).newInstance(id, size, 0);
+        }
+
+        int idOf(Object stack) throws Exception {
+            return stack == null ? -1 : (Integer) intField(stack, "f_59294634");
+        }
+
+        int sizeOf(Object stack) throws Exception {
+            return (Integer) intField(stack, "f_60602012");
+        }
+
+        private Object intField(Object stack, String name) throws Exception {
+            Field f = type("C_88708284").getDeclaredField(m.mapField("intermediary", "net/minecraft/unmapped/C_88708284",
+                    name, null));
+            f.setAccessible(true);
+            return f.get(stack);
+        }
+
+        /** The crafting manager's result for a 3x3 grid, through the game's own recipe matching. */
+        Object craft(Object[] stacks) throws Exception {
+            Class<?> inventory = type("C_11727459");
+            Object grid = inventory.getDeclaredConstructors()[0].newInstance(null, 3, 3);
+            Field items = inventory.getDeclaredField(m.mapField("intermediary", "net/minecraft/unmapped/C_11727459",
+                    "f_82775355", null));
+            items.setAccessible(true);
+            Object array = items.get(grid);
+            for (int i = 0; i < 9; i++) {
+                Array.set(array, i, stacks[i]);
+            }
+            Object manager = method("C_70737137", "m_32081319", "()Lnet/minecraft/unmapped/C_70737137;").invoke(null);
+            return method("C_70737137", "m_28042030", "(Lnet/minecraft/unmapped/C_11727459;)Lnet/minecraft/unmapped/"
+                    + "C_88708284;").invoke(manager, grid);
+        }
+    }
+}

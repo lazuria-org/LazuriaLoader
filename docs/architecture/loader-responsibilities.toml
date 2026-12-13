@@ -354,6 +354,17 @@ files = [
 [owner.tests]
 summary = "Loader tests"
 files = [
+    "loader/tests/fixtures/mod125/mod/LazuliRubyBlock.java",
+    "loader/tests/fixtures/mod125/mod/LazuliRubyItem.java",
+    "loader/tests/fixtures/mod125/mod/mod_LazuliRuby.java",
+    "loader/tests/fixtures/mod125/stubs/BaseMod.java",
+    "loader/tests/fixtures/mod125/stubs/ModLoader.java",
+    "loader/tests/fixtures/mod125/stubs/aan.java",
+    "loader/tests/fixtures/mod125/stubs/acn.java",
+    "loader/tests/fixtures/mod125/stubs/pb.java",
+    "loader/tests/fixtures/mod125/stubs/yr.java",
+    "loader/tests/src/lazuli/loader/adapter/bridge125/Bridge125Tests.java",
+    "loader/tests/src/lazuli/loader/adapter/bridge125/Refusals.java",
     "loader/tests/src/lazuli/loader/adapter/host/ForeignMod.java",
     "loader/tests/src/lazuli/loader/adapter/host/HostTests.java",
     "loader/tests/src/lazuli/loader/adapter/host/ReplayMod.java",
