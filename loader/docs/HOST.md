@@ -245,6 +245,19 @@ moves (clicks, closing a menu) that changed the item count, and the box's balanc
 stored and dropped there, plus blocks of the same ids). A host also writes a line for each chunk it
 sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chunk sent again.
 
+## Mixed-mod acceptance
+
+`java loader/tests/accept/MixedHostAcceptance.java` (after `Build.java check`, about two minutes) runs a
+dedicated host and two windowless guests, each with a Fabric mod, a ModLoader and ModLoaderMP mod and a
+Forge 1.0.7 jar-mod built from the fixtures in `loader/tests/accept`. A guest places the three mods'
+blocks, fills a mod's box through its screen, uses a Forge item and picks a broken block's drop up; the
+second guest joins afterwards, gets that state as chunk data and empties the box. It passes when each
+guest's own trace shows the host's blocks, block entity save data and its own inventory, and the host's
+log shows the mod's world-only tick hook ran once a world tick with both guests on. Its inputs are the
+player's own: `LAZULI_JAVA8` (a Java 8 home), `LAZULI_HEADLESS_LWJGL` (a null-GL LWJGL class path) and
+`LAZULI_JARMODS` (a folder holding ModLoader B1.7.3, ModLoaderMp 1.7.3 Unofficial v2 and Forge 1.0.7, found
+by SHA-256). Each run is in `target/loader/accept/run`.
+
 ## Known limits
 
 - The dedicated host is a client with no window: it needs a null-GL LWJGL on the class path.

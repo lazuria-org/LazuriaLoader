@@ -1,0 +1,53 @@
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+import javax.tools.ToolProvider;
+
+/**
+ * The mixed-host acceptance: a dedicated host with a Fabric mod, a ModLoader and ModLoaderMP mod and a
+ * Forge 1.0.7 jar-mod, and two headless guests with the same mods, checked on what the guests see. A slow
+ * target (about two minutes), outside {@code Build.java check}:
+ *
+ * <pre>
+ * java loader/build/Build.java check
+ * java loader/tests/accept/MixedHostAcceptance.java
+ * </pre>
+ *
+ * <p>This single-file JDK 21 entry compiles the runner ({@code runner/}) into {@code target/loader/accept}
+ * and runs {@code lazuli.loader.accept.MixedHost} in this JVM. Inputs are listed in {@code AcceptInputs}.
+ */
+public final class MixedHostAcceptance {
+    private MixedHostAcceptance() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path root = Path.of("").toAbsolutePath().normalize();
+        Path sources = root.resolve("loader/tests/accept/runner");
+        if (!Files.isDirectory(sources)) {
+            throw new IllegalStateException("run from the repository root");
+        }
+        Path classes = root.resolve("target/loader/accept/runner");
+        List<String> files = new ArrayList<>();
+        try (Stream<Path> walk = Files.walk(sources)) {
+            walk.filter(p -> p.toString().endsWith(".java")).map(Path::toString).sorted().forEach(files::add);
+        }
+        List<String> javac = new ArrayList<>(List.of("--release", "21", "-encoding", "UTF-8", "-Xlint:all",
+                "-Werror", "-proc:none", "-d", classes.toString()));
+        javac.addAll(files);
+        if (ToolProvider.getSystemJavaCompiler().run(null, null, null, javac.toArray(new String[0])) != 0) {
+            throw new IllegalStateException("the acceptance runner does not compile");
+        }
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()},
+                MixedHostAcceptance.class.getClassLoader())) {
+            loader.loadClass("lazuli.loader.accept.MixedHost").getMethod("main", Path.class, String[].class)
+                    .invoke(null, root, args);
+        } catch (java.lang.reflect.InvocationTargetException error) {
+            System.err.println("mixed host acceptance: FAILED");
+            throw error.getCause() instanceof Exception ? (Exception) error.getCause() : error;
+        }
+    }
+}
