@@ -57,6 +57,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per game tick while a world is open; `false` ends the hook |
 | `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, the first mod's nonzero answer (site `item.fuel`) |
 | `BaseMod.takenFromFurnace(player, stack)` | each mod, from the furnace's output slot (site `item.smelted`) |
+| `ModLoader.getUniqueBlockModelID(mod, item3d)`, `BaseMod.renderWorldBlock`, `renderInvBlock`, `ModLoader.renderWorldBlock`, `renderInvBlock`, `renderBlockIsItemFull3D` | a render type from 1000 up; Beta's block renderer hands a block of that type to its mod once its own types are done (`BlockModels`) |
 | `ModLoader.registerBlock`, `addName`, `addRecipe`, `addShapelessRecipe`, `addSmelting` | the game's block item, language, crafting and smelting tables |
 | `ModLoader.addLocalization(key, value)`, `(key, "en_US", value)` | the game's language table (Beta has en_US only) |
 | `ModLoader.registerTileEntity(type, id)`, `(type, id, renderer)`, `registerEntityID(type, name, id)` | the registry facade, which registers them in the game; the renderer joins the game's TileEntity renderers |
@@ -121,7 +122,8 @@ the running game instead, because they depend on a value: a configured block id 
   block on its own, so many of them cost more than in Forge, which batches them per file. Block
   break particles and a piston moving such a block still use the terrain sheet.
   `ModLoader.addOverride` is refused.
-- **Rendering**: `getUniqueBlockModelID`, `renderWorldBlock`, `renderInvBlock` are refused.
+- **Rendering**: a mod block model draws with Beta's block renderer, which lacks 1.2.5's
+  brightness and light-colour members; a model that uses them is refused.
 - **Item stack tags**: Beta's copy, split, save, load and `matches` keep the tag, and
   `mergeItemStack` compares it. Beta's own inventory and cursor merging do not: two stacks of the
   same item with different tags can merge there (1.2.5 keeps them apart).

@@ -95,6 +95,25 @@ public final class ModLoader {
         Mods.registries.register(Registries.Kind.ENTITY, Mods.owner, name, id, type);
     }
 
+    /** A new block render type the mod draws ({@code renderWorldBlock}, {@code renderInvBlock}). */
+    public static int getUniqueBlockModelID(BaseMod mod, boolean item3d) {
+        return lazuli.loader.adapter.bridge125.api.era.Models.take(mod, item3d);
+    }
+
+    public static boolean renderWorldBlock(net.minecraft.client.render.block.BlockRenderer renderer,
+            net.minecraft.world.WorldView world, int x, int y, int z, Block block, int type) {
+        return lazuli.loader.adapter.bridge125.api.era.Models.renderWorld(renderer, world, x, y, z, block, type);
+    }
+
+    public static void renderInvBlock(net.minecraft.client.render.block.BlockRenderer renderer, Block block,
+            int metadata, int type) {
+        lazuli.loader.adapter.bridge125.api.era.Models.renderInventory(renderer, block, metadata, type);
+    }
+
+    public static boolean renderBlockIsItemFull3D(int type) {
+        return lazuli.loader.adapter.bridge125.api.era.Models.full3d(type);
+    }
+
     public static List<BaseMod> getLoadedMods() {
         return new ArrayList<>(Mods.LOADED);
     }

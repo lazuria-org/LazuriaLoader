@@ -109,6 +109,9 @@ public final class Bridge125Adapter implements Adapter {
         StackTags tags = new StackTags(context.mappings());
         context.transforms().register("item-stack-tags", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                 java.util.Collections.singleton(tags.target()), tags);
+        BlockModels models = new BlockModels(context.mappings());
+        context.transforms().register("block-models", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                java.util.Collections.singleton(models.target()), models);
         TextureSites textures = new TextureSites(context.mappings());
         context.transforms().register("forge-texture-files", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                 textures.targets(), textures);

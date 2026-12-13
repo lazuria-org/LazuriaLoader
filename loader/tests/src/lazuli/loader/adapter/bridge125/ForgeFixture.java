@@ -242,4 +242,39 @@ final class ForgeFixture {
         out.put("TexUser.class", u.toByteArray());
         return out;
     }
+
+    /**
+     * {@code ModelMod extends BaseMod}: draws its block model in the world (answering {@code true})
+     * and keeps the metadata of the last item it drew in {@code drawn}.
+     */
+    static TreeMap<String, byte[]> models() {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "ModelMod", null, "BaseMod", null);
+        w.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "drawn", "I", null, null).visitEnd();
+        MethodVisitor init = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "BaseMod", "<init>", "()V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        MethodVisitor version = w.visitMethod(Opcodes.ACC_PUBLIC, "getVersion", "()Ljava/lang/String;", null, null);
+        version.visitLdcInsn("1");
+        version.visitInsn(Opcodes.ARETURN);
+        version.visitMaxs(0, 0);
+        MethodVisitor load = w.visitMethod(Opcodes.ACC_PUBLIC, "load", "()V", null, null);
+        load.visitInsn(Opcodes.RETURN);
+        load.visitMaxs(0, 0);
+        MethodVisitor world = w.visitMethod(Opcodes.ACC_PUBLIC, "renderWorldBlock", "(Lvl;Lali;IIILpb;I)Z", null, null);
+        world.visitInsn(Opcodes.ICONST_1);
+        world.visitInsn(Opcodes.IRETURN);
+        world.visitMaxs(0, 0);
+        MethodVisitor inv = w.visitMethod(Opcodes.ACC_PUBLIC, "renderInvBlock", "(Lvl;Lpb;II)V", null, null);
+        inv.visitVarInsn(Opcodes.ILOAD, 3);
+        inv.visitFieldInsn(Opcodes.PUTSTATIC, "ModelMod", "drawn", "I");
+        inv.visitInsn(Opcodes.RETURN);
+        inv.visitMaxs(0, 0);
+        w.visitEnd();
+        TreeMap<String, byte[]> out = new TreeMap<>();
+        out.put("ModelMod.class", w.toByteArray());
+        return out;
+    }
 }

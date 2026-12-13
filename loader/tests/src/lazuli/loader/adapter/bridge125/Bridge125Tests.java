@@ -166,6 +166,8 @@ public final class Bridge125Tests {
         classes.putAll(translated);
         StackTags tags = new StackTags(mappings("clientOfficial"));
         classes.computeIfPresent(tags.target() + ".class", tags::transform);
+        BlockModels models = new BlockModels(mappings("clientOfficial"));
+        classes.computeIfPresent(models.target() + ".class", models::transform);
         TextureSites textures = new TextureSites(mappings("clientOfficial"));
         for (String target : textures.targets()) {
             classes.computeIfPresent(target + ".class", textures::transform);
@@ -374,6 +376,51 @@ public final class Bridge125Tests {
         }
         check(patched == 10, "the hand, dropped and slot items bind through the helper and chunks draw through it: "
                 + patched);
+    }
+
+    public static void testDrawsModBlockModels() throws Exception {
+        ModTranslation.Result result = ModTranslation.translate(ForgeFixture.models(), Collections.<String>emptyList(),
+                tiny(), "clientOfficial", mappings("clientOfficial"), game("clientOfficial")::get,
+                api("clientOfficial")::get);
+        check(result.problems.isEmpty(), "renderWorldBlock and renderInvBlock are called: " + result.problems);
+        ClassLoader game = client(new TreeMap<>(result.entries));
+        Game beta = new Game(mappings("clientOfficial"), game);
+        beta.staticField("C_81592558", "f_44428008");
+        Class<?> mod = game.loadClass("ModelMod");
+        Class<?> loader = game.loadClass("lazuli.loader.adapter.bridge125.api.ModLoader");
+        Class<?> base = game.loadClass("lazuli.loader.adapter.bridge125.api.BaseMod");
+        int type = (Integer) loader.getMethod("getUniqueBlockModelID", base, boolean.class).invoke(null,
+                mod.getConstructor().newInstance(), true);
+        Class<?> models = game.loadClass("lazuli.loader.adapter.bridge125.api.era.Models");
+        Class<?> renderer = beta.type("C_03670941");
+        Class<?> block = beta.type("C_81592558");
+        Class<?> view = beta.type("C_46108969");
+        check((Boolean) models.getMethod("item3d", boolean.class, int.class).invoke(null, false, type)
+                && !(Boolean) models.getMethod("item3d", boolean.class, int.class).invoke(null, false, type + 1),
+                "the mod's type draws its item as a block, another unknown type does not");
+        check((Boolean) models.getMethod("renderWorld", renderer, view, int.class, int.class, int.class, block, int.class)
+                .invoke(null, null, null, 0, 0, 0, null, type), "the mod draws its type in the world");
+        models.getMethod("renderInventory", renderer, block, int.class, int.class).invoke(null, null, null, 5, type);
+        check(mod.getField("drawn").getInt(null) == 5, "the mod draws its item");
+        Object stone = ((Object[]) beta.staticField("C_81592558", "f_44428008"))[1];
+        check(!(Boolean) models.getMethod("world", boolean.class, renderer, view, block, int.class, int.class, int.class)
+                .invoke(null, false, null, null, stone, 0, 0, 0), "Beta's own types keep Beta's answer");
+        BlockModels patch = new BlockModels(mappings("clientOfficial"));
+        org.objectweb.asm.tree.ClassNode node = fullNode(patch.transform(patch.target(),
+                game("clientOfficial").get(patch.target())));
+        java.util.Set<String> helpers = new java.util.TreeSet<>();
+        for (MethodNode m : node.methods) {
+            new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                    .analyze(node.name, m);
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                        && ((org.objectweb.asm.tree.MethodInsnNode) insn).owner.endsWith("/Models")) {
+                    helpers.add(((org.objectweb.asm.tree.MethodInsnNode) insn).name);
+                }
+            }
+        }
+        check(helpers.equals(new java.util.TreeSet<>(Arrays.asList("world", "inventory", "item3d"))),
+                "the block renderer's three returns reach the helper: " + helpers);
     }
 
     public static void testRefusesAForgeHookBetaNeverCalls() throws Exception {

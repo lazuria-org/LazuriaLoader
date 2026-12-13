@@ -37,6 +37,17 @@ public abstract class BaseMod {
             net.minecraft.item.ItemStack stack) {
     }
 
+    /** Draws a block of a render type this mod took; whether anything was drawn. */
+    public boolean renderWorldBlock(net.minecraft.client.render.block.BlockRenderer renderer,
+            net.minecraft.world.WorldView world, int x, int y, int z, net.minecraft.block.Block block, int type) {
+        return false;
+    }
+
+    /** Draws an item of a block whose render type this mod took. */
+    public void renderInvBlock(net.minecraft.client.render.block.BlockRenderer renderer,
+            net.minecraft.block.Block block, int metadata, int type) {
+    }
+
     @Override
     public String toString() {
         return getName() + " " + getVersion();
