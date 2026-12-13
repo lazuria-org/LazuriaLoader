@@ -75,6 +75,10 @@ Redirected game members (`Era125Members`):
 | `Tesselator.end()` returning `int` (Beta's returns nothing) | Beta's `end()`, returning the drawn buffer size in bytes as 1.2.5 does |
 | Forge's `EntityPlayer.openGui(mod, id, world, x, y, z)` | the mod's `IGuiHandler` builds the screen for the client's player, and the client shows it |
 | Forge's `Block.addCreativeItems`, `Item.addCreativeItems` | the receiver's own override, else Forge's default; a `super` call gets the default |
+| `Container.mergeItemStack(stack, from, to, reverse)` | 1.2.5's merge over the menu's slots: same item, damage and tag first, then the first empty slot |
+| `IInventory.openChest()`, `closeChest()` | the inventory's own method when a mod class declares it; Beta's inventories have none |
+| `ItemStack.stackTagCompound`, `hasTagCompound`, `getTagCompound`, `setTagCompound`, `loadItemStackFromNBT` | a tag field the loader adds to Beta's item stack (`StackTags`), saved as `tag` beside the stack's id, count and damage |
+| `NBTBase.copy()`, `CompressedStreamTools.compress`, `decompress` | a deep copy and the gzipped compound, through Beta's own NBT encoding |
 
 Lifecycle: at `mod.init` each mod class is constructed and its `load()` runs, archives in discovery
 order and each archive's `mod_*` classes by name; at `mod.post-init` each mod's `modsLoaded()` runs.
@@ -112,7 +116,10 @@ the running game instead, because they depend on a value: a configured block id 
 - **Textures**: `ModLoader.addOverride`, Forge's `ITextureProvider` and `getTextureFile` are
   refused; a mod that uses terrain sprite indices works.
 - **Rendering**: `getUniqueBlockModelID`, `renderWorldBlock`, `renderInvBlock` are refused.
-- **Item stack NBT** and 1.2.5-only vanilla content (blocks, items, classes Beta lacks) are refused.
+- **Item stack tags**: Beta's copy, split, save, load and `matches` keep the tag, and
+  `mergeItemStack` compares it. Beta's own inventory and cursor merging do not: two stacks of the
+  same item with different tags can merge there (1.2.5 keeps them apart).
+- **1.2.5-only vanilla content** (blocks, items, classes Beta lacks) is refused.
 - **Reflection by name** (`Class.forName("pb")`) is not translated.
 - **Single player only.** On a multiplayer server a 1.2.5 mod is not told of the connection
   (`IConnectionHandler`) and receives no packets.

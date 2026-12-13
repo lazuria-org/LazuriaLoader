@@ -14,6 +14,7 @@ import lazuli.loader.spi.Adapter;
 import lazuli.loader.spi.AdapterContext;
 import lazuli.loader.spi.Archive;
 import lazuli.loader.spi.Claim;
+import lazuli.loader.spi.ClassTransform;
 import lazuli.loader.spi.Environment;
 import lazuli.loader.spi.Lifecycle;
 import lazuli.loader.spi.LoaderException;
@@ -105,6 +106,9 @@ public final class Bridge125Adapter implements Adapter {
                     "1.2.5 mods use what Beta 1.7.3 or the bridge does not have; see the bridge125.* findings");
         }
         context.classPath().add(context.derive("bridge-1.2.5-api-" + runtime + ".jar", api));
+        StackTags tags = new StackTags(context.mappings());
+        context.transforms().register("item-stack-tags", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                java.util.Collections.singleton(tags.target()), tags);
         context.events().on(Lifecycle.INIT, 0, e -> start(context, "load", mods));
         context.events().on(Lifecycle.POST_INIT, 0, e -> start(context, "loaded", mods));
         GameCall callbacks = new GameCall(context, "lazuli.loader.adapter.bridge125.api.Callbacks");

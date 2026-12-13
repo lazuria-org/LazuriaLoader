@@ -40,6 +40,15 @@ final class Era125Members {
         REDIRECTS.put("dd.a(Laan;IIZ)Z", "Menus.moveItem");
         REDIRECTS.put("io.e()V", "Inventories.onOpen");
         REDIRECTS.put("io.f()V", "Inventories.onClose");
+        // the item stack tag (the loader adds the field to Beta's ItemStack: StackTags) and NBT copies
+        REDIRECTS.put("aan.n()Z", "ItemStacks.hasNbt");
+        REDIRECTS.put("aan.o()Lady;", "ItemStacks.getNbt");
+        REDIRECTS.put("aan.d(Lady;)V", "ItemStacks.setNbt");
+        REDIRECTS.put("aan.a(Lady;)Laan;", "ItemStacks.fromNbt");
+        REDIRECTS.put("aan.d Lady;", "ItemStacks.nbt");
+        REDIRECTS.put("gh.b()Lgh;", "Nbts.copy");
+        REDIRECTS.put("at.a(Lady;)[B", "Nbts.compress");
+        REDIRECTS.put("at.a([B)Lady;", "Nbts.decompress");
         // Forge's creative inventory lists: Beta has no creative inventory, so an override is never
         // missed; a mod's own call gets Forge's defaults
         REDIRECTS.put("pb.addCreativeItems(Ljava/util/ArrayList;)V", "Creative.block");

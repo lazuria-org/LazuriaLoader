@@ -156,4 +156,44 @@ final class ForgeFixture {
         out.put("PlainChest.class", chest.toByteArray());
         return out;
     }
+    /**
+     * {@code TagUser.use(stack, compound)}: the 1.2.5 item stack tag members, the tag field, an NBT
+     * copy and the compressed byte array round trip, each once.
+     */
+    static TreeMap<String, byte[]> tags() {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "TagUser", null, "java/lang/Object", null);
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "use", "(Laan;Lady;)V", null, null);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "aan", "n", "()Z", false);
+        m.visitInsn(Opcodes.POP);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "aan", "o", "()Lady;", false);
+        m.visitInsn(Opcodes.POP);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "aan", "d", "(Lady;)V", false);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, "aan", "a", "(Lady;)Laan;", false);
+        m.visitInsn(Opcodes.POP);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitFieldInsn(Opcodes.GETFIELD, "aan", "d", "Lady;");
+        m.visitInsn(Opcodes.POP);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitFieldInsn(Opcodes.PUTFIELD, "aan", "d", "Lady;");
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "ady", "b", "()Lgh;", false);
+        m.visitInsn(Opcodes.POP);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, "at", "a", "(Lady;)[B", false);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, "at", "a", "([B)Lady;", false);
+        m.visitInsn(Opcodes.POP);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        w.visitEnd();
+        TreeMap<String, byte[]> out = new TreeMap<>();
+        out.put("TagUser.class", w.toByteArray());
+        return out;
+    }
 }

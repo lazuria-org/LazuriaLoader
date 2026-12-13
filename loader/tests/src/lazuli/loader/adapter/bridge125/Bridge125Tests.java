@@ -164,6 +164,8 @@ public final class Bridge125Tests {
         }
         classes.putAll(Jars.read(apiJar("clientOfficial")));
         classes.putAll(translated);
+        StackTags tags = new StackTags(mappings("clientOfficial"));
+        classes.computeIfPresent(tags.target() + ".class", tags::transform);
         return new ClassLoader(Bridge125Tests.class.getClassLoader()) {
             @Override
             protected Class<?> findClass(String name) throws ClassNotFoundException {
@@ -278,6 +280,53 @@ public final class Bridge125Tests {
             named |= m.name.equals("m_92895068");
         }
         check(named, "a mod's openChest keeps the intermediary name the helper calls");
+    }
+
+    public static void testGivesItemStacksTheTag() throws Exception {
+        ClassLoader game = client(new TreeMap<>());
+        Game beta = new Game(mappings("clientOfficial"), game);
+        beta.staticField("C_81592558", "f_44428008");
+        String compound = "Lnet/minecraft/unmapped/C_74087615;";
+        Class<?> nbt = beta.type("C_74087615");
+        Class<?> stacks = game.loadClass("lazuli.loader.adapter.bridge125.api.era.ItemStacks");
+        Method setNbt = stacks.getMethod("setNbt", beta.type("C_88708284"), nbt);
+        Method getNbt = stacks.getMethod("getNbt", beta.type("C_88708284"));
+        Method putInt = beta.method("C_74087615", "m_20318863", "(Ljava/lang/String;I)V");
+        Method getInt = beta.method("C_74087615", "m_35587574", "(Ljava/lang/String;)I");
+        Object charge = nbt.getConstructor().newInstance();
+        putInt.invoke(charge, "charge", 7);
+        Object stack = beta.stack(1, 10);
+        setNbt.invoke(null, stack, charge);
+        Object saved = nbt.getConstructor().newInstance();
+        beta.method("C_88708284", "m_58480627", "(" + compound + ")" + compound).invoke(stack, saved);
+        Object loaded = stacks.getMethod("fromNbt", nbt).invoke(null, saved);
+        check(beta.sizeOf(loaded) == 10 && (Integer) getInt.invoke(getNbt.invoke(null, loaded), "charge") == 7,
+                "the tag is saved and loaded with the stack");
+        Object copy = beta.method("C_88708284", "m_73216943", "()Lnet/minecraft/unmapped/C_88708284;").invoke(stack);
+        Object half = beta.method("C_88708284", "m_67861752", "(I)Lnet/minecraft/unmapped/C_88708284;").invoke(stack, 5);
+        check(getNbt.invoke(null, copy) != charge && (Integer) getInt.invoke(getNbt.invoke(null, half), "charge") == 7,
+                "copy and split carry a copy of the tag");
+        Method matches = beta.method("C_88708284", "m_08870726", "(Lnet/minecraft/unmapped/C_88708284;)Z");
+        Object plain = beta.stack(1, 5);
+        check((Boolean) matches.invoke(stack, copy) == false && (Boolean) matches.invoke(stack, half),
+                "stacks match only with equal tags");
+        check(!(Boolean) matches.invoke(stack, plain), "a tagged stack does not match an untagged one");
+        ModTranslation.Result result = ModTranslation.translate(ForgeFixture.tags(), Collections.<String>emptyList(),
+                tiny(), "clientOfficial", mappings("clientOfficial"), game("clientOfficial")::get,
+                api("clientOfficial")::get);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        java.util.Set<String> calls = new java.util.TreeSet<>();
+        for (MethodNode m : fullNode(result.entries.get("TagUser.class")).methods) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode) {
+                    org.objectweb.asm.tree.MethodInsnNode call = (org.objectweb.asm.tree.MethodInsnNode) insn;
+                    calls.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+                }
+            }
+        }
+        check(calls.equals(new java.util.TreeSet<>(Arrays.asList("ItemStacks.hasNbt", "ItemStacks.getNbt",
+                "ItemStacks.setNbt", "ItemStacks.fromNbt", "ItemStacks.nbt", "Nbts.copy", "Nbts.compress",
+                "Nbts.decompress"))), "the tag members go to the bridge's helpers: " + calls);
     }
 
     public static void testRefusesAForgeHookBetaNeverCalls() throws Exception {

@@ -13,7 +13,7 @@ public final class Menus {
      * 1.2.5's {@code mergeItemStack}: moves as much of {@code stack} as fits into the menu's slots
      * {@code from} (inclusive) to {@code to} (exclusive), last slot first when {@code reverse}: first
      * onto stacks of the same item, then into the first empty slot. Returns whether anything moved.
-     * Item stacks carry no tag on Beta, so the tag comparison 1.2.5 makes always agrees.
+     * Stacks of the same item with different tags do not merge.
      */
     public static boolean moveItem(InventoryMenu menu, ItemStack stack, int from, int to, boolean reverse) {
         boolean moved = false;
@@ -23,7 +23,8 @@ public final class Menus {
                 InventorySlot slot = (InventorySlot) menu.slots.get(i);
                 ItemStack there = slot.getItem();
                 if (there != null && there.id == stack.id
-                        && (!stack.hasCustomData() || stack.getDamage() == there.getDamage())) {
+                        && (!stack.hasCustomData() || stack.getDamage() == there.getDamage())
+                        && ItemStacks.tagsEqual(stack, there)) {
                     int total = there.size + stack.size;
                     if (total <= stack.getMaxSize()) {
                         stack.size = 0;
