@@ -43,7 +43,27 @@ public final class ReflectNames {
                 // fall through to the name as written
             }
         }
-        return owner.getDeclaredField(name);
+        try {
+            return owner.getDeclaredField(name);
+        } catch (NoSuchFieldException absent) {
+            if (owner == Field.class && name.equals("modifiers")) {
+                return FinalFields.STAND_IN;
+            }
+            throw absent;
+        }
+    }
+
+    /** {@code Field.getInt}: through the {@code modifiers} stand-in, a field's flags ({@link FinalFields}). */
+    public static int getInt(Field field, Object target) throws IllegalAccessException {
+        return FinalFields.getInt(field, target);
+    }
+
+    public static void setInt(Field field, Object target, int value) throws IllegalAccessException {
+        FinalFields.setInt(field, target, value);
+    }
+
+    public static void set(Field field, Object target, Object value) throws IllegalAccessException {
+        FinalFields.set(field, target, value);
     }
 
     public static Field getField(Class<?> owner, String name) throws NoSuchFieldException {

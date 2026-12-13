@@ -11,8 +11,9 @@ import org.objectweb.asm.Opcodes;
  * Sends a class's reflective lookups by name ({@code Class.forName}, {@code ClassLoader.loadClass},
  * {@code Class.getDeclaredField}, {@code getField}, {@code getDeclaredMethod}, {@code getMethod})
  * and its reads of class names ({@code Class.getName}, {@code getSimpleName},
- * {@code StackTraceElement.getClassName}, {@code Field.getName}, {@code Method.getName}) and the classes it defines at run time
- * ({@code Unsafe.defineAnonymousClass}) to {@link ReflectNames}, which translates between official
+ * {@code StackTraceElement.getClassName}, {@code Field.getName}, {@code Method.getName}), its writes through
+ * {@code Field.modifiers} ({@code Field.getInt}, {@code setInt}, {@code set}: {@link FinalFields}) and the classes
+ * it defines at run time ({@code Unsafe.defineAnonymousClass}) to {@link ReflectNames}, which translates between official
  * and runtime names. Each call keeps its stack shape: an instance call becomes a static
  * call taking the receiver first.
  */
@@ -32,6 +33,9 @@ public final class ReflectRedirect implements ClassTransform {
         {"java/lang/StackTraceElement", "getClassName", "()Ljava/lang/String;", "virtual"},
         {"java/lang/reflect/Field", "getName", "()Ljava/lang/String;", "virtual"},
         {"java/lang/reflect/Method", "getName", "()Ljava/lang/String;", "virtual"},
+        {"java/lang/reflect/Field", "getInt", "(Ljava/lang/Object;)I", "virtual"},
+        {"java/lang/reflect/Field", "setInt", "(Ljava/lang/Object;I)V", "virtual"},
+        {"java/lang/reflect/Field", "set", "(Ljava/lang/Object;Ljava/lang/Object;)V", "virtual"},
         {"sun/misc/Unsafe", "defineAnonymousClass", "(Ljava/lang/Class;[B[Ljava/lang/Object;)Ljava/lang/Class;", "object"},
     };
 
