@@ -138,13 +138,16 @@ public final class Build {
         Path worldKit = compile("worldkit", cp(asm, spi), "loader/tools/worldkit/src");
         Map<String, byte[]> worldKitGame = gameHalf("worldkit-game", "loader/tools/worldkit/game", tools, cp(asm, spi,
                 launch, core, hooks, worldKit, named.get("client")), named.get("client"));
-        Path tests = compile("tests", cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon,
-                mlClient, hostSpi, worldKit), "loader/tests/src");
-        run(cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient, hostSpi, worldKit,
-                tests),
-                "lazuli.loader.tests.RunTests",
-                inter.get("server").toString(), inter.get("client").toString(), gen.resolve("lazuli-hooks-b1.7.3.tsv")
-                        .toString(), dep("game-client").toString(), dep("calamus").toString(), dep("game-server").toString());
+        // the 1.2.5 bridge: its adapter and its game-linked ModLoader API (classes/bridge125-game-NS.jar)
+        Path bridge = compile("bridge125", cp(asm, spi, mlCommon), "loader/adapters/bridge125/src");
+        Map<String, byte[]> bridgeGame = gameHalf("bridge125-game", "loader/adapters/bridge125/game", tools, cp(asm,
+                spi, named.get("client")), named.get("client"));
+        List<Path> testPath = cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient,
+                hostSpi, worldKit, bridge);
+        testPath.add(compile("tests", testPath, "loader/tests/src"));
+        run(testPath, "lazuli.loader.tests.RunTests", inter.get("server").toString(), inter.get("client").toString(),
+                gen.resolve("lazuli-hooks-b1.7.3.tsv").toString(), dep("game-client").toString(), dep("calamus")
+                        .toString(), dep("game-server").toString(), dep("calamus-125").toString(), out.toString());
         for (String side : Arrays.asList("server", "client")) {
             Path mixins = out.resolve("classes/mixin-" + side + "/lazuli/loader/host/ornithe");
             deleteTree(mixins);
@@ -160,18 +163,20 @@ public final class Build {
             }
             Map<String, byte[]> entries = new TreeMap<>();
             for (Path dir : Arrays.asList(spi, launch, core, hooks, host, jarmod, jarmodAgent, wideIds, mlCommon,
-                    out.resolve("classes/mixin-" + side))) {
+                    bridge, out.resolve("classes/mixin-" + side))) {
                 entries.putAll(tree(dir));
             }
             entries.putAll(tree(root.resolve("loader/host-ornithe/resources")));
             String services = "lazuli.loader.adapter.jarmod.JarModAdapter\n"
                     + "lazuli.loader.adapter.jarmodagent.JarModAgentAdapter\n"
-                    + "lazuli.loader.adapter.wideids.WideIdsAdapter\n";
+                    + "lazuli.loader.adapter.wideids.WideIdsAdapter\nlazuli.loader.adapter.bridge125.Bridge125Adapter\n";
             if (side.equals("server")) {
                 entries.putAll(unjar(ml));
                 services += "lazuli.loader.adapter.modloader.server.ServerAdapter\n";
             } else {
                 entries.putAll(tree(mlClient));
+                entries.putAll(bridgeGame);
+                entries.put("lazuli/bridge125/calamus-1.2.5.tiny", unjar(dep("calamus-125")).get("mappings/mappings.tiny"));
                 entries.putAll(tree(hostSpi));
                 entries.putAll(hostGame);
                 entries.putAll(tree(worldKit));
@@ -255,12 +260,8 @@ public final class Build {
     private static List<Path> cp(Object... parts) {
         List<Path> out = new ArrayList<>();
         for (Object part : parts) {
-            if (part instanceof Path) {
-                out.add((Path) part);
-            } else {
-                for (Object p : (List<?>) part) {
-                    out.add((Path) p);
-                }
+            for (Object p : part instanceof Path ? Arrays.asList(part) : (List<?>) part) {
+                out.add((Path) p);
             }
         }
         return out;

@@ -1,0 +1,146 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.Function;
+import lazuli.loader.spi.Mappings;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.commons.ClassRemapper;
+import org.objectweb.asm.commons.Remapper;
+
+/**
+ * One 1.2.5 mod archive translated for Beta 1.7.3: every class is first checked
+ * ({@link ReferenceCheck}), then, when nothing is refused, rewritten into runtime names. Resources
+ * are kept as they are. The result is a pure function of the archive, the mappings and the game.
+ */
+public final class ModTranslation {
+    /**
+     * The 1.2.5 {@code BaseMod} callbacks the bridge does not call yet. A mod class that overrides
+     * one is refused: its behaviour would silently be missing.
+     */
+    static final Set<String> UNBRIDGED_CALLBACKS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "addFuel", "addRenderer", "dispenseEntity", "generateNether", "generateSurface", "keyboardEvent",
+            "onItemPickup", "onTickInGame", "onTickInGUI", "receiveCustomPacket", "registerAnimation",
+            "renderInvBlock", "renderWorldBlock", "serverConnect", "serverDisconnect", "takenFromCrafting",
+            "takenFromFurnace")));
+
+    /** The translated entries, the archive's 1.2.5 mod classes, and the problems that refuse it. */
+    public static final class Result {
+        public final SortedMap<String, byte[]> entries;
+        public final List<String> modClasses;
+        public final SortedSet<String> problems;
+
+        Result(SortedMap<String, byte[]> entries, List<String> modClasses, SortedSet<String> problems) {
+            this.entries = entries;
+            this.modClasses = modClasses;
+            this.problems = problems;
+        }
+    }
+
+    private ModTranslation() {
+    }
+
+    /**
+     * @param entries the archive's entries (class files in 1.2.5 names)
+     * @param modClasses the root {@code mod_*} classes with the 1.2.5 {@code BaseMod} shape
+     * @param tiny the 1.2.5 Calamus gen2 file
+     * @param side {@code clientOfficial} or {@code serverOfficial}
+     * @param game a runtime game class's bytes, or {@code null}
+     * @param api a class of the bridge's ModLoader API by its runtime name, or {@code null}
+     */
+    public static Result translate(SortedMap<String, byte[]> entries, List<String> modClasses, InputStream tiny,
+            String side, Mappings mappings, Function<String, byte[]> game, Function<String, byte[]> api)
+            throws IOException {
+        Map<String, byte[]> classes = new TreeMap<>();
+        for (Map.Entry<String, byte[]> e : entries.entrySet()) {
+            if (e.getKey().endsWith(".class") && !e.getKey().startsWith("META-INF/")) {
+                classes.put(e.getKey().substring(0, e.getKey().length() - 6), e.getValue());
+            }
+        }
+        Era125Names names = new Era125Names(tiny, side, mappings, game, classes::get);
+        SortedSet<String> problems = new TreeSet<>();
+        for (Map.Entry<String, byte[]> e : classes.entrySet()) {
+            new ClassReader(e.getValue()).accept(new ReferenceCheck(names, game, api, problems), 0);
+        }
+        for (String mod : modClasses) {
+            for (String callback : overridden(classes.get(mod))) {
+                problems.add("bridge125.unbridged\t" + mod + "\toverrides the BaseMod callback " + callback
+                        + ", which the 1.2.5 bridge does not call yet");
+            }
+        }
+        SortedMap<String, byte[]> out = new TreeMap<>();
+        if (!problems.isEmpty()) {
+            return new Result(out, modClasses, problems);
+        }
+        Remapper remapper = remapper(names);
+        for (Map.Entry<String, byte[]> e : entries.entrySet()) {
+            String name = e.getKey().substring(0, Math.max(0, e.getKey().length() - 6));
+            if (!classes.containsKey(name)) {
+                out.put(e.getKey(), e.getValue());
+                continue;
+            }
+            ClassWriter writer = new ClassWriter(0);
+            new ClassReader(e.getValue()).accept(new ClassRemapper(writer, remapper), 0);
+            out.put(names.runtimeClass(name) + ".class", writer.toByteArray());
+        }
+        return new Result(out, modClasses, problems);
+    }
+
+    /** Game members a mod class names or overrides take their Beta names; the rest keep theirs. */
+    private static Remapper remapper(Era125Names names) {
+        return new Remapper(Opcodes.ASM9) {
+            @Override
+            public String map(String internalName) {
+                return names.runtimeClass(internalName);
+            }
+
+            @Override
+            public String mapMethodName(String owner, String name, String descriptor) {
+                if (name.startsWith("<")) {
+                    return name;
+                }
+                Era125Names.Member member = names.resolve(owner, name, descriptor, true);
+                return member == null ? name : names.runtime(member, true)[1];
+            }
+
+            @Override
+            public String mapFieldName(String owner, String name, String descriptor) {
+                Era125Names.Member member = names.resolve(owner, name, descriptor, false);
+                return member == null ? name : names.runtime(member, false)[1];
+            }
+        };
+    }
+
+    private static List<String> overridden(byte[] bytes) {
+        List<String> out = new ArrayList<>();
+        if (bytes == null) {
+            return out;
+        }
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String signature,
+                    String[] exceptions) {
+                if (UNBRIDGED_CALLBACKS.contains(name) && !out.contains(name)) {
+                    out.add(name);
+                }
+                return null;
+            }
+        }, ClassReader.SKIP_CODE);
+        return out;
+    }
+}

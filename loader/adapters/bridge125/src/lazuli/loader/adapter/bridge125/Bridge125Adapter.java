@@ -1,0 +1,156 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import lazuli.loader.adapter.modloader.ModArchives;
+import lazuli.loader.spi.Adapter;
+import lazuli.loader.spi.AdapterContext;
+import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.Claim;
+import lazuli.loader.spi.Environment;
+import lazuli.loader.spi.Lifecycle;
+import lazuli.loader.spi.LoaderException;
+import lazuli.loader.spi.Severity;
+import lazuli.loader.spi.Side;
+
+/**
+ * Minecraft 1.2.5 ModLoader mods on Beta 1.7.3 ({@code loader/docs/BRIDGE_125.md}). It claims a
+ * {@code mods/} archive whose root {@code mod_*} class has the 1.2.5 {@code BaseMod} shape, checks
+ * and translates it into runtime names ({@link ModTranslation}), puts the result on the class path,
+ * and starts the mods at {@code mod.init} through the relocated ModLoader API it ships. A reference
+ * the bridge cannot satisfy stops the boot before any game class loads.
+ */
+public final class Bridge125Adapter implements Adapter {
+    /** The 1.2.5 Calamus gen2 file the build packs into the loader archive. */
+    static final String TINY = "lazuli/bridge125/calamus-1.2.5.tiny";
+
+    @Override
+    public String id() {
+        return "bridge-1.2.5";
+    }
+
+    @Override
+    public int priority() {
+        return 400;
+    }
+
+    @Override
+    public Claim classify(Archive archive, Environment environment) {
+        boolean beta = environment.gameVersion().equals("b1.7.3");
+        return beta && archive.origin() == Archive.Origin.MODS && !modClasses(archive).isEmpty()
+                ? Claim.own("mod-1.2.5") : Claim.none();
+    }
+
+    /** The root {@code mod_*} classes with the 1.2.5 {@code BaseMod} shape, by name. */
+    static List<String> modClasses(Archive archive) {
+        List<String> out = new ArrayList<>();
+        for (String entry : archive.entries()) {
+            if (entry.startsWith("mod_") && entry.endsWith(".class") && entry.indexOf('/') < 0
+                    && ModArchives.baseMod125(archive, entry)) {
+                out.add(entry.substring(0, entry.length() - 6));
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public void configure(AdapterContext context) {
+        if (context.claimed().isEmpty()) {
+            return;
+        }
+        if (context.environment().side() != Side.CLIENT) {
+            throw context.diagnostics().fatal("bridge125.side", context.claimed().get(0).fileName(),
+                    "1.2.5 mods run in single player only for now; a server cannot load them yet");
+        }
+        String runtime = context.mappings().runtimeNamespace();
+        SortedMap<String, byte[]> api = nested("lazuli/bridge125/game-" + runtime + ".jar");
+        List<String> mods = new ArrayList<>();
+        int refused = 0;
+        for (Archive archive : context.claimed()) {
+            ModTranslation.Result result = translate(context, archive, api);
+            for (String problem : result.problems) {
+                String[] p = problem.split("\t", 3);
+                context.diagnostics().report(Severity.ERROR, p[0], archive.fileName() + "!" + p[1], p[2]);
+            }
+            refused += result.problems.isEmpty() ? 0 : 1;
+            if (result.problems.isEmpty()) {
+                context.classPath().add(context.derive(archive.fileName() + "@1.2.5>" + runtime, result.entries,
+                        archive));
+                mods.addAll(result.modClasses);
+                context.diagnostics().log(Severity.INFO, "translated " + archive.fileName() + " " + result.modClasses);
+            }
+        }
+        if (refused > 0) {
+            throw context.diagnostics().fatal("bridge125.refused", refused + " archive(s)",
+                    "1.2.5 mods use what Beta 1.7.3 or the bridge does not have; see the bridge125.* findings");
+        }
+        context.classPath().add(context.derive("bridge-1.2.5-api-" + runtime + ".jar", api));
+        context.events().on(Lifecycle.INIT, 0, e -> start(context, "load", mods));
+        context.events().on(Lifecycle.POST_INIT, 0, e -> start(context, "loaded", mods));
+    }
+
+    private static ModTranslation.Result translate(AdapterContext context, Archive archive,
+            SortedMap<String, byte[]> api) {
+        try (InputStream tiny = resource(TINY)) {
+            SortedMap<String, byte[]> entries = new TreeMap<>();
+            for (String entry : archive.entries()) {
+                entries.put(entry, archive.read(entry));
+            }
+            String side = context.environment().side() == Side.CLIENT ? "clientOfficial" : "serverOfficial";
+            return ModTranslation.translate(entries, modClasses(archive), tiny, side, context.mappings(),
+                    context::gameClassBytes, n -> api.get(n + ".class"));
+        } catch (IOException error) {
+            throw context.diagnostics().fatal("bridge125.read", archive.fileName(), error.toString());
+        }
+    }
+
+    /** Calls {@code Mods.load} or {@code Mods.loaded} of the API on the game class path. */
+    private static void start(AdapterContext context, String step, List<String> mods) {
+        try {
+            Class<?> type = Class.forName("lazuli.loader.adapter.bridge125.api.Mods", true,
+                    context.classPath().gameLoader());
+            if (step.equals("load")) {
+                type.getMethod(step, List.class, lazuli.loader.spi.Registries.class).invoke(null, mods,
+                        context.registries());
+            } else {
+                type.getMethod(step).invoke(null);
+            }
+        } catch (ReflectiveOperationException error) {
+            Throwable cause = error.getCause() == null ? error : error.getCause();
+            throw context.diagnostics().fatal("bridge125.start", String.valueOf(mods), cause.toString());
+        }
+    }
+
+    private static InputStream resource(String name) throws IOException {
+        InputStream in = Bridge125Adapter.class.getClassLoader().getResourceAsStream(name);
+        if (in == null) {
+            throw new IOException("the loader archive has no " + name);
+        }
+        return in;
+    }
+
+    /** The entries of an archive nested in the loader archive. */
+    private static SortedMap<String, byte[]> nested(String name) {
+        SortedMap<String, byte[]> entries = new TreeMap<>();
+        try (ZipInputStream zip = new ZipInputStream(resource(name))) {
+            for (ZipEntry entry; (entry = zip.getNextEntry()) != null;) {
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                for (int n; (n = zip.read(buffer)) > 0;) {
+                    bytes.write(buffer, 0, n);
+                }
+                entries.put(entry.getName(), bytes.toByteArray());
+            }
+        } catch (IOException error) {
+            throw new LoaderException("bridge125.archive", error.toString(), error);
+        }
+        return entries;
+    }
+}

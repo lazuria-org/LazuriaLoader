@@ -170,6 +170,18 @@ files = [
     "loader/adapters/modloader/server/src/lazuli/loader/adapter/modloader/server/Stats.java",
 ]
 
+[owner.bridge125]
+summary = "The 1.2.5 bridge: 1.2.5 ModLoader mods translated onto Beta 1.7.3 and its relocated ModLoader API"
+files = [
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/BaseMod.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModLoader.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Mods.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Bridge125Adapter.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Era125Names.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ModTranslation.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ReferenceCheck.java",
+]
+
 [owner.wideids]
 summary = "Wide block ids: storage, transforms and the wide-id channel"
 files = [

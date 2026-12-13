@@ -27,7 +27,7 @@ public final class ModArchives {
         List<String> out = new ArrayList<>();
         for (String entry : archive.entries()) {
             if (entry.startsWith("mod_") && entry.endsWith(".class") && entry.indexOf('/') < 0
-                    && !laterShape(archive, entry)) {
+                    && !baseMod125(archive, entry)) {
                 out.add(entry.substring(0, entry.length() - 6));
             }
         }
@@ -72,7 +72,12 @@ public final class ModArchives {
         }
     }
 
-    private static boolean laterShape(Archive archive, String entry) {
+    /**
+     * Whether a root {@code mod_*} class has the 1.2.5 ModLoader/Forge {@code BaseMod} shape: it
+     * declares {@code load()V} and {@code getVersion()Ljava/lang/String;}. Such archives are the
+     * 1.2.5 bridge's; every other {@code mod_*} class is a Beta ModLoader mod.
+     */
+    public static boolean baseMod125(Archive archive, String entry) {
         boolean[] found = new boolean[2];
         try {
             new ClassReader(archive.read(entry)).accept(new ClassVisitor(Opcodes.ASM9) {

@@ -1,0 +1,251 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.SortedSet;
+import java.util.function.Function;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.Handle;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
+
+/**
+ * Proves, before anything is rewritten, that every class and member a 1.2.5 mod class names exists
+ * where the bridge sends it: in the mod archive, in Beta 1.7.3 (through Calamus gen2 intermediary),
+ * in the bridge's relocated ModLoader API, or in the JDK. Anything else is a problem, one line
+ * {@code <code>\t<class>\t<message>}:
+ *
+ * <ul>
+ *   <li>{@code bridge125.missing-class}: a 1.2.5 game class Beta 1.7.3 does not have;
+ *   <li>{@code bridge125.missing-member}: a 1.2.5 member Beta 1.7.3 does not have;
+ *   <li>{@code bridge125.unbridged}: a ModLoader API member the bridge does not provide yet;
+ *   <li>{@code bridge125.library}: a class that is none of the above (the Forge 1.2.5 API, another mod).
+ * </ul>
+ */
+final class ReferenceCheck extends ClassVisitor {
+    private final Era125Names names;
+    private final Function<String, byte[]> game;
+    private final Function<String, byte[]> api;
+    private final SortedSet<String> problems;
+    private final java.util.Map<String, byte[]> jdkClasses = new java.util.HashMap<>();
+    private String self;
+
+    ReferenceCheck(Era125Names names, Function<String, byte[]> game, Function<String, byte[]> api,
+            SortedSet<String> problems) {
+        super(Opcodes.ASM9);
+        this.names = names;
+        this.game = game;
+        this.api = api;
+        this.problems = problems;
+    }
+
+    @Override
+    public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+        self = name;
+        if (superName != null) {
+            type(superName);
+        }
+        for (String parent : interfaces) {
+            type(parent);
+        }
+    }
+
+    @Override
+    public FieldVisitor visitField(int access, String name, String desc, String signature, Object value) {
+        desc(desc);
+        return null;
+    }
+
+    @Override
+    public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+        desc(desc);
+        return new MethodVisitor(Opcodes.ASM9) {
+            @Override
+            public void visitTypeInsn(int opcode, String type) {
+                type(type);
+            }
+
+            @Override
+            public void visitFieldInsn(int opcode, String owner, String member, String fieldDesc) {
+                member(owner, member, fieldDesc, false);
+            }
+
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String member, String methodDesc, boolean itf) {
+                member(owner, member, methodDesc, true);
+            }
+
+            @Override
+            public void visitLdcInsn(Object value) {
+                if (value instanceof Type) {
+                    desc(((Type) value).getDescriptor());
+                }
+            }
+
+            @Override
+            public void visitMultiANewArrayInsn(String arrayDesc, int dimensions) {
+                desc(arrayDesc);
+            }
+
+            @Override
+            public void visitTryCatchBlock(org.objectweb.asm.Label start, org.objectweb.asm.Label end,
+                    org.objectweb.asm.Label handler, String type) {
+                if (type != null) {
+                    type(type);
+                }
+            }
+
+            @Override
+            public void visitInvokeDynamicInsn(String member, String indyDesc, Handle bootstrap, Object... args) {
+                problems.add("bridge125.library\t" + self + "\tuses invokedynamic, which no 1.2.5 mod was built with");
+            }
+        };
+    }
+
+    private void desc(String desc) {
+        Era125Names.remapDesc(desc, n -> {
+            type(n);
+            return n;
+        });
+    }
+
+    /** Whether a class (or an array's element class) is reachable; reports it when not. */
+    private boolean type(String name) {
+        String element = name.startsWith("[") ? Type.getType(name).getElementType().getInternalName() : name;
+        if (name.startsWith("[") && Type.getType(name).getElementType().getSort() != Type.OBJECT) {
+            return true;
+        }
+        if (names.inArchive(element) || Era125Names.API.containsKey(element) || jdk(element) != null) {
+            return true;
+        }
+        String inter = names.intermediary(element);
+        if (inter != null && game.apply(names.runtimeClass(element)) != null) {
+            return true;
+        }
+        problems.add(inter != null
+                ? "bridge125.missing-class\t" + self + "\tnames the 1.2.5 class " + element + " (" + inter
+                        + "), which Beta 1.7.3 does not have"
+                : "bridge125.library\t" + self + "\tnames " + element
+                        + ", which is not in the mod archive, the game, the bridge's ModLoader API or the JDK");
+        return false;
+    }
+
+    private void member(String owner, String name, String desc, boolean method) {
+        boolean known = type(owner);
+        desc(desc);
+        if (!known || exists(owner, name, desc, method)) {
+            return;
+        }
+        String shown = owner + "." + name + (method ? desc : " " + desc);
+        if (Era125Names.API.containsKey(owner)) {
+            problems.add("bridge125.unbridged\t" + self + "\tcalls the ModLoader API " + shown
+                    + ", which the 1.2.5 bridge does not provide yet");
+            return;
+        }
+        Era125Names.Member m = names.resolve(owner, name, desc, method);
+        problems.add("bridge125.missing-member\t" + self + "\tuses the 1.2.5 member " + shown
+                + (m == null ? "" : " (" + m.owner + "." + m.name + ")") + ", which Beta 1.7.3 does not have");
+    }
+
+    private boolean exists(String owner, String name, String desc, boolean method) {
+        if (names.inArchive(owner)) {
+            if (declares(names.archiveBytes(owner), name, desc, method)) {
+                return true;
+            }
+            if (name.equals("<init>")) {
+                return false;
+            }
+            for (String parent : names.parents(owner)) {
+                if (exists(parent, name, desc, method)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        Era125Names.Member m = name.startsWith("<") ? null : names.resolve(owner, name, desc, method);
+        String[] target = m != null ? names.runtime(m, method)
+                : new String[] {names.runtimeClass(owner), name, names.runtimeDesc(desc)};
+        return name.equals("<init>") ? declares(bytes(target[0]), name, target[2], true)
+                : has(target[0], target[1], target[2], method, 0);
+    }
+
+    /** Whether a runtime class (game, API or JDK) or one of its parents declares the member. */
+    private boolean has(String owner, String name, String desc, boolean method, int depth) {
+        byte[] bytes = bytes(owner);
+        if (bytes == null || depth > 64) {
+            return false;
+        }
+        if (declares(bytes, name, desc, method)) {
+            return true;
+        }
+        ClassReader reader = new ClassReader(bytes);
+        if (reader.getSuperName() != null && has(reader.getSuperName(), name, desc, method, depth + 1)) {
+            return true;
+        }
+        for (String parent : reader.getInterfaces()) {
+            if (has(parent, name, desc, method, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private byte[] bytes(String runtimeName) {
+        byte[] bytes = game.apply(runtimeName);
+        if (bytes == null) {
+            bytes = api.apply(runtimeName);
+        }
+        return bytes == null ? jdk(runtimeName) : bytes;
+    }
+
+    private static boolean declares(byte[] bytes, String name, String desc, boolean method) {
+        if (bytes == null) {
+            return false;
+        }
+        boolean[] found = new boolean[1];
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public FieldVisitor visitField(int access, String n, String d, String s, Object v) {
+                found[0] |= !method && n.equals(name) && d.equals(desc);
+                return null;
+            }
+
+            @Override
+            public MethodVisitor visitMethod(int access, String n, String d, String s, String[] e) {
+                found[0] |= method && n.equals(name) && d.equals(desc);
+                return null;
+            }
+        }, ClassReader.SKIP_CODE);
+        return found[0];
+    }
+
+    /** A JDK class file ({@code java/} and {@code javax/} only), or {@code null}. */
+    private byte[] jdk(String name) {
+        if (!name.startsWith("java/") && !name.startsWith("javax/")) {
+            return null;
+        }
+        if (!jdkClasses.containsKey(name)) {
+            jdkClasses.put(name, readJdk(name));
+        }
+        return jdkClasses.get(name);
+    }
+
+    private static byte[] readJdk(String name) {
+        try (InputStream in = ClassLoader.getSystemResourceAsStream(name + ".class")) {
+            if (in == null) {
+                return null;
+            }
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            for (int n; (n = in.read(buffer)) > 0;) {
+                out.write(buffer, 0, n);
+            }
+            return out.toByteArray();
+        } catch (IOException error) {
+            return null;
+        }
+    }
+}
