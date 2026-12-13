@@ -4,7 +4,8 @@ import java.io.PrintStream;
 
 /**
  * A lazuli-loader client with no window that joins a host ({@code accept.server}, {@code accept.port}) as
- * {@code accept.player} once the file {@code accept.connect} exists (when set), walks to {@code accept.stand},
+ * {@code accept.player} once the file {@code accept.connect} exists (when set), or plays the single-player world
+ * {@code accept.world} (seed {@code accept.seed}) when that is set, walks to {@code accept.stand},
  * stays {@code accept.ticks} ticks in the world, writes its view of the trace box to {@code accept.blocks}, then
  * quits. Its actions and trace come from the loader's proof hooks ({@code lazuli.loader.host.script},
  * {@code host.trace}). Written in Feather names and remapped to the client's official names.
@@ -24,6 +25,14 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
     @Override
     public void tick() {
         super.tick();
+        String solo = System.getProperty("accept.world");
+        if ((world == null || player == null) && solo != null) {
+            if (++waiting == 40) {
+                interactionManager = new net.minecraft.client.SurvivalInteractionManager(this);
+                startGame(solo, solo, Long.getLong("accept.seed", 0L));
+            }
+            return;
+        }
         if (world == null || player == null) {
             String connect = System.getProperty("accept.connect");
             if (waiting == 0 && connect != null && !new java.io.File(connect).exists()) {
@@ -55,6 +64,7 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         }
         if (inWorld >= ticks) {
             dumpBlocks();
+            probeBlocks();
             OUT.println("GUEST done " + inWorld);
             if (getNetworkHandler() != null) {
                 getNetworkHandler().sendPacketAndDisconnect(new net.minecraft.network.packet.DisconnectPacket("Quitting"));
@@ -130,6 +140,16 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
             java.nio.file.Files.write(java.nio.file.Paths.get(file), out.toString().getBytes("UTF-8"));
         } catch (java.io.IOException error) {
             OUT.println("GUEST could not write " + file + ": " + error);
+        }
+    }
+
+    /** {@code GUEST block <id> <class> <translated name>} for each id of {@code accept.probe-blocks}. */
+    private static void probeBlocks() {
+        String ids = System.getProperty("accept.probe-blocks");
+        for (String id : ids == null ? new String[0] : ids.split(",")) {
+            net.minecraft.block.Block block = net.minecraft.block.Block.BY_ID[Integer.parseInt(id.trim())];
+            OUT.println("GUEST block " + id.trim() + " " + (block == null ? "none" : block.getClass().getName() + " "
+                    + net.minecraft.locale.Language.getInstance().translate(block.getTranslationKey() + ".name")));
         }
     }
 

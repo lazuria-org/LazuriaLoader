@@ -429,6 +429,7 @@ files = [
     "loader/tests/accept/modloader/LzBoxScreen.java",
     "loader/tests/accept/modloader/mod_LzMl.java",
     "loader/tests/accept/runner/lazuli/loader/accept/AcceptInputs.java",
+    "loader/tests/accept/runner/lazuli/loader/accept/Bridge125Solo.java",
     "loader/tests/accept/runner/lazuli/loader/accept/FixtureBuild.java",
     "loader/tests/accept/runner/lazuli/loader/accept/MixedHost.java",
     "loader/tests/accept/runner/lazuli/loader/accept/Peer.java",

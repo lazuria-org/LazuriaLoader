@@ -17,6 +17,9 @@ import javax.tools.ToolProvider;
  * java loader/tests/accept/MixedHostAcceptance.java
  * </pre>
  *
+ * <p>{@code MixedHostAcceptance.java bridge125-solo [1.2.5 mods folder]} runs the 1.2.5 bridge's single-player
+ * acceptance instead ({@code Bridge125Solo}).
+ *
  * <p>This single-file JDK 21 entry compiles the runner ({@code runner/}) into {@code target/loader/accept}
  * and runs {@code lazuli.loader.accept.MixedHost} in this JVM. Inputs are listed in {@code AcceptInputs}.
  */
@@ -43,8 +46,10 @@ public final class MixedHostAcceptance {
         }
         try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()},
                 MixedHostAcceptance.class.getClassLoader())) {
-            loader.loadClass("lazuli.loader.accept.MixedHost").getMethod("main", Path.class, String[].class)
-                    .invoke(null, root, args);
+            boolean solo = args.length > 0 && args[0].equals("bridge125-solo");
+            String main = solo ? "lazuli.loader.accept.Bridge125Solo" : "lazuli.loader.accept.MixedHost";
+            loader.loadClass(main).getMethod("main", Path.class, String[].class)
+                    .invoke(null, root, solo ? java.util.Arrays.copyOfRange(args, 1, args.length) : args);
         } catch (java.lang.reflect.InvocationTargetException error) {
             System.err.println("mixed host acceptance: FAILED");
             throw error.getCause() instanceof Exception ? (Exception) error.getCause() : error;
