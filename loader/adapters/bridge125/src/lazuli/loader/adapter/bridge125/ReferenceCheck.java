@@ -163,7 +163,7 @@ final class ReferenceCheck extends ClassVisitor {
             return;
         }
         String shown = owner + "." + name + (method ? desc : " " + desc);
-        String[] helper = Era125Members.redirect(names, owner, name, desc, method);
+        String[] helper = Era125Members.redirect(names, opcode, owner, name, desc);
         if (helper != null) {
             String target = names.runtimeDesc(Era125Members.helperDesc(helper[2], desc, opcode));
             if (!declares(api.apply(helper[0]), helper[1], target, true)) {

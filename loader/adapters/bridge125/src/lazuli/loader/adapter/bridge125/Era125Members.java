@@ -36,9 +36,13 @@ final class Era125Members {
         REDIRECTS.put("adz.a()I", "Tesselators.end");
         // Forge's EntityPlayer.openGui: the mod's IGuiHandler builds the screen and the client shows it
         REDIRECTS.put("yw.openGui(LBaseMod;ILxd;III)V", "Guis.openGui");
+        // Forge's creative inventory lists: Beta has no creative inventory, so an override is never
+        // missed; a mod's own call gets Forge's defaults
+        REDIRECTS.put("pb.addCreativeItems(Ljava/util/ArrayList;)V", "Creative.block");
+        REDIRECTS.put("yr.addCreativeItems(Ljava/util/ArrayList;)V", "Creative.item");
         String[] hooks = {
             // Block
-            "addCreativeItems(Ljava/util/ArrayList;)V", "beginLeavesDecay(Lxd;III)V", "blockStrength(Lxd;Lyw;III)F",
+            "beginLeavesDecay(Lxd;III)V", "blockStrength(Lxd;Lyw;III)F",
             "blockStrength(Lyw;I)F", "canBeReplacedByLeaves(Lxd;III)Z", "canCreatureSpawn(Lacf;Lxd;III)Z",
             "canHarvestBlock(Lyw;I)Z", "canSilkHarvest(Lxd;Lyw;IIII)Z", "canSustainLeaves(Lxd;III)Z",
             "getBedDirection(Lali;III)I", "getBedSpawnPosition(Lxd;IIILyw;)Luh;",
@@ -79,17 +83,20 @@ final class Era125Members {
     }
 
     /**
-     * The helper {@code {owner, name}} a member reference (1.2.5 names) goes to, found through the
-     * owner's parents, or {@code null} when the bridge has none.
+     * The helper {@code {owner, name, declaring class}} a member reference (1.2.5 names) goes to,
+     * found through the owner's parents, or {@code null} when the bridge has none. A {@code super}
+     * call goes to the helper's {@code <name>Super}, which skips the receiver's own override.
      */
-    static String[] redirect(Era125Names names, String owner, String name, String desc, boolean method) {
+    static String[] redirect(Era125Names names, int opcode, String owner, String name, String desc) {
+        boolean method = opcode >= org.objectweb.asm.Opcodes.INVOKEVIRTUAL;
         String found = declaringKey(names, owner, method ? name + desc : name + " " + desc, 0);
         if (found == null) {
             return null;
         }
         String helper = REDIRECTS.get(found);
         int dot = helper.indexOf('.');
-        return new String[] {HELPERS + helper.substring(0, dot), helper.substring(dot + 1),
+        String suffix = opcode == org.objectweb.asm.Opcodes.INVOKESPECIAL ? "Super" : "";
+        return new String[] {HELPERS + helper.substring(0, dot), helper.substring(dot + 1) + suffix,
             found.substring(0, found.indexOf('.'))};
     }
 

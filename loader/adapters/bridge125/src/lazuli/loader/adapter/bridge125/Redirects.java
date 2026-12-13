@@ -22,7 +22,7 @@ final class Redirects extends ClassVisitor {
         return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, name, desc, signature, exceptions)) {
             @Override
             public void visitMethodInsn(int opcode, String owner, String member, String methodDesc, boolean itf) {
-                String[] helper = name(owner, member, methodDesc, true);
+                String[] helper = name(opcode, owner, member, methodDesc);
                 if (helper == null) {
                     super.visitMethodInsn(opcode, owner, member, methodDesc, itf);
                 } else {
@@ -33,7 +33,7 @@ final class Redirects extends ClassVisitor {
 
             @Override
             public void visitFieldInsn(int opcode, String owner, String member, String fieldDesc) {
-                String[] helper = name(owner, member, fieldDesc, false);
+                String[] helper = name(opcode, owner, member, fieldDesc);
                 if (helper == null) {
                     super.visitFieldInsn(opcode, owner, member, fieldDesc);
                 } else {
@@ -45,10 +45,10 @@ final class Redirects extends ClassVisitor {
     }
 
     /** The helper of a reference to a game member Beta lacks, or {@code null}. */
-    private String[] name(String owner, String member, String desc, boolean method) {
+    private String[] name(int opcode, String owner, String member, String desc) {
         if (member.startsWith("<") || owner.startsWith("[")) {
             return null;
         }
-        return Era125Members.redirect(names, owner, member, desc, method);
+        return Era125Members.redirect(names, opcode, owner, member, desc);
     }
 }

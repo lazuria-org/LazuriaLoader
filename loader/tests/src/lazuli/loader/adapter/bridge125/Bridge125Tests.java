@@ -221,6 +221,25 @@ public final class Bridge125Tests {
                 game("intermediary")::get, api("intermediary")::get);
         check(String.join("\n", result.problems).contains("bridge125.unhooked\tHookBlock\toverrides the Forge 1.2.5 hook "
                 + "getBlockDropped"), "an override Beta would never call is refused: " + result.problems);
+        check(result.problems.size() == 1, "addCreativeItems is not refused (Beta has no creative inventory): "
+                + result.problems);
+        TreeMap<String, byte[]> creative = ForgeFixture.hook();
+        ClassNode block = fullNode(creative.get("HookBlock.class"));
+        block.methods.removeIf(m -> m.name.equals("getBlockDropped"));
+        ClassWriter writer = new ClassWriter(0);
+        block.accept(writer);
+        creative.put("HookBlock.class", writer.toByteArray());
+        ModTranslation.Result ok = ModTranslation.translate(creative, Collections.<String>emptyList(), tiny(),
+                "clientOfficial", mappings("intermediary"), game("intermediary")::get, api("intermediary")::get);
+        check(ok.problems.isEmpty(), "nothing refused: " + ok.problems);
+        boolean toSuper = false;
+        for (MethodNode m : fullNode(ok.entries.get("HookBlock.class")).methods) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+                toSuper |= insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                        && ((org.objectweb.asm.tree.MethodInsnNode) insn).name.equals("blockSuper");
+            }
+        }
+        check(toSuper, "super.addCreativeItems goes to Forge's default, not back to the override");
     }
 
     private static ClassNode fullNode(byte[] bytes) {
