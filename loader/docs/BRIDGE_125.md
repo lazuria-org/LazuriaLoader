@@ -1,19 +1,21 @@
 # The 1.2.5 bridge (`bridge-1.2.5`)
 
-A Minecraft 1.2.5 ModLoader mod dropped in `mods/` runs on the Beta 1.7.3 client: the loader
-translates its classes to Beta's names when the game starts, or stops the game and tells you exactly
-which 1.2.5 class or method Beta does not have. This page lists what translates, what the bridge
-provides in place of ModLoader 1.2.5, and what each refusal means.
+A Minecraft 1.2.5 ModLoader or Forge mod dropped in `mods/` runs on the Beta 1.7.3 client: the
+loader translates its classes to Beta's names when the game starts, or stops the game and tells you
+exactly which 1.2.5 class, member or API Beta or the bridge does not have. This page lists what
+translates, what the bridge provides in place of ModLoader 1.2.5 and Forge 1.2.5, and what each
+refusal means.
 
 ## Quick reference
 
 | Question | Answer |
 | --- | --- |
-| Which archives? | A `mods/` archive with a `mod_*` class, in any package as Forge 1.2.5 finds them, that declares or inherits from a class of the same archive `load()` and `getVersion()` (the 1.2.5 `BaseMod` shape). Beta ModLoader mods declare `Version()` and stay with the `modloader` adapter. |
+| Which archives? | A `mods/` archive with a `mod_*` class, in any package as Forge 1.2.5 finds them, that declares `load()` and `getVersion()` (the 1.2.5 `BaseMod` shape), itself or through a parent class of the same archive. Beta ModLoader mods declare `Version()` and stay with the `modloader` adapter. |
 | Which side? | The client (single player). A server with a 1.2.5 mod stops at boot: `bridge125.side`. |
 | How are names found? | Calamus gen2 intermediary, shared by both versions (below). |
-| What runs the mod? | The bridge's own `BaseMod` and `ModLoader` (below), not ModLoader 1.2.5. |
-| What if something is missing? | The boot stops before the first game class loads, with one finding per missing reference. |
+| What runs the mod? | The bridge's own `BaseMod`, `ModLoader` and part of Forge 1.2.5's API (below), not ModLoader or Forge themselves. |
+| What if something is missing? | The game stops before the first game class loads, with one finding per missing reference. |
+| Several 1.2.5 archives? | Each sees the others' classes (BuildCraft modules name BuildCraft core's), and translates only its own. |
 | Adapter priority | 400, after `modloader` (200). |
 
 ## How a 1.2.5 name becomes a Beta name
@@ -33,8 +35,10 @@ pb.a_(I)I                                     m_79262324(I)I                    
 | A game class Beta also has | its Beta class in the runtime namespace |
 | A game field or method Beta also has, by intermediary name and descriptor | the Beta member, found through the class that declares it |
 | A mod method that overrides a shared game method | renamed with it, so Beta's own code calls the override |
-| A class of the mod archive | unchanged |
+| A game member the bridge redirects (below) | a static call of the bridge's helper, receiver first |
+| A class of the mod archive, or of another 1.2.5 archive | unchanged |
 | `BaseMod`, `ModLoader` | `lazuli/loader/adapter/bridge125/api/BaseMod`, `.../api/ModLoader` |
+| A Forge 1.2.5 class `forge/<name>` | `lazuli/loader/adapter/bridge125/api/forge/<name>`, when the bridge provides it |
 | A JDK class (`java/`, `javax/`) or a library the game ships (LWJGL, JInput, the sound system) | unchanged |
 
 The 1.2.5 class hierarchy is not read from a 1.2.5 JAR: a shared class's parents are Beta's. A
@@ -50,49 +54,90 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | 1.2.5 API | On Beta 1.7.3 |
 | --- | --- |
 | `BaseMod.load()`, `getVersion()`, `modsLoaded()`, `getName()`, `getPriorities()` | called as ModLoader 1.2.5 calls them |
-| `ModLoader.registerBlock(Block)`, `registerBlock(Block, Class)` | the block's item, of the mod's class when given |
-| `ModLoader.addName(Object, String)` | `<translation key>.name` in the game's language table |
-| `ModLoader.addRecipe`, `addShapelessRecipe` | the game's crafting manager |
-| `ModLoader.addSmelting(int, ItemStack)` | the game's smelting table |
+| `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per game tick while a world is open; `false` ends the hook |
+| `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, the first mod's nonzero answer (site `item.fuel`) |
+| `BaseMod.takenFromFurnace(player, stack)` | each mod, from the furnace's output slot (site `item.smelted`) |
+| `ModLoader.registerBlock`, `addName`, `addRecipe`, `addShapelessRecipe`, `addSmelting` | the game's block item, language, crafting and smelting tables |
+| `ModLoader.addLocalization(key, value)`, `(key, "en_US", value)` | the game's language table (Beta has en_US only) |
+| `ModLoader.registerTileEntity(type, id)`, `(type, id, renderer)`, `registerEntityID(type, name, id)` | the registry facade, which registers them in the game; the renderer joins the game's TileEntity renderers |
+| `ModLoader.getMinecraftInstance()`, `openGUI(player, screen)`, `throwException(...)` | the client, its screen, the mod's error |
 | `ModLoader.getLogger()`, `getLoadedMods()`, `isModLoaded(String)` | as in ModLoader 1.2.5 |
+| `forge.NetworkMod` | the mod base; single player receives no packets |
+| `forge.Configuration`, `forge.Property` | Forge's file format and id rule; block ids inside Beta's range (below) |
+| `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler` | as Forge 3.3.8.152 |
+| `forge.oredict.OreDictionary` | Forge's names, numbers and handler replay |
+| `forge.IGuiHandler`, `IOreHandler`, `IConnectionHandler`, `IPacketHandler`, `ISidedInventory` | the interfaces |
+
+Redirected game members (`Era125Members`):
+
+| 1.2.5 member | What runs |
+| --- | --- |
+| `Tesselator.end()` returning `int` (Beta's returns nothing) | Beta's `end()`, returning the drawn buffer size in bytes as 1.2.5 does |
+| Forge's `EntityPlayer.openGui(mod, id, world, x, y, z)` | the mod's `IGuiHandler` builds the screen for the client's player, and the client shows it |
+| Forge's `Block.addCreativeItems`, `Item.addCreativeItems` | the receiver's own override, else Forge's default; a `super` call gets the default |
 
 Lifecycle: at `mod.init` each mod class is constructed and its `load()` runs, archives in discovery
 order and each archive's `mod_*` classes by name; at `mod.post-init` each mod's `modsLoaded()` runs.
-The blocks and items a mod adds are recorded in the registry facade, owned
-`bridge-1.2.5:<mod class>`.
+The blocks and items a mod adds, and its TileEntities and entities, are recorded in the registry
+facade, owned `bridge-1.2.5:<mod class>`.
+
+**Block ids** are chosen in one place, `api/Ids`, which the loader's id plan takes over once it
+exists: Forge's rule (the default when free, else the highest free id) inside Beta's 0 to 255. A
+default above 255 takes a free Beta id and logs it; the id is saved in the mod's configuration like
+any id Forge picks. A configured id above 255 stops the game (`bridge125.block-id`), naming the key:
+no world is written with a cut-short id.
 
 ## Refusals
 
-Every refusal is an `ERROR` finding in `lazuli-loader-report.tsv` with the subject
-`<archive>!<class>`, followed by the fatal `bridge125.refused`. Nothing of a refused archive is
-translated.
+Every refusal is an `ERROR` finding in the loader's log and report with the subject
+`<archive>!<class>`, followed by the fatal `bridge125.refused`, and the game stops. Nothing of a
+refused archive is translated.
 
 | Code | Means | Example message |
 | --- | --- | --- |
 | `bridge125.missing-class` | a 1.2.5 game class Beta 1.7.3 does not have | `names the 1.2.5 class aic (net/minecraft/unmapped/C_...), which Beta 1.7.3 does not have` |
 | `bridge125.missing-member` | a 1.2.5 field or method Beta 1.7.3 does not have | `uses the 1.2.5 member yr.bx Lyr; (...C_98888256.f_01382254), which Beta 1.7.3 does not have` |
-| `bridge125.unbridged` | a ModLoader method, or an overridden `BaseMod` callback, the bridge does not provide yet | `calls the ModLoader API ModLoader.addOverride(...)I, which the 1.2.5 bridge does not provide yet` |
-| `bridge125.library` | a class that is not in the archive, the game, the bridge or the JDK (the Forge 1.2.5 API, another mod) | `names forge/MinecraftForge, which is not in the mod archive, ...` |
+| `bridge125.unbridged` | a ModLoader or Forge class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/MinecraftForgeClient, which the 1.2.5 bridge does not provide yet` |
+| `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getBlockDropped`, `getTextureFile`, `canUpdate`, ...): Beta never calls it | `overrides the Forge 1.2.5 hook getBlockDropped(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
+| `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod, FML) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
 | `bridge125.side` | a 1.2.5 mod on a server | |
 
-An overridden callback is refused rather than ignored: a mod whose `generateSurface` or
-`onTickInGame` never runs would load and quietly behave differently.
+An overridden callback or Forge hook is refused rather than ignored: a mod whose `generateSurface`
+or `getBlockDropped` never runs would load and quietly behave differently. Two refusals happen in
+the running game instead, because they depend on a value: a configured block id above 255
+(`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
 
 ## Known limits
 
-- **Block ids** stay in Beta's 1 to 255 range; the core's `ids.remap` handles ids above it as for any mod.
+- **Textures**: `ModLoader.addOverride`, Forge's `ITextureProvider` and `getTextureFile` are
+  refused; a mod that uses terrain sprite indices works.
+- **Rendering**: `getUniqueBlockModelID`, `renderWorldBlock`, `renderInvBlock` are refused.
+- **Item stack NBT** and 1.2.5-only vanilla content (blocks, items, classes Beta lacks) are refused.
 - **Reflection by name** (`Class.forName("pb")`) is not translated.
-- **Textures** (`ModLoader.addOverride`) are refused; a mod that uses terrain sprite indices works.
+- **Single player only.** On a multiplayer server a 1.2.5 mod is not told of the connection
+  (`IConnectionHandler`) and receives no packets.
 - **The player's own Beta ModLoader** also scans `mods/` for `mod_*` classes; a pack with both is
   not tested yet.
-- **Single player only**, and not yet run in a live client: the tests load the official Beta client
-  classes and run the mod through the game's own block, item, crafting, smelting and language code.
+
+## Live check
+
+The tests run the fixture mods through the official Beta client classes. The single-player
+acceptance runs them in a live headless client:
+
+```text
+java loader/build/Build.java check
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo                 # the fixture mod plays a world
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods>    # the game stops with the findings
+```
+
+It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`).
 
 ## Where the code is
 
 | Part | Path |
 | --- | --- |
-| Adapter, name mapping, reference check, translation | `loader/adapters/bridge125/src/` |
-| Relocated `BaseMod`, `ModLoader` and the mod starter (built against the game) | `loader/adapters/bridge125/game/` |
+| Adapter, name mapping, reference check, member redirects, translation | `loader/adapters/bridge125/src/` |
+| Relocated `BaseMod`, `ModLoader`, the Forge API, the helpers and the mod starter (built against the game) | `loader/adapters/bridge125/game/` |
 | Test mod, written in 1.2.5 names against compile-only shapes | `loader/tests/fixtures/mod125/` |
-| Tests | `loader/tests/src/lazuli/loader/adapter/bridge125/` |
+| Tests (the Forge fixture is written as bytecode) | `loader/tests/src/lazuli/loader/adapter/bridge125/` |
+| Single-player acceptance | `loader/tests/accept/runner/lazuli/loader/accept/Bridge125Solo.java` |
