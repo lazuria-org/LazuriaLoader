@@ -117,9 +117,12 @@ final class ChunkView implements ChunkPacing.Link {
     @Override
     public int waiting() {
         int count = 0;
-        for (Object o : (List<?>) Access.connection_delayed_send_queue(guest.connection)) {
-            if (((Packet) o).getId() != guest.host.settings.packet) {
-                count++;
+        // the connection's writer thread takes from this queue under the connection's lock (rule chunks.pacing)
+        synchronized (Access.connection_lock(guest.connection)) {
+            for (Object o : (List<?>) Access.connection_delayed_send_queue(guest.connection)) {
+                if (((Packet) o).getId() != guest.host.settings.packet) {
+                    count++;
+                }
             }
         }
         return count;
