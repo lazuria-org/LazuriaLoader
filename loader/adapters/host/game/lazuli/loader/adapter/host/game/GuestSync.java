@@ -281,6 +281,7 @@ final class GuestSync {
             return;
         }
         MultiplayerWorld world = (MultiplayerWorld) mc.world;
+        GuestDeath.tick(mc); // before the sweep below: the items its death code drops leave this tick
         for (Object o : ((java.util.List<?>) world.entities).toArray()) {
             Entity e = (Entity) o;
             if (e instanceof ItemEntity && world.getEntity(e.networkId) != e) {

@@ -254,6 +254,25 @@ public final class HostTests {
                 "a death that ends normally is not completed again");
     }
 
+    /**
+     * Moon Dimension's death hook puts the moon back in "the local player's" sky; single player runs it at
+     * the death, a guest's client never did (issue #4: only the host ran it, on a copy of its textures).
+     * The joined client now runs its own death once, on the tick the host's health kills it.
+     */
+    public static void testAJoinedClientRunsItsOwnDeathOnceWhenTheHostKillsIt() {
+        OwnDeath own = new OwnDeath();
+        Object player = new Object();
+        check(!own.died(player, 20, 0), "the first sight of a player is no death");
+        check(own.died(player, 0, 10), "a hit from alive to dead is the death");
+        check(!own.died(player, 0, 9) && !own.died(player, -3, 9), "it dies once");
+        Object respawned = new Object();
+        check(!own.died(respawned, 20, 0) && !own.died(respawned, 19, 10), "the respawned player is alive");
+        check(own.died(respawned, -100, 10), "a kill past the range dies too");
+        Object loggedIn = new Object();
+        check(!own.died(loggedIn, 20, 0) && !own.died(loggedIn, -5, 0), "a player whose first health is dead took no hit");
+        check(!own.died(null, 0, 10), "no player, no death");
+    }
+
     public static void testAHeldPlaceRefusesEveryMoveUntilSentAndEchoed() {
         Placement placement = new Placement();
         placement.hold();

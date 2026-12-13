@@ -286,11 +286,13 @@ files = [
 [owner.guest]
 summary = "A joined client's side of a host: applies the host's sync and keeps the world the host's"
 files = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestDeath.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestSync.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/LanDiscovery.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/RemotePlayer.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/KeptBlockEntity.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/OwnDeath.java",
 ]
 
 [owner.mod-patch]
@@ -598,6 +600,13 @@ owner = "guest"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestSync.java"
 patterns = [
     "ItemEntity && world.getEntity(",
+]
+
+[responsibility.guest.own-death]
+owner = "guest"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestDeath.java"
+patterns = [
+    "watch.died(",
 ]
 
 [responsibility.time.sync]

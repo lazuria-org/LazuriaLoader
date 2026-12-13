@@ -210,7 +210,9 @@ LAN host protects nothing. Code: `SpawnProtection`. Evidence: `testSpawnProtecti
 
 A guest's death runs the player class's death code, where mods hook in; one that throws stops at the
 death, is logged once per origin, and the game's part of the death it skipped is completed: the items
-still held are dropped and watchers see the death (`DeathFaults`).
+still held are dropped and watchers see the death (`DeathFaults`). A joined client runs its own
+player's death code once, on the tick the host's health takes it from alive to dead, and keeps the
+inventory, place, motion and shape the host owns (`GuestDeath`).
 
 Mod code the host calls where single player would not (a block entity's save code every few ticks,
 an entity's spawn data) runs through `ModFaults`: one that throws fails only its own call, is logged
@@ -254,6 +256,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `guest.world-owned` | refuse a joined client's own block changes outside a prediction | `GuestWorld.refuse` | gap |
 | `guest.block-entity-kept` | keep the block entity a host block packet finds there when the new block builds one of the same kind (a machine's on/off swap); retire one of another kind | `KeptBlockEntity` | scene `btw-millstone-cranked` (Moments ladder); `testAJoinedClientKeepsTheBlockEntityTheHostKeptThroughASwap` |
 | `guest.items-owned` | remove items a joined client's own code drops | `GuestSync.tick` | scene `pipe-items` |
+| `guest.own-death` | run a joined client's own player's death code (where mods' player bases hook in) once, on the tick the host's health takes it from alive to dead, as single player runs it at the killing hit; keep the inventory, place, motion and shape the host owns | `GuestDeath` | `testAJoinedClientRunsItsOwnDeathOnceWhenTheHostKillsIt`; headless MangoPack guest `/kill` (issue #4: Moon Dimension's death hook runs on the guest's client) |
 | `time.sync` | send the time at the start of every 20th tick (before the world's tick) and at a login, a respawn and a dimension change, of the player's world | `Guest.sendTime` | `testTimeGoesOutEvery20Ticks`; gold lockstep `players-actions` (tick 20) |
 | `motion.checks` | take a riding guest's move (rider input, y and stance -999) before any check of a place, then the stance, then the place's bounds, in the official server's order | `MoveChecks` | `testARidingMoveIsTakenBeforeTheStanceCheck`; Moment `ride-cart` |
 | `health.carried` | send and save a player's health as the protocol's and the player file's short, clamped to its range, so a dead player (a hit past the range: PlayerHelper's `/kill`) stays dead on its client and in its file | `PlayerHealth` | `testADeadPlayersHealthStaysDeadOnTheWireAndInItsFile`; scene `death-kill` |

@@ -170,6 +170,12 @@ The wire formats, the rules each part follows and the guard that proves each are
   cactus, mods' blocks). `allow-nether=false` keeps guests out of the Nether.
 - **Beds.** A guest's sleep and wake reach it and its watchers; the night passes when every player
   sleeps; a guest respawns in the home dimension at its own bed when the bed is still there.
+- **Deaths.** A guest's death runs the player class's death code (mods' player bases) on the host,
+  in that guest's player context, then leaves the official server's dead player. The guest's own
+  client runs the same code for its own player on the tick the host's health kills it, as single
+  player runs it at the killing hit, so a mod's part for "the local player's" screen (the Moon mod puts
+  the moon back in the sky) happens where that player looks. The client keeps the inventory, place,
+  motion and shape the host owns; items its death code drops are its own and leave its world.
 - **Storage.** The world saves in the single-player format; guests' players go to
   `players/<name>.dat` with the world, as an original server keeps them. A guest's network world
   gets single-player storage of its own (`saves/lazuli-guest-<seed>`) for mods that keep per-world
