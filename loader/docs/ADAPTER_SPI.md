@@ -71,7 +71,7 @@ public interface Adapter {
 ```
 
 Adapter ids in use: `jarmod` (priority 100), `jarmodagent` (150), `modloader` (200), `stationapi-bridge` (300),
-`bridge-1.2.5` (400). Pick a free priority for a new adapter; equal priorities that claim the same
+`bridge-1.2.5` (400, [BRIDGE_125.md](BRIDGE_125.md)). Pick a free priority for a new adapter; equal priorities that claim the same
 archive are a fatal conflict. `modloader` claims a `mods/` archive with a root `mod_` class only
 when that class is a Beta ModLoader mod: a class that declares `load()` and `getVersion()` (the
 1.2.5 ModLoader/Forge `BaseMod` shape) is left to a later adapter.
