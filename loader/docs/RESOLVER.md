@@ -61,9 +61,12 @@ guest whose StationAPI gave a name another number leaves; class names alone
 would not tell Stone Walls' five walls apart.
 
 StationAPI's blocks above 255 do not fit the protocol's byte. The plan turns
-on wide ids with StationAPI keeping the storage (`ids.extend=on`,
-`ids.extend.storage=game`, unless the player set them): the wide-ids adapter
-then only carries the full ids to guests, next to each chunk and block packet.
+on wide ids (`ids.extend=on`, `ids.extend.storage=loader`, unless the player
+set them): the wide-ids adapter carries the full ids to guests, next to each
+chunk and block packet. StationAPI's own worlds keep their blocks in its
+flattened chunks, but a guest's world, joined to a host that is not a
+StationAPI server, has the game's chunks of one byte per block, so there the
+adapter keeps the high bytes.
 
 Registration timing is part of this table. StationAPI freezes its registries
 while the game starts; ModLoader used to start later and could not register
@@ -160,9 +163,9 @@ Walls, ModLoaderMP, ModLoader and Forge 1.0.7 starts and ticks a world.
 
 Built since: the id ranges and the record checked at registration, with the 1.2.5
 facade's entries in it. Two guests join a host with StationAPI, Stone Walls,
-ModLoader and Forge and use its ModLoader and Forge blocks
-(`java loader/tests/accept/StationHostAcceptance.java`, HOST.md).
+ModLoader and Forge and use its Stone Walls, ModLoader and Forge blocks, the
+walls above 255 included (`java loader/tests/accept/StationHostAcceptance.java`,
+HOST.md).
 
-Not built yet: StationAPI's blocks above 255 reaching guests (wide ids are on
-for them, but the guests still show air there); moving a 1.2.5 or StationAPI number off a classic one (today it
+Not built yet: moving a 1.2.5 or StationAPI number off a classic one (today it
 is a named conflict) and the rule table beyond mining.

@@ -17,7 +17,7 @@ final class ResolveIds {
     static final String RECORD = "lazuli.loader.resolve.ids";
     static final String RECORD_FILE = "resolver-ids.txt";
     /** The settings the plan gives the wide-ids adapter when StationAPI's blocks share the game. */
-    static final String WIDE = "ids.extend on, ids.extend.storage game";
+    static final String WIDE = "ids.extend on, ids.extend.storage loader";
 
     private ResolveIds() {
     }
@@ -53,7 +53,9 @@ final class ResolveIds {
     }
 
     /**
-     * StationAPI's blocks above 255 reach guests through wide ids, with StationAPI keeping the storage: sets
+     * StationAPI's blocks above 255 reach guests through wide ids. StationAPI widens the block table and keeps
+     * the blocks of its own worlds' chunks, but a guest's world is the game's chunk class, one byte per block,
+     * so the loader keeps the high bytes there: sets
      * {@code lazuli.loader.ids.extend} and {@code ids.extend.storage} unless the player set them.
      */
     static void carry(List<String[]> entries) {
@@ -63,7 +65,7 @@ final class ResolveIds {
                     System.setProperty("lazuli.loader.ids.extend", "on");
                 }
                 if (System.getProperty("lazuli.loader.ids.extend.storage") == null) {
-                    System.setProperty("lazuli.loader.ids.extend.storage", "game");
+                    System.setProperty("lazuli.loader.ids.extend.storage", "loader");
                 }
             }
         }

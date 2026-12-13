@@ -127,7 +127,7 @@ public final class Resolve {
         if (station && (!classOwners.isEmpty() || ecosystems.containsKey("bridge-1.2.5"))) {
             conflicts.add(new String[] {"ids", "block 256-", "classic stationapi",
                     "StationAPI numbers its blocks above the protocol's byte",
-                    "StationAPI's storage keeps them; wide ids carry them to guests (" + ResolveIds.WIDE + ")"});
+                    "wide ids carry them to guests, whose chunks keep their high bytes (" + ResolveIds.WIDE + ")"});
         }
         boolean forge = false;
         for (List<String> owners : classOwners.values()) {

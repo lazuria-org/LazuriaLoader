@@ -242,9 +242,9 @@ fails when the rule breaks; "gap" means none exists yet.
 | `side-frame.bounds` | end a connection on a frame outside 0 to 2 MiB | `SideFrame` | `testSideFrameMatchesItsFormat` |
 | `side-frame.one-pass` | deflate a side frame's payload whole, in one pass at the fastest level, and inflate it through a buffer | `SideFrame` | `testASideFrameIsDeflatedAtTheFastestLevelAndReadsBack` |
 | `host-wire.codec` | write and read every host message in one place | `HostWire` | `testHostWriterMatchesItsFormats`, `testHostReaderMatchesItsFormats` |
-| `wide-ids.precede` | send a packet's wide ids right before it, in its queue | `WideWire.precede` | scene `wide-ids`; `testWideIdsMatchTheirFormat` |
+| `wide-ids.precede` | send a packet's wide ids right before it, in its queue | `WideWire.precede` | scene `wide-ids`; `testWideIdsMatchTheirFormat`; `StationHostAcceptance` |
 | `wide-ids.arrival` | give a block or blocks packet's low byte its waiting full id, once | `WideWire.arrived` | scenes `wide-low-byte-blockless`, `rp-wireless-receiver`; `testABlockPacketsLowByteTakesItsWaitingFullId` |
-| `wide-ids.pending` | apply a chunk packet's entries once the world shows their low byte | `WideWire.applyPending` | scene `wide-ids` |
+| `wide-ids.pending` | apply a chunk packet's entries once the world shows their low byte | `WideWire.applyPending` | scene `wide-ids`; `StationHostAcceptance` |
 | `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `WideRegions.clearStale` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |
 | `chunks.pacing` | announce, unload and send chunks by the official [chunk pacing](#chunk-pacing); the chunks in flight count only official packets in the delayed queue, not the host's side channel | `ChunkPacing` | scene `chunks-walk`; gold lockstep `players-actions` |
 | `chunks.unload` | unload only chunks single player could not show | `ChunkUnloader` | scenes `unload-return`, `unload-wireless` |

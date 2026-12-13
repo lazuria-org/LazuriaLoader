@@ -11,8 +11,10 @@ final class WideRegions {
     private final String chunkPacket;
     private final String blockPacket;
     private final String blocksPacket;
+    private final String chunkClass;
 
     WideRegions(Mappings mappings) {
+        chunkClass = runtime(mappings, Access.chunk_get_ref[0]);
         chunkPacket = runtime(mappings, Access.chunk_packet_x_ref[0]);
         blockPacket = runtime(mappings, Access.block_packet_x_ref[0]);
         blocksPacket = runtime(mappings, Access.blocks_packet_chunk_x_ref[0]);
@@ -77,13 +79,16 @@ final class WideRegions {
         return out;
     }
 
-    /** Entries for a box: from the loader's high bytes when it keeps them, else through the game's getter. */
+    /**
+     * Entries for a box: from the loader's high bytes where it keeps them, else through the game's getter. A
+     * chunk of a subclass that keeps its blocks itself (StationAPI's flattened chunk) never uses the high bytes.
+     */
     List<int[]> collect(Object world, int[] box) {
         List<int[]> out = new ArrayList<>();
         for (int cx = box[0] >> 4; cx <= box[3] - 1 >> 4; cx++) {
             for (int cz = box[2] >> 4; cz <= box[5] - 1 >> 4; cz++) {
                 Object chunk = Access.world_chunk(world, cx, cz);
-                if (WideStorage.own && chunk instanceof WideChunk) {
+                if (WideStorage.own && chunk instanceof WideChunk && chunk.getClass().getName().equals(chunkClass)) {
                     stored(out, (WideChunk) chunk, cx, cz, box);
                 } else {
                     for (int x = Math.max(box[0], cx * 16); x < Math.min(box[3], cx * 16 + 16); x++) {

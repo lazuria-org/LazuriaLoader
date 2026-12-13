@@ -55,11 +55,15 @@ public final class WideIdsAdapter implements Adapter {
         WideWire.packetId = Integer.parseInt(context.environment().property("ids.extend.packet", "208"));
         Mappings m = context.mappings();
         String block = m.mapClass("intermediary", Access.block_table_ref[0]);
-        // ids.extend.storage=game: the game's tables are wide already (StationAPI's flattening, set by the
-        // launch's resolver plan), so they stay the game's, as for a jar-mod that widens them
-        if (!"game".equals(context.environment().property("ids.extend.storage", "loader"))) {
+        // ids.extend.storage: unset, the loader keeps the high bytes when it widened the game's tables, and a
+        // jar-mod that widened them keeps its own; game, the game keeps them; loader, the loader keeps them in the
+        // game's chunk class though another mod widened the tables (StationAPI, whose flattened chunks of its own
+        // worlds keep their blocks themselves: the launch's resolver plan sets this)
+        String storage = context.environment().property("ids.extend.storage", "");
+        if (!"game".equals(storage)) {
             tables(context, m, block);
         }
+        WideStorage.own |= "loader".equals(storage);
         String chunk = m.mapClass("intermediary", Access.chunk_get_ref[0]);
         String[] get = runtime(m, Access.chunk_get_ref);
         String[] set = runtime(m, Access.chunk_set_ref);

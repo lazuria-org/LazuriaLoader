@@ -414,6 +414,10 @@ stays the fallback for packs that fit, and is off while wide ids are on.
   game's tables are wide already (a jar-mod that widens them), storage stays the game's; then a
   chunk packet, which writes low bytes only, leaves that storage's high bytes as they were, so after
   one the client gives each cell above 255 in its box the id its entry names, or its low byte.
+  `ids.extend.storage` overrides the choice: `game` leaves the storage to the game; `loader` keeps
+  the high bytes in the game's chunk class though another mod widened the tables (StationAPI,
+  whose own worlds use flattened chunks that keep their blocks themselves; a guest's world uses the
+  game's chunks). A chunk of a subclass with storage of its own is read through the game's getter.
   Known limit: a block above 255 gets the light opacity of its low byte's block when placed.
 - **Saves.** The high bytes go to a sidecar next to the region files, `<world>/lazuli-wide/c.<x>.<z>.dat`
   (gzip, 32,768 bytes), written with the chunk and removed when no id above 255 is left; region
