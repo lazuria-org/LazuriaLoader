@@ -24,6 +24,13 @@ final class Peer {
     final Path log;
     private Process process;
 
+    /**
+     * The JVM a peer runs in: its {@code java} binary, its heap flag, flags of its own and the class path it
+     * brings ahead of the loader's (a null-GL LWJGL, StationAPI's libraries).
+     */
+    record Jvm(Path java, String heap, List<String> flags, List<Path> classPath) {
+    }
+
     Peer(String name, Path dir) {
         this.name = name;
         this.dir = dir;
@@ -31,8 +38,11 @@ final class Peer {
         this.log = dir.resolve(name + ".log");
     }
 
-    /** Lays out the game directory with every mod of the acceptance. */
-    void install(AcceptInputs in, FixtureBuild fixtures) throws IOException {
+    /**
+     * Lays out the game directory with the acceptance's jar-mods and ModLoader mod, the loader, {@code mods}
+     * (the other archives of {@code mods/}) and {@code files} (copied into the game directory).
+     */
+    void install(AcceptInputs in, FixtureBuild fixtures, List<Path> mods, List<Path> files) throws IOException {
         Files.createDirectories(game.resolve("jarmods"));
         Files.createDirectories(game.resolve("mods"));
         StringBuilder list = new StringBuilder("# MultiMC component order\n");
@@ -46,7 +56,12 @@ final class Peer {
         Files.copy(in.loader.resolve("dist/lazuli-loader-b1.7.3-client-0.1.0.jar"),
                 game.resolve("mods/lazuli-loader-b1.7.3-client-0.1.0.jar"));
         Files.copy(fixtures.modLoaderMod, game.resolve("mods/lzfix-modloader.zip"));
-        Files.copy(fixtures.fabricMod, game.resolve("mods/lzfix-fabric.jar"));
+        for (Path mod : mods) {
+            Files.copy(mod, game.resolve("mods").resolve(mod.getFileName()));
+        }
+        for (Path file : files) {
+            Files.copy(file, game.resolve(file.getFileName()));
+        }
         Files.writeString(game.resolve("options.txt"), "music:0.0\nsound:0.0\n");
     }
 
@@ -54,12 +69,15 @@ final class Peer {
         Files.writeString(game.resolve(file), text);
     }
 
-    /** Starts the JVM: {@code main} and its arguments after the common flags and {@code properties}. */
-    void start(AcceptInputs in, List<Path> extraClassPath, List<String> properties, String main, String... args)
-            throws IOException {
+    /**
+     * Starts {@code jvm}: {@code main} and its arguments after the common flags and {@code properties}, with
+     * {@code extraClassPath}, the JVM's own class path, the loader and its dependencies and the client JAR.
+     */
+    void start(AcceptInputs in, Jvm jvm, List<Path> extraClassPath, List<String> properties, String main,
+            String... args) throws IOException {
         List<String> classPath = new ArrayList<>();
         extraClassPath.forEach(p -> classPath.add(p.toString()));
-        in.headless.forEach(p -> classPath.add(p.toString()));
+        jvm.classPath().forEach(p -> classPath.add(p.toString()));
         for (String jar : List.of("fabric-loader-0.19.3.jar", "asm-9.10.1.jar", "asm-analysis-9.10.1.jar",
                 "asm-commons-9.10.1.jar", "asm-tree-9.10.1.jar", "asm-util-9.10.1.jar",
                 "sponge-mixin-0.17.3+mixin.0.8.7.jar", "calamus-intermediary-gen2-b1.7.3-v2.jar")) {
@@ -67,8 +85,9 @@ final class Peer {
         }
         classPath.add(in.loader.resolve("dist/lazuli-loader-launch-0.1.0.jar").toString());
         classPath.add(in.client.toString());
-        List<String> command = new ArrayList<>(List.of(in.java8.toString(), "-Xmx1g", "-Djava.awt.headless=true",
+        List<String> command = new ArrayList<>(List.of(jvm.java().toString(), jvm.heap(), "-Djava.awt.headless=true",
                 "-Duser.home=" + dir, "-Dhttp.proxyHost=127.0.0.1", "-Dhttp.proxyPort=9", "-Dfabric.gameVersion=b1.7.3"));
+        command.addAll(jvm.flags());
         command.addAll(properties);
         command.addAll(List.of("-cp", String.join(java.io.File.pathSeparator, classPath), main));
         command.addAll(List.of(args));

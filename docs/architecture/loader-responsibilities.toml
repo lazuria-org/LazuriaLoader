@@ -412,6 +412,7 @@ summary = "Loader tests"
 files = [
     "loader/tests/accept/MixedHostAcceptance.java",
     "loader/tests/accept/StationApiAudit.java",
+    "loader/tests/accept/StationHostAcceptance.java",
     "loader/tests/accept/audit/lazuli/loader/accept/audit/AuditGame.java",
     "loader/tests/accept/audit/lazuli/loader/accept/audit/AuditLog.java",
     "loader/tests/accept/audit/lazuli/loader/accept/audit/AuditRun.java",
@@ -435,6 +436,8 @@ files = [
     "loader/tests/accept/runner/lazuli/loader/accept/MixedHost.java",
     "loader/tests/accept/runner/lazuli/loader/accept/Peer.java",
     "loader/tests/accept/runner/lazuli/loader/accept/TraceRecord.java",
+    "loader/tests/accept/station/lazuli/loader/accept/HeadlessGl.java",
+    "loader/tests/accept/station/lazuli/loader/accept/StationHost.java",
     "loader/tests/fixtures/mod125/mod/LazuliRubyBlock.java",
     "loader/tests/fixtures/mod125/mod/LazuliRubyItem.java",
     "loader/tests/fixtures/mod125/mod/mod_LazuliRuby.java",

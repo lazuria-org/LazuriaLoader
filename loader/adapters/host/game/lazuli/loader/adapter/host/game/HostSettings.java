@@ -23,6 +23,8 @@ final class HostSettings {
     final int traceEvery;
     final String traceBox;
     final String script;
+    /** Proof hook: a file the host writes its id tables to when it starts. */
+    final String ids;
     /** Chunks' data sent on each of a guest's moves; the official server's 1 by default. */
     final int chunksPerMove;
     final int packet;
@@ -80,6 +82,7 @@ final class HostSettings {
         traceEvery = Integer.parseInt(env.property("host.trace-every", "20"));
         traceBox = env.property("host.trace-box", "");
         script = env.property("host.script", "");
+        ids = env.property("host.ids", "");
         chunksPerMove = Math.max(1, Integer.parseInt(env.property("host.chunks-per-move", "1")));
         packet = Integer.parseInt(env.property("host.packet", "209"));
         pvp = flag(env, "host.pvp", true);

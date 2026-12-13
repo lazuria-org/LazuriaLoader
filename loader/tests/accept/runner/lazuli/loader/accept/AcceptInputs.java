@@ -20,7 +20,8 @@ import java.util.stream.Stream;
  *   <li>the pinned dependencies ({@code $LAZULI_LOADER_DEPS}, else {@code local/loader-deps}), asm-util
  *       included ({@code Build.java fetch});
  *   <li>the official client JAR ({@code $LAZULI_GAME_JARS}, else {@code local/game});
- *   <li>a Java 8 runtime for the game: {@code $LAZULI_JAVA8}, a JDK or JRE home;
+ *   <li>a Java 8 runtime for the game: {@code $LAZULI_JAVA8}, a JDK or JRE home (the StationAPI acceptance runs
+ *       in this JVM instead);
  *   <li>a null-GL LWJGL for windowless clients: {@code $LAZULI_HEADLESS_LWJGL}, a class path (Worldline's
  *       {@code local/twins/headless/lwjgl} and {@code extra});
  *   <li>the player's own jar-mods, found by SHA-256 in {@code $LAZULI_JARMODS}: ModLoader B1.7.3, ModLoaderMp
@@ -64,7 +65,6 @@ final class AcceptInputs {
         require(client, "set LAZULI_GAME_JARS to the folder of the official JARs");
         String home = env("LAZULI_JAVA8", "");
         java8 = Path.of(home, "bin", "java");
-        require(java8, "set LAZULI_JAVA8 to a Java 8 home");
         for (String entry : env("LAZULI_HEADLESS_LWJGL", "").split(java.io.File.pathSeparator)) {
             if (!entry.isEmpty()) {
                 headless.add(require(Path.of(entry), "set LAZULI_HEADLESS_LWJGL to the null-GL LWJGL class path"));
@@ -92,11 +92,16 @@ final class AcceptInputs {
         }
     }
 
+    /** The JVM of the classic acceptance: Java 8 with the null-GL LWJGL. */
+    Peer.Jvm java8() {
+        return new Peer.Jvm(require(java8, "set LAZULI_JAVA8 to a Java 8 home"), "-Xmx1g", List.of(), headless);
+    }
+
     Path dep(String jar) {
         return deps.resolve(jar);
     }
 
-    private static Path require(Path path, String hint) {
+    static Path require(Path path, String hint) {
         if (!Files.exists(path)) {
             throw new IllegalStateException("missing " + path + " (" + hint + ")");
         }
@@ -111,7 +116,7 @@ final class AcceptInputs {
         }
     }
 
-    private static String env(String name, String fallback) {
+    static String env(String name, String fallback) {
         String value = System.getenv(name);
         return value == null || value.isEmpty() ? fallback : value;
     }

@@ -62,6 +62,35 @@ final class Proof {
         }
     }
 
+    /**
+     * {@code host.ids}: the id tables the host sends its guests ({@link Registry}), written once as it starts, then
+     * each block's and item's translation key ({@code block-key ID KEY}, {@code item-key ID KEY}): a block's item
+     * answers its block's key, so a test finds the item that places a block.
+     */
+    static void ids(String table) {
+        if (settings == null || settings.ids.isEmpty()) {
+            return;
+        }
+        StringBuilder out = new StringBuilder(table);
+        for (int i = 0; i < net.minecraft.block.Block.BY_ID.length; i++) {
+            if (net.minecraft.block.Block.BY_ID[i] != null) {
+                out.append("block-key ").append(i).append(' ').append(net.minecraft.block.Block.BY_ID[i]
+                        .getTranslationKey()).append('\n');
+            }
+        }
+        for (int i = 0; i < net.minecraft.item.Item.BY_ID.length; i++) {
+            if (net.minecraft.item.Item.BY_ID[i] != null) {
+                out.append("item-key ").append(i).append(' ').append(net.minecraft.item.Item.BY_ID[i].getTranslationKey())
+                        .append('\n');
+            }
+        }
+        try {
+            Files.write(Paths.get(settings.ids), out.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException error) {
+            throw new IllegalStateException("proof hooks: " + error, error);
+        }
+    }
+
     static void tick(Minecraft mc) {
         if (mc.world == null || mc.player == null || (script == null && trace == null)) {
             return;

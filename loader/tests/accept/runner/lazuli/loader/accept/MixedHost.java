@@ -37,12 +37,12 @@ public final class MixedHost {
     static final long SEED = 42;
     static final String A = "GuestA";
     static final String B = "GuestB";
-    private final List<String> failures = new ArrayList<>();
+    final List<String> failures = new ArrayList<>();
     private final AcceptInputs in;
     private final Path world;
-    private final int[] pad;
+    final int[] pad;
 
-    private MixedHost(AcceptInputs in, Path world, int[] pad) {
+    MixedHost(AcceptInputs in, Path world, int[] pad) {
         this.in = in;
         this.world = world;
         this.pad = pad;
@@ -60,16 +60,18 @@ public final class MixedHost {
         Peer a = new Peer(A, run.resolve("guest-a"));
         Peer b = new Peer(B, run.resolve("guest-b"));
         int port = freePort();
-        host.install(in, fixtures);
+        List<Path> fabric = List.of(fixtures.fabricMod);
+        host.install(in, fixtures, fabric, List.of());
         host.writeFile("server.properties", "server-ip=127.0.0.1\nserver-port=" + port + "\nlevel-name=world\n"
                 + "level-seed=" + SEED + "\nonline-mode=false\nspawn-monsters=false\nspawn-animals=false\n"
                 + "view-distance=5\n");
         host.writeFile("ops.txt", A + "\n" + B + "\n");
-        a.install(in, fixtures);
-        b.install(in, fixtures);
+        a.install(in, fixtures, fabric, List.of());
+        b.install(in, fixtures, fabric, List.of());
         int[] p;
         try {
-            world.start(in, List.of(), names, "lazuli.loader.launch.Launch", "host", "--gameDir", host.game.toString());
+            world.start(in, in.java8(), List.of(), names, "lazuli.loader.launch.Launch", "host", "--gameDir",
+                    host.game.toString());
             p = padOf(world.await("LZFIX pad", 600));
             world.console("stop");
             world.waitFor(120);
@@ -86,14 +88,17 @@ public final class MixedHost {
             // GuestB, south-east of it, empties the box into its last hotbar slot
             b.writeFile("script.txt", String.join("\n", use(200, x - 1, y + 1, z), "220 click 0 0 0",
                     "230 clickempty last", "240 close", "400 trace final", ""));
-            host.start(in, List.of(), join(names, "-Dlazuli.loader.host.trace=" + host.dir.resolve("trace.txt"),
-                    "-Dlazuli.loader.host.trace-box=" + box, "-Dlazuli.loader.host.trace-every=10"),
+            host.start(in, in.java8(), List.of(), join(names, "-Dlazuli.loader.host.trace="
+                    + host.dir.resolve("trace.txt"), "-Dlazuli.loader.host.trace-box=" + box,
+                    "-Dlazuli.loader.host.trace-every=10"),
                     "lazuli.loader.launch.Launch", "host", "--gameDir", host.game.toString());
             host.await("[host] Done: hosting", 300);
             host.await("LZFIX pad " + x + " " + y + " " + z, 120);
             Path connect = run.resolve("guest-b/connect");
-            guest(in, fixtures, a, port, box, (x + 0.5) + "," + (z + 0.5), 1200, join(names, "-Daccept.collect=500"));
-            guest(in, fixtures, b, port, box, (x + 3.5) + "," + (z - 2.5), 500, join(names, "-Daccept.connect=" + connect));
+            guest(in, in.java8(), fixtures, a, port, box, (x + 0.5) + "," + (z + 0.5), 1200,
+                    join(names, "-Daccept.collect=500"));
+            guest(in, in.java8(), fixtures, b, port, box, (x + 3.5) + "," + (z - 2.5), 500,
+                    join(names, "-Daccept.connect=" + connect));
             a.await("GUEST stands at", 300);
             for (String give : List.of("200 2", "201 1", "202 1", "4 8", "1256 1")) {
                 host.console("give " + A + " " + give);
@@ -123,7 +128,7 @@ public final class MixedHost {
         System.out.println("mixed host acceptance: PASS (" + run + ")");
     }
 
-    private static int[] padOf(String line) {
+    static int[] padOf(String line) {
         Matcher m = Pattern.compile("LZFIX pad (-?\\d+) (\\d+) (-?\\d+)").matcher(line);
         if (!m.matches()) {
             throw new IllegalStateException("not a pad line: " + line);
@@ -132,12 +137,12 @@ public final class MixedHost {
     }
 
     /** A script line: at {@code tick}, use the block at a place from above. */
-    private static String use(int tick, int x, int y, int z) {
+    static String use(int tick, int x, int y, int z) {
         return tick + " use " + x + " " + y + " " + z + " 1";
     }
 
-    private static void guest(AcceptInputs in, FixtureBuild fixtures, Peer guest, int port, String box, String stand,
-            int ticks, List<String> flags) throws IOException {
+    static void guest(AcceptInputs in, Peer.Jvm jvm, FixtureBuild fixtures, Peer guest, int port, String box,
+            String stand, int ticks, List<String> flags) throws IOException {
         List<String> properties = join(flags, "-Dlazuli.loader.host.join=on", "-Daccept.server=127.0.0.1",
                 "-Daccept.port=" + port, "-Daccept.player=" + guest.name, "-Daccept.stand=" + stand,
                 "-Daccept.ticks=" + ticks, "-Daccept.blocks=" + guest.dir.resolve("blocks.txt"),
@@ -145,7 +150,7 @@ public final class MixedHost {
                 "-Dlazuli.loader.host.trace=" + guest.dir.resolve("trace.txt"), "-Dlazuli.loader.host.trace-box=" + box,
                 "-Dlazuli.loader.host.trace-every=1000000", "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary);
-        guest.start(in, List.of(fixtures.guestBoot), properties, "lazuli.loader.accept.guest.GuestBoot",
+        guest.start(in, jvm, List.of(fixtures.guestBoot), properties, "lazuli.loader.accept.guest.GuestBoot",
                 guest.game.toString());
     }
 
@@ -188,7 +193,7 @@ public final class MixedHost {
     }
 
     /** A guest's own final record against the host's first record after it that still shows the guest. */
-    private void view(List<TraceRecord> hostTrace, Peer guest) throws IOException {
+    void view(List<TraceRecord> hostTrace, Peer guest) throws IOException {
         TraceRecord seen = TraceRecord.labelled(TraceRecord.read(guest.dir.resolve("trace.txt")), "final");
         if (seen == null) {
             failures.add(guest.name + " wrote no final trace record");
@@ -257,25 +262,25 @@ public final class MixedHost {
         expect(ofB.equals("8=4:0x8"), "GuestB holds the 8 cobblestone it took from the box: " + ofB);
     }
 
-    private static String finalInventory(List<TraceRecord> hostTrace, Peer guest) throws IOException {
+    static String finalInventory(List<TraceRecord> hostTrace, Peer guest) throws IOException {
         TraceRecord seen = TraceRecord.labelled(TraceRecord.read(guest.dir.resolve("trace.txt")), "final");
         TraceRecord truth = seen == null ? null : TraceRecord.nearest(hostTrace, seen.time(), guest.name);
         return truth == null ? "" : truth.inventories().get(guest.name);
     }
 
-    private static List<String> join(List<String> first, String... rest) {
+    static List<String> join(List<String> first, String... rest) {
         List<String> all = new ArrayList<>(first);
         all.addAll(List.of(rest));
         return all;
     }
 
-    private void expect(boolean condition, String what) {
+    void expect(boolean condition, String what) {
         if (!condition) {
             failures.add(what);
         }
     }
 
-    private static int count(String text, String marker) {
+    static int count(String text, String marker) {
         int n = 0;
         for (int at = text.indexOf(marker); at >= 0; at = text.indexOf(marker, at + 1)) {
             n++;
@@ -283,7 +288,7 @@ public final class MixedHost {
         return n;
     }
 
-    private static int freePort() throws IOException {
+    static int freePort() throws IOException {
         try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             return socket.getLocalPort();
         }

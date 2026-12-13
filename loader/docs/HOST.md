@@ -43,7 +43,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.online_mode`, `host.allow_flight` | `false`, `false` | LAN host only (a dedicated host reads `online-mode` and `allow-flight` from `server.properties`) |
 | `[command_owners]` `<cmd> = "minecraft" \| "mod:<id>" \| "plugin:<id>"` | | pins the owner an unqualified command goes to |
 
-Proof hooks (`host.script`, `host.trace`, `host.trace-box`, `host.trace-every`) and the render probe
+Proof hooks (`host.script`, `host.trace`, `host.trace-box`, `host.trace-every`, `host.ids`) and the render probe
 (`host.render-probe=on`: a tesselator begun while drawing logs both callers, the first four times)
 are system properties only.
 
@@ -245,6 +245,8 @@ invulnerability timers (`Q`), other entities by class and position, and on a hos
 moves (clicks, closing a menu) that changed the item count, and the box's balance (items held,
 stored and dropped there, plus blocks of the same ids). A host also writes a line for each chunk it
 sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chunk sent again.
+`host.ids` names a file the host writes its id tables to as it starts, as its guests get them: how
+a test finds the number StationAPI gave a block.
 
 ## Mixed-mod acceptance
 
@@ -258,6 +260,15 @@ log shows the mod's world-only tick hook ran once a world tick with both guests 
 player's own: `LAZULI_JAVA8` (a Java 8 home), `LAZULI_HEADLESS_LWJGL` (a null-GL LWJGL class path) and
 `LAZULI_JARMODS` (a folder holding ModLoader B1.7.3, ModLoaderMp 1.7.3 Unofficial v2 and Forge 1.0.7, found
 by SHA-256). Each run is in `target/loader/accept/run`.
+
+`java loader/tests/accept/StationHostAcceptance.java` runs the same scene with StationAPI and Stone Walls in
+place of the Fabric mod, on the host and both guests, in the JVM that runs it (Java 17 or later; the host gets
+1.5 GB, each guest 1 GB). The host writes its id tables (`host.ids`), and the scene gives Stone Walls' item by
+the number StationAPI gave it. A guest places two walls, the box and the charger, uses the box and the wrench
+and breaks one wall with a pickaxe; each guest must see the other wall, the box and the charger. Besides the
+classic inputs it takes StationAPI's folder (`LAZULI_STATIONAPI`, as the StationAPI audit) and completes the
+null-GL LWJGL with the real LWJGL's missing GL calls as no-ops; each run is in
+`target/loader/accept/station-run`.
 
 ## Known limits
 

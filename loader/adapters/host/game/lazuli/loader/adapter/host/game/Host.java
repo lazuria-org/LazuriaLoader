@@ -64,6 +64,7 @@ final class Host {
         for (Object e : world.entities) {
             entities.add((Entity) e);
         }
+        Proof.ids(registry);
         this.net = settings.hosting() ? new HostNet(this) : null;
         OnlineMode.announce(this);
     }
