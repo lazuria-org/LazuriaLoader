@@ -112,6 +112,9 @@ final class ReplaceFirst extends TreeTransformer implements IMixinTransformer {
             node.accept(writer);
             replaced = writer.toByteArray();
         }
+        if (replaced != null && game) {
+            ReplacedClassInfo.record(replaced);
+        }
         return replaced;
     }
 

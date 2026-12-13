@@ -117,6 +117,7 @@ files = [
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheEnvironment.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheHost.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/ReplaceFirst.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/ReplacedClassInfo.java",
     "loader/host-ornithe/tools/lazuli/loader/host/ornithe/tools/MixinTargets.java",
 ]
 
