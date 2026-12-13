@@ -2,6 +2,7 @@ package lazuli.loader.launch;
 
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -81,6 +82,12 @@ public final class Launch {
         Resolve plan = Resolve.plan(gameDir, server);
         System.setProperty(Resolve.FINGERPRINT, plan.write(gameDir));
         System.setProperty(Resolve.AGREEMENT, plan.agreement());
+        if (!plan.identity()) {
+            Path record = gameDir.resolve(ResolveIds.RECORD_FILE);
+            Files.deleteIfExists(record);
+            System.setProperty(ResolveIds.RECORD, record.toString());
+            ResolveIds.carry(plan.ids);
+        }
         PreDiscovery.run(gameDir, server);
         NameMode.Choice choice = NameMode.choose(gameDir, server);
         String namespace = choice.namespace(server);

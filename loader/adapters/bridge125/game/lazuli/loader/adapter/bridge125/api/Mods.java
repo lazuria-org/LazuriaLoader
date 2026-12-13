@@ -10,7 +10,9 @@ import net.minecraft.item.Item;
  * Starts the translated 1.2.5 mods, in the order the adapter gives (archive discovery order, then
  * each archive's {@code mod_*} classes by name), and records what each one adds in the registry
  * facade: the blocks and items present after its {@code load()} that were not there before, owned
- * {@code bridge-1.2.5:<mod class>}.
+ * {@code bridge-1.2.5:<mod class>}. When several ecosystems share the game, the resolver's record
+ * ({@code resolver-ids.txt}) takes these entries too, and a number another owner recorded is a named
+ * conflict (loader/docs/RESOLVER.md, "Ids").
  */
 public final class Mods {
     static final List<BaseMod> LOADED = new ArrayList<>();
@@ -36,15 +38,45 @@ public final class Mods {
                 if (Block.BY_ID[id] != null && blocks[id] == null) {
                     registries.register(Registries.Kind.BLOCK, owner, Block.BY_ID[id].getClass().getName(), id,
                             Block.BY_ID[id]);
+                    record("block " + id, owner);
                 }
             }
             for (int id = Block.BY_ID.length; id < Item.BY_ID.length; id++) {
                 if (Item.BY_ID[id] != null && items[id] == null) {
                     registries.register(Registries.Kind.ITEM, owner, Item.BY_ID[id].getClass().getName(), id,
                             Item.BY_ID[id]);
+                    record("item " + id, owner);
                 }
             }
         }
+    }
+
+    /**
+     * Adds {@code <kind> <id> <owner>} to the resolver's record and to the lines a host sends its guests; fails
+     * naming the owner already recorded on that number. Nothing without the launch's record file.
+     */
+    static void record(String number, String owner) {
+        String file = System.getProperty("lazuli.loader.resolve.ids");
+        if (file == null) {
+            return;
+        }
+        java.nio.file.Path record = java.nio.file.Paths.get(file);
+        try {
+            if (java.nio.file.Files.exists(record)) {
+                for (String line : java.nio.file.Files.readAllLines(record, java.nio.charset.StandardCharsets.UTF_8)) {
+                    if (line.startsWith(number + " ")) {
+                        throw new IllegalStateException("ids.conflict " + number + ": " + owner + " asks for the number "
+                                + line.substring(number.length() + 1) + " holds");
+                    }
+                }
+            }
+            java.nio.file.Files.write(record, (number + " " + owner + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException("resolver-ids: " + error, error);
+        }
+        String agreement = "lazuli.loader.resolve.agreement";
+        System.setProperty(agreement, System.getProperty(agreement, "") + "ids " + number + " " + owner + "\n");
     }
 
     /** {@code mod.post-init}: {@code modsLoaded()} of each mod, in load order. */

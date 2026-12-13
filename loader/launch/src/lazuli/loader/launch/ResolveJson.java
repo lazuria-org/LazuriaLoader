@@ -15,8 +15,8 @@ final class ResolveJson {
         root.put("identity", plan.identity());
         root.put("ecosystems", plan.ecosystems);
         Map<String, Object> ids = Resolve.object();
-        ids.put("planned", false);
-        ids.put("entries", new ArrayList<Object>());
+        ids.put("planned", !plan.ids.isEmpty());
+        ids.put("entries", rows(plan.ids, "kind", "id", "owner", "status"));
         root.put("ids", ids);
         List<Object> classes = new ArrayList<>();
         boolean station = plan.ecosystems.containsKey("stationapi");

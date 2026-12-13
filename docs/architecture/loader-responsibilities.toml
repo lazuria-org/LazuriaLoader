@@ -81,6 +81,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/NameMode.java",
     "loader/launch/src/lazuli/loader/launch/PreDiscovery.java",
     "loader/launch/src/lazuli/loader/launch/Resolve.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveIds.java",
     "loader/launch/src/lazuli/loader/launch/ResolveJson.java",
     "loader/spi/src/lazuli/loader/spi/Adapter.java",
     "loader/spi/src/lazuli/loader/spi/AdapterContext.java",
@@ -175,6 +176,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderTiming.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StaticAccessors.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationBlocks.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationIds.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Webs.java",
 ]
 

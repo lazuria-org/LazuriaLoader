@@ -61,6 +61,7 @@ public final class ConfigKeys {
         add("host.whitelist_live", "host.whitelist-live", "on-off");
         add("ids.extend", "ids.extend", "on-off");
         add("ids.extend_packet", "ids.extend.packet", "integer");
+        add("ids.extend_storage", "ids.extend.storage", "string");
         add("ids.remap", "ids.remap", "string");
         add("commands.guest_commands", "commands.guests", "on-off");
         add("commands.singleplayer", "commands.singleplayer", "on-off");

@@ -37,6 +37,8 @@ public final class Resolve {
     final List<String[]> rules = new ArrayList<>();
     final List<String[]> conflicts = new ArrayList<>();
     final List<String[]> refusals = new ArrayList<>();
+    /** The id table's entries ({@link ResolveIds}): kind, id range, owners, status. */
+    final List<String[]> ids = new ArrayList<>();
 
     private Resolve() {
     }
@@ -105,6 +107,7 @@ public final class Resolve {
     }
 
     private void decide(boolean server) {
+        ids.addAll(ResolveIds.plan(ecosystems.keySet()));
         boolean station = ecosystems.containsKey("stationapi");
         for (Map.Entry<String, List<String>> owned : classOwners.entrySet()) {
             List<String> owners = owned.getValue();
@@ -120,6 +123,11 @@ public final class Resolve {
             conflicts.add(new String[] {"registry", "stats blocks items", "classic stationapi",
                     "StationAPI freezes its registries before ModLoader starts",
                     "ModLoader starts before the freeze; its entries are named modloader:<kind>_<id>"});
+        }
+        if (station && (!classOwners.isEmpty() || ecosystems.containsKey("bridge-1.2.5"))) {
+            conflicts.add(new String[] {"ids", "block 256-", "classic stationapi",
+                    "StationAPI numbers its blocks above the protocol's byte",
+                    "StationAPI's storage keeps them; wide ids carry them to guests (" + ResolveIds.WIDE + ")"});
         }
         boolean forge = false;
         for (List<String> owners : classOwners.values()) {
@@ -207,6 +215,7 @@ public final class Resolve {
         for (String[] c : conflicts) {
             lines.append("plan conflict ").append(c[0]).append(' ').append(c[1]).append(": ").append(c[3]).append('\n');
         }
+        ResolveIds.lines(ids, lines);
         for (String[] r : rules) {
             lines.append("plan rule ").append(r[0]).append(": ").append(r[1]).append('\n');
         }
@@ -227,6 +236,10 @@ public final class Resolve {
         for (String[] c : conflicts) {
             out.append("conflict ").append(c[0]).append(' ').append(c[1]).append(": ").append(c[3]).append(" -> ")
                     .append(c[4]).append('\n');
+        }
+        for (String[] i : ids) {
+            out.append("ids ").append(i[0]).append(' ').append(i[1]).append(' ').append(i[2]).append(": ").append(i[3])
+                    .append('\n');
         }
         for (String[] r : rules) {
             out.append("rule ").append(r[0]).append(": ").append(r[1]).append('\n');

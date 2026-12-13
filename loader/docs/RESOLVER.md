@@ -17,7 +17,7 @@ produces one plan with three tables.
 
 | Table | Question it answers | Today |
 | --- | --- | --- |
-| Ids | Which numeric block, item and entity id each mod gets, across ecosystems | per ecosystem only |
+| Ids | Which numeric block, item and entity id each mod gets, across ecosystems | ranges, and a record checked at registration |
 | Class ownership | Who changes each game class, and in which order | fixed order, below |
 | Rule authority | Who decides a contested rule for a block (hardness, harvest) | `StationBlocks` |
 
@@ -32,14 +32,38 @@ defaults; worlds already store them. StationAPI mods name their blocks
 ask `bridge-1.2.5`'s registry facade, which records each id under
 `bridge-1.2.5:<mod class>`.
 
-The plan therefore:
+Classic and 1.2.5 ids are known only once their mods run, so the table has two
+halves: ranges planned before launch, and a record taken at registration and
+checked against them.
 
-1. reserves the classic ids first, within the game's limits (256 blocks, or
-   the wide-ids adapter's limit when it is on);
-2. gives the 1.2.5 mods the ids the facade asks for, moved when they collide
-   with a classic id, and records the move in the facade table;
-3. gives StationAPI identifiers numbers outside both;
-4. sends the final table to guests, as the host id tables are sent today.
+| Kind | Range | Owners | Status |
+| --- | --- | --- | --- |
+| block | 1-255 | classic, bridge-1.2.5 | `asked`: each mod asks for its number |
+| block | 256- | stationapi | `planned`: StationAPI numbers its blocks from 256, above the protocol's byte |
+| item | 256-31999 | all | `recorded`: shared, each number checked at registration |
+| entity | 1-255 | classic, bridge-1.2.5 | `recorded` |
+
+**A number two owners claim is a named conflict (`ids.conflict`), not a
+crash later.** At registration:
+
+- StationAPI's registries are read once the classic mods have registered
+  (`StationIds`): each block and item by its name, the classic mods' under
+  `modloader:<kind>_<id>`. A classic block numbered 256 or above (a jar-mod that
+  widens block ids) is in StationAPI's range: conflict. A classic entry asking
+  for a number a StationAPI name holds: conflict. A classic mod replacing a game
+  block or item takes its number, as it always did.
+- The 1.2.5 facade's entries, owned `bridge-1.2.5:<mod class>`, go into the
+  same record; a number already recorded for another owner is a conflict.
+
+The record is `resolver-ids.txt` in the game folder (`<kind> <id> <owner>`).
+Its lines also ride in the host's first packet (`ids <kind> <id> <name>`), so a
+guest whose StationAPI gave a name another number leaves; class names alone
+would not tell Stone Walls' five walls apart.
+
+StationAPI's blocks above 255 do not fit the protocol's byte. The plan turns
+on wide ids with StationAPI keeping the storage (`ids.extend=on`,
+`ids.extend.storage=game`, unless the player set them): the wide-ids adapter
+then only carries the full ids to guests, next to each chunk and block packet.
 
 Registration timing is part of this table. StationAPI freezes its registries
 while the game starts; ModLoader used to start later and could not register
@@ -106,7 +130,7 @@ the goal is 0 with all three packs installed.**
 | `schema` | `"lazuli.resolve.v1"` |
 | `identity` | `true` when at most one ecosystem is installed: the plan changes nothing |
 | `ecosystems` | ecosystem (`classic`, `stationapi`, `bridge-1.2.5`, `fabric`) to its archives, relative to the game folder |
-| `ids` | `planned` (false until the shared id table exists) and `entries`: `kind`, `id`, `owner`, `status` |
+| `ids` | `planned` (true when the plan is not the identity) and `entries`: `kind`, `id` (a range), `owner` (space-separated ecosystems), `status` (`asked`, `planned`, `recorded`) |
 | `classes` | per class a jar-mod holds: `class` (official name) and `order`, the steps that change it, first to last |
 | `rules` | `rule` and `authority`, who decides it |
 | `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution` |
@@ -134,6 +158,11 @@ after MixinExtras, jar-mod reshaping); the Forge static accessor fix and the
 per-block mining choice. With those, a headless host with StationAPI, Stone
 Walls, ModLoaderMP, ModLoader and Forge 1.0.7 starts and ticks a world.
 
-Not built yet: the shared id table across ecosystems (classic ids are known
-only once their mods run), the takeover of the 1.2.5 facade's ids and the rule
-table beyond mining.
+Built since: the id ranges and the record checked at registration, with the 1.2.5
+facade's entries in it. Two guests join a host with StationAPI, Stone Walls,
+ModLoader and Forge and use its ModLoader and Forge blocks
+(`java loader/tests/accept/StationHostAcceptance.java`, HOST.md).
+
+Not built yet: StationAPI's blocks above 255 reaching guests (wide ids are on
+for them, but the guests still show air there); moving a 1.2.5 or StationAPI number off a classic one (today it
+is a named conflict) and the rule table beyond mining.

@@ -42,13 +42,19 @@ final class ClassicEntries {
                 continue;
             }
             String kind = kind(each);
-            List<Map.Entry<?, ?>> entries = new ArrayList<>(reserved.entrySet());
-            for (Map.Entry<?, ?> entry : entries) {
-                Object rawId = rawId(entry.getValue());
-                if (getId.invoke(each, entry.getKey()) != null || rawId == null) {
+            List<Object> keys = new ArrayList<>(reserved.keySet());
+            for (Object key : keys) {
+                // StationAPI's loading thread may still be reserving an entry when the keys were copied
+                Object reference = reserved.get(key);
+                Object rawId = reference == null ? null : rawId(reference);
+                if (key == null || rawId == null || getId.invoke(each, key) != null) {
                     continue;
                 }
-                register.invoke(null, each, rawId, id.invoke(modloader, kind + "_" + rawId), entry.getKey());
+                String conflict = StationIds.taken(each, rawId, kind, loader);
+                if (conflict != null) {
+                    throw new IllegalStateException(conflict);
+                }
+                register.invoke(null, each, rawId, id.invoke(modloader, kind + "_" + rawId), key);
                 named++;
             }
         }

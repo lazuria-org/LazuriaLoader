@@ -1,0 +1,89 @@
+package lazuli.loader.adapter.stationapi.compat;
+
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * The resolver's record of the numbers StationAPI's registries hold once the classic mods have registered
+ * (loader/docs/RESOLVER.md, "Ids"): each block and item by its name, StationAPI's mods' and the classic mods'
+ * ({@code modloader:<kind>_<id>}). A classic block numbered in StationAPI's range (256 and above) is a named
+ * conflict, as is a classic entry on a number a StationAPI name holds ({@link #taken}). The record goes to
+ * {@code resolver-ids.txt} and, as {@code ids <kind> <id> <name>} lines, into what a host sends its guests, so a
+ * guest whose StationAPI numbered a name otherwise leaves. Without the launch's record file nothing is written.
+ */
+public final class StationIds {
+    private static final String API = "net.modificationstation.stationapi.api.";
+    private static final String RECORD = "lazuli.loader.resolve.ids";
+    private static final String AGREEMENT = "lazuli.loader.resolve.agreement";
+    private static final int STATION_BLOCKS = 256;
+
+    private StationIds() {
+    }
+
+    /** Records the block and item registries; fails naming each conflict. */
+    static void record(ClassLoader loader) throws ReflectiveOperationException, IOException {
+        String file = System.getProperty(RECORD);
+        if (file == null) {
+            return;
+        }
+        Map<String, String> lines = new TreeMap<>();
+        List<String> conflicts = new ArrayList<>();
+        for (String kind : new String[] {"block", "item"}) {
+            Object registry = registry(loader, kind);
+            Class<?> type = Class.forName(API + "registry.Registry", true, loader);
+            Method get = type.getMethod("get", Class.forName(API + "util.Identifier", true, loader));
+            Method raw = type.getMethod("getRawId", Object.class);
+            for (Object id : (Iterable<?>) type.getMethod("getIds").invoke(registry)) {
+                String name = id.toString();
+                if (name.startsWith("minecraft:")) {
+                    continue;
+                }
+                int number = (Integer) raw.invoke(registry, get.invoke(registry, id));
+                lines.put(String.format("%s %06d", kind, number), kind + " " + number + " " + name);
+                if (kind.equals("block") && name.startsWith("modloader:") && number >= STATION_BLOCKS) {
+                    conflicts.add("block " + number + ": the classic " + name + " is in StationAPI's range 256-");
+                }
+            }
+        }
+        StringBuilder text = new StringBuilder();
+        for (String line : lines.values()) {
+            text.append(line).append('\n');
+        }
+        Files.write(Paths.get(file), text.toString().getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND);
+        StringBuilder agreement = new StringBuilder(System.getProperty(AGREEMENT, ""));
+        for (String line : lines.values()) {
+            agreement.append("ids ").append(line).append('\n');
+        }
+        System.setProperty(AGREEMENT, agreement.toString());
+        if (!conflicts.isEmpty()) {
+            throw new IllegalStateException("ids.conflict " + String.join("; ", conflicts));
+        }
+    }
+
+    /**
+     * The conflict when a classic entry asks for a number a StationAPI name holds in that registry, else null:
+     * two owners would share one number, and the world would save the one under the other's name. A classic mod
+     * that replaces a game block or item takes its number, as without StationAPI.
+     */
+    static String taken(Object registry, Object rawId, String kind, ClassLoader loader)
+            throws ReflectiveOperationException {
+        Class<?> type = Class.forName(API + "registry.Registry", true, loader);
+        Object held = ((java.util.Optional<?>) type.getMethod("getId", int.class).invoke(registry, rawId)).orElse(null);
+        return held == null || held.toString().startsWith("minecraft:") ? null : "ids.conflict " + kind + " " + rawId + ": a classic mod asks for the number "
+                + held + " holds";
+    }
+
+    private static Object registry(ClassLoader loader, String kind) throws ReflectiveOperationException {
+        String name = kind.equals("block") ? "BlockRegistry" : "ItemRegistry";
+        return Class.forName(API + "registry." + name, true, loader).getField("INSTANCE").get(null);
+    }
+}

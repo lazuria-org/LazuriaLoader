@@ -8,7 +8,7 @@ import java.lang.reflect.Method;
  * Starts the player's ModLoader before StationAPI freezes its registries ({@link ModLoaderTiming}),
  * called from the game's start. ModLoader's own {@code init} runs, as at its first hook, and the
  * blocks, items and stats it and its mods made get their names in StationAPI's registries
- * ({@link ClassicEntries}); its game
+ * ({@link ClassicEntries}) and the numbers are recorded ({@link StationIds}); its game
  * renderer (the proxy that runs its tick hooks) is set again after the game makes its own, where
  * ModLoader would have set it. Without ModLoader, or once it has started, nothing happens.
  */
@@ -34,6 +34,11 @@ public final class ModLoaderEarly {
         init.setAccessible(true);
         init.invoke(null);
         ClassicEntries.name(minecraft.getClass().getClassLoader());
+        try {
+            StationIds.record(minecraft.getClass().getClassLoader());
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException("resolver-ids: " + error, error);
+        }
     }
 
     /** Puts ModLoader's renderer proxy back as the game's renderer, when ModLoader started here. */

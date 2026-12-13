@@ -55,13 +55,11 @@ public final class WideIdsAdapter implements Adapter {
         WideWire.packetId = Integer.parseInt(context.environment().property("ids.extend.packet", "208"));
         Mappings m = context.mappings();
         String block = m.mapClass("intermediary", Access.block_table_ref[0]);
-        Set<String> tables = new HashSet<>(Arrays.asList(block, m.mapClass("intermediary", Access.stats_blocks_mined_ref[0])));
-        context.transforms().register("tables", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME, tables,
-                (name, bytes) -> {
-                    byte[] out = WideTransforms.widen(bytes);
-                    WideStorage.own |= out != null && name.equals(block);
-                    return out;
-                });
+        // ids.extend.storage=game: the game's tables are wide already (StationAPI's flattening, set by the
+        // launch's resolver plan), so they stay the game's, as for a jar-mod that widens them
+        if (!"game".equals(context.environment().property("ids.extend.storage", "loader"))) {
+            tables(context, m, block);
+        }
         String chunk = m.mapClass("intermediary", Access.chunk_get_ref[0]);
         String[] get = runtime(m, Access.chunk_get_ref);
         String[] set = runtime(m, Access.chunk_set_ref);
@@ -79,6 +77,18 @@ public final class WideIdsAdapter implements Adapter {
         WideWire.regions = new WideRegions(m);
         listen(context.events(), context.environment().side(), WideWire.regions);
         context.diagnostics().log(Severity.INFO, "wide block ids on, side channel packet " + WideWire.packetId);
+    }
+
+    /** Widens the game's block tables: the loader then keeps the high bytes ({@link WideStorage#own}). */
+    private static void tables(AdapterContext context, Mappings m, String block) {
+        Set<String> tables = new HashSet<>(Arrays.asList(block, m.mapClass("intermediary",
+                Access.stats_blocks_mined_ref[0])));
+        context.transforms().register("tables", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME, tables,
+                (name, bytes) -> {
+                    byte[] out = WideTransforms.widen(bytes);
+                    WideStorage.own |= out != null && name.equals(block);
+                    return out;
+                });
     }
 
     private static void listen(EventBus events, Side side, WideRegions regions) {

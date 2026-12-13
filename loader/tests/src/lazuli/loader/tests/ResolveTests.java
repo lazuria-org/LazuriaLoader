@@ -25,6 +25,7 @@ public final class ResolveTests {
         String json = new String(Files.readAllBytes(game.resolve(Resolve.PLAN)), StandardCharsets.UTF_8);
         check(json.startsWith("{\"schema\":\"lazuli.resolve.v1\",\"identity\":true"), json);
         check(json.contains("\"rules\":[]") && json.contains("\"refusals\":[]"), json);
+        check(json.contains("\"ids\":{\"planned\":false,\"entries\":[]}"), "the identity plan plans ids: " + json);
         check(json.contains("the last in jarmods.list wins: forge.zip"), "the jar-mod order is not reported: " + json);
         check(fingerprint.equals(Resolve.plan(game, false).write(game)), "the fingerprint is not stable");
         check(plan.agreement().isEmpty(), "the identity plan adds lines to the host's tables");
@@ -60,6 +61,13 @@ public final class ResolveTests {
         check(report.contains("rule mining: StationAPI for the blocks its mods define"), report);
         check(report.contains("refused bridge125.side mods/cross.zip"), report);
         check(report.endsWith("1 unresolved\n"), report);
+        check(report.contains("ids block 1-255 classic bridge-1.2.5: asked\n")
+                && report.contains("ids block 256- stationapi: planned\n")
+                && report.contains("ids item 256-31999 classic bridge-1.2.5 stationapi: recorded\n"), report);
+        plan.write(game);
+        String json = new String(Files.readAllBytes(game.resolve(Resolve.PLAN)), StandardCharsets.UTF_8);
+        check(json.contains("\"ids\":{\"planned\":true,\"entries\":[{\"kind\":\"block\",\"id\":\"1-255\""), json);
+        check(plan.agreement().contains("plan ids block 256- stationapi: planned\n"), plan.agreement());
     }
 
     /** A zip with the named entries; fabric.mod.json depends on stationapi, mod_ classes declare getVersion. */
