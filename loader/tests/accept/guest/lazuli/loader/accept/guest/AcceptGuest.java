@@ -1,0 +1,181 @@
+package lazuli.loader.accept.guest;
+
+import java.io.PrintStream;
+
+/**
+ * A lazuli-loader client with no window that joins a host ({@code accept.server}, {@code accept.port}) as
+ * {@code accept.player} once the file {@code accept.connect} exists (when set), walks to {@code accept.stand},
+ * stays {@code accept.ticks} ticks in the world, writes its view of the trace box to {@code accept.blocks}, then
+ * quits. Its actions and trace come from the loader's proof hooks ({@code lazuli.loader.host.script},
+ * {@code host.trace}). Written in Feather names and remapped to the client's official names.
+ */
+public final class AcceptGuest extends net.minecraft.client.Minecraft {
+    private static final PrintStream OUT = System.out;
+    private final int ticks = Integer.getInteger("accept.ticks", 600);
+    private int inWorld;
+    private int waiting;
+    private double[] stand = stand();
+    private int collect = Integer.getInteger("accept.collect", 0);
+
+    private AcceptGuest(java.awt.Canvas canvas) {
+        super(null, canvas, null, 854, 480, false);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (world == null || player == null) {
+            String connect = System.getProperty("accept.connect");
+            if (waiting == 0 && connect != null && !new java.io.File(connect).exists()) {
+                return;
+            }
+            if (++waiting == 40) {
+                openScreen(new net.minecraft.client.gui.screen.ConnectScreen(this,
+                        System.getProperty("accept.server", "127.0.0.1"), Integer.getInteger("accept.port", 25565)));
+            }
+            if (waiting > 2400) {
+                OUT.println("GUEST never joined");
+                OUT.flush();
+                Runtime.getRuntime().halt(6);
+            }
+            return;
+        }
+        if (++inWorld == 1) {
+            OUT.println("GUEST joined as " + player.name + " at " + player.x + " " + player.y + " " + player.z);
+        }
+        if (inWorld >= 40 && stand != null) {
+            player.pitch = 90.0F; // looking down: what the host's give command drops lands at its feet
+            if (step(stand[0], stand[1])) {
+                OUT.println("GUEST stands at " + player.x + " " + player.y + " " + player.z);
+                stand = null;
+            }
+        }
+        if (inWorld >= collect && collect > 0) {
+            collect();
+        }
+        if (inWorld >= ticks) {
+            dumpBlocks();
+            OUT.println("GUEST done " + inWorld);
+            if (getNetworkHandler() != null) {
+                getNetworkHandler().sendPacketAndDisconnect(new net.minecraft.network.packet.DisconnectPacket("Quitting"));
+            }
+            OUT.flush();
+            pause(500);
+            Runtime.getRuntime().halt(0);
+        }
+    }
+
+    /**
+     * One walking step of at most 0.25 blocks toward {@code x}, {@code z} on flat ground, as the player's own move
+     * (a joining player lands up to 10 blocks off the spawn, and the host refuses a jump); true once there.
+     */
+    private boolean step(double x, double z) {
+        double dx = x - player.x;
+        double dz = z - player.z;
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        if (distance < 0.01) {
+            return true;
+        }
+        double step = Math.min(0.25, distance) / distance;
+        player.setPosition(player.x + dx * step, player.y, player.z + dz * step);
+        return false;
+    }
+
+    /**
+     * From tick {@code accept.collect}: walks to the nearest dropped item within 5 blocks until none is left, as a
+     * player walks over its drop: where a broken block's item lands is random, and only a player near it picks it up.
+     */
+    private void collect() {
+        net.minecraft.entity.Entity nearest = null;
+        for (Object o : world.entities) {
+            net.minecraft.entity.Entity e = (net.minecraft.entity.Entity) o;
+            if (e instanceof net.minecraft.entity.ItemEntity && player.squaredDistanceTo(e) < 25.0
+                    && (nearest == null || player.squaredDistanceTo(e) < player.squaredDistanceTo(nearest))) {
+                nearest = e;
+            }
+        }
+        if (nearest == null) {
+            OUT.println("GUEST collected at " + player.x + " " + player.y + " " + player.z);
+            collect = 0;
+            return;
+        }
+        step(nearest.x, nearest.z);
+    }
+
+    /**
+     * Every block of the trace box ({@code lazuli.loader.host.trace-box}) as this client's world shows it, one
+     * {@code x y z id meta} line each, to {@code accept.blocks}: where a trace's block hash differs, the acceptance
+     * names the cells.
+     */
+    private void dumpBlocks() {
+        String file = System.getProperty("accept.blocks");
+        if (file == null) {
+            return;
+        }
+        String[] p = System.getProperty("lazuli.loader.host.trace-box").split(",");
+        int[] b = new int[6];
+        for (int i = 0; i < 6; i++) {
+            b[i] = Integer.parseInt(p[i].trim());
+        }
+        StringBuilder out = new StringBuilder();
+        for (int x = b[0]; x <= b[3]; x++) {
+            for (int z = b[2]; z <= b[5]; z++) {
+                for (int y = b[1]; y <= b[4]; y++) {
+                    out.append(x).append(' ').append(y).append(' ').append(z).append(' ').append(world.getBlock(x, y, z))
+                            .append(' ').append(world.getBlockMetadata(x, y, z)).append('\n');
+                }
+            }
+        }
+        try {
+            java.nio.file.Files.write(java.nio.file.Paths.get(file), out.toString().getBytes("UTF-8"));
+        } catch (java.io.IOException error) {
+            OUT.println("GUEST could not write " + file + ": " + error);
+        }
+    }
+
+    private static double[] stand() {
+        String value = System.getProperty("accept.stand");
+        if (value == null) {
+            return null;
+        }
+        String[] xz = value.split(",");
+        return new double[] {Double.parseDouble(xz[0]), Double.parseDouble(xz[1])};
+    }
+
+    @Override
+    public void handleCrash(net.minecraft.util.crash.CrashReport report) {
+        OUT.println("GUEST crashed: " + report.description);
+        report.exception.printStackTrace(OUT);
+        OUT.flush();
+        Runtime.getRuntime().halt(3);
+    }
+
+    private static void pause(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    public static void main(String[] args) {
+        java.awt.Canvas canvas = new java.awt.Canvas();
+        canvas.setSize(854, 480);
+        AcceptGuest mc = new AcceptGuest(canvas);
+        mc.session = new net.minecraft.client.Session(System.getProperty("accept.player", "Guest"), "-");
+        Thread thread = new Thread(mc, "Minecraft main thread");
+        thread.setUncaughtExceptionHandler((failed, error) -> {
+            OUT.println("GUEST uncaught in " + failed.getName());
+            error.printStackTrace(OUT);
+            OUT.flush();
+            Runtime.getRuntime().halt(4);
+        });
+        thread.start();
+        try {
+            thread.join();
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+        }
+        Runtime.getRuntime().halt(5);
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "lzfix-fabric",
+  "version": "1.0.0",
+  "name": "Mixed host fixture (Fabric)",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["lazuli.loader.accept.fabric.FabricFixture"]
+  },
+  "depends": {
+    "fabricloader": "*"
+  }
+}

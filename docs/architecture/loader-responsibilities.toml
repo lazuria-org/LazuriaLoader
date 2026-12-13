@@ -374,6 +374,18 @@ files = [
 [owner.tests]
 summary = "Loader tests"
 files = [
+    "loader/tests/accept/fabric/lazuli/loader/accept/fabric/FabricFixture.java",
+    "loader/tests/accept/forge/LzCharger.java",
+    "loader/tests/accept/forge/LzChargerBlock.java",
+    "loader/tests/accept/forge/LzWrench.java",
+    "loader/tests/accept/forge/mod_LzForge.java",
+    "loader/tests/accept/guest/lazuli/loader/accept/guest/AcceptGuest.java",
+    "loader/tests/accept/guest/lazuli/loader/accept/guest/GuestBoot.java",
+    "loader/tests/accept/modloader/LzBox.java",
+    "loader/tests/accept/modloader/LzBoxBlock.java",
+    "loader/tests/accept/modloader/LzBoxMenu.java",
+    "loader/tests/accept/modloader/LzBoxScreen.java",
+    "loader/tests/accept/modloader/mod_LzMl.java",
     "loader/tests/fixtures/mod125/mod/LazuliRubyBlock.java",
     "loader/tests/fixtures/mod125/mod/LazuliRubyItem.java",
     "loader/tests/fixtures/mod125/mod/mod_LazuliRuby.java",
