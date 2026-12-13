@@ -119,8 +119,10 @@ public final class ModsBridge {
         }
         for (String line : lines.subList(1, lines.size())) {
             String[] part = line.split(" ");
-            if (part.length == 5) {
-                out.put(part[0], new String[] {part[2], part[3], part[4]});
+            int n = part.length;
+            if (n >= 5 && !part[0].startsWith("unknown-")) {  // a file name may hold spaces
+                String file = String.join(" ", java.util.Arrays.copyOfRange(part, 0, n - 4));
+                out.put(file, new String[] {part[n - 3], part[n - 2], part[n - 1]});
             }
         }
         return out;

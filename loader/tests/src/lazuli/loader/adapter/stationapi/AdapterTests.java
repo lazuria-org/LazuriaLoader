@@ -49,13 +49,16 @@ public final class AdapterTests {
         Path report = Files.createTempFile("bridge", ".report");
         Files.write(report, ("lazuli-bridge 1 babric-intermediary calamus-gen2 m\n"
                 + "StationAPI.jar bridged abc def 935\nlazuli-loader.jar as-is fff fff 0\n"
+                + "Arda's Table [BABRIC].jar bridged a1 b1 3\n"
                 + "unknown-member field_30953\n").getBytes(StandardCharsets.UTF_8));
         System.setProperty(StationApiAdapter.REPORT, report.toString());
         try {
             List<String> findings = new ArrayList<>();
-            new StationApiAdapter().configure(context(Arrays.asList(host("StationAPI.jar", "abc", BABRIC_CLASS)),
+            new StationApiAdapter().configure(context(Arrays.asList(host("StationAPI.jar", "abc", BABRIC_CLASS),
+                    host("Arda's Table [BABRIC].jar", "a1", BABRIC_CLASS)),
                     "intermediary", findings));
             check(findings.contains("INFO stationapi.bridged StationAPI.jar"), "findings: " + findings);
+            check(findings.contains("INFO stationapi.bridged Arda's Table [BABRIC].jar"), "findings: " + findings);
             check(findings.contains("INFO stationapi.unknown-members 1 names"), "findings: " + findings);
             nested(host("StationAPI.jar", "abc", BABRIC_CLASS), "stationapi.names", "clientOfficial");
         } finally {

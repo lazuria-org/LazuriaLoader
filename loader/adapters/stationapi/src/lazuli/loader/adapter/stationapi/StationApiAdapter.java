@@ -76,7 +76,7 @@ public final class StationApiAdapter implements Adapter {
                     + " classes; set runtime-names to auto or intermediary");
         }
         for (Map.Entry<String, String> entry : bridged.entrySet()) {
-            String[] part = entry.getValue().split(" ");
+            String[] part = archiveLine(entry.getValue());
             diagnostics.report(Severity.INFO, "stationapi." + part[1], part[0], "in=" + part[2] + " out=" + part[3]
                     + " rewritten=" + part[4]);
         }
@@ -99,8 +99,9 @@ public final class StationApiAdapter implements Adapter {
             List<String> unknown = new java.util.ArrayList<>();
             for (String line : all.subList(1, all.size())) {
                 String[] part = line.split(" ");
-                if (part.length == 5 && !part[1].equals("as-is")) {
-                    lines.put(part[2], line);
+                String[] archive = archiveLine(line);
+                if (archive != null && !archive[1].equals("as-is")) {
+                    lines.put(archive[2], line);
                 } else if (part.length == 2 && part[0].equals("unknown-member")) {
                     unknown.add(part[1]);
                 }
@@ -114,6 +115,21 @@ public final class StationApiAdapter implements Adapter {
             throw diagnostics.fatal("stationapi.report", report.toString(), error.toString());
         }
         return lines;
+    }
+
+    /**
+     * An archive line of the report, {@code file action input output rewritten}, as those five fields,
+     * or {@code null} for another line. The file name may hold spaces ({@code Arda's Uncrafting Table
+     * 1.3 [BABRIC] [B1.7.3].jar}): it is everything before the last four fields.
+     */
+    static String[] archiveLine(String line) {
+        String[] part = line.split(" ");
+        if (part.length < 5 || part[0].startsWith("unknown-") || !part[part.length - 1].matches("[0-9]+")) {
+            return null;
+        }
+        int n = part.length;
+        String file = String.join(" ", java.util.Arrays.copyOfRange(part, 0, n - 4));
+        return new String[] {file, part[n - 4], part[n - 3], part[n - 2], part[n - 1]};
     }
 
     private static boolean namesBabric(Archive archive, Diagnostics diagnostics) {
