@@ -108,7 +108,7 @@ final class Refusals {
         load.visitInsn(Opcodes.POP);
         load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForge", "getVersionString", "()Ljava/lang/String;",
                 false);
-        load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForgeClient", "preloadTexture",
+        load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/ForgeHooksClient", "onTextureLoadPre",
                 "(Ljava/lang/String;)V", false);
         load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForge", "getDungeonLootTries", "()I", false);
         load.visitInsn(Opcodes.POP);

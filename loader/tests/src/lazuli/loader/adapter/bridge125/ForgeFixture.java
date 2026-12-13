@@ -196,4 +196,50 @@ final class ForgeFixture {
         out.put("TagUser.class", w.toByteArray());
         return out;
     }
+
+    /**
+     * {@code TexItem extends Item implements ITextureProvider}, drawn from {@code /tex.png}, and
+     * {@code TexUser}, which asks a block or item for its texture file and sets an item's.
+     */
+    static TreeMap<String, byte[]> textures() {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "TexItem", null, "yr", new String[] {"forge/ITextureProvider"});
+        MethodVisitor init = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(I)V", null, null);
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitVarInsn(Opcodes.ILOAD, 1);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "yr", "<init>", "(I)V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        MethodVisitor file = w.visitMethod(Opcodes.ACC_PUBLIC, "getTextureFile", "()Ljava/lang/String;", null, null);
+        file.visitLdcInsn("/tex.png");
+        file.visitInsn(Opcodes.ARETURN);
+        file.visitMaxs(0, 0);
+        w.visitEnd();
+        TreeMap<String, byte[]> out = new TreeMap<>();
+        out.put("TexItem.class", w.toByteArray());
+        ClassWriter u = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        u.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "TexUser", null, "java/lang/Object", null);
+        MethodVisitor item = u.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "item", "(Lyr;)Ljava/lang/String;",
+                null, null);
+        item.visitVarInsn(Opcodes.ALOAD, 0);
+        item.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "yr", "getTextureFile", "()Ljava/lang/String;", false);
+        item.visitInsn(Opcodes.ARETURN);
+        item.visitMaxs(0, 0);
+        MethodVisitor block = u.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "block", "(Lpb;)Ljava/lang/String;",
+                null, null);
+        block.visitVarInsn(Opcodes.ALOAD, 0);
+        block.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "pb", "getTextureFile", "()Ljava/lang/String;", false);
+        block.visitInsn(Opcodes.ARETURN);
+        block.visitMaxs(0, 0);
+        MethodVisitor set = u.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "set", "(Lyr;Ljava/lang/String;)V",
+                null, null);
+        set.visitVarInsn(Opcodes.ALOAD, 0);
+        set.visitVarInsn(Opcodes.ALOAD, 1);
+        set.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "yr", "setTextureFile", "(Ljava/lang/String;)V", false);
+        set.visitInsn(Opcodes.RETURN);
+        set.visitMaxs(0, 0);
+        u.visitEnd();
+        out.put("TexUser.class", u.toByteArray());
+        return out;
+    }
 }

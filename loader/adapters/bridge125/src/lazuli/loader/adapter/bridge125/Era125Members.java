@@ -49,6 +49,11 @@ final class Era125Members {
         REDIRECTS.put("gh.b()Lgh;", "Nbts.copy");
         REDIRECTS.put("at.a(Lady;)[B", "Nbts.compress");
         REDIRECTS.put("at.a([B)Lady;", "Nbts.decompress");
+        // Forge's texture files: a block's or item's own, which Beta's renderers bind (TextureSites)
+        REDIRECTS.put("pb.getTextureFile()Ljava/lang/String;", "Textures.block");
+        REDIRECTS.put("yr.getTextureFile()Ljava/lang/String;", "Textures.item");
+        REDIRECTS.put("pb.setTextureFile(Ljava/lang/String;)V", "Textures.setBlock");
+        REDIRECTS.put("yr.setTextureFile(Ljava/lang/String;)V", "Textures.setItem");
         // Forge's creative inventory lists: Beta has no creative inventory, so an override is never
         // missed; a mod's own call gets Forge's defaults
         REDIRECTS.put("pb.addCreativeItems(Ljava/util/ArrayList;)V", "Creative.block");
@@ -61,7 +66,7 @@ final class Era125Members {
             "getBedDirection(Lali;III)I", "getBedSpawnPosition(Lxd;IIILyw;)Luh;",
             "getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;", "getFireSpreadSpeed(Lxd;IIIII)I",
             "getFlammability(Lali;IIIII)I", "getHardness(I)F", "getLightValue(Lali;III)I",
-            "getTextureFile()Ljava/lang/String;", "getTileEntity(I)Lkw;", "hasTileEntity(I)Z",
+            "getTileEntity(I)Lkw;", "hasTileEntity(I)Z",
             "isAirBlock(Lxd;III)Z", "isBed(Lxd;IIILacq;)Z", "isBedFoot(Lali;III)Z", "isBlockBurning(Lxd;III)Z",
             "isBlockNormalCube(Lxd;III)Z", "isBlockReplaceable(Lxd;III)Z", "isBlockSolidOnSide(Lxd;IIII)Z",
             "isFireSource(Lxd;IIIII)Z", "isFlammable(Lali;IIIII)Z", "isGenMineableReplaceable(Lxd;III)Z",

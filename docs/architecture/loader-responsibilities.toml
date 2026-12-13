@@ -222,13 +222,16 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Menus.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Nbts.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Tesselators.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Textures.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Configuration.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IConnectionHandler.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IGuiHandler.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IOreHandler.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IPacketHandler.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISidedInventory.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ITextureProvider.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/MinecraftForge.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/MinecraftForgeClient.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/NetworkMod.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Property.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/oredict/OreDictionary.java",
@@ -241,6 +244,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Redirects.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ReferenceCheck.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/StackTags.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/TextureSites.java",
 ]
 
 [owner.wideids]

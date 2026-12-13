@@ -166,6 +166,10 @@ public final class Bridge125Tests {
         classes.putAll(translated);
         StackTags tags = new StackTags(mappings("clientOfficial"));
         classes.computeIfPresent(tags.target() + ".class", tags::transform);
+        TextureSites textures = new TextureSites(mappings("clientOfficial"));
+        for (String target : textures.targets()) {
+            classes.computeIfPresent(target + ".class", textures::transform);
+        }
         return new ClassLoader(Bridge125Tests.class.getClassLoader()) {
             @Override
             protected Class<?> findClass(String name) throws ClassNotFoundException {
@@ -198,7 +202,7 @@ public final class Bridge125Tests {
                 "a ModLoader method the bridge lacks: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback onTickInGUI"),
                 "a callback the bridge does not call: " + all);
-        check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/MinecraftForgeClient"),
+        check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/ForgeHooksClient"),
                 "a Forge class the bridge lacks: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API forge/MinecraftForge.getDungeonLootTries"),
                 "a Forge member the bridge lacks: " + all);
@@ -327,6 +331,49 @@ public final class Bridge125Tests {
         check(calls.equals(new java.util.TreeSet<>(Arrays.asList("ItemStacks.hasNbt", "ItemStacks.getNbt",
                 "ItemStacks.setNbt", "ItemStacks.fromNbt", "ItemStacks.nbt", "Nbts.copy", "Nbts.compress",
                 "Nbts.decompress"))), "the tag members go to the bridge's helpers: " + calls);
+    }
+
+    public static void testDrawsBlocksAndItemsFromTheirOwnTextureFiles() throws Exception {
+        ModTranslation.Result result = ModTranslation.translate(ForgeFixture.textures(),
+                Collections.<String>emptyList(), tiny(), "clientOfficial", mappings("clientOfficial"),
+                game("clientOfficial")::get, api("clientOfficial")::get);
+        check(result.problems.isEmpty(), "getTextureFile and ITextureProvider are bridged: " + result.problems);
+        Map<String, byte[]> translated = new TreeMap<>();
+        result.entries.forEach((k, v) -> translated.put(k, v));
+        ClassLoader game = client(translated);
+        Game beta = new Game(mappings("clientOfficial"), game);
+        beta.staticField("C_81592558", "f_44428008");
+        Class<?> textures = game.loadClass("lazuli.loader.adapter.bridge125.api.era.Textures");
+        Method file = textures.getMethod("file", String.class, int.class);
+        Object item = game.loadClass("TexItem").getConstructor(int.class).newInstance(3000);
+        check(file.invoke(null, "/gui/items.png", 3256).equals("/tex.png"), "the item's own file");
+        check(file.invoke(null, "/terrain.png", 1).equals("/terrain.png"), "a Beta block keeps the terrain");
+        Class<?> user = game.loadClass("TexUser");
+        Object apple = ((Object[]) beta.staticField("C_98888256", "f_38445253"))[260];
+        check(user.getMethod("item", beta.type("C_98888256")).invoke(null, item).equals("/tex.png")
+                && user.getMethod("item", beta.type("C_98888256")).invoke(null, apple).equals("/gui/items.png"),
+                "a mod asks an item for its file");
+        user.getMethod("set", beta.type("C_98888256"), String.class).invoke(null, apple, "/apples.png");
+        check(file.invoke(null, "/gui/items.png", 260).equals("/apples.png"), "setTextureFile is kept");
+        Object stone = ((Object[]) beta.staticField("C_81592558", "f_44428008"))[1];
+        check(user.getMethod("block", beta.type("C_81592558")).invoke(null, stone).equals("/terrain.png"),
+                "a block's default file");
+        TextureSites sites = new TextureSites(mappings("clientOfficial"));
+        int patched = 0;
+        for (String target : sites.targets()) {
+            org.objectweb.asm.tree.ClassNode node = fullNode(sites.transform(target,
+                    game("clientOfficial").get(target)));
+            for (MethodNode m : node.methods) {
+                new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                        .analyze(node.name, m);
+                for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+                    patched += insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                            && ((org.objectweb.asm.tree.MethodInsnNode) insn).owner.endsWith("/Textures") ? 1 : 0;
+                }
+            }
+        }
+        check(patched == 10, "the hand, dropped and slot items bind through the helper and chunks draw through it: "
+                + patched);
     }
 
     public static void testRefusesAForgeHookBetaNeverCalls() throws Exception {

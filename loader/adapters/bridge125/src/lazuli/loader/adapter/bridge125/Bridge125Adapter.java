@@ -109,9 +109,15 @@ public final class Bridge125Adapter implements Adapter {
         StackTags tags = new StackTags(context.mappings());
         context.transforms().register("item-stack-tags", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                 java.util.Collections.singleton(tags.target()), tags);
+        TextureSites textures = new TextureSites(context.mappings());
+        context.transforms().register("forge-texture-files", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                textures.targets(), textures);
         context.events().on(Lifecycle.INIT, 0, e -> start(context, "load", mods));
-        context.events().on(Lifecycle.POST_INIT, 0, e -> start(context, "loaded", mods));
         GameCall callbacks = new GameCall(context, "lazuli.loader.adapter.bridge125.api.Callbacks");
+        context.events().on(Lifecycle.POST_INIT, 0, e -> {
+            start(context, "loaded", mods);
+            callbacks.call("textures");
+        });
         context.events().on(Lifecycle.CLIENT_TICK, 0, e -> callbacks.call("tick", e.arg(0)));
         context.events().on("item.fuel", 0, e -> {
             Object burnTime = callbacks.call("fuel", e.arg(0), e.arg(1));

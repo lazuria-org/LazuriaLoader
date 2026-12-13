@@ -33,6 +33,13 @@ public final class Callbacks {
         }
     }
 
+    /** After the mods' {@code modsLoaded}: their blocks' and items' own texture files are loaded. */
+    public static void textures() {
+        if (ModLoader.getMinecraftInstance() != null) {
+            lazuli.loader.adapter.bridge125.api.era.Textures.preload();
+        }
+    }
+
     /** {@code client.tick}: each hooked mod's {@code onTickInGame} while a world is open. */
     public static void tick(Object client) {
         Minecraft game = (Minecraft) client;

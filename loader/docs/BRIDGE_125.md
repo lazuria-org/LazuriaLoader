@@ -66,6 +66,8 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.Configuration`, `forge.Property` | Forge's file format and id rule; block ids inside Beta's range (below) |
 | `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler` | as Forge 3.3.8.152 |
 | `forge.oredict.OreDictionary` | Forge's names, numbers and handler replay |
+| `forge.ITextureProvider`, a block's or item's `getTextureFile()` | Beta's renderers bind the block's or item's own file (below) |
+| `forge.MinecraftForgeClient`: `preloadTexture`, `bindTexture(file)`, `unbindTexture`, `checkMinecraftVersion` | as Forge 3.3.8.152; the version check accepts `Minecraft 1.2.5` |
 | `forge.IGuiHandler`, `IOreHandler`, `IConnectionHandler`, `IPacketHandler`, `ISidedInventory` | the interfaces |
 
 Redirected game members (`Era125Members`):
@@ -78,6 +80,7 @@ Redirected game members (`Era125Members`):
 | `Container.mergeItemStack(stack, from, to, reverse)` | 1.2.5's merge over the menu's slots: same item, damage and tag first, then the first empty slot |
 | `IInventory.openChest()`, `closeChest()` | the inventory's own method when a mod class declares it; Beta's inventories have none |
 | `ItemStack.stackTagCompound`, `hasTagCompound`, `getTagCompound`, `setTagCompound`, `loadItemStackFromNBT` | a tag field the loader adds to Beta's item stack (`StackTags`), saved as `tag` beside the stack's id, count and damage |
+| Forge's `Block.getTextureFile()`, `Item.getTextureFile()`, `setTextureFile(file)` | the mod class's own `getTextureFile`, else the file set, else `/terrain.png` or `/gui/items.png`; a block item answers with its block's file |
 | `NBTBase.copy()`, `CompressedStreamTools.compress`, `decompress` | a deep copy and the gzipped compound, through Beta's own NBT encoding |
 
 Lifecycle: at `mod.init` each mod class is constructed and its `load()` runs, archives in discovery
@@ -101,7 +104,7 @@ refused archive is translated.
 | --- | --- | --- |
 | `bridge125.missing-class` | a 1.2.5 game class Beta 1.7.3 does not have | `names the 1.2.5 class aic (net/minecraft/unmapped/C_...), which Beta 1.7.3 does not have` |
 | `bridge125.missing-member` | a 1.2.5 field or method Beta 1.7.3 does not have | `uses the 1.2.5 member yr.bx Lyr; (...C_98888256.f_01382254), which Beta 1.7.3 does not have` |
-| `bridge125.unbridged` | a ModLoader or Forge class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/MinecraftForgeClient, which the 1.2.5 bridge does not provide yet` |
+| `bridge125.unbridged` | a ModLoader or Forge class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/ForgeHooksClient, which the 1.2.5 bridge does not provide yet` |
 | `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getBlockDropped`, `getTextureFile`, `canUpdate`, ...): Beta never calls it | `overrides the Forge 1.2.5 hook getBlockDropped(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
 | `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod, FML) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
 | `bridge125.side` | a 1.2.5 mod on a server | |
@@ -113,8 +116,11 @@ the running game instead, because they depend on a value: a configured block id 
 
 ## Known limits
 
-- **Textures**: `ModLoader.addOverride`, Forge's `ITextureProvider` and `getTextureFile` are
-  refused; a mod that uses terrain sprite indices works.
+- **Texture files**: the held item, dropped items, inventory slots and world chunks draw a block
+  or item from its own file (`TextureSites`, a patch of Beta's renderers). A chunk draws such a
+  block on its own, so many of them cost more than in Forge, which batches them per file. Block
+  break particles and a piston moving such a block still use the terrain sheet.
+  `ModLoader.addOverride` is refused.
 - **Rendering**: `getUniqueBlockModelID`, `renderWorldBlock`, `renderInvBlock` are refused.
 - **Item stack tags**: Beta's copy, split, save, load and `matches` keep the tag, and
   `mergeItemStack` compares it. Beta's own inventory and cursor merging do not: two stacks of the
