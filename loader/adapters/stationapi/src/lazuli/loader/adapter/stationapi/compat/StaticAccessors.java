@@ -8,17 +8,22 @@ import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Setters StationAPI's accessors get on a field a jar-mod made static. A mixin accessor is an
  * instance method; when the field it names is static in the jar-mod's class (Forge's tessellator
  * shares its buffers), Mixin writes the setter as slot 0 ({@code this}) stored in the field,
- * which the JVM refuses. Here the setter stores its argument instead, as it would for the game's instance field.
+ * which the JVM refuses. Here the setter stores its argument instead, as it would for the game's instance field;
+ * a shared native buffer keeps the larger of the two ({@link #larger}).
  * Runs after the mixins, so it sees the generated setters.
  */
-final class StaticAccessors {
+public final class StaticAccessors {
+    private static final String SELF = "lazuli/loader/adapter/stationapi/compat/StaticAccessors";
+
     private StaticAccessors() {
     }
 
@@ -59,10 +64,29 @@ final class StaticAccessors {
                 || field.desc.equals("L" + owner + ";")) {
             return false;
         }
-        method.instructions.set(load, new VarInsnNode(loads, 1));
-        method.maxStack = Math.max(method.maxStack, arguments[0].getSize());
+        VarInsnNode argument = new VarInsnNode(loads, 1);
+        method.instructions.set(load, argument);
+        if (field.desc.startsWith("Ljava/nio/") && field.desc.endsWith("Buffer;")) {
+            // field = (T) larger(field, argument): no branch, so the setter needs no stack map frame
+            method.instructions.insertBefore(argument, new FieldInsnNode(Opcodes.GETSTATIC, field.owner, field.name,
+                    field.desc));
+            method.instructions.insert(argument, new TypeInsnNode(Opcodes.CHECKCAST, Type.getType(field.desc)
+                    .getInternalName()));
+            method.instructions.insert(argument, new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, "larger",
+                    "(Ljava/nio/Buffer;Ljava/nio/Buffer;)Ljava/nio/Buffer;", false));
+        }
+        method.maxStack = Math.max(method.maxStack, 2);
         method.maxLocals = Math.max(method.maxLocals, 1 + arguments[0].getSize());
         return true;
+    }
+
+    /**
+     * The buffer a setter of a shared native buffer stores: the one it holds unless the offered one is as large.
+     * Forge's tessellator draws in parts as large as its own buffer, and StationAPI's renderer, which grows the
+     * tessellator's vertex array, would set a buffer only twice that array's size: the next part overflows it.
+     */
+    public static java.nio.Buffer larger(java.nio.Buffer held, java.nio.Buffer offered) {
+        return held == null || offered.capacity() >= held.capacity() ? offered : held;
     }
 
     /** The first real instruction from {@code insn} on: labels, lines and frames skipped. */

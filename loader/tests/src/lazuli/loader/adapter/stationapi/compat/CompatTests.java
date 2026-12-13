@@ -141,6 +141,31 @@ public final class CompatTests {
         check("set".equals(type.getField("s").get(null)), "the field holds " + type.getField("s").get(null));
     }
 
+    /** Forge's shared native buffer draws a part as large as itself: a smaller one offered must not replace it. */
+    public static void testASharedNativeBufferKeepsTheLargerBuffer() throws Exception {
+        ClassNode node = new ClassNode();
+        node.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "B", null, "java/lang/Object", null);
+        node.fields.add(new FieldNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "b", "Ljava/nio/IntBuffer;", null, null));
+        node.methods.add(method(0, "()V", 1, new VarInsnNode(Opcodes.ALOAD, 0),
+                new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false),
+                new InsnNode(Opcodes.RETURN)));
+        node.methods.get(0).name = "<init>";
+        MethodNode setter = method(0, "(Ljava/nio/IntBuffer;)V", 2, new VarInsnNode(Opcodes.ALOAD, 0),
+                new FieldInsnNode(Opcodes.PUTSTATIC, "B", "b", "Ljava/nio/IntBuffer;"), new InsnNode(Opcodes.RETURN));
+        node.methods.add(setter);
+        check(StaticAccessors.fix("B", setter), "the setter was not fixed");
+        Class<?> type = define(node);
+        Object instance = type.getConstructor().newInstance();
+        java.lang.reflect.Method set = type.getMethod("f", java.nio.IntBuffer.class);
+        java.nio.IntBuffer large = java.nio.IntBuffer.allocate(64);
+        set.invoke(instance, large);
+        set.invoke(instance, java.nio.IntBuffer.allocate(16));
+        check(type.getField("b").get(null) == large, "a smaller buffer replaced the larger one");
+        java.nio.IntBuffer larger = java.nio.IntBuffer.allocate(128);
+        set.invoke(instance, larger);
+        check(type.getField("b").get(null) == larger, "a larger buffer was not stored");
+    }
+
     public static void testModLoaderStartsRightAfterTheTextures() throws Exception {
         ClassNode node = new ClassNode();
         node.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, ModLoaderTiming.MINECRAFT, null, "java/lang/Object", null);
