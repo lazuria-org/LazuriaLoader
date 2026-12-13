@@ -121,7 +121,7 @@ public final class Build {
         Path hostTools = compile("host-tools", cp(asm, spi, launch, core), "loader/host-ornithe/tools");
         Path jarmod = compile("jarmod", cp(asm, spi), "loader/adapters/jarmod/src");
         Path jarmodAgent = compile("jarmodagent", cp(asm, spi), "loader/adapters/jarmodagent/src");
-        Path stationApi = compile("stationapi", cp(spi), "loader/adapters/stationapi/src");
+        Path stationApi = compile("stationapi", cp(asm, spi), "loader/adapters/stationapi/src");
         Path wideIds = compile("wideids", cp(asm, spi, launch, core, hooks), "loader/adapters/wideids/src");
         Path mlCommon = compile("modloader-common", cp(asm, spi), "loader/adapters/modloader/common/src");
         Path mlClient = compile("modloader-client", cp(asm, spi, mlCommon), "loader/adapters/modloader/client/src");

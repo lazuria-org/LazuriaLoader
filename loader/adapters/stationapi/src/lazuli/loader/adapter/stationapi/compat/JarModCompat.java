@@ -1,0 +1,82 @@
+package lazuli.loader.adapter.stationapi.compat;
+
+import java.util.Set;
+import java.util.TreeSet;
+import lazuli.loader.spi.AdapterContext;
+import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.ClassTransform;
+import lazuli.loader.spi.Diagnostics;
+import lazuli.loader.spi.Mappings;
+import lazuli.loader.spi.Severity;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.tree.ClassNode;
+
+/**
+ * The loader's compatibility patches between StationAPI and jar-mods: a {@code REPLACE} transform over
+ * the game classes jar-mods replace, run after the jar-mod's copy is in place and before Mixin applies
+ * StationAPI's mixins to it. Each copy takes the game class's shape ({@link ClassShape}); Forge's
+ * tessellator ({@link ForgeTessellator}) and interaction managers ({@link ForgeMining}) get the members
+ * and calls StationAPI's mixins look for. Nothing changes when no jar-mod replaces a game class.
+ */
+public final class JarModCompat {
+    private JarModCompat() {
+    }
+
+    /** Registers the transform for the game classes the jar-mods hold, and the classic mods' class names. */
+    public static void register(AdapterContext context) {
+        Mappings mappings = context.mappings();
+        Set<String> replaced = new TreeSet<>();
+        Set<String> classic = new TreeSet<>();
+        for (Archive archive : context.archives()) {
+            if (archive.origin() == Archive.Origin.HOST || archive.origin() == Archive.Origin.DERIVED) {
+                continue;
+            }
+            for (String entry : archive.entries()) {
+                if (entry.endsWith(".class") && !entry.startsWith("META-INF/")) {
+                    String name = mappings.mapClass("official", entry.substring(0, entry.length() - 6));
+                    boolean game = context.gameClassBytes(name) != null;
+                    if (game && archive.origin() == Archive.Origin.JARMODS) {
+                        replaced.add(name);
+                    } else if (!game) {
+                        classic.add(name.replace('/', '.'));
+                    }
+                }
+            }
+        }
+        StationBlocks.classic(classic);
+        if (replaced.isEmpty()) {
+            return;
+        }
+        context.transforms().register("jar-mod-compat", ClassTransform.Phase.REPLACE, 100, ClassTransform.Scope.GAME,
+                replaced, (name, bytes) -> patch(context, name, bytes));
+    }
+
+    /** The jar-mod's copy, reshaped and patched; null when it is the game's own class or kept as it is. */
+    private static byte[] patch(AdapterContext context, String name, byte[] bytes) {
+        byte[] game = context.gameClassBytes(name);
+        ClassReader reader = new ClassReader(bytes);
+        if (game == null || java.util.Arrays.equals(game, bytes) || !ClassShape.reshapes(reader.readInt(4))) {
+            return null;
+        }
+        ClassNode copy = new ClassNode();
+        reader.accept(copy, ClassReader.SKIP_FRAMES);
+        ClassNode original = new ClassNode();
+        new ClassReader(game).accept(original, ClassReader.SKIP_FRAMES);
+        String aligned = ClassShape.reshape(copy, original);
+        Diagnostics diagnostics = context.diagnostics();
+        diagnostics.log(Severity.INFO, "compat " + name + " shape" + (aligned.isEmpty() ? "" : ", locals of " + aligned));
+        if (ForgeTessellator.applies(copy)) {
+            ForgeTessellator.patch(copy);
+            diagnostics.report(Severity.INFO, "stationapi.compat", name, "Forge's tessellator: the game's buffer size"
+                    + " field and sized constructor");
+        }
+        if (ForgeMining.CLASSES.contains(name)) {
+            diagnostics.report(Severity.INFO, "stationapi.compat", name, ForgeMining.patch(copy)
+                    + " Forge mining calls: StationAPI answers for its mods' blocks, Forge for the others");
+        }
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        copy.accept(writer);
+        return writer.toByteArray();
+    }
+}

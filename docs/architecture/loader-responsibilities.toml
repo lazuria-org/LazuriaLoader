@@ -159,6 +159,15 @@ files = [
     "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/NameRemapper.java",
     "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/TinyFile.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/StationApiAdapter.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Alignment.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassShape.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeMining.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeTessellator.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/IntLocals.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/JarModCompat.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/LocalLayout.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationBlocks.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Webs.java",
 ]
 
 [owner.modloader]
@@ -422,6 +431,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/Fixtures.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/RemapTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/StepTests.java",
+    "loader/tests/src/lazuli/loader/adapter/stationapi/compat/CompatTests.java",
     "loader/tests/src/lazuli/loader/adapter/wideids/WideIdsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/FinalFieldsTests.java",
     "loader/tests/src/lazuli/loader/modpatch/ModPatchTests.java",

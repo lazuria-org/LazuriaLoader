@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import lazuli.loader.adapter.stationapi.compat.JarModCompat;
 import lazuli.loader.spi.Adapter;
 import lazuli.loader.spi.AdapterContext;
 import lazuli.loader.spi.Archive;
@@ -79,6 +80,7 @@ public final class StationApiAdapter implements Adapter {
             diagnostics.report(Severity.INFO, "stationapi." + part[1], part[0], "in=" + part[2] + " out=" + part[3]
                     + " rewritten=" + part[4]);
         }
+        JarModCompat.register(context);
     }
 
     /** The bridge report's archive lines by input SHA-256; empty when the step bridged nothing. */
