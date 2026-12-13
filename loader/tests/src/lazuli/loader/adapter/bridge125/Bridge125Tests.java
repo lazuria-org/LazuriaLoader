@@ -57,6 +57,11 @@ public final class Bridge125Tests {
         check(Bridge125Adapter.modClasses(fixture).equals(Collections.singletonList(MOD)), "its mod class");
         check(ModArchives.modClasses(fixture).isEmpty(), "the Beta ModLoader adapter leaves it");
         check(!adapter.classify(jarMod, Refusals.client()).owns(), "jar-mods are not claimed");
+        TreeMap<String, byte[]> nested = fixture();
+        nested.put(MOD + "$1.class", nested.get("LazuliRubyItem.class"));
+        Archive withNested = new ArchiveFile("ruby.zip", Paths.get("ruby.zip"), "1", Archive.Origin.MODS, 0, nested);
+        check(ModArchives.modClasses(withNested).isEmpty(), "a nested mod_X$1 class does not make it a Beta mod");
+        check(Bridge125Adapter.modClasses(withNested).equals(Collections.singletonList(MOD)), "nor a 1.2.5 mod class");
     }
 
     public static void testClaimsPackagedModsWithAnInheritedShape() throws Exception {

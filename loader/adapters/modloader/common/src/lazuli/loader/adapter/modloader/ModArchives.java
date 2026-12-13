@@ -21,13 +21,14 @@ public final class ModArchives {
     /**
      * The Beta ModLoader {@code mod_*} classes at an archive's root, in entry order. A class that
      * declares {@code load()} and {@code getVersion()} has the 1.2.5 BaseMod shape: it belongs to a
-     * later adapter (the 1.2.5 bridge) and is left out.
+     * later adapter (the 1.2.5 bridge) and is left out, and so is a nested class ({@code mod_X$1}),
+     * which is never a mod.
      */
     public static List<String> modClasses(Archive archive) {
         List<String> out = new ArrayList<>();
         for (String entry : archive.entries()) {
             if (entry.startsWith("mod_") && entry.endsWith(".class") && entry.indexOf('/') < 0
-                    && !baseMod125(archive, entry)) {
+                    && entry.indexOf('$') < 0 && !baseMod125(archive, entry)) {
                 out.add(entry.substring(0, entry.length() - 6));
             }
         }
