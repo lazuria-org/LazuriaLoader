@@ -69,8 +69,10 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         if (inWorld == 60 && System.getProperty("accept.place") != null) {
             place(System.getProperty("accept.place"));
         }
-        if (inWorld == 80 && System.getProperty("accept.use") != null) {
-            use(System.getProperty("accept.use"));
+        String[] uses = System.getProperty("accept.use", "").split(",");
+        int turn = (inWorld - 80) / 20;
+        if (inWorld >= 80 && (inWorld - 80) % 20 == 0 && turn < uses.length && !uses[turn].isEmpty()) {
+            use(uses[turn]);
         }
         if (inWorld >= ticks) {
             dumpBlocks();
@@ -259,14 +261,15 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         for (net.minecraft.item.Item candidate : net.minecraft.item.Item.BY_ID) {
             item = candidate != null && key.equals(candidate.getTranslationKey()) ? candidate : item;
         }
-        if (item == null || placed == null) {
+        if (item == null && !key.equals("hand") || placed == null) {
             OUT.println("GUEST used " + key + " missing");
             return;
         }
-        boolean answer = interactionManager.useBlock(player, world, new net.minecraft.item.ItemStack(item), placed[0],
-                placed[1], placed[2], 1);
+        boolean answer = interactionManager.useBlock(player, world, item == null ? null
+                : new net.minecraft.item.ItemStack(item), placed[0], placed[1], placed[2], 1);
         OUT.println("GUEST used " + key + " " + answer + " " + world.getBlock(placed[0], placed[1], placed[2]) + " "
-                + describe(world.getBlockEntity(placed[0], placed[1], placed[2])));
+                + describe(world.getBlockEntity(placed[0], placed[1], placed[2])) + " screen="
+                + (screen == null ? "none" : screen.getClass().getName()));
     }
 
     /** A block entity's class and, for an inventory, its first slot as {@code id x count}. */
