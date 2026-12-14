@@ -39,6 +39,12 @@ final class ResolveJson {
         root.put("rules", rows(plan.rules, "rule", "authority"));
         root.put("conflicts", rows(plan.conflicts, "kind", "subject", "claims", "reason", "resolution"));
         root.put("refusals", rows(plan.refusals, "code", "subject", "reason"));
+        if (!plan.blocked.isEmpty()) {
+            Map<String, Object> sameMod = Resolve.object();
+            sameMod.put("blocked", plan.blocked);
+            sameMod.put("evidence", plan.sameMod);
+            root.put("same_mod", sameMod);
+        }
         StringBuilder out = new StringBuilder();
         write(root, out);
         return out.append('\n').toString();

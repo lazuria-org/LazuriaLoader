@@ -34,6 +34,12 @@ public final class ConfigKeys {
     public static final List<String> OPEN_TABLES = Collections.singletonList("command_owners");
 
     /**
+     * Tables the resolver reads at launch, before this configuration ({@code [mods.prefer]}, {@code [recipes]}:
+     * loader/docs/RESOLVER.md); their keys are left to it.
+     */
+    public static final List<String> RESOLVER_TABLES = java.util.Arrays.asList("mods", "recipes");
+
+    /**
      * Keys of later official servers' {@code server.properties} that Beta's server does not read,
      * with the {@code lazuria.toml} key that holds the setting here: a dedicated host refuses them.
      */

@@ -51,6 +51,9 @@ final class ResolveLines {
             out.append("conflict ").append(c[0]).append(' ').append(c[1]).append(": ").append(c[3]).append(" -> ")
                     .append(c[4]).append('\n');
         }
+        for (String line : plan.sameMod) {
+            out.append("evidence ").append(ResolveMods.KIND).append(' ').append(line).append('\n');
+        }
         for (String[] i : plan.ids) {
             out.append("ids ").append(i[0]).append(' ').append(i[1]).append(' ').append(i[2]).append(": ").append(i[3])
                     .append('\n');

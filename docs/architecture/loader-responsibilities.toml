@@ -84,9 +84,13 @@ files = [
     "loader/launch/src/lazuli/loader/launch/Resolve.java",
     "loader/launch/src/lazuli/loader/launch/ResolveClaims.java",
     "loader/launch/src/lazuli/loader/launch/ResolveCollisions.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveExtenders.java",
     "loader/launch/src/lazuli/loader/launch/ResolveIds.java",
     "loader/launch/src/lazuli/loader/launch/ResolveJson.java",
     "loader/launch/src/lazuli/loader/launch/ResolveLines.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveModFiles.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveMods.java",
+    "loader/launch/src/lazuli/loader/launch/ResolvePrefs.java",
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
     "loader/spi/src/lazuli/loader/spi/Adapter.java",
     "loader/spi/src/lazuli/loader/spi/AdapterContext.java",
@@ -150,6 +154,7 @@ files = [
 [owner.jarmod]
 summary = "Jar-mod and jar-mod agent adapters"
 files = [
+    "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/BlockedMods.java",
     "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/ClassPrecedence.java",
     "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModAdapter.java",
     "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModSource.java",
@@ -647,6 +652,7 @@ files = [
     "loader/tests/src/lazuli/loader/tests/PassThroughTests.java",
     "loader/tests/src/lazuli/loader/tests/ResolveTests.java",
     "loader/tests/src/lazuli/loader/tests/RunTests.java",
+    "loader/tests/src/lazuli/loader/tests/SameModTests.java",
     "loader/tests/src/lazuli/loader/tests/StandInTests.java",
     "loader/tests/src/lazuli/loader/tool/worldkit/ClassOwnersTests.java",
     "loader/tests/src/lazuli/loader/tool/worldkit/StorageTests.java",
@@ -841,6 +847,20 @@ owner = "bridge125"
 file = "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/FixedIds.java"
 methods = [
     "fixedItem",
+]
+
+[responsibility.mods.same-mod]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/ResolveMods.java"
+methods = [
+    "keepOneCopy",
+]
+
+[responsibility.mods.blocked-listing]
+owner = "jarmod"
+file = "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/BlockedMods.java"
+methods = [
+    "listLoaded",
 ]
 
 [responsibility.classes.era125-namespace]

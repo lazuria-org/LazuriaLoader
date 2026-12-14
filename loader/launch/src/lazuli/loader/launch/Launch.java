@@ -88,6 +88,7 @@ public final class Launch {
             System.setProperty(ResolveIds.RECORD, record.toString());
             System.setProperty(ResolveClaims.RECORD, gameDir.resolve(ResolveClaims.RECORD_FILE).toString());
             plan.refuseIds();
+            ResolveMods.carry(plan.blocked(gameDir));
             ResolveIds.carry(plan.ids);
             plan.claimed.forEach((kind, ranges) -> System.setProperty(ResolveReserved.CLAIMED + kind, ranges));
         }

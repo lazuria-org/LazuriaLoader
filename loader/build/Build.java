@@ -94,6 +94,9 @@ public final class Build {
         List<Path> asm = Arrays.asList(dep("asm"), dep("asm-tree"), dep("asm-commons"), dep("asm-analysis"));
         Path spi = compile("spi", new ArrayList<>(), "loader/spi/src");
         Path launch = compile("launch", new ArrayList<>(), "loader/launch/src");
+        // the same-mod rule's curated names: per-mod knowledge, kept with the mod patches
+        Files.copy(root.resolve("loader/mod-patches/samemod/same-mod.txt"),
+                launch.resolve("lazuli/loader/launch/same-mod.txt"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Path stationLaunch = compile("stationapi-launch", cp(launch), "loader/adapters/stationapi/launch");
         Path core = compile("core", cp(asm, spi, launch), "loader/core/src");
         Path idl = compile("idl", cp(asm, spi, core), "loader/idl/src");

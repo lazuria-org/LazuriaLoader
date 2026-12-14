@@ -48,14 +48,16 @@ public interface PreDiscovery {
             return server;
         }
 
-        /** The archives in {@code mods/}, sorted by name. */
+        /** The archives in {@code mods/} the resolver's plan loads, sorted by name. */
         public List<Path> mods() throws IOException {
             List<Path> out = new ArrayList<>();
             Path dir = gameDir.resolve("mods");
             if (Files.isDirectory(dir)) {
                 try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.{jar,zip}")) {
                     for (Path p : stream) {
-                        out.add(p);
+                        if (!ResolveMods.isBlocked(p)) { // the same mod in another ecosystem runs instead
+                            out.add(p);
+                        }
                     }
                 }
             }

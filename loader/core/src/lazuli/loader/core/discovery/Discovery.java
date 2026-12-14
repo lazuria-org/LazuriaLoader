@@ -14,8 +14,9 @@ import lazuli.loader.spi.LoaderException;
 
 /**
  * Lists the archives of a game directory: {@code jarmods.list} in install order, then
- * {@code mods/} sorted by file name. Archives with a {@code fabric.mod.json} belong to the host, unless
- * a pre-discovery step withheld them from it.
+ * {@code mods/} sorted by file name, without those the resolver's plan does not load (the same mod in another
+ * ecosystem). Archives with a {@code fabric.mod.json} belong to the host, unless a pre-discovery step withheld
+ * them from it.
  */
 public final class Discovery {
     public static final String JARMODS_LIST = "jarmods.list";
@@ -37,6 +38,9 @@ public final class Discovery {
                 if (!Files.isRegularFile(archive)) {
                     throw new LoaderException("discover.jarmod-missing", entry + " listed in " + JARMODS_LIST);
                 }
+                if (lazuli.loader.launch.ResolveMods.isBlocked(archive)) {
+                    continue; // the same mod in another ecosystem runs instead (loader/docs/RESOLVER.md)
+                }
                 out.add(ArchiveFile.open(archive, Archive.Origin.JARMODS, order++));
             }
         }
@@ -46,7 +50,8 @@ public final class Discovery {
             try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
                 for (Path path : stream) {
                     String name = path.getFileName().toString();
-                    if (Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))) {
+                    if (Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))
+                            && !lazuli.loader.launch.ResolveMods.isBlocked(path)) {
                         mods.add(path);
                     }
                 }

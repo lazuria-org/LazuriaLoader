@@ -65,7 +65,7 @@ final class ResolveCollisions {
     static void refuse(List<String[]> refusals) {
         List<String> named = new ArrayList<>();
         for (String[] r : refusals) {
-            if (r[0].startsWith("ids.")) {
+            if (r[0].startsWith("ids.") || r[0].startsWith("mods.")) {
                 named.add(r[0] + " " + r[1] + ": " + r[2]);
             }
         }

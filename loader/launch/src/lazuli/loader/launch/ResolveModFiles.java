@@ -1,0 +1,194 @@
+package lazuli.loader.launch;
+
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+
+/**
+ * What one archive says about the mod it is, for the same-mod rule ({@link ResolveMods}): its {@code mod_}
+ * classes (a ModLoader mod's, Beta's at the archive's root, 1.2.5's in any package), its {@code fabric.mod.json}
+ * id, name and required mods, and its classes with the classes each extends or implements.
+ */
+final class ResolveModFiles {
+    /** The archive, relative to the game folder. */
+    final String archive;
+    final String ecosystem;
+    /** {@code mod_} class simple names. */
+    final TreeSet<String> modClasses = new TreeSet<>();
+    String fabricId;
+    String fabricName;
+    final TreeSet<String> depends = new TreeSet<>();
+    /** Class name (slashed) to the classes it extends and implements; filled by {@link #readSupers}. */
+    final Map<String, List<String>> supers = new LinkedHashMap<>();
+    /** The classes the archive's ecosystem starts it from: its mod classes, its Fabric entrypoints. */
+    final TreeSet<String> entryClasses = new TreeSet<>();
+    /** Every class name the archive holds. */
+    final TreeSet<String> classes = new TreeSet<>();
+
+    private ResolveModFiles(String archive, String ecosystem) {
+        this.archive = archive;
+        this.ecosystem = ecosystem;
+    }
+
+    /**
+     * An archive of {@code mods/} with its ecosystem, or null for one no ecosystem runs (the loader's own): a
+     * {@code fabric.mod.json} is StationAPI's or Fabric's; a {@code mod_} class (not an inner one) with the 1.2.5
+     * shape ({@code getVersion}), in any package, is 1.2.5's; one at the root otherwise is Beta's ModLoader's.
+     */
+    static ResolveModFiles mods(Path gameDir, String archive) throws IOException {
+        String ecosystem = null;
+        try (ZipFile zip = new ZipFile(gameDir.resolve(archive).toFile())) {
+            ZipEntry fabric = zip.getEntry("fabric.mod.json");
+            if (fabric != null) {
+                boolean loader = zip.getEntry("META-INF/services/lazuli.loader.spi.Adapter") != null;
+                ecosystem = loader ? null : Resolve.text(zip, fabric).contains("\"stationapi\"") ? "stationapi" : "fabric";
+            } else {
+                for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements() && !"bridge-1.2.5".equals(ecosystem);) {
+                    ZipEntry entry = e.nextElement();
+                    String name = entry.getName();
+                    String simple = name.substring(name.lastIndexOf('/') + 1);
+                    if (simple.startsWith("mod_") && simple.endsWith(".class") && simple.indexOf('$') < 0
+                            && !name.startsWith("META-INF/")) {
+                        boolean era = Resolve.text(zip, entry).contains("getVersion");
+                        ecosystem = era ? "bridge-1.2.5" : name.indexOf('/') < 0 ? "classic" : ecosystem;
+                    }
+                }
+            }
+        } catch (java.util.zip.ZipException unreadable) {
+            return null;
+        }
+        return ecosystem == null ? null : read(gameDir, archive, ecosystem);
+    }
+
+    static ResolveModFiles read(Path gameDir, String archive, String ecosystem) throws IOException {
+        ResolveModFiles out = new ResolveModFiles(archive, ecosystem);
+        try (ZipFile zip = new ZipFile(gameDir.resolve(archive).toFile())) {
+            for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
+                String name = e.nextElement().getName();
+                if (!name.endsWith(".class") || name.startsWith("META-INF/")) {
+                    continue;
+                }
+                String type = name.substring(0, name.length() - 6);
+                out.classes.add(type);
+                String simple = type.substring(type.lastIndexOf('/') + 1);
+                boolean root = type.indexOf('/') < 0 || ecosystem.equals("bridge-1.2.5");
+                if (root && simple.startsWith("mod_") && simple.indexOf('$') < 0) {
+                    out.modClasses.add(simple);
+                    out.entryClasses.add(type);
+                }
+            }
+            ZipEntry fabric = zip.getEntry("fabric.mod.json");
+            if (fabric != null) {
+                out.fabric(new String(Resolve.text(zip, fabric).getBytes(StandardCharsets.ISO_8859_1),
+                        StandardCharsets.UTF_8));
+            }
+        } catch (java.util.zip.ZipException unreadable) {
+            // the adapters report an archive they cannot read
+        }
+        return out;
+    }
+
+    /** Fills {@link #supers} for each class of the archive. */
+    void readSupers(Path gameDir) throws IOException {
+        try (ZipFile zip = new ZipFile(gameDir.resolve(archive).toFile())) {
+            for (String type : classes) {
+                ZipEntry entry = zip.getEntry(type + ".class");
+                if (entry != null) {
+                    try (InputStream in = zip.getInputStream(entry)) {
+                        supers.put(type, supers(new DataInputStream(in)));
+                    }
+                }
+            }
+        }
+    }
+
+    /** The super class and interfaces a class file names, read from its header. */
+    static List<String> supers(DataInputStream in) throws IOException {
+        List<String> out = new ArrayList<>();
+        if (in.readInt() != 0xCAFEBABE) {
+            return out;
+        }
+        in.readInt();
+        int count = in.readUnsignedShort();
+        String[] utf8 = new String[count];
+        int[] classIndex = new int[count];
+        for (int i = 1; i < count; i++) {
+            int tag = in.readUnsignedByte();
+            if (tag == 1) {
+                utf8[i] = in.readUTF();
+            } else if (tag == 7) {
+                classIndex[i] = in.readUnsignedShort();
+            } else if (tag == 5 || tag == 6) {
+                in.readLong();
+                i++;
+            } else {
+                in.skipBytes(tag == 15 ? 3 : tag == 8 || tag == 16 || tag == 19 || tag == 20 ? 2 : 4);
+            }
+        }
+        in.readUnsignedShort();
+        in.readUnsignedShort();
+        int parent = in.readUnsignedShort();
+        if (parent != 0) {
+            out.add(utf8[classIndex[parent]]);
+        }
+        int interfaces = in.readUnsignedShort();
+        for (int i = 0; i < interfaces; i++) {
+            out.add(utf8[classIndex[in.readUnsignedShort()]]);
+        }
+        return out;
+    }
+
+    /** The top-level {@code id}, {@code name} and the keys of {@code depends} of a {@code fabric.mod.json}. */
+    private void fabric(String json) {
+        int depth = 0;
+        String key = null;
+        for (int i = 0; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (c == '"') {
+                int end = stringEnd(json, i);
+                String text = json.substring(i + 1, end);
+                boolean isKey = json.substring(end + 1).trim().startsWith(":");
+                if (isKey && depth == 1) {
+                    key = text;
+                } else if (isKey && depth == 2 && "depends".equals(key)) {
+                    depends.add(text);
+                } else if (!isKey && depth == 1 && "id".equals(key) && fabricId == null) {
+                    fabricId = text;
+                } else if (!isKey && depth == 1 && "name".equals(key) && fabricName == null) {
+                    fabricName = text;
+                } else if (!isKey && depth > 1 && "entrypoints".equals(key) && text.indexOf('.') > 0) {
+                    entryClasses.add(text.replaceAll("::.*$", "").replace('.', '/'));
+                }
+                i = end;
+            } else if (c == '{' || c == '[') {
+                depth++;
+            } else if (c == '}' || c == ']') {
+                depth--;
+            }
+        }
+        depends.removeIf(id -> !mod(id));
+    }
+
+    /** The platform's own ids are no mod another ecosystem could have. */
+    private static boolean mod(String id) {
+        return !(id.equals("minecraft") || id.equals("java") || id.equals("fabricloader") || id.startsWith("fabric"));
+    }
+
+    private static int stringEnd(String json, int start) {
+        int i = start + 1;
+        while (i < json.length() && json.charAt(i) != '"') {
+            i += json.charAt(i) == '\\' ? 2 : 1;
+        }
+        return Math.min(i, json.length() - 1);
+    }
+}

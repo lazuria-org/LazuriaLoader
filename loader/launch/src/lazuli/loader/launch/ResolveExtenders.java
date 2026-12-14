@@ -1,0 +1,176 @@
+package lazuli.loader.launch;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * The archives that only extend a copy the same-mod rule blocks ({@link ResolveMods}) are not loaded with it,
+ * each by its evidence: a Fabric mod that requires a blocked mod's id ({@code depends}), or with a class that
+ * extends or implements a class only the blocked archives define; a classic or 1.2.5 archive whose mod class, or a
+ * tenth of its classes, does; a classic archive with no mod class of its own whose named classes all
+ * belong to the blocked copy (a patch of it). Repeated until nothing more is blocked.
+ */
+final class ResolveExtenders {
+    private ResolveExtenders() {
+    }
+
+    static void blockExtenders(Path gameDir, ResolveMods mods) throws IOException {
+        Set<ResolveModFiles> read = new HashSet<>();
+        for (boolean more = !mods.blocked.isEmpty(); more;) {
+            more = false;
+            for (ResolveModFiles file : mods.files) {
+                if (mods.blocked.containsKey(file.archive)) {
+                    continue;
+                }
+                String reason = file.fabricId != null ? requires(file, mods) : null;
+                reason = reason != null ? reason : extendsBlocked(gameDir, file, mods, read);
+                if (reason != null && mods.kept.containsKey(file.archive)) {
+                    // the copy the rule keeps needs a copy it blocks: fail closed, naming both
+                    mods.refusals.add(new String[] {"mods.same-mod-needs", mods.kept.get(file.archive), file.archive
+                            + " " + reason + ", whose copy here is not loaded; keep both mods' copies in one ecosystem"
+                            + " with [mods.prefer]"});
+                    mods.blocked.put(file.archive, mods.kept.remove(file.archive));
+                    more = true;
+                } else if (reason != null) {
+                    String name = name(file);
+                    mods.blocked.put(file.archive, name);
+                    mods.evidence.add(name + ": " + file.archive + " " + reason);
+                    mods.findings.add(new String[] {ResolveMods.KIND, name, file.ecosystem,
+                            reason + ", which is not loaded",
+                            "not loaded: " + file.archive});
+                    more = true;
+                }
+            }
+        }
+    }
+
+    /** {@code requires <id>} when the Fabric mod requires the id of a blocked archive no loaded archive has. */
+    private static String requires(ResolveModFiles file, ResolveMods mods) {
+        for (String id : file.depends) {
+            boolean blocked = false;
+            boolean loaded = false;
+            for (ResolveModFiles other : mods.files) {
+                if (id.equals(other.fabricId)) {
+                    blocked |= mods.blocked.containsKey(other.archive);
+                    loaded |= !mods.blocked.containsKey(other.archive);
+                }
+            }
+            if (blocked && !loaded) {
+                return "requires " + id;
+            }
+        }
+        return null;
+    }
+
+    /** {@code extends <class> of <mod>}, or {@code patches <mod>}, else null. */
+    private static String extendsBlocked(Path gameDir, ResolveModFiles file, ResolveMods mods,
+            Set<ResolveModFiles> read) throws IOException {
+        String family = ResolveMods.family(file.ecosystem);
+        Set<String> kept = new HashSet<>();
+        ResolveModFiles patched = null;
+        List<ResolveModFiles> blocked = new java.util.ArrayList<>();
+        for (ResolveModFiles other : mods.files) {
+            if (!ResolveMods.family(other.ecosystem).equals(family) || other == file) {
+                continue;
+            }
+            if (mods.blocked.containsKey(other.archive)) {
+                blocked.add(other);
+            } else {
+                kept.addAll(other.classes);
+            }
+        }
+        if (blocked.isEmpty()) {
+            return null;
+        }
+        kept.addAll(file.classes);
+        for (ResolveModFiles other : blocked) {
+            if (file.modClasses.isEmpty() && family.equals("classic") && patches(file, other)) {
+                patched = other;
+            }
+        }
+        if (patched != null) {
+            return "patches " + mods.blocked.get(patched.archive);
+        }
+        if (read.add(file)) {
+            file.readSupers(gameDir);
+        }
+        Set<String> only = new HashSet<>();
+        blocked.forEach(other -> other.classes.stream().filter(c -> !kept.contains(c) && !game(c)).forEach(only::add));
+        java.util.Map<String, String> memo = new java.util.HashMap<>();
+        int dependent = 0;
+        String example = null;
+        boolean entry = false;
+        for (String type : file.supers.keySet()) {
+            String parent = needs(type, file, only, memo, 0);
+            if (parent != null) {
+                dependent++;
+                example = example == null || file.entryClasses.contains(type) ? parent : example;
+                entry |= file.entryClasses.contains(type);
+            }
+        }
+        if (example == null) {
+            return null;
+        }
+        String owner = null;
+        for (ResolveModFiles other : blocked) {
+            owner = owner == null && other.classes.contains(example) ? mods.blocked.get(other.archive) : owner;
+        }
+        String reason = (entry ? "its entry class extends " : "extends ") + example.replace('/', '.') + " of " + owner;
+        // a classic or 1.2.5 archive with a few classes for another mod (under a tenth) is no extension of it: a
+        // compat shim its mod class loads only when that mod is there. Fabric verifies an entrypoint's code, and
+        // loads each class it names: one such class stops the mod at start
+        boolean fabric = ResolveMods.family(file.ecosystem).equals("stationapi");
+        if (!entry && !fabric && dependent * 10 < file.supers.size()) {
+            String[] soft = {ResolveMods.KIND, name(file), file.ecosystem, dependent + " of its " + file.supers.size()
+                    + " classes " + reason + ", which is not loaded", "kept " + file.archive + ": those classes fail if used"};
+            if (mods.findings.stream().noneMatch(f -> f[4].equals(soft[4]))) {
+                mods.findings.add(soft);
+            }
+            return null;
+        }
+        return reason;
+    }
+
+    /** The blocked class a class's super chain in the archive reaches, else null. */
+    private static String needs(String type, ResolveModFiles file, Set<String> only, java.util.Map<String, String> memo,
+            int depth) {
+        if (memo.containsKey(type) || depth > 32) {
+            return memo.get(type);
+        }
+        memo.put(type, null);
+        String found = null;
+        for (String parent : file.supers.getOrDefault(type, java.util.Collections.emptyList())) {
+            found = found != null ? found : only.contains(parent) ? parent
+                    : file.supers.containsKey(parent) ? needs(parent, file, only, memo, depth + 1) : null;
+        }
+        memo.put(type, found);
+        return found;
+    }
+
+    /** A game class (Beta's short official names) or the platform's: present whatever the plan blocks. */
+    private static boolean game(String type) {
+        return type.matches("[a-z]{1,3}(\\$.*)?") || type.startsWith("java/") || type.startsWith("net/minecraft/");
+    }
+
+    static String name(ResolveModFiles file) {
+        return file.fabricId != null ? file.fabricId : file.modClasses.isEmpty() ? file.archive : file.modClasses.first();
+    }
+
+    /** Whether each named class of the archive (not the game's short official names) is one the other holds. */
+    private static boolean patches(ResolveModFiles file, ResolveModFiles other) {
+        boolean any = false;
+        for (String type : file.classes) {
+            if (game(type)) {
+                continue;
+            }
+            if (!other.classes.contains(type)) {
+                return false;
+            }
+            any = true;
+        }
+        return any;
+    }
+}

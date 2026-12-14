@@ -45,6 +45,10 @@ public final class Resolve {
     public final Map<String, String> claimed = new java.util.TreeMap<>();
     /** The SHA-256 of each 1.2.5 archive, sorted: the 1.2.5 mod set host and guest must share. */
     final java.util.SortedSet<String> mods125 = new java.util.TreeSet<>();
+    /** The archives the same-mod rule does not load, each with the mod or the finding that blocks it. */
+    final Map<String, String> blocked = new TreeMap<>();
+    /** The same-mod rule's evidence, one line per match. */
+    final List<String> sameMod = new ArrayList<>();
 
     private Resolve() {
     }
@@ -73,34 +77,55 @@ public final class Resolve {
                 }
             }
         }
+        jarMods.forEach(entry -> plan.add("classic", entry));
+        Path mods = gameDir.resolve("mods");
+        if (Files.isDirectory(mods)) {
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(mods)) {
+                for (Path path : stream) {
+                    String name = path.getFileName().toString();
+                    String kind = Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))
+                            ? kind(path) : null;
+                    if (kind != null) {
+                        plan.add(kind, "mods/" + name);
+                    }
+                }
+            }
+        }
+        if (plan.ecosystems.size() > 1) {
+            plan.sameMod(gameDir, jarMods);
+        }
         for (String entry : jarMods) {
-            plan.add("classic", entry);
-            for (String name : entries(gameDir.resolve(entry))) {
+            for (String name : plan.blocked.containsKey(entry) ? new ArrayList<String>() : entries(gameDir.resolve(entry))) {
                 if (name.endsWith(".class") && !name.startsWith("META-INF/")) {
                     plan.classOwners.computeIfAbsent(name.substring(0, name.length() - 6), k -> new ArrayList<>())
                             .add(entry);
                 }
             }
         }
-        Path mods = gameDir.resolve("mods");
-        if (Files.isDirectory(mods)) {
-            try (DirectoryStream<Path> stream = Files.newDirectoryStream(mods)) {
-                for (Path path : stream) {
-                    String name = path.getFileName().toString();
-                    if (Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))) {
-                        String kind = kind(path);
-                        if (kind != null) {
-                            plan.add(kind, "mods/" + name);
-                        }
-                        if ("bridge-1.2.5".equals(kind)) {
-                            plan.mods125.add(sha256(Files.readAllBytes(path)));
-                        }
-                    }
-                }
+        for (String archive : plan.ecosystems.getOrDefault("bridge-1.2.5", new ArrayList<>())) {
+            if (!plan.blocked.containsKey(archive)) {
+                plan.mods125.add(sha256(Files.readAllBytes(gameDir.resolve(archive))));
             }
         }
         plan.decide(gameDir, server);
         return plan;
+    }
+
+    /** The same mod in several ecosystems runs once ({@link ResolveMods}). */
+    private void sameMod(Path gameDir, List<String> jarMods) throws IOException {
+        ResolveMods mods = ResolveMods.find(gameDir, jarMods, ResolvePrefs.read(gameDir).prefer);
+        blocked.putAll(mods.blocked);
+        conflicts.addAll(mods.findings);
+        refusals.addAll(mods.refusals);
+        sameMod.addAll(mods.evidence);
+        mods.evidence.forEach(line -> System.out.println("[lazuli-loader] " + ResolveMods.KIND + " " + line));
+    }
+
+    /** The archives the same-mod rule does not load, as absolute paths ({@link ResolveMods#BLOCKED}). */
+    public List<Path> blocked(Path gameDir) {
+        List<Path> out = new ArrayList<>();
+        blocked.keySet().forEach(archive -> out.add(gameDir.resolve(archive).toAbsolutePath().normalize()));
+        return out;
     }
 
     /** Whether the plan changes nothing: at most one ecosystem is installed. */
@@ -119,7 +144,10 @@ public final class Resolve {
         boolean station = ecosystems.containsKey("stationapi");
         if (!identity() && ecosystems.containsKey("classic")) {
             boolean idResolver = classOwners.containsKey("IDResolver");
-            ResolveClaims claims = ResolveClaims.read(gameDir, idResolver, ecosystems);
+            Map<String, List<String>> loaded = new TreeMap<>();
+            ecosystems.forEach((k, v) -> v.stream().filter(a -> !blocked.containsKey(a))
+                    .forEach(a -> loaded.computeIfAbsent(k, x -> new ArrayList<>()).add(a)));
+            ResolveClaims claims = ResolveClaims.read(gameDir, idResolver, loaded);
             if (station) {
                 ids.addAll(ResolveReserved.entries(claims));
                 claimed.putAll(ResolveReserved.claimed(claims));

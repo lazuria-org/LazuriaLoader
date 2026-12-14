@@ -13,10 +13,11 @@ This page is the design and its state. Rules a change must keep are in bold.
 
 The resolver runs at launch, before Fabric starts and
 before the first game class loads. It reads every installed archive and
-produces one plan. It answers six questions:
+produces one plan. It answers seven questions:
 
 | Table | Question it answers | Today |
 | --- | --- | --- |
+| The same mod | Which copy runs when one mod is installed in two ecosystems | `ResolveMods`, `[mods.prefer]` |
 | Ids | Which numeric block, item and entity id each mod gets, across ecosystems | ranges, and a record checked at registration |
 | Class ownership | Who changes each game class, and in which order | fixed order, below |
 | Rule authority | Who decides a contested rule for a block (hardness, harvest) | `StationBlocks` |
@@ -26,6 +27,69 @@ produces one plan. It answers six questions:
 
 **A launch with one ecosystem gets the identity plan: nothing moves.** Gold
 lockstep runs and MangoPack alone behave exactly as without the resolver.
+
+### The same mod
+
+**The same mod in two ecosystems runs once.** MangoPack carries Beta builds of
+IC2, BuildCraft, RedPower, Equivalent Exchange, Iron Chests and Aether; the
+Pitstop Pack and the Cross Era Pack carry StationAPI and 1.2.5 builds of some
+of them. Two copies of one mod register the same blocks, items, achievements
+and recipes twice, and one blocks the other, so the plan keeps one copy and
+does not load the others (`ResolveMods`, rule `mods.same-mod`).
+
+A mod is known across ecosystems only by evidence, each match logged with it
+(`[lazuli-loader] mods.same-mod <mod>: <archive> (<ecosystem>, <evidence>); ...`
+and an `evidence` line of the report):
+
+| Evidence | Read from | Example |
+| --- | --- | --- |
+| mod class | a `mod_` class (not an inner one): Beta's at an archive's root, 1.2.5's in any package | `mod_IC2` in MangoPack's IC2 and in IC2 1.2.5 |
+| Fabric id and name | `fabric.mod.json`'s top-level `id` and `name`, lower case, letters and digits only | `mocreatures`; Battle Towers' name `Battle Towers` and `mod_BattleTowers` |
+| curated rename | `loader/mod-patches/samemod/same-mod.txt`, for names that differ | `aether-stapi`'s id `aether` and `mod_Aether`; BuildCraft's module classes and Pitstop's `buildcraft`; `mod_coral` and `coralreef`; `mod_FCBetterThanWolves` and `wolves` |
+
+A name that two unrelated mods share across ecosystems is listed there as
+`distinct` and never matched by name alone: ModLoader's Mod Menu
+and Prospector's Fabric Mod Menu.
+
+**The copy the world already uses wins:** the classic copy (MangoPack's
+jar-mod), then StationAPI's (Fabric's), then 1.2.5's. A player keeps another
+copy per mod in `lazuria.toml`:
+
+```toml
+[mods.prefer]
+ic2 = "1.2.5"          # classic, stationapi, fabric or 1.2.5
+```
+
+A choice naming an ecosystem the mod has no copy in is refused
+(`mods.prefer`). Each blocked copy is a conflict of the plan, with both
+archives named:
+
+```
+conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic copy runs -> kept jarmods/bc19bcdb-....jar; not loaded: mods/industrialcraft-2-client_1.103.jar
+```
+
+**An archive that only extends a blocked copy leaves with it** (`ResolveExtenders`):
+
+- a Fabric mod that requires a blocked mod's id (`depends`): Aether Expansion
+  leaves with Pitstop's Aether, Logistics Pipes with Pitstop's BuildCraft;
+- a classic or 1.2.5 archive whose classes extend or implement a class only
+  the blocked archives of its ecosystem define, when at least a tenth of its
+  classes do (IC2's Advanced Machines with MangoPack's IC2). Under a tenth it
+  is a compatibility shim of another mod: it runs, and a conflict names the
+  classes that fail if used (InfSprites' Aether parachute renderer);
+- a classic jar-mod with no mod class of its own whose named classes all
+  belong to the blocked copy: a patch of it.
+
+A copy the rule keeps that would need a blocked copy (IC2 1.2.5 implements
+BuildCraft 1.2.5's interfaces) refuses the launch, naming both
+(`mods.same-mod-needs`): keep both mods in one ecosystem.
+
+Blocked archives leave discovery (`Discovery`), the StationAPI bridge's
+Fabric folder (`PreDiscovery`) and Beta ModLoader's own listing of `mods/`
+(`BlockedMods`), so none of their classes is defined. The findings are
+conflicts of the plan, so host and guest agree on them (`ids.same-plan`); the
+1.2.5 mod set the agreement names leaves blocked archives out. A launch with
+one ecosystem matches nothing.
 
 ### Ids
 
@@ -451,11 +515,11 @@ screen, a copy without its own pages and a single-ecosystem launch are
 unchanged.
 
 **A class name belongs to the classic mod that has it; a 1.2.5 archive that
-has the same name moves to its own namespace.** MangoPack ships Beta builds of
-BuildCraft and RedPower under the class names their 1.2.5 builds use (48 of
-BuildCraft core's 155 classes, 29 of RedPower Core's 118, the `mod_` classes),
-and one class loader holds one class per name: one build would run the other's
-code. When a classic archive (a jar-mod or a Beta ModLoader mod) has a class
+has the same name moves to its own namespace.** One class loader holds one
+class per name. A 1.2.5 build of a mod MangoPack also ships (BuildCraft,
+RedPower, IC2) is the same mod and does not load at all ("The same mod",
+above); the namespace is for a 1.2.5 archive of another mod whose class names
+a classic archive also has. When a classic archive (a jar-mod or a Beta ModLoader mod) has a class
 name a 1.2.5 archive also has, the bridge moves that archive's classes under
 `era125/` before it translates them, and with it each 1.2.5 archive that
 shares a named package with a moved one (BuildCraft's modules and its core
@@ -567,6 +631,7 @@ the goal is 0 with all three packs installed.**
 | `rules` | `rule` and `authority`, who decides it |
 | `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution`; classic id findings have `kind` `ids.claim` and `subject` `<kind> <number>` |
 | `refusals` | `code`, `subject`, `reason`; a classic id collision has `code` `ids.classic-collision` |
+| `same_mod` | only when the same-mod rule blocks an archive: `blocked`, each archive not loaded to its mod, and `evidence`, one line per match |
 
 The plan's fingerprint is the SHA-256 of the JSON file. The launch puts it in
 the system property `lazuli.loader.resolve.fingerprint`.

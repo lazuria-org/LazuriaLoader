@@ -45,6 +45,9 @@ public final class ConfiguredEnvironment implements Environment {
         StringBuilder owners = new StringBuilder();
         for (TomlFile.Entry entry : toml.values()) {
             String table = entry.key.contains(".") ? entry.key.substring(0, entry.key.indexOf('.')) : "";
+            if (ConfigKeys.RESOLVER_TABLES.contains(table)) {
+                continue;
+            }
             if (ConfigKeys.OPEN_TABLES.contains(table)) {
                 owners.append(owners.length() == 0 ? "" : ";").append(owner(entry, tomlName));
                 continue;
