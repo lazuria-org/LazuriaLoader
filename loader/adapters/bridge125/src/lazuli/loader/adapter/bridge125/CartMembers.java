@@ -41,6 +41,9 @@ final class CartMembers {
             int end = member.indexOf('(') > 0 ? member.indexOf('(') : member.indexOf(' ');
             redirects.put("ama." + member, "CartSpeeds." + member.substring(0, end));
         }
+        // Forge's entity data (api/era/EntityData), saved with the entity, and the cart's inventory, private on Beta
+        redirects.put("nn.getEntityData()Lady;", "EntityData.getEntityData");
+        redirects.put("ama.d [Laan;", "Carts.inventory");
         // 1.2.5's fuel flag, damage, hurt timer and swing side, which Beta keeps as fields
         redirects.put("ama.n()Z", "Carts.hasFuel");
         redirects.put("ama.a(Z)V", "Carts.setHasFuel");

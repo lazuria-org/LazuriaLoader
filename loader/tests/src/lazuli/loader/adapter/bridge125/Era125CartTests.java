@@ -94,4 +94,32 @@ public final class Era125CartTests {
                 "CartSpeeds.setMaxSpeedAirLateral", "CartSpeeds.defaultMaxSpeedRail", "Carts.getDamage"))),
                 "the Forge cart members go to the bridge: " + calls);
     }
+
+    /** Beta's chunk, fire, entity saving and climbing ask Forge's block entity, fire, entity data and ladder hooks. */
+    public static void testBetaChunkFireAndEntitiesAskForgesHooks() throws Exception {
+        lazuli.loader.spi.Mappings mappings = Bridge125Tests.mappings("clientOfficial");
+        Map<String, Integer> asked = new TreeMap<>();
+        lazuli.loader.spi.ClassTransform[] all = {new BlockEntitySites(mappings), new FireSites(mappings),
+            new EntitySites(mappings), new MobSites(mappings)};
+        java.util.List<Set<String>> targets = java.util.Arrays.asList(new BlockEntitySites(mappings).targets(),
+                new FireSites(mappings).targets(), new EntitySites(mappings).targets(), new MobSites(mappings).targets());
+        for (int i = 0; i < all.length; i++) {
+            for (String target : targets.get(i)) {
+                ClassNode node = Bridge125Tests.fullNode(all[i].transform(target,
+                        Bridge125Tests.game("clientOfficial").get(target)));
+                for (MethodNode m : node.methods) {
+                    new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                            .analyze(node.name, m);
+                    for (AbstractInsnNode insn : m.instructions) {
+                        if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.contains("bridge125/api/")) {
+                            asked.merge(((MethodInsnNode) insn).name, 1, Integer::sum);
+                        }
+                    }
+                }
+            }
+        }
+        check(asked.get("holds") == 1 && asked.get("has") == 1 && asked.get("chance") == 3
+                && asked.get("written") == 1 && asked.get("read") == 1 && asked.get("ladder") == 1,
+                "Beta's chunk, fire, entities and climbing ask the bridge: " + asked);
+    }
 }

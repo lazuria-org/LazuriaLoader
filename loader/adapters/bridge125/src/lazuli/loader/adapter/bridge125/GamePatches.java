@@ -53,6 +53,12 @@ final class GamePatches {
         patch(context, "forge-bonemeal-sites", bonemeal.targets(), bonemeal);
         CartSites carts = new CartSites(m);
         patch(context, "forge-cart-sites", carts.targets(), carts);
+        EntitySites entities = new EntitySites(m);
+        patch(context, "forge-entity-data", entities.targets(), entities);
+        BlockEntitySites blockEntities = new BlockEntitySites(m);
+        patch(context, "forge-block-entity-sites", blockEntities.targets(), blockEntities);
+        FireSites fire = new FireSites(m);
+        patch(context, "forge-fire-sites", fire.targets(), fire);
     }
 
     private static void patch(AdapterContext context, String id, Set<String> targets, ClassTransform transform) {

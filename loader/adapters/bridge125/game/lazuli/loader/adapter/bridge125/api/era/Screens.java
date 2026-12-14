@@ -94,6 +94,22 @@ public final class Screens {
         y = mouseY;
     }
 
+    /**
+     * A 1.2.5 menu screen's own call of {@code drawGuiContainerBackgroundLayer(partial, x, y)}: Beta's
+     * {@code renderMenuBackground}, which the bridge gives the mod class, with that mouse position.
+     */
+    public static void drawBackground(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen,
+            float partial, int mouseX, int mouseY) {
+        int ownX = x;
+        int ownY = y;
+        mouse(mouseX, mouseY);
+        try {
+            screen.renderMenuBackground(partial);
+        } finally {
+            mouse(ownX, ownY);
+        }
+    }
+
     public static int mouseX() {
         return x;
     }

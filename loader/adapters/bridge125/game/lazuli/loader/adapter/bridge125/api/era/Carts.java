@@ -233,4 +233,23 @@ public final class Carts {
     public static int getDamagedSwingDirection(MinecartEntity cart) {
         return cart.damagedSwingDir;
     }
+
+    private static java.lang.reflect.Field slots;
+
+    /** 1.2.5's protected {@code cartItems}: Beta's minecart keeps its inventory private, read here. */
+    public static synchronized ItemStack[] inventory(MinecartEntity cart) {
+        try {
+            if (slots == null) {
+                for (java.lang.reflect.Field field : MinecartEntity.class.getDeclaredFields()) {
+                    if (field.getType() == ItemStack[].class) {
+                        field.setAccessible(true);
+                        slots = field;
+                    }
+                }
+            }
+            return (ItemStack[]) slots.get(cart);
+        } catch (IllegalAccessException error) {
+            throw new IllegalStateException("1.2.5 bridge: the minecart's inventory", error);
+        }
+    }
 }

@@ -85,16 +85,32 @@ public final class Items {
         return INGREDIENTS.get(item) != null;
     }
 
+    private static final java.util.Set<Item> NO_REPAIR = java.util.Collections.newSetFromMap(
+            new java.util.WeakHashMap<Item, Boolean>());
+
     /**
-     * Forge's {@code Item.setNoRepair()}: nothing to keep. It stops 1.2.5's crafting grid from
-     * repairing the item (two damaged ones into one), and Beta's grid repairs no item at all.
+     * Forge's {@code Item.setNoRepair()}: kept for {@link #isRepairable}. It stops 1.2.5's crafting grid
+     * from repairing the item (two damaged ones into one), and Beta's grid repairs no item at all.
      */
-    public static Item setNoRepair(Item item) {
+    public static synchronized Item setNoRepair(Item item) {
+        NO_REPAIR.add(item);
         return item;
     }
 
     public static Item setNoRepairSuper(Item item) {
-        return item;
+        return setNoRepair(item);
+    }
+
+    private static final Overrides REPAIRABLE = new Overrides("isRepairable");
+
+    /** Forge's {@code isRepairable()}, which a mod asks: the item's override, else damageable and not set to no repair. */
+    public static boolean isRepairable(Item item) {
+        java.lang.reflect.Method own = REPAIRABLE.of(item);
+        return own != null ? (Boolean) Overrides.call(own, item) : isRepairableSuper(item);
+    }
+
+    public static synchronized boolean isRepairableSuper(Item item) {
+        return item.isDamageable() && !NO_REPAIR.contains(item);
     }
 
     private static final Overrides RARITY = new Overrides("m_31887208", ItemStack.class);

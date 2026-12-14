@@ -22,6 +22,9 @@ final class VanillaMembers {
         redirects.put("acq.b(Lalg;)V", "Mobs.addEffect");
         redirects.put("acq.j(DDD)V", "Mobs.teleport");
         redirects.put("acq.l(I)V", "Mobs.setHealth");
+        // a mob's youth and an animal's age: Beta has no young mobs (api/era/Mobs)
+        redirects.put("acq.bi()Z", "Mobs.isBaby");
+        redirects.put("bc.av()I", "Mobs.growingAge");
         // an entity's fire, breath and sprinting (api/era/Mobs)
         redirects.put("nn.e(I)V", "Mobs.setOnFireFor");
         redirects.put("nn.D()V", "Mobs.extinguish");
@@ -90,6 +93,15 @@ final class VanillaMembers {
         redirects.put("dy.getSmeltingResult(Laan;)Laan;", "Smelting.result");
         // Forge's item repair flag: Beta's crafting grid repairs nothing (api/era/Items)
         redirects.put("yr.setNoRepair()Lyr;", "Items.setNoRepair");
+        redirects.put("yr.isRepairable()Z", "Items.isRepairable");
+        // a menu screen's own call of its 1.2.5 background method (api/era/Screens)
+        redirects.put("gb.a(FII)V", "Screens.drawBackground");
+        // an entity renderer's block renderer, private on Beta (api/era/RenderFields)
+        redirects.put("um.f Lvl;", "RenderFields.entityBlocks");
+        // a short of an entity's synced data (api/era/EntityData)
+        redirects.put("aim.b(I)S", "EntityData.getShort");
+        // a world storage's folder name (api/era/Worlds)
+        redirects.put("akp.d()Ljava/lang/String;", "Worlds.storageName");
         industrial(redirects);
         equivalent(redirects);
         forestry(redirects);

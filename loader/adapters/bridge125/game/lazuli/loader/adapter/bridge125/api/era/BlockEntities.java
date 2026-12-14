@@ -74,4 +74,27 @@ public final class BlockEntities {
     public static int fuelTime(net.minecraft.item.ItemStack stack) {
         return fuelTime(new net.minecraft.block.entity.FurnaceBlockEntity(), stack);
     }
+
+    /**
+     * Forge's chunk test of a block that may hold a block entity ({@code hasTileEntity(metadata)}), where Beta
+     * tests for a block of its block entity class: such a block, unless it answers false for the metadata, or a
+     * mod block of any class that answers true (Railcraft's tracks). Beta's own blocks answer as before.
+     */
+    public static boolean holds(Object block, net.minecraft.world.chunk.WorldChunk chunk, int x, int y, int z) {
+        if (!(block instanceof net.minecraft.block.Block)) {
+            return false;
+        }
+        int metadata = chunk.getBlockMetadataAt(x, y, z);
+        return Blocks.hasTileEntity((net.minecraft.block.Block) block, metadata)
+                && (block instanceof net.minecraft.block.BlockWithBlockEntity || Blocks.ownsTileEntity(block));
+    }
+
+    /** Beta's chunk asks for a missing block entity of a block with one: not where its {@code hasTileEntity} says no. */
+    public static boolean has(boolean beta, net.minecraft.world.chunk.WorldChunk chunk, int x, int y, int z) {
+        if (!beta) {
+            return false;
+        }
+        net.minecraft.block.Block block = net.minecraft.block.Block.BY_ID[chunk.getBlockAt(x, y, z)];
+        return Blocks.hasTileEntity(block, chunk.getBlockMetadataAt(x, y, z));
+    }
 }

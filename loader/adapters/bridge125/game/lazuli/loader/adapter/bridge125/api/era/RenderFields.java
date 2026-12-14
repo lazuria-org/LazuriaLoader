@@ -107,4 +107,25 @@ public final class RenderFields {
     public static void spriteSuper(net.minecraft.client.entity.particle.Particle particle, int sprite) {
         sprite(particle, sprite);
     }
+
+    private static java.lang.reflect.Field blocks;
+
+    /** 1.2.5's protected {@code Render.renderBlocks}: Beta's entity renderer keeps its block renderer private. */
+    public static synchronized net.minecraft.client.render.block.BlockRenderer entityBlocks(
+            net.minecraft.client.render.entity.EntityRenderer renderer) {
+        try {
+            if (blocks == null) {
+                for (java.lang.reflect.Field field
+                        : net.minecraft.client.render.entity.EntityRenderer.class.getDeclaredFields()) {
+                    if (field.getType() == net.minecraft.client.render.block.BlockRenderer.class) {
+                        field.setAccessible(true);
+                        blocks = field;
+                    }
+                }
+            }
+            return (net.minecraft.client.render.block.BlockRenderer) blocks.get(renderer);
+        } catch (IllegalAccessException error) {
+            throw new IllegalStateException("1.2.5 bridge: an entity renderer's block renderer", error);
+        }
+    }
 }

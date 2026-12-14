@@ -1,0 +1,60 @@
+package lazuli.loader.adapter.bridge125.api.era;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.entity.Entity;
+import net.minecraft.nbt.NbtCompound;
+
+/**
+ * Forge 1.2.5's {@code Entity.getEntityData()}: a compound a mod keeps on any entity (Railcraft's cart
+ * links), saved with the entity as {@code ForgeData} and read back with it. Beta's entity saving calls
+ * {@link #written} and {@link #read} while 1.2.5 mods are installed ({@code forge-entity-data}); an
+ * entity no mod gave data saves as before.
+ */
+public final class EntityData {
+    private static final String KEY = "ForgeData";
+    private static final Map<Entity, NbtCompound> DATA = new WeakHashMap<>();
+
+    private EntityData() {
+    }
+
+    public static synchronized NbtCompound getEntityData(Entity entity) {
+        return DATA.computeIfAbsent(entity, e -> new NbtCompound());
+    }
+
+    /** Beta wrote the entity's compound: its Forge data goes in beside, when a mod gave it some. */
+    public static synchronized void written(Entity entity, NbtCompound nbt) {
+        NbtCompound data = DATA.get(entity);
+        if (data != null && !data.getValues().isEmpty()) {
+            nbt.putCompound(KEY, data);
+        }
+    }
+
+    /** Beta read the entity's compound: its Forge data comes back with it. */
+    public static synchronized void read(Entity entity, NbtCompound nbt) {
+        if (nbt.contains(KEY)) {
+            DATA.put(entity, nbt.getCompound(KEY));
+        }
+    }
+
+    private static java.lang.reflect.Field entries;
+
+    /** 1.2.5's {@code DataWatcher.getWatchableObjectShort(id)}: Beta's synced data keeps shorts and reads none back. */
+    public static synchronized short getShort(net.minecraft.entity.data.SyncedData data, int id) {
+        try {
+            if (entries == null) {
+                for (java.lang.reflect.Field field : data.getClass().getDeclaredFields()) {
+                    if (Map.class.isAssignableFrom(field.getType())
+                            && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                        field.setAccessible(true);
+                        entries = field;
+                    }
+                }
+            }
+            Object entry = ((Map<?, ?>) entries.get(data)).get(id);
+            return ((Number) ((net.minecraft.entity.data.SyncedData__Entry) entry).getValue()).shortValue();
+        } catch (IllegalAccessException error) {
+            throw new IllegalStateException("1.2.5 bridge: synced data " + id, error);
+        }
+    }
+}

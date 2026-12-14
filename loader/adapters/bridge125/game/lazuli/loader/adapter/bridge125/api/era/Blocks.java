@@ -154,6 +154,23 @@ public final class Blocks {
         return own != null ? (Boolean) Overrides.call(own, block, metadata) : hasTileEntitySuper(block, metadata);
     }
 
+    private static final Overrides FENCE = new Overrides("m_58840991", net.minecraft.world.WorldView.class, int.class,
+            int.class, int.class);
+
+    /**
+     * A fence's drawing reads a neighbour: the fence's own id where the fence drawn answers 1.2.5's
+     * {@code canConnectFenceTo} there with true (Railcraft's fence joins its posts), else the block there.
+     */
+    public static int fenceNeighbor(net.minecraft.world.WorldView view, int x, int y, int z, Block fence) {
+        Method own = FENCE.of(fence);
+        return own != null && (Boolean) Overrides.call(own, fence, view, x, y, z) ? fence.id : view.getBlock(x, y, z);
+    }
+
+    /** Whether a block's class answers Forge's {@code hasTileEntity} itself. */
+    static boolean ownsTileEntity(Object block) {
+        return HAS_TILE_ENTITY.of(block) != null;
+    }
+
     public static boolean hasTileEntitySuper(Block block, int metadata) {
         return Block.HAS_BLOCK_ENTITY[block.id];
     }

@@ -57,11 +57,12 @@ final class OverrideAdapters {
      * and from {@code onSlotChange} only (a mod that calls that is refused for it), and whether a crafted item's
      * container leaves the grid for the player's inventory: Beta keeps each container in the grid, 1.2.5's answer
      * false (EE2's philosopher's stone answers false; an item answering true keeps its container in the grid too),
-     * and whether a world view is empty, which 1.2.5's chunk renderer asks of its own chunk caches only.
+     * and whether a world view is empty, which 1.2.5's chunk renderer asks of its own chunk caches only, and an
+     * entity's light map coordinates ({@code getBrightnessForRender}): Beta has no light map.
      */
     private static final Set<String> UNUSED = new HashSet<>(Arrays.asList("io.b(I)Laan;", "yr.f(Laan;)Lfo;",
             "yr.e(Laan;)Z", "yr.b()I", "yr.k()Z", "pb.i()I", "yr.b(Laan;)I", "yr.c(Laan;)Laaq;", "yu.c(Laan;)V",
-            "yu.a(Laan;I)V", "pb.b(I)Laan;", "yr.i(Laan;)Z", "ali.a()Z"));
+            "yu.a(Laan;I)V", "pb.b(I)Laan;", "yr.i(Laan;)Z", "ali.a()Z", "nn.b(F)I"));
 
     /**
      * 1.2.5 methods whose override the bridge's helper calls by name: {@code IInventory.openChest},
@@ -72,12 +73,13 @@ final class OverrideAdapters {
      * built mod mob starts with and Beta's {@code heal} stops at ({@code api/era/Mobs}), and a menu's
      * {@code mergeItemStack}, which 1.2.5 calls from its menus' own shift-clicks only ({@code api/era/Menus}),
      * and a mod's own world view's biome, light, height and air, which a 1.2.5 class asks through the bridge's
-     * helpers ({@code api/era/Worlds}, {@code Lights}, {@code Blocks}).
+     * helpers ({@code api/era/Worlds}, {@code Lights}, {@code Blocks}), and a fence's {@code canConnectFenceTo},
+     * which Beta's fence drawing asks ({@code api/era/Blocks.fenceNeighbor}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
             "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I",
             "yr.b(Laan;Lxd;Lyw;)Laan;", "pb.b(Lali;III)Z", "acq.d()I", "dd.a(Laan;IIZ)Z", "ali.a(II)Labn;",
-            "ali.b(IIII)I", "ali.b()I", "ali.i(III)Z", "ajw.i()Ljava/lang/String;"));
+            "ali.b(IIII)I", "ali.b()I", "ali.i(III)Z", "ajw.i()Ljava/lang/String;", "abg.g(Lali;III)Z"));
 
     private OverrideAdapters() {
     }

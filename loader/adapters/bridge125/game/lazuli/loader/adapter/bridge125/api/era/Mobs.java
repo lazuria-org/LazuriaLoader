@@ -151,6 +151,26 @@ public final class Mobs {
         return undead(mob);
     }
 
+    private static final Overrides LADDER = new Overrides("isLadder", World.class, int.class, int.class, int.class);
+
+    /** The block a mob climbs at: Beta's ladder where a mod block's Forge {@code isLadder} says so, else the block. */
+    public static int ladder(World world, int x, int y, int z) {
+        int id = world.getBlock(x, y, z);
+        Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
+        Method own = block == null ? null : LADDER.of(block);
+        return own != null && (Boolean) Overrides.call(own, block, world, x, y, z) ? Block.LADDER.id : id;
+    }
+
+    /** 1.2.5's {@code isChild()}: Beta's mobs are never young. */
+    public static boolean isBaby(MobEntity mob) {
+        return false;
+    }
+
+    /** 1.2.5's {@code getGrowingAge()} of an animal: 0, grown and ready, as Beta's animals always are. */
+    public static int growingAge(net.minecraft.entity.mob.animal.AnimalEntity animal) {
+        return 0;
+    }
+
     /** 1.2.5's {@code setEntityHealth(health)}: the health, at most the mob's most. */
     public static void setHealth(MobEntity mob, int health) {
         mob.health = Math.min(health, maxHealth(mob));

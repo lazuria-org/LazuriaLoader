@@ -96,4 +96,16 @@ public class FMLCommonHandler {
         mine.retainAll(kinds);
         return mine;
     }
+
+    /** The burn time the mods' {@code addFuel} give a stack, the first nonzero one. */
+    public int fuelLookup(int id, int damage) {
+        return lazuli.loader.adapter.bridge125.api.ModLoader.addAllFuel(id, damage);
+    }
+
+    /** Names a block, an item or a stack in a language: Beta has en_US only, so only that one is kept. */
+    public void addNameForObject(Object instance, String language, String name) {
+        if ("en_US".equals(language)) {
+            lazuli.loader.adapter.bridge125.api.ModLoader.addName(instance, name);
+        }
+    }
 }

@@ -210,8 +210,9 @@ public class MinecraftForge {
         addDungeonLoot(item, rarity, 1, 1);
     }
 
-    public static synchronized void addDungeonLoot(ItemStack item, float rarity, int least, int most) {
+    public static synchronized float addDungeonLoot(ItemStack item, float rarity, int least, int most) {
         DUNGEON_LOOT.add(new Object[] {item, rarity, least, most});
+        return rarity;
     }
 
     /** Asked how long the furnace burns a stack, before the mods' {@code addFuel} ({@link IFuelHandler}). */

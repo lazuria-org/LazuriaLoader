@@ -91,6 +91,8 @@ final class CallSites implements ClassTransform {
         String withEntity = U + "C_73452336";
         site(U + "C_14917579", U + "C_14917579", "m_88099179", "(III)L" + U + "C_40735137;", withEntity + "@" + U + "C_81592558", "m_69334720",
                 "(" + WORLD + "III)V", "Blocks", "chunkAdded", "(L" + withEntity + ";" + WORLD + "III)V", "");
+        site(U + "C_03670941", U + "C_03670941", "m_55394588", "(" + BLOCK + "III)Z", U + "C_46108969", "m_33234383",
+                "(III)I", "Blocks", "fenceNeighbor", "(L" + U + "C_46108969;III" + BLOCK + ")I", "a1");
         String fire = U + "C_32290952";
         site(fire, U + "C_81592558", "m_56075420", "(" + WORLD + "IIILjava/util/Random;)V", U + "C_64041439",
                 "m_33234383", "(III)I", "Blocks", "fireBase", "(" + WORLD + "III)I", "");

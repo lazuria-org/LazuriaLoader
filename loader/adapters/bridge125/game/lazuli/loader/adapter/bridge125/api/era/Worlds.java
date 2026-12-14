@@ -39,6 +39,12 @@ public final class Worlds {
         return (WorldStorage) Access.world_storage(world);
     }
 
+    /** 1.2.5's {@code ISaveHandler.getSaveDirectoryName()}: the world's folder name, else empty (a guest's world). */
+    public static String storageName(WorldStorage storage) {
+        return storage instanceof net.minecraft.world.storage.AlphaWorldStorage
+                ? ((net.minecraft.world.storage.AlphaWorldStorage) storage).getDirectory().getName() : "";
+    }
+
     /** 1.2.5's {@code ItemBlock.getBlockID()}: the block the item places. */
     public static int block(BlockItem item) {
         return (Integer) Access.block_item_block(item);

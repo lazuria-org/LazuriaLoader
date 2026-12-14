@@ -50,7 +50,12 @@ final class ForgeSites implements ClassTransform {
         // asked by a chunk's unload (HandlerSites) and before a mined block breaks (CallSites)
         {"onChunkUnload()V", "kw"}, {"onBlockStartBreak(Laan;IIILyw;)Z", "yr"},
         // asked by fire's tick of the block under it (CallSites)
-        {"isFireSource(Lxd;IIIII)Z", "pb"}};
+        {"isFireSource(Lxd;IIIII)Z", "pb"},
+        // asked by Beta's fire for its neighbours (FireSites)
+        {"getFlammability(Lali;IIIII)I", "pb"}, {"isFlammable(Lali;IIIII)Z", "pb"},
+        {"getFireSpreadSpeed(Lxd;IIIII)I", "pb"}, {"hasTileEntity(I)Z", "pb"},
+        // asked by Beta's climbing test (MobSites)
+        {"isLadder(Lxd;III)Z", "pb"}};
     private final String container;
     private final String interaction;
     private final String onAdded;

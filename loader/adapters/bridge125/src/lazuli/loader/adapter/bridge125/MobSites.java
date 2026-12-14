@@ -13,7 +13,9 @@ import org.objectweb.asm.Opcodes;
 /**
  * Where 1.2.5's mobs heal up to their own most health ({@code getMaxHealth()}), Beta's heal up to 20: a
  * {@code PATCH} registered only while 1.2.5 mods are installed sends each 20 of {@code MobEntity.heal} to
- * {@code api/era/Mobs.maxHealth(this)}, which answers 20 for Beta's own mobs and players.
+ * {@code api/era/Mobs.maxHealth(this)}, which answers 20 for Beta's own mobs and players. Its ladder test
+ * ({@code isClimbing}) reads the block through {@code api/era/Mobs.ladder}, which answers the ladder for a mod
+ * block whose Forge {@code isLadder} says so.
  */
 final class MobSites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -21,10 +23,14 @@ final class MobSites implements ClassTransform {
     private static final int MOST = 20;
     private final String mob;
     private final String heal;
+    private final String climbing;
+    private final String world;
 
     MobSites(Mappings mappings) {
         mob = mappings.mapClass("intermediary", U + "C_74425583");
         heal = mappings.mapMethod("intermediary", U + "C_74425583", "m_36201314", "(I)V");
+        climbing = mappings.mapMethod("intermediary", U + "C_74425583", "m_05676876", "()Z");
+        world = mappings.mapClass("intermediary", U + "C_64041439");
     }
 
     /** The runtime names of the patched classes. */
@@ -42,7 +48,8 @@ final class MobSites implements ClassTransform {
             @Override
             public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
-                return n.equals(heal) && d.equals("(I)V") ? most(next) : next;
+                return n.equals(heal) && d.equals("(I)V") ? most(next) : n.equals(climbing) && d.equals("()Z")
+                        ? ladder(next) : next;
             }
         }, 0);
         return writer.toByteArray();
@@ -59,6 +66,21 @@ final class MobSites implements ClassTransform {
                             "(L" + mob + ";)I", false);
                 } else {
                     super.visitIntInsn(opcode, operand);
+                }
+            }
+        };
+    }
+
+    /** The block read at the mob's feet comes from {@code Mobs.ladder(world, x, y, z)}. */
+    private MethodVisitor ladder(MethodVisitor next) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String member, String desc, boolean itf) {
+                if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals(world) && desc.equals("(III)I")) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Mobs", "ladder",
+                            "(L" + world + ";III)I", false);
+                } else {
+                    super.visitMethodInsn(opcode, owner, member, desc, itf);
                 }
             }
         };
