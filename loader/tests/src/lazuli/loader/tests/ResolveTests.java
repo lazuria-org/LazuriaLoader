@@ -174,6 +174,21 @@ public final class ResolveTests {
         check(report.contains("ids item 1256 31566 31570 classic: reserved\n"), report);
     }
 
+    /** The id file a 1.2.5 archive carries as its defaults is reserved before the mod writes its own. */
+    public static void testA125ArchivesDefaultIdsAreReserved() throws Exception {
+        Path game = pack(false);
+        Files.createDirectories(game.resolve("mods"));
+        try (OutputStream file = Files.newOutputStream(game.resolve("mods/redpower.zip"));
+                ZipOutputStream zip = new ZipOutputStream(file)) {
+            zip.putNextEntry(new ZipEntry("mod_RedPowerCore.class"));
+            zip.write("getVersion load".getBytes(StandardCharsets.UTF_8));
+            zip.putNextEntry(new ZipEntry("eloraam/core/default.cfg"));
+            zip.write("items {\n\tbase {\n\t\tlumar.id=1000\n\t}\n}\n".getBytes(StandardCharsets.UTF_8));
+        }
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ids item 1256 classic: reserved\n") && report.endsWith("0 unresolved\n"), report);
+    }
+
     /** Rule {@code ids.era125-search}: a mod's own search reads a file's numbers as taken, the record's as free. */
     public static void testTheBridgeSeesTheFilesClaimsWithoutTheRecord() throws Exception {
         Path game = pack(false);

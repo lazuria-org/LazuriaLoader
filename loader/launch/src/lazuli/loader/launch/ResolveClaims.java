@@ -64,8 +64,9 @@ final class ResolveClaims {
     }
 
     /** The claims of a game folder; with ID Resolver installed a config ask its file records is left out. */
-    static ResolveClaims read(Path gameDir, boolean idResolver) throws IOException {
+    static ResolveClaims read(Path gameDir, boolean idResolver, List<String> archives125) throws IOException {
         ResolveClaims out = new ResolveClaims();
+        out.defaults(gameDir, archives125, idResolver);
         out.idResolver(gameDir.resolve(ID_RESOLVER));
         // config/, and era125/: the folder of the 1.2.5 archives moved off a classic mod's class names
         for (Path config : new Path[] {gameDir.resolve("config"), gameDir.resolve("era125")}) {
@@ -146,10 +147,33 @@ final class ResolveClaims {
      */
     private void config(String name, Path file, boolean idResolver) throws IOException {
         String simple = file.getFileName().toString();
-        if (!simple.endsWith(".cfg")) {
-            return;
+        if (simple.endsWith(".cfg")) {
+            config(name, simple, Files.readAllLines(file, StandardCharsets.ISO_8859_1), idResolver);
         }
-        List<String> lines = Files.readAllLines(file, StandardCharsets.ISO_8859_1);
+    }
+
+    /**
+     * The id files a 1.2.5 archive carries as its defaults (RedPower's {@code eloraam/core/default.cfg}): the numbers
+     * the mod asks on a first launch, before it wrote its own file, reserved so StationAPI numbers around them and the
+     * mod's own search (which RedPower's items get wrong) never runs.
+     */
+    private void defaults(Path gameDir, List<String> archives, boolean idResolver) throws IOException {
+        for (String archive : archives) {
+            try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(gameDir.resolve(archive).toFile())) {
+                for (java.util.zip.ZipEntry entry : java.util.Collections.list(zip.entries())) {
+                    if (!entry.getName().endsWith(".cfg") || entry.getName().startsWith("META-INF/")) {
+                        continue;
+                    }
+                    String name = entry.getName();
+                    config(archive + "!" + name, name.substring(name.lastIndexOf('/') + 1),
+                            java.util.Arrays.asList(Resolve.text(zip, entry).split("\\r?\\n")), idResolver);
+                }
+            }
+        }
+    }
+
+    private void config(String name, String simple, List<String> lines, boolean idResolver) {
+        String source = name.contains("!") ? ASKED_SOURCE : CONFIG_SOURCE; // an archive's defaults only reserve
         boolean forge = lines.stream().anyMatch(l -> SECTION.matcher(l.trim()).matches());
         if (!forge && !simple.startsWith("mod_")) {
             return;
@@ -179,7 +203,7 @@ final class ResolveClaims {
             }
             int number = kind.equals("item") ? value + 256 : value;
             if (!(idResolver && settled(kind + " " + number, name))) {
-                claims.add(new Claim(kind, number, name, CONFIG_SOURCE));
+                claims.add(new Claim(kind, number, name, source));
             }
         }
     }

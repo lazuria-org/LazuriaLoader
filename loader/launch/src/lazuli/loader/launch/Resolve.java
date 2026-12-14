@@ -119,7 +119,7 @@ public final class Resolve {
         boolean station = ecosystems.containsKey("stationapi");
         if (!identity() && ecosystems.containsKey("classic")) {
             boolean idResolver = classOwners.containsKey("IDResolver");
-            ResolveClaims claims = ResolveClaims.read(gameDir, idResolver);
+            ResolveClaims claims = ResolveClaims.read(gameDir, idResolver, ecosystems.getOrDefault("bridge-1.2.5", new ArrayList<>()));
             if (station) {
                 ids.addAll(ResolveReserved.entries(claims));
                 claimed.putAll(ResolveReserved.claimed(claims));
@@ -198,7 +198,7 @@ public final class Resolve {
         return names;
     }
 
-    private static String text(ZipFile zip, ZipEntry entry) throws IOException {
+    static String text(ZipFile zip, ZipEntry entry) throws IOException {
         try (InputStream in = zip.getInputStream(entry)) {
             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
