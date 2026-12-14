@@ -119,7 +119,7 @@ public final class Resolve {
         boolean station = ecosystems.containsKey("stationapi");
         if (!identity() && ecosystems.containsKey("classic")) {
             boolean idResolver = classOwners.containsKey("IDResolver");
-            ResolveClaims claims = ResolveClaims.read(gameDir, idResolver, ecosystems.getOrDefault("bridge-1.2.5", new ArrayList<>()));
+            ResolveClaims claims = ResolveClaims.read(gameDir, idResolver, ecosystems);
             if (station) {
                 ids.addAll(ResolveReserved.entries(claims));
                 claimed.putAll(ResolveReserved.claimed(claims));

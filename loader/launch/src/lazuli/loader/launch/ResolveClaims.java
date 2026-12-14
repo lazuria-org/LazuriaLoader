@@ -64,9 +64,15 @@ final class ResolveClaims {
     }
 
     /** The claims of a game folder; with ID Resolver installed a config ask its file records is left out. */
-    static ResolveClaims read(Path gameDir, boolean idResolver, List<String> archives125) throws IOException {
+    static ResolveClaims read(Path gameDir, boolean idResolver, java.util.Map<String, List<String>> ecosystems)
+            throws IOException {
         ResolveClaims out = new ResolveClaims();
-        out.defaults(gameDir, archives125, idResolver);
+        // a 1.2.5 archive whose first mod class has Beta's shape is listed as classic: both, from mods/
+        for (String ecosystem : new String[] {"bridge-1.2.5", "classic"}) {
+            List<String> archives = new ArrayList<>(ecosystems.getOrDefault(ecosystem, new ArrayList<>()));
+            archives.removeIf(archive -> !archive.startsWith("mods/"));
+            out.defaults(gameDir, archives, idResolver);
+        }
         out.idResolver(gameDir.resolve(ID_RESOLVER));
         // config/, and era125/: the folder of the 1.2.5 archives moved off a classic mod's class names
         for (Path config : new Path[] {gameDir.resolve("config"), gameDir.resolve("era125")}) {
