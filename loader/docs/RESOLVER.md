@@ -58,6 +58,7 @@ indexes it by: its config id plus 256.
 | ID Resolver | `config/IDResolverknownIDs.properties` | the number it gave each ask | the mod class (`mod_IC2`) |
 | Forge config | `config/**/*.cfg` with categories in braces | the `block` and `item` categories | the file (`config/IC2.cfg`) |
 | ModLoader properties | `config/**/mod_*.cfg` | each property named for a block or item id | the file (`config/mod_Aether.cfg`) |
+| Mod property files | `*.properties`, `*.props`, `*.txt` beside the game and in a mod's own folder under `mods/` | each property whose name ends in `blockID` or `itemID` | the file (`MineColony.properties`) |
 | Last launch | `resolver-classic-ids.txt` | the numbers the classic mods registered | none |
 
 **ID Resolver.** Its line `BlockID.<name>|<mod>|<asked>=<given>` gives the
@@ -72,6 +73,13 @@ of the same mod that its file records is left out: the number it gave wins.
 `block` or `item`, and not `entity` or `gui` (`idBlockQuicksoil`,
 `idItemKey`); a block property is a block, else an item. Properties with other
 names are read from the last launch's record instead.
+
+**Mod property files.** A classic mod may keep its ids outside `config/`:
+MineColony's `MineColony.properties` (`MinerBlockID=850`), Zipline's
+`mods/zipline/zipline.txt` (`rope.blockID=31200`, `arrowRope.itemID=31204`).
+A property whose name ends in `blockID` or `itemID` (dots and underscores
+ignored) counts, so those numbers are reserved on a first launch too, before
+any record exists.
 
 **Last launch.** The stationapi adapter writes the record when ModLoader's
 mods have registered (`ClassicEntries`): `<kind> <id>` per classic block and
@@ -134,9 +142,25 @@ crash later.** At registration:
   ID Resolver gives an entry another number than the one it asked for, after
   StationAPI reserved the asked one, so the reservation moves to the given
   number. Named under the asked number, the entry would sit unnamed in the
-  world's chunks, which StationAPI cannot save.
+  world's chunks, which StationAPI cannot save. **Of two classic entries on one
+  number, the one the game's table holds gets the name**: a mod that puts its
+  own item on its block's number (BuildCraft's engines, Better Than Wolves'
+  items) replaced the item ModLoader made for the block, as the game sees it
+  (`ClassicEntries`, rule `ids.classic-current`). **A classic block on another
+  block's number gets that number's block item** in StationAPI's block-to-item
+  map, as the game's item places whatever block holds its number (BetaTweaks'
+  tall grass: `ClassicBlockItems`, rule `blocks.classic-items`).
 - The 1.2.5 facade's entries, owned `bridge-1.2.5:<mod class>`, go into the
   same record; a number already recorded for another owner is a conflict.
+  A 1.2.5 block whose asked number is taken gets Forge's choice, the highest
+  free number of the block table; with MangoPack the numbers below 256 are
+  full, so with StationAPI it lands at the table's top (Iron Chests: 31999),
+  carried by wide ids.
+- Block render types are numbers too: Beta's ModLoader and the 1.2.5 bridge
+  both count them from 1000. With Beta's ModLoader in the game the bridge
+  takes its types from Beta's counter (`Models`, rule `models.one-counter`);
+  before, EnderStorage's ender chest took MangoPack's zipline's type, and
+  drawing it stopped the client.
 
 The record is `resolver-ids.txt` in the game folder (`<kind> <id> <owner>`).
 Its lines also ride in the host's first packet (`ids <kind> <id> <name>`), so a
@@ -151,6 +175,16 @@ of each registry StationAPI syncs and marks modded. A guest renumbers its
 registries to those lines with StationAPI's client remap before the first chunk
 arrives, then compares the tables as above. On a Pitstop Pack host with
 Microblocks, NyaLib and BuildCraft, a guest renumbers 1550 entries and joins.
+The lines leave out StationAPI's stats named `modloader:`: such a stat
+belongs to a StationAPI item and is named by the item's number, which the two
+processes give apart before the guest renumbers, so the same stat would carry
+two names (`ids.station-classic-stats`). A guest that still cannot take a line
+names, in its leaving message, the first entries it lacks.
+The plan lines a guest compares name each block and item by its number; once
+the guest took the host's numbering they are read again from its renumbered
+registries, so entries its own start numbered in another order (New Frontier
+Craft's and BuildCraft's fluids) compare as the host's (`StationIds`, rule
+`ids.renumbered-agreement`).
 
 StationAPI's blocks above 255 do not fit the protocol's byte. The plan turns
 on wide ids (`ids.extend=on`, `ids.extend.storage=loader`, unless the player
@@ -166,6 +200,9 @@ its stats. ModLoader now starts before the freeze, and what the classic mods
 put in StationAPI's registries is named `modloader:<kind>_<id>`
 (`ModLoaderTiming`, `ModLoaderEarly`, `ClassicEntries` in the stationapi
 adapter).
+The 1.2.5 bridge starts its mods at the same place when StationAPI shares the
+game (`registries.open`, rule `start.registries-open`): at the game's start's
+end, where it starts them otherwise, StationAPI no longer takes a block.
 
 ### Dimensions
 
@@ -269,7 +306,16 @@ The mixin callbacks at the start's tail and right after the start, those that
 ignore their `CallbackInfo`, move to just before each title screen opening, in
 their order; then the loader records the mod dimensions (`StartEnd`).
 Callbacks of another shape, and the loader's own hook at the start's end, stay
-where they are. A launch without both changes nothing.
+where they are. A title screen opening a mod wrapped (MixinExtras'
+`@WrapOperation`: UniTweaks chooses the title screen) counts as an opening. A
+launch without both changes nothing.
+
+ModLoader itself starts earlier than on its own, where StationAPI's registries
+are still open (`ModLoaderTiming`): right after the texture manager, before
+the game makes its text renderer. A mod that measures text while it loads (a
+button made in `mod_Nether`'s constructor, which Translated Legacy measures)
+found none, so the game's text renderer is made first, as the game makes it
+(`ModLoaderEarly`, rule `start.text-renderer`).
 
 ### Class ownership
 
@@ -286,7 +332,30 @@ transforms and mixed into by StationAPI. The order is fixed:
    targets (`jar-mod-compat`);
 3. Mixin applies every mixin, MixinExtras' late injectors included;
 4. the loader's `PATCH` transforms run on the result (`PipelineExtension`
-   keeps them after MixinExtras).
+   keeps them after MixinExtras), JarModAgent's transforms among them.
+
+**The jar-mod's copy owns the code it rewrote.** With several ecosystems, an
+injection of a Fabric mod's mixin into a class a jar-mod replaced is applied as
+optional: an injection point the jar-mod's code no longer has (a call, a
+constant, a string MangoPack's copy changed) leaves the copy's code as it is,
+and a required one that injected nothing is named on the log
+(`classes.jar-mod-code <class>: <mixin>.<handler> found no injection point`;
+`JarModInjections`). The mixin's other targets keep their requirements. In the
+full combo 62 injections are named so, among them Translated Legacy's pause
+menu strings and Better Than Wolves' cake (MangoPack's own Better Than Wolves
+rewrote the cake).
+
+**A mixin that took a code site first keeps it.** JarModAgent's transforms run
+after the mixins (step 4); with several ecosystems one whose target is gone is
+logged by its library and skipped, where the library would end the process
+(UniTweaks' front view over FrontViewMod's: `AgentLibrary`, rule
+`classes.agent-after-mixins`).
+
+A JarModAgent mod's own classes look the game up as a jar-mod does, in
+official names and through `Thread.target` (FrontViewMod's `getMC`). When the
+game runs in other names, they get the same reflection redirect as jar-mods
+(`JarModAgentAdapter`, rule `reflect.agent-mods`); without it the guest's
+front view stops the frame with a missing game.
 
 In step 2 a copy's code that means what the game's code means, in another
 form, goes back to the game's form where StationAPI's mixins look for it, so
@@ -295,10 +364,34 @@ field (ItemNBT's tag map), an enum constructor that repeats the name and
 ordinal (the Aether paxels' tool materials), ItemNBT's four-argument item stack
 (the game's constructor, then its tag), ID Resolver's `instanceof ItemBlock`
 in the two methods where StationAPI redirects the game's id test, and a table
-length where the game has 256 (`Members`, `GameCalls`, `WidthSites`).
+length where the game has 256 (`Members`, `GameCalls`, `WidthSites`). A copy's
+method loses its local variable names where the game's method has none: Mixin
+then names each local by its slot (`var3`), as in the game's method, where a
+mod's mixin looks for that name (Entity Render Distance; `ClassShape`).
+Forge's tessellator keeps its growing buffer's size in `rawBufferSize`, which
+takes the game's size field name so StationAPI grows the buffer Forge grows;
+MangoPack's copies (with the shaders mod's changes) also keep a static native
+size under that game name, which gives the name up (`ForgeTessellator`).
+Without it StationAPI kept growing the static size while Forge shrank the
+buffer, and a guest's chunk drawing wrote past it.
 
 **A transform that rewrites a class must run after step 3.** Rewriting before
 MixinExtras' late injectors drops them without an error.
+
+### Java version
+
+The full Pitstop Pack needs Java 21: fourteen of its mods are built for it
+(Accessory API, RetroAuth, the Good mods) and Fabric refuses to start them on
+an older Java. MangoPack's mods find the game through the game thread's task,
+`Thread.target`, which Java 19 dropped (ModLoader's and OverrideAPI's
+`getMinecraftInstance`), and search the field lists of `Thread` and `Field`
+by name (OverrideAPI, BetaTweaks). For code written against the official names
+(jar-mods, ModLoader mods), a lookup of `Thread.target` the JDK lacks gets a
+stand-in whose read gives the thread's task, and the field lists of `Thread`
+and `Field` hold the stand-ins too (`ThreadTargets`, `FinalFields`). On a Java
+that still has the fields nothing is redirected, so MangoPack alone on Java 8
+is unchanged. The launch opens `java.lang` to the loader, as it does for
+jar-mods already.
 
 ### Rule authority
 
@@ -415,15 +508,38 @@ guest joining after sees both. The host's record holds no number twice and
 logs no `ids.unreserved`; the StationAPI audit still finds the same 3 failing
 parts.
 
-Not built yet: sprites for InfSprites' indices past the game's 256 (MangoPack's
-mods hold 226 classic texture binders there, left undrawn and named); the
-achievements screen (Shockah's achievement pages and InfSprites' background
-against StationAPI's pages and atlas; with Portal Gun's achievements on, a
-guest stops in `ModLoader.AddAchievementDesc`); a classic entry replacing
-another's number (Better Than Wolves' items over their blocks' items) stays
-unnamed in StationAPI's registries; the first launch's reservation of classic
-ids neither a config file nor ID Resolver names (MineColony's
-`MineColony.properties`, Zipline's `mods/zipline/zipline.txt`, MangoPack's
-fixed-config blocks 850-858 and 31200-31202 on a guest's first launch; the
-last launch's record holds them from the second), moving a 1.2.5 number off a
-classic one (today a named conflict), and the rule table beyond mining.
+Built since: the full combo. The full default Pitstop Pack (196 mods, five
+parked for MangoPack, below) and MangoPack start on one host on Java 21, open
+the world and the Nether and tick at 20 per second: the jar-mod copy owns the
+code it rewrote, a mixin that took a code site first keeps it, the copies'
+local names, the mod property files, the classic entry the game's table holds,
+the block items of classic blocks, the text renderer before ModLoader, a
+wrapped title screen opening and `Thread.target` on Java 21. A guest joins it:
+it takes the host's StationAPI numbering (1864 entries) and compares its
+renumbered entries, leaves out the classic-named stats, finds FrontViewMod's
+game through the official names and draws its chunks through Forge's
+tessellator with StationAPI's buffer. With Iron Chests, EnderStorage and
+CodeChickenCore from the Cross Era Pack on the same host (the 1.2.5 bridge
+starting before StationAPI's freeze, its render types counted with Beta's
+ModLoader), a guest places Colored Planks (Pitstop, 500), Twilight Forest
+stone brick (MangoPack, 1123), an iron chest (1.2.5, 31999) and an ender chest
+(1.2.5, 102), and a second guest joining after sees all four. A guest of the
+full combo needs more than 1 GB of heap: it ran out after placing them.
+
+Parked in the Pitstop Pack, each the same mod as one of MangoPack's or tied to
+one: Aether and Aether Expansion (both Aethers register one achievement id),
+Better World Options (it makes the game's biomes inside the block table's
+start, and MangoPack's NetherCraft Hell biome needs ModLoader started),
+Translated Legacy (its button label code cuts BetaTweaks' title screen
+buttons) and Good Clumps (an item MangoPack's water spring drops while the
+world is still being made reaches its tracker before it exists).
+
+Not built yet: BuildCraft and RedPower from 1.2.5 beside MangoPack, which
+ships Beta builds of both under the same class names (48 of BuildCraft core's
+155 classes, 29 of RedPower Core's 118, the `mod_` classes); sprites for
+InfSprites' indices past the game's 256 (MangoPack's mods hold 226 classic
+texture binders there, left undrawn and named); the achievements screen
+(Shockah's achievement pages and InfSprites' background against StationAPI's
+pages and atlas; with Portal Gun's achievements on, a guest stops in
+`ModLoader.AddAchievementDesc`); moving a 1.2.5 number off a classic one
+(today a named conflict), and the rule table beyond mining.
