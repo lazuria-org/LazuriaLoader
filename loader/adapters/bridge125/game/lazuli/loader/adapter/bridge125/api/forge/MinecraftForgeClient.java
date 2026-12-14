@@ -24,6 +24,14 @@ public final class MinecraftForgeClient {
         Textures.bind(file);
     }
 
+    /**
+     * The renderer registered for the stack's item that handles {@code type}, else {@code null}. The
+     * bridge registers none yet ({@code registerItemRenderer} is refused), so the game draws the item.
+     */
+    public static IItemRenderer getItemRenderer(net.minecraft.item.ItemStack stack, IItemRenderer.ItemRenderType type) {
+        return null;
+    }
+
     /** Binds the terrain again. */
     public static void unbindTexture() {
         Textures.bind(Textures.TERRAIN);

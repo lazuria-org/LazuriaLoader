@@ -33,6 +33,7 @@ public final class Era125Names {
         Map<String, String> api = new HashMap<>();
         api.put("BaseMod", "lazuli/loader/adapter/bridge125/api/BaseMod");
         api.put("ModLoader", "lazuli/loader/adapter/bridge125/api/ModLoader");
+        api.put(Fml.PACKAGE + "common/ReflectionHelper", "lazuli/loader/adapter/bridge125/api/fml/common/PrivateFields");
         API = Collections.unmodifiableMap(api);
     }
 
@@ -40,13 +41,15 @@ public final class Era125Names {
     static final String API_ROOT = "lazuli/loader/adapter/bridge125/api/";
 
     /**
-     * The bridge's name for a 1.2.5 API class: ModLoader's {@code BaseMod} and {@code ModLoader}, or
-     * a class of the Forge 1.2.5 API ({@code forge/}) moved under {@link #API_ROOT}; else {@code null}.
-     * Whether the bridge provides that class is a separate question.
+     * The bridge's name for a 1.2.5 API class: ModLoader's {@code BaseMod} and {@code ModLoader}, a
+     * class of the Forge 1.2.5 API ({@code forge/}) moved under {@link #API_ROOT}, or one of Forge
+     * ModLoader's ({@code cpw/mods/fml/}) moved to {@code API_ROOT/fml/}; else {@code null}. Whether
+     * the bridge provides that class is a separate question.
      */
     public static String api(String name) {
         String exact = API.get(name);
-        return exact != null ? exact : name.startsWith("forge/") ? API_ROOT + name : null;
+        return exact != null ? exact : name.startsWith("forge/") ? API_ROOT + name
+                : name.startsWith(Fml.PACKAGE) ? API_ROOT + "fml/" + name.substring(Fml.PACKAGE.length()) : null;
     }
 
     /** A game member resolved to the class that declares it, in intermediary names. */

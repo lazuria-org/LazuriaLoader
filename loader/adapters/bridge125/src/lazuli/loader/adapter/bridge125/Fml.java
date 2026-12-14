@@ -1,0 +1,109 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.function.Function;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
+
+/**
+ * Forge ModLoader (FML), which Forge 1.2.5 ships: where its API moves, and the field table its
+ * {@code ReflectionHelper} reads. That helper finds a field by its index among a class's declared
+ * fields, or by name, as 1.2.5 declares them; on a game class Beta declares other fields, so each
+ * 1.2.5 game class a mod hands it as a class constant gets a table of its 1.2.5 fields and the
+ * Beta field each one is ({@code api/fml/common/PrivateFields}).
+ */
+final class Fml {
+    /** FML's package, which moves to {@code api/fml/}. */
+    static final String PACKAGE = "cpw/mods/fml/";
+    private static final String REFLECTION = PACKAGE + "common/ReflectionHelper";
+
+    private Fml() {
+    }
+
+    /**
+     * The table lines ({@code <runtime class>\t<index>\t<1.2.5 name>\t<runtime owner>.<runtime name>},
+     * or {@code -} for a field Beta lacks) of the 1.2.5 game classes that classes calling FML's
+     * reflection helper name as class constants. Without the player's 1.2.5 JAR such a class is a
+     * {@code bridge125.client-jar} problem.
+     */
+    static List<String> fields(Era125Names names, Function<String, byte[]> game, Collection<byte[]> classes,
+            Game125 game125,
+            SortedSet<String> problems) {
+        SortedSet<String> constants = new TreeSet<>();
+        for (byte[] bytes : classes) {
+            constants.addAll(reflected(bytes));
+        }
+        List<String> out = new ArrayList<>();
+        for (String type : constants) {
+            if (names.intermediary(type) == null || names.inArchive(type) && !names.isTranslated(type)) {
+                continue; // a mod class keeps its fields as they are
+            }
+            byte[] bytes = game125.classBytes(type);
+            if (bytes == null) {
+                problems.add("bridge125.client-jar\t" + type + "\t" + game125.missing());
+                continue;
+            }
+            String runtime = names.runtimeClass(type);
+            new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+                private int index;
+
+                @Override
+                public FieldVisitor visitField(int access, String name, String desc, String signature, Object value) {
+                    Era125Names.Member m = names.resolve(type, name, desc, false);
+                    String[] target = m == null ? null : names.runtime(m, false);
+                    boolean there = target != null && (m.translated || declares(game.apply(target[0]), target[1]));
+                    out.add(runtime + "\t" + index++ + "\t" + name + "\t" + (there ? target[0] + "." + target[1] : "-"));
+                    return null;
+                }
+            }, ClassReader.SKIP_CODE);
+        }
+        return out;
+    }
+
+    private static boolean declares(byte[] bytes, String field) {
+        boolean[] found = new boolean[1];
+        if (bytes != null) {
+            new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public FieldVisitor visitField(int access, String name, String desc, String signature, Object value) {
+                    found[0] |= name.equals(field);
+                    return null;
+                }
+            }, ClassReader.SKIP_CODE);
+        }
+        return found[0];
+    }
+
+    /** The class constants of a class that calls FML's reflection helper, else none. */
+    private static List<String> reflected(byte[] bytes) {
+        List<String> constants = new ArrayList<>();
+        boolean[] reflects = new boolean[1];
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] ex) {
+                return new MethodVisitor(Opcodes.ASM9) {
+                    @Override
+                    public void visitLdcInsn(Object value) {
+                        if (value instanceof Type && ((Type) value).getSort() == Type.OBJECT) {
+                            constants.add(((Type) value).getInternalName());
+                        }
+                    }
+
+                    @Override
+                    public void visitMethodInsn(int opcode, String owner, String member, String d, boolean itf) {
+                        reflects[0] |= owner.equals(REFLECTION);
+                    }
+                };
+            }
+        }, 0);
+        return reflects[0] ? constants : new ArrayList<>();
+    }
+}

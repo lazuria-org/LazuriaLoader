@@ -39,6 +39,7 @@ pb.a_(I)I                                     m_79262324(I)I                    
 | A class of the mod archive, or of another 1.2.5 archive | unchanged |
 | `BaseMod`, `ModLoader` | `lazuli/loader/adapter/bridge125/api/BaseMod`, `.../api/ModLoader` |
 | A Forge 1.2.5 class `forge/<name>` | `lazuli/loader/adapter/bridge125/api/forge/<name>`, when the bridge provides it |
+| A Forge ModLoader (FML) class `cpw/mods/fml/<name>`, which Forge 1.2.5 ships | `lazuli/loader/adapter/bridge125/api/fml/<name>`, when the bridge provides it (`ReflectionHelper` is `api/fml/common/PrivateFields`) |
 | A JDK class (`java/`, `javax/`) or a library the game ships (LWJGL, JInput, the sound system) | unchanged |
 | A 1.2.5 game class Beta lacks (`DamageSource`, `CustomPayloadPacket`, `ChestModel`) | translated out of the player's 1.2.5 JAR (below) into the game's package, under its intermediary name |
 | A 1.2.5-only constant of a shared class (`Block.VINE`, `Item.BLAZE_ROD`) | a call of its holder, which builds it out of the player's 1.2.5 JAR (below) |
@@ -88,10 +89,17 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.Configuration`, `forge.Property` | Forge's file format and id rule; block ids inside Beta's range (below) |
 | `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler` | as Forge 3.3.8.152 |
 | `forge.oredict.OreDictionary` | Forge's names, numbers and handler replay |
+| `forge.oredict.ShapedOreRecipe`, `ShapelessOreRecipe` | Beta crafting recipes whose ingredients may be ore names: an ore name matches any stack registered under it, also later; a shaped one matches mirrored unless a leading `false` says otherwise; damage -1 matches any |
 | `forge.ITextureProvider`, a block's or item's `getTextureFile()` | Beta's renderers bind the block's or item's own file (below) |
 | Forge's `TileEntity.canUpdate()` overridden by a mod TileEntity | its `updateEntity()` opens with that test, so Beta's tick loop skips it while it answers false, as Forge never ticks it |
 | `forge.MinecraftForgeClient`: `preloadTexture`, `bindTexture(file)`, `unbindTexture`, `checkMinecraftVersion` | as Forge 3.3.8.152; the version check accepts `Minecraft 1.2.5` |
+| `forge.MinecraftForgeClient.getItemRenderer`, `forge.IItemRenderer` | the interface and its enums; no renderer is found, since `registerItemRenderer` is refused until Beta's item renderers ask for one |
+| `forge.ForgeHooksClient`: `getTexture`, `overrideTexture` | the file a block, item or texture provider draws from, and binding it |
+| `forge.MessageManager` | channels kept per connection, as Forge keeps them; single player makes no connection, and Beta has no custom payload packet, so no data arrives yet |
 | `forge.IGuiHandler`, `IOreHandler`, `IConnectionHandler`, `IPacketHandler`, `ISidedInventory` | the interfaces |
+| FML's `modloader.BaseMod` (the bridge's `BaseMod` is one), `ModLoaderModContainer.findContainerFor`, `ModContainer`, `ModMetadata` | one container per mod; its metadata is kept for the mod (Beta has no mod list) |
+| FML's `FMLCommonHandler.instance().getFMLLogger()` | the `FML` logger |
+| FML's `ReflectionHelper.getPrivateValue`, `setPrivateValue` (by index or name) | on a 1.2.5 game class the mod passes as a class constant, the Beta field of 1.2.5's field at that index or of that name (a table the adapter builds from the player's 1.2.5 JAR); a 1.2.5 field Beta lacks stops the game, naming it. On other classes, their own declared fields |
 
 Redirected game members (`Era125Members`):
 
@@ -127,9 +135,9 @@ refused archive is translated.
 | --- | --- | --- |
 | `bridge125.missing-class` | a 1.2.5 game class Beta 1.7.3 does not have | `names the 1.2.5 class aic (net/minecraft/unmapped/C_...), which Beta 1.7.3 does not have` |
 | `bridge125.missing-member` | a 1.2.5 field or method Beta 1.7.3 does not have | `uses the 1.2.5 member yr.bx Lyr; (...C_98888256.f_01382254), which Beta 1.7.3 does not have` |
-| `bridge125.unbridged` | a ModLoader or Forge class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/ForgeHooksClient, which the 1.2.5 bridge does not provide yet` |
+| `bridge125.unbridged` | a ModLoader, Forge or FML class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/DimensionManager, which the 1.2.5 bridge does not provide yet` |
 | `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getBlockDropped`, `getTextureFile`, `canUpdate`, ...): Beta never calls it | `overrides the Forge 1.2.5 hook getBlockDropped(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
-| `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod, FML) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
+| `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
 | `bridge125.side` | a 1.2.5 mod on a server | |
 | `bridge125.client-jar` | the mod reaches what only 1.2.5 has and the player's 1.2.5 JAR is missing or another file | `... from your own Minecraft 1.2.5 client JAR, which is not there: put Mojang's 1.2.5 client.jar at <path>` |
 
@@ -152,7 +160,7 @@ the running game instead, because they depend on a value: a configured block id 
   same item with different tags can merge there (1.2.5 keeps them apart).
 - **1.2.5-only content** translates only as far as Beta has what it uses: most 1.2.5 mob AI,
   potion and biome members of shared classes are missing, so a class built on them is refused.
-- **Reflection by name** (`Class.forName("pb")`) is not translated.
+- **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, for the game classes a mod names as class constants; a game object's class reached only through `getClass()` is read with its Beta fields.
 - **Single player only.** On a multiplayer server a 1.2.5 mod is not told of the connection
   (`IConnectionHandler`) and receives no packets.
 - **The player's own Beta ModLoader** also scans `mods/` for `mod_*` classes; a pack with both is

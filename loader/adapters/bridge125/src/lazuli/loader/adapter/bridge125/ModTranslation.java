@@ -47,6 +47,8 @@ public final class ModTranslation {
         public final SortedMap<String, byte[]> game125 = new TreeMap<>();
         /** The constant holders among them (runtime names): the adapter builds each before the mods load. */
         public final SortedSet<String> content = new TreeSet<>();
+        /** The 1.2.5 fields of the game classes FML's reflection helper is handed ({@link Fml#fields}). */
+        public final List<String> fields = new ArrayList<>();
 
         Result(SortedMap<String, byte[]> entries, List<String> modClasses, SortedSet<String> problems) {
             this.entries = entries;
@@ -118,6 +120,7 @@ public final class ModTranslation {
                         + ", which the 1.2.5 bridge does not call yet");
             }
         }
+        List<String> fields = Fml.fields(names, game, classes.values(), game125, problems);
         SortedMap<String, byte[]> out = new TreeMap<>();
         if (!problems.isEmpty()) {
             return new Result(out, modClasses, problems);
@@ -132,6 +135,7 @@ public final class ModTranslation {
             out.put(names.runtimeClass(name) + ".class", rewrite(names, remapper, e.getValue()));
         }
         Result result = new Result(out, modClasses, problems);
+        result.fields.addAll(fields);
         for (String name : reached) {
             String runtime = names.runtimeClass(name);
             result.game125.put(runtime + ".class", rewrite(names, remapper, names.archiveBytes(name)));

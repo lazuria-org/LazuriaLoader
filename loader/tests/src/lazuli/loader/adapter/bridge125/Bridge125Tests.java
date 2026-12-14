@@ -286,7 +286,7 @@ public final class Bridge125Tests {
                 "a ModLoader method the bridge lacks: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback onTickInGUI"),
                 "a callback the bridge does not call: " + all);
-        check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/ForgeHooksClient"),
+        check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/DimensionManager"),
                 "a Forge class the bridge lacks: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API forge/MinecraftForge.getDungeonLootTries"),
                 "a Forge member the bridge lacks: " + all);
@@ -533,7 +533,7 @@ public final class Bridge125Tests {
         check(toSuper, "super.addCreativeItems goes to Forge's default, not back to the override");
     }
 
-    private static ClassNode fullNode(byte[] bytes) {
+    static ClassNode fullNode(byte[] bytes) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         return node;
@@ -555,7 +555,7 @@ public final class Bridge125Tests {
         return Paths.get(RunTests.inputs[7], "classes", "bridge125-game-" + runtime + ".jar");
     }
 
-    private static InputStream tiny() throws Exception {
+    static InputStream tiny() throws Exception {
         try (ZipFile calamus = new ZipFile(RunTests.inputs[6])) {
             return new java.io.ByteArrayInputStream(Jars.drain(calamus.getInputStream(
                     calamus.getEntry("mappings/mappings.tiny"))));
@@ -563,7 +563,7 @@ public final class Bridge125Tests {
     }
 
     /** Runtime game classes by internal name. */
-    private static Map<String, byte[]> game(String runtime) throws Exception {
+    static Map<String, byte[]> game(String runtime) throws Exception {
         Map<String, byte[]> out = new TreeMap<>();
         String jar = RunTests.inputs[runtime.equals("intermediary") ? 1 : 3];
         for (Map.Entry<String, byte[]> e : Jars.read(Paths.get(jar)).entrySet()) {
@@ -572,7 +572,7 @@ public final class Bridge125Tests {
         return out;
     }
 
-    private static Map<String, byte[]> api(String runtime) throws Exception {
+    static Map<String, byte[]> api(String runtime) throws Exception {
         Map<String, byte[]> out = new TreeMap<>();
         for (Map.Entry<String, byte[]> e : Jars.read(apiJar(runtime)).entrySet()) {
             out.put(e.getKey().replace(".class", ""), e.getValue());
@@ -620,7 +620,7 @@ public final class Bridge125Tests {
     }
 
     /** The official Beta client, reached by Calamus names. */
-    private static final class Game {
+    static final class Game {
         private final RuntimeMappings m;
         private final ClassLoader loader;
 
@@ -673,6 +673,13 @@ public final class Bridge125Tests {
 
         /** The crafting manager's result for a 3x3 grid, through the game's own recipe matching. */
         Object craft(Object[] stacks) throws Exception {
+            Object manager = method("C_70737137", "m_32081319", "()Lnet/minecraft/unmapped/C_70737137;").invoke(null);
+            return method("C_70737137", "m_28042030", "(Lnet/minecraft/unmapped/C_11727459;)Lnet/minecraft/unmapped/"
+                    + "C_88708284;").invoke(manager, grid(stacks));
+        }
+
+        /** A 3x3 crafting grid holding the stacks, with no menu. */
+        Object grid(Object[] stacks) throws Exception {
             Class<?> inventory = type("C_11727459");
             Object grid = inventory.getDeclaredConstructors()[0].newInstance(null, 3, 3);
             Field items = inventory.getDeclaredField(m.mapField("intermediary", "net/minecraft/unmapped/C_11727459",
@@ -682,9 +689,7 @@ public final class Bridge125Tests {
             for (int i = 0; i < 9; i++) {
                 Array.set(array, i, stacks[i]);
             }
-            Object manager = method("C_70737137", "m_32081319", "()Lnet/minecraft/unmapped/C_70737137;").invoke(null);
-            return method("C_70737137", "m_28042030", "(Lnet/minecraft/unmapped/C_11727459;)Lnet/minecraft/unmapped/"
-                    + "C_88708284;").invoke(manager, grid);
+            return grid;
         }
     }
 }

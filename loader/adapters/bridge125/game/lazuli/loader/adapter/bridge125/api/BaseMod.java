@@ -5,9 +5,10 @@ package lazuli.loader.adapter.bridge125.api;
  * bridge has translated the archive. It carries the part of the 1.2.5 API the bridge runs: the mod
  * is constructed, then {@link #load()}, then {@link #modsLoaded()} after every mod has loaded, as
  * ModLoader 1.2.5 does. A mod that overrides a callback the bridge does not call yet is refused
- * before it loads.
+ * before it loads. Like Forge 1.2.5's, it is Forge ModLoader's {@code BaseMod} too.
  */
-public abstract class BaseMod {
+public abstract class BaseMod implements lazuli.loader.adapter.bridge125.api.fml.common.modloader.BaseMod {
+    @Override
     public abstract String getVersion();
 
     public abstract void load();
