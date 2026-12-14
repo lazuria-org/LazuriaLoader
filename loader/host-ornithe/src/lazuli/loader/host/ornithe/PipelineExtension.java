@@ -77,11 +77,13 @@ final class PipelineExtension implements IExtension {
                 throw new IllegalStateException("cannot keep the loader's pipeline after MixinExtras", e);
             }
         }
+        JarModInjections.relax(context);
     }
 
     @Override
     public void postApply(ITargetClassContext context) {
         ClassNode target = context.getClassNode();
+        JarModInjections.finished(target);
         if (!core.gameTargets().contains(target.name)) {
             return;
         }

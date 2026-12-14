@@ -25,6 +25,7 @@ import org.spongepowered.asm.transformers.TreeTransformer;
  */
 final class ReplaceFirst extends TreeTransformer implements IMixinTransformer {
     private static final Set<String> SEEN = ConcurrentHashMap.newKeySet();
+    private static final Set<String> REPLACED = ConcurrentHashMap.newKeySet();
     private final LoaderCore core;
     private final OrnitheHost host;
     private final IMixinTransformer delegate;
@@ -101,6 +102,11 @@ final class ReplaceFirst extends TreeTransformer implements IMixinTransformer {
         return SEEN.contains(internalName);
     }
 
+    /** Whether the {@code REPLACE} phase gave this game class a replacement (a jar-mod's copy). */
+    static boolean replacedGame(String internalName) {
+        return REPLACED.contains(internalName);
+    }
+
     /** The class's replacement, or {@code null}. */
     private byte[] replace(String internalName, byte[] bytes) {
         boolean game = host.isGameClass(internalName);
@@ -116,6 +122,7 @@ final class ReplaceFirst extends TreeTransformer implements IMixinTransformer {
         if (replaced != null && game) {
             replaced = FabricStart.patch(internalName, fabricTransforms(internalName, replaced));
             ReplacedClassInfo.record(replaced);
+            REPLACED.add(internalName);
         }
         return replaced;
     }

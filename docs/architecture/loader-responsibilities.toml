@@ -121,6 +121,7 @@ summary = "The Ornithe/Fabric bridge that boots the loader inside the game"
 files = [
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/BridgePlugin.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/FabricStart.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/NodeCopy.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheEnvironment.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheHost.java",
@@ -727,6 +728,20 @@ owner = "ornithe"
 file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/FabricStart.java"
 methods = [
     "startsFabric",
+]
+
+[responsibility.classes.jar-mod-code]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java"
+methods = [
+    "relax",
+]
+
+[responsibility.classes.agent-after-mixins]
+owner = "jarmod"
+file = "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/AgentLibrary.java"
+methods = [
+    "continueAfterMixins",
 ]
 
 [responsibility.side-frame.bounds]
