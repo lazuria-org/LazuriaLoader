@@ -95,6 +95,10 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.Configuration`, `forge.Property` | Forge's file format and id rule; block ids inside Beta's range (below) |
 | `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler`, `registerCraftingHandler` | as Forge 3.3.8.152 |
 | `forge.MinecraftForge.registerCustomBucketHandler`, `fillCustomBucket`, `forge.IBucketHandler` | an empty bucket used on a block asks the handlers first, in registration order, and becomes the full bucket the first one answers (`HandlerSites`) |
+| `forge.MinecraftForge.registerDestroyToolHandler`, `forge.IDestroyToolHandler` | told, in registration order, of the stack once a used up tool left the hand (`PlayerEntity.clearItemInHand`, `HandlerSites`) |
+| `forge.MinecraftForge.registerAchievementPage`, `getAchievementPage`, `getAchievementPages`, `isAchievementInPages`, `forge.AchievementPage` | the pages are kept and answered; Beta's achievements screen has one page and shows no other |
+| `forge.IConnectRedstone` | redstone wire asks such a block (not wire, air or a repeater) whether it turns to it, before Beta's own test (`SolidSites`, `Blocks.connects`) |
+| `forge.ISpecialResistance` | an explosion asks such a block for its resistance at its place, with the explosion's centre (`ExplosionSites`, `Blocks.blastResistance`) |
 | `forge.MinecraftForge.registerSaveHandler`, `forge.ISaveEventHandler` | told when a world loads (single player sets it: site `client.world-set`) and saves (`world.saved`), when a chunk loads (`world.chunk-loaded`) and unloads, and of a chunk's compound as it is written and read (`HandlerSites`) |
 | `forge.MinecraftForge`: `setToolClass`, `setBlockHarvestLevel`, `removeBlockEffectiveness`; `forge.ForgeHooks`: `canHarvestBlock`, `blockStrength`, `isToolEffective` | Forge's tool classes and harvest levels (`api/era/Harvest`), which single player's mining asks (below). Beta's pickaxes, shovels and axes start with Forge's classes at their tier's level, the blocks their Beta lists mine fast need level 0, and the ores Beta guards by tier need that level, so Beta's blocks mine and drop as before. A block a 1.2.5 mod or the 1.2.5 content adds also mines as in 1.2.5: a pickaxe is fast on any stone or iron block, an axe on any wooden one |
 | `forge.ForgeHooks.getItemBurnTime(stack)`, `onTakenFromCrafting(player, stack, grid)` | the furnace's burn time with the mods' fuel; each registered `ICraftingHandler` |
@@ -163,6 +167,7 @@ Redirected game members (`Era125Members`):
 | `Block.idDropped(metadata, random, fortune)` called by a mod | Beta's `getDropItem(metadata, random)`; a `super` call gets the block's own id, 1.2.5's default; a fortune other than 0 stops the game |
 | `new ItemFood(id, heal, saturation, wolfFood)`, `new ItemSeeds(id, crop, soil)` | Beta's `(id, heal, wolfFood)` and `(id, crop)` constructors (`Ctors`): Beta has no saturation; seeds for a soil other than farmland stop the game |
 | `new ChunkPosition(vec)` | Beta's `(x, y, z)` constructor with the vector's coordinates rounded down |
+| `new NBTTagDouble(name, value)` and the other NBT elements' `(name, value)` and `(name)` | Beta's `(value)` and `()` constructors, then the name is set on the element (`Ctors`, `Nbts`) |
 | Forge's `WorldProvider.getSaveFolder()` | none for the overworld, else `DIM<id>` (Beta keeps the nether in `DIM-1`) |
 | `Material` setters and `RenderBlocks.uvRotate*` fields public in 1.2.5 and private on Beta | the loader's accessors (`Materials`, `RenderFields`); any other Beta-private member a class names is refused (`bridge125.missing-member`, "private on Beta") |
 | `Tesselator.setBrightness(packed)`, its colour setters and `startDrawing` called by a 1.2.5 class | the colour drawn times the light's brightness, as Beta draws light (`Tesselators`) |
@@ -226,6 +231,9 @@ game without 1.2.5 mods loads none of them.
 | doors, rails, redstone wire, levers, fire, ladders, buttons, trapdoors, torches, repeaters, chests, pressure plates | `forge-solid-sites` (`SolidSites`) | a test of a solid neighbour asks the neighbour's Forge `isBlockSolidOnSide` for the side that faces the block (`Blocks.solidFacing`) |
 | `RenderChunk` | `forge-render-sites` (`RenderSites`) | a block's render layer is asked of `Passes.layer` with the pass being compiled; compiling's return ends the pass |
 | `GameRenderer` | `forge-render-sites` (`RenderSites`) | the mining progress and outline of the block looked at go through `ForgeEvents`, which asks the highlight handlers first |
+| `Explosion` | `forge-explosion-sites` (`ExplosionSites`) | the blast resistance of a block an explosion reaches is asked of `Blocks.blastResistance` with the world, the place and the centre |
+| `RedstoneWireBlock` | `forge-solid-sites` (`SolidSites`) | `shouldConnectTo` first asks `Blocks.connects` |
+| `PlayerEntity` | `forge-handler-sites` (`HandlerSites`) | `clearItemInHand` tells the destroy tool handlers of the stack that left (`ForgeEvents.toolDestroyed`) |
 | `LightUpdate`, `World` | `forge-light-sites` (`LightSites`) | a light update's read of a block's light asks the block's Forge `getLightValue(world, x, y, z)` (`Lights.emission`) |
 | `BucketItem` | `forge-handler-sites` (`HandlerSites`) | an empty bucket first asks the Forge bucket handlers (`ForgeEvents.bucket`) |
 | `WorldChunk`, `AlphaChunkStorage` | `forge-handler-sites` (`HandlerSites`) | a chunk's unload, and the writing and reading of its compound, tell the Forge save handlers (`ForgeEvents`) |

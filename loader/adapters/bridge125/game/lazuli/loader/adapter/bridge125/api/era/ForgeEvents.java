@@ -2,6 +2,7 @@ package lazuli.loader.adapter.bridge125.api.era;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import lazuli.loader.adapter.bridge125.api.forge.IDestroyToolHandler;
 import lazuli.loader.adapter.bridge125.api.forge.IHighlightHandler;
 import lazuli.loader.adapter.bridge125.api.forge.ISaveEventHandler;
 import lazuli.loader.adapter.bridge125.api.forge.MinecraftForge;
@@ -37,6 +38,25 @@ public final class ForgeEvents {
             return null;
         }
         return MinecraftForge.fillCustomBucket(world, hit.x, hit.y, hit.z);
+    }
+
+    /** The stack leaving the hand, from {@link #toolDestroying} to {@link #toolDestroyed}. */
+    private static ItemStack leaving;
+
+    /** A used up tool is about to leave the player's hand ({@code clearItemInHand}). */
+    public static void toolDestroying(PlayerEntity player) {
+        leaving = player.inventory.getSelectedItem();
+    }
+
+    /** The tool left the hand: the destroy tool handlers are told, in registration order. */
+    public static void toolDestroyed(PlayerEntity player) {
+        ItemStack stack = leaving;
+        leaving = null;
+        if (stack != null) {
+            for (IDestroyToolHandler handler : MinecraftForge.destroyToolHandlers()) {
+                handler.onDestroyCurrentItem(player, stack);
+            }
+        }
     }
 
     /** Whether a highlight handler drew this frame's highlight, so Beta's outline is skipped too. */

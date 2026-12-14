@@ -17,7 +17,10 @@ import org.objectweb.asm.Opcodes;
  *   <li>{@code ItemSeeds(id, crop, soil)}: Beta's {@code (id, crop)}, whose seeds go on farmland only;
  *       another soil stops the game ({@code Items.seedSoil});
  *   <li>{@code ChunkPosition(vec)}: Beta's {@code (x, y, z)}, each the vector's coordinate rounded
- *       down, as 1.2.5 rounds it ({@code Worlds.floorX}, {@code floorY}, {@code floorZ}).
+ *       down, as 1.2.5 rounds it ({@code Worlds.floorX}, {@code floorY}, {@code floorZ});
+ *   <li>an NBT element's {@code (name, value)} and {@code (name)}: Beta's {@code (value)} and
+ *       {@code ()}, then the name is set on the built element ({@code Nbts.name}, {@code named}),
+ *       as Beta's {@code NbtString(value)} would otherwise take a 1.2.5 name for its value.
  * </ul>
  */
 final class Ctors {
@@ -28,6 +31,15 @@ final class Ctors {
         SHAPES.put("amm(IIFZ)V", new String[] {"(IIZ)V", "Items.saturation(F)V", "under"});
         SHAPES.put("mt(III)V", new String[] {"(II)V", "Items.seedSoil(I)V", "top"});
         SHAPES.put("qo(Lbo;)V", new String[] {"(III)V", "Worlds.floorX(Lbo;)I", "vector"});
+        String[][] named = {{"ahl", "D", "wide"}, {"adb", "J", "wide"}, {"m", "F", "under"}, {"afn", "I", "under"},
+            {"mf", "B", "under"}, {"ow", "S", "under"}, {"zl", "[B", "under"}, {"ald", "Ljava/lang/String;", "under"}};
+        for (String[] row : named) {
+            SHAPES.put(row[0] + "(Ljava/lang/String;" + row[1] + ")V",
+                    new String[] {"(" + row[1] + ")V", "Nbts.name(Ljava/lang/String;)V", row[2]});
+        }
+        for (String owner : new String[] {"ahl", "adb", "m", "afn", "mf", "ow", "zl", "ald", "ady", "no"}) {
+            SHAPES.put(owner + "(Ljava/lang/String;)V", new String[] {"()V", "Nbts.name(Ljava/lang/String;)V", "top"});
+        }
     }
 
     private Ctors() {
@@ -41,7 +53,8 @@ final class Ctors {
     /**
      * Writes the helper call that takes the argument Beta lacks, right before the constructor call,
      * and answers Beta's descriptor for it. The argument is on top of the stack, or just under the
-     * top ({@code under}, both one slot wide); a {@code vector} on top becomes its three coordinates.
+     * top ({@code under}, both one slot wide, or {@code wide}, under a two-slot value); a
+     * {@code vector} on top becomes its three coordinates.
      */
     static String emit(MethodVisitor out, String owner, String desc) {
         String kind = SHAPES.get(owner + desc)[2];
@@ -59,9 +72,20 @@ final class Ctors {
         }
         if (kind.equals("under")) {
             out.visitInsn(Opcodes.SWAP);
+        } else if (kind.equals("wide")) {
+            out.visitInsn(Opcodes.DUP2_X1);
+            out.visitInsn(Opcodes.POP2);
         }
         out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1], helper[2], false);
         return helper[3];
+    }
+
+    /** After the Beta constructor of a named NBT element, sets the name the helper took on it. */
+    static void after(MethodVisitor out, String owner, String desc) {
+        if (SHAPES.get(owner + desc)[1].startsWith("Nbts.name(")) {
+            out.visitInsn(Opcodes.DUP);
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Nbts", "named", "(Lgh;)V", false);
+        }
     }
 
     /** The helper class and method a shaped constructor calls, for the reference check. */

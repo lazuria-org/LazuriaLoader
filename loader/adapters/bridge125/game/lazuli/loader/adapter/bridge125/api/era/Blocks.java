@@ -1,10 +1,14 @@
 package lazuli.loader.adapter.bridge125.api.era;
 
 import java.lang.reflect.Method;
+import lazuli.loader.adapter.bridge125.api.forge.IConnectRedstone;
+import lazuli.loader.adapter.bridge125.api.forge.ISpecialResistance;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockWithBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 /**
  * Forge 1.2.5's block members Beta lacks: which side of a block is solid, and the block entity a
@@ -33,6 +37,34 @@ public final class Blocks {
         Method own = SOLID_ON_SIDE.of(block);
         return own != null ? (Boolean) Overrides.call(own, block, world, x, y, z, side)
                 : solidOnSideSuper(block, world, x, y, z, side);
+    }
+
+    /**
+     * A block's resistance to an explosion centred at {@code (cx, cy, cz)}: a Forge
+     * {@code ISpecialResistance} block answers for its place, any other block as on Beta
+     * ({@code Explosion.damageEntities}).
+     */
+    public static float blastResistance(Block block, Entity source, World world, int x, int y, int z,
+            double cx, double cy, double cz) {
+        if (block instanceof ISpecialResistance) {
+            return ((ISpecialResistance) block).getSpecialExplosionResistance(world, x, y, z, cx, cy, cz, source);
+        }
+        return block.getBlastResistance(source);
+    }
+
+    /**
+     * Whether redstone wire turns to the block at a place, as Forge 1.2.5 asks before Beta's own
+     * test: a Forge {@code IConnectRedstone} block (not wire, air or a repeater) answers 1 or 0;
+     * -1 leaves the answer to Beta ({@code RedstoneWireBlock.shouldConnectTo}).
+     */
+    public static int connects(WorldView view, int x, int y, int z, int side) {
+        int id = view.getBlock(x, y, z);
+        Block block = Block.BY_ID[id];
+        if (id == 0 || block == Block.REDSTONE_WIRE || block == Block.REPEATER || block == Block.POWERED_REPEATER
+                || !(block instanceof IConnectRedstone)) {
+            return -1;
+        }
+        return ((IConnectRedstone) block).canConnectRedstone(view, x, y, z, side) ? 1 : 0;
     }
 
     /**

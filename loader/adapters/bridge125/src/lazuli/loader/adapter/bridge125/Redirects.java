@@ -34,12 +34,12 @@ final class Redirects extends ClassVisitor {
                 && Era125Members.descends(names, self, Era125Members.TILE_ENTITY, 0)
                 && Era125Members.answersCanUpdate(names, self, 0);
         return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, name, desc, signature, exceptions)) {
-            /** Whether a constructor call was shaped ({@link Ctors}), which may take one more stack slot. */
+            /** Whether a constructor call was shaped ({@link Ctors}), which may take two more stack slots. */
             private boolean shaped;
 
             @Override
             public void visitMaxs(int maxStack, int maxLocals) {
-                super.visitMaxs(shaped ? maxStack + 1 : maxStack, maxLocals);
+                super.visitMaxs(shaped ? maxStack + 2 : maxStack, maxLocals);
             }
 
             /** Forge's tick rule: {@code updateEntity()} does nothing while {@code canUpdate()} is false. */
@@ -75,6 +75,7 @@ final class Redirects extends ClassVisitor {
                 } else if (member.equals("<init>") && Ctors.shaped(owner, methodDesc)) {
                     shaped = true;
                     super.visitMethodInsn(opcode, owner, member, Ctors.emit(mv, owner, methodDesc), itf);
+                    Ctors.after(mv, owner, methodDesc);
                 } else if (Fml.JDK_REFLECTION.contains(owner + "." + member + methodDesc)) { // by the 1.2.5 table
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, Api125.ROOT + "fml/common/PrivateFields", member,
                             "(Ljava/lang/Class;" + methodDesc.substring(1), false);

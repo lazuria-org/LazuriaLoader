@@ -15,7 +15,21 @@ import net.minecraft.nbt.NbtList;
 
 /** 1.2.5's NBT members Beta's NBT classes lack: copy, equality, and whole-compound byte arrays. */
 public final class Nbts {
+    /** The name a 1.2.5 NBT constructor took, until its Beta element is built ({@code Ctors}). */
+    private static final ThreadLocal<String> NAME = new ThreadLocal<>();
+
     private Nbts() {
+    }
+
+    /** Takes the name a 1.2.5 NBT element is built with, for {@link #named}. */
+    public static void name(String name) {
+        NAME.set(name);
+    }
+
+    /** Sets the taken name on the element just built. */
+    public static void named(NbtElement element) {
+        element.setName(NAME.get());
+        NAME.remove();
     }
 
     /** 1.2.5's {@code NBTTagCompound.getTag(key)}: the element of that name, or {@code null}. */

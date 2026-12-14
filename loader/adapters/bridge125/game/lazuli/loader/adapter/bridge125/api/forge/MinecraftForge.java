@@ -24,6 +24,8 @@ public class MinecraftForge {
     /** Kept as Forge keeps them; single player makes no connection, so none is told of one. */
     private static final LinkedList<IConnectionHandler> CONNECTION_HANDLERS = new LinkedList<>();
     private static final List<IBucketHandler> BUCKET_HANDLERS = new java.util.ArrayList<>();
+    private static final List<IDestroyToolHandler> DESTROY_TOOL_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final List<AchievementPage> ACHIEVEMENT_PAGES = new java.util.ArrayList<>();
     private static final List<ISaveEventHandler> SAVE_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static String getVersionString() {
@@ -116,6 +118,52 @@ public class MinecraftForge {
             }
         }
         return null;
+    }
+
+    /** Keeps the page; Beta's achievements screen shows its one page only ({@link AchievementPage}). */
+    public static void registerAchievementPage(AchievementPage page) {
+        for (AchievementPage known : ACHIEVEMENT_PAGES) {
+            if (known.getName().equals(page.getName())) {
+                throw new RuntimeException("Duplicate achievement page name \"" + page.getName() + "\"!");
+            }
+        }
+        ACHIEVEMENT_PAGES.add(page);
+    }
+
+    public static AchievementPage getAchievementPage(int index) {
+        return ACHIEVEMENT_PAGES.get(index);
+    }
+
+    public static AchievementPage getAchievementPage(String name) {
+        for (AchievementPage page : ACHIEVEMENT_PAGES) {
+            if (page.getName().equals(name)) {
+                return page;
+            }
+        }
+        return null;
+    }
+
+    public static java.util.Set<AchievementPage> getAchievementPages() {
+        return new java.util.LinkedHashSet<>(ACHIEVEMENT_PAGES);
+    }
+
+    public static boolean isAchievementInPages(net.minecraft.stat.achievement.AchievementStat achievement) {
+        for (AchievementPage page : ACHIEVEMENT_PAGES) {
+            if (page.getAchievements().contains(achievement)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Told when a used up tool leaves the player's hand, in registration order. */
+    public static void registerDestroyToolHandler(IDestroyToolHandler handler) {
+        DESTROY_TOOL_HANDLERS.add(handler);
+    }
+
+    /** The destroy tool handlers, told when a used up tool leaves the hand ({@code ForgeEvents}). */
+    public static List<IDestroyToolHandler> destroyToolHandlers() {
+        return DESTROY_TOOL_HANDLERS;
     }
 
     /** Told of world and chunk loads and saves ({@code api/era/ForgeEvents}), in registration order. */

@@ -74,11 +74,12 @@ public final class Era125HarvestTests {
         LightSites light = new LightSites(mappings);
         HandlerSites handlers = new HandlerSites(mappings);
         RenderSites render = new RenderSites(mappings);
+        ExplosionSites explosions = new ExplosionSites(mappings);
         java.util.Map<String, Integer> asked = new java.util.TreeMap<>();
         for (lazuli.loader.spi.ClassTransform sites : java.util.Arrays.<lazuli.loader.spi.ClassTransform>asList(solid,
-                light, handlers, render)) {
+                light, handlers, render, explosions)) {
             Set<String> targets = sites == solid ? solid.targets() : sites == light ? light.targets()
-                    : sites == render ? render.targets() : handlers.targets();
+                    : sites == render ? render.targets() : sites == explosions ? explosions.targets() : handlers.targets();
             for (String target : targets) {
                 byte[] patched = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
                 for (MethodNode m : Bridge125Tests.fullNode(patched).methods) {
@@ -93,7 +94,8 @@ public final class Era125HarvestTests {
         check(asked.getOrDefault("solidFacing", 0) >= 12 && asked.get("emission") == 3 && asked.get("bucket") == 1
                 && asked.get("chunkUnloaded") == 1 && asked.get("chunkSaved") == 1 && asked.get("chunkRead") >= 1
                 && asked.get("layer") == 1 && asked.get("end") >= 1 && asked.get("miningProgress") == 2
-                && asked.get("outline") == 2,
+                && asked.get("outline") == 2 && asked.get("blastResistance") == 1 && asked.get("connects") == 1
+                && asked.get("toolDestroying") == 1 && asked.get("toolDestroyed") >= 1,
                 "Beta's solid side, light, render and handler sites ask the bridge: " + asked);
     }
 

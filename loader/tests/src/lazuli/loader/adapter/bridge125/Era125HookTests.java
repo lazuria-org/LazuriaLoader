@@ -202,6 +202,13 @@ public final class Era125HookTests {
         fields.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getDeclaredFields",
                 "()[Ljava/lang/reflect/Field;", false);
         end(fields, Opcodes.ARETURN);
+        MethodVisitor nbt = method(cw, "nbt", "()Ljava/lang/Object;");
+        nbt.visitTypeInsn(Opcodes.NEW, "ahl");
+        nbt.visitInsn(Opcodes.DUP);
+        nbt.visitLdcInsn("charge");
+        nbt.visitLdcInsn(2.5D);
+        nbt.visitMethodInsn(Opcodes.INVOKESPECIAL, "ahl", "<init>", "(Ljava/lang/String;D)V", false);
+        end(nbt, Opcodes.ARETURN);
         cw.visitEnd();
         SortedMap<String, byte[]> classes = new TreeMap<>();
         classes.put("ShapeUser.class", cw.toByteArray());
@@ -219,6 +226,8 @@ public final class Era125HookTests {
         check(calls.contains("Items.saturation(F)V") && calls.toString().contains("RenderFields.north("),
                 "the saturation is taken and the rotation read through the accessor: " + calls);
         check(calls.toString().contains(".<init>(IIZ)V"), "the food is built with Beta's constructor: " + calls);
+        check(calls.contains("Nbts.name(Ljava/lang/String;)V") && calls.toString().contains(".<init>(D)V")
+                && calls.toString().contains("Nbts.named("), "a named NBT element is built then named: " + calls);
         check(calls.contains("PrivateFields.getDeclaredFields(Ljava/lang/Class;)[Ljava/lang/reflect/Field;"),
                 "a game class's declared fields are read by the 1.2.5 table: " + calls);
     }

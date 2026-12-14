@@ -9,6 +9,7 @@ import lazuli.loader.spi.Mappings;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
@@ -20,6 +21,8 @@ import org.objectweb.asm.Opcodes;
  * only while 1.2.5 mods are installed, sends {@code World.isSolidBlock(x, y, z)} to
  * {@code api/era/Blocks.solidFacing} with the method's own place, so a 1.2.5 block that answers
  * {@code isBlockSolidOnSide} decides for the side it shows; any other block answers as on Beta.
+ * {@code RedstoneWireBlock.shouldConnectTo} first asks {@code Blocks.connects}, so a Forge
+ * {@code IConnectRedstone} block decides whether wire turns to it.
  */
 final class SolidSites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -47,10 +50,18 @@ final class SolidSites implements ClassTransform {
     private final Map<String, Set<String>> methods = new HashMap<>();
     private final String world;
     private final String solid;
+    private final String wire;
+    private final String connect;
+    private final String view;
 
     SolidSites(Mappings mappings) {
         world = mappings.mapClass("intermediary", U + "C_64041439");
         solid = mappings.mapMethod("intermediary", U + "C_64041439", "m_95839246", "(III)Z");
+        wire = mappings.mapClass("intermediary", U + "C_51265047");
+        String connects = "(L" + U + "C_46108969;IIII)Z";
+        connect = mappings.mapMethod("intermediary", U + "C_51265047", "m_39812739", connects)
+                + mappings.mapDescriptor("intermediary", connects);
+        view = mappings.mapClass("intermediary", U + "C_46108969");
         for (String[] row : PATCHED) {
             Set<String> own = new HashSet<>();
             for (int i = 1; i < row.length; i++) {
@@ -74,11 +85,16 @@ final class SolidSites implements ClassTransform {
         if (own == null) {
             return bytes;
         }
+        ClassReader reader = new ClassReader(bytes);
+        int version = reader.readInt(4) & 0xFFFF;
         ClassWriter writer = new ClassWriter(0);
-        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9, writer) {
+        reader.accept(new ClassVisitor(Opcodes.ASM9, writer) {
             @Override
             public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
+                if (name.equals(wire) && (n + d).equals(connect)) {
+                    return connectsFirst(next, version);
+                }
                 return own.contains(n + d) ? facing(next) : next;
             }
         }, 0);
@@ -105,6 +121,36 @@ final class SolidSites implements ClassTransform {
             @Override
             public void visitMaxs(int stackSize, int locals) {
                 super.visitMaxs(stackSize + 3, locals);
+            }
+        };
+    }
+
+    /** Opens with {@code int answer = Blocks.connects(view, x, y, z, side); if (answer >= 0) return answer != 0;}. */
+    private MethodVisitor connectsFirst(MethodVisitor next, int version) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitCode() {
+                super.visitCode();
+                Label beta = new Label();
+                super.visitVarInsn(Opcodes.ALOAD, 0);
+                for (int local = 1; local <= 4; local++) {
+                    super.visitVarInsn(Opcodes.ILOAD, local);
+                }
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Blocks", "connects",
+                        "(L" + view + ";IIII)I", false);
+                super.visitInsn(Opcodes.DUP);
+                super.visitJumpInsn(Opcodes.IFLT, beta);
+                super.visitInsn(Opcodes.IRETURN);
+                super.visitLabel(beta);
+                if (version >= Opcodes.V1_6) {
+                    super.visitFrame(Opcodes.F_SAME1, 0, null, 1, new Object[] {Opcodes.INTEGER});
+                }
+                super.visitInsn(Opcodes.POP);
+            }
+
+            @Override
+            public void visitMaxs(int stackSize, int locals) {
+                super.visitMaxs(Math.max(stackSize, 5), locals);
             }
         };
     }

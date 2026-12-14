@@ -22,7 +22,9 @@ import org.objectweb.asm.Opcodes;
  *   <li>{@code WorldChunk.unload} tells the save handlers ({@code registerSaveHandler}) that the
  *       chunk unloads, and {@code AlphaChunkStorage}'s writing and reading of a chunk's compound tell
  *       them of the compound (world loads and saves and chunk loads come through the loader's own
- *       sites {@code client.world-set}, {@code world.saved} and {@code world.chunk-loaded}).
+ *       sites {@code client.world-set}, {@code world.saved} and {@code world.chunk-loaded});
+ *   <li>{@code PlayerEntity.clearItemInHand}, where a used up tool leaves the hand, tells the destroy
+ *       tool handlers ({@code registerDestroyToolHandler}) of the stack once it left.
  * </ul>
  */
 final class HandlerSites implements ClassTransform {
@@ -39,8 +41,10 @@ final class HandlerSites implements ClassTransform {
     private final String save;
     private final String load;
     private final String nbt;
+    private final String clear;
 
     HandlerSites(Mappings mappings) {
+        clear = method(mappings, U + "C_40996800", "m_59400529", "()V");
         bucket = mappings.mapClass("intermediary", U + "C_90901456");
         String useDesc = "(L" + U + "C_88708284;L" + U + "C_64041439;L" + U + "C_40996800;)L" + U + "C_88708284;";
         use = method(mappings, U + "C_98888256", "m_94551825", useDesc);
@@ -64,7 +68,7 @@ final class HandlerSites implements ClassTransform {
 
     /** The runtime names of the patched classes. */
     Set<String> targets() {
-        return new java.util.HashSet<>(java.util.Arrays.asList(bucket, chunk, storage));
+        return new java.util.HashSet<>(java.util.Arrays.asList(bucket, chunk, storage, player));
     }
 
     @Override
@@ -78,12 +82,16 @@ final class HandlerSites implements ClassTransform {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
                 String method = n + d;
                 String both = "(L" + chunk + ";L" + world + ";L" + nbt + ";)V";
+                String one = "(L" + player + ";)V";
                 if (name.equals(chunk) && method.equals(unload)) {
-                    return call(next, "chunkUnloaded", "(L" + chunk + ";)V", new int[] {0}, false);
+                    return call(next, "chunkUnloaded", "(L" + chunk + ";)V", new int[] {0}, HEAD);
                 } else if (name.equals(storage) && method.equals(save)) {
-                    return call(next, "chunkSaved", both, new int[] {0, 1, 2}, false);
+                    return call(next, "chunkSaved", both, new int[] {0, 1, 2}, HEAD);
                 } else if (name.equals(storage) && method.equals(load)) {
-                    return call(next, "chunkRead", both, new int[] {0, 1}, true);
+                    return call(next, "chunkRead", both, new int[] {0, 1}, RESULT);
+                } else if (name.equals(player) && method.equals(clear)) {
+                    return call(call(next, "toolDestroyed", one, new int[] {0}, RETURN), "toolDestroying", one,
+                            new int[] {0}, HEAD);
                 }
                 return name.equals(bucket) && method.equals(use) ? bucketFirst(next, version) : next;
             }
@@ -91,24 +99,31 @@ final class HandlerSites implements ClassTransform {
         return writer.toByteArray();
     }
 
+    private static final int HEAD = 0;
+    private static final int RESULT = 1;
+    private static final int RETURN = 2;
+
     /**
-     * Calls {@code ForgeEvents.<helper>} with the arguments at {@code locals}: at the head, or before
-     * each return of the chunk the method answers ({@code result}), which goes first.
+     * Calls {@code ForgeEvents.<helper>} with the arguments at {@code locals}: at the head
+     * ({@link #HEAD}), before each return of a void method ({@link #RETURN}), or before each return
+     * of the object the method answers, which goes first ({@link #RESULT}).
      */
-    private static MethodVisitor call(MethodVisitor next, String helper, String desc, int[] locals, boolean result) {
+    private static MethodVisitor call(MethodVisitor next, String helper, String desc, int[] locals, int where) {
         return new MethodVisitor(Opcodes.ASM9, next) {
             @Override
             public void visitCode() {
                 super.visitCode();
-                if (!result) {
+                if (where == HEAD) {
                     emit();
                 }
             }
 
             @Override
             public void visitInsn(int opcode) {
-                if (result && opcode == Opcodes.ARETURN) {
+                if (where == RESULT && opcode == Opcodes.ARETURN) {
                     super.visitInsn(Opcodes.DUP);
+                    emit();
+                } else if (where == RETURN && opcode == Opcodes.RETURN) {
                     emit();
                 }
                 super.visitInsn(opcode);
