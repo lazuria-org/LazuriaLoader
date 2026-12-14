@@ -18,7 +18,8 @@ import javax.tools.ToolProvider;
  * </pre>
  *
  * <p>{@code MixedHostAcceptance.java bridge125-solo [1.2.5 mods folder]} runs the 1.2.5 bridge's single-player
- * acceptance instead ({@code Bridge125Solo}).
+ * acceptance instead ({@code Bridge125Solo}); {@code bridge125-host <1.2.5 mods folder>} a host and a guest with
+ * those 1.2.5 mods ({@code Bridge125Host}).
  *
  * <p>This single-file JDK 21 entry compiles the runner ({@code runner/}) into {@code target/loader/accept}
  * and runs {@code lazuli.loader.accept.MixedHost} in this JVM. Inputs are listed in {@code AcceptInputs}.
@@ -46,10 +47,12 @@ public final class MixedHostAcceptance {
         }
         try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()},
                 MixedHostAcceptance.class.getClassLoader())) {
-            boolean solo = args.length > 0 && args[0].equals("bridge125-solo");
-            String main = solo ? "lazuli.loader.accept.Bridge125Solo" : "lazuli.loader.accept.MixedHost";
+            String mode = args.length > 0 ? args[0] : "";
+            boolean bridge = mode.equals("bridge125-solo") || mode.equals("bridge125-host");
+            String main = mode.equals("bridge125-solo") ? "lazuli.loader.accept.Bridge125Solo"
+                    : mode.equals("bridge125-host") ? "lazuli.loader.accept.Bridge125Host" : "lazuli.loader.accept.MixedHost";
             loader.loadClass(main).getMethod("main", Path.class, String[].class)
-                    .invoke(null, root, solo ? java.util.Arrays.copyOfRange(args, 1, args.length) : args);
+                    .invoke(null, root, bridge ? java.util.Arrays.copyOfRange(args, 1, args.length) : args);
         } catch (java.lang.reflect.InvocationTargetException error) {
             System.err.println("mixed host acceptance: FAILED");
             throw error.getCause() instanceof Exception ? (Exception) error.getCause() : error;

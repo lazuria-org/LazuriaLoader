@@ -324,6 +324,10 @@ java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> pl
 #   then clicked with an empty hand, and mined with an iron pickaxe: the run reports the ticks and the drops
 java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <EnderStorage and CodeChickenCore> plays place=241:0 use=mine:item.pickaxeDiamond ticks=800
 #   ticks=<n> plays longer, for a block that takes long to mine (an ender chest mines like obsidian)
+java loader/tests/accept/MixedHostAcceptance.java bridge125-host <Iron Chests, EnderStorage and CodeChickenCore>
+#   a host and one guest: the guest places an iron chest and opens it from the host's container, puts
+#   cobblestone in, places an ender chest, dyes its frequency and opens it; custom payloads cross on the
+#   IronChest and EnderStorage channels, and the guest's view matches the host's
 ```
 
 It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`), and
@@ -338,3 +342,4 @@ for mods that reach 1.2.5-only content, the player's 1.2.5 JAR in `LAZULI_CLIENT
 | Test mod, written in 1.2.5 names against compile-only shapes | `loader/tests/fixtures/mod125/` |
 | Tests (the Forge fixture is written as bytecode) | `loader/tests/src/lazuli/loader/adapter/bridge125/` |
 | Single-player acceptance | `loader/tests/accept/runner/lazuli/loader/accept/Bridge125Solo.java` |
+| Host and guest acceptance | `loader/tests/accept/runner/lazuli/loader/accept/Bridge125Host.java` |
