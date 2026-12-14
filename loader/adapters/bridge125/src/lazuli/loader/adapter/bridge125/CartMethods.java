@@ -1,0 +1,185 @@
+package lazuli.loader.adapter.bridge125;
+
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.tree.LdcInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
+
+/**
+ * The sites of one method of Beta's minecart ({@link CartSites}): which ones depend on the method, the
+ * tick's locals (the rail's place in 1, 2 and 3) and its constants (the 0.4 speed limit, the 0.997 and
+ * 0.96 rail drag, the 0.95 air drag).
+ */
+final class CartMethods {
+    private static final String U = "net/minecraft/unmapped/";
+    private final CartSites names;
+    private final MethodNode method;
+    private final String cart;
+    private final int site;
+    private final boolean tick;
+
+    CartMethods(CartSites names, MethodNode method, String key) {
+        this.names = names;
+        this.method = method;
+        this.cart = names.cart();
+        String entity = "L" + U + "C_42232651;";
+        tick = key.equals(names.entityMethod("m_24884718", "()V"));
+        if (tick) {
+            site = 0;
+        } else if (key.equals(names.entityMethod("m_18370723", "(L" + U + "C_40996800;)Z"))) {
+            site = 1;
+        } else if (key.equals(names.entityMethod("m_40469716", "(" + entity + "I)Z"))) {
+            site = 2;
+        } else if (key.equals(names.entityMethod("m_43697435", "(" + entity + ")V"))) {
+            site = 3;
+        } else {
+            site = key.equals(names.entityMethod("m_43890209", "(" + entity + ")L" + U + "C_82690114;")) ? 4
+                    : key.equals(names.entityMethod("m_23077971", "()L" + U + "C_82690114;")) ? 5 : -1;
+        }
+    }
+
+    private static MethodInsnNode events(String name, String desc) {
+        return new MethodInsnNode(Opcodes.INVOKESTATIC, CartSites.events(), name, desc, false);
+    }
+
+    void patch() {
+        String c = "L" + cart + ";";
+        String box = "L" + names.box() + ";";
+        if (site == 1 || site == 3) { // a click or a push: the handlers first
+            InsnList head = new InsnList();
+            LabelNode beta = new LabelNode();
+            head.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            head.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            head.add(site == 1 ? events("interacted", "(" + c + "L" + names.runtime("C_40996800") + ";)Z")
+                    : events("collided", "(" + c + "L" + names.runtime("C_42232651") + ";)Z"));
+            head.add(new JumpInsnNode(Opcodes.IFEQ, beta));
+            if (site == 1) {
+                head.add(new InsnNode(Opcodes.ICONST_1));
+                head.add(new InsnNode(Opcodes.IRETURN));
+            } else {
+                head.add(new InsnNode(Opcodes.RETURN));
+            }
+            head.add(beta);
+            method.instructions.insert(head);
+        }
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn.getOpcode() == Opcodes.ARETURN && site >= 4) { // a collision box: the handler's once set
+                InsnList box2 = new InsnList();
+                box2.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                if (site == 4) {
+                    box2.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                }
+                box2.add(site == 4 ? events("box", "(" + box + c + "L" + names.runtime("C_42232651") + ";)" + box)
+                        : events("bounds", "(" + box + c + ")" + box));
+                method.instructions.insertBefore(insn, box2);
+            } else if (insn instanceof FieldInsnNode && site >= 0 && site <= 3) {
+                kind((FieldInsnNode) insn);
+            } else if (insn instanceof MethodInsnNode) {
+                call((MethodInsnNode) insn, c, box);
+            } else if (tick && insn instanceof LdcInsnNode) {
+                constant((LdcInsnNode) insn, c);
+            }
+        }
+        if (tick) {
+            ends(c);
+        }
+    }
+
+    /** A test of {@code type} in the tick, click, damage or push: {@code CartEvents.kind} at that site. */
+    private void kind(FieldInsnNode field) {
+        if (field.getOpcode() != Opcodes.GETFIELD || !field.owner.equals(cart) || !field.name.equals(names.typeField())) {
+            return;
+        }
+        InsnList asked = new InsnList();
+        asked.add(new LdcInsnNode(site));
+        asked.add(events("kind", "(L" + cart + ";I)I"));
+        method.instructions.insert(field, asked);
+        method.instructions.remove(field);
+    }
+
+    private void call(MethodInsnNode call, String c, String box) {
+        String called = call.owner + "." + call.name + call.desc;
+        String world = names.world();
+        if (called.equals(names.rail() + "." + names.member("C_02333628", "m_95067508", "(I)Z"))) {
+            method.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
+            method.instructions.set(call, events("onRail", "(I" + c + ")Z"));
+        } else if (called.equals(world + "." + names.member("C_46108969", "m_06541281", "(III)I"))) {
+            method.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
+            method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, CartSites.rails(), "shape",
+                    "(L" + world + ";III" + c + ")I", false));
+        } else if (called.equals(names.rail() + "." + names.member("C_02333628", "m_40230249", "()Z"))) {
+            method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, CartSites.rails(), "masks",
+                    "(L" + names.rail() + ";)Z", false));
+        } else if (site == 2 && call.owner.equals(cart)
+                && (call.name + call.desc).equals(names.entityMethod("m_19760872", "(IIF)L" + U + "C_06774341;"))) {
+            method.instructions.set(call, events("dropped", "(" + c + "IIF)L" + names.runtime("C_06774341") + ";"));
+        } else if (tick && called.equals(names.box() + "." + names.member("C_82690114", "m_76425512",
+                "(DDD)L" + U + "C_82690114;"))) {
+            InsnList near = new InsnList();
+            near.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            near.add(events("near", "(" + box + c + ")" + box));
+            method.instructions.insert(call, near);
+        }
+    }
+
+    /** The tick's speed limit and drags. */
+    private void constant(LdcInsnNode ldc, String c) {
+        Object value = ldc.cst;
+        if (value.equals(0.4)) {
+            InsnList limit = new InsnList();
+            limit.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            limit.add(events("maxSpeed", "(" + c + ")D"));
+            method.instructions.insert(ldc, limit);
+            method.instructions.remove(ldc);
+        } else if (value.equals(0.996999979019165) || value.equals(0.9599999785423279)
+                || value.equals(0.949999988079071)) {
+            InsnList drag = new InsnList();
+            drag.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            drag.add(events(value.equals(0.949999988079071) ? "airDrag" : "drag", "(D" + c + ")D"));
+            method.instructions.insert(ldc, drag);
+        }
+    }
+
+    /**
+     * The end of the on-rail move tells the rail it was passed (before the jump over the off-rail
+     * move), and the tick's last return tells the handlers, both with the rail's place in locals 1 to 3.
+     */
+    private void ends(String c) {
+        AbstractInsnNode last = null;
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn.getOpcode() == Opcodes.RETURN) {
+                last = insn;
+            }
+            if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("onRail")
+                    && insn.getNext() instanceof JumpInsnNode) {
+                AbstractInsnNode end = ((JumpInsnNode) insn.getNext()).label.getPrevious();
+                while (end != null && end.getOpcode() < 0) {
+                    end = end.getPrevious();
+                }
+                if (end != null && end.getOpcode() == Opcodes.GOTO) {
+                    method.instructions.insertBefore(end, place(c, "passed"));
+                }
+            }
+        }
+        if (last != null) {
+            method.instructions.insertBefore(last, place(c, "updated"));
+        }
+    }
+
+    private static InsnList place(String c, String helper) {
+        InsnList place = new InsnList();
+        place.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        for (int local = 1; local <= 3; local++) {
+            place.add(new VarInsnNode(Opcodes.ILOAD, local));
+        }
+        place.add(events(helper, "(" + c + "III)V"));
+        return place;
+    }
+}

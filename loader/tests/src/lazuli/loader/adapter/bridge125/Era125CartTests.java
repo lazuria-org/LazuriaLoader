@@ -1,6 +1,7 @@
 package lazuli.loader.adapter.bridge125;
 
 import java.util.Collections;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -8,12 +9,14 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Forge 1.2.5's minecart on the official Beta client: a mod cart's calls of Forge's cart members sent
- * to the bridge ({@link CartMembers}).
+ * Forge 1.2.5's minecart on the official Beta client: Beta's minecart and rails patched to ask the
+ * bridge's cart and rail hooks ({@link CartSites}), and a mod cart's calls of Forge's cart members
+ * sent to the bridge ({@link CartMembers}).
  */
 public final class Era125CartTests {
     private Era125CartTests() {
@@ -23,6 +26,31 @@ public final class Era125CartTests {
         if (!condition) {
             throw new AssertionError(message);
         }
+    }
+
+    public static void testBetaMinecartAndRailsAskTheForgeCartHooks() throws Exception {
+        CartSites sites = new CartSites(Bridge125Tests.mappings("clientOfficial"));
+        Map<String, Integer> asked = new TreeMap<>();
+        for (String target : sites.targets()) {
+            byte[] patched = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+            ClassNode node = Bridge125Tests.fullNode(patched);
+            for (MethodNode m : node.methods) {
+                new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                        .analyze(node.name, m);
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.contains("bridge125/api/")) {
+                        asked.merge(((MethodInsnNode) insn).name, 1, Integer::sum);
+                    }
+                }
+            }
+        }
+        check(asked.get("kind") >= 8 && asked.get("maxSpeed") == 1 && asked.get("drag") == 4
+                && asked.get("airDrag") == 3 && asked.get("passed") == 1 && asked.get("updated") == 1
+                && asked.get("interacted") == 1 && asked.get("collided") == 1 && asked.get("box") == 1
+                && asked.get("bounds") == 1 && asked.get("near") == 1 && asked.get("dropped") == 3
+                && asked.get("onRail") == 3 && asked.get("shape") == 4 && asked.get("masks") == 3
+                && asked.get("isRail") == 2 && asked.get("straight") == 1 && asked.get("slope") == 8,
+                "Beta's minecart and rails ask the bridge's cart hooks: " + asked);
     }
 
     /** A mod cart's override of Forge's hooks is called, and its calls of Forge's cart members go to the bridge. */
