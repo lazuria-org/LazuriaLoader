@@ -453,7 +453,8 @@ stays the fallback for packs that fit, and is off while wide ids are on.
 - **Reads.** A chunk never shows an id with no block, as the load-time cleanup leaves a saved
   chunk: a high byte whose full id has none reads as its low byte, and a low byte with no block of
   its own reads as air. The game's renderers and block code index the block table with every id
-  they read and fail on an empty slot.
+  they read and fail on an empty slot. A height outside the chunk (mods read y -1) reads as air, as
+  StationAPI's flattened chunks answer it.
 
 ## Logging and diagnostics
 

@@ -590,6 +590,16 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
 ]
 
+[responsibility.wide-ids.height]
+owner = "wideids"
+file = "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideTransforms.java"
+methods = [
+    "airOutsideHeight",
+]
+callers = [
+    "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideTransforms.java",
+]
+
 [responsibility.wide-ids.arrival]
 owner = "wideids"
 file = "loader/adapters/wideids/src/lazuli/loader/adapter/wideids/WideWire.java"

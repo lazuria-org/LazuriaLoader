@@ -246,6 +246,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `wide-ids.arrival` | give a block or blocks packet's low byte its waiting full id, once | `WideWire.arrived` | scenes `wide-low-byte-blockless`, `rp-wireless-receiver`; `testABlockPacketsLowByteTakesItsWaitingFullId` |
 | `wide-ids.pending` | apply a chunk packet's entries once the world shows their low byte | `WideWire.applyPending` | scene `wide-ids`; `StationHostAcceptance` |
 | `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `WideRegions.clearStale` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |
+| `wide-ids.height` | read a height outside the chunk as air through the wide getter, as StationAPI's flattened chunks answer it | `WideTransforms.airOutsideHeight` | headless Pitstop Pack guest with NyaLib (its fluid check reads y -1) |
 | `chunks.pacing` | announce, unload and send chunks by the official [chunk pacing](#chunk-pacing); the chunks in flight count only official packets in the delayed queue, not the host's side channel | `ChunkPacing` | scene `chunks-walk`; gold lockstep `players-actions` |
 | `chunks.unload` | unload only chunks single player could not show | `ChunkUnloader` | scenes `unload-return`, `unload-wireless` |
 | `block-entities.save-data` | send a block entity's save data when it changed, behind its chunk, only for the one its chunk holds at its place | `WorldChanges.syncIfChanged` | scenes `engine-place`, `fossils-menu-cadence`; `MixedHostAcceptance` |

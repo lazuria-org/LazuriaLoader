@@ -74,6 +74,7 @@ final class WideTransforms {
         setter.visitInsn(Opcodes.RETURN);
         setter.visitMaxs(2, 2);
         MethodVisitor full = node.visitMethod(Opcodes.ACC_PUBLIC, get[0], get[1], null, null);
+        airOutsideHeight(full);
         full.visitVarInsn(Opcodes.ALOAD, 0);
         loadInts(full, 3);
         full.visitVarInsn(Opcodes.ALOAD, 0);
@@ -91,6 +92,21 @@ final class WideTransforms {
         cleanup.visitInsn(Opcodes.RETURN);
         cleanup.visitMaxs(1, 1);
         return write(node);
+    }
+
+    /** A height outside the chunk reads as air, as StationAPI's flattened chunks answer it (mods read y -1). */
+    private static void airOutsideHeight(MethodVisitor getter) {
+        org.objectweb.asm.Label inside = new org.objectweb.asm.Label();
+        org.objectweb.asm.Label outside = new org.objectweb.asm.Label();
+        getter.visitVarInsn(Opcodes.ILOAD, 2);
+        getter.visitJumpInsn(Opcodes.IFLT, outside);
+        getter.visitVarInsn(Opcodes.ILOAD, 2);
+        getter.visitIntInsn(Opcodes.SIPUSH, 128);
+        getter.visitJumpInsn(Opcodes.IF_ICMPLT, inside);
+        getter.visitLabel(outside);
+        getter.visitInsn(Opcodes.ICONST_0);
+        getter.visitInsn(Opcodes.IRETURN);
+        getter.visitLabel(inside);
     }
 
     /** A method under the game's name that hands its int arguments to {@code WideStorage.<target>}. */
