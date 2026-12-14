@@ -40,6 +40,7 @@ public final class RunTests {
             Class.forName("lazuli.loader.core.mapping.ThreadTargetsTests"),
             Class.forName("lazuli.loader.adapter.host.HostTests"),
             Class.forName("lazuli.loader.adapter.host.WireFormatTests"),
+            Class.forName("lazuli.loader.modpatch.GridPatchTests"),
             Class.forName("lazuli.loader.modpatch.ModPatchTests"),
             Class.forName("lazuli.loader.tool.worldkit.ClassOwnersTests"),
             Class.forName("lazuli.loader.tool.worldkit.StorageTests")};
