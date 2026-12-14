@@ -97,6 +97,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler`, `registerCraftingHandler` | as Forge 3.3.8.152 |
 | `forge.MinecraftForge.registerCustomBucketHandler`, `fillCustomBucket`, `forge.IBucketHandler` | an empty bucket used on a block asks the handlers first, in registration order, and becomes the full bucket the first one answers (`HandlerSites`) |
 | `forge.MinecraftForge.registerDestroyToolHandler`, `forge.IDestroyToolHandler` | told, in registration order, of the stack once a used up tool left the hand (`PlayerEntity.clearItemInHand`, `HandlerSites`) |
+| `forge.MinecraftForge.registerPickupHandler`, `forge.IPickupHandler`, `forge.ForgeHooks.onItemPickup` | asked, in registration order, when a player touches an item it may pick up, in a world that is not a guest's network copy; the first that answers false keeps the item on the ground that tick (`ItemEntity.onPlayerCollision`, `HandlerSites`) |
 | `forge.MinecraftForge.registerAchievementPage`, `getAchievementPage`, `getAchievementPages`, `isAchievementInPages`, `forge.AchievementPage` | the pages are kept and answered; Beta's achievements screen has one page and shows no other |
 | `forge.IConnectRedstone` | redstone wire asks such a block (not wire, air or a repeater) whether it turns to it, before Beta's own test (`SolidSites`, `Blocks.connects`) |
 | `forge.ISpecialResistance` | an explosion asks such a block for its resistance at its place, with the explosion's centre (`ExplosionSites`, `Blocks.blastResistance`) |
@@ -237,6 +238,7 @@ game without 1.2.5 mods loads none of them.
 | `Explosion` | `forge-explosion-sites` (`ExplosionSites`) | the blast resistance of a block an explosion reaches is asked of `Blocks.blastResistance` with the world, the place and the centre |
 | `RedstoneWireBlock` | `forge-solid-sites` (`SolidSites`) | `shouldConnectTo` first asks `Blocks.connects` |
 | `PlayerEntity` | `forge-handler-sites` (`HandlerSites`) | `clearItemInHand` tells the destroy tool handlers of the stack that left (`ForgeEvents.toolDestroyed`) |
+| `ItemEntity` | `forge-handler-sites` (`HandlerSites`) | `onPlayerCollision` first asks the pickup handlers (`ForgeEvents.pickup`) and returns when one keeps the item |
 | `LightUpdate`, `World` | `forge-light-sites` (`LightSites`) | a light update's read of a block's light asks the block's Forge `getLightValue(world, x, y, z)` (`Lights.emission`) |
 | `BucketItem` | `forge-handler-sites` (`HandlerSites`) | an empty bucket first asks the Forge bucket handlers (`ForgeEvents.bucket`) |
 | `WorldChunk`, `AlphaChunkStorage` | `forge-handler-sites` (`HandlerSites`) | a chunk's unload, and the writing and reading of its compound, tell the Forge save handlers (`ForgeEvents`) |

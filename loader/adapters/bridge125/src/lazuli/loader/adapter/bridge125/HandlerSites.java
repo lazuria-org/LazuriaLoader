@@ -24,7 +24,9 @@ import org.objectweb.asm.Opcodes;
  *       them of the compound (world loads and saves and chunk loads come through the loader's own
  *       sites {@code client.world-set}, {@code world.saved} and {@code world.chunk-loaded});
  *   <li>{@code PlayerEntity.clearItemInHand}, where a used up tool leaves the hand, tells the destroy
- *       tool handlers ({@code registerDestroyToolHandler}) of the stack once it left.
+ *       tool handlers ({@code registerDestroyToolHandler}) of the stack once it left;
+ *   <li>{@code ItemEntity.onPlayerCollision}, a player touching an item, first asks the pickup
+ *       handlers ({@code registerPickupHandler}), and returns when one keeps the item on the ground.
  * </ul>
  */
 final class HandlerSites implements ClassTransform {
@@ -42,9 +44,13 @@ final class HandlerSites implements ClassTransform {
     private final String load;
     private final String nbt;
     private final String clear;
+    private final String dropped;
+    private final String touch;
 
     HandlerSites(Mappings mappings) {
         clear = method(mappings, U + "C_40996800", "m_59400529", "()V");
+        dropped = mappings.mapClass("intermediary", U + "C_06774341");
+        touch = method(mappings, U + "C_42232651", "m_37734789", "(L" + U + "C_40996800;)V");
         bucket = mappings.mapClass("intermediary", U + "C_90901456");
         String useDesc = "(L" + U + "C_88708284;L" + U + "C_64041439;L" + U + "C_40996800;)L" + U + "C_88708284;";
         use = method(mappings, U + "C_98888256", "m_94551825", useDesc);
@@ -68,7 +74,7 @@ final class HandlerSites implements ClassTransform {
 
     /** The runtime names of the patched classes. */
     Set<String> targets() {
-        return new java.util.HashSet<>(java.util.Arrays.asList(bucket, chunk, storage, player));
+        return new java.util.HashSet<>(java.util.Arrays.asList(bucket, chunk, storage, player, dropped));
     }
 
     @Override
@@ -92,6 +98,9 @@ final class HandlerSites implements ClassTransform {
                 } else if (name.equals(player) && method.equals(clear)) {
                     return call(call(next, "toolDestroyed", one, new int[] {0}, RETURN), "toolDestroying", one,
                             new int[] {0}, HEAD);
+                }
+                if (name.equals(dropped) && method.equals(touch)) {
+                    return pickupFirst(next, version);
                 }
                 return name.equals(bucket) && method.equals(use) ? bucketFirst(next, version) : next;
             }
@@ -139,6 +148,32 @@ final class HandlerSites implements ClassTransform {
             @Override
             public void visitMaxs(int stackSize, int maxLocals) {
                 super.visitMaxs(stackSize + 4, maxLocals);
+            }
+        };
+    }
+
+    /** Opens with {@code if (!ForgeEvents.pickup(this, player)) return;}. */
+    private MethodVisitor pickupFirst(MethodVisitor next, int version) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitCode() {
+                super.visitCode();
+                Label beta = new Label();
+                super.visitVarInsn(Opcodes.ALOAD, 0);
+                super.visitVarInsn(Opcodes.ALOAD, 1);
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "ForgeEvents", "pickup",
+                        "(L" + dropped + ";L" + player + ";)Z", false);
+                super.visitJumpInsn(Opcodes.IFNE, beta);
+                super.visitInsn(Opcodes.RETURN);
+                super.visitLabel(beta);
+                if ((version & 0xFFFF) >= Opcodes.V1_6) {
+                    super.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                }
+            }
+
+            @Override
+            public void visitMaxs(int stackSize, int locals) {
+                super.visitMaxs(Math.max(stackSize, 2), locals);
             }
         };
     }

@@ -162,6 +162,11 @@ public class MinecraftForge {
     }
 
     /** Told when a used up tool leaves the player's hand, in registration order. */
+    /** Asked, in registration order, before a player picks an item up ({@link ForgeHooks#onItemPickup}). */
+    public static void registerPickupHandler(IPickupHandler handler) {
+        ForgeHooks.PICKUP_HANDLERS.add(handler);
+    }
+
     public static void registerDestroyToolHandler(IDestroyToolHandler handler) {
         DESTROY_TOOL_HANDLERS.add(handler);
     }

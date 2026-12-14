@@ -40,6 +40,15 @@ public final class ForgeEvents {
         return MinecraftForge.fillCustomBucket(world, hit.x, hit.y, hit.z);
     }
 
+    /**
+     * A player touching an item ({@code ItemEntity.onPlayerCollision}): once the item may be picked up and
+     * the world is not a network copy, the pickup handlers decide whether Beta's pickup goes on.
+     */
+    public static boolean pickup(net.minecraft.entity.ItemEntity item, PlayerEntity player) {
+        return item.pickUpDelay != 0 || item.world.isMultiplayer
+                || lazuli.loader.adapter.bridge125.api.forge.ForgeHooks.onItemPickup(player, item);
+    }
+
     /** The stack leaving the hand, from {@link #toolDestroying} to {@link #toolDestroyed}. */
     private static ItemStack leaving;
 
