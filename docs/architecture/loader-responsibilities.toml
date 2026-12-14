@@ -185,6 +185,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderTiming.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ResourceNames.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StartEnd.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StaticAccessors.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationBlocks.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationIds.java",
@@ -658,6 +659,14 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Payloads.java"
 methods = [
     "fromGuest",
     "fromHost",
+]
+
+[responsibility.start.end]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StartEnd.java"
+methods = [
+    "openings",
+    "ended",
 ]
 
 [responsibility.side-frame.bounds]

@@ -49,6 +49,9 @@ public final class JarModCompat {
         if (classic.contains("ModLoader") && classic.contains("BaseMod")) {
             context.transforms().register("modloader-timing", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
                     java.util.Collections.singleton(ModLoaderTiming.MINECRAFT), (name, bytes) -> ModLoaderTiming.patch(bytes));
+            context.transforms().register("station-start-end", ClassTransform.Phase.PATCH, 110,
+                    ClassTransform.Scope.GAME, java.util.Collections.singleton(StartEnd.MINECRAFT),
+                    (name, bytes) -> StartEnd.patch(bytes));
             context.transforms().register("classic-textures", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.MOD,
                     null, (name, bytes) -> ClassicTextures.applies(bytes) ? ClassicTextures.patch(bytes) : null);
             context.transforms().register("classic-texture-binders", ClassTransform.Phase.PATCH, 100,

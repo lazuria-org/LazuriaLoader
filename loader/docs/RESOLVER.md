@@ -13,7 +13,7 @@ This page is the design and its state. Rules a change must keep are in bold.
 
 The resolver runs at launch, before Fabric starts and
 before the first game class loads. It reads every installed archive and
-produces one plan. It answers five questions:
+produces one plan. It answers six questions:
 
 | Table | Question it answers | Today |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ produces one plan. It answers five questions:
 | Rule authority | Who decides a contested rule for a block (hardness, harvest) | `StationBlocks` |
 | Dimensions and block storage | Who opens a saved dimension; which store holds block ids | `DimensionOwners`, `ChunkReads` |
 | Textures | Who draws into the terrain and item textures | `ClassicTextures` |
+| The start's end | Where the game's start ends when a title screen runs the game | `StartEnd` |
 
 **A launch with one ecosystem gets the identity plan: nothing moves.** Gold
 lockstep runs and MangoPack alone behave exactly as without the resolver.
@@ -178,7 +179,11 @@ The owner of each number decides:
 conflict (`ids.conflict dimension <n>`), not one opened as the other.** The
 record lists each mod dimension (`dimension <n> <name>`, classic ones as
 `modloader:<class>`), so guests compare them with the other ids; a world
-opening a contested number stops with the same conflict.
+opening a contested number stops with the same conflict. The dimension lines
+are recorded where the game's start ends (below), once StationAPI registered
+its dimensions. The loader does not touch StationAPI's dimension registry
+before: a registry loaded by then is frozen empty with the others, and
+StationAPI could no longer register the game's dimensions.
 
 In the World copy, the loader puts the game's choice back in front of the
 copy's own (`DimensionChoice`): StationAPI's mixins find the game's test and
@@ -230,6 +235,23 @@ refuses a path that is no resource name (Xie's `orange juice.png` has a
 space) with an exception. A path StationAPI cannot name is no resource of its
 packs, so with ModLoader installed it is asked as one they do not hold, and
 the texture pack serves it as before (`ResourceNames`).
+
+### The start's end
+
+**With ModLoader and StationAPI installed, the game's start ends where it
+opens its title screen.** The start (`Minecraft.init`) opens the title screen
+as its last act; StationAPI's mods do their start's end work after it:
+StationAPI registers the game's dimensions at the start's tail, then posts its
+init-finished event and checks its registries once the start returns. A
+ModLoader mod may run the whole game loop inside that title screen
+(BetaTweaks' `GuiInitialHijack`, until a world opens), and a world opened from
+there found no dimension, on a real client as on the host.
+
+The mixin callbacks at the start's tail and right after the start, those that
+ignore their `CallbackInfo`, move to just before each title screen opening, in
+their order; then the loader records the mod dimensions (`StartEnd`).
+Callbacks of another shape, and the loader's own hook at the start's end, stay
+where they are. A launch without both changes nothing.
 
 ### Class ownership
 

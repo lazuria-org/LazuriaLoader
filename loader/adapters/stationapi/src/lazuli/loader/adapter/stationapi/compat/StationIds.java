@@ -14,12 +14,12 @@ import java.util.TreeMap;
 /**
  * The resolver's record of the numbers StationAPI's registries hold once the classic mods have registered
  * (loader/docs/RESOLVER.md, "Ids"): each block and item by its name, StationAPI's mods' and the classic mods'
- * ({@code modloader:<kind>_<id>}), and each mod dimension by its owner ({@link DimensionOwners}). A classic block
- * numbered in StationAPI's range (256 and above) that the plan does not reserve ({@link StationReserved}) is logged
- * as {@code ids.unreserved}; a classic entry on a number a StationAPI name holds ({@link #held}) is a named
- * conflict. The record goes to
- * {@code resolver-ids.txt} and, as {@code ids <kind> <id> <name>} lines, into what a host sends its guests, so a
- * guest whose StationAPI numbered a name otherwise leaves. Without the launch's record file nothing is written.
+ * ({@code modloader:<kind>_<id>}), and each mod dimension by its owner ({@link DimensionOwners}) once the game's
+ * start ends. A classic block numbered in StationAPI's range (256 and above) that the plan does not reserve
+ * ({@link StationReserved}) is logged as {@code ids.unreserved}; a classic entry on a number a StationAPI name holds
+ * ({@link #held}) is a named conflict. The record goes to {@code resolver-ids.txt} and, as
+ * {@code ids <kind> <id> <name>} lines, into what a host sends its guests, so a guest whose StationAPI numbered a
+ * name otherwise leaves. Without the launch's record file nothing is written.
  */
 public final class StationIds {
     private static final String API = "net.modificationstation.stationapi.api.";
@@ -31,14 +31,13 @@ public final class StationIds {
     private StationIds() {
     }
 
-    /** Records the block and item registries; fails naming each conflict. */
+    /** Records the block and item registries. */
     static void record(ClassLoader loader) throws ReflectiveOperationException, IOException {
         String file = System.getProperty(RECORD);
         if (file == null) {
             return;
         }
         Map<String, String> lines = new TreeMap<>();
-        List<String> conflicts = new ArrayList<>();
         StringBuilder unreserved = new StringBuilder();
         for (String kind : new String[] {"block", "item"}) {
             Object registry = registry(loader, kind);
@@ -58,7 +57,36 @@ public final class StationIds {
                 }
             }
         }
+        write(file, lines);
+        if (unreserved.length() > 0) {
+            // StationAPI numbered nothing there this start (a name on it is refused at registration), but a
+            // world StationAPI saved earlier may number one of its blocks there: ids.unreserved, not refused
+            System.err.println("[lazuli-loader] ids.unreserved classic blocks in StationAPI's range 256-: "
+                    + unreserved);
+        }
+    }
+
+    /**
+     * Records each mod dimension by its owner ({@link DimensionOwners}); fails naming each conflict. Called where
+     * the game's start ends ({@link StartEnd}), once StationAPI has registered its dimensions: its dimension
+     * registry is not touched before, so its registries' freeze does not take it in empty.
+     */
+    static void dimensions(ClassLoader loader) throws ReflectiveOperationException, IOException {
+        String file = System.getProperty(RECORD);
+        if (file == null) {
+            return;
+        }
+        Map<String, String> lines = new TreeMap<>();
+        List<String> conflicts = new ArrayList<>();
         DimensionOwners.record(loader, lines, conflicts);
+        write(file, lines);
+        if (!conflicts.isEmpty()) {
+            throw new IllegalStateException("ids.conflict " + String.join("; ", conflicts));
+        }
+    }
+
+    /** Appends the lines to the record and to what the host sends its guests. */
+    private static void write(String file, Map<String, String> lines) throws IOException {
         StringBuilder text = new StringBuilder();
         for (String line : lines.values()) {
             text.append(line).append('\n');
@@ -70,15 +98,6 @@ public final class StationIds {
             agreement.append("ids ").append(line).append('\n');
         }
         System.setProperty(AGREEMENT, agreement.toString());
-        if (unreserved.length() > 0) {
-            // StationAPI numbered nothing there this start (a name on it is refused at registration), but a
-            // world StationAPI saved earlier may number one of its blocks there: ids.unreserved, not refused
-            System.err.println("[lazuli-loader] ids.unreserved classic blocks in StationAPI's range 256-: "
-                    + unreserved);
-        }
-        if (!conflicts.isEmpty()) {
-            throw new IllegalStateException("ids.conflict " + String.join("; ", conflicts));
-        }
     }
 
     /**

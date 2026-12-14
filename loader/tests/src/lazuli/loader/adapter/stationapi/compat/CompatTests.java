@@ -212,6 +212,50 @@ public final class CompatTests {
         check(ModLoaderTiming.patch(partial.toByteArray()) == null, "a start without the renderer was patched");
     }
 
+    public static void testTheStartsEndWorkRunsBeforeTheTitleScreenOpens() throws Exception {
+        String ci = "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V";
+        ClassNode node = new ClassNode();
+        node.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, StartEnd.MINECRAFT, null, "java/lang/Object", null);
+        // the start: the title screen opens, then a mixin callback at its tail and the loader's own hook
+        MethodNode start = method(0, "()V", 1, new VarInsnNode(Opcodes.ALOAD, 0), new InsnNode(Opcodes.ACONST_NULL),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, StartEnd.MINECRAFT, "m_52715402", "(Ljava/lang/Object;)V"),
+                new VarInsnNode(Opcodes.ALOAD, 0), new InsnNode(Opcodes.ACONST_NULL),
+                new MethodInsnNode(Opcodes.INVOKESPECIAL, StartEnd.MINECRAFT, "handler$a$dims", ci),
+                new VarInsnNode(Opcodes.ALOAD, 0),
+                new MethodInsnNode(Opcodes.INVOKESTATIC, "lazuli/loader/hooks/Sites", "started", "(Ljava/lang/Object;)V"),
+                new InsnNode(Opcodes.RETURN));
+        start.name = "m_81815981";
+        MethodNode run = method(0, "()V", 1, new VarInsnNode(Opcodes.ALOAD, 0),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, StartEnd.MINECRAFT, "m_81815981", "()V"),
+                new VarInsnNode(Opcodes.ALOAD, 0), new InsnNode(Opcodes.ACONST_NULL),
+                new MethodInsnNode(Opcodes.INVOKESPECIAL, StartEnd.MINECRAFT, "handler$b$finished", ci),
+                new InsnNode(Opcodes.RETURN));
+        run.name = "run";
+        node.methods.add(start);
+        node.methods.add(run);
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        ClassNode patched = new ClassNode();
+        new org.objectweb.asm.ClassReader(StartEnd.patch(writer.toByteArray())).accept(patched, 0);
+        check(calls(patched.methods.get(0)).equals(Arrays.asList("handler$a$dims", "handler$b$finished", "ended",
+                "m_52715402", "started")), "start " + calls(patched.methods.get(0)));
+        check(calls(patched.methods.get(1)).equals(Arrays.asList("m_81815981")), "run " + calls(patched.methods.get(1)));
+        start.instructions.remove(start.instructions.get(2));
+        ClassWriter none = new ClassWriter(0);
+        node.accept(none);
+        check(StartEnd.patch(none.toByteArray()) == null, "a start without a title screen was patched");
+    }
+
+    private static List<String> calls(MethodNode method) {
+        List<String> out = new ArrayList<>();
+        for (AbstractInsnNode insn : method.instructions) {
+            if (insn instanceof MethodInsnNode) {
+                out.add(((MethodInsnNode) insn).name);
+            }
+        }
+        return out;
+    }
+
     public static void testWidenedTableSizesGetTheGameConstantBack() throws Exception {
         WidthSites sites = new WidthSites();
         sites.add("T", "f", 256);
