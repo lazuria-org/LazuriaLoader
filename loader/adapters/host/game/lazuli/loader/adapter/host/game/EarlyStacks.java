@@ -23,25 +23,31 @@ final class EarlyStacks {
     private EarlyStacks() {
     }
 
-    /** Takes the host's numbering ({@code take}'s result is returned) with the stacks read already kept as read. */
+    /**
+     * Takes the host's numbering ({@code take}'s result is returned) with the stacks read already kept as read. The
+     * read queue is a synchronized list, which locks on itself: the reader thread waits to add a packet while the
+     * stacks are taken from the queue and renumbered, so none is added halfway (a guest stopped on a
+     * {@code ConcurrentModificationException} when the inventory arrived right then).
+     */
     static Object kept(ClientNetworkHandler client, java.util.function.Supplier<Object> take) {
-        Map<ItemStack, Integer> early = readNotHandled(client);
-        Object result = take.get();
-        restore(early);
-        return result;
+        Object connection = Access.client_handler_connection(client);
+        List<?> queue = connection == null ? null : (List<?>) Access.connection_read_queue(connection);
+        if (queue == null) {
+            return take.get();
+        }
+        synchronized (queue) {
+            Map<ItemStack, Integer> early = readNotHandled(queue);
+            Object result = take.get();
+            restore(early);
+            return result;
+        }
     }
 
-    /** The item stacks the packets read but not handled yet hold, with their numbers now. */
-    private static Map<ItemStack, Integer> readNotHandled(ClientNetworkHandler client) {
+    /** The item stacks the packets read but not handled yet hold, with their numbers now; the queue's lock held. */
+    private static Map<ItemStack, Integer> readNotHandled(List<?> queue) {
         Map<ItemStack, Integer> out = new IdentityHashMap<>();
-        Object connection = Access.client_handler_connection(client);
-        if (connection == null) {
-            return out;
-        }
-        synchronized (Access.connection_lock(connection)) {
-            for (Object packet : (List<?>) Access.connection_read_queue(connection)) {
-                collect(packet, out);
-            }
+        for (Object packet : queue) {
+            collect(packet, out);
         }
         return out;
     }
