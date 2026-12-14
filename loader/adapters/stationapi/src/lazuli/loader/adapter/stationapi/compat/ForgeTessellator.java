@@ -31,23 +31,35 @@ final class ForgeTessellator {
     private static final String BUFFER = "f_96386002";
     private static final String FORGE_SIZE = "rawBufferSize";
     private static final int FIRST_SIZE = 0x10000;
+    private static final String STATIC = "$static";
 
     private ForgeTessellator() {
     }
 
-    /** Whether the class is Forge's tessellator: a grown buffer's size and no game size field. */
+    /**
+     * Whether the class is Forge's tessellator: a grown buffer's size and no game size field, or one the copy made
+     * static (a shaders copy keeps a native size there).
+     */
     static boolean applies(ClassNode node) {
-        return node.name.equals(CLASS) && field(node, FORGE_SIZE) != null && field(node, SIZE) == null;
+        FieldNode size = field(node, SIZE);
+        return node.name.equals(CLASS) && field(node, FORGE_SIZE) != null
+                && (size == null || (size.access & Opcodes.ACC_STATIC) != 0);
     }
 
     static void patch(ClassNode node) {
+        FieldNode taken = field(node, SIZE);
+        if (taken != null) {
+            taken.name = SIZE + STATIC;
+        }
         field(node, FORGE_SIZE).name = SIZE;
         for (MethodNode method : node.methods) {
             boolean dropsBuffer = false;
             for (AbstractInsnNode insn : method.instructions) {
                 if (insn instanceof FieldInsnNode && ((FieldInsnNode) insn).owner.equals(CLASS)) {
                     FieldInsnNode field = (FieldInsnNode) insn;
-                    field.name = field.name.equals(FORGE_SIZE) ? SIZE : field.name;
+                    boolean statics = field.getOpcode() == Opcodes.GETSTATIC || field.getOpcode() == Opcodes.PUTSTATIC;
+                    field.name = field.name.equals(SIZE) && statics ? SIZE + STATIC
+                            : field.name.equals(FORGE_SIZE) ? SIZE : field.name;
                     dropsBuffer |= field.getOpcode() == Opcodes.PUTFIELD && field.name.equals(BUFFER)
                             && insn.getPrevious().getOpcode() == Opcodes.ACONST_NULL;
                 }

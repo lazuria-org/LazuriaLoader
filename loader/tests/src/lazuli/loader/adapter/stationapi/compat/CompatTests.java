@@ -101,6 +101,31 @@ public final class CompatTests {
         check(buffer(plain).length == 65536 && size(plain) == 65536, "Forge's dropped buffer was not allocated again");
     }
 
+    /** A shaders copy of Forge's tessellator keeps a static native size under the game's size name. */
+    public static void testAStaticSizeUnderTheGamesNameMakesWayForForges() throws Exception {
+        ClassNode node = new ClassNode();
+        node.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC, ForgeTessellator.CLASS, null, "java/lang/Object", null);
+        node.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, "f_96386002", "[I", null, null));
+        node.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, "rawBufferSize", "I", null, null));
+        node.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "f_30381173", "I", null, null));
+        MethodNode init = method(Opcodes.ACC_PUBLIC, "()V", 1, new VarInsnNode(Opcodes.ALOAD, 0),
+                new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false),
+                new LdcInsnNode(7), new FieldInsnNode(Opcodes.PUTSTATIC, ForgeTessellator.CLASS, "f_30381173", "I"),
+                new VarInsnNode(Opcodes.ALOAD, 0), new InsnNode(Opcodes.ACONST_NULL),
+                new FieldInsnNode(Opcodes.PUTFIELD, ForgeTessellator.CLASS, "f_96386002", "[I"),
+                new InsnNode(Opcodes.RETURN));
+        init.name = "<init>";
+        node.methods.add(init);
+        check(ForgeTessellator.applies(node), "a copy with a static size under the game's name not recognised");
+        ForgeTessellator.patch(node);
+        Class<?> type = define(node);
+        Object plain = type.getConstructor().newInstance();
+        check(buffer(plain).length == 65536 && size(plain) == 65536, "the size field is not Forge's buffer size");
+        java.lang.reflect.Field moved = type.getDeclaredField("f_30381173$static");
+        moved.setAccessible(true);
+        check(moved.getInt(null) == 7, "the copy's static size lost its value");
+    }
+
     public static void testAJava8CopyTakesTheShapeUnlessItsCodeNeedsJava8() throws Exception {
         ClassNode copy = new ClassNode();
         copy.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "T", null, "java/lang/Object", null);
