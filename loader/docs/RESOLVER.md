@@ -330,9 +330,25 @@ the items' when its image is 1. Where it measured the bound texture
 (`glGetTexLevelParameteri` for the width or height), it reads 16 tiles of that
 sprite's size, as it would read a texture pack's terrain. StationAPI then
 draws the binder into that sprite. A binder whose index the atlas has no
-sprite for (InfSprites numbers sprites past the game's 256) is not added to
-the texture manager: a `textures.owner` line names it, and it is never drawn
-into another sprite. A launch without ModLoader changes no binder.
+sprite for is not added to the texture manager: a `textures.owner` line names
+it, and it is never drawn into another sprite. A launch without ModLoader
+changes no binder.
+
+**The classic indices past the game's 256 get atlas sprites of their own
+numbers.** InfSprites makes ModLoader's index tables longer than the game's 256
+sprites of each image, and MangoPack's mods take indices from there (terrain to
+396, items to 466: 226 binders, and the blocks and items that show them).
+StationAPI numbers the sprites its mods add from 256 too, each time it builds
+its atlases, so a classic index past 255 named some StationAPI mod's sprite.
+With ModLoader and StationAPI installed and a table longer than 256, the
+stationapi adapter listens first to StationAPI's texture registration
+(`ClassicSprites`, rule `textures.classic-sprites`): each atlas, still holding
+the game's 256 sprites, gets one sprite per index up to the highest ModLoader
+handed out, in order, so the sprite's number is the classic index, and
+StationAPI's mods' sprites come after. Each such binder is then added and
+drawn into its sprite (`textures.classic-sprites: StationAPI's terrain atlas
+holds the classic indices 256 to 396`); none is left undrawn. An atlas that
+already holds more than the game's sprites at that point gets none, logged.
 
 StationAPI asks its resource packs first for each texture pack resource, and
 refuses a path that is no resource name (Xie's `orange juice.png` has a

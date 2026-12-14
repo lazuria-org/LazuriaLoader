@@ -129,9 +129,10 @@ public final class ClassicTextures {
     }
 
     /**
-     * Whether a binder may be added: any but a classic binder whose index is outside the game's 256 sprites
-     * of its image, which StationAPI's atlas holds (InfSprites numbers sprites past them). That binder is
-     * named and left undrawn, never drawn into another sprite. Decided by number, as mods add binders
+     * Whether a binder may be added: any but a classic binder whose index is outside the classic indices of its
+     * image, which StationAPI's atlas holds: the game's 256 sprites, and past them the ones ModLoader's longer
+     * tables hand out (InfSprites), which get atlas sprites of their own numbers ({@link ClassicSprites}). A binder
+     * outside is named and left undrawn, never drawn into another sprite. Decided by number, as mods add binders
      * before StationAPI's atlas is built.
      */
     public static boolean placed(Object binder) {
@@ -140,10 +141,10 @@ public final class ClassicTextures {
         }
         try {
             int index = field(binder.getClass(), INDEX).getInt(binder);
-            if (index >= 0 && index < 256) {
+            int image = field(binder.getClass(), IMAGE).getInt(binder);
+            if (index >= 0 && index < ClassicSprites.classicIndices(binder.getClass().getClassLoader(), image)) {
                 return true;
             }
-            int image = field(binder.getClass(), IMAGE).getInt(binder);
             System.err.println("[lazuli-loader] textures.owner " + binder.getClass().getName() + " left undrawn: "
                     + (image == 1 ? "items" : "terrain") + " index " + index + " has no sprite in StationAPI's atlas");
             return false;

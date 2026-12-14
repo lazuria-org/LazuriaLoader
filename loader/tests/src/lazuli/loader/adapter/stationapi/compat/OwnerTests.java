@@ -34,6 +34,22 @@ public final class OwnerTests {
     private OwnerTests() {
     }
 
+    /** Rule {@code textures.classic-sprites}: the classic indices end past the highest one ModLoader handed out. */
+    public static void testClassicIndicesEndPastTheHighestHandedOut() throws Exception {
+        ClassNode modLoader = new ClassNode();
+        modLoader.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "ModLoader", null, "java/lang/Object", null);
+        modLoader.fields.add(new FieldNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "usedTerrainSprites", "[Z", null,
+                null));
+        Class<?> type = define(modLoader).get("ModLoader");
+        check(ClassicSprites.classicIndices(type.getClassLoader(), 0) == 256, "no table: the game's 256");
+        boolean[] used = new boolean[1 << 20];
+        used[3] = true;
+        used[396] = true;
+        type.getField("usedTerrainSprites").set(null, used);
+        check(ClassicSprites.classicIndices(type.getClassLoader(), 0) == 397, "InfSprites' long table, used to 396");
+        check(ClassicSprites.classicIndices(type.getClassLoader(), 1) == 256, "no item table: the game's 256");
+    }
+
     /** Rule {@code classes.achievements-owner}: a screen with Shockah's pages joins StationAPI's when it is made. */
     public static void testAnAchievementsScreenWithItsOwnPagesJoinsStationApisPages() {
         ClassNode screen = new ClassNode();

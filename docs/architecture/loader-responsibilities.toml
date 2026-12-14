@@ -181,6 +181,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicAir.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicBlockItems.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSprites.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java",
@@ -715,6 +716,14 @@ file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/C
 methods = [
     "atlasSprite",
     "patchManager",
+]
+
+[responsibility.textures.classic-sprites]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSprites.java"
+methods = [
+    "classicIndices",
+    "registered",
 ]
 
 [responsibility.payloads.carry]
