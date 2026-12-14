@@ -382,6 +382,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ExplosionSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/FixedItemAsks.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Fml.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ForgeHookNames.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ForgeSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/FurnaceSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Game125.java",

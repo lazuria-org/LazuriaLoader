@@ -1,9 +1,7 @@
 package lazuli.loader.adapter.bridge125;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -35,8 +33,6 @@ final class Era125Members {
 
     private static final Map<String, String> REDIRECTS = new HashMap<>();
 
-    /** Forge 1.2.5's added game methods a mod overrides for the game to call, by name and descriptor. */
-    private static final Set<String> FORGE_HOOKS = new HashSet<>();
 
     static {
         // Tesselator.end(): 1.2.5 returns the int count of buffer bytes drawn, Beta returns nothing
@@ -127,38 +123,7 @@ final class Era125Members {
         REDIRECTS.put("net/minecraft/client/Minecraft.b()Ljava/io/File;", "Worlds.runDirectory");
         VanillaMembers.into(REDIRECTS);
         CartMembers.into(REDIRECTS);
-        String[] hooks = {
-            // Block
-            "beginLeavesDecay(Lxd;III)V", "blockStrength(Lxd;Lyw;III)F",
-            "blockStrength(Lyw;I)F", "canBeReplacedByLeaves(Lxd;III)Z", "canCreatureSpawn(Lacf;Lxd;III)Z",
-            "canHarvestBlock(Lyw;I)Z", "canSilkHarvest(Lxd;Lyw;IIII)Z", "canSustainLeaves(Lxd;III)Z",
-            "getBedDirection(Lali;III)I", "getBedSpawnPosition(Lxd;IIILyw;)Luh;",
-            "getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;", "getFireSpreadSpeed(Lxd;IIIII)I",
-            "getFlammability(Lali;IIIII)I", "getHardness(I)F", "getLightValue(Lali;III)I",
-            "getTileEntity(I)Lkw;", "hasTileEntity(I)Z",
-            "isAirBlock(Lxd;III)Z", "isBed(Lxd;IIILacq;)Z", "isBedFoot(Lali;III)Z", "isBlockBurning(Lxd;III)Z",
-            "isBlockNormalCube(Lxd;III)Z", "isBlockReplaceable(Lxd;III)Z", "isBlockSolidOnSide(Lxd;IIII)Z",
-            "isFireSource(Lxd;IIIII)Z", "isFlammable(Lali;IIIII)Z", "isGenMineableReplaceable(Lxd;III)Z",
-            "isLadder(Lxd;III)Z", "isLeaves(Lxd;III)Z", "isWood(Lxd;III)Z", "quantityDropped(IILjava/util/Random;)I",
-            "removeBlockByPlayer(Lxd;Lyw;III)Z", "setBedOccupied(Lxd;IIILyw;Z)V", "getBlockEntity(I)Lkw;",
-            "isShearable(Laan;Lxd;III)Z", "onSheared(Laan;Lxd;IIII)Ljava/util/ArrayList;",
-            "canBlockCatchFire(Lali;IIII)Z", "getChanceToEncourageFire(Lxd;IIIII)I",
-            // Item (not isRepairable(): 1.2.5 asks it only to repair in the crafting grid, which Beta lacks)
-            "getIconIndex(Laan;ILyw;Laan;I)I", "getRenderPasses(I)I", "getStrVsBlock(Laan;Lpb;I)F",
-            "onBlockStartBreak(Laan;IIILyw;)Z", "onDroppedByPlayer(Laan;Lyw;)Z",
-            "onItemUseFirst(Laan;Lyw;Lxd;IIII)Z", "onLeftClickEntity(Laan;Lyw;Lnn;)Z",
-            "onUsingItemTick(Laan;Lyw;I)V", "canEnchantItem(Laan;)Z",
-            // Entity, TileEntity, WorldProvider
-            "shouldRiderSit()Z", "canUpdate()Z", "onChunkUnload()V", "onDataPacket(Llg;Lait;)V",
-            "getDepartMessage()Ljava/lang/String;", "getMovementFactor()D", "getSaveFolder()Ljava/lang/String;",
-            "getWelcomeMessage()Ljava/lang/String;",
-            // rails and minecarts
-            "canMakeSlopes(Lxd;III)Z", "getBasicRailMetadata(Lali;Lama;III)I", "getRailMaxSpeed(Lxd;Lama;III)F",
-            "hasPowerBit(Lxd;III)Z", "isFlexibleRail(Lxd;III)Z", "onMinecartPass(Lxd;Lama;III)V",
-            "canBeRidden()Z", "canUseRail()Z", "dropCartAsItem()V", "getCartItem()Laan;", "getItemsDropped()Ljava/util/List;",
-            "getMinecartType()I", "isPoweredCart()Z", "isStorageCart()Z", "moveMinecartOnRail(III)V",
-            "updateFuel()V"};
-        FORGE_HOOKS.addAll(Arrays.asList(hooks));
+
     }
 
     private Era125Members() {
@@ -297,9 +262,14 @@ final class Era125Members {
         }
     }
 
-    /** Whether a method a mod class declares overrides a Forge 1.2.5 hook (1.2.5 names). */
-    static boolean forgeHook(String name, String desc) {
-        return FORGE_HOOKS.contains(name + desc);
+    /**
+     * Whether a method a mod class declares overrides a Forge 1.2.5 hook (1.2.5 names): one of that name
+     * and descriptor on the game class the mod class descends from (a block entity's own
+     * {@code isBlockSolidOnSide} is not the block's hook).
+     */
+    static boolean forgeHook(Era125Names names, String type, String name, String desc) {
+        String owner = ForgeHookNames.owner(name + desc);
+        return owner != null && descends(names, type, owner, 0);
     }
 
     /** 1.2.5's {@code EntityLiving}. */
