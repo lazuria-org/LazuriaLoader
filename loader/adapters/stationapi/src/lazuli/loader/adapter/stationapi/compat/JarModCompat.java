@@ -17,7 +17,8 @@ import org.objectweb.asm.tree.ClassNode;
  * the game classes jar-mods replace, run after the jar-mod's copy is in place and before Mixin applies
  * StationAPI's mixins to it. Each copy takes the game class's shape ({@link ClassShape}); Forge's
  * tessellator ({@link ForgeTessellator}) and interaction managers ({@link ForgeMining}) get the members
- * and calls StationAPI's mixins look for. Nothing changes when no jar-mod replaces a game class.
+ * and calls StationAPI's mixins look for; a World's dimension choice ({@link DimensionChoice}) and wide
+ * block id reads ({@link ChunkReads}) take the game's shape back for the owners' rules. Nothing changes when no jar-mod replaces a game class.
  */
 public final class JarModCompat {
     private JarModCompat() {
@@ -76,10 +77,11 @@ public final class JarModCompat {
         if (!ClassShape.reshapes(copy)) {
             return null;
         }
+        Diagnostics diagnostics = context.diagnostics();
+        owners(diagnostics, name, copy);
         ClassNode original = new ClassNode();
         new ClassReader(game).accept(original, ClassReader.SKIP_FRAMES);
         String aligned = ClassShape.reshape(copy, original);
-        Diagnostics diagnostics = context.diagnostics();
         diagnostics.log(Severity.INFO, "compat " + name + " shape" + (aligned.isEmpty() ? "" : ", locals of " + aligned));
         int restored = widths.restore(copy, original);
         if (restored > 0) {
@@ -98,5 +100,22 @@ public final class JarModCompat {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         copy.accept(writer);
         return writer.toByteArray();
+    }
+
+    /** The patches that give a contested choice back to the game's code, for the owners' rule to decide. */
+    private static void owners(Diagnostics diagnostics, String name, ClassNode copy) {
+        try {
+            if (DimensionChoice.patch(copy)) {
+                diagnostics.report(Severity.INFO, "stationapi.compat", name, "the saved dimension's provider: "
+                        + "StationAPI's for its mods' dimensions, the copy's own for the others");
+            }
+            int reads = ChunkReads.patch(copy);
+            if (reads > 0) {
+                diagnostics.report(Severity.INFO, "stationapi.compat", name, reads + " wide block id reads: "
+                        + "StationAPI's block store answers them");
+            }
+        } catch (org.objectweb.asm.tree.analysis.AnalyzerException error) {
+            diagnostics.report(Severity.WARNING, "stationapi.compat", name, "kept as it is: " + error.getMessage());
+        }
     }
 }

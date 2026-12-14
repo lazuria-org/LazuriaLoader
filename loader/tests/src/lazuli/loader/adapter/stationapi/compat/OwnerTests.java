@@ -1,0 +1,219 @@
+package lazuli.loader.adapter.stationapi.compat;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.IntInsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+import org.objectweb.asm.tree.VarInsnNode;
+
+/**
+ * The owners' rules on small classes built here under the game's intermediary names: a jar-mod World's
+ * own dimension choice gets the game's choice in front, in the shape StationAPI's mixins look for, and
+ * still picks the copy's provider for every number while StationAPI holds none; a wide block id read goes
+ * back to the game's one-byte read.
+ */
+public final class OwnerTests {
+    private static final String WORLD = "net/minecraft/unmapped/C_64041439";
+    private static final String PROPERTIES = "net/minecraft/unmapped/C_64676926";
+    private static final String DIMENSION = "net/minecraft/unmapped/C_90532916";
+    private static final String CHUNK = "net/minecraft/unmapped/C_14917579";
+
+    private OwnerTests() {
+    }
+
+    public static void testAWorldsOwnDimensionChoiceGetsTheGamesInFront() throws Exception {
+        ClassNode world = world();
+        check(DimensionChoice.patch(world), "the copy's choice was not given the game's");
+        check(!DimensionChoice.patch(world), "the game's choice was put in front twice");
+        List<Object> shape = new ArrayList<>();
+        for (AbstractInsnNode insn : constructor(world).instructions) {
+            if (insn.getOpcode() == Opcodes.ICONST_M1 || insn.getOpcode() == Opcodes.IF_ICMPNE) {
+                shape.add(insn.getOpcode());
+            } else if (insn instanceof MethodInsnNode) {
+                shape.add(((MethodInsnNode) insn).name);
+            }
+        }
+        check(shape.subList(0, 5).equals(java.util.Arrays.asList("<init>", "m_49268608", Opcodes.ICONST_M1, Opcodes.IF_ICMPNE,
+                Opcodes.ICONST_M1)) && shape.get(5).equals("m_09825512"), "shape " + shape);
+        Map<String, Class<?>> types = define(world, properties(), dimension(), plain(
+                "net/minecraft/unmapped/C_08489468"));
+        Class<?> type = types.get(WORLD);
+        for (int number : new int[] {-1, 0, 3}) {
+            Object properties = types.get(PROPERTIES).getConstructor(int.class).newInstance(number);
+            type.getField("next").set(null, properties);
+            Object made = type.getConstructors()[0].newInstance(null, "w", 0L, null);
+            Object provider = type.getField("f_00524883").get(made);
+            check(provider.getClass().getField("number").getInt(provider) == number, "dimension " + number
+                    + " did not get the copy's provider");
+        }
+    }
+
+    public static void testAWideBlockIdReadGoesBackToTheGamesRead() throws Exception {
+        ClassNode reader = new ClassNode();
+        reader.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC, "lazuli/test/Reader", null, "java/lang/Object", null);
+        MethodNode read = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "read", "(L" + CHUNK + ";I)I", null,
+                null);
+        read.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        read.instructions.add(new VarInsnNode(Opcodes.ILOAD, 1));
+        read.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "MangoBlockIds", "blockId", "(L" + CHUNK + ";I)I",
+                false));
+        read.instructions.add(new InsnNode(Opcodes.IRETURN));
+        read.maxLocals = 2;
+        read.maxStack = 2;
+        reader.methods.add(read);
+        check(ChunkReads.patch(reader) == 1, "the read was not rewritten");
+        ClassNode chunk = plain(CHUNK);
+        chunk.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "f_42859137", "[B", null, null));
+        Map<String, Class<?>> types = define(reader, chunk);
+        Object made = types.get(CHUNK).getConstructor().newInstance();
+        types.get(CHUNK).getField("f_42859137").set(made, new byte[] {7, (byte) 200});
+        check((Integer) types.get("lazuli/test/Reader").getMethod("read", types.get(CHUNK), int.class).invoke(null,
+                made, 1) == 200, "the game's read does not give the byte");
+    }
+
+    /** A World whose constructor picks its provider as Shockah's Dimension API does, from a static field. */
+    private static ClassNode world() {
+        ClassNode node = plain(WORLD);
+        node.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "f_00524883", "L" + DIMENSION + ";", null, null));
+        node.fields.add(new FieldNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "next", "L" + PROPERTIES + ";", null,
+                null));
+        node.methods.clear();
+        MethodNode init = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "(Lnet/minecraft/unmapped/C_08489468;"
+                + "Ljava/lang/String;JL" + DIMENSION + ";)V", null, null);
+        LabelNode none = new LabelNode();
+        init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false));
+        init.instructions.add(new InsnNode(Opcodes.ICONST_0));
+        init.instructions.add(new VarInsnNode(Opcodes.ISTORE, 6));
+        init.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, WORLD, "next", "L" + PROPERTIES + ";"));
+        init.instructions.add(new JumpInsnNode(Opcodes.IFNULL, none));
+        init.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, WORLD, "next", "L" + PROPERTIES + ";"));
+        init.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, PROPERTIES, "m_49268608", "()I", false));
+        init.instructions.add(new VarInsnNode(Opcodes.ISTORE, 6));
+        init.instructions.add(none);
+        init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.instructions.add(new TypeInsnNode(Opcodes.NEW, DIMENSION));
+        init.instructions.add(new InsnNode(Opcodes.DUP));
+        init.instructions.add(new VarInsnNode(Opcodes.ILOAD, 6));
+        init.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, DIMENSION, "<init>", "(I)V", false));
+        init.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, WORLD, "f_00524883", "L" + DIMENSION + ";"));
+        init.instructions.add(new InsnNode(Opcodes.RETURN));
+        init.maxLocals = 7;
+        init.maxStack = 4;
+        node.methods.add(init);
+        return node;
+    }
+
+    private static MethodNode constructor(ClassNode node) {
+        for (MethodNode method : node.methods) {
+            if (method.name.equals("<init>")) {
+                return method;
+            }
+        }
+        throw new AssertionError("no constructor");
+    }
+
+    private static ClassNode plain(String name) {
+        ClassNode node = new ClassNode();
+        node.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+        MethodNode init = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false));
+        init.instructions.add(new InsnNode(Opcodes.RETURN));
+        init.maxLocals = 1;
+        init.maxStack = 1;
+        node.methods.add(init);
+        return node;
+    }
+
+    /** World properties holding a saved dimension number. */
+    private static ClassNode properties() {
+        ClassNode node = holder(PROPERTIES);
+        MethodNode read = new MethodNode(Opcodes.ACC_PUBLIC, "m_49268608", "()I", null, null);
+        read.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        read.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, PROPERTIES, "number", "I"));
+        read.instructions.add(new InsnNode(Opcodes.IRETURN));
+        read.maxLocals = 1;
+        read.maxStack = 1;
+        node.methods.add(read);
+        return node;
+    }
+
+    /** A provider holding its number; the game's lookup gives 1000 more, so its provider is told apart. */
+    private static ClassNode dimension() {
+        ClassNode node = holder(DIMENSION);
+        MethodNode lookup = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "m_09825512", "(I)L" + DIMENSION
+                + ";", null, null);
+        lookup.instructions.add(new TypeInsnNode(Opcodes.NEW, DIMENSION));
+        lookup.instructions.add(new InsnNode(Opcodes.DUP));
+        lookup.instructions.add(new VarInsnNode(Opcodes.ILOAD, 0));
+        lookup.instructions.add(new IntInsnNode(Opcodes.SIPUSH, 1000));
+        lookup.instructions.add(new InsnNode(Opcodes.IADD));
+        lookup.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, DIMENSION, "<init>", "(I)V", false));
+        lookup.instructions.add(new InsnNode(Opcodes.ARETURN));
+        lookup.maxLocals = 1;
+        lookup.maxStack = 4;
+        node.methods.add(lookup);
+        return node;
+    }
+
+    /** A class with a public int field {@code number} set by its constructor. */
+    private static ClassNode holder(String name) {
+        ClassNode node = plain(name);
+        node.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "number", "I", null, null));
+        MethodNode init = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "(I)V", null, null);
+        init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false));
+        init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.instructions.add(new VarInsnNode(Opcodes.ILOAD, 1));
+        init.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, name, "number", "I"));
+        init.instructions.add(new InsnNode(Opcodes.RETURN));
+        init.maxLocals = 2;
+        init.maxStack = 2;
+        node.methods.add(init);
+        return node;
+    }
+
+    private static Map<String, Class<?>> define(ClassNode... nodes) throws ClassNotFoundException {
+        Map<String, byte[]> bytes = new HashMap<>();
+        for (ClassNode node : nodes) {
+            ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            node.accept(writer);
+            bytes.put(node.name.replace('/', '.'), writer.toByteArray());
+        }
+        ClassLoader loader = new ClassLoader(OwnerTests.class.getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                byte[] each = bytes.get(name);
+                if (each == null) {
+                    throw new ClassNotFoundException(name);
+                }
+                return defineClass(name, each, 0, each.length);
+            }
+        };
+        Map<String, Class<?>> out = new HashMap<>();
+        for (ClassNode node : nodes) {
+            out.put(node.name, loader.loadClass(node.name.replace('/', '.')));
+        }
+        return out;
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+}

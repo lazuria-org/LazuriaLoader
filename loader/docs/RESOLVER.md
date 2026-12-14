@@ -13,13 +13,14 @@ This page is the design and its state. Rules a change must keep are in bold.
 
 The resolver runs at launch, before Fabric starts and
 before the first game class loads. It reads every installed archive and
-produces one plan with three tables.
+produces one plan. It answers four questions:
 
 | Table | Question it answers | Today |
 | --- | --- | --- |
 | Ids | Which numeric block, item and entity id each mod gets, across ecosystems | ranges, and a record checked at registration |
 | Class ownership | Who changes each game class, and in which order | fixed order, below |
 | Rule authority | Who decides a contested rule for a block (hardness, harvest) | `StationBlocks` |
+| Dimensions and block storage | Who opens a saved dimension; which store holds block ids | `DimensionOwners`, `ChunkReads` |
 
 **A launch with one ecosystem gets the identity plan: nothing moves.** Gold
 lockstep runs and MangoPack alone behave exactly as without the resolver.
@@ -152,6 +153,51 @@ its stats. ModLoader now starts before the freeze, and what the classic mods
 put in StationAPI's registries is named `modloader:<kind>_<id>`
 (`ModLoaderTiming`, `ModLoaderEarly`, `ClassicEntries` in the stationapi
 adapter).
+
+### Dimensions
+
+A saved world names its dimension by a number. MangoPack's dimension API
+(Shockah's `DimensionBase`, which its World copy asks for the provider) and
+StationAPI's dimension registry both answer "which provider has number n".
+The owner of each number decides:
+
+| Number | Owner | Who opens it |
+| --- | --- | --- |
+| held by a StationAPI mod (a registry name outside `minecraft:`) | stationapi | StationAPI's provider |
+| held by a classic `DimensionBase` other than the Overworld and the Nether | classic | the jar-mod World's own choice |
+| the game's (0, -1; StationAPI's unused Skylands 1) | the World a jar-mod replaced | that World's own choice, as without StationAPI |
+
+**A number both a StationAPI mod and a classic dimension claim is a named
+conflict (`ids.conflict dimension <n>`), not one opened as the other.** The
+record lists each mod dimension (`dimension <n> <name>`, classic ones as
+`modloader:<class>`), so guests compare them with the other ids; a world
+opening a contested number stops with the same conflict.
+
+In the World copy, the loader puts the game's choice back in front of the
+copy's own (`DimensionChoice`): StationAPI's mixins find the game's test and
+lookup there, and the provider they give stands only when `DimensionOwners`
+says the number is a StationAPI mod's. The copy's read of the number goes
+through a method of its own, so StationAPI's redirect of that read never feeds
+`DimensionBase` its "registered" answer instead of the number.
+
+Not built: StationAPI numbering its mods' dimensions around the classic ones
+(today a shared number is the conflict above), and travel. A portal of one
+API into the other's dimension, and Mango's respawn in a StationAPI dimension,
+still ask only their own API.
+
+### Block storage
+
+**One block store per world: with StationAPI installed, its flattened chunks
+hold every block id.** Classic wide ids (MangoPack's, up to 16 bits) are
+reserved in StationAPI's numbering (above), so they live in the same store. A
+jar-mod's own wide-id read of a chunk (`MangoBlockIds.blockId(chunk, index)`:
+the chunk's byte plus Mango's `upperBlocks` byte) is put back to the game's
+read, `chunk.blocks[index] & 255`, where StationAPI's mixins redirect it to
+its store (`ChunkReads`). Mango's `upperBlocks` stays empty in such a world.
+
+Not built: carrying a MangoPack world saved without StationAPI into
+StationAPI's store. Its high bytes are under Mango's own chunk tag, which
+StationAPI's conversion does not read.
 
 ### Class ownership
 

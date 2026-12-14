@@ -14,8 +14,9 @@ import java.util.TreeMap;
 /**
  * The resolver's record of the numbers StationAPI's registries hold once the classic mods have registered
  * (loader/docs/RESOLVER.md, "Ids"): each block and item by its name, StationAPI's mods' and the classic mods'
- * ({@code modloader:<kind>_<id>}). A classic block numbered in StationAPI's range (256 and above) that the plan
- * does not reserve ({@link StationReserved}) is a named conflict, as is a classic entry on a number a StationAPI name holds ({@link #held}). The record goes to
+ * ({@code modloader:<kind>_<id>}), and each mod dimension by its owner ({@link DimensionOwners}). A classic block
+ * numbered in StationAPI's range (256 and above) that the plan does not reserve ({@link StationReserved}) is a named
+ * conflict, as is a classic entry on a number a StationAPI name holds ({@link #held}). The record goes to
  * {@code resolver-ids.txt} and, as {@code ids <kind> <id> <name>} lines, into what a host sends its guests, so a
  * guest whose StationAPI numbered a name otherwise leaves. Without the launch's record file nothing is written.
  */
@@ -55,6 +56,7 @@ public final class StationIds {
                 }
             }
         }
+        DimensionOwners.record(loader, lines, conflicts);
         StringBuilder text = new StringBuilder();
         for (String line : lines.values()) {
             text.append(line).append('\n');

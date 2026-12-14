@@ -169,8 +169,11 @@ files = [
     "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/TinyFile.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/StationApiAdapter.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Alignment.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkReads.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassShape.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeMining.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeTessellator.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/IntLocals.java",
@@ -531,6 +534,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/RemapTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/StepTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/CompatTests.java",
+    "loader/tests/src/lazuli/loader/adapter/stationapi/compat/OwnerTests.java",
     "loader/tests/src/lazuli/loader/adapter/wideids/WideIdsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/ArrayCastsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/FinalFieldsTests.java",
@@ -593,6 +597,21 @@ owner = "core"
 file = "loader/launch/src/lazuli/loader/launch/Resolve.java"
 methods = [
     "agreement",
+]
+
+[responsibility.ids.dimension-owner]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java"
+methods = [
+    "stationDimensions",
+    "classicDimensions",
+]
+
+[responsibility.ids.one-block-store]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkReads.java"
+patterns = [
+    "MangoBlockIds.blockId(",
 ]
 
 [responsibility.side-frame.bounds]
