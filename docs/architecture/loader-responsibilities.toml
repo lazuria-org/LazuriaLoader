@@ -248,6 +248,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Textures.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Tooltips.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Vanilla.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Worlds.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/FMLCommonHandler.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/ModContainer.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/ModMetadata.java",

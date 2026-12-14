@@ -53,6 +53,7 @@ public final class Era125HarvestTests {
         call(m, "pb", "getHardness", "(I)F", 0, "I");
         call(m, "yw", "getCurrentPlayerStrVsBlock", "(Lpb;I)F", 2, "0 I");
         call(m, "yr", "d", "(Laan;)Ljava/lang/String;", 1, "3");
+        call(m, "xd", "A", "()Lakp;", 4, "");
         m.visitInsn(Opcodes.RETURN);
         m.visitMaxs(0, 0);
         m.visitEnd();
@@ -62,7 +63,8 @@ public final class Era125HarvestTests {
         check(result.problems.isEmpty(), "nothing refused: " + result.problems);
         Set<String> calls = calls(result, "HarvestUser", "use");
         check(calls.containsAll(new TreeSet<>(java.util.Arrays.asList("Drops.dropped", "Harvest.hardness",
-                "Harvest.playerSpeed", "Tooltips.displayName"))), "the Forge members go to the bridge: " + calls);
+                "Harvest.playerSpeed", "Tooltips.displayName", "Worlds.storage"))), "the Forge members go to the bridge: "
+                + calls);
     }
 
     public static void testPatchesBetaMiningAndTooltips() throws Exception {
@@ -152,7 +154,9 @@ public final class Era125HarvestTests {
     private static void call(MethodVisitor m, String owner, String name, String desc, int receiver, String args) {
         m.visitVarInsn(Opcodes.ALOAD, receiver);
         for (String arg : args.split(" ")) {
-            if (arg.equals("I")) {
+            if (arg.isEmpty()) {
+                continue;
+            } else if (arg.equals("I")) {
                 m.visitInsn(Opcodes.ICONST_0);
             } else {
                 m.visitVarInsn(Opcodes.ALOAD, Integer.parseInt(arg));

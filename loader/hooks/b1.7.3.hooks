@@ -838,3 +838,6 @@ access furnace.fuel-time client
 
 access entity-renderers client
   field net/minecraft/client/render/entity/EntityRenderDispatcher#renderers
+
+access block-item.block client
+  field net/minecraft/item/BlockItem#block

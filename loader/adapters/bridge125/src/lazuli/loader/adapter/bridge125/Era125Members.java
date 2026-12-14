@@ -112,6 +112,10 @@ final class Era125Members {
         REDIRECTS.put("tf.c()V", "Screens.turnOnGui");
         REDIRECTS.put("tw.b F", "Screens.zOffset");
         REDIRECTS.put("io.b(I)Laan;", "Inventories.takeQuietly");
+        // a world's save storage, a block item's block, Forge's sub-hit of a hit result
+        REDIRECTS.put("xd.A()Lakp;", "Worlds.storage");
+        REDIRECTS.put("vd.d()I", "Worlds.block");
+        REDIRECTS.put("pl.subHit I", "Worlds.subHit");
         // NetHandler.handleCustomPayload, which a translated custom payload packet calls on receipt
         REDIRECTS.put("oe.a(Lee;)V", "Packets.customPayload");
         String[] hooks = {

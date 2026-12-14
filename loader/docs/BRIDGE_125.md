@@ -130,6 +130,8 @@ Redirected game members (`Era125Members`):
 | `RenderHelper.enableGUIStandardItemLighting()` | Beta's item lighting, its lights turned toward a flat screen |
 | `RenderItem.zLevel` | kept per renderer; Beta draws menu items at the screen's depth, so it draws nothing differently |
 | `IInventory.getStackInSlotOnClosing(slot)` | a mod inventory's own, else the slot's stack, taken out of the slot |
+| `World.getSaveHandler()`, `ItemBlock.getBlockID()` | Beta's world storage; the block the item places |
+| Forge's `MovingObjectPosition.subHit` | kept per hit result, -1 until a mod sets it (`Worlds`) |
 | `IBlockAccess.isAirBlock(x, y, z)` | no block there, as Beta's `World.isAir` answers |
 | `Block.dropBlockAsItem(world, x, y, z, metadata, fortune)`, `dropBlockAsItemWithChance(..., chance, fortune)` | Beta's drop; a fortune other than 0 stops the game, naming the block (Beta has no fortune) |
 | `EntityPlayer.canPlayerEdit(x, y, z)` | true, as 1.2.5 answers for any player and Beta has no such check |
