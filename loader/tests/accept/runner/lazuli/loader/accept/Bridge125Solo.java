@@ -17,7 +17,8 @@ import javax.tools.ToolProvider;
  * block table holds. With a folder of other 1.2.5 mods ({@code args[0]}) beside it, the boot must instead stop
  * with the bridge's findings, which are printed; with {@code plays} after the folder, the mods must load and the
  * world must run, where {@code place=<id>:<meta>} sets a block beside the player and {@code use=<item key>}
- * right-clicks it with that item. The player's 1.2.5 JAR is {@code $LAZULI_CLIENT125}, when set. Run through
+ * right-clicks it with that item ({@code mine:<item key>} mines it with that item held instead). The player's
+ * 1.2.5 JAR is {@code $LAZULI_CLIENT125}, when set. Run through
  * {@code loader/tests/accept/MixedHostAcceptance.java bridge125-solo}.
  */
 public final class Bridge125Solo {
@@ -84,7 +85,8 @@ public final class Bridge125Solo {
             String loaderLog = Files.readString(client.game.resolve("lazuli-loader.log"));
             check(loaderLog.contains("translated lz125-ruby.zip"), "the bridge translated the fixture");
             for (String line : client.logText().split("\n")) {
-                if (line.startsWith("GUEST placed") || line.startsWith("GUEST used")) {
+                if (line.startsWith("GUEST placed") || line.startsWith("GUEST used")
+                        || line.startsWith("GUEST mined")) {
                     System.out.println("bridge125 solo: " + line);
                 }
             }

@@ -74,6 +74,9 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         if (inWorld >= 80 && (inWorld - 80) % 20 == 0 && turn < uses.length && !uses[turn].isEmpty()) {
             use(uses[turn]);
         }
+        if (mining >= 0) {
+            mine();
+        }
         if (inWorld >= ticks) {
             dumpBlocks();
             probeBlocks();
@@ -257,6 +260,10 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
      * single-player click does, and prints {@code GUEST used <key> <answer> <block id> <block entity>}.
      */
     private void use(String key) {
+        if (key.startsWith("mine:")) {
+            startMining(key.substring(5));
+            return;
+        }
         net.minecraft.item.Item item = null;
         for (net.minecraft.item.Item candidate : net.minecraft.item.Item.BY_ID) {
             item = candidate != null && key.equals(candidate.getTranslationKey()) ? candidate : item;
@@ -270,6 +277,53 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         OUT.println("GUEST used " + key + " " + answer + " " + world.getBlock(placed[0], placed[1], placed[2]) + " "
                 + describe(world.getBlockEntity(placed[0], placed[1], placed[2])) + " screen="
                 + (screen == null ? "none" : screen.getClass().getName()));
+    }
+
+    /** Ticks spent mining the placed block, or -1 while none is mined; the item key held. */
+    private int mining = -1;
+    private String miningKey;
+
+    /**
+     * {@code accept.use=mine:<item translation key>}: holds that item (or nothing, for {@code hand}) and
+     * starts mining the placed block as single player's left button does; each tick then mines on.
+     */
+    private void startMining(String key) {
+        net.minecraft.item.Item item = null;
+        for (net.minecraft.item.Item candidate : net.minecraft.item.Item.BY_ID) {
+            item = candidate != null && key.equals(candidate.getTranslationKey()) ? candidate : item;
+        }
+        if (item == null && !key.equals("hand") || placed == null) {
+            OUT.println("GUEST mined " + key + " missing");
+            return;
+        }
+        player.inventory.items[player.inventory.selectedSlot] = item == null ? null
+                : new net.minecraft.item.ItemStack(item);
+        miningKey = key;
+        mining = 0;
+        interactionManager.startMiningBlock(placed[0], placed[1], placed[2], 1);
+    }
+
+    /**
+     * One tick of mining; once the block is gone (or after 600 ticks) prints
+     * {@code GUEST mined <key> <ticks> <block now> drops=<item ids near it>}.
+     */
+    private void mine() {
+        if (world.getBlock(placed[0], placed[1], placed[2]) != 0 && ++mining < 600) {
+            interactionManager.tickBlockMining(placed[0], placed[1], placed[2], 1);
+            return;
+        }
+        StringBuilder drops = new StringBuilder();
+        for (Object entity : world.entities) {
+            if (entity instanceof net.minecraft.entity.ItemEntity) {
+                net.minecraft.entity.ItemEntity item = (net.minecraft.entity.ItemEntity) entity;
+                if (Math.abs(item.x - placed[0]) < 3 && Math.abs(item.z - placed[2]) < 3) {
+                    drops.append(drops.length() == 0 ? "" : ",").append(item.item.id).append('x').append(item.item.size);
+                }
+            }
+        }
+        OUT.println("GUEST mined " + miningKey + " " + mining + " " + world.getBlock(placed[0], placed[1], placed[2])
+                + " drops=" + (drops.length() == 0 ? "none" : drops.toString()));
+        mining = -1;
     }
 
     /** A block entity's class and, for an inventory, its first slot as {@code id x count}. */
