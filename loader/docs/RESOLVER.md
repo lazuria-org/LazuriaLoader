@@ -550,8 +550,23 @@ CodeChickenCore from the Cross Era Pack on the same host (the 1.2.5 bridge
 starting before StationAPI's freeze, its render types counted with Beta's
 ModLoader), a guest places Colored Planks (Pitstop, 500), Twilight Forest
 stone brick (MangoPack, 1123), an iron chest (1.2.5, 31999) and an ender chest
-(1.2.5, 102), and a second guest joining after sees all four. A guest of the
-full combo needs more than 1 GB of heap: it ran out after placing them.
+(1.2.5, 102), and a second guest joining after sees all four.
+
+Built since: the loader drops the archives' bytes once it has started (a
+full-combo guest's live heap after a full GC went from 836 MB to 482 MB, its
+host's from 893 MB to 574 MB, flat over five minutes), the 1.2.5 namespace
+and folder (class ownership, above), 1.2.5 packet numbers beside classic ones,
+1.2.5 `modsLoaded()` while StationAPI takes entries, and the last launch's
+conflicts reserved. BuildCraft 1.2.5 (core, factory, transport, silicon) runs
+beside MangoPack's BuildCraft in the full combo: a guest with a 1 GB heap
+places Colored Planks (500), Twilight Forest stone brick (1123), an iron chest
+(31999), an ender chest (31990) and BuildCraft's Automatic Crafting Table
+(31996), and a second guest joining after sees all five. Two launches are
+needed: the first records the numbers 1.2.5 BuildCraft's items ask for that
+StationAPI's items took, and the next reserves them; a guest needs the host's
+record or a launch of its own. With no free block number below 256, CodeChicken
+Core's own search gives the ender chest none: its configuration names one
+(31990).
 
 Parked in the Pitstop Pack, each the same mod as one of MangoPack's or tied to
 one: Aether and Aether Expansion (both Aethers register one achievement id),
@@ -561,9 +576,13 @@ Translated Legacy (its button label code cuts BetaTweaks' title screen
 buttons) and Good Clumps (an item MangoPack's water spring drops while the
 world is still being made reaches its tracker before it exists).
 
-Not built yet: BuildCraft and RedPower from 1.2.5 beside MangoPack, which
-ships Beta builds of both under the same class names (48 of BuildCraft core's
-155 classes, 29 of RedPower Core's 118, the `mod_` classes); sprites for
+Not built yet: a 1.2.5 number moved off a StationAPI one on the first launch
+(today the second launch reserves it); RedPower 1.2.5 in the combo (its own
+search for a free block number looks only below 256, where none is left);
+BuildCraft 1.2.5's energy module (Forge's free number search gives its moving
+and still oil numbers that are not neighbours); IC2 1.2.5 beside BuildCraft
+1.2.5 (its BuildCraft triggers call Forge's five-argument `getIconIndex`,
+which the bridge does not carry yet); sprites for
 InfSprites' indices past the game's 256 (MangoPack's mods hold 226 classic
 texture binders there, left undrawn and named); the achievements screen
 (Shockah's achievement pages and InfSprites' background against StationAPI's
