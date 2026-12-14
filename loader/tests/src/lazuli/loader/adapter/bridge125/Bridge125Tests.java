@@ -319,7 +319,7 @@ public final class Bridge125Tests {
                 "a callback the bridge does not call: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/ITextureLoadHandler"),
                 "a Forge class the bridge lacks: " + all);
-        check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API forge/MinecraftForge.getDungeonLootTries"),
+        check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API forge/MinecraftForge.getRandomDungeonMob"),
                 "a Forge member the bridge lacks: " + all);
         check(all.contains("bridge125.library\tmod_Broken\tnames buildcraft/api/BuildCraftAPI"), "another mod: " + all);
         check(all.contains("bridge125.client-jar\tmod_Broken\t"), "a 1.2.5-only class needs the 1.2.5 JAR: " + all);

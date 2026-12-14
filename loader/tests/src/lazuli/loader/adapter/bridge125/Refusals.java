@@ -122,7 +122,9 @@ final class Refusals {
                 false);
         load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/ITextureLoadHandler", "onTextureLoadPre",
                 "(Ljava/lang/String;)V", false);
-        load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForge", "getDungeonLootTries", "()I", false);
+        load.visitInsn(Opcodes.ACONST_NULL);
+        load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForge", "getRandomDungeonMob",
+                "(Ljava/util/Random;)Ljava/lang/String;", false);
         load.visitInsn(Opcodes.POP);
         load.visitTypeInsn(Opcodes.NEW, "buildcraft/api/BuildCraftAPI");
         load.visitInsn(Opcodes.POP);

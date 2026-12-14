@@ -126,6 +126,7 @@ final class Era125Members {
         // Minecraft.getMinecraftDir: a class moved under era125/ keeps its files apart (api/era/Worlds)
         REDIRECTS.put("net/minecraft/client/Minecraft.b()Ljava/io/File;", "Worlds.runDirectory");
         VanillaMembers.into(REDIRECTS);
+        CartMembers.into(REDIRECTS);
         String[] hooks = {
             // Block
             "beginLeavesDecay(Lxd;III)V", "blockStrength(Lxd;Lyw;III)F",

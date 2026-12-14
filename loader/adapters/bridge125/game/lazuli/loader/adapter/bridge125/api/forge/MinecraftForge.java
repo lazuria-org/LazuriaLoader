@@ -250,4 +250,57 @@ public class MinecraftForge {
     public static void registerCraftingHandler(ICraftingHandler handler) {
         ForgeHooks.CRAFTING_HANDLERS.add(handler);
     }
+
+    /** Forge's minecart registry ({@code api/era/CartItems}): the item that places a cart class and kind. */
+    public static void registerMinecart(Class<?> cart, ItemStack item) {
+        registerMinecart(cart, 0, item);
+    }
+
+    public static void registerMinecart(Class<?> cart, int kind, ItemStack item) {
+        lazuli.loader.adapter.bridge125.api.era.CartItems.register(cart, kind, item);
+    }
+
+    public static void removeMinecart(Class<?> cart, int kind) {
+        lazuli.loader.adapter.bridge125.api.era.CartItems.remove(cart, kind);
+    }
+
+    public static ItemStack getItemForCart(Class<?> cart) {
+        return getItemForCart(cart, 0);
+    }
+
+    public static ItemStack getItemForCart(Class<?> cart, int kind) {
+        return lazuli.loader.adapter.bridge125.api.era.CartItems.itemFor(cart, kind);
+    }
+
+    public static ItemStack getItemForCart(net.minecraft.entity.vehicle.MinecartEntity cart) {
+        return getItemForCart(cart.getClass(), cart.type);
+    }
+
+    public static Class<?> getCartClassForItem(ItemStack item) {
+        return lazuli.loader.adapter.bridge125.api.era.CartItems.classFor(item);
+    }
+
+    public static int getCartTypeForItem(ItemStack item) {
+        return lazuli.loader.adapter.bridge125.api.era.CartItems.kindFor(item);
+    }
+
+    public static java.util.Set<ItemStack> getAllCartItems() {
+        return lazuli.loader.adapter.bridge125.api.era.CartItems.all();
+    }
+
+    /** Told of each cart's tick and collisions, and asked before a click on a cart ({@code api/era/CartEvents}). */
+    public static void registerMinecartHandler(IMinecartHandler handler) {
+        lazuli.loader.adapter.bridge125.api.era.CartEvents.register(handler);
+    }
+
+    /** Forge's tries at dungeon loot: kept, as the loot is ({@link #addDungeonLoot}). */
+    public static void setDungeonLootTries(int tries) {
+        dungeonLootTries = tries;
+    }
+
+    public static int getDungeonLootTries() {
+        return dungeonLootTries;
+    }
+
+    private static int dungeonLootTries = 8;
 }

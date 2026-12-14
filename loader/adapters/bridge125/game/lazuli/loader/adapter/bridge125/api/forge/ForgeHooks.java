@@ -91,4 +91,18 @@ public class ForgeHooks {
             handler.onTakenFromCrafting(player, stack, grid);
         }
     }
+
+    /** Forge's minecart handler calls, as Beta's patched minecart makes them ({@code api/era/CartEvents}). */
+    public static boolean onMinecartInteract(net.minecraft.entity.vehicle.MinecartEntity cart, PlayerEntity player) {
+        return lazuli.loader.adapter.bridge125.api.era.CartEvents.interact(cart, player);
+    }
+
+    public static void onMinecartUpdate(net.minecraft.entity.vehicle.MinecartEntity cart, int x, int y, int z) {
+        lazuli.loader.adapter.bridge125.api.era.CartEvents.told(cart, x, y, z);
+    }
+
+    public static void onMinecartEntityCollision(net.minecraft.entity.vehicle.MinecartEntity cart,
+            net.minecraft.entity.Entity other) {
+        lazuli.loader.adapter.bridge125.api.era.CartEvents.touched(cart, other);
+    }
 }

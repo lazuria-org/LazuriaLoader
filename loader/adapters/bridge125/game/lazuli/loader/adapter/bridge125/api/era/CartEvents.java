@@ -1,0 +1,180 @@
+package lazuli.loader.adapter.bridge125.api.era;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import lazuli.loader.adapter.bridge125.api.forge.IMinecartCollisionHandler;
+import lazuli.loader.adapter.bridge125.api.forge.IMinecartHandler;
+import net.minecraft.block.Block;
+import net.minecraft.block.RailBlock;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+/**
+ * What Beta's minecart asks where Forge 1.2.5's minecart calls its hooks, while 1.2.5 mods are
+ * installed (the loader's {@code forge-cart-sites} patch): the cart's kind at each test of
+ * {@code type}, its speed limit and drag, whether it uses rails, the rail it passed, the minecart
+ * handlers and the collision handler, and what it drops. Beta's own carts on Beta's own rails get Beta's
+ * numbers back; a mod cart gets its Forge answers ({@link Carts}).
+ */
+public final class CartEvents {
+    /** The method of Beta's minecart a {@code type} test is in. */
+    public static final int TICK = 0;
+    public static final int INTERACT = 1;
+    public static final int DAMAGE = 2;
+    public static final int PUSH = 3;
+    private static final List<IMinecartHandler> HANDLERS = new CopyOnWriteArrayList<>();
+
+    private CartEvents() {
+    }
+
+    public static void register(IMinecartHandler handler) {
+        HANDLERS.add(handler);
+    }
+
+    /**
+     * The kind ({@code type}) Beta's minecart tests at a site: Beta's own carts their field; a mod cart
+     * powered in the tick, rideable, a storage cart (a non-empty inventory, as Forge opens it) or none
+     * when clicked, rideable or powered when it pushes, and none when it breaks (it drops its own items).
+     */
+    public static int kind(MinecartEntity cart, int site) {
+        if (Carts.beta(cart)) {
+            return cart.type;
+        }
+        if (site == TICK) {
+            return Carts.isPoweredCart(cart) ? 2 : 0;
+        } else if (site == INTERACT) {
+            return Carts.canBeRidden(cart) ? 0 : cart.getSize() > 0 ? 1 : -1;
+        } else if (site == PUSH) {
+            return Carts.canBeRidden(cart) ? 0 : Carts.isPoweredCart(cart) ? 2 : -1;
+        }
+        return -1;
+    }
+
+    /** Beta's on-rail test, with Forge's {@code canUseRail()}. */
+    public static boolean onRail(int id, MinecartEntity cart) {
+        return Rails.isRail(id) && Carts.canUseRail(cart);
+    }
+
+    /**
+     * Beta's speed limit (0.4): on a rail the lower of the rail's {@code getRailMaxSpeed} and the cart's
+     * {@code getMaxSpeedRail()}, else its ground or sideways air limit. Beta's 0.4 stays Beta's number.
+     */
+    public static double maxSpeed(MinecartEntity cart) {
+        World world = cart.world;
+        int x = MathHelper.floor(cart.x);
+        int y = MathHelper.floor(cart.y);
+        int z = MathHelper.floor(cart.z);
+        if (Rails.isRail(world, x, y - 1, z)) {
+            y--;
+        }
+        int id = world.getBlock(x, y, z);
+        float limit;
+        if (onRail(id, cart)) {
+            limit = Math.min(Rails.getRailMaxSpeed((RailBlock) Block.BY_ID[id], world, cart, x, y, z),
+                    Carts.getMaxSpeedRail(cart));
+        } else {
+            Carts.State state = Carts.of(cart);
+            limit = cart.onGround ? state.ground : state.airLateral;
+        }
+        return limit == 0.4F ? 0.4 : limit;
+    }
+
+    /** Beta's rail drag: a cart's own {@code getDrag()} where it declares one, else Beta's number. */
+    public static double drag(double beta, MinecartEntity cart) {
+        return Carts.beta(cart) || !Carts.dragsItself(cart) ? beta : Carts.getDrag(cart);
+    }
+
+    /** Beta's air drag: the cart's {@code dragAir} once a mod changed it from 0.95. */
+    public static double airDrag(double beta, MinecartEntity cart) {
+        double drag = Carts.of(cart).airDrag;
+        return drag == 0.95 ? beta : drag;
+    }
+
+    /** The cart passed over the rail at a place: the rail's {@code onMinecartPass}. */
+    public static void passed(MinecartEntity cart, int x, int y, int z) {
+        Block block = Block.BY_ID[cart.world.getBlock(x, y, z)];
+        if (block instanceof RailBlock && Carts.shouldDoRailFunctions(cart)) {
+            Rails.onMinecartPass((RailBlock) block, cart.world, cart, x, y, z);
+        }
+    }
+
+    /** The end of a cart's tick: a mod cart's own {@code updateFuel()}, then the minecart handlers. */
+    public static void updated(MinecartEntity cart, int x, int y, int z) {
+        if (!Carts.beta(cart) && Carts.fuelsItself(cart)) {
+            Carts.updateFuel(cart);
+        }
+        told(cart, x, y, z);
+    }
+
+    /** Forge's {@code ForgeHooks.onMinecartUpdate}: the minecart handlers hear of the cart's tick. */
+    public static void told(MinecartEntity cart, int x, int y, int z) {
+        for (IMinecartHandler handler : HANDLERS) {
+            handler.onMinecartUpdate(cart, x, y, z);
+        }
+    }
+
+    /** Whether a player's click on the cart ends with the minecart handlers (Forge's {@code onMinecartInteract}). */
+    public static boolean interacted(MinecartEntity cart, PlayerEntity player) {
+        return !interact(cart, player);
+    }
+
+    /** Forge's {@code ForgeHooks.onMinecartInteract}: whether the click goes on, as the handlers agree. */
+    public static boolean interact(MinecartEntity cart, PlayerEntity player) {
+        boolean goesOn = true;
+        for (IMinecartHandler handler : HANDLERS) {
+            boolean answer = handler.onMinecartInteract(cart, player, goesOn);
+            goesOn = goesOn && answer;
+        }
+        return goesOn;
+    }
+
+    /** The handlers hear of a collision; with a collision handler set it collides instead of Beta. */
+    public static boolean collided(MinecartEntity cart, Entity other) {
+        touched(cart, other);
+        IMinecartCollisionHandler collisions = Carts.getCollisionHandler();
+        if (collisions == null) {
+            return false;
+        }
+        collisions.onEntityCollision(cart, other);
+        return true;
+    }
+
+    /** Forge's {@code ForgeHooks.onMinecartEntityCollision}: the minecart handlers hear of it. */
+    public static void touched(MinecartEntity cart, Entity other) {
+        for (IMinecartHandler handler : HANDLERS) {
+            handler.onMinecartEntityCollision(cart, other);
+        }
+    }
+
+    /** The cart's box against another entity, the collision handler's once one is set. */
+    public static Box box(Box beta, MinecartEntity cart, Entity other) {
+        IMinecartCollisionHandler collisions = Carts.getCollisionHandler();
+        return collisions == null ? beta : collisions.getCollisionBox(cart, other);
+    }
+
+    /** The cart's own collision box, the collision handler's once one is set. */
+    public static Box bounds(Box beta, MinecartEntity cart) {
+        IMinecartCollisionHandler collisions = Carts.getCollisionHandler();
+        return collisions == null ? beta : collisions.getBoundingBox(cart);
+    }
+
+    /** The box the cart looks for entities to push in, the collision handler's once one is set. */
+    public static Box near(Box beta, MinecartEntity cart) {
+        IMinecartCollisionHandler collisions = Carts.getCollisionHandler();
+        return collisions == null ? beta : collisions.getMinecartCollisionBox(cart);
+    }
+
+    /** A broken cart's drop: Beta's for its own carts; a mod cart drops its Forge items ({@code dropCartAsItem}). */
+    public static ItemEntity dropped(MinecartEntity cart, int id, int count, float offset) {
+        if (Carts.beta(cart)) {
+            return cart.dropItem(id, count, offset);
+        }
+        Carts.dropCartAsItem(cart);
+        return null;
+    }
+}

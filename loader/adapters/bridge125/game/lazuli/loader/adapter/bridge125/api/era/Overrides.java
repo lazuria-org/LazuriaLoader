@@ -42,6 +42,26 @@ public final class Overrides {
         return method == NONE ? null : method;
     }
 
+    /**
+     * The method of that name and parameters the receiver's class or a parent declares, protected ones
+     * included (Forge's {@code getDrag}), or {@code null}. Use one instance for this or {@link #of}, not both.
+     */
+    public Method declared(Object receiver) {
+        Method method = found.computeIfAbsent(receiver.getClass(), type -> {
+            for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+                try {
+                    Method m = c.getDeclaredMethod(name, parameters);
+                    m.setAccessible(true);
+                    return m;
+                } catch (NoSuchMethodException none) {
+                    // a parent may declare it
+                }
+            }
+            return NONE;
+        });
+        return method == NONE ? null : method;
+    }
+
     /** Calls the override; its own exception passes through as the mod's. */
     public static Object call(Method method, Object receiver, Object... args) {
         try {
