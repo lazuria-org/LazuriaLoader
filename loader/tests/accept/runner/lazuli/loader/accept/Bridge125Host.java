@@ -21,17 +21,24 @@ import java.util.stream.Stream;
  *       Chests and EnderStorage with CodeChickenCore ({@code scene=chests}, the default), BuildCraft and
  *       RedPower ({@code scene=machines}), or IndustrialCraft 2 ({@code scene=power}).
  *   <li>Checked: the guest played to its end with the host's plan, the guest's blocks and block entities are the
- *       host's, and the scene's own checks.
+ *       host's (its last views from the scene's tick 430 on, against the host's record once the host held still
+ *       around one: {@link TraceRecord#settled}), and the scene's own checks.
  * </ol>
  *
  * <p>Options: {@code scene=chests|machines|power}; {@code iron=<block id>} (181), {@code ender=<block id>} (241),
  * {@code machine=<block id>} (152), {@code lamp=<block id>} (147), {@code generator=<block id>} (246),
- * {@code store=<block id>} (227). The player's 1.2.5 JAR is
- * {@code $LAZULI_CLIENT125}; the run's folder {@code $LAZULI_ACCEPT_RUN}, else
+ * {@code store=<block id>} (227). The player's 1.2.5 JAR is {@code $LAZULI_CLIENT125}; the run's folder {@code $LAZULI_ACCEPT_RUN}, else
  * {@code target/loader/accept/bridge125-host}. Run through {@code MixedHostAcceptance.java bridge125-host}.
  */
 public final class Bridge125Host {
     static final String GUEST = "GuestA";
+    /** Ticks a host change may take to reach the guest's view: the host must hold still that long before it. */
+    static final long SETTLE = 10;
+    /**
+     * Ticks the scene's script starts later than its own ticks say: the guest stands at its spot after a walk of
+     * up to {@link #REACH} blocks, and the host's gives follow 3 seconds after that, given again while missing.
+     */
+    static final int LATER = 300;
     private final List<String> failures = new ArrayList<>();
 
     private Bridge125Host() {
@@ -57,7 +64,20 @@ public final class Bridge125Host {
         Spot spot;
         try {
             at = survey(in, fixtures, host, guest, port);
-            spot = Spot.find(in, host.game.resolve("saves/world"), at);
+            spot = null;
+            for (int join = 1; spot == null; join++) {
+                try {
+                    spot = Spot.find(in, host.game.resolve("saves/world"), at);
+                } catch (IllegalStateException none) {
+                    if (join == 3) {
+                        throw none;
+                    }
+                    // a new player lands at a random place near the spawn: the guest joins anew elsewhere
+                    System.out.println("bridge125 host: " + none.getMessage() + "; the guest joins anew");
+                    Files.deleteIfExists(host.game.resolve("saves/world/players/" + GUEST + ".dat"));
+                    at = survey(in, fixtures, host, guest, port);
+                }
+            }
             System.out.println("bridge125 host: the guest stood at " + at[0] + " " + at[1] + " " + at[2] + "; " + spot);
             scene(in, fixtures, host, guest, port, spot, play);
         } finally {
@@ -112,24 +132,58 @@ public final class Bridge125Host {
     private static void scene(AcceptInputs in, FixtureBuild fixtures, Peer host, Peer guest, int port, Spot s,
             Bridge125Scenes play) throws Exception {
         int g = s.ground;
-        List<String> script = new ArrayList<>(play.script(s));
-        script.add("430 trace final");
+        List<String> script = new ArrayList<>();
+        for (String line : play.script(s)) { // later than the scene's ticks: the host's gives arrive first
+            int space = line.indexOf(' ');
+            script.add((Integer.parseInt(line.substring(0, space)) + LATER) + line.substring(space));
+        }
+        for (int tick = 430 + LATER; tick <= 530 + LATER; tick += 20) {
+            script.add(tick + " trace final"); // compared with the first host record settled around one of them
+        }
         script.add("");
         guest.writeFile("script.txt", String.join("\n", script));
         String box = (s.x - 4) + "," + g + "," + (s.z - 4) + "," + (s.x + 4) + "," + (g + 3) + "," + (s.z + 4);
         startHost(in, host, List.of("-Dlazuli.loader.host.trace=" + host.dir.resolve("trace.txt"),
                 "-Dlazuli.loader.host.trace-box=" + box, "-Dlazuli.loader.host.trace-every=10"));
-        startGuest(in, fixtures, guest, port, box, (s.x + 0.5) + "," + (s.z + 0.5), 600,
+        startGuest(in, fixtures, guest, port, box, (s.x + 0.5) + "," + (s.z + 0.5), 600 + LATER,
                 guest.game.resolve("script.txt"));
         guest.await("GUEST stands at", 300);
         // the host learns that the guest looks down a few ticks later; given before that, items fly off its feet
         Thread.sleep(3000);
-        for (String give : play.gives()) {
-            host.console("give " + GUEST + " " + give);
+        List<String> missing = play.gives();
+        for (int round = 0; round < 4 && !missing.isEmpty(); round++) {
+            if (round > 0) {
+                System.out.println("bridge125 host: the guest holds none of " + missing + " yet; given again");
+            }
+            for (String give : missing) {
+                host.console("give " + GUEST + " " + give);
+            }
+            Thread.sleep(5000);
+            missing = missing(host.dir.resolve("trace.txt"), missing);
         }
         guest.waitFor(300);
         host.console("stop");
         host.waitFor(120);
+    }
+
+    /**
+     * The gives ({@code <id> <count>}) whose item the guest does not hold in the host's last trace record: a give
+     * drops the stack at the guest's feet, and one dropped before the host placed the guest firmly is lost.
+     */
+    private static List<String> missing(Path trace, List<String> gives) throws Exception {
+        String held = "";
+        for (String line : Files.readAllLines(trace, StandardCharsets.UTF_8)) {
+            if (line.startsWith("P " + GUEST + " ")) {
+                held = " " + line;
+            }
+        }
+        List<String> out = new ArrayList<>();
+        for (String give : gives) {
+            if (!held.contains("=" + give.substring(0, give.indexOf(' ')) + ":")) {
+                out.add(give);
+            }
+        }
+        return out;
     }
 
     static String use(int tick, int x, int y, int z) {
@@ -184,16 +238,25 @@ public final class Bridge125Host {
             }
         }
         List<TraceRecord> hostTrace = TraceRecord.read(host.dir.resolve("trace.txt"));
-        TraceRecord seen = TraceRecord.labelled(TraceRecord.read(guest.dir.resolve("trace.txt")), "final");
-        TraceRecord truth = seen == null ? null : TraceRecord.nearest(hostTrace, seen.time(), GUEST);
+        java.util.function.BiPredicate<TraceRecord, TraceRecord> same = (a, b) -> a.blocks().equals(b.blocks())
+                && (play.clientCopies() ? a.blockEntities().equals(b.blockEntities())
+                        : a.blockEntities().keySet().equals(b.blockEntities().keySet()));
+        TraceRecord seen = null;
+        TraceRecord truth = null;
+        for (TraceRecord record : TraceRecord.read(guest.dir.resolve("trace.txt"))) {
+            if (record.label().equals("final") && truth == null) {
+                seen = record;
+                truth = TraceRecord.settled(hostTrace, record, GUEST, SETTLE, same);
+            }
+        }
         if (seen == null || truth == null) {
-            failures.add("no final trace of the guest, or no host record after it");
+            failures.add("no final trace of the guest with host records settled around it (" + SETTLE + " ticks)");
         } else {
+            System.out.println("bridge125 host: the guest's view at " + seen.time() + " against the host's at "
+                    + truth.time());
             expect(seen.blocks().equals(truth.blocks()), "the guest sees the host's blocks");
-            boolean same = play.clientCopies() ? seen.blockEntities().equals(truth.blockEntities())
-                    : seen.blockEntities().keySet().equals(truth.blockEntities().keySet());
-            expect(same, "the guest sees the host's block entities: " + seen.blockEntities() + " vs "
-                    + truth.blockEntities());
+            expect(same.test(seen, truth), "the guest sees the host's block entities: " + seen.blockEntities()
+                    + " vs " + truth.blockEntities());
         }
         play.check(in, host.game.resolve("saves/world"), guestLoader, s, this::expect);
     }
@@ -222,10 +285,13 @@ public final class Bridge125Host {
         return fallback;
     }
 
+    /** How far from where the guest stood a spot may be: the guest finds its way within 16 blocks. */
+    static final int REACH = 16;
+
     /**
-     * Where the scene plays, read from the host's save: a block {@code x z} near the guest whose ground
-     * ({@code ground}) is level with the ground the guest stood on and flat with the blocks two east and two
-     * west, with room above each.
+     * Where the scene plays, read from the host's save: the block {@code x z} nearest the guest along ground
+     * level with the ground it stood on (so it walks there: {@link #REACH}), whose ground ({@code ground}) is
+     * flat with the blocks two east and two west, with room above each.
      */
     record Spot(int x, int ground, int z) {
         static Spot find(AcceptInputs in, Path world, double[] at) throws Exception {
@@ -235,23 +301,30 @@ public final class Bridge125Host {
                 Method block = type.getMethod("block", int.class, int.class, int.class);
                 int cx = (int) Math.floor(at[0]);
                 int cz = (int) Math.floor(at[2]);
-                for (int r = 0; r <= 8; r++) {
-                    for (int dx = -r; dx <= r; dx++) {
-                        for (int dz = -r; dz <= r; dz++) {
-                            if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
-                                continue;
-                            }
-                            int x = cx + dx;
-                            int z = cz + dz;
-                            int ground = ground(block, region, x, z);
-                            // level with the ground the guest stood on, so it walks there without a climb
-                            boolean flat = ground > 0 && ground == (int) Math.floor(at[1]) - 1;
-                            for (int ox = -2; ox <= 2 && flat; ox++) {
-                                flat = ground(block, region, x + ox, z) == ground;
-                            }
-                            if (flat) {
-                                return new Spot(x, ground, z);
-                            }
+                int level = (int) Math.floor(at[1]) - 1;
+                // nearest first along level ground from where the guest stood: the guest walks there without a climb
+                java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+                java.util.Set<Long> seen = new java.util.HashSet<>();
+                queue.add(new int[] {cx, cz});
+                seen.add(((long) cx << 32) ^ (cz & 0xFFFFFFFFL));
+                while (!queue.isEmpty()) {
+                    int[] cell = queue.poll();
+                    int x = cell[0];
+                    int z = cell[1];
+                    boolean flat = ground(block, region, x, z, false) == level;
+                    for (int ox = -2; ox <= 2 && flat; ox++) {
+                        flat = ground(block, region, x + ox, z, false) == level;
+                    }
+                    if (flat) {
+                        return new Spot(x, level, z);
+                    }
+                    for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                        int nx = x + d[0];
+                        int nz = z + d[1];
+                        boolean near = Math.abs(nx - cx) <= REACH && Math.abs(nz - cz) <= REACH;
+                        if (near && seen.add(((long) nx << 32) ^ (nz & 0xFFFFFFFFL))
+                                && ground(block, region, nx, nz, true) == level) {
+                            queue.add(new int[] {nx, nz});
                         }
                     }
                 }
@@ -259,12 +332,16 @@ public final class Bridge125Host {
             throw new IllegalStateException("no flat ground near " + at[0] + " " + at[2]);
         }
 
-        /** The top block of a column when it is solid ground with two air blocks above it, else -1. */
-        private static int ground(Method block, Object region, int x, int z) throws Exception {
+        /**
+         * The top block of a column when it is solid ground with two air blocks above it, else -1; with
+         * {@code covered}, also under tall grass, flowers, mushrooms or a snow layer, which the guest walks through.
+         */
+        private static int ground(Method block, Object region, int x, int z, boolean covered) throws Exception {
             for (int y = 126; y > 1; y--) {
                 int id = (Integer) block.invoke(region, x, y, z);
-                if (id != 0) {
-                    boolean solid = id == 1 || id == 2 || id == 3 || id == 12 || id == 13 || id == 24;
+                boolean cover = covered && (id == 31 || id == 32 || (id >= 37 && id <= 40) || id == 78);
+                if (id != 0 && !cover) {
+                    boolean solid = id == 1 || id == 2 || id == 3 || id == 12 || id == 13 || id == 24 || id == 82;
                     return solid ? y : -1;
                 }
             }

@@ -73,6 +73,41 @@ record TraceRecord(String label, long time, String blocks, Map<String, String> b
         return last;
     }
 
+    /**
+     * The host record a guest's record {@code seen} is compared with, once the host's world held still around it:
+     * the first record at or after {@code seen}'s time, when it and each record back to the last one at least
+     * {@code lag} ticks before {@code seen} agree by {@code same}. A change the host made in that window may not have
+     * reached the guest yet, so no record is settled for {@code seen} and this answers {@code null}.
+     */
+    static TraceRecord settled(List<TraceRecord> records, TraceRecord seen, String player, long lag,
+            java.util.function.BiPredicate<TraceRecord, TraceRecord> same) {
+        TraceRecord before = null;
+        List<TraceRecord> window = new ArrayList<>();
+        for (TraceRecord record : records) {
+            if (!record.inventories.containsKey(player)) {
+                continue;
+            }
+            if (record.time <= seen.time - lag) {
+                before = record;
+                window.clear();
+            } else {
+                window.add(record);
+                if (record.time >= seen.time) {
+                    break;
+                }
+            }
+        }
+        if (before == null || window.isEmpty() || window.get(window.size() - 1).time < seen.time) {
+            return null;
+        }
+        for (TraceRecord record : window) {
+            if (!same.test(before, record)) {
+                return null;
+            }
+        }
+        return window.get(window.size() - 1);
+    }
+
     /** One record of {@code records} with {@code label}, or {@code null}. */
     static TraceRecord labelled(List<TraceRecord> records, String label) {
         return records.stream().filter(r -> r.label.equals(label)).findFirst().orElse(null);
