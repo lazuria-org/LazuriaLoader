@@ -172,6 +172,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkReads.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkWrites.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassShape.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicAir.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
@@ -675,6 +676,13 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkWrites.java"
 methods = [
     "made",
+]
+
+[responsibility.blocks.air-slot]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicAir.java"
+methods = [
+    "emptiesAir",
 ]
 
 [responsibility.classes.replaced-wideners]

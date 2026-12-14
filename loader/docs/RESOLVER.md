@@ -220,6 +220,11 @@ the chunk with, and a high byte array of the loader's; when the generator
 returns the chunk, its blocks go into StationAPI's store, a wide id by its full
 number (`ChunkWrites`). A chunk with its own arrays keeps them.
 
+**Slot 0 of the game's block table holds StationAPI's air.** StationAPI's
+flattened chunks look the air up there whenever a block is set to 0. A classic
+mod's store of null there (Single Player Commands empties it as a player
+starts) is taken out of the mod's code (`ClassicAir`).
+
 Not built: carrying a MangoPack world saved without StationAPI into
 StationAPI's store. Its high bytes are under Mango's own chunk tag, which
 StationAPI's conversion does not read.

@@ -276,6 +276,33 @@ public final class CompatTests {
         check(ChunkWrites.patch(plain) == 0, "a class that is no chunk source was patched");
     }
 
+    public static void testAClassicModLeavesStationsAirInTheBlockTable() throws Exception {
+        String block = "net/minecraft/unmapped/C_81592558";
+        ClassNode node = new ClassNode();
+        node.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "PlayerHelper", null, "java/lang/Object", null);
+        // Block.BY_ID[0] = null; Block.BY_ID[1] = null
+        MethodNode init = method(0, "()V", 1,
+                new FieldInsnNode(Opcodes.GETSTATIC, block, "f_44428008", "[L" + block + ";"),
+                new InsnNode(Opcodes.ICONST_0), new InsnNode(Opcodes.ACONST_NULL), new InsnNode(Opcodes.AASTORE),
+                new FieldInsnNode(Opcodes.GETSTATIC, block, "f_44428008", "[L" + block + ";"),
+                new InsnNode(Opcodes.ICONST_1), new InsnNode(Opcodes.ACONST_NULL), new InsnNode(Opcodes.AASTORE),
+                new InsnNode(Opcodes.RETURN));
+        node.methods.add(init);
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        byte[] bytes = writer.toByteArray();
+        check(ClassicAir.applies(bytes), "the class names the block table");
+        ClassNode patched = new ClassNode();
+        new org.objectweb.asm.ClassReader(ClassicAir.patch(bytes)).accept(patched, 0);
+        List<Integer> ops = new ArrayList<>();
+        for (AbstractInsnNode insn : patched.methods.get(0).instructions) {
+            ops.add(insn.getOpcode());
+        }
+        check(ops.equals(Arrays.asList(Opcodes.GETSTATIC, Opcodes.ICONST_1, Opcodes.ACONST_NULL, Opcodes.AASTORE,
+                Opcodes.RETURN)), "ops " + ops);
+        check(ClassicAir.patch(ClassicAir.patch(bytes)) == null, "a class without the store was patched");
+    }
+
     private static List<String> calls(MethodNode method) {
         List<String> out = new ArrayList<>();
         for (AbstractInsnNode insn : method.instructions) {
