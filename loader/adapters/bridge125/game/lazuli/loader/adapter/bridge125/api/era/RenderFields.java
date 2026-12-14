@@ -6,8 +6,8 @@ import net.minecraft.client.render.block.BlockRenderer;
 /**
  * Renderer fields 1.2.5 makes public and Beta keeps private, so a 1.2.5 read or write goes through
  * the loader's accessors: {@code RenderBlocks.uvRotate*}, which a mod sets to turn a face's texture
- * (Beta's pistons use the same rotations), {@code overrideBlockTexture}, and the world renderer's
- * texture manager.
+ * (Beta's pistons use the same rotations), {@code overrideBlockTexture}, the world renderer's
+ * texture manager, and a particle's sprite.
  */
 public final class RenderFields {
     private RenderFields() {
@@ -72,5 +72,14 @@ public final class RenderFields {
 
     public static void bottom(BlockRenderer renderer, int rotation) {
         Access.block_renderer_bottom_set(renderer, rotation);
+    }
+
+    /** 1.2.5's {@code EntityFX.setParticleTextureIndex}: Beta has the particle's sprite field, protected, and no setter. */
+    public static void sprite(net.minecraft.client.entity.particle.Particle particle, int sprite) {
+        Access.particle_sprite_set(particle, sprite);
+    }
+
+    public static void spriteSuper(net.minecraft.client.entity.particle.Particle particle, int sprite) {
+        sprite(particle, sprite);
     }
 }

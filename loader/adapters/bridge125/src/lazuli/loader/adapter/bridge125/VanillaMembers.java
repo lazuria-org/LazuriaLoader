@@ -53,6 +53,8 @@ final class VanillaMembers {
         redirects.put("vl.l I", "RenderFields.bottom");
         redirects.put("vl.d I", "RenderFields.forcedSprite");
         redirects.put("l.j Laaw;", "RenderFields.textures");
+        // a particle's sprite: 1.2.5's setter of a field Beta keeps protected
+        redirects.put("rt.c(I)V", "RenderFields.sprite");
         redirects.put("ahg.a(Laan;)I", "BlockEntities.fuelTime");
         // 1.2.5's light map values and colours drawn as Beta draws light (api/era/Lights, Tesselators)
         redirects.put("adz.b(I)V", "Tesselators.brightness");

@@ -874,5 +874,8 @@ access block-renderer.bottom client
 access block-renderer.forced-sprite client
   field net/minecraft/client/render/block/BlockRenderer#forcedSprite
 
+access particle.sprite client
+  field net/minecraft/client/entity/particle/Particle#sprite
+
 access world-renderer.textures client
   field net/minecraft/client/render/world/WorldRenderer#textureManager

@@ -176,6 +176,7 @@ Redirected game members (`Era125Members`):
 | `IBlockAccess.getLightBrightnessForSkyBlocks(x, y, z, least)`, `Block.getMixedBrightnessForBlock`, `getAmbientOcclusionLightValue`, Forge's `getLightValue(world, x, y, z)` | Beta's light level of the place in both halves of the packed value; 0.2 beside a solid block, else 1; the block's override, else its light (`Lights`) |
 | `World.updateAllLightTypes(x, y, z)`, `getHeight()` | Beta's sky (where the world has one) and block light updates at the place; 128 |
 | `RenderBlocks.overrideBlockTexture`, `RenderGlobal.renderEngine`, `TileEntityFurnace.getItemBurnTime(stack)` | the loader's accessors (`RenderFields`, `BlockEntities`) |
+| `EntityFX.setParticleTextureIndex(sprite)` | Beta's particle sprite field, which Beta keeps protected and sets with no method (`RenderFields`) |
 | Forge's `Item.setNoRepair()`, `isRepairable()` | nothing: Beta's crafting grid repairs no item, so an override is not refused |
 | `new ModelRenderer(...)`, a class extending it, `setTextureSize`, `setTextureOffset`, `addBox(...)` returning the part, `addChild` | the bridge's `ModelPiece`, a Beta model part with 1.2.5's many boxes, any texture size and child parts drawn with it; each box has the faces of Beta's box with texture coordinates scaled to the part's texture. On a part Beta built (a Beta model's), these members stop the game, naming it |
 
