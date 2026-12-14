@@ -28,17 +28,20 @@ public final class StationReserved {
 
     /** Listens at the block and item constructors when the plan reserves classic numbers. */
     public static void listen(AdapterContext context) {
-        if (!BLOCKS.isEmpty()) {
+        if (!BLOCKS.isEmpty() || !ITEMS.isEmpty()) {
+            // a block's item takes its block's number: a block StationAPI numbers skips the reserved items' too
+            Set<Integer> both = new TreeSet<>(BLOCKS);
+            both.addAll(ITEMS);
             context.events().on("registry.block-id", 10, e -> {
                 if ((Integer) e.arg(0) == AUTO_BLOCK) {
-                    e.result(next("BlockRegistry", BLOCKS));
+                    e.result(nextUnreserved("BlockRegistry", both));
                 }
             });
         }
         if (!ITEMS.isEmpty()) {
             context.events().on("registry.item-id", 10, e -> {
                 if ((Integer) e.arg(0) == AUTO_ITEM) {
-                    e.result(next("ItemRegistry", ITEMS) - 256);
+                    e.result(nextUnreserved("ItemRegistry", ITEMS) - 256);
                 }
             });
         }
@@ -50,7 +53,7 @@ public final class StationReserved {
     }
 
     /** The registry's next number that it holds no entry at and the plan does not reserve. */
-    private static int next(String registry, Set<Integer> reserved) {
+    private static int nextUnreserved(String registry, Set<Integer> reserved) {
         try {
             ClassLoader loader = Thread.currentThread().getContextClassLoader();
             Object instance = Class.forName(API + registry, true, loader).getField("INSTANCE").get(null);

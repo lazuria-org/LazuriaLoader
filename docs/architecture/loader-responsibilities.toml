@@ -760,6 +760,13 @@ methods = [
     "relax",
 ]
 
+[responsibility.ids.station-around-reserved]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationReserved.java"
+methods = [
+    "nextUnreserved",
+]
+
 [responsibility.ids.era125-choice]
 owner = "bridge125"
 file = "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Ids.java"
