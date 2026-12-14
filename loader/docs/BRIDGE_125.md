@@ -116,6 +116,10 @@ Redirected game members (`Era125Members`):
 | Forge's `World.isBlockSolidOnSide(x, y, z, side)`, `Block.isBlockSolidOnSide(world, ...)` | no block is solid nowhere; else the block's override, else Forge's default: the block's `isBlockNormalCube` override, else Beta's normal-cube test (opaque material, full cube) |
 | Forge's `Block.getTileEntity(metadata)`, `BlockContainer.getBlockEntity(metadata)` | the block's override; a block with a block entity makes one through its `getBlockEntity(metadata)`, else Beta's `createBlockEntity()` |
 | Forge's `Item.onItemUseFirst(...)` called by a mod | the item's override, else Forge's default, false |
+| `ItemStack.damageItem(amount, living)` | Beta's `takeDamageAndBreak(amount, entity)` (Beta has no unbreaking enchantment, nor break particles and sound) |
+| `IBlockAccess.isAirBlock(x, y, z)` | no block there, as Beta's `World.isAir` answers |
+| `Block.dropBlockAsItem(world, x, y, z, metadata, fortune)`, `dropBlockAsItemWithChance(..., chance, fortune)` | Beta's drop; a fortune other than 0 stops the game, naming the block (Beta has no fortune) |
+| `EntityPlayer.canPlayerEdit(x, y, z)` | true, as 1.2.5 answers for any player and Beta has no such check |
 | `TileEntity.updateContainingBlockInfo()`, `TileEntityChest.checkForAdjacentChests()` | nothing: Beta's block entities cache no block, and Beta's chest finds its neighbours as it is drawn |
 | `TileEntityChest.numUsingPlayers` read | 0: Beta counts no viewers, and in single player the player acting has no chest open. A write is refused |
 | `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received |
@@ -129,6 +133,7 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | `Item.onItemUseFirst(stack, player, world, x, y, z, side)` overridden by a mod item | first in `ClientPlayerInteractionManager.useBlock` (single player's right click on a block); true ends the click |
 | `TileEntity.receiveClientEvent(a, b)` overridden by a mod block entity | a block event at its block (`World.playNoteAt`), from `BlockWithBlockEntity` |
 | `GuiContainer.drawGuiContainerBackgroundLayer(partial, mouseX, mouseY)` overridden by a mod menu screen | Beta's `renderMenuBackground(partial)`, which the bridge adds to the mod class, with the mouse position Beta's `render` began with (`OverrideAdapters`) |
+| `Block.idDropped(metadata, random, fortune)` overridden by a mod block | Beta's `getDropItem(metadata, random)`, which the bridge adds to the mod class, with a fortune of 0 (Beta has no fortune); a `super` call of the 1.2.5 method is refused |
 
 Lifecycle: at `mod.init` each mod class is constructed, each of its static fields marked
 `@SidedProxy` gets a new instance of the field's `clientSide` class, and its `load()` runs,

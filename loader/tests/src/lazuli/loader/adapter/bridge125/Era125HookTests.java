@@ -48,7 +48,8 @@ public final class Era125HookTests {
         }
         check(calls.equals(new TreeSet<>(Arrays.asList("Blocks.solidOnSide", "Blocks.tileEntity",
                 "BlockEntities.viewers", "BlockEntities.forgetBlock", "BlockEntities.findNeighbours", "ModelPiece.<init>",
-                "Pieces.setTextureSize", "Pieces.addBox"))), "the 1.2.5 members go to the bridge: " + calls);
+                "Pieces.setTextureSize", "Pieces.addBox", "Blocks.isAir", "ItemStacks.takeDamageAndBreak",
+                "Players.canUseItemOn", "Blocks.dropItems"))), "the 1.2.5 members go to the bridge: " + calls);
         check(built.equals(Collections.singleton(Era125Members.PIECE)), "a 1.2.5 model part is the bridge's: " + built);
         ClassLoader game = Bridge125Tests.client(result.entries);
         Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
@@ -134,6 +135,23 @@ public final class Era125HookTests {
             adapted |= m.name.equals(beta) && m.desc.equals("(F)V");
         }
         check(adapted, "Beta's renderMenuBackground(float) calls it");
+        ClassWriter drops = writer("DropBlock", "pb");
+        MethodVisitor drop = drops.visitMethod(Opcodes.ACC_PUBLIC, "a", "(ILjava/util/Random;I)I", null, null);
+        drop.visitCode();
+        drop.visitInsn(Opcodes.ICONST_4);
+        end(drop, Opcodes.IRETURN);
+        drops.visitEnd();
+        classes.clear();
+        classes.put("DropBlock.class", drops.toByteArray());
+        result = translate(classes);
+        String betaDrop = Bridge125Tests.mappings("clientOfficial").mapMethod("intermediary",
+                "net/minecraft/unmapped/C_81592558", "m_78174230", "(ILjava/util/Random;)I");
+        boolean dropAdapted = false;
+        for (MethodNode m : Bridge125Tests.fullNode(result.entries.get("DropBlock.class")).methods) {
+            dropAdapted |= m.name.equals(betaDrop) && m.desc.equals("(ILjava/util/Random;)I");
+        }
+        check(result.problems.isEmpty() && dropAdapted, "Beta's getDropItem calls 1.2.5's with fortune 0: "
+                + result.problems);
         ClassWriter item = writer("NamedItem", "yr");
         MethodVisitor name = item.visitMethod(Opcodes.ACC_PUBLIC, "d", "(Laan;)Ljava/lang/String;", null, null);
         name.visitCode();
@@ -237,6 +255,30 @@ public final class Era125HookTests {
         forget.visitVarInsn(Opcodes.ALOAD, 0);
         forget.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "hb", "g", "()V", false);
         end(forget, Opcodes.RETURN);
+        MethodVisitor shapes = method(cw, "shapes", "(Lali;Laan;Lacq;Lyw;Lpb;Lxd;)V");
+        shapes.visitVarInsn(Opcodes.ALOAD, 0);
+        for (int i = 0; i < 3; i++) {
+            shapes.visitInsn(Opcodes.ICONST_0);
+        }
+        shapes.visitMethodInsn(Opcodes.INVOKEINTERFACE, "ali", "i", "(III)Z", true);
+        shapes.visitInsn(Opcodes.POP);
+        shapes.visitVarInsn(Opcodes.ALOAD, 1);
+        shapes.visitInsn(Opcodes.ICONST_1);
+        shapes.visitVarInsn(Opcodes.ALOAD, 2);
+        shapes.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "aan", "a", "(ILacq;)V", false);
+        shapes.visitVarInsn(Opcodes.ALOAD, 3);
+        for (int i = 0; i < 3; i++) {
+            shapes.visitInsn(Opcodes.ICONST_0);
+        }
+        shapes.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "yw", "e", "(III)Z", false);
+        shapes.visitInsn(Opcodes.POP);
+        shapes.visitVarInsn(Opcodes.ALOAD, 4);
+        shapes.visitVarInsn(Opcodes.ALOAD, 5);
+        for (int i = 0; i < 5; i++) {
+            shapes.visitInsn(Opcodes.ICONST_0);
+        }
+        shapes.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "pb", "a", "(Lxd;IIIII)V", false);
+        end(shapes, Opcodes.RETURN);
         MethodVisitor part = method(cw, "part", "()Lqp;");
         part.visitTypeInsn(Opcodes.NEW, "qp");
         part.visitInsn(Opcodes.DUP);

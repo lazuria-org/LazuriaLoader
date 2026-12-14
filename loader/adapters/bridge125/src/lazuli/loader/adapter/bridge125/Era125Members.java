@@ -71,6 +71,12 @@ final class Era125Members {
         REDIRECTS.put("pb.getTileEntity(I)Lkw;", "Blocks.tileEntity");
         REDIRECTS.put("agy.getBlockEntity(I)Lkw;", "Blocks.blockEntity");
         REDIRECTS.put("yr.onItemUseFirst(Laan;Lyw;Lxd;IIII)Z", "Items.useFirst");
+        // 1.2.5 members whose meaning Beta has under another shape
+        REDIRECTS.put("aan.a(ILacq;)V", "ItemStacks.takeDamageAndBreak");
+        REDIRECTS.put("ali.i(III)Z", "Blocks.isAir");
+        REDIRECTS.put("pb.a(Lxd;IIIII)V", "Blocks.dropItems");
+        REDIRECTS.put("pb.a(Lxd;IIIIFI)V", "Blocks.dropItems");
+        REDIRECTS.put("yw.e(III)Z", "Players.canUseItemOn");
         // 1.2.5 block entity state Beta does not keep: its block cache, a chest's neighbours and viewers
         REDIRECTS.put("kw.b()V", "BlockEntities.forgetBlock");
         REDIRECTS.put("hb.g()V", "BlockEntities.findNeighbours");

@@ -102,4 +102,12 @@ public final class ItemStacks {
         NbtCompound y = nbt(b);
         return x == null ? y == null : y != null && Nbts.equal(x, y);
     }
+
+    /**
+     * 1.2.5's {@code damageItem(amount, living)}: Beta's {@code takeDamageAndBreak}, which takes any entity. Beta
+     * has no unbreaking enchantment, and a broken stack makes no particles or sound there.
+     */
+    public static void takeDamageAndBreak(ItemStack stack, int amount, net.minecraft.entity.mob.MobEntity living) {
+        stack.takeDamageAndBreak(amount, living);
+    }
 }

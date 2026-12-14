@@ -7,6 +7,7 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 
 /**
  * Mod methods overriding a 1.2.5 game method Beta lacks, which Beta's code would never call. Each is
@@ -14,18 +15,25 @@ import org.objectweb.asm.Opcodes;
  * Beta has no form of; any other is refused by the reference check.
  *
  * <ul>
- *   <li>{@code GuiContainer.drawGuiContainerBackgroundLayer(partial, mouseX, mouseY)} (1.2.5): the mod
- *       class gets Beta's {@code renderMenuBackground(partial)}, which calls it with the mouse
- *       position Beta's menu screen had when it began drawing ({@code api/era/Screens}).
+ *   <li>A 1.2.5 method whose Beta form takes fewer arguments ({@link #ADAPTED}): the mod class gets
+ *       the Beta method, which calls the mod's with the missing arguments: for
+ *       {@code GuiContainer.drawGuiContainerBackgroundLayer(partial, mouseX, mouseY)} the mouse
+ *       position Beta's menu screen had when it began drawing ({@code api/era/Screens}), for
+ *       {@code Block.idDropped(metadata, random, fortune)} a fortune of 0 (Beta has no fortune).
  *   <li>{@code TileEntity.receiveClientEvent(a, b)}: Beta's block with a block entity hands a block
  *       event to it ({@link ForgeSites}).
  * </ul>
  */
 final class OverrideAdapters {
     private static final String U = "net/minecraft/unmapped/";
-    /** 1.2.5's menu screen and its background method, by 1.2.5 name and descriptor. */
-    private static final String MENU = "gb";
-    private static final String BACKGROUND = "a(FII)V";
+
+    /**
+     * {1.2.5 class, 1.2.5 method, Beta class (intermediary), Beta method (intermediary), Beta
+     * descriptor (intermediary), what fills the arguments Beta lacks}.
+     */
+    private static final String[][] ADAPTED = {
+        {"gb", "a(FII)V", U + "C_87711245", "m_98661498", "(F)V", "mouse"},
+        {"pb", "a(ILjava/util/Random;I)I", U + "C_81592558", "m_78174230", "(ILjava/util/Random;)I", "zero"}};
 
     /**
      * 1.2.5 methods (declaring class, name, descriptor) whose override Beta never needs: 1.2.5 calls
@@ -36,20 +44,32 @@ final class OverrideAdapters {
     private static final Set<String> UNUSED = new HashSet<>(Arrays.asList("io.b(I)Laan;", "yr.f(Laan;)Lfo;",
             "yr.e(Laan;)Z", "yr.b()I", "yr.k()Z"));
 
+    /** 1.2.5 methods whose override the bridge's helper calls by name: {@code IInventory.openChest}, {@code closeChest}. */
+    private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V"));
+
     private OverrideAdapters() {
     }
 
     /** Whether Beta reaches a mod class's override of this 1.2.5 method, or does not need to. */
     static boolean covered(Era125Names names, String type, String name, String desc) {
         String member = name + desc;
-        return member.equals(BACKGROUND) && Era125Members.descends(names, type, MENU, 0)
+        return adapter(names, type, member) != null
                 || member.equals("b(II)V") && Era125Members.descends(names, type, Era125Members.TILE_ENTITY, 0)
                 || unused(names, type, member, 0);
     }
 
-    /** Whether a parent declares the member as one Beta does not need or the bridge's helper calls by name. */
+    private static String[] adapter(Era125Names names, String type, String member) {
+        for (String[] row : ADAPTED) {
+            if (row[1].equals(member) && Era125Members.descends(names, type, row[0], 0)) {
+                return row;
+            }
+        }
+        return null;
+    }
+
+    /** Whether a parent declares the member as one Beta does not need or a bridge helper calls by name. */
     private static boolean unused(Era125Names names, String type, String member, int depth) {
-        if (UNUSED.contains(type + "." + member) || Era125Members.redirects().contains(type + "." + member)) {
+        if (UNUSED.contains(type + "." + member) || CALLED.contains(type + "." + member)) {
             return true;
         }
         for (String parent : depth > 64 ? java.util.Collections.<String>emptyList() : names.parents(type)) {
@@ -61,31 +81,58 @@ final class OverrideAdapters {
     }
 
     /**
-     * Wraps the remapped class's writer: a menu screen declaring 1.2.5's background method gets Beta's
-     * {@code renderMenuBackground(float)} calling it. {@code bytes} is the class in 1.2.5 names.
+     * Wraps the remapped class's writer: for each adapted 1.2.5 method the class declares, the Beta
+     * method that calls it. {@code bytes} is the class in 1.2.5 names.
      */
     static ClassVisitor wrap(Era125Names names, byte[] bytes, ClassVisitor next) {
-        ClassReader reader = new ClassReader(bytes);
-        String self = reader.getClassName();
-        if (!Era125Members.descends(names, self, MENU, 0) || !RuntimeMembers.declares(bytes, "a", "(FII)V", true)) {
-            return next;
+        String self = new ClassReader(bytes).getClassName();
+        ClassVisitor out = next;
+        for (String[] row : ADAPTED) {
+            int paren = row[1].indexOf('(');
+            String name = row[1].substring(0, paren);
+            String desc = row[1].substring(paren);
+            if (Era125Members.descends(names, self, row[0], 0) && RuntimeMembers.declares(bytes, name, desc, true)) {
+                out = adapt(names.runtimeClass(self), names.runtime(names.resolve(self, name, desc, true), true),
+                        names.runtime(new Era125Names.Member(row[2], row[3], row[4]), true), row[5], out);
+            }
         }
-        Era125Names.Member own = names.resolve(self, "a", "(FII)V", true);
-        String[] target = names.runtime(own, true);
-        String[] beta = names.runtime(new Era125Names.Member(U + "C_87711245", "m_98661498", "(F)V"), true);
-        String runtimeSelf = names.runtimeClass(self);
+        return out;
+    }
+
+    /** Adds Beta's method {@code beta} calling the mod's {@code target} with its own arguments and the filled ones. */
+    private static ClassVisitor adapt(String self, String[] target, String[] beta, String fill, ClassVisitor next) {
         return new ClassVisitor(Opcodes.ASM9, next) {
+            private boolean declared;
+
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] ex) {
+                declared |= name.equals(beta[1]) && desc.equals(beta[2]);
+                return super.visitMethod(access, name, desc, signature, ex);
+            }
+
             @Override
             public void visitEnd() {
+                if (declared) { // the class has a method of that name already: Beta calls that one
+                    super.visitEnd();
+                    return;
+                }
                 MethodVisitor m = super.visitMethod(Opcodes.ACC_PUBLIC, beta[1], beta[2], null, null);
                 m.visitCode();
                 m.visitVarInsn(Opcodes.ALOAD, 0);
-                m.visitVarInsn(Opcodes.FLOAD, 1);
-                m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Screens", "mouseX", "()I", false);
-                m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Screens", "mouseY", "()I", false);
-                m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, runtimeSelf, target[1], target[2], false);
-                m.visitInsn(Opcodes.RETURN);
-                m.visitMaxs(4, 2);
+                int local = 1;
+                for (Type arg : Type.getArgumentTypes(beta[2])) {
+                    m.visitVarInsn(arg.getOpcode(Opcodes.ILOAD), local);
+                    local += arg.getSize();
+                }
+                if (fill.equals("mouse")) {
+                    m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Screens", "mouseX", "()I", false);
+                    m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Screens", "mouseY", "()I", false);
+                } else {
+                    m.visitInsn(Opcodes.ICONST_0);
+                }
+                m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, self, target[1], target[2], false);
+                m.visitInsn(Type.getReturnType(beta[2]).getOpcode(Opcodes.IRETURN));
+                m.visitMaxs(local + 2, local);
                 m.visitEnd();
                 super.visitEnd();
             }

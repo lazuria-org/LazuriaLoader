@@ -66,6 +66,38 @@ public final class Blocks {
         return block.createBlockEntity();
     }
 
+    /** 1.2.5's {@code IBlockAccess.isAirBlock}: no block there, as Beta's {@code World.isAir} answers. */
+    public static boolean isAir(net.minecraft.world.WorldView view, int x, int y, int z) {
+        return view.getBlock(x, y, z) == 0;
+    }
+
+    /**
+     * 1.2.5's {@code dropBlockAsItem(world, x, y, z, metadata, fortune)}: Beta's drop. Beta has no
+     * fortune enchantment, so a fortune other than 0 stops the game rather than drop as if it were 0.
+     */
+    public static void dropItems(Block block, World world, int x, int y, int z, int metadata, int fortune) {
+        dropItems(block, world, x, y, z, metadata, 1.0F, fortune);
+    }
+
+    public static void dropItemsSuper(Block block, World world, int x, int y, int z, int metadata, int fortune) {
+        dropItems(block, world, x, y, z, metadata, 1.0F, fortune);
+    }
+
+    /** 1.2.5's {@code dropBlockAsItemWithChance(..., chance, fortune)}: Beta's, as above. */
+    public static void dropItems(Block block, World world, int x, int y, int z, int metadata, float chance,
+            int fortune) {
+        if (fortune != 0) {
+            throw new IllegalStateException("1.2.5 bridge: " + block + " drops with fortune " + fortune
+                    + ", which Beta 1.7.3 does not have");
+        }
+        block.dropItems(world, x, y, z, metadata, chance);
+    }
+
+    public static void dropItemsSuper(Block block, World world, int x, int y, int z, int metadata, float chance,
+            int fortune) {
+        dropItems(block, world, x, y, z, metadata, chance, fortune);
+    }
+
     /** {@code onAdded}'s block entity: the one for the metadata at the place. */
     public static BlockEntity placed(BlockWithBlockEntity block, World world, int x, int y, int z) {
         return blockEntity(block, world.getBlockMetadata(x, y, z));
