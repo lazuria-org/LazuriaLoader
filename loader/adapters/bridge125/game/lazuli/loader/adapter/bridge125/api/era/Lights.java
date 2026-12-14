@@ -93,6 +93,13 @@ public final class Lights {
         world.updateLight(LightType.BLOCK, x, y, z, x, y, z);
     }
 
+    /** 1.2.5's {@code World.updateLightByType(type, x, y, z)}: Beta's update of that light at the place. */
+    public static void updateLight(World world, LightType type, int x, int y, int z) {
+        if (type != LightType.SKY || !world.dimension.noSky) {
+            world.updateLight(type, x, y, z, x, y, z);
+        }
+    }
+
     /** 1.2.5's {@code getHeight()}: Beta's worlds are 128 blocks high. */
     public static int height(WorldView view) {
         return 128;

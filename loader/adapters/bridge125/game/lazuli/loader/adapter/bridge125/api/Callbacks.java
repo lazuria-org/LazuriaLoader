@@ -42,13 +42,18 @@ public final class Callbacks {
         }
     }
 
-    /** {@code client.tick}: each hooked mod's {@code onTickInGame} while a world is open. */
+    /**
+     * {@code client.tick}, while a world is open: FML's tick handlers, the mods' bound keys
+     * ({@link ModLoader#registerKey}), then each hooked mod's {@code onTickInGame}.
+     */
     public static void tick(Object client) {
         Minecraft game = (Minecraft) client;
         if (game.world == null) {
             return;
         }
         lazuli.loader.adapter.bridge125.api.era.Players.finishUses();
+        lazuli.loader.adapter.bridge125.api.fml.common.FMLCommonHandler.instance().gameTick(game.screen, game.world);
+        Keys.tick();
         float partialTick = ((TickTimer) Access.minecraft_timer(game)).partialTick;
         for (BaseMod mod : new ArrayList<>(IN_GAME)) {
             if (!mod.onTickInGame(partialTick, game)) {
@@ -57,11 +62,18 @@ public final class Callbacks {
         }
     }
 
-    /** {@code item.fuel}: for an item the furnace does not burn, the first mod's nonzero burn time. */
+    /**
+     * {@code item.fuel}: for an item the furnace does not burn, the first Forge fuel handler's burn time
+     * above 0, else the first mod's nonzero {@code addFuel}, as Forge's furnace asks them.
+     */
     public static Integer fuel(Object item, int burnTime) {
         ItemStack stack = (ItemStack) item;
         if (burnTime != 0 || stack == null) {
             return null;
+        }
+        int handled = lazuli.loader.adapter.bridge125.api.forge.ForgeHooks.fuelHandlersBurnTime(stack);
+        if (handled > 0) {
+            return handled;
         }
         for (BaseMod mod : Mods.LOADED) {
             int time = mod.addFuel(stack.id, stack.getDamage());

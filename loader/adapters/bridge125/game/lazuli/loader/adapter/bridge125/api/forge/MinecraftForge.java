@@ -186,6 +186,31 @@ public class MinecraftForge {
         return java.util.Collections.unmodifiableList(SAVE_HANDLERS);
     }
 
+    /** Asked how long the furnace burns a stack, before the mods' {@code addFuel} ({@link IFuelHandler}). */
+    public static void registerFuelHandler(IFuelHandler handler) {
+        ForgeHooks.FUEL_HANDLERS.add(handler);
+    }
+
+    /** Asked when a mod's hoe calls {@link ForgeHooks#onUseHoe}. */
+    public static void registerHoeHandler(IHoeHandler handler) {
+        ForgeHooks.HOE_HANDLERS.add(handler);
+    }
+
+    /** Asked before a player attacks or right-clicks an entity ({@link ForgeHooks#onEntityInteract}). */
+    public static void registerEntityInteractHandler(IEntityInteractHandler handler) {
+        ForgeHooks.INTERACT_HANDLERS.add(handler);
+    }
+
+    /**
+     * Forge's network entity: a mod entity Forge spawns on clients with its own spawn packet. A Lazuli
+     * host spawns entities on guests as Beta's server does, so the bridge keeps nothing and answers true;
+     * the entity's name and number come from {@code ModLoader.registerEntityID}, as with Forge.
+     */
+    public static boolean registerEntity(Class<?> entity, NetworkMod mod, int id, int trackingRange,
+            int updateFrequency, boolean sendVelocity) {
+        return true;
+    }
+
     /** Told of each stack taken from a crafting grid ({@link ForgeHooks#onTakenFromCrafting}). */
     public static void registerCraftingHandler(ICraftingHandler handler) {
         ForgeHooks.CRAFTING_HANDLERS.add(handler);

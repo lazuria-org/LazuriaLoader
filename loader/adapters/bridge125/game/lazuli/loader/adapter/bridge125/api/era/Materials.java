@@ -36,4 +36,12 @@ public final class Materials {
     public static Material requiresToolSuper(Material material) {
         return requiresTool(material);
     }
+
+    /**
+     * Forge's {@code Block.setBurnProperties(id, encouragement, flammability)}: Beta's fire's own table of
+     * how readily fire spreads to the block and burns it away, which its {@code setFlammable} fills.
+     */
+    public static void setBurn(int id, int encouragement, int flammability) {
+        Access.fire_flammable(net.minecraft.block.Block.FIRE, id, encouragement, flammability);
+    }
 }

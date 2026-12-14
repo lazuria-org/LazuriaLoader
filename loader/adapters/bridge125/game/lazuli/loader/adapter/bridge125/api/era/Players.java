@@ -115,6 +115,41 @@ public final class Players {
         return abilities;
     }
 
+    private static final Map<PlayerEntity, Object> HUNGER = new WeakHashMap<>();
+
+    /**
+     * 1.2.5's {@code EntityPlayer.getFoodStats()}: one per player, translated from the player's 1.2.5 JAR,
+     * full as a new player's. Beta has no hunger: nothing drains it and no food fills it.
+     */
+    public static synchronized Object hunger(PlayerEntity player) {
+        Object hunger = HUNGER.get(player);
+        if (hunger == null) {
+            try {
+                hunger = Vanilla.type("C_21828899").getConstructor().newInstance();
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("1.2.5 bridge: FoodStats", error);
+            }
+            HUNGER.put(player, hunger);
+        }
+        return hunger;
+    }
+
+    /** A mod's call of 1.2.5's {@code Item.onFoodEaten}: the item's override, else 1.2.5's default. */
+    public static ItemStack finishUsing(Item item, ItemStack stack, World world, PlayerEntity player) {
+        Method own = FINISH.of(item);
+        return own != null ? (ItemStack) Overrides.call(own, item, stack, world, player)
+                : finishUsingSuper(item, stack, world, player);
+    }
+
+    /** 1.2.5's default: the stack as it is; a food is eaten as Beta eats it, one of the stack healing the player. */
+    public static ItemStack finishUsingSuper(Item item, ItemStack stack, World world, PlayerEntity player) {
+        if (item instanceof net.minecraft.item.FoodItem) {
+            stack.size--;
+            player.heal(((net.minecraft.item.FoodItem) item).getHungerPoints());
+        }
+        return stack;
+    }
+
     /** 1.2.5's brewing stand menu: Beta has no brewing, so the game stops, naming it. */
     public static void openBrewingStand(PlayerEntity player, BlockEntity stand) {
         throw new IllegalStateException("1.2.5 bridge: Beta 1.7.3 has no brewing: " + stand + " opened by " + player);

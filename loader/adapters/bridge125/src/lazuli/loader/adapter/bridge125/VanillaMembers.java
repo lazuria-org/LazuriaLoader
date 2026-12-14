@@ -90,5 +90,40 @@ final class VanillaMembers {
         redirects.put("dy.getSmeltingResult(Laan;)Laan;", "Smelting.result");
         // Forge's item repair flag: Beta's crafting grid repairs nothing (api/era/Items)
         redirects.put("yr.setNoRepair()Lyr;", "Items.setNoRepair");
+        industrial(redirects);
+    }
+
+    /**
+     * The members IndustrialCraft 2 reaches: a player's hunger and status effects, a chunk's centre and
+     * biomes, a dimension's ground level, a light update of one kind, a door's placement, a huge
+     * mushroom's growth, an item's rarity and multiplayer tag, a food always eaten, the end of a food's
+     * use, a menu screen's corner, Forge's fire properties and a block entity's chunk unload.
+     */
+    private static void industrial(Map<String, String> redirects) {
+        redirects.put("yw.aF()Lne;", "Players.hunger");
+        redirects.put("acq.b(Laad;)Lalg;", "Mobs.effect");
+        redirects.put("acq.m(I)V", "Mobs.removeEffect");
+        redirects.put("sj.a()I", "Worlds.centerX");
+        redirects.put("sj.b()I", "Worlds.centerZ");
+        redirects.put("alb.h()I", "Worlds.groundLevel");
+        redirects.put("xd.c(Lwl;III)V", "Lights.updateLight");
+        redirects.put("abn.M I", "Biomes.id");
+        redirects.put("ack.a(IILrs;)Labn;", "Biomes.inChunk");
+        redirects.put("ack.m()[B", "Biomes.ofChunk");
+        redirects.put("ack.a([B)V", "Biomes.setOfChunk");
+        redirects.put("zs.a(Lxd;IIIILpb;)V", "Items.placeDoor");
+        redirects.put("ahx.c(Lxd;IIILjava/util/Random;)Z", "Items.growMushroom");
+        redirects.put("yr.f(Laan;)Lfo;", "Items.rarity");
+        redirects.put("yr.k()Z", "Items.shareTag");
+        redirects.put("amm.t()Lamm;", "Items.alwaysEdible");
+        redirects.put("amm.a(IIIF)Lamm;", "Items.foodEffect");
+        redirects.put("yr.b(Laan;Lxd;Lyw;)Laan;", "Players.finishUsing");
+        redirects.put("gb.e I", "Screens.left");
+        redirects.put("gb.f I", "Screens.top");
+        redirects.put("pb.setBurnProperties(III)V", "Materials.setBurn");
+        redirects.put("kw.onChunkUnload()V", "BlockEntities.chunkUnload");
+        redirects.put("pb.isGenMineableReplaceable(Lxd;III)Z", "Blocks.genMineable");
+        redirects.put("da.a F", "Items.miningSpeed");
+        redirects.put("da.bV I", "Items.attackDamage");
     }
 }

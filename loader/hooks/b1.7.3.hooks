@@ -859,6 +859,24 @@ access material.flammable client
 access material.requires-tool client
   virtual net/minecraft/block/material/Material#setRequiresTool()Lnet/minecraft/block/material/Material;
 
+# A 1.2.5 menu screen's corner (guiLeft, guiTop) from its size, protected on Beta (bridge125 api/era/Screens)
+access menu-screen.width client
+  field net/minecraft/client/gui/screen/inventory/menu/InventoryMenuScreen#backgroundWidth
+
+access menu-screen.height client
+  field net/minecraft/client/gui/screen/inventory/menu/InventoryMenuScreen#backgroundHeight
+
+# A 1.2.5 tool's mining speed and damage, which its subclass sets, private on Beta (bridge125 api/era/Items)
+access tool.mining-speed client
+  field net/minecraft/item/ToolItem#miningSpeed
+
+access tool.attack-damage client
+  field net/minecraft/item/ToolItem#attackDamage
+
+# Forge's Block.setBurnProperties: how fire spreads to and burns a block, private on Beta (bridge125 api/era/Materials)
+access fire.flammable client
+  virtual net/minecraft/block/FireBlock#setFlammable(III)V
+
 # A 1.2.5 mod sets the face rotations of the block renderer, private on Beta (bridge125 api/era/RenderFields)
 access block-renderer.north client
   field net/minecraft/client/render/block/BlockRenderer#northFaceRotation

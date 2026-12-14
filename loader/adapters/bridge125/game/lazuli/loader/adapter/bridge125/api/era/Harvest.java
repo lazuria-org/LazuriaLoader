@@ -216,6 +216,35 @@ public final class Harvest {
         return false;
     }
 
+    /**
+     * Forge's {@code ForgeHooks.toolClasses} ({@code true}) or {@code toolHarvestLevels}, which a mod reads
+     * by reflection: a live view in Forge's shape, item to {@code [tool class, level]}, and
+     * {@code [block id, metadata, tool class]} to the level.
+     */
+    public static Map<Object, Object> forgeView(boolean tools) {
+        return new java.util.AbstractMap<Object, Object>() {
+            @Override
+            public Set<Map.Entry<Object, Object>> entrySet() {
+                vanilla();
+                Map<Object, Object> now = new HashMap<>();
+                synchronized (Harvest.class) {
+                    if (tools) {
+                        for (Map.Entry<Integer, Object[]> e : TOOLS.entrySet()) {
+                            now.put(Item.BY_ID[e.getKey()], java.util.Arrays.asList(e.getValue()));
+                        }
+                    } else {
+                        for (Map.Entry<String, Integer> e : LEVELS.entrySet()) {
+                            String[] key = e.getKey().split(":", 3);
+                            now.put(java.util.Arrays.asList(Integer.valueOf(key[0]), Integer.valueOf(key[1]), key[2]),
+                                    e.getValue());
+                        }
+                    }
+                }
+                return now.entrySet();
+            }
+        };
+    }
+
     /** Beta's tools with Forge's classes and levels, once, before the first question or change. */
     private static synchronized void vanilla() {
         if (vanilla) {

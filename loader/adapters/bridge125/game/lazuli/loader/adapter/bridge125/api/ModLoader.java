@@ -39,6 +39,33 @@ public final class ModLoader {
     }
 
     /** Ticks the mod's {@code onTickInGame} once per game tick while a world is open ({@code useClock}). */
+    /** The mod hears of the key in its {@code keyboardEvent}, at each press, or each tick held with {@code repeat}. */
+    public static void registerKey(BaseMod mod, net.minecraft.client.options.KeyBinding binding, boolean repeat) {
+        Keys.register(mod, binding, repeat);
+    }
+
+    /** The sprite index of worn armor drawn from {@code /armor/<name>_1.png} and {@code _2.png}. */
+    public static int addArmor(String name) {
+        return lazuli.loader.adapter.bridge125.api.era.Armors.addVariant(name);
+    }
+
+    /** A field of a class by its index or name, as FML's reflection helper reads it ({@code PrivateFields}). */
+    public static Object getPrivateValue(Class<?> type, Object instance, int index) {
+        return lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields.getPrivateValue(type, instance, index);
+    }
+
+    public static Object getPrivateValue(Class<?> type, Object instance, String name) {
+        return lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields.getPrivateValue(type, instance, name);
+    }
+
+    public static void setPrivateValue(Class<?> type, Object instance, int index, Object value) {
+        lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields.setPrivateValue(type, instance, index, value);
+    }
+
+    public static void setPrivateValue(Class<?> type, Object instance, String name, Object value) {
+        lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields.setPrivateValue(type, instance, name, value);
+    }
+
     public static void setInGameHook(BaseMod mod, boolean enable, boolean useClock) {
         Callbacks.inGame(mod, enable, useClock);
     }

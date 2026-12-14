@@ -64,18 +64,21 @@ public final class PrivateFields {
 
     /**
      * A 1.2.5 mod's {@code type.getDeclaredFields()}: on a game class with a table, its 1.2.5 fields in
-     * 1.2.5's order, each the Beta field of the same meaning, {@code null} where Beta has none.
+     * 1.2.5's order, each the Beta field of the same meaning; those Beta has none of are left out, as a
+     * mod walks the array (an index into it is {@code getPrivateValue}'s, which keeps 1.2.5's).
      */
     public static synchronized Field[] getDeclaredFields(Class<?> type) {
         List<String[]> fields = FIELDS.get(type.getName().replace('.', '/'));
         if (fields == null) {
             return type.getDeclaredFields();
         }
-        Field[] out = new Field[fields.size()];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = fields.get(i)[1] == null ? null : field(type, i, null);
+        List<Field> out = new ArrayList<>();
+        for (int i = 0; i < fields.size(); i++) {
+            if (fields.get(i)[1] != null) {
+                out.add(field(type, i, null));
+            }
         }
-        return out;
+        return out.toArray(new Field[0]);
     }
 
     /** A 1.2.5 mod's {@code type.getDeclaredField(name)}: by its 1.2.5 name on a game class with a table. */

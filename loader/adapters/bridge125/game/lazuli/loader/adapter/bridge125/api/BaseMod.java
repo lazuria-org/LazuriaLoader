@@ -37,6 +37,19 @@ public abstract class BaseMod implements lazuli.loader.adapter.bridge125.api.fml
     public void serverDisconnect() {
     }
 
+    /** Told of a key the mod bound with {@code ModLoader.registerKey} going down, or held when it repeats. */
+    public void keyboardEvent(net.minecraft.client.options.KeyBinding binding) {
+    }
+
+    /**
+     * Asked by a dispenser about to throw the stack from {@code x, y, z} toward {@code xVel, zVel}: true
+     * when the mod threw it itself, so the dispenser throws nothing ({@code api/era/ForgeEvents.dispense}).
+     */
+    public boolean dispenseEntity(net.minecraft.world.World world, double x, double y, double z, int xVel, int zVel,
+            net.minecraft.item.ItemStack stack) {
+        return false;
+    }
+
     /** The burn time of an item the furnace does not burn itself, or 0. */
     public int addFuel(int id, int damage) {
         return 0;

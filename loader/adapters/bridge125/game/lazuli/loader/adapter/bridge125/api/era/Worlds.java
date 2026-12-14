@@ -95,6 +95,24 @@ public final class Worlds {
         return net.minecraft.util.math.MathHelper.floor(vector.z);
     }
 
+    /** 1.2.5's {@code ChunkCoordIntPair.getCenterXPos()}: the block x at the chunk's middle. */
+    public static int centerX(net.minecraft.util.math.ChunkPos chunk) {
+        return (chunk.x << 4) + 8;
+    }
+
+    public static int centerZ(net.minecraft.util.math.ChunkPos chunk) {
+        return (chunk.z << 4) + 8;
+    }
+
+    /** 1.2.5's {@code WorldProvider.getAverageGroundLevel()}: 64, as 1.2.5 answers for a world that is not flat. */
+    public static int groundLevel(net.minecraft.world.dimension.Dimension dimension) {
+        return 64;
+    }
+
+    public static int groundLevelSuper(net.minecraft.world.dimension.Dimension dimension) {
+        return 64;
+    }
+
     /**
      * Forge's {@code WorldProvider.getSaveFolder()}: none for the overworld, else {@code DIM<id>},
      * the folder Beta keeps the nether in ({@code DIM-1}).

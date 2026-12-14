@@ -64,8 +64,12 @@ load time out of the player's own Minecraft 1.2.5 client JAR, like a mod's class
 | Its block or item | draws from the 1.2.5 terrain or item sheet, takes its 1.2.5 name, gets a block item, and is recorded in the registry facade as `bridge-1.2.5:minecraft-1.2.5` |
 | Without the JAR | the archive is refused: `bridge125.client-jar` names the path, beside each missing class or member |
 
-A translated class is checked like a mod class: what it lacks on Beta refuses the archive that
-reached it.
+A translated class is never refused: what it lacks on Beta becomes a stop right before the
+instruction that needs it, which ends the game naming the class and what it lacks, and a translated
+class that overrides a 1.2.5 method Beta never calls stops in its constructors (`Stops125`). A
+holder whose constant stops while it is built is left unbuilt: the mod that reads the constant
+stops there. So a mod that reaches 1.2.5's whole block and item list loads, and only what it really
+uses of what Beta lacks ends the game.
 
 The 1.2.5 mappings (`calamus-intermediary-gen2-1.2.5`, CC0) are a pinned build dependency; the
 client archive carries them as `lazuli/bridge125/calamus-1.2.5.tiny`.
@@ -122,6 +126,19 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | FML's `modloader.BaseMod` (the bridge's `BaseMod` is one), `ModLoaderModContainer.findContainerFor`, `ModContainer`, `ModMetadata` | one container per mod; its metadata is kept for the mod (Beta has no mod list) |
 | FML's `FMLCommonHandler.instance().getFMLLogger()` | the `FML` logger |
 | FML's `ReflectionHelper.getPrivateValue`, `setPrivateValue` (by index or name) | on a 1.2.5 game class the mod passes as a class constant, the Beta field of 1.2.5's field at that index or of that name (a table the adapter builds from the player's 1.2.5 JAR); a 1.2.5 field Beta lacks stops the game, naming it. On other classes, their own declared fields |
+| FML's `FMLCommonHandler.registerTickHandler`, `ITickHandler`, `TickType` | at each game tick with a world open, the handlers of `WORLD` and `GAME` (and `WORLDGUI` while a screen is open), with the data FML's client hands them: 0, the screen, the world; `WORLDLOAD` at the first tick of a world just set, with the world. `RENDER`, `GUI` and `GUILOAD` never run |
+| FML's `FMLTextureFX` | a Beta dynamic texture of 16 by 16 sprites |
+| `ModLoader.registerKey(mod, key, repeat)`, `BaseMod.keyboardEvent(key)` | the key joins Beta's options, so the controls screen shows and saves it; at each game tick a key or mouse button just pressed tells its mod (`api/Keys`) |
+| `ModLoader.addArmor(name)` | a new armor texture variant Beta's player renderer draws, its index answered (`Armors`) |
+| `BaseMod.dispenseEntity(world, x, y, z, xVel, zVel, stack)` | a dispenser asks the mods first; when one answers true the dispenser throws nothing and clicks (`CallSites`, `ForgeEvents.dispense`) |
+| `forge.MinecraftForge.registerFuelHandler`, `forge.IFuelHandler` | asked first for an item's burn time, then the mods' `addFuel` |
+| `forge.MinecraftForge.registerHoeHandler`, `forge.IHoeHandler`, `ForgeHooks.onUseHoe` | kept, and asked when a mod calls `onUseHoe`; Beta's hoe does not ask them |
+| `forge.MinecraftForge.registerEntityInteractHandler`, `forge.IEntityInteractHandler` | asked before a player attacks or right-clicks an entity; one that answers false ends it (`PlayerSites`) |
+| `forge.ISpecialArmor`, `forge.ArmorProperties` | a player wearing such a piece takes the damage Forge's armor leaves, in Forge's priority groups, and its armor bar shows the pieces' `getArmorDisplay` (`PlayerSites`, `Armors`); Beta passes no damage source, so the pieces see a generic one |
+| `forge.DimensionManager` | the ids -1, 0 and those registered; each id's provider; the client's world when its dimension is that id |
+| `forge.IShearable`, `IThrowableEntity` | the interfaces; Beta's shears ask no block |
+| `forge.ForgeHooks.toolClasses`, `toolHarvestLevels`, read by reflection | the bridge's harvest tables, in Forge's map shapes (`Harvest`) |
+| `forge.MinecraftForge.registerEntity` | true: a Lazuli host spawns entities on guests as Beta's server does; the name and number come from `ModLoader.registerEntityID` |
 
 Redirected game members (`Era125Members`):
 
@@ -177,7 +194,7 @@ Redirected game members (`Era125Members`):
 | `Item.getIconFromDamageForRenderPass(metadata, pass)` called by a mod | the item's override, else its sprite for the metadata (`Layers`) |
 | `IBlockAccess.getBiomeGenForCoords(x, z)`, `BiomeGenBase.getBiomeFoliageColor()` | Beta's biome there; the foliage colour Beta's leaves take at the place last looked up, else Beta's default foliage colour (`Worlds`) |
 | `Block.idDropped(metadata, random, fortune)` called by a mod | Beta's `getDropItem(metadata, random)`; a `super` call gets the block's own id, 1.2.5's default; a fortune other than 0 stops the game |
-| `new ItemFood(id, heal, saturation, wolfFood)`, `new ItemSeeds(id, crop, soil)` | Beta's `(id, heal, wolfFood)` and `(id, crop)` constructors (`Ctors`): Beta has no saturation; seeds for a soil other than farmland stop the game |
+| `new ItemFood(id, heal, saturation, wolfFood)`, `new ItemSeeds(id, crop, soil)` | Beta's `(id, heal, wolfFood)` and `(id, crop)` constructors (`Ctors`): Beta has no saturation; seeds for a soil other than farmland keep their crop and soil, which Beta's seeds plant on (`PlacementSites`), as nether wart goes on soul sand the game |
 | `new ChunkPosition(vec)` | Beta's `(x, y, z)` constructor with the vector's coordinates rounded down |
 | `new NBTTagDouble(name, value)` and the other NBT elements' `(name, value)` and `(name)` | Beta's `(value)` and `()` constructors, then the name is set on the element (`Ctors`, `Nbts`) |
 | Forge's `WorldProvider.getSaveFolder()` | none for the overworld, else `DIM<id>` (Beta keeps the nether in `DIM-1`) |
@@ -191,12 +208,25 @@ Redirected game members (`Era125Members`):
 | `new ModelRenderer(...)`, a class extending it, `setTextureSize`, `setTextureOffset`, `addBox(...)` returning the part, `addChild` | the bridge's `ModelPiece`, a Beta model part with 1.2.5's many boxes, any texture size (the model's `textureWidth` and `textureHeight` when built) and child parts drawn with it; each box has the faces of Beta's box with texture coordinates scaled to the part's texture. On a part Beta built (a Beta model's), these members stop the game, naming it |
 | `ModelBase.render(entity, ...)` | Beta's `render(...)` with the entity recorded as the one being drawn (`EntityModels`); a `super` call reaching `ModelBase` draws nothing, as 1.2.5's; one through a Beta model (`ModelBiped`) is refused |
 | `ModelBase.textureWidth`, `textureHeight` | kept per model, 64 and 32 until set (`EntityModels`) |
+| `ItemTool.efficiencyOnProperMaterial`, `damageVsEntity`, which a mod tool sets | the loader's accessors (`Items`); Beta keeps them private |
+| `EntityPlayer.getFoodStats()` | one 1.2.5 food stats per player, full; Beta has no hunger, so nothing drains it |
+| `EntityLiving.getActivePotionEffect(potion)`, `removePotionEffect(id)` | none; nothing (Beta has no status effects) |
+| `ChunkCoordIntPair.getCenterXPos()`, `getCenterZPosition()`, `WorldProvider.getAverageGroundLevel()` | the chunk's middle block; 64 |
+| `BiomeGenBase.biomeID`, `Chunk.getBiomeGenForWorldCoords(x, z, manager)`, `Chunk.getBiomeArray()` | 1.2.5's id of Beta's biome where it has one (plains 1, desert 2, forest 4, taiga 5, swampland 6, hell 8, sky 9), 23 to 28 for Beta's own (rainforest, seasonal forest, savanna, shrubland, ice desert, tundra); Beta's biome at the place; the chunk's biomes by 1.2.5's index. `setBiomeArray` stops (`Biomes`) |
+| `Item.getRarity(stack)`, `getShareTag()`, `ItemFood.setAlwaysEdible()`, `ItemFood.setPotionEffect(...)` | the item's override, else the common rarity; the override, else false; nothing (Beta eats any food at any time); nothing (`Items`) |
+| `Item.onFoodEaten(stack, world, player)` called by a mod | a food item's heal and one item used up, else the stack |
+| `ItemDoor.placeDoorBlock(world, x, y, z, facing, door)` | the two halves as Beta's door item places them: Beta keeps a hinge on the other side as a turned facing with the open bit |
+| `BlockMushroom.fertilizeMushroom(...)` | stops: Beta has no huge mushrooms |
+| `GuiContainer.guiLeft`, `guiTop` | the screen's corner from Beta's menu size (`Screens`) |
+| Forge's `Block.setBurnProperties(id, encouragement, flammability)` | Beta's fire table, through the loader's accessor (`Materials`) |
+| Forge's `TileEntity.onChunkUnload()`, `Block.isGenMineableReplaceable(world, x, y, z)` called by a mod | the block entity's override, else nothing; stone answers true |
+| `Class.getMethod(name, types)` naming a Forge hook | the game method the bridge gives that hook (`ForgeMethods`), so a mod's check that Forge is installed finds it |
 
 Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 
 | Forge hook | Where Beta calls it |
 | --- | --- |
-| `BlockContainer.getBlockEntity(metadata)` overridden by a mod block | `BlockWithBlockEntity.onAdded`, which makes a placed block's block entity, also when a chunk asks for a missing one |
+| `BlockContainer.getBlockEntity(metadata)` overridden by a mod block | `BlockWithBlockEntity.onAdded`, which makes a placed block's block entity, also when a chunk asks for a missing one; when a mod block's own `onAdded` makes none (IC2's), the chunk makes it, as Forge's chunk does (`CallSites`, `Blocks.chunkAdded`) |
 | `Item.onItemUseFirst(stack, player, world, x, y, z, side)` overridden by a mod item | first in `ClientPlayerInteractionManager.useBlock` (single player's right click on a block); true ends the click |
 | `TileEntity.receiveClientEvent(a, b)` overridden by a mod block entity | a block event at its block (`World.playNoteAt`), from `BlockWithBlockEntity` |
 | `GuiContainer.drawGuiContainerBackgroundLayer(partial, mouseX, mouseY)` overridden by a mod menu screen | Beta's `renderMenuBackground(partial)`, which the bridge adds to the mod class, with the mouse position Beta's `render` began with (`OverrideAdapters`) |
@@ -204,6 +234,9 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | Forge's `Block.getLightValue(world, x, y, z)` overridden by a mod block | Beta's light updates, for the block's light at its place (`LightSites`) |
 | Forge's `Block.isBlockSolidOnSide(world, x, y, z, side)` overridden by a mod block | Beta's tests of a solid neighbour where Forge 1.2.5 asks the side: doors, rails, redstone wire, levers, fire, ladders, buttons, trapdoors, torches, repeaters, chests and pressure plates (`SolidSites`) |
 | Forge's `Block.isBlockReplaceable(world, x, y, z)` overridden by a mod block | Beta's `World.canPlace`, which treats a block that answers true as no block in the way, beside Beta's own water, lava, fire and snow (`PlacementSites`, `Blocks.placedOver`); a mod's own call gets the override, else Forge's default, false |
+| Forge's `Block.isBlockNormalCube(world, x, y, z)` overridden by a mod block | Beta's `World.isSolidBlock`, which asks the block first (`PlacementSites`) |
+| Forge's `TileEntity.onChunkUnload()` overridden by a mod block entity | the unload of its chunk, before the save handlers hear of it |
+| Forge's `Item.onBlockStartBreak(stack, x, y, z, player)` overridden by a mod item | the removal of a block single player mined, with the held item, first; true keeps the block (`Drops.removed`) |
 | `Block.dropBlockAsItemWithChance(..., chance, fortune)` overridden by a mod block | Beta's `dropItems(world, x, y, z, metadata, chance)`, which the bridge adds to the mod class, with a fortune of 0; its `super` call drops the stacks of `getBlockDropped` |
 | Forge's `Block.getBlockDropped`, `quantityDropped(metadata, fortune, random)` overridden by a mod block | Beta's `dropItems`, which the bridge adds to the mod class: each stack of `getBlockDropped` (Forge's default asks `quantityDropped`), with the chance, on single player's world |
 | Forge's `Block.blockStrength`, `canHarvestBlock`, `getHardness`, `Item.getStrVsBlock` overridden by a mod | single player's mining: a block's mining speed and whether it drops (`SurvivalInteractionManager`); a block whose class answers Beta's `getMiningSpeed(player)` keeps that answer |
@@ -259,6 +292,13 @@ game without 1.2.5 mods loads none of them.
 | `LightUpdate`, `World` | `forge-light-sites` (`LightSites`) | a light update's read of a block's light asks the block's Forge `getLightValue(world, x, y, z)` (`Lights.emission`) |
 | `BucketItem` | `forge-handler-sites` (`HandlerSites`) | an empty bucket first asks the Forge bucket handlers (`ForgeEvents.bucket`) |
 | `WorldChunk`, `AlphaChunkStorage` | `forge-handler-sites` (`HandlerSites`) | a chunk's unload, and the writing and reading of its compound, tell the Forge save handlers (`ForgeEvents`) |
+| `WorldChunk` | `forge-call-sites` (`CallSites`) | `getBlockEntityAt` asks a missing block entity's block through `Blocks.chunkAdded` |
+| `DispenserBlock` | `forge-call-sites` (`CallSites`) | `dispense` takes the stack through `ForgeEvents.dispense` |
+| `World` | `forge-placement-sites` (`PlacementSites`) | `isSolidBlock` first asks `Blocks.normalCube` |
+| `WheatSeedsItem` | `forge-placement-sites` (`PlacementSites`) | `useOn` first asks `Items.plant`, which plants 1.2.5 seeds of another soil |
+| `PlayerEntity` | `forge-player-sites` (`PlayerSites`) | `attack` and `interact` first ask the entity interaction handlers; `applyDamage` first asks `Armors.applied` |
+| `PlayerInventory` | `forge-player-sites` (`PlayerSites`) | `getArmorProtection` first asks `Armors.display` |
+| `PlayerRenderer` | `forge-player-sites` (`PlayerSites`) | `bindTexture` reads the armor texture names from `Armors.variants` |
 
 ## Refusals
 
@@ -270,7 +310,7 @@ refused archive is translated.
 | --- | --- | --- |
 | `bridge125.missing-class` | a 1.2.5 game class Beta 1.7.3 does not have | `names the 1.2.5 class aic (net/minecraft/unmapped/C_...), which Beta 1.7.3 does not have` |
 | `bridge125.missing-member` | a 1.2.5 field or method Beta 1.7.3 does not have | `uses the 1.2.5 member yr.bx Lyr; (...C_98888256.f_01382254), which Beta 1.7.3 does not have` |
-| `bridge125.unbridged` | a ModLoader, Forge or FML class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/DimensionManager, which the 1.2.5 bridge does not provide yet` |
+| `bridge125.unbridged` | a ModLoader, Forge or FML class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/EnumHelper, which the 1.2.5 bridge does not provide yet` |
 | `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getFlammability`, `isLadder`, ...): Beta never calls it, and the bridge does not call it either (`canUpdate`, `getTextureFile`, `getBlockEntity`, `onItemUseFirst`, `getLightValue`, `isBlockSolidOnSide`, the harvest and drop hooks above are called) | `overrides the Forge 1.2.5 hook getFlammability(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
 | `bridge125.unhooked` | a mod class overrides a 1.2.5 game method Beta lacks (its 1.2.5 signature), which 1.2.5's game calls and Beta's never does, unless the bridge adapts it (above) or 1.2.5 calls it only for what Beta has none of (an inventory's item on closing, an item's rarity, glint, enchantability or multiplayer tag) | `overrides the 1.2.5 method b(Laan;)I (Item.getUseDuration), which Beta 1.7.3 does not have, so the game never calls it` |
 | `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
@@ -300,12 +340,17 @@ the running game instead, because they depend on a value: a configured block id 
   missing, so a class built on it is refused. Potions, brewing stands and enchanting tables load
   (a mod's blueprints and recipes name them) but stop the game when one is drunk, thrown or opened.
   A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once.
-- **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, and so is a mod's own `Class.getDeclaredFields()` and `getDeclaredField(name)`, for the game classes the archive names as class constants (a field Beta lacks is `null` in the array); a game object's class reached only through `getClass()` is read with its Beta fields.
+- **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, and so is a mod's own `Class.getDeclaredFields()` and `getDeclaredField(name)`, for the game classes the archive names as class constants (a field Beta lacks is left out of the array; `getPrivateValue` by index keeps 1.2.5's order); a game object's class reached only through `getClass()` is read with its Beta fields.
 - **Multiplayer is a Lazuli host's.** Beta's own server does not load 1.2.5 mods, and a 1.2.5
   mod on a client that joins Beta's server is told of no connection and receives no packets.
   Forge's own network id packets (`NetworkMod.onPacketData(connection, id, data)`) and ModLoader's
   server-side callbacks (`serverCustomPayload`) are not carried: the host runs the client builds,
   whose code answers only the client's side.
+- **Forge's special armor** sees a generic damage source: Beta's damage carries none. A dispenser a
+  mod handled clicks as an empty one. FML's render and menu ticks never run, and its world ticks run
+  once per game tick after Beta's.
+- **Biomes**: a 1.2.5 mod sees Beta's biomes under 1.2.5's ids where 1.2.5 has the biome, else
+  under 23 to 28; writing a chunk's biome array stops the game.
 - **The player's own Beta ModLoader** also scans `mods/` for `mod_*` classes; a pack with both is
   not tested yet.
 
@@ -351,6 +396,13 @@ java loader/tests/accept/MixedHostAcceptance.java bridge125-host <Iron Chests, E
 java loader/tests/accept/MixedHostAcceptance.java bridge125-host <BuildCraft and RedPower> scene=machines
 #   the guest places BuildCraft's Automatic Crafting Table and opens it from the host's container, then
 #   places and right-clicks a RedPower lamp; the host keeps both, and the guest's view matches the host's
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <IC2> plays place=246:0 beside=250:3 fill=1:263:8 use=hand
+#   an IC2 generator with coal in its fuel slot and a macerator east of it; the generator's menu opens, and the
+#   run prints both block entities' save data: the generator burns, the macerator holds its energy
+java loader/tests/accept/MixedHostAcceptance.java bridge125-host <IC2> scene=power
+#   the guest places a generator and a BatBox, opens the generator from the host's container and puts coal
+#   in; the host's BatBox stores the generator's energy. IC2 sends its machines' facing and activity only,
+#   so the guest's block entities are compared by where they stand
 ```
 
 It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`), and

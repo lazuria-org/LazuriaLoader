@@ -17,6 +17,18 @@ public final class Screens {
     private Screens() {
     }
 
+    /**
+     * 1.2.5's {@code GuiContainer.guiLeft} and {@code guiTop}: where a menu screen's background starts,
+     * centred as Beta draws it.
+     */
+    public static int left(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen) {
+        return (screen.width - (Integer) lazuli.loader.hooks.b173.Access.menu_screen_width(screen)) / 2;
+    }
+
+    public static int top(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen) {
+        return (screen.height - (Integer) lazuli.loader.hooks.b173.Access.menu_screen_height(screen)) / 2;
+    }
+
     public static void mouse(int mouseX, int mouseY) {
         x = mouseX;
         y = mouseY;
