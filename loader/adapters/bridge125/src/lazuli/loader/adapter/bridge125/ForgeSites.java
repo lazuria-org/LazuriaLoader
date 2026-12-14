@@ -42,7 +42,9 @@ final class ForgeSites implements ClassTransform {
         // asked by Beta's item drawing for an item drawn in passes (ItemModelSites)
         {"getRenderPasses(I)I", "yr"},
         // asked by Beta's light updates (LightSites)
-        {"getLightValue(Lali;III)I", "pb"}};
+        {"getLightValue(Lali;III)I", "pb"},
+        // asked by Beta's placement and update of attached blocks (SolidSites)
+        {"isBlockSolidOnSide(Lxd;IIII)Z", "pb"}};
     private final String container;
     private final String interaction;
     private final String onAdded;

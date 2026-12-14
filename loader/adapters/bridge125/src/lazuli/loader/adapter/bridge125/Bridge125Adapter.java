@@ -137,6 +137,9 @@ public final class Bridge125Adapter implements Adapter {
         ItemModelSites itemModels = new ItemModelSites(context.mappings());
         context.transforms().register("forge-item-renderers", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                 itemModels.targets(), itemModels);
+        SolidSites solid = new SolidSites(context.mappings());
+        context.transforms().register("forge-solid-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                solid.targets(), solid);
         LightSites lights = new LightSites(context.mappings());
         context.transforms().register("forge-light-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                 lights.targets(), lights);

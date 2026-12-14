@@ -35,6 +35,28 @@ public final class Blocks {
                 : solidOnSideSuper(block, world, x, y, z, side);
     }
 
+    /**
+     * Beta's {@code world.isSolidBlock(qx, qy, qz)} in a method of the block at {@code x, y, z} that
+     * Forge asks about the neighbour's side facing it ({@code SolidSites}): a neighbour whose class
+     * answers {@code isBlockSolidOnSide} decides for that side; any other answers as on Beta.
+     */
+    public static boolean solidFacing(World world, int qx, int qy, int qz, int x, int y, int z) {
+        Block block = Block.BY_ID[world.getBlock(qx, qy, qz)];
+        int side = side(x - qx, y - qy, z - qz);
+        if (block == null || side < 0 || SOLID_ON_SIDE.of(block) == null) {
+            return world.isSolidBlock(qx, qy, qz);
+        }
+        return (Boolean) Overrides.call(SOLID_ON_SIDE.of(block), block, world, qx, qy, qz, side);
+    }
+
+    /** Forge's side number of a step to a neighbour: 0 down, 1 up, 2 north, 3 south, 4 west, 5 east; else -1. */
+    private static int side(int dx, int dy, int dz) {
+        if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) != 1) {
+            return -1;
+        }
+        return dy != 0 ? (dy > 0 ? 1 : 0) : dz != 0 ? (dz > 0 ? 3 : 2) : dx > 0 ? 5 : 4;
+    }
+
     /** Forge's default: the block is a normal cube there. */
     public static boolean solidOnSideSuper(Block block, World world, int x, int y, int z, int side) {
         Method own = NORMAL_CUBE.of(block);

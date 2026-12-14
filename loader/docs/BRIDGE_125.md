@@ -180,6 +180,7 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | `GuiContainer.drawGuiContainerBackgroundLayer(partial, mouseX, mouseY)` overridden by a mod menu screen | Beta's `renderMenuBackground(partial)`, which the bridge adds to the mod class, with the mouse position Beta's `render` began with (`OverrideAdapters`) |
 | `Block.idDropped(metadata, random, fortune)` overridden by a mod block | Beta's `getDropItem(metadata, random)`, which the bridge adds to the mod class, with a fortune of 0 (Beta has no fortune); a `super` call of the 1.2.5 method is refused |
 | Forge's `Block.getLightValue(world, x, y, z)` overridden by a mod block | Beta's light updates, for the block's light at its place (`LightSites`) |
+| Forge's `Block.isBlockSolidOnSide(world, x, y, z, side)` overridden by a mod block | Beta's tests of a solid neighbour where Forge 1.2.5 asks the side: doors, rails, redstone wire, levers, fire, ladders, buttons, trapdoors, torches, repeaters, chests and pressure plates (`SolidSites`) |
 | `Block.dropBlockAsItemWithChance(..., chance, fortune)` overridden by a mod block | Beta's `dropItems(world, x, y, z, metadata, chance)`, which the bridge adds to the mod class, with a fortune of 0; its `super` call drops the stacks of `getBlockDropped` |
 | Forge's `Block.getBlockDropped`, `quantityDropped(metadata, fortune, random)` overridden by a mod block | Beta's `dropItems`, which the bridge adds to the mod class: each stack of `getBlockDropped` (Forge's default asks `quantityDropped`), with the chance, on single player's world |
 | Forge's `Block.blockStrength`, `canHarvestBlock`, `getHardness`, `Item.getStrVsBlock` overridden by a mod | single player's mining: a block's mining speed and whether it drops (`SurvivalInteractionManager`); a block whose class answers Beta's `getMiningSpeed(player)` keeps that answer |
@@ -220,6 +221,7 @@ game without 1.2.5 mods loads none of them.
 | `entity.ItemRenderer`, `ItemInHandRenderer` | `forge-call-sites` (`CallSites`) | a dropped item's and a held item's sprite come from `Layers`, the pass's while an item is drawn in passes |
 | `SurvivalInteractionManager`, `ClientPlayerInteractionManager` | `forge-call-sites` (`CallSites`) | the mining speed and drop test ask `Harvest`; a mined block is removed through `Drops.removed` |
 | `PathFinder` | `forge-call-sites` (`CallSites`) | a block's material test asks `Mobs.blocked`: a 1.2.5 block's `getBlocksMovement` (an open fence gate) decides |
+| doors, rails, redstone wire, levers, fire, ladders, buttons, trapdoors, torches, repeaters, chests, pressure plates | `forge-solid-sites` (`SolidSites`) | a test of a solid neighbour asks the neighbour's Forge `isBlockSolidOnSide` for the side that faces the block (`Blocks.solidFacing`) |
 | `LightUpdate`, `World` | `forge-light-sites` (`LightSites`) | a light update's read of a block's light asks the block's Forge `getLightValue(world, x, y, z)` (`Lights.emission`) |
 | `BucketItem` | `forge-handler-sites` (`HandlerSites`) | an empty bucket first asks the Forge bucket handlers (`ForgeEvents.bucket`) |
 | `WorldChunk`, `AlphaChunkStorage` | `forge-handler-sites` (`HandlerSites`) | a chunk's unload, and the writing and reading of its compound, tell the Forge save handlers (`ForgeEvents`) |
@@ -235,14 +237,14 @@ refused archive is translated.
 | `bridge125.missing-class` | a 1.2.5 game class Beta 1.7.3 does not have | `names the 1.2.5 class aic (net/minecraft/unmapped/C_...), which Beta 1.7.3 does not have` |
 | `bridge125.missing-member` | a 1.2.5 field or method Beta 1.7.3 does not have | `uses the 1.2.5 member yr.bx Lyr; (...C_98888256.f_01382254), which Beta 1.7.3 does not have` |
 | `bridge125.unbridged` | a ModLoader, Forge or FML class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/DimensionManager, which the 1.2.5 bridge does not provide yet` |
-| `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getLightValue`, `isBlockSolidOnSide`, ...): Beta never calls it, and the bridge does not call it either (`canUpdate`, `getTextureFile`, `getBlockEntity`, `onItemUseFirst`, the harvest and drop hooks above are called) | `overrides the Forge 1.2.5 hook getLightValue(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
+| `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getFlammability`, `isLadder`, ...): Beta never calls it, and the bridge does not call it either (`canUpdate`, `getTextureFile`, `getBlockEntity`, `onItemUseFirst`, `getLightValue`, `isBlockSolidOnSide`, the harvest and drop hooks above are called) | `overrides the Forge 1.2.5 hook getFlammability(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
 | `bridge125.unhooked` | a mod class overrides a 1.2.5 game method Beta lacks (its 1.2.5 signature), which 1.2.5's game calls and Beta's never does, unless the bridge adapts it (above) or 1.2.5 calls it only for what Beta has none of (an inventory's item on closing, an item's rarity, glint, enchantability or multiplayer tag) | `overrides the 1.2.5 method b(Laan;)I (Item.getUseDuration), which Beta 1.7.3 does not have, so the game never calls it` |
 | `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
 | `bridge125.side` | a 1.2.5 mod on a server | |
 | `bridge125.client-jar` | the mod reaches what only 1.2.5 has and the player's 1.2.5 JAR is missing or another file | `... from your own Minecraft 1.2.5 client JAR, which is not there: put Mojang's 1.2.5 client.jar at <path>` |
 
 An overridden callback or Forge hook is refused rather than ignored: a mod whose `generateSurface`
-or `getLightValue` never runs would load and quietly behave differently. Two refusals happen in
+or `getFlammability` never runs would load and quietly behave differently. Two refusals happen in
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
 

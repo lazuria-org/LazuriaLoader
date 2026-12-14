@@ -310,6 +310,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Redirects.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ReferenceCheck.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/RuntimeMembers.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/SolidSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/StackTags.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/TextureSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/VanillaMembers.java",

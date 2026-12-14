@@ -67,6 +67,32 @@ public final class Era125HarvestTests {
                 + calls);
     }
 
+    /** The solid side, light and handler sites reach their helpers in each class they patch. */
+    public static void testPatchesBetaSolidSidesLightAndHandlers() throws Exception {
+        lazuli.loader.spi.Mappings mappings = Bridge125Tests.mappings("clientOfficial");
+        SolidSites solid = new SolidSites(mappings);
+        LightSites light = new LightSites(mappings);
+        HandlerSites handlers = new HandlerSites(mappings);
+        java.util.Map<String, Integer> asked = new java.util.TreeMap<>();
+        for (lazuli.loader.spi.ClassTransform sites : java.util.Arrays.<lazuli.loader.spi.ClassTransform>asList(solid,
+                light, handlers)) {
+            Set<String> targets = sites == solid ? solid.targets() : sites == light ? light.targets() : handlers.targets();
+            for (String target : targets) {
+                byte[] patched = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+                for (MethodNode m : Bridge125Tests.fullNode(patched).methods) {
+                    for (AbstractInsnNode insn : m.instructions) {
+                        if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.contains("bridge125/api/")) {
+                            asked.merge(((MethodInsnNode) insn).name, 1, Integer::sum);
+                        }
+                    }
+                }
+            }
+        }
+        check(asked.getOrDefault("solidFacing", 0) >= 12 && asked.get("emission") == 3 && asked.get("bucket") == 1
+                && asked.get("chunkUnloaded") == 1 && asked.get("chunkSaved") == 1 && asked.get("chunkRead") >= 1,
+                "Beta's solid side, light and handler sites ask the bridge: " + asked);
+    }
+
     public static void testPatchesBetaMiningAndTooltips() throws Exception {
         CallSites sites = new CallSites(Bridge125Tests.mappings("clientOfficial"));
         Set<String> asked = new TreeSet<>();
