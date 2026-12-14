@@ -83,7 +83,7 @@ public final class ResolveTests {
                 .getBytes(StandardCharsets.UTF_8));
         String report = Resolve.plan(game, false).report("f");
         check(report.contains("ids block 188 31835-31836 classic: reserved\n"), report);
-        check(report.contains("ids item 188 300 31835-31836 classic: reserved\n"), report);
+        check(report.contains("ids item 188 300 2378 31835-31836 classic: reserved\n"), report);
     }
 
     public static void testClassicConfigIdsAreReservedAndCollisionsRefused() throws Exception {
