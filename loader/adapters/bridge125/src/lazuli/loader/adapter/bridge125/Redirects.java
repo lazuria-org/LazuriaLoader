@@ -10,6 +10,8 @@ import org.objectweb.asm.Opcodes;
  * check has already proven the helper exists.
  */
 final class Redirects extends ClassVisitor {
+    /** 1.2.5's network client world, {@code WorldClient}. */
+    private static final String NETWORK_WORLD = "je";
     private final Era125Names names;
 
     Redirects(Era125Names names, ClassVisitor next) {
@@ -60,9 +62,17 @@ final class Redirects extends ClassVisitor {
                 }
             }
 
-            /** A 1.2.5 model part is built as the bridge's ({@link Era125Members#PIECE}). */
+            /**
+             * A 1.2.5 model part is built as the bridge's ({@link Era125Members#PIECE}); a test of 1.2.5's
+             * network client world ({@code WorldClient}) asks {@code Worlds.networkCopy}.
+             */
             @Override
             public void visitTypeInsn(int opcode, String type) {
+                if (opcode == Opcodes.INSTANCEOF && type.equals(NETWORK_WORLD)) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Worlds", "networkCopy",
+                            "(Ljava/lang/Object;)Z", false);
+                    return;
+                }
                 super.visitTypeInsn(opcode, opcode == Opcodes.NEW && type.equals(Era125Members.PART)
                         ? Era125Members.PIECE : type);
             }

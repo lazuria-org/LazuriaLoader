@@ -181,6 +181,34 @@ public final class Era125HookTests {
                 "an item's 1.2.5 release of a timed use, which Beta never calls, is refused");
     }
 
+    /** {@code world instanceof WorldClient} asks the bridge, which a guest's menu replay answers no. */
+    public static void testAsksTheBridgeWhetherAWorldIsANetworkCopy() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "SideTest", null, "java/lang/Object", null);
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "isClient", "(Lxd;)Z", null, null);
+        m.visitCode();
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitTypeInsn(Opcodes.INSTANCEOF, "je");
+        m.visitInsn(Opcodes.IRETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("SideTest.class", w.toByteArray());
+        ModTranslation.Result result = translate(classes);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        Set<String> calls = new TreeSet<>();
+        for (MethodNode method : Bridge125Tests.fullNode(result.entries.get("SideTest.class")).methods) {
+            for (AbstractInsnNode insn : method.instructions) {
+                check(insn.getOpcode() != Opcodes.INSTANCEOF, "no instanceof of the network world is left");
+                if (insn instanceof MethodInsnNode) {
+                    calls.add(((MethodInsnNode) insn).name);
+                }
+            }
+        }
+        check(calls.contains("networkCopy"), "the test asks Worlds.networkCopy: " + calls);
+    }
+
     /** A 1.2.5 food is built with Beta's constructor; a Beta-private renderer field goes to its accessor. */
     public static void testBuildsWithBetaShapes() throws Exception {
         ClassWriter cw = writer("ShapeUser", "java/lang/Object");

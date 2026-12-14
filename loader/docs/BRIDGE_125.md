@@ -144,6 +144,7 @@ Redirected game members (`Era125Members`):
 | `IInventory.getStackInSlotOnClosing(slot)` | a mod inventory's own, else the slot's stack, taken out of the slot |
 | `World.getSaveHandler()`, `ItemBlock.getBlockID()` | Beta's world storage; the block the item places |
 | Forge's `MovingObjectPosition.subHit` | kept per hit result, -1 until a mod sets it (`Worlds`) |
+| `world instanceof WorldClient` (a mod's test of a network client's world, BuildCraft's `APIProxy.isClient`) | Beta's multiplayer world while it is one (`Worlds.networkCopy`): a guest's replay of the action that opened a host's menu turns that off, so the mod opens its screen as in single player |
 | `IBlockAccess.isAirBlock(x, y, z)` | no block there, as Beta's `World.isAir` answers |
 | `Block.dropBlockAsItem(world, x, y, z, metadata, fortune)`, `dropBlockAsItemWithChance(..., chance, fortune)` | Beta's drop; a fortune other than 0 stops the game, naming the block (Beta has no fortune) |
 | `EntityPlayer.canPlayerEdit(x, y, z)` | true, as 1.2.5 answers for any player and Beta has no such check |
@@ -335,6 +336,9 @@ java loader/tests/accept/MixedHostAcceptance.java bridge125-host <Iron Chests, E
 #   a host and one guest: the guest places an iron chest and opens it from the host's container, puts
 #   cobblestone in, places an ender chest, dyes its frequency and opens it; custom payloads cross on the
 #   IronChest and EnderStorage channels, and the guest's view matches the host's
+java loader/tests/accept/MixedHostAcceptance.java bridge125-host <BuildCraft and RedPower> scene=machines
+#   the guest places BuildCraft's Automatic Crafting Table and opens it from the host's container, then
+#   places and right-clicks a RedPower lamp; the host keeps both, and the guest's view matches the host's
 ```
 
 It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`), and
