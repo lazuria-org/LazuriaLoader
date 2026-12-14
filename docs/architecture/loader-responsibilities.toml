@@ -317,6 +317,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/FurnaceSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Game125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/GameCall.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/GamePatches.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/HandlerSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ItemModelSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/LightSites.java",

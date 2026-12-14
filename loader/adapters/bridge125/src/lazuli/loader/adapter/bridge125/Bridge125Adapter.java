@@ -14,7 +14,6 @@ import lazuli.loader.spi.Adapter;
 import lazuli.loader.spi.AdapterContext;
 import lazuli.loader.spi.Archive;
 import lazuli.loader.spi.Claim;
-import lazuli.loader.spi.ClassTransform;
 import lazuli.loader.spi.Environment;
 import lazuli.loader.spi.Lifecycle;
 import lazuli.loader.spi.LoaderException;
@@ -119,48 +118,7 @@ public final class Bridge125Adapter implements Adapter {
             context.diagnostics().log(Severity.INFO, "translated " + era.size() + " entries out of the player's"
                     + " 1.2.5 JAR, " + content.size() + " constant(s)");
         }
-        StackTags tags = new StackTags(context.mappings());
-        context.transforms().register("item-stack-tags", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                java.util.Collections.singleton(tags.target()), tags);
-        BlockModels models = new BlockModels(context.mappings());
-        context.transforms().register("block-models", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                java.util.Collections.singleton(models.target()), models);
-        TextureSites textures = new TextureSites(context.mappings());
-        context.transforms().register("forge-texture-files", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                textures.targets(), textures);
-        ForgeSites forge = new ForgeSites(context.mappings());
-        context.transforms().register("forge-hook-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                forge.targets(), forge);
-        CallSites calls = new CallSites(context.mappings());
-        context.transforms().register("forge-call-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                calls.targets(), calls);
-        ItemModelSites itemModels = new ItemModelSites(context.mappings());
-        context.transforms().register("forge-item-renderers", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                itemModels.targets(), itemModels);
-        SolidSites solid = new SolidSites(context.mappings());
-        context.transforms().register("forge-solid-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                solid.targets(), solid);
-        ExplosionSites explosions = new ExplosionSites(context.mappings());
-        context.transforms().register("forge-explosion-sites", ClassTransform.Phase.PATCH, 0,
-                ClassTransform.Scope.GAME, explosions.targets(), explosions);
-        RenderSites render = new RenderSites(context.mappings());
-        context.transforms().register("forge-render-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                render.targets(), render);
-        LightSites lights = new LightSites(context.mappings());
-        context.transforms().register("forge-light-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                lights.targets(), lights);
-        HandlerSites handlers = new HandlerSites(context.mappings());
-        context.transforms().register("forge-handler-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                handlers.targets(), handlers);
-        PlacementSites placement = new PlacementSites(context.mappings());
-        context.transforms().register("forge-placement-sites", ClassTransform.Phase.PATCH, 0,
-                ClassTransform.Scope.GAME, placement.targets(), placement);
-        FurnaceSites furnace = new FurnaceSites(context.mappings());
-        context.transforms().register("forge-furnace-sites", ClassTransform.Phase.PATCH, 0,
-                ClassTransform.Scope.GAME, furnace.targets(), furnace);
-        MobSites mobs = new MobSites(context.mappings());
-        context.transforms().register("mob-health-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                mobs.targets(), mobs);
+        GamePatches.register(context);
         List<String> holders = new ArrayList<>(content);
         context.events().on(Lifecycle.INIT, 0, e -> {
             new GameCall(context, "lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields").call("table", fields);
