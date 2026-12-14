@@ -120,6 +120,7 @@ files = [
 [owner.ornithe]
 summary = "The Ornithe/Fabric bridge that boots the loader inside the game"
 files = [
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/AchievementsOwner.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/BridgePlugin.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/FabricStart.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java",
@@ -172,6 +173,7 @@ files = [
     "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/NameRemapper.java",
     "loader/adapters/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/TinyFile.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/StationApiAdapter.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AchievementPages.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Alignment.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkReads.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkWrites.java",
@@ -779,6 +781,21 @@ file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/MixinStateFirst.java"
 methods = [
     "stateOnly",
     "callStart",
+]
+
+[responsibility.classes.achievements-owner]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/AchievementsOwner.java"
+methods = [
+    "keepOut",
+    "keepsShockahPages",
+]
+
+[responsibility.classes.achievements-pages]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AchievementPages.java"
+methods = [
+    "joinStationPages",
 ]
 
 [responsibility.ids.station-around-reserved]

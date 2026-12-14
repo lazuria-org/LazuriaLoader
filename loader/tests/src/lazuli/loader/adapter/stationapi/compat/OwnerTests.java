@@ -34,6 +34,31 @@ public final class OwnerTests {
     private OwnerTests() {
     }
 
+    /** Rule {@code classes.achievements-owner}: a screen with Shockah's pages joins StationAPI's when it is made. */
+    public static void testAnAchievementsScreenWithItsOwnPagesJoinsStationApisPages() {
+        ClassNode screen = new ClassNode();
+        screen.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, AchievementPages.SCREEN, null, "java/lang/Object", null);
+        MethodNode init = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false));
+        init.instructions.add(new InsnNode(Opcodes.RETURN));
+        screen.methods.add(init);
+        ClassWriter plain = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        screen.accept(plain);
+        check(AchievementPages.patch(plain.toByteArray()) == null, "a screen without pages of its own was changed");
+        MethodNode next = new MethodNode(Opcodes.ACC_PUBLIC, "next", "()V", null, null);
+        next.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "SAPI", "acPageNext", "()V", false));
+        next.instructions.add(new InsnNode(Opcodes.RETURN));
+        screen.methods.add(next);
+        ClassWriter paged = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        screen.accept(paged);
+        ClassNode out = new ClassNode();
+        new org.objectweb.asm.ClassReader(AchievementPages.patch(paged.toByteArray())).accept(out, 0);
+        AbstractInsnNode first = out.methods.get(0).instructions.getFirst();
+        check(first instanceof MethodInsnNode && ((MethodInsnNode) first).name.equals("joinStationPages"),
+                "the constructor does not join StationAPI's pages first");
+    }
+
     public static void testAWorldsOwnDimensionChoiceGetsTheGamesInFront() throws Exception {
         ClassNode world = world();
         check(DimensionChoice.patch(world), "the copy's choice was not given the game's");

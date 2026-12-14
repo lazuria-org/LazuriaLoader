@@ -77,6 +77,7 @@ final class PipelineExtension implements IExtension {
                 throw new IllegalStateException("cannot keep the loader's pipeline after MixinExtras", e);
             }
         }
+        AchievementsOwner.keepOut(context);
         JarModInjections.relax(context);
         MixinStateFirst.before(context.getClassNode());
     }

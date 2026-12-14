@@ -65,6 +65,11 @@ public final class JarModCompat {
         if (replaced.isEmpty()) {
             return;
         }
+        if (replaced.contains(AchievementPages.SCREEN) && classic.contains("ACPage")) {
+            context.transforms().register("classic-achievement-pages", ClassTransform.Phase.PATCH, 100,
+                    ClassTransform.Scope.GAME, java.util.Collections.singleton(AchievementPages.SCREEN),
+                    (name, bytes) -> AchievementPages.patch(bytes));
+        }
         WidthSites widths;
         try {
             String folder = System.getProperty("fabric.modsFolder");

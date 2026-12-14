@@ -415,6 +415,25 @@ its own, stay where Mixin put them; each move is logged
 (`classes.mixin-state-first: <class>: <handler> makes its mixin's state after
 the super constructor`).
 
+**The achievements screen belongs to a jar-mod copy that keeps its own
+pages.** MangoPack's achievements screen pages through Shockah's page list
+(`ACPage`, `SAPI.acPageNext`), and StationAPI's achievements screen mixin
+adds a second page list to the same screen: its own previous and next
+buttons and title, and hooks in the screen's drawing that look for the game's
+code the copy rewrote (the StationAPI audit's 3 failing parts: one found no
+injection point, two landed elsewhere). With several ecosystems, when the copy
+that replaced the game's screen calls Shockah's page list, StationAPI's
+achievements screen mixin stays out of it, each removal logged
+(`classes.achievements-owner: <class>: <mixin> stays out of the jar-mod's
+achievements screen`; `AchievementsOwner`), and the first time the screen is
+made, each StationAPI page but the game's own becomes a page of the copy's list
+with its title and achievements (`AchievementPages`, rule
+`classes.achievements-pages`): Tropicraft's, Fishin' Food Tweaks' and What Are
+You Scoring's pages are pages of MangoPack's screen. StationAPI's per-page
+background is not drawn there; the copy draws its own. Other mixins into the
+screen, a copy without its own pages and a single-ecosystem launch are
+unchanged.
+
 **A class name belongs to the classic mod that has it; a 1.2.5 archive that
 has the same name moves to its own namespace.** MangoPack ships Beta builds of
 BuildCraft and RedPower under the class names their 1.2.5 builds use (48 of
