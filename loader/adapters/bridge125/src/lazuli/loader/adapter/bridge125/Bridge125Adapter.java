@@ -105,6 +105,10 @@ public final class Bridge125Adapter implements Adapter {
                 content.addAll(result.content);
                 fields.addAll(result.fields);
                 context.diagnostics().log(Severity.INFO, "translated " + archive.fileName() + " " + result.modClasses);
+                if (!result.unloaded.isEmpty()) {
+                    context.diagnostics().log(Severity.INFO, "left out " + result.unloaded.size() + " class(es) of "
+                            + archive.fileName() + " that integrate with a mod not installed: " + result.unloaded);
+                }
             }
         }
         if (refused > 0) {

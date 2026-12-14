@@ -114,6 +114,25 @@ public final class Bridge125Tests {
                 + together.entries.keySet());
     }
 
+    public static void testLeavesOutAnIntegrationWithAModNotInstalled() throws Exception {
+        TreeMap<String, byte[]> archive = Refusals.packaged(false);
+        archive.put("pkg/bc/Integration.class", Refusals.subclass("pkg/bc/Integration", "othermod/Api", null));
+        archive.put("pkg/bc/Module.class", Refusals.subclass("pkg/bc/Module", "java/lang/Object", "pkg/bc/Integration"));
+        ModTranslation.Result alone = ModTranslation.translate(archive, Collections.singletonList("pkg/mod_Packaged"),
+                tiny(), "clientOfficial", mappings("intermediary"), game("intermediary")::get, api("intermediary")::get);
+        check(alone.problems.isEmpty(), "a class no mod class names, of a mod not installed, is no finding: "
+                + alone.problems);
+        check(alone.unloaded.equals(new java.util.TreeSet<>(Arrays.asList("pkg/bc/Integration", "pkg/bc/Module"))),
+                "it and the class naming it are left out: " + alone.unloaded);
+        check(!alone.entries.containsKey("pkg/bc/Integration.class") && alone.entries.containsKey(
+                "pkg/mod_Packaged.class"), "they are not translated: " + alone.entries.keySet());
+        archive.put("pkg/mod_Named.class", Refusals.subclass("pkg/mod_Named", "pkg/mod_Packaged", "pkg/bc/Module"));
+        ModTranslation.Result named = ModTranslation.translate(archive, Collections.singletonList("pkg/mod_Named"),
+                tiny(), "clientOfficial", mappings("intermediary"), game("intermediary")::get, api("intermediary")::get);
+        check(String.join("\n", named.problems).contains("bridge125.library\tpkg/bc/Integration\tnames othermod/Api"),
+                "a class the mod reaches keeps its finding: " + named.problems);
+    }
+
     public static void testTheFixtureWorksOnTheBetaClient() throws Exception {
         RuntimeMappings m = mappings("clientOfficial");
         ModTranslation.Result result = translate("clientOfficial", fixture());

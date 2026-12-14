@@ -16,6 +16,7 @@ refusal means.
 | What runs the mod? | The bridge's own `BaseMod`, `ModLoader` and part of Forge 1.2.5's API (below), not ModLoader or Forge themselves. |
 | What if something is missing? | The game stops before the first game class loads, with one finding per missing reference. |
 | Several 1.2.5 archives? | Each sees the others' classes (BuildCraft modules name BuildCraft core's), and translates only its own. |
+| An integration with a mod that is not installed? | Left out, as Forge 1.2.5 never loads it: a class no `mod_*` class of the 1.2.5 archives names, directly or through classes it names, that names a class nothing has (`bridge125.library`), and each such class that names one left out (IC2's BuildCraft and CraftGuide modules, which IC2 loads by a name it builds and goes on without). The log lists them; a class asked for by name is not found. A class the mods name keeps its findings (`Optional125`) |
 | Adapter priority | 400, after `modloader` (200). |
 
 ## How a 1.2.5 name becomes a Beta name

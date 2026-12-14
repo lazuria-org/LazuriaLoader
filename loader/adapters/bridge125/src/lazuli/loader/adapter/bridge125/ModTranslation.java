@@ -25,7 +25,8 @@ import org.objectweb.asm.commons.Remapper;
 
 /**
  * One 1.2.5 mod archive translated for Beta 1.7.3: every class is first checked
- * ({@link ReferenceCheck}), then, when nothing is refused, rewritten into runtime names. Resources
+ * ({@link ReferenceCheck}), then, when nothing is refused, rewritten into runtime names. An optional
+ * integration with a mod that is not installed is left out ({@link Optional125}). Resources
  * are kept as they are. The result is a pure function of the archive, the mappings and the game.
  */
 public final class ModTranslation {
@@ -49,6 +50,8 @@ public final class ModTranslation {
         public final SortedSet<String> content = new TreeSet<>();
         /** The 1.2.5 fields of the game classes FML's reflection helper is handed ({@link Fml#fields}). */
         public final List<String> fields = new ArrayList<>();
+        /** The archive's optional integration classes left out, as Forge 1.2.5 never loads them ({@link Optional125}). */
+        public final SortedSet<String> unloaded = new TreeSet<>();
 
         Result(SortedMap<String, byte[]> entries, List<String> modClasses, SortedSet<String> problems) {
             this.entries = entries;
@@ -103,10 +106,19 @@ public final class ModTranslation {
         }
         Era125Names names = new Era125Names(tiny, side, mappings, game,
                 n -> classes.containsKey(n) ? classes.get(n) : others.get(n), game125);
-        SortedSet<String> problems = new TreeSet<>();
+        Map<String, SortedSet<String>> found = new TreeMap<>();
         for (Map.Entry<String, byte[]> e : classes.entrySet()) {
-            new ClassReader(e.getValue()).accept(new ReferenceCheck(names, game, api, problems), 0);
+            found.put(e.getKey(), new TreeSet<>());
+            new ClassReader(e.getValue()).accept(new ReferenceCheck(names, game, api, found.get(e.getKey())), 0);
         }
+        SortedSet<String> unloaded = Optional125.unloaded(classes, others, modClasses, found);
+        SortedSet<String> problems = new TreeSet<>();
+        for (Map.Entry<String, SortedSet<String>> e : found.entrySet()) {
+            if (!unloaded.contains(e.getKey())) {
+                problems.addAll(e.getValue());
+            }
+        }
+        classes.keySet().removeAll(unloaded);
         SortedSet<String> reached = Reach125.closure(names, classes.values());
         for (String name : reached) {
             new ClassReader(names.archiveBytes(name)).accept(new ReferenceCheck(names, game, api, problems), 0);
@@ -128,6 +140,9 @@ public final class ModTranslation {
         Remapper remapper = remapper(names);
         for (Map.Entry<String, byte[]> e : entries.entrySet()) {
             String name = e.getKey().substring(0, Math.max(0, e.getKey().length() - 6));
+            if (unloaded.contains(name)) {
+                continue;
+            }
             if (!classes.containsKey(name)) {
                 out.put(e.getKey(), e.getValue());
                 continue;
@@ -136,6 +151,7 @@ public final class ModTranslation {
         }
         Result result = new Result(out, modClasses, problems);
         result.fields.addAll(fields);
+        result.unloaded.addAll(unloaded);
         for (String name : reached) {
             String runtime = names.runtimeClass(name);
             result.game125.put(runtime + ".class", rewrite(names, remapper, names.archiveBytes(name)));

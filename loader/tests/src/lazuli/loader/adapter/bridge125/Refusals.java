@@ -60,6 +60,18 @@ final class Refusals {
         return out;
     }
 
+    /** {@code name extends parent} with a constructor, and a static field of the type {@code field} when not null. */
+    static byte[] subclass(String name, String parent, String field) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, name, null, parent, null);
+        method(w, "<init>", "()V", Opcodes.ALOAD, parent);
+        if (field != null) {
+            w.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "used", "L" + field + ";", null, null).visitEnd();
+        }
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
     /** A constructor calling its parent's ({@code ALOAD}), or an empty void method ({@code RETURN}). */
     private static void method(ClassWriter w, String name, String desc, int shape, String parent) {
         MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, name, desc, null, null);
