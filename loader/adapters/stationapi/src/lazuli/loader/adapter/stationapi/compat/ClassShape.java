@@ -18,8 +18,10 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * A jar-mod's copy of a game class, given the class-file shape of the game's own class before Mixin
  * reads it: the game's class version, without stack map frames (the game's classes have none, and
  * Mixin counts frames as instructions when it shifts an injection point), and each method that has
- * a counterpart in the game's class renumbered to the game's local slots ({@link LocalLayout}). The
- * code itself is unchanged. A copy compiled for Java 7 or later takes the shape too unless its code
+ * a counterpart in the game's class renumbered to the game's local slots ({@link LocalLayout}) and,
+ * where the game's method names no locals, without the copy's local names: Mixin then names each
+ * local by its slot ({@code var3}) as it does in the game's method, where a mixin looks for that
+ * name. The code itself is unchanged. A copy compiled for Java 7 or later takes the shape too unless its code
  * needs that version (a dynamic call or constant, a static or special call of an interface method):
  * then its frames are required and it keeps its shape. The node must have been read without frames.
  */
@@ -58,6 +60,9 @@ final class ClassShape {
             MethodNode counterpart = originals.get(method.name + method.desc);
             if (counterpart == null || counterpart.instructions.size() == 0) {
                 continue;
+            }
+            if (counterpart.localVariables == null || counterpart.localVariables.isEmpty()) {
+                method.localVariables = null;
             }
             try {
                 closer(copy.name, counterpart, method);

@@ -115,6 +115,25 @@ public final class CompatTests {
         check(!ClassShape.reshapes(copy), "a static call of an interface method needs Java 8");
     }
 
+    public static void testACopyLosesItsLocalNamesWhereTheGameHasNone() throws Exception {
+        ClassNode game = new ClassNode();
+        game.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC, "T", null, "java/lang/Object", null);
+        game.methods.add(method(Opcodes.ACC_STATIC, "(D)D", 4, new VarInsnNode(Opcodes.DLOAD, 0),
+                new VarInsnNode(Opcodes.DSTORE, 2), new VarInsnNode(Opcodes.DLOAD, 2), new InsnNode(Opcodes.DRETURN)));
+        ClassNode copy = new ClassNode();
+        game.accept(copy);
+        MethodNode named = copy.methods.get(0);
+        org.objectweb.asm.tree.LabelNode start = new org.objectweb.asm.tree.LabelNode();
+        org.objectweb.asm.tree.LabelNode end = new org.objectweb.asm.tree.LabelNode();
+        named.instructions.insert(start);
+        named.instructions.add(end);
+        named.localVariables = new ArrayList<>(Arrays.asList(
+                new org.objectweb.asm.tree.LocalVariableNode("d", "D", null, start, end, 0)));
+        ClassShape.reshape(copy, game);
+        check(named.localVariables == null, "the copy keeps a name table the game's method does not have: "
+                + "Mixin would not name slot 2 var2");
+    }
+
     public static void testForgeMiningKeepsBothCalls() throws Exception {
         ClassNode node = new ClassNode();
         node.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC, ForgeMining.CLASSES.get(0), null, "java/lang/Object", null);
