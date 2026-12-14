@@ -40,9 +40,30 @@ pb.a_(I)I                                     m_79262324(I)I                    
 | `BaseMod`, `ModLoader` | `lazuli/loader/adapter/bridge125/api/BaseMod`, `.../api/ModLoader` |
 | A Forge 1.2.5 class `forge/<name>` | `lazuli/loader/adapter/bridge125/api/forge/<name>`, when the bridge provides it |
 | A JDK class (`java/`, `javax/`) or a library the game ships (LWJGL, JInput, the sound system) | unchanged |
+| A 1.2.5 game class Beta lacks (`DamageSource`, `CustomPayloadPacket`, `ChestModel`) | translated out of the player's 1.2.5 JAR (below) into the game's package, under its intermediary name |
+| A 1.2.5-only constant of a shared class (`Block.VINE`, `Item.BLAZE_ROD`) | a call of its holder, which builds it out of the player's 1.2.5 JAR (below) |
 
-The 1.2.5 class hierarchy is not read from a 1.2.5 JAR: a shared class's parents are Beta's. A
-member that 1.2.5 declares on a class Beta lacks is therefore never found, and is refused.
+A shared class's parents are Beta's. A member that 1.2.5 declares on a shared class and Beta lacks
+(`ItemStack.damageItem`, `World.isAirBlock`) is therefore never found, and is refused, unless the
+bridge redirects it (below) or it is a constant with a holder.
+
+## What only 1.2.5 has: the player's 1.2.5 JAR
+
+The bridge never ships 1.2.5 code. Classes and constants that exist only in 1.2.5 are translated at
+load time out of the player's own Minecraft 1.2.5 client JAR, like a mod's classes:
+
+| Question | Answer |
+| --- | --- |
+| Where is the JAR? | `<game dir>/versions/1.2.5/1.2.5.jar` (where the launcher keeps it), or the path the loader property `bridge125.client-jar` names (`-Dlazuli.loader.bridge125.client-jar=...`) |
+| Which JAR? | the released 1.2.5 `client.jar`, SHA-1 `4a2fac7504182a97dcbcd7560c6392d7c8139928`; another file is not used |
+| Which classes? | those the mods reach, directly or through each other, and nothing else |
+| Their names | the game's runtime package and the class's intermediary name (`C_83334639`); their own members take intermediary names, overrides of game methods take Beta's |
+| A constant (`Block.VINE`) | a holder class runs the straight run of 1.2.5's static initialiser that builds it, once; every holder runs at `mod.init` before the first mod loads, so its 1.2.5 id is taken before a mod picks one. A constant built any other way stays refused |
+| Its block or item | draws from the 1.2.5 terrain or item sheet, takes its 1.2.5 name, gets a block item, and is recorded in the registry facade as `bridge-1.2.5:minecraft-1.2.5` |
+| Without the JAR | the archive is refused: `bridge125.client-jar` names the path, beside each missing class or member |
+
+A translated class is checked like a mod class: what it lacks on Beta refuses the archive that
+reached it.
 
 The 1.2.5 mappings (`calamus-intermediary-gen2-1.2.5`, CC0) are a pinned build dependency; the
 client archive carries them as `lazuli/bridge125/calamus-1.2.5.tiny`.
@@ -68,6 +89,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler` | as Forge 3.3.8.152 |
 | `forge.oredict.OreDictionary` | Forge's names, numbers and handler replay |
 | `forge.ITextureProvider`, a block's or item's `getTextureFile()` | Beta's renderers bind the block's or item's own file (below) |
+| Forge's `TileEntity.canUpdate()` overridden by a mod TileEntity | its `updateEntity()` opens with that test, so Beta's tick loop skips it while it answers false, as Forge never ticks it |
 | `forge.MinecraftForgeClient`: `preloadTexture`, `bindTexture(file)`, `unbindTexture`, `checkMinecraftVersion` | as Forge 3.3.8.152; the version check accepts `Minecraft 1.2.5` |
 | `forge.IGuiHandler`, `IOreHandler`, `IConnectionHandler`, `IPacketHandler`, `ISidedInventory` | the interfaces |
 
@@ -109,6 +131,7 @@ refused archive is translated.
 | `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getBlockDropped`, `getTextureFile`, `canUpdate`, ...): Beta never calls it | `overrides the Forge 1.2.5 hook getBlockDropped(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
 | `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod, FML) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
 | `bridge125.side` | a 1.2.5 mod on a server | |
+| `bridge125.client-jar` | the mod reaches what only 1.2.5 has and the player's 1.2.5 JAR is missing or another file | `... from your own Minecraft 1.2.5 client JAR, which is not there: put Mojang's 1.2.5 client.jar at <path>` |
 
 An overridden callback or Forge hook is refused rather than ignored: a mod whose `generateSurface`
 or `getBlockDropped` never runs would load and quietly behave differently. Two refusals happen in
@@ -127,7 +150,8 @@ the running game instead, because they depend on a value: a configured block id 
 - **Item stack tags**: Beta's copy, split, save, load and `matches` keep the tag, and
   `mergeItemStack` compares it. Beta's own inventory and cursor merging do not: two stacks of the
   same item with different tags can merge there (1.2.5 keeps them apart).
-- **1.2.5-only vanilla content** (blocks, items, classes Beta lacks) is refused.
+- **1.2.5-only content** translates only as far as Beta has what it uses: most 1.2.5 mob AI,
+  potion and biome members of shared classes are missing, so a class built on them is refused.
 - **Reflection by name** (`Class.forName("pb")`) is not translated.
 - **Single player only.** On a multiplayer server a 1.2.5 mod is not told of the connection
   (`IConnectionHandler`) and receives no packets.
