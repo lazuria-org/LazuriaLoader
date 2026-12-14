@@ -19,6 +19,8 @@ import java.util.Map;
  */
 final class ClassicEntries {
     private static final String API = "net.modificationstation.stationapi.api.";
+    private static final String BLOCK_ID = "f_84602679";
+    private static final String ITEM_ID = "f_57562535";
 
     private ClassicEntries() {
     }
@@ -54,6 +56,13 @@ final class ClassicEntries {
                 if (key == null || rawId == null || getId.invoke(each, key) != null) {
                     continue;
                 }
+                Integer given = given(kind, key);
+                if (given != null && !given.equals(rawId)) {
+                    // ID Resolver gave the entry another number after StationAPI reserved the one it asked for:
+                    // the entry's own reference (the block keeps it) is reserved for the given one instead
+                    reserve(reference, given);
+                    rawId = given;
+                }
                 String held = StationIds.held(each, rawId, loader);
                 if (held != null && held.startsWith("modloader:")) {
                     // two classic entries on one number: the classic game sorts them out as before, and
@@ -77,6 +86,37 @@ final class ClassicEntries {
             throw new IllegalStateException(String.join("; ", conflicts));
         }
         return named;
+    }
+
+    /**
+     * The number the game indexes a classic block or item by once it is made ({@code Block.id}, {@code Item.id}),
+     * or null for another kind.
+     */
+    private static Integer given(String kind, Object entry) throws ReflectiveOperationException {
+        String field = kind.equals("block") ? BLOCK_ID : kind.equals("item") ? ITEM_ID : null;
+        if (field == null) {
+            return null;
+        }
+        try {
+            return entry.getClass().getField(field).getInt(entry);
+        } catch (NoSuchFieldException absent) {
+            return null;
+        }
+    }
+
+    /** Reserves another raw id for an entry's reference: the one the game indexes the entry by. */
+    private static void reserve(Object reference, int rawId) throws ReflectiveOperationException {
+        for (Class<?> type = reference.getClass(); type != null; type = type.getSuperclass()) {
+            try {
+                Field field = type.getDeclaredField("reservedRawId");
+                field.setAccessible(true);
+                field.setInt(reference, rawId);
+                return;
+            } catch (NoSuchFieldException absent) {
+                // a superclass may hold it
+            }
+        }
+        throw new NoSuchFieldException("reservedRawId of " + reference.getClass().getName());
     }
 
     /** The reserved raw id of an entry, or null when it reserved none. */

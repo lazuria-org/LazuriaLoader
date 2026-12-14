@@ -129,7 +129,12 @@ crash later.** At registration:
   a number a StationAPI name holds: conflict. A second classic entry on a number
   a classic entry holds is left to the classic side, as without StationAPI:
   StationAPI's registry keeps the first. A classic mod replacing a game block or
-  item takes its number, as it always did.
+  item takes its number, as it always did. A classic block or item is named
+  under the number the game indexes it by once made (`Block.id`, `Item.id`):
+  ID Resolver gives an entry another number than the one it asked for, after
+  StationAPI reserved the asked one, so the reservation moves to the given
+  number. Named under the asked number, the entry would sit unnamed in the
+  world's chunks, which StationAPI cannot save.
 - The 1.2.5 facade's entries, owned `bridge-1.2.5:<mod class>`, go into the
   same record; a number already recorded for another owner is a conflict.
 
