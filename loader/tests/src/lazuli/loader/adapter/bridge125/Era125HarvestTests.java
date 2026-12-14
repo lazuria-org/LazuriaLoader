@@ -127,6 +127,29 @@ public final class Era125HarvestTests {
         }
     }
 
+    /** Beta's furnace reads its recipe through {@code Smelting.cooking} where it can cook and where it cooks. */
+    public static void testBetaFurnaceAsksForgeSmeltingByMetadata() throws Exception {
+        FurnaceSites sites = new FurnaceSites(Bridge125Tests.mappings("clientOfficial"));
+        java.util.Map<String, byte[]> patched = new TreeMap<>();
+        int asked = 0;
+        for (String target : sites.targets()) {
+            byte[] bytes = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+            patched.put(target + ".class", bytes);
+            for (MethodNode m : Bridge125Tests.fullNode(bytes).methods) {
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("cooking")) {
+                        asked++;
+                    }
+                }
+            }
+        }
+        check(asked == 2, "canCook and finishCooking ask Smelting.cooking: " + asked);
+        ClassLoader game = Bridge125Tests.client(patched);
+        for (String target : sites.targets()) {
+            Class.forName(target.replace('/', '.'), true, game); // the patched class verifies
+        }
+    }
+
     public static void testPatchesBetaMiningAndTooltips() throws Exception {
         CallSites sites = new CallSites(Bridge125Tests.mappings("clientOfficial"));
         Set<String> asked = new TreeSet<>();

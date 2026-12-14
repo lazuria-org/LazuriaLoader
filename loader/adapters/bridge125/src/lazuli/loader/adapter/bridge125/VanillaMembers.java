@@ -75,6 +75,9 @@ final class VanillaMembers {
         redirects.put("ho.m I", "EntityModels.textureHeight");
         // Forge's replaceable block in the way of a placement (PlacementSites, api/era/Blocks)
         redirects.put("pb.isBlockReplaceable(Lxd;III)Z", "Blocks.replaceable");
+        // Forge's smelting recipes by metadata, which Beta's furnace asks (FurnaceSites, api/era/Smelting)
+        redirects.put("dy.addSmelting(IILaan;)V", "Smelting.add");
+        redirects.put("dy.getSmeltingResult(Laan;)Laan;", "Smelting.result");
         // Forge's item repair flag: Beta's crafting grid repairs nothing (api/era/Items)
         redirects.put("yr.setNoRepair()Lyr;", "Items.setNoRepair");
     }

@@ -86,6 +86,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `ModLoader.sendPacket(packet)`, `BaseMod.serverConnect(handler)`, `serverDisconnect()` | a custom payload goes to the Lazuli host this client joined, another packet to the server; told when this client joins and leaves a Lazuli host |
 | `ModLoader.getUniqueBlockModelID(mod, item3d)`, `BaseMod.renderWorldBlock`, `renderInvBlock`, `ModLoader.renderWorldBlock`, `renderInvBlock`, `renderBlockIsItemFull3D` | a render type from 1000 up; Beta's block renderer hands a block of that type to its mod once its own types are done (`BlockModels`) |
 | `ModLoader.registerBlock`, `addName`, `addRecipe`, `addShapelessRecipe`, `addSmelting` | the game's block item, language, crafting and smelting tables |
+| Forge's `FurnaceRecipes.addSmelting(id, metadata, result)`, `getSmeltingResult(stack)` | recipes by item id and metadata kept by the bridge (`Smelting`); a stack's result is its metadata's recipe, else Beta's by its id. Beta's furnace asks it with the stack it cooks (`FurnaceSites`) |
 | `ModLoader.addLocalization(key, value)`, `(key, "en_US", value)` | the game's language table (Beta has en_US only) |
 | `ModLoader.registerTileEntity(type, id)`, `(type, id, renderer)`, `registerEntityID(type, name, id)` | the registry facade, which registers them in the game; the renderer joins the game's TileEntity renderers |
 | `ModLoader.getMinecraftInstance()`, `openGUI(player, screen)`, `throwException(...)` | the client, its screen, the mod's error |
@@ -246,6 +247,7 @@ game without 1.2.5 mods loads none of them.
 | `Explosion` | `forge-explosion-sites` (`ExplosionSites`) | the blast resistance of a block an explosion reaches is asked of `Blocks.blastResistance` with the world, the place and the centre |
 | `RedstoneWireBlock` | `forge-solid-sites` (`SolidSites`) | `shouldConnectTo` first asks `Blocks.connects` |
 | `World` | `forge-placement-sites` (`PlacementSites`) | `canPlace` reads the block in the way through `Blocks.placedOver` |
+| `FurnaceBlockEntity` | `forge-furnace-sites` (`FurnaceSites`) | `canCook` and `finishCooking` read the result of the stack they cook through `Smelting.cooking` |
 | `PlayerEntity` | `forge-handler-sites` (`HandlerSites`) | `clearItemInHand` tells the destroy tool handlers of the stack that left (`ForgeEvents.toolDestroyed`) |
 | `ItemEntity` | `forge-handler-sites` (`HandlerSites`) | `onPlayerCollision` first asks the pickup handlers (`ForgeEvents.pickup`) and returns when one keeps the item; a pickup that went through tells the mods (`ForgeEvents.pickedUp`) |
 | `LightUpdate`, `World` | `forge-light-sites` (`LightSites`) | a light update's read of a block's light asks the block's Forge `getLightValue(world, x, y, z)` (`Lights.emission`) |

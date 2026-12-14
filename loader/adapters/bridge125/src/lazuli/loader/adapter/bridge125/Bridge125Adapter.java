@@ -155,6 +155,9 @@ public final class Bridge125Adapter implements Adapter {
         PlacementSites placement = new PlacementSites(context.mappings());
         context.transforms().register("forge-placement-sites", ClassTransform.Phase.PATCH, 0,
                 ClassTransform.Scope.GAME, placement.targets(), placement);
+        FurnaceSites furnace = new FurnaceSites(context.mappings());
+        context.transforms().register("forge-furnace-sites", ClassTransform.Phase.PATCH, 0,
+                ClassTransform.Scope.GAME, furnace.targets(), furnace);
         List<String> holders = new ArrayList<>(content);
         context.events().on(Lifecycle.INIT, 0, e -> {
             new GameCall(context, "lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields").call("table", fields);
