@@ -122,11 +122,12 @@ crash later.** At registration:
   widens block ids) that the plan does not reserve is logged as `ids.unreserved`:
   StationAPI numbered nothing there this start, but nothing yet keeps a world
   StationAPI saved earlier from numbering one of its blocks there (MangoPack's
-  fixed-config blocks 850-858 and 31200-31202, 31750, 31999 are such). A
-  classic entry asking for a number a StationAPI name holds: conflict. Two
-  classic entries on one number are left to the classic side, as without
-  StationAPI. A classic mod replacing a game
-  block or item takes its number, as it always did.
+  fixed-config blocks 850-858 and 31200-31202 are such on a first launch; the
+  last launch's record reserves them from the next). A classic entry asking for
+  a number a StationAPI name holds: conflict. A second classic entry on a number
+  a classic entry holds is left to the classic side, as without StationAPI:
+  StationAPI's registry keeps the first. A classic mod replacing a game block or
+  item takes its number, as it always did.
 - The 1.2.5 facade's entries, owned `bridge-1.2.5:<mod class>`, go into the
   same record; a number already recorded for another owner is a conflict.
 
@@ -311,5 +312,20 @@ Built since: the classic reservations from ID Resolver's record, config files
 and the last launch's record, which StationAPI numbers around, the classic id
 findings, and StationAPI's numbering sent to guests.
 
-Not built yet: moving a 1.2.5 number off a classic one (today a named
-conflict), and the rule table beyond mining.
+Built since: the dimension and block storage rules, and the game's form given
+back to jar-mod copies where StationAPI's mixins look (class ownership, step
+2). The StationAPI audit with MangoPack's jar-mods finds 3 failing parts with
+Stone Walls and with 24 Pitstop mods (20 before), all in the achievements
+screen. A headless host with MangoPack and those 24 mods starts ModLoader, its
+mods and StationAPI's resources on Java 17 (Java 8 mods read `Thread.target`,
+gone in Java 19), and stops where ModLoader sizes its texture overrides from
+the terrain texture, which StationAPI makes its atlas.
+
+Not built yet: the achievements screen (Shockah's achievement pages and
+InfSprites' background against StationAPI's pages and atlas), an owner for the
+terrain texture between ModLoader's overrides and StationAPI's atlas, the
+first launch's reservation of classic ids neither a config file nor ID
+Resolver names (MineColony's `MineColony.properties`, Zipline's
+`mods/zipline/zipline.txt`; the last launch's record holds them from the
+second), moving a 1.2.5 number off a classic one (today a named conflict), and
+the rule table beyond mining.
