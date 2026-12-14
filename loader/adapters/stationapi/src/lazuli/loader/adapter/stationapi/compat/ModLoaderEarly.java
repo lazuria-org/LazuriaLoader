@@ -38,6 +38,7 @@ public final class ModLoaderEarly {
         init.setAccessible(true);
         init.invoke(null);
         ClassicEntries.name(minecraft.getClass().getClassLoader());
+        ClassicBlockItems.link(minecraft.getClass().getClassLoader());
         try {
             StationIds.record(minecraft.getClass().getClassLoader());
         } catch (java.io.IOException error) {
