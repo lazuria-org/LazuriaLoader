@@ -224,7 +224,8 @@ public final class Bridge125Host {
 
     /**
      * Where the scene plays, read from the host's save: a block {@code x z} near the guest whose ground
-     * ({@code ground}) is flat with the blocks two east and two west, with room above each.
+     * ({@code ground}) is level with the ground the guest stood on and flat with the blocks two east and two
+     * west, with room above each.
      */
     record Spot(int x, int ground, int z) {
         static Spot find(AcceptInputs in, Path world, double[] at) throws Exception {
@@ -243,7 +244,8 @@ public final class Bridge125Host {
                             int x = cx + dx;
                             int z = cz + dz;
                             int ground = ground(block, region, x, z);
-                            boolean flat = ground > 0;
+                            // level with the ground the guest stood on, so it walks there without a climb
+                            boolean flat = ground > 0 && ground == (int) Math.floor(at[1]) - 1;
                             for (int ox = -2; ox <= 2 && flat; ox++) {
                                 flat = ground(block, region, x + ox, z) == ground;
                             }
