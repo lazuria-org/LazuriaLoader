@@ -29,6 +29,14 @@ public abstract class BaseMod implements lazuli.loader.adapter.bridge125.api.fml
         return false;
     }
 
+    /** Told when this client joined a Lazuli host's world ({@link Channels}); single player connects nowhere. */
+    public void serverConnect(net.minecraft.client.network.handler.ClientNetworkHandler handler) {
+    }
+
+    /** Told when this client left its Lazuli host's world. */
+    public void serverDisconnect() {
+    }
+
     /** The burn time of an item the furnace does not burn itself, or 0. */
     public int addFuel(int id, int damage) {
         return 0;

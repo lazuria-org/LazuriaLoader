@@ -226,6 +226,7 @@ summary = "The 1.2.5 bridge: 1.2.5 ModLoader and Forge mods translated onto Beta
 files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/BaseMod.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Callbacks.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Channels.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Ids.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModLoader.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModTextureStatic.java",

@@ -134,14 +134,31 @@ public final class ModLoader {
 
     /**
      * A mod's custom payload channel. ModLoader 1.2.5 hands a channel's packets to the mod's
-     * {@code receiveCustomPacket} on a multiplayer connection only; single player sends none, so the
-     * channel is only kept.
+     * {@code receiveCustomPacket} on a multiplayer connection only: a guest's payloads from its Lazuli
+     * host ({@link Channels}); single player gets none.
      */
     public static void registerPacketChannel(BaseMod mod, String channel) {
         CHANNELS.put(channel, mod);
     }
 
     private static final java.util.Map<String, BaseMod> CHANNELS = new java.util.HashMap<>();
+
+    /** The mod that registered the channel, or null. */
+    static BaseMod channel(String channel) {
+        return CHANNELS.get(channel);
+    }
+
+    /**
+     * Sends a packet to the server, as ModLoader 1.2.5 does on a multiplayer connection: a custom payload
+     * goes to the Lazuli host this client joined ({@link Channels}); single player sends nothing.
+     */
+    public static void sendPacket(net.minecraft.network.packet.Packet packet) {
+        if (Channels.isPayload(packet)) {
+            Channels.send(packet);
+        } else if (getMinecraftInstance().getNetworkHandler() != null) {
+            getMinecraftInstance().getNetworkHandler().sendPacket(packet);
+        }
+    }
 
     /** An image of the selected texture pack; a missing one stops the mod, as ModLoader 1.2.5 does. */
     public static java.awt.image.BufferedImage loadImage(net.minecraft.client.render.texture.TextureManager textures,

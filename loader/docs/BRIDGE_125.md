@@ -11,7 +11,7 @@ refusal means.
 | Question | Answer |
 | --- | --- |
 | Which archives? | A `mods/` archive with a `mod_*` class, in any package as Forge 1.2.5 finds them, that declares `load()` and `getVersion()` (the 1.2.5 `BaseMod` shape), itself or through a parent class of the same archive. Beta ModLoader mods declare `Version()` and stay with the `modloader` adapter. |
-| Which side? | The client (single player). A server with a 1.2.5 mod stops at boot: `bridge125.side`. |
+| Which side? | The client: single player, and a Lazuli host (`Launch host`, a client with no window) with guests that have the same 1.2.5 mods (below). Beta's own server with a 1.2.5 mod stops at boot: `bridge125.side`. |
 | How are names found? | Calamus gen2 intermediary, shared by both versions (below). |
 | What runs the mod? | The bridge's own `BaseMod`, `ModLoader` and part of Forge 1.2.5's API (below), not ModLoader or Forge themselves. |
 | What if something is missing? | The game stops before the first game class loads, with one finding per missing reference. |
@@ -80,7 +80,8 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, the first mod's nonzero answer (site `item.fuel`) |
 | `BaseMod.takenFromFurnace(player, stack)` | each mod, from the furnace's output slot (site `item.smelted`) |
 | `BaseMod.takenFromCrafting(player, stack, grid)`, Forge's crafting handlers | each mod, then each handler, from the crafting slot (site `item.crafted`), with the grid of the open crafting table or of the player's inventory |
-| `ModLoader.registerPacketChannel(mod, channel)`, `BaseMod.receiveCustomPacket` | the channel is kept; ModLoader 1.2.5 hands a channel's packets to the mod on a multiplayer connection only, so single player calls nothing |
+| `ModLoader.registerPacketChannel(mod, channel)`, `BaseMod.receiveCustomPacket` | on a guest of a Lazuli host, each payload of the channel from the host ([Multiplayer](#multiplayer)); single player calls nothing, as ModLoader 1.2.5 calls it on a multiplayer connection only |
+| `ModLoader.sendPacket(packet)`, `BaseMod.serverConnect(handler)`, `serverDisconnect()` | a custom payload goes to the Lazuli host this client joined, another packet to the server; told when this client joins and leaves a Lazuli host |
 | `ModLoader.getUniqueBlockModelID(mod, item3d)`, `BaseMod.renderWorldBlock`, `renderInvBlock`, `ModLoader.renderWorldBlock`, `renderInvBlock`, `renderBlockIsItemFull3D` | a render type from 1000 up; Beta's block renderer hands a block of that type to its mod once its own types are done (`BlockModels`) |
 | `ModLoader.registerBlock`, `addName`, `addRecipe`, `addShapelessRecipe`, `addSmelting` | the game's block item, language, crafting and smelting tables |
 | `ModLoader.addLocalization(key, value)`, `(key, "en_US", value)` | the game's language table (Beta has en_US only) |
@@ -91,7 +92,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `ModLoader.loadImage(textures, path)` | the image of the selected texture pack; a missing one stops the mod |
 | `BaseMod.addRenderer(map)` | once, before `modsLoaded()`: the renderers join the game's entity renderers, each told of the dispatcher |
 | `ModTextureStatic(sprite, atlas, image)`, `(sprite, size, atlas, image)` | a Beta dynamic texture drawing the image, scaled to a 16 by 16 sprite, into the terrain (0) or item (1) sheet, or the file the subclass binds; anaglyph colours as Beta's |
-| `forge.NetworkMod` | the mod base; single player receives no packets |
+| `forge.NetworkMod` | the mod base; its own network id packets are not carried yet |
 | `forge.Configuration`, `forge.Property` | Forge's file format and id rule; block ids inside Beta's range (below) |
 | `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler`, `registerCraftingHandler` | as Forge 3.3.8.152 |
 | `forge.MinecraftForge.registerCustomBucketHandler`, `fillCustomBucket`, `forge.IBucketHandler` | an empty bucket used on a block asks the handlers first, in registration order, and becomes the full bucket the first one answers (`HandlerSites`) |
@@ -111,8 +112,8 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.MinecraftForgeClient.getRenderPass`, `forge.IMultipassRender` | the pass of the chunk being compiled, -1 outside compiling; a multipass block is drawn in each pass its `canRenderInPass` accepts, any other block in its render layer (`Passes`) |
 | `forge.MinecraftForgeClient.registerItemRenderer`, `getItemRenderer`, `forge.IItemRenderer` | an item's renderer (`api/era/ItemModels`): Beta's dropped item, menu slot and held item drawing ask it first (below); `FIRST_PERSON_MAP` is never asked, Beta drawing only its own map item as one |
 | `forge.ForgeHooksClient`: `getTexture`, `overrideTexture` | the file a block, item or texture provider draws from, and binding it |
-| `forge.MessageManager` | channels kept per connection, as Forge keeps them; single player makes no connection, and Beta has no custom payload packet, so no data arrives yet |
-| `forge.IGuiHandler`, `IOreHandler`, `IConnectionHandler`, `IPacketHandler`, `ISidedInventory` | the interfaces |
+| `forge.MessageManager`, `IConnectionHandler`, `IPacketHandler` | channels kept per connection, as Forge keeps them; the connection handlers hear of a guest's connection to its Lazuli host, and on the host of each guest's; a payload reaches the channel's handlers on its connection ([Multiplayer](#multiplayer)) |
+| `forge.IGuiHandler`, `IOreHandler`, `ISidedInventory` | the interfaces |
 | FML's `modloader.BaseMod` (the bridge's `BaseMod` is one), `ModLoaderModContainer.findContainerFor`, `ModContainer`, `ModMetadata` | one container per mod; its metadata is kept for the mod (Beta has no mod list) |
 | FML's `FMLCommonHandler.instance().getFMLLogger()` | the `FML` logger |
 | FML's `ReflectionHelper.getPrivateValue`, `setPrivateValue` (by index or name) | on a 1.2.5 game class the mod passes as a class constant, the Beta field of 1.2.5's field at that index or of that name (a table the adapter builds from the player's 1.2.5 JAR); a 1.2.5 field Beta lacks stops the game, naming it. On other classes, their own declared fields |
@@ -151,7 +152,8 @@ Redirected game members (`Era125Members`):
 | 1.2.5's `Item.requiresMultipleRenderPasses()`, Forge's `Item.getRenderPasses(metadata)` | the item's override, else false; 2 passes for an item drawn in passes, else 1 (`Layers`) |
 | `TileEntity.updateContainingBlockInfo()`, `TileEntityChest.checkForAdjacentChests()` | nothing: Beta's block entities cache no block, and Beta's chest finds its neighbours as it is drawn |
 | `TileEntityChest.numUsingPlayers` read | 0: Beta counts no viewers, and in single player the player acting has no chest open. A write is refused |
-| `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received |
+| `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received (payloads ride the host's side channel) |
+| `NetClientHandler.addToSendQueue(packet)` | a custom payload goes to the Lazuli host this client joined (none to another server, which has no such channel); another packet is Beta's `sendPacket` |
 | `Entity.attackEntityFrom(source, amount)` with a translated `DamageSource` | a mod entity's own override gets the source; else Beta's damage by the source's attacker (none for a fall, fire or a potion) (`Mobs`) |
 | `EntityLiving.getHealth()`, `getMaxHealth()`, `isEntityUndead()`, `setPositionAndUpdate(x, y, z)` | Beta's health field; 20, the most Beta heals any mob to; zombies, pigmen and skeletons; Beta's move keeping where the mob looks |
 | `EntityLiving.addPotionEffect(effect)` | stops the game, naming the effect: Beta has no status effects |
@@ -279,10 +281,33 @@ the running game instead, because they depend on a value: a configured block id 
   (a mod's blueprints and recipes name them) but stop the game when one is drunk, thrown or opened.
   A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once.
 - **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, and so is a mod's own `Class.getDeclaredFields()` and `getDeclaredField(name)`, for the game classes the archive names as class constants (a field Beta lacks is `null` in the array); a game object's class reached only through `getClass()` is read with its Beta fields.
-- **Single player only.** On a multiplayer server a 1.2.5 mod is not told of the connection
-  (`IConnectionHandler`) and receives no packets.
+- **Multiplayer is a Lazuli host's.** Beta's own server does not load 1.2.5 mods, and a 1.2.5
+  mod on a client that joins Beta's server is told of no connection and receives no packets.
+  Forge's own network id packets (`NetworkMod.onPacketData(connection, id, data)`) and ModLoader's
+  server-side callbacks (`serverCustomPayload`) are not carried: the host runs the client builds,
+  whose code answers only the client's side.
 - **The player's own Beta ModLoader** also scans `mods/` for `mod_*` classes; a pack with both is
   not tested yet.
+
+## Multiplayer
+
+A Lazuli host (`Launch host`, loader/docs/HOST.md) is a client world with no window, so it runs the
+same client builds of the 1.2.5 mods as its guests, and the host's rules hold for them
+(loader/docs/HOST_CONTRACT.md): the host's world is the only world, a menu a mod opens for a guest
+runs on the host and the guest replays the action that opened it, block entities reach guests as
+their save data. On top of that, the 1.2.5 mods talk over 1.2.5's custom payload packet (250),
+which Beta's protocol does not have; the host's side channel carries it ([custom
+payloads](HOST_CONTRACT.md#custom-payloads)):
+
+| Question | Answer |
+| --- | --- |
+| When? | Only when host and guest have the same 1.2.5 mod set: the resolver's agreement names each 1.2.5 archive by its SHA-256, and a guest whose agreement differs leaves (`ids.same-plan`). Without 1.2.5 mods nothing is carried, and a vanilla Beta client cannot join a Lazuli host anyway (`login.refusal`) |
+| Host to guest | Each block entity's Forge `getDescriptionPacket()`, when it is a custom payload, right behind the block entity's save data: Iron Chests' facing and top stacks, an ender chest's frequency |
+| Guest to host | What a mod's client code sends: `NetClientHandler.addToSendQueue`, `ModLoader.sendPacket` |
+| Received on a guest | the channel's ModLoader mod (`receiveCustomPacket`, with a translated custom payload packet), then the channel's Forge handlers on the connection to the host |
+| Received on the host | the channel's Forge handlers on that guest's connection, run as that guest's action |
+| Connections | Forge's `IConnectionHandler.onConnect` and `onLogin` (with no login packet) when a guest joins, on both sides; `onDisconnect` when it leaves; on a guest also ModLoader's `serverConnect` and `serverDisconnect` |
+| Code | `api/Channels`, wired to the host's `hosting.payload`, `hosting.description`, `hosting.connected` and `hosting.disconnected` sites; the host's `Payloads` |
 
 ## Live check
 

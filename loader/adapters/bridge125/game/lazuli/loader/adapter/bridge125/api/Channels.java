@@ -1,0 +1,142 @@
+package lazuli.loader.adapter.bridge125.api;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.HashMap;
+import java.util.Map;
+import lazuli.loader.adapter.bridge125.api.forge.IConnectionHandler;
+import lazuli.loader.adapter.bridge125.api.forge.MessageManager;
+import lazuli.loader.adapter.bridge125.api.forge.MinecraftForge;
+import net.minecraft.network.Connection;
+import net.minecraft.network.packet.Packet;
+
+/**
+ * 1.2.5's custom payloads (packet 250) between a Lazuli host and its guests. Beta has no packet 250, so a
+ * translated custom payload packet never reaches Beta's connection: the host's side channel carries its
+ * channel and data ({@code hosting.*} sites, HOST_CONTRACT.md "Custom payloads"), and this class hands them
+ * to the mods as ModLoader 1.2.5 and Forge 1.2.5 hand a packet 250: on a guest each channel's ModLoader mod
+ * ({@code receiveCustomPacket}) and Forge handlers ({@code IPacketHandler}), on the host the Forge handlers
+ * of the guest's connection. Forge's connection handlers and ModLoader's {@code serverConnect} hear of the
+ * connection. Single player makes no connection, so none of this runs there.
+ */
+public final class Channels {
+    /** 1.2.5's custom payload packet, translated from the player's 1.2.5 JAR under its intermediary name. */
+    static final String PACKET = "C_96959155";
+    /** Fired with a payload's channel and data; the host's side channel sends it when this client is a guest. */
+    static final String SEND = "hosting.payload-send";
+    private static final Map<Class<?>, Method> DESCRIPTIONS = new HashMap<>();
+
+    private Channels() {
+    }
+
+    /** Whether a packet is 1.2.5's custom payload packet. */
+    public static boolean isPayload(Packet packet) {
+        return packet != null && packet.getClass().getSimpleName().equals(PACKET);
+    }
+
+    /** A mod's payload to the host; false when this client is in no Lazuli host's world. */
+    public static boolean send(Packet packet) {
+        Object[] payload = payload(packet);
+        Object sent = lazuli.loader.core.Hooks.fire(SEND, payload[0], payload[1]).result();
+        return Boolean.TRUE.equals(sent);
+    }
+
+    /** {@code hosting.payload}: on a guest ({@code player} null) from its host, on the host from a guest. */
+    public static void received(Object connection, Object player, String channel, byte[] data) throws Exception {
+        BaseMod mod = player == null ? ModLoader.channel(channel) : null;
+        Method receive = mod == null ? null : receiver(mod.getClass());
+        if (receive != null) {
+            receive.invoke(mod, build(receive.getParameterTypes()[0], channel, data));
+        }
+        MessageManager.getInstance().dispatchIncomingMessage((Connection) connection, channel, data);
+    }
+
+    /** {@code hosting.description}: a block entity's Forge {@code getDescriptionPacket()} payload, or null. */
+    public static Object[] description(Object blockEntity) throws Exception {
+        Method describe;
+        synchronized (DESCRIPTIONS) {
+            Class<?> type = blockEntity.getClass();
+            if (!DESCRIPTIONS.containsKey(type)) {
+                Method found = null;
+                for (Method m : type.getMethods()) {
+                    found = m.getName().equals("getDescriptionPacket") && m.getParameterTypes().length == 0 ? m : found;
+                }
+                DESCRIPTIONS.put(type, found);
+            }
+            describe = DESCRIPTIONS.get(type);
+        }
+        Object packet = describe == null ? null : describe.invoke(blockEntity);
+        return packet instanceof Packet && isPayload((Packet) packet) ? payload((Packet) packet) : null;
+    }
+
+    /** {@code hosting.connected}: Forge's connection handlers; on a guest, ModLoader's {@code serverConnect}. */
+    public static void connected(Object connection, Object player) {
+        for (IConnectionHandler handler : MinecraftForge.connectionHandlers()) {
+            handler.onConnect((Connection) connection);
+            handler.onLogin((Connection) connection, null);
+        }
+        if (player == null) {
+            for (BaseMod mod : Mods.LOADED) {
+                mod.serverConnect(ModLoader.getMinecraftInstance().getNetworkHandler());
+            }
+        }
+    }
+
+    /** {@code hosting.disconnected}: Forge's connection handlers; on a guest, ModLoader's {@code serverDisconnect}. */
+    public static void disconnected(Object connection, Object player, String reason) {
+        for (IConnectionHandler handler : MinecraftForge.connectionHandlers()) {
+            handler.onDisconnect((Connection) connection, reason, new Object[0]);
+        }
+        if (player == null) {
+            for (BaseMod mod : Mods.LOADED) {
+                mod.serverDisconnect();
+            }
+        }
+    }
+
+    /** A custom payload packet's channel and data, as 1.2.5's packet keeps them (a string and a byte array). */
+    static Object[] payload(Packet packet) {
+        Object[] out = new Object[2];
+        for (Field field : packet.getClass().getDeclaredFields()) {
+            field.setAccessible(true);
+            try {
+                if (field.getType() == String.class) {
+                    out[0] = field.get(packet);
+                } else if (field.getType() == byte[].class) {
+                    out[1] = field.get(packet);
+                }
+            } catch (IllegalAccessException error) {
+                throw new IllegalStateException(error);
+            }
+        }
+        out[1] = out[1] == null ? new byte[0] : out[1];
+        return out;
+    }
+
+    /** A custom payload packet of that class holding the channel and data, its length set as 1.2.5's is. */
+    private static Object build(Class<?> type, String channel, byte[] data) throws Exception {
+        Object packet = type.getConstructor().newInstance();
+        for (Field field : type.getDeclaredFields()) {
+            field.setAccessible(true);
+            if (field.getType() == String.class) {
+                field.set(packet, channel);
+            } else if (field.getType() == byte[].class) {
+                field.set(packet, data);
+            } else if (field.getType() == int.class) {
+                field.setInt(packet, data.length);
+            }
+        }
+        return packet;
+    }
+
+    /** The mod's {@code receiveCustomPacket} of the translated packet class; null when it has none (1.2.5's does nothing). */
+    private static Method receiver(Class<?> type) {
+        for (Method m : type.getMethods()) {
+            if (m.getName().equals("receiveCustomPacket") && m.getParameterTypes().length == 1
+                    && m.getParameterTypes()[0].getSimpleName().equals(PACKET)) {
+                return m;
+            }
+        }
+        return null;
+    }
+}

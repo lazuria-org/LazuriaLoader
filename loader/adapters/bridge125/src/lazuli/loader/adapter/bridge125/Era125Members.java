@@ -118,6 +118,8 @@ final class Era125Members {
         REDIRECTS.put("pl.subHit I", "Worlds.subHit");
         // NetHandler.handleCustomPayload, which a translated custom payload packet calls on receipt
         REDIRECTS.put("oe.a(Lee;)V", "Packets.customPayload");
+        // NetClientHandler.addToSendQueue: a custom payload rides the Lazuli host's side channel (api/Channels)
+        REDIRECTS.put("adl.c(Labs;)V", "Packets.send");
         VanillaMembers.into(REDIRECTS);
         String[] hooks = {
             // Block

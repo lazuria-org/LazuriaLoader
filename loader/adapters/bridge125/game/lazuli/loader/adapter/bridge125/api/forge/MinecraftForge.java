@@ -77,6 +77,11 @@ public class MinecraftForge {
         CONNECTION_HANDLERS.add(handler);
     }
 
+    /** The bridge's: the connection handlers in registration order, told of a Lazuli host's connections. */
+    public static List<IConnectionHandler> connectionHandlers() {
+        return new java.util.ArrayList<>(CONNECTION_HANDLERS);
+    }
+
     /** An item's tool class and harvest level ({@code "pickaxe"}, {@code "shovel"}, {@code "axe"}, or a mod's). */
     public static void setToolClass(Item item, String toolClass, int level) {
         Harvest.setToolClass(item, toolClass, level);

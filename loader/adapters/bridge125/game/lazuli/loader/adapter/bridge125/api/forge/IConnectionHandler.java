@@ -3,7 +3,7 @@ package lazuli.loader.adapter.bridge125.api.forge;
 import net.minecraft.network.Connection;
 import net.minecraft.network.packet.LoginPacket;
 
-/** Told when the client connects to a server; single player makes no connection. */
+/** Told of a connection to or from a Lazuli host (on the host, each guest's); single player makes none. */
 public interface IConnectionHandler {
     void onConnect(Connection connection);
 

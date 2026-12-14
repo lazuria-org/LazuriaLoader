@@ -176,6 +176,13 @@ public final class Bridge125Adapter implements Adapter {
         context.events().on("client.world-set", 0, e -> events.call("worldSet", e.arg(1)));
         context.events().on("world.saved", 0, e -> events.call("worldSaved", e.arg(0)));
         context.events().on("world.chunk-loaded", 0, e -> events.call("chunkLoaded", e.arg(0)));
+        // a Lazuli host's custom payloads and connections (api/Channels, HOST_CONTRACT.md "Custom payloads")
+        GameCall channels = new GameCall(context, "lazuli.loader.adapter.bridge125.api.Channels");
+        context.events().on("hosting.payload", 0, e -> channels.call("received", e.arg(0), e.arg(1), e.arg(2), e.arg(3)));
+        context.events().on("hosting.description", 0, e -> e.result(channels.call("description", e.arg(0))));
+        context.events().on("hosting.connected", 0, e -> channels.call("connected", e.arg(0), e.arg(1)));
+        context.events().on("hosting.disconnected", 0, e -> channels.call("disconnected", e.arg(0), e.arg(1),
+                e.arg(2)));
     }
 
     private static byte[] read(AdapterContext context, Archive archive, String entry) {
