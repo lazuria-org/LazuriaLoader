@@ -29,8 +29,8 @@ import lazuli.loader.spi.Severity;
  * run through the player's own JarModAgent archive ({@link AgentLibrary}) over the classes they
  * target, game classes and jar-mod classes alike, after the jar-mod overlay; the archives join the
  * class path, and so does the library's run-time callback class. The transformers name game
- * members in official names, so they need the official runtime namespace. Archives the agent starts
- * itself, which the launcher withheld from Fabric, start as the agent starts them ({@link SpecialArchives}).
+ * members in official names; under other runtime names they see each class in official names
+ * ({@link Translation}). Archives the agent starts itself, which the launcher withheld from Fabric, start as the agent starts them ({@link SpecialArchives}).
  */
 public final class JarModAgentAdapter implements Adapter {
     static final String TRANSFORMS = "JarModAgent-Transforms";
@@ -62,11 +62,7 @@ public final class JarModAgentAdapter implements Adapter {
         if (claimed.isEmpty()) {
             return;
         }
-        String runtime = context.mappings().runtimeNamespace();
-        if (!runtime.endsWith("Official") && !runtime.equals("official")) {
-            throw context.diagnostics().fatal("jarmodagent.names", runtime, "JarModAgent transforms name game "
-                    + "members by their official names; run the pack under official names (runtime-names)");
-        }
+        Translation names = new Translation(context);
         List<Archive> special = new ArrayList<>();
         for (Archive archive : claimed) {
             if (SpecialArchives.withheld(archive)) {
@@ -77,17 +73,18 @@ public final class JarModAgentAdapter implements Adapter {
         try {
             Path agentJar = agentJar(context);
             if (!special.isEmpty()) {
-                SpecialArchives.start(context, special, agentJar);
+                SpecialArchives.start(context, special, agentJar, names);
             }
             if (!claimed.isEmpty()) {
-                apply(context, claimed, agentJar);
+                apply(context, claimed, agentJar, names);
             }
         } catch (IOException error) {
             throw context.diagnostics().fatal("jarmodagent.io", "transforms", error.toString());
         }
     }
 
-    private void apply(AdapterContext context, List<Archive> claimed, Path agentJar) throws IOException {
+    private void apply(AdapterContext context, List<Archive> claimed, Path agentJar, Translation names)
+            throws IOException {
         Refmap refmap = new Refmap();
         Map<String, Archive> owners = new HashMap<>();
         List<String> transformers = new ArrayList<>();
@@ -114,7 +111,7 @@ public final class JarModAgentAdapter implements Adapter {
             byte[] bytes = find(sources, name + ".class");
             byte[] mapped = owners.containsKey(name) && bytes != null ? refmap.apply(bytes) : null;
             if (bytes == null) {
-                bytes = context.gameClassBytes(name);
+                bytes = names.gameClass(name);
             }
             return mapped != null ? mapped : bytes != null ? bytes : platformClass(name);
         });
@@ -123,12 +120,15 @@ public final class JarModAgentAdapter implements Adapter {
             context.diagnostics().log(Severity.INFO, "transformer " + transformer + " from "
                     + owners.get(transformer).fileName());
         }
-        Set<String> targets = library.targets();
+        Set<String> targets = new java.util.TreeSet<>();
+        for (String target : library.targets()) {
+            targets.add(names.runtimeName(target));
+        }
         context.diagnostics().log(Severity.INFO, "targets " + targets);
-        context.transforms().register("transforms", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
-                targets, library::transform);
+        context.transforms().register("transforms", ClassTransform.Phase.PATCH, names.priority(0), ClassTransform.Scope.ANY,
+                targets, names.runtime(library::transform));
         for (Archive archive : claimed) {
-            context.classPath().add(archive);
+            context.classPath().add(names.classPath(archive));
         }
         TreeMap<String, byte[]> callback = new TreeMap<>();
         callback.put(AgentLibrary.CALLBACK, entry(agentJar, AgentLibrary.CALLBACK));

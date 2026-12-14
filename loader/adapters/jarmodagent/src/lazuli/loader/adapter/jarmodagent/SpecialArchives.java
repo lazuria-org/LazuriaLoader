@@ -85,7 +85,8 @@ final class SpecialArchives {
         return false;
     }
 
-    static void start(AdapterContext context, List<Archive> special, Path agentJar) throws IOException {
+    static void start(AdapterContext context, List<Archive> special, Path agentJar, Translation names)
+            throws IOException {
         AgentLoader loader = new AgentLoader(agentJar);
         List<Object> transformers;
         try {
@@ -111,13 +112,13 @@ final class SpecialArchives {
                     + "with special archives (" + error + ")");
         }
         for (Archive archive : special) {
-            context.classPath().add(archive);
+            context.classPath().add(names.classPath(archive));
             context.diagnostics().log(Severity.INFO, "special archive " + archive.fileName() + " started by the agent: "
                     + transformers.size() + " transformer(s)");
         }
         if (!transformers.isEmpty()) {
-            context.transforms().register("special", ClassTransform.Phase.PATCH, 10, ClassTransform.Scope.GAME,
-                    gameClasses(context), (name, bytes) -> transform(transformers, name, bytes));
+            context.transforms().register("special", ClassTransform.Phase.PATCH, names.priority(10), ClassTransform.Scope.GAME,
+                    gameClasses(context, names), names.runtime((name, bytes) -> transform(transformers, name, bytes)));
         }
     }
 
@@ -143,7 +144,7 @@ final class SpecialArchives {
     }
 
     /** The game JAR's classes, internal names: the archive the game's main class comes from. */
-    private static TreeSet<String> gameClasses(AdapterContext context) throws IOException {
+    private static TreeSet<String> gameClasses(AdapterContext context, Translation names) throws IOException {
         TreeSet<String> out = new TreeSet<>();
         URL main = context.classPath().gameLoader().getResource("net/minecraft/client/Minecraft.class");
         if (main == null || !main.getProtocol().equals("jar")) {
@@ -152,8 +153,10 @@ final class SpecialArchives {
         String file = main.getPath().substring("file:".length(), main.getPath().indexOf("!/"));
         try (ZipFile zip = new ZipFile(new File(java.net.URLDecoder.decode(file, "UTF-8")))) {
             for (ZipEntry e : java.util.Collections.list(zip.entries())) {
-                if (e.getName().endsWith(".class")) {
-                    out.add(e.getName().substring(0, e.getName().length() - 6));
+                String name = e.getName().endsWith(".class") ? e.getName().substring(0, e.getName().length() - 6) : null;
+                if (name != null) {
+                    // the game JAR names its classes in official names, or in runtime names once remapped
+                    out.add(context.gameClassBytes(name) == null ? names.runtimeName(name) : name);
                 }
             }
         }

@@ -146,6 +146,7 @@ public final class RuntimeMappings implements Mappings {
      * written against {@code to} names (the generated hook patches) edits it there, then maps it
      * back. Unchanged when {@code to} is the runtime namespace.
      */
+    @Override
     public byte[] toNamespace(String to, byte[] runtimeBytes) {
         if (ns(to).equals(runtime)) {
             return runtimeBytes;
@@ -156,6 +157,11 @@ public final class RuntimeMappings implements Mappings {
         sources.add(Hierarchy.bytes(gameBytes));
         Names back = new Names(model, runtime, ns(to), new Hierarchy(sources));
         return ArchiveRemap.remapClass(runtimeBytes, new TreeRemapper(back));
+    }
+
+    @Override
+    public byte[] fromNamespace(String from, byte[] classFile) {
+        return ns(from).equals(runtime) ? classFile : remapClass(from, classFile);
     }
 
     @Override

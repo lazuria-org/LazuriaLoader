@@ -44,6 +44,24 @@ public interface Mappings {
     void addRemapHook(String from, RemapHook hook);
 
     /**
+     * One runtime class file with its game names in namespace {@code to}, for code written against
+     * {@code to} names that edits the class there and maps it back with {@link #fromNamespace}. The
+     * bytes unchanged when {@code to} is the runtime namespace; {@code null} when the host cannot
+     * translate single classes.
+     */
+    default byte[] toNamespace(String to, byte[] runtimeClass) {
+        return null;
+    }
+
+    /**
+     * One class file from namespace {@code from} to runtime names, its own members resolved through
+     * its supertypes; {@code null} when the host cannot translate single classes.
+     */
+    default byte[] fromNamespace(String from, byte[] classFile) {
+        return null;
+    }
+
+    /**
      * A transform that resolves a class's reflective lookups by name ({@code Class.forName},
      * {@code ClassLoader.loadClass}, {@code getDeclaredField}, {@code getField},
      * {@code getDeclaredMethod}, {@code getMethod}) written in {@code from} names to runtime names,

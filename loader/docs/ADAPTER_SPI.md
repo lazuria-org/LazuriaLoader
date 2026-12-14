@@ -190,15 +190,17 @@ Jar-mods are applied as the player installed them, the original loaders included
   transformer; each refmap rewrites its transformer's annotation strings first, and the library's
   Mixin translator runs when the archive has it. The transformers' targets, game classes and
   jar-mod classes, get one `PATCH` transform; the archives and the library's run-time callback class
-  join the class path. The transformers name official members, so the adapter needs the official
-  runtime namespace (fatal `jarmodagent.names` otherwise). Agent initializers
+  join the class path. The transformers name official members: under intermediary names (a pack with
+  StationAPI) each class they target is mapped to official names for them and their result mapped back,
+  and the archives join the class path remapped from official names, as jar-mods do (fatal
+  `jarmodagent.names` on a host that cannot map a single class). Agent initializers
   (`JarModAgent-Initializers`) are reported, not run.
   It also claims the archives the pre-discovery step withheld for it (kind `jarmodagent-special`)
   and starts them as the agent does: each goes to the agent's `SpecialPatcher.handleSpecialMod`,
   then `postHandle` runs with an `Instrumentation` stand-in whose system class path is a class
   loader of the adapter's (looking in its own archives first, so an archive's own libraries win),
-  and the special transformers it built run over every game class, fed the dotted name, as one
-  `PATCH` transform. The archives join the game's class path for the classes patched code calls
+  and the special transformers it built run over every game class, fed the dotted official name and
+  the class in official names, as one `PATCH` transform. The archives join the game's class path for the classes patched code calls
   (fatal `jarmodagent.special` when the agent cannot start them).
 
 Code written for the official names sees official names. `Mappings.reflectionNames("official")`

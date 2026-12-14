@@ -148,6 +148,7 @@ files = [
     "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/JarModAgentAdapter.java",
     "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/Refmap.java",
     "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/SpecialArchives.java",
+    "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/Translation.java",
 ]
 
 [owner.stationapi]
