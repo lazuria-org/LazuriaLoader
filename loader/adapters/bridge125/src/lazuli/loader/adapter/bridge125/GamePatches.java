@@ -49,6 +49,8 @@ final class GamePatches {
         patch(context, "mob-health-sites", mobs.targets(), mobs);
         PlayerSites players = new PlayerSites(m);
         patch(context, "forge-player-sites", players.targets(), players);
+        BonemealSites bonemeal = new BonemealSites(m);
+        patch(context, "forge-bonemeal-sites", bonemeal.targets(), bonemeal);
     }
 
     private static void patch(AdapterContext context, String id, Set<String> targets, ClassTransform transform) {

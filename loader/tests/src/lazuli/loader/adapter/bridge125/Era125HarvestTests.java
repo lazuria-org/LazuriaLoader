@@ -174,6 +174,26 @@ public final class Era125HarvestTests {
         }
     }
 
+    public static void testBetaBonemealAndTallGrassAskForgesGrass() throws Exception {
+        BonemealSites sites = new BonemealSites(Bridge125Tests.mappings("clientOfficial"));
+        Set<String> asked = new TreeSet<>();
+        for (String target : sites.targets()) {
+            byte[] patched = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+            org.objectweb.asm.tree.ClassNode node = Bridge125Tests.fullNode(patched);
+            for (MethodNode m : node.methods) {
+                new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                        .analyze(node.name, m); // the patched method verifies
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.endsWith("/Grass")) {
+                        asked.add(((MethodInsnNode) insn).name);
+                    }
+                }
+            }
+        }
+        check(asked.equals(new TreeSet<>(java.util.Arrays.asList("bonemeal", "flowerChoice", "flower", "seed"))),
+                "Beta's bonemeal and tall grass ask Forge's grass: " + asked);
+    }
+
     public static void testLayeredItemsColourEachPass() throws Exception {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "LayerItem", null, "yr", null);

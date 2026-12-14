@@ -26,6 +26,7 @@ public class MinecraftForge {
     private static final List<IBucketHandler> BUCKET_HANDLERS = new java.util.ArrayList<>();
     private static final List<IDestroyToolHandler> DESTROY_TOOL_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static final List<AchievementPage> ACHIEVEMENT_PAGES = new java.util.ArrayList<>();
+    private static final List<Object[]> DUNGEON_LOOT = new java.util.ArrayList<>();
     private static final List<ISaveEventHandler> SAVE_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static String getVersionString() {
@@ -184,6 +185,33 @@ public class MinecraftForge {
     /** The save handlers, for the bridge's game sites. */
     public static List<ISaveEventHandler> saveHandlers() {
         return java.util.Collections.unmodifiableList(SAVE_HANDLERS);
+    }
+
+    /** Asked when bonemeal is used on a block, before Beta's own use ({@code api/era/Grass}). */
+    public static void registerBonemealHandler(IBonemealHandler handler) {
+        lazuli.loader.adapter.bridge125.api.era.Grass.registerBonemealHandler(handler);
+    }
+
+    /** A plant bonemeal grows on grass besides tall grass, weighted against Beta's dandelion (20) and rose (10). */
+    public static void addGrassPlant(int id, int metadata, int probability) {
+        lazuli.loader.adapter.bridge125.api.era.Grass.addPlant(id, metadata, probability);
+    }
+
+    /** A seed tall grass drops, weighted against Beta's seeds (10). */
+    public static void addGrassSeed(int id, int metadata, int quantity, int probability) {
+        lazuli.loader.adapter.bridge125.api.era.Grass.addSeed(id, metadata, quantity, probability);
+    }
+
+    /**
+     * Forge's dungeon loot: kept, but Beta's dungeons pick their chests' loot themselves, so the item does
+     * not show up in them.
+     */
+    public static void addDungeonLoot(ItemStack item, float rarity) {
+        addDungeonLoot(item, rarity, 1, 1);
+    }
+
+    public static synchronized void addDungeonLoot(ItemStack item, float rarity, int least, int most) {
+        DUNGEON_LOOT.add(new Object[] {item, rarity, least, most});
     }
 
     /** Asked how long the furnace burns a stack, before the mods' {@code addFuel} ({@link IFuelHandler}). */
