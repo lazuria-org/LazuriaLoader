@@ -1,6 +1,12 @@
 package lazuli.loader.adapter.jarmodagent;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLConnection;
+import java.net.URLStreamHandler;
 import lazuli.loader.spi.AdapterContext;
 import lazuli.loader.spi.Archive;
 import lazuli.loader.spi.ClassTransform;
@@ -17,6 +23,8 @@ final class Translation {
     private final AdapterContext context;
     private final Mappings mappings;
     private final boolean needed;
+    /** The official view handed out, held here: a class pool keeps only a weak reference to its loader. */
+    private ClassLoader view;
 
     Translation(AdapterContext context) {
         this.context = context;
@@ -46,6 +54,56 @@ final class Translation {
         }
         byte[] runtime = context.gameClassBytes(mappings.mapClass("official", official));
         return runtime == null ? null : require(mappings.toNamespace("official", runtime));
+    }
+
+    /**
+     * A class loader over {@code parent} that serves the game's classes as resources in official names, for
+     * the agent's class pools (LegacyFix reads the Minecraft class's applet field name from its pool and
+     * writes it into the official class it patches); {@code parent} itself under official names.
+     */
+    ClassLoader officialView(ClassLoader parent) {
+        if (!needed) {
+            return parent;
+        }
+        view = new ClassLoader(parent) {
+            @Override
+            public URL getResource(String name) {
+                byte[] bytes = official(name);
+                if (bytes == null) {
+                    return super.getResource(name);
+                }
+                try {
+                    return new URL(null, "lazuli-official:/" + name, new URLStreamHandler() {
+                        @Override
+                        protected URLConnection openConnection(URL url) {
+                            return new URLConnection(url) {
+                                @Override
+                                public void connect() {
+                                }
+
+                                @Override
+                                public InputStream getInputStream() {
+                                    return new ByteArrayInputStream(bytes);
+                                }
+                            };
+                        }
+                    });
+                } catch (MalformedURLException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+
+            @Override
+            public InputStream getResourceAsStream(String name) {
+                byte[] bytes = official(name);
+                return bytes == null ? super.getResourceAsStream(name) : new ByteArrayInputStream(bytes);
+            }
+        };
+        return view;
+    }
+
+    private byte[] official(String resource) {
+        return resource.endsWith(".class") ? gameClass(resource.substring(0, resource.length() - 6)) : null;
     }
 
     /** A class name the transformers gave, in runtime names. */

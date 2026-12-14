@@ -89,6 +89,10 @@ final class SpecialArchives {
             throws IOException {
         AgentLoader loader = new AgentLoader(agentJar);
         List<Object> transformers;
+        Thread thread = Thread.currentThread();
+        ClassLoader previous = thread.getContextClassLoader();
+        // the agent's class pools read game classes through the context loader: give them official names
+        thread.setContextClassLoader(names.officialView(previous));
         try {
             Class<?> patcher = loader.loadClass(PATCHER);
             for (Archive archive : special) {
@@ -110,6 +114,8 @@ final class SpecialArchives {
         } catch (ReflectiveOperationException error) {
             throw context.diagnostics().fatal("jarmodagent.special", agentJar.toString(), "not a JarModAgent archive "
                     + "with special archives (" + error + ")");
+        } finally {
+            thread.setContextClassLoader(previous);
         }
         for (Archive archive : special) {
             context.classPath().add(names.classPath(archive));
