@@ -22,6 +22,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.analysis.Analyzer;
 import org.objectweb.asm.tree.analysis.BasicValue;
 import org.objectweb.asm.tree.analysis.BasicVerifier;
@@ -83,6 +84,14 @@ public final class WideIdsTests {
         for (MethodNode method : node.methods) {
             found += Arrays.asList("lazuli$low", "lazuli$set", "lazuli$setPlain", "lazuli$fill").contains(method.name) ? 1 : 0;
             found += method.name.equals(get[0]) && method.desc.equals(get[1]) ? 1 : 0;
+            if (method.name.equals("lazuli$low") || method.name.equals(get[0]) && method.desc.equals(get[1])) {
+                AbstractInsnNode first = method.instructions.getFirst();
+                while (first.getOpcode() < 0) {
+                    first = first.getNext();
+                }
+                check(first.getOpcode() == Opcodes.ILOAD && ((VarInsnNode) first).var == 2
+                        && first.getNext().getOpcode() == Opcodes.IFLT, method.name + " reads a height outside as air");
+            }
             new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name, method);
         }
         check(found == 5, "renamed methods and the new getter: " + found);

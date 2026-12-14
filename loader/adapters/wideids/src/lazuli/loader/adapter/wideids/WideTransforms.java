@@ -59,6 +59,7 @@ final class WideTransforms {
         node.interfaces.add(CHUNK_API);
         node.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "lazuli$wide", "[B", null, null));
         rename(node, get, "lazuli$low");
+        guardLow(node);
         rename(node, set, "lazuli$set");
         rename(node, plain, "lazuli$setPlain");
         rename(node, fill, "lazuli$fill");
@@ -107,6 +108,22 @@ final class WideTransforms {
         getter.visitInsn(Opcodes.ICONST_0);
         getter.visitInsn(Opcodes.IRETURN);
         getter.visitLabel(inside);
+    }
+
+    /**
+     * The game's own getter, renamed, reads a height outside the chunk as air too: a call bound to it
+     * rather than to the new getter (StationAPI's block state lookup on a guest's chunk, which BetterWeather
+     * asks for the block under the top one, y -1) would otherwise index the block array at -1.
+     */
+    private static void guardLow(ClassNode node) {
+        for (MethodNode method : node.methods) {
+            if (method.name.equals("lazuli$low") && method.desc.equals("(III)I")) {
+                MethodNode guard = new MethodNode();
+                airOutsideHeight(guard);
+                method.instructions.insert(guard.instructions);
+                method.maxStack = Math.max(method.maxStack, 2);
+            }
+        }
     }
 
     /** A method under the game's name that hands its int arguments to {@code WideStorage.<target>}. */
