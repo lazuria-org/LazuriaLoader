@@ -234,6 +234,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/BaseMod.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Callbacks.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Channels.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/FixedIds.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Ids.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Keys.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModLoader.java",
@@ -339,6 +340,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/packets/ForgePacket.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Api125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/BlockModels.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/BlockSearches.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/BonemealSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Bridge125Adapter.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/CallSites.java",
@@ -348,6 +350,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Era125Members.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Era125Names.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ExplosionSites.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/FixedItemAsks.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Fml.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ForgeSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/FurnaceSites.java",
@@ -597,6 +600,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125EntityTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125HarvestTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125HookTests.java",
+    "loader/tests/src/lazuli/loader/adapter/bridge125/Era125IdTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/ForgeFixture.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Refusals.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/StandIn125.java",
@@ -754,6 +758,34 @@ owner = "ornithe"
 file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java"
 methods = [
     "relax",
+]
+
+[responsibility.ids.era125-choice]
+owner = "bridge125"
+file = "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Ids.java"
+methods = [
+    "highestItem",
+]
+
+[responsibility.ids.era125-neighbours]
+owner = "bridge125"
+file = "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Configuration.java"
+methods = [
+    "besideLast",
+]
+
+[responsibility.ids.era125-search]
+owner = "bridge125"
+file = "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/BlockSearches.java"
+methods = [
+    "widenSearch",
+]
+
+[responsibility.ids.era125-fixed]
+owner = "bridge125"
+file = "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/FixedIds.java"
+methods = [
+    "fixedItem",
 ]
 
 [responsibility.classes.era125-namespace]

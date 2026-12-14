@@ -186,6 +186,9 @@ public final class ModTranslation {
         ClassWriter writer = new ClassWriter(0);
         ClassVisitor chain = new Redirects(names, new ClassRemapper(OverrideAdapters.wrap(names, bytes, writer),
                 remapper));
+        if (stops == null && BlockSearches.shared()) {
+            chain = new BlockSearches(new FixedItemAsks(names, chain));
+        }
         new ClassReader(bytes).accept(stops == null ? chain : stops.into(chain), 0);
         return writer.toByteArray();
     }

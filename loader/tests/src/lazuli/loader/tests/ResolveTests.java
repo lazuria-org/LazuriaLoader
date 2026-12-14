@@ -5,6 +5,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import lazuli.loader.launch.Resolve;
@@ -159,6 +160,15 @@ public final class ResolveTests {
         check(report.contains("conflict ids.claim item 4100: a classic mod asked at the last launch for the number "
                 + "stonewall:wall held -> reserved: StationAPI numbers around it\n"), report);
         check(report.contains("refused ids.classic-collision item 4200: two classic mods registered it"), report);
+    }
+
+    /** Rule {@code ids.era125-search}: a mod's own search reads a file's numbers as taken, the record's as free. */
+    public static void testTheBridgeSeesTheFilesClaimsWithoutTheRecord() throws Exception {
+        Path game = pack(false);
+        Files.write(game.resolve("MineColony.properties"), "MinerBlockID=850\n".getBytes(StandardCharsets.UTF_8));
+        Files.write(game.resolve("resolver-classic-ids.txt"), "block 467\nitem 4000\n".getBytes(StandardCharsets.UTF_8));
+        Map<String, String> claimed = Resolve.plan(game, false).claimed;
+        check(claimed.toString().equals("{block=850, item=850}"), "the file's claim, not the record's: " + claimed);
     }
 
     public static void testClassicIdsInAModsOwnPropertyFilesAreReserved() throws Exception {

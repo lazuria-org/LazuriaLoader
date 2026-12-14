@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.Map;
 import java.util.TreeMap;
 import lazuli.loader.adapter.bridge125.api.Ids;
+import lazuli.loader.adapter.bridge125.api.ModLoader;
 import net.minecraft.block.Block;
 
 /**
@@ -32,6 +33,9 @@ public class Configuration {
     public TreeMap<String, Property> generalProperties = new TreeMap<>();
     private final File file;
     private boolean[] claimedBlocks;
+    /** The block id property asked last, and the default it asked for. */
+    private Property last;
+    private int lastWanted = Integer.MIN_VALUE;
 
     public Configuration(File file) {
         this.file = file;
@@ -52,25 +56,90 @@ public class Configuration {
             }
         }
         if (blockProperties.containsKey(key)) {
-            Property configured = getOrCreateIntProperty(key, CATEGORY_BLOCK, wanted);
+            Property configured = getOrCreateProperty(key, CATEGORY_BLOCK, Integer.toString(wanted));
+            if (!configured.isIntValue()) {
+                configured.value = Integer.toString(wanted);
+            }
             claimedBlocks[Ids.configuredBlock(key, Integer.parseInt(configured.value))] = true;
+            last = null;
             return configured;
         }
         Property chosen = new Property();
         chosen.name = key;
-        int id = Ids.newBlock(key, wanted, claimedBlocks);
+        int id = besideLast(wanted);
+        id = id >= 0 ? id : Ids.newBlock(key, wanted, claimedBlocks);
         chosen.value = Integer.toString(id);
         claimedBlocks[id] = true;
         blockProperties.put(key, chosen);
+        last = chosen;
+        lastWanted = wanted;
+        keep();
         return chosen;
     }
 
+    /**
+     * With several ecosystems, a new block asked next to the one asked just before (BuildCraft's still oil, then its
+     * moving oil, one number below) keeps that neighbour when the default moved: the number beside the earlier one,
+     * else the highest free pair, the earlier block moved there while it is not made yet. -1 otherwise.
+     */
+    private int besideLast(int wanted) {
+        int step = wanted - lastWanted;
+        int earlier = last == null ? -1 : last.getInt(-1);
+        if (!Ids.shared() || earlier < 0 || step * step != 1
+                || earlier == lastWanted && Ids.freeBlock(wanted, claimedBlocks)) {
+            return -1;
+        }
+        int id = Ids.beside(earlier, step, claimedBlocks);
+        if (id >= 0 || Block.BY_ID[earlier] != null) {
+            return id;
+        }
+        claimedBlocks[earlier] = false;
+        Ids.release(earlier);
+        int pair = Ids.pair(step, claimedBlocks);
+        if (pair < 0) {
+            claimedBlocks[Ids.configuredBlock(last.name, earlier)] = true;
+            return -1;
+        }
+        claimedBlocks[pair] = true;
+        last.value = Integer.toString(pair);
+        ModLoader.getLogger().warning("1.2.5 bridge: block ids of " + last.name + " and the next ask keep their"
+                + " neighbours: " + pair + " and " + (pair + step));
+        return pair + step;
+    }
+
+    /** An int property; with several ecosystems a new block or item id in it is the plan's choice ({@link Ids}). */
     public Property getOrCreateIntProperty(String key, String category, int fallback) {
+        boolean ids = Ids.shared() && (CATEGORY_ITEM.equalsIgnoreCase(category)
+                || CATEGORY_BLOCK.equalsIgnoreCase(category));
+        Map<String, Property> source = categories.get(category.toLowerCase());
+        if (ids && CATEGORY_BLOCK.equalsIgnoreCase(category)) {
+            return getOrCreateBlockIdProperty(key, fallback);
+        }
+        boolean fresh = ids && (source == null || !source.containsKey(key));
+        if (fresh) {
+            fallback = Ids.newItem(key, fallback);
+        }
         Property property = getOrCreateProperty(key, category, Integer.toString(fallback));
         if (!property.isIntValue()) {
             property.value = Integer.toString(fallback);
         }
+        if (ids) {
+            Ids.configuredItem(property.getInt(-1));
+        }
+        if (fresh) {
+            keep();
+        }
         return property;
+    }
+
+    /**
+     * With several ecosystems, saves the file once the bridge chose a new id: a mod that never saves (BuildCraft
+     * Silicon's laser) would otherwise ask again at each launch, and a guest choose apart from its host.
+     */
+    private void keep() {
+        if (Ids.shared()) {
+            save();
+        }
     }
 
     public Property getOrCreateBooleanProperty(String key, String category, boolean fallback) {

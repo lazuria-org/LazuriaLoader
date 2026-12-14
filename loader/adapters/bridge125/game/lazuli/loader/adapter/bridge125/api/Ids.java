@@ -1,37 +1,109 @@
 package lazuli.loader.adapter.bridge125.api;
 
+import java.util.BitSet;
 import net.minecraft.block.Block;
+import net.minecraft.item.Item;
 
 /**
- * Where the 1.2.5 bridge picks numeric block ids: Forge 1.2.5's {@code Configuration} rule, kept
- * inside Beta 1.7.3's range of {@code Block.BY_ID}. This is the one place the bridge chooses an id;
- * the loader's id plan takes it over from here.
+ * Where the 1.2.5 bridge picks numeric block and item ids. Alone in the game, Forge 1.2.5's
+ * {@code Configuration} rule inside Beta 1.7.3's range of {@code Block.BY_ID}. With several ecosystems
+ * (loader/docs/RESOLVER.md, "Ids", rule {@code ids.era125-choice}) a new number is one no ecosystem holds: its block
+ * and its item slot are empty, the resolver's plan does not reserve it for a classic mod, and the bridge has not
+ * handed it out; the asked number when it is so, else the highest such number, above 255 when ids are wide. The
+ * configuration saves it, and the next launch's plan reserves it before StationAPI numbers its own.
  */
 public final class Ids {
+    /** Set by the launch when several ecosystems share the game. */
+    private static final String SHARED = "lazuli.loader.resolve.ids";
+    private static final String RESERVED = "lazuli.loader.resolve.reserved.";
+    /** The numbers mods' own files claim: the plan's reservations without the last launch's record. */
+    private static final String CLAIMED = "lazuli.loader.resolve.claimed.";
+    private static final BitSet HANDED = new BitSet();
+    private static BitSet reserved;
+    private static BitSet claimed;
+
     private Ids() {
     }
 
+    /** Whether several ecosystems share the game: the plan's choice, not Forge's alone. */
+    public static boolean shared() {
+        return System.getProperty(SHARED) != null;
+    }
+
     /**
-     * Forge's choice for a block id property the configuration does not have yet: the default when
-     * no block and no other property of the same configuration holds it, else the highest such id.
+     * A new block id property: the default when free, else the highest free id. Alone, free is Forge's: no block
+     * and no other property of the same configuration holds it.
      *
      * @param claimed the ids the configuration's block properties hold
      * @throws RuntimeException when Beta has no free id, with Forge's message
      */
     public static int newBlock(String key, int wanted, boolean[] claimed) {
-        if (wanted >= 0 && wanted < Block.BY_ID.length && Block.BY_ID[wanted] == null && !claimed[wanted]) {
-            return wanted;
+        if (freeBlock(wanted, claimed)) {
+            return hand(wanted);
         }
         for (int id = Block.BY_ID.length - 1; id >= 0; id--) {
-            if (Block.BY_ID[id] == null && !claimed[id]) {
-                if (wanted >= Block.BY_ID.length) {
+            if (freeBlock(id, claimed)) {
+                if (wanted >= Block.BY_ID.length || shared()) {
                     ModLoader.getLogger().warning("1.2.5 bridge: block id " + wanted + " of " + key
-                            + " is above Beta's " + (Block.BY_ID.length - 1) + "; it takes " + id);
+                            + " is taken or above Beta's " + (Block.BY_ID.length - 1) + "; it takes " + id);
                 }
-                return id;
+                return hand(id);
             }
         }
         throw new RuntimeException("No more block ids available for " + key);
+    }
+
+    /** The id {@code step} beside a block id given before, when it is free, else -1. */
+    public static int beside(int given, int step, boolean[] claimed) {
+        return freeBlock(given + step, claimed) ? hand(given + step) : -1;
+    }
+
+    /** The highest id whose neighbour {@code step} away is free too, both handed out; -1 when none. */
+    public static int pair(int step, boolean[] claimed) {
+        for (int id = Block.BY_ID.length - 1; id > 0; id--) {
+            if (freeBlock(id, claimed) && freeBlock(id + step, claimed)) {
+                hand(id + step);
+                return hand(id);
+            }
+        }
+        return -1;
+    }
+
+    /** Gives a handed id back, when a pair took its place. */
+    public static void release(int id) {
+        HANDED.clear(id);
+    }
+
+    /**
+     * A new item id property with several ecosystems ({@code value} is the item's id less 256, as Forge's items
+     * take it): the default when its number is free, else the highest free number. Alone the default stands.
+     */
+    public static int newItem(String key, int wanted) {
+        if (!shared() || freeItem(wanted + 256)) {
+            return wanted;
+        }
+        int number = highestItem(key);
+        ModLoader.getLogger().warning("1.2.5 bridge: item id " + wanted + " of " + key + " is taken; it takes "
+                + (number - 256));
+        return number - 256;
+    }
+
+    /** The highest free item number, handed out. */
+    static int highestItem(String key) {
+        for (int number = Item.BY_ID.length - 1; number > 256; number--) {
+            if (freeItem(number)) {
+                HANDED.set(number);
+                return number;
+            }
+        }
+        throw new RuntimeException("No more item ids available for " + key);
+    }
+
+    /** Notes an item id a configuration holds, so no new item or block takes its number. */
+    public static void configuredItem(int value) {
+        if (value + 256 > 0) {
+            HANDED.set(value + 256);
+        }
     }
 
     /**
@@ -44,6 +116,86 @@ public final class Ids {
                     + " is outside Beta 1.7.3's 0 to " + (Block.BY_ID.length - 1) + "; change it in the mod's"
                     + " configuration file");
         }
+        return hand(id);
+    }
+
+    /**
+     * The top of a 1.2.5 mod's own search for a free block id, 255 in its code: with several ecosystems and wide ids,
+     * the wide table's (rule {@code ids.era125-search}).
+     */
+    public static int searchTop(int bound) {
+        return shared() && Block.BY_ID.length > 256 ? Block.BY_ID.length - 1 : bound;
+    }
+
+    /**
+     * The block table a mod's own search reads: with several ecosystems, a number whose item slot is held, that the
+     * bridge handed out or that a mod's own file claims reads as taken (stone), so the block found also has its item's
+     * number. A number only the last launch's record holds reads as free: it may be the searching mod's own.
+     */
+    public static Block[] searchTable() {
+        if (!shared()) {
+            return Block.BY_ID;
+        }
+        Block[] view = Block.BY_ID.clone();
+        for (int id = 1; id < view.length; id++) {
+            if (view[id] == null && (HANDED.get(id) || claimed().get(id)
+                    || id < Item.BY_ID.length && Item.BY_ID[id] != null)) {
+                view[id] = Block.STONE;
+            }
+        }
+        return view;
+    }
+
+    private static int hand(int id) {
+        HANDED.set(id);
         return id;
+    }
+
+    /** Free for a new block: alone, Forge's rule; shared, its item slot too, and the plan's and bridge's. */
+    public static boolean freeBlock(int id, boolean[] claimed) {
+        if (id < 0 || id >= Block.BY_ID.length || Block.BY_ID[id] != null || claimed[id]) {
+            return false;
+        }
+        if (!shared()) {
+            return true;
+        }
+        return id >= 256 ? freeItem(id) : id > 0 && !HANDED.get(id) && !reserved().get(id);
+    }
+
+    /** Free for an item number: no block or item holds it, the plan does not reserve it, the bridge did not hand it. */
+    private static boolean freeItem(int number) {
+        return number > 0 && number < Item.BY_ID.length && Item.BY_ID[number] == null
+                && (number >= Block.BY_ID.length || Block.BY_ID[number] == null) && !HANDED.get(number)
+                && !reserved().get(number);
+    }
+
+    /** The block and item numbers the plan reserves for classic mods ({@code 1-3 7}). */
+    private static synchronized BitSet reserved() {
+        if (reserved == null) {
+            reserved = numbers(RESERVED);
+        }
+        return reserved;
+    }
+
+    private static synchronized BitSet claimed() {
+        if (claimed == null) {
+            claimed = numbers(CLAIMED);
+        }
+        return claimed;
+    }
+
+    /** A property's block and item ranges ({@code 1-3 7}) as one set. */
+    private static BitSet numbers(String property) {
+        BitSet out = new BitSet();
+        for (String kind : new String[] {"block", "item"}) {
+            for (String part : System.getProperty(property + kind, "").trim().split(" +")) {
+                int dash = part.indexOf('-', 1);
+                if (!part.isEmpty()) {
+                    out.set(Integer.parseInt(dash < 0 ? part : part.substring(0, dash)),
+                            Integer.parseInt(dash < 0 ? part : part.substring(dash + 1)) + 1);
+                }
+            }
+        }
+        return out;
     }
 }

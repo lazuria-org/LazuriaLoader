@@ -13,16 +13,38 @@ import java.util.TreeSet;
 final class ResolveReserved {
     /** The system property, per kind, holding the reserved numbers as ranges ({@code 1-3 7}). */
     static final String PROPERTY = "lazuli.loader.resolve.reserved.";
+    /**
+     * The system property, per kind, holding the numbers a mod's own file claims (not the last launch's record): a
+     * 1.2.5 mod's own search for a free block reads them as taken, and its own earlier numbers, which only the record
+     * holds, as free (loader/docs/RESOLVER.md, "Ids", rule {@code ids.era125-search}).
+     */
+    static final String CLAIMED = "lazuli.loader.resolve.claimed.";
 
     private ResolveReserved() {
     }
 
     /** Entries {@code kind, ranges, classic, reserved} for blocks and items; empty without claims. */
     static List<String[]> entries(ResolveClaims claims) {
+        return entries(claims, true);
+    }
+
+    /** The numbers a file claims, the last launch's record left out, as kind to ranges. */
+    static java.util.Map<String, String> claimed(ResolveClaims claims) {
+        java.util.Map<String, String> out = new java.util.TreeMap<>();
+        for (String[] e : entries(claims, false)) {
+            out.put(e[0], e[1]);
+        }
+        return out;
+    }
+
+    private static List<String[]> entries(ResolveClaims claims, boolean record) {
         List<String[]> out = new ArrayList<>();
         TreeSet<Integer> blocks = new TreeSet<>();
         TreeSet<Integer> items = new TreeSet<>();
         for (ResolveClaims.Claim c : claims.claims) {
+            if (!record && c.source.equals(ResolveClaims.RECORD_SOURCE)) {
+                continue;
+            }
             if (c.kind.equals("block")) {
                 blocks.add(c.number);
                 items.add(c.number);

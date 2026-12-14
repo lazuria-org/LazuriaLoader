@@ -89,6 +89,7 @@ public final class Launch {
             System.setProperty(ResolveClaims.RECORD, gameDir.resolve(ResolveClaims.RECORD_FILE).toString());
             plan.refuseIds();
             ResolveIds.carry(plan.ids);
+            plan.claimed.forEach((kind, ranges) -> System.setProperty(ResolveReserved.CLAIMED + kind, ranges));
         }
         PreDiscovery.run(gameDir, server);
         NameMode.Choice choice = NameMode.choose(gameDir, server);

@@ -41,6 +41,8 @@ public final class Resolve {
     final List<String[]> refusals = new ArrayList<>();
     /** The id table's entries ({@link ResolveIds}): kind, id range, owners, status. */
     final List<String[]> ids = new ArrayList<>();
+    /** The numbers mods' own files claim, per kind, for the 1.2.5 bridge ({@link ResolveReserved#CLAIMED}). */
+    public final Map<String, String> claimed = new java.util.TreeMap<>();
     /** The SHA-256 of each 1.2.5 archive, sorted: the 1.2.5 mod set host and guest must share. */
     final java.util.SortedSet<String> mods125 = new java.util.TreeSet<>();
 
@@ -50,8 +52,7 @@ public final class Resolve {
     /** {@code Launch resolve [--dry-run] [--server] --gameDir DIR}: writes and prints the plan. */
     static void main(String[] args) throws IOException {
         Path dir = Launch.gameDir(args);
-        boolean server = java.util.Arrays.asList(args).contains("--server");
-        Resolve plan = plan(dir, server);
+        Resolve plan = plan(dir, java.util.Arrays.asList(args).contains("--server"));
         String fingerprint = plan.write(dir);
         System.out.print(plan.report(fingerprint));
         if (!plan.refusals.isEmpty()) {
@@ -121,6 +122,7 @@ public final class Resolve {
             ResolveClaims claims = ResolveClaims.read(gameDir, idResolver);
             if (station) {
                 ids.addAll(ResolveReserved.entries(claims));
+                claimed.putAll(ResolveReserved.claimed(claims));
             }
             ResolveCollisions.find(claims, idResolver, conflicts, refusals);
         }
