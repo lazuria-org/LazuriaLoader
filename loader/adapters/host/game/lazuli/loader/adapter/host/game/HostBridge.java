@@ -21,13 +21,7 @@ public final class HostBridge implements HostHooks {
     @Override
     public void started(AdapterContext context, Object minecraft) {
         settings = new HostSettings(context.environment(), context.diagnostics());
-        try {
-            Access.registry_packet(settings.packet, true, true, SyncPacket.class);
-        } catch (RuntimeException error) {
-            throw context.diagnostics().fatal("host.packet-id", String.valueOf(settings.packet), "packet id "
-                    + settings.packet + " is taken by another mod (" + error.getMessage()
-                    + "); set host.packet to a free id on the host and every guest");
-        }
+        SyncPacket.register(settings, context);
         ChatCommands.start(context);
         SideSplit.start(context);
         if (settings.hosting()) {
@@ -188,6 +182,11 @@ public final class HostBridge implements HostHooks {
         }
         return settings != null && settings.join && GuestSync.worldSet((Minecraft) minecraft,
                 (net.minecraft.world.World) world);
+    }
+
+    @Override
+    public boolean payloadSend(String channel, byte[] data) {
+        return Payloads.send(channel, data);
     }
 
     @Override

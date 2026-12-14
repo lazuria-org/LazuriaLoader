@@ -26,6 +26,7 @@ public final class SyncPacket extends Packet {
     static final int REDRAW = HostWire.REDRAW;
     static final int FIELDS = HostWire.FIELDS;
     static final int DECLARE = HostWire.DECLARE;
+    static final int PAYLOAD = HostWire.PAYLOAD;
     public byte[] payload = new byte[0];
 
     public SyncPacket() {
@@ -85,6 +86,17 @@ public final class SyncPacket extends Packet {
         }
     }
 
+    /** Registers the side channel's packet id ({@code host.packet}); an id another mod took stops the game. */
+    static void register(HostSettings settings, lazuli.loader.spi.AdapterContext context) {
+        try {
+            lazuli.loader.hooks.b173.Access.registry_packet(settings.packet, true, true, SyncPacket.class);
+        } catch (RuntimeException error) {
+            throw context.diagnostics().fatal("host.packet-id", String.valueOf(settings.packet), "packet id "
+                    + settings.packet + " is taken by another mod (" + error.getMessage()
+                    + "); set host.packet to a free id on the host and every guest");
+        }
+    }
+
     static SyncPacket of(int kind, SideFrame.Body body) {
         return of(() -> SideFrame.deflate(kind, body));
     }
@@ -115,6 +127,11 @@ public final class SyncPacket extends Packet {
 
     static SyncPacket redraw(int x, int y, int z) {
         return of(() -> HostWire.redraw(x, y, z));
+    }
+
+    /** A 1.2.5 mod's custom payload ({@link Payloads}); a channel or size 1.2.5 would refuse throws. */
+    static SyncPacket payload(String channel, byte[] data) {
+        return of(() -> HostWire.payload(channel, data));
     }
 
     static SyncPacket declare(int windowId, String menuClass, int slots) {

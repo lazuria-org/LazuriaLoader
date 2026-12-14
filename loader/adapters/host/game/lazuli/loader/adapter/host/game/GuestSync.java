@@ -61,6 +61,9 @@ final class GuestSync {
             case SyncPacket.FIELDS:
                 BlockEntityFields.apply(world, in);
                 return;
+            case SyncPacket.PAYLOAD:
+                Payloads.fromHost(in);
+                return;
             default:
                 settings.diagnostics.log(Severity.WARNING, "host side channel kind " + kind + " ignored");
         }
@@ -77,6 +80,7 @@ final class GuestSync {
             joined = true;
             declared = null;
             settings.diagnostics.log(Severity.INFO, "joined a host with the same id tables");
+            Payloads.joined(client);
             return;
         }
         for (String line : differences) {
@@ -281,7 +285,7 @@ final class GuestSync {
      */
     static void tick(Minecraft mc) {
         if (!joined || !(mc.world instanceof MultiplayerWorld) || mc.player == null) {
-            joined &= mc.world instanceof MultiplayerWorld;
+            Payloads.stillJoined(joined &= mc.world instanceof MultiplayerWorld);
             return;
         }
         MultiplayerWorld world = (MultiplayerWorld) mc.world;

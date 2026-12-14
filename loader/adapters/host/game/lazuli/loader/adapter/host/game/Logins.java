@@ -74,6 +74,7 @@ final class Logins {
         g.place();
         g.sendTime(world.getTime());
         player.listen(player.playerMenu);
+        Payloads.joined(g);
         host.log(g.name + " [/" + g.address + "] logged in with entity id " + player.networkId + " at ("
                 + player.x + ", " + EntityViews.feet(player) + ", " + player.z + ")");
     }
@@ -254,6 +255,7 @@ final class Logins {
         host.log(g.name + " lost connection: " + reason);
         host.console.broadcast("§e" + g.name + " left the game.", false);
         g.loggedOut = true;
+        Payloads.left(g, reason);
         GuestPlayer p = g.player;
         if (p.menu != p.playerMenu) {
             host.as(p, p::closeMenu);

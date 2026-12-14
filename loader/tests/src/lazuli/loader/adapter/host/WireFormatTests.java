@@ -139,6 +139,8 @@ public final class WireFormatTests {
                         (Float) v.get("volume"), (Float) v.get("pitch"));
             case "redraw":
                 return HostWire.redraw(i(v, "x"), i(v, "y"), i(v, "z"));
+            case "payload":
+                return HostWire.payload((String) v.get("channel"), (byte[]) v.get("data"));
             case "fields":
                 return SideFrame.deflate(HostWire.FIELDS, out -> {
                     List<Object> rows = (List<Object>) v.get("each");
@@ -202,6 +204,12 @@ public final class WireFormatTests {
             case "redraw":
                 place(v, HostWire.readPlace(in));
                 return v;
+            case "payload": {
+                HostWire.Payload payload = new HostWire.Payload(in);
+                v.put("channel", payload.channel);
+                v.put("data", payload.data);
+                return v;
+            }
             case "fields":
                 return fields(in);
             default:

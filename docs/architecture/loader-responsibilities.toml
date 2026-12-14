@@ -381,6 +381,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ModState.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/NearestPlayer.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/OnlineMode.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Payloads.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlainFields.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlayerDirectory.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/PlayerFiles.java",
@@ -646,6 +647,14 @@ file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/C
 methods = [
     "atlasSprite",
     "patchManager",
+]
+
+[responsibility.payloads.carry]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Payloads.java"
+methods = [
+    "fromGuest",
+    "fromHost",
 ]
 
 [responsibility.side-frame.bounds]

@@ -27,6 +27,11 @@ public final class HostWire {
     public static final int REDRAW = 5;
     /** A block entity's changed plain fields ({@code host-fields.format}). */
     public static final int FIELDS = 6;
+    /**
+     * Either way: a 1.2.5 mod's custom payload, its channel and data ({@code host-payload.format}),
+     * only on a connection whose plan has the same 1.2.5 mod set on both sides.
+     */
+    public static final int PAYLOAD = 7;
     /** Guest to host: the menu class the guest's client has open ({@code host-declare.format}). */
     public static final int DECLARE = 16;
     /** The hello's version; a guest refuses any other. */
@@ -160,6 +165,33 @@ public final class HostWire {
             windowId = in.readInt();
             menuClass = in.readUTF();
             slots = in.readInt();
+        }
+    }
+
+    /** A channel of 1 to 16 characters and at most 32767 bytes, as 1.2.5's custom payload packet has. */
+    public static byte[] payload(String channel, byte[] data) throws IOException {
+        checkPayload(channel, data);
+        return SideFrame.deflate(PAYLOAD, out -> {
+            out.writeUTF(channel);
+            SideFrame.writeBytes(out, data);
+        });
+    }
+
+    /** A payload message after the kind byte; one {@link #payload} would refuse fails. */
+    public static final class Payload {
+        public final String channel;
+        public final byte[] data;
+
+        public Payload(DataInputStream in) throws IOException {
+            channel = in.readUTF();
+            data = SideFrame.readBytes(in, "custom payload");
+            checkPayload(channel, data);
+        }
+    }
+
+    private static void checkPayload(String channel, byte[] data) throws IOException {
+        if (channel.isEmpty() || channel.length() > 16 || data.length > Short.MAX_VALUE) {
+            throw new IOException("custom payload on channel '" + channel + "' of " + data.length + " bytes");
         }
     }
 

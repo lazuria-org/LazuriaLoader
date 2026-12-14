@@ -182,6 +182,8 @@ final class GuestHandler extends PacketHandler {
             lazuli.loader.adapter.host.HostWire.Declare declare = new lazuli.loader.adapter.host.HostWire.Declare(in);
             guest.declaredMenu = declare.menuClass;
             guest.declaredSlots = declare.slots;
+        } else if (kind == SyncPacket.PAYLOAD) {
+            Payloads.fromGuest(guest, in);
         }
     }
 

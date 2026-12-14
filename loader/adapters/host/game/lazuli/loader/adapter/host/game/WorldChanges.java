@@ -263,9 +263,13 @@ final class WorldChanges implements WorldEventListener {
         }
         sent.put(key, nbt);
         Packet packet = SyncPacket.blockEntity(be.x, be.y, be.z, nbt);
+        Packet described = Payloads.description(host, be);
         for (Guest g : host.playingIn(world)) {
             if (g.view.hasBlock(be.x, be.z)) {
                 g.send(packet);
+                if (described != null) {
+                    g.send(described);
+                }
             }
         }
     }
@@ -282,6 +286,10 @@ final class WorldChanges implements WorldEventListener {
         }
         sent.putIfAbsent(position(be), nbt);
         guest.send(SyncPacket.blockEntity(be.x, be.y, be.z, nbt));
+        Packet described = Payloads.description(host, be);
+        if (described != null) {
+            guest.send(described);
+        }
     }
 
     /**

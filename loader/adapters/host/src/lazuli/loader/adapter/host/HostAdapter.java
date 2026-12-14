@@ -131,6 +131,8 @@ public final class HostAdapter implements Adapter {
         });
         events.on("world.explosion-blocks", 0, e -> e.result(hooks(context).explosionBlocks(e.arg(0), e.arg(2))));
         events.on("world.saved", 0, e -> hooks(context).saved(e.arg(0)));
+        cancelWhen(events, "hosting.payload-send", e -> hooks(context).payloadSend((String) e.arg(0),
+                (byte[]) e.arg(1)));
         events.on("world.entity-event", 0, e -> hooks(context).entityEvent(e.arg(0), e.arg(1), (Byte) e.arg(2)));
         events.on("world.block-event-end", 1, e -> hooks(context).blockEvent(e.arg(0), (Integer) e.arg(1),
                 (Integer) e.arg(2), (Integer) e.arg(3), (Integer) e.arg(4), (Integer) e.arg(5)));

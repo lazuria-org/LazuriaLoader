@@ -154,6 +154,21 @@ directions.
 | During a replay | A guest's replay sends its sounds to that guest only |
 | Evidence | IC2 `sound-missing machineMaceratorLoop` and `generatorGeneratorLoop` gone (round 5); no scene (gap) |
 
+### Custom payloads
+
+| | |
+| --- | --- |
+| Purpose | 1.2.5 mods (`bridge-1.2.5`) talk over 1.2.5's custom payload packet (250), which Beta's protocol does not have |
+| Negotiation | The resolver's agreement: with 1.2.5 mods it names each 1.2.5 archive by its SHA-256 (`plan bridge-1.2.5 <hash>`), so a guest has the same 1.2.5 mod set as its host or leaves (`ids.same-plan`). Without 1.2.5 mods the agreement has no such line and the message is never written; one that arrives anyway ends the connection |
+| Format | [host-payload.format](../formats/host-payload.format): kind 7, either way, channel (1 to 16 characters) and data (at most 32767 bytes) |
+| Host to guest | A block entity's 1.2.5 description (Forge's `getDescriptionPacket`) when it is a custom payload, right behind each send of its save data, in the delayed queue |
+| Guest to host | What a 1.2.5 mod's client code sends (`NetClientHandler.addToSendQueue`, `ModLoader.sendPacket`) |
+| Connections | When a guest logs in, and on the guest when it joins the host's tables, the bridge tells Forge's connection handlers (and on the guest ModLoader's `serverConnect`); when it leaves, `onDisconnect` (and `serverDisconnect`) |
+| On the guest | The channel's ModLoader mod (`receiveCustomPacket`), then the Forge handlers registered on its connection |
+| On the host | The Forge handlers registered on that guest's connection, as that guest's action; a handler that throws fails only that payload ([mod faults](#mod-faults)) |
+| Code | `Payloads` (host and guest), `api/Channels` in the 1.2.5 bridge (loader/docs/BRIDGE_125.md) |
+| Evidence | `MixedHostAcceptance.java bridge125-host`; `testGuestsShareThe125ModSet` |
+
 ### Entities
 
 | | |
@@ -238,10 +253,11 @@ fails when the rule breaks; "gap" means none exists yet.
 | `login.order` | send the login and respawn packets in the [login order](#login-order), of the player's own world | `Logins` | `testALoginIsServedFromThePlayersOwnWorld`; gold lockstep `players-actions` (ticks 3 and 153) |
 | `logout.on-kick` | log a kicked guest out at once (its file saved, its player out of the world, the others told it left), as the official server does when it kicks | `Guest.kick` | gold lockstep `mp-console-admin-tail` (tick 46) |
 | `ids.same-tables` | leave a host whose id tables differ | `Registry`, `GuestSync.hello` | gap |
-| `ids.same-plan` | leave a host whose resolver plan differs, when several ecosystems share the game (loader/docs/RESOLVER.md); the plan's lines ride with the id tables | `Resolve.agreement` | `testGuestsShareThePlanWithoutFileNames` |
+| `ids.same-plan` | leave a host whose resolver plan differs, when several ecosystems share the game or 1.2.5 mods are installed (loader/docs/RESOLVER.md); the plan's lines ride with the id tables | `Resolve.agreement` | `testGuestsShareThePlanWithoutFileNames`, `testGuestsShareThe125ModSet` |
 | `ids.dimension-owner` | open a saved dimension with its owner's provider when StationAPI and a jar-mod World both choose one: StationAPI's for a number a StationAPI mod registered, the jar-mod World's own choice for every other; refuse a number both claim (`ids.conflict dimension <n>`), and record each mod dimension with the ids guests compare (loader/docs/RESOLVER.md, "Dimensions") | `DimensionOwners` | `testAWorldsOwnDimensionChoiceGetsTheGamesInFront`; `StationApiAudit` with MangoPack's jar-mods (World passes) |
 | `ids.one-block-store` | keep one block store per world: with StationAPI installed a jar-mod's own wide block id read of a chunk goes back to the game's read, which StationAPI answers from its flattened chunks (loader/docs/RESOLVER.md, "Block storage") | `ChunkReads` | `testAWideBlockIdReadGoesBackToTheGamesRead`; `StationApiAudit` with MangoPack's jar-mods (World passes) |
 | `textures.owner` | draw the terrain and item textures in StationAPI's atlas when ModLoader and StationAPI share the game: a classic texture binder names the atlas sprite of its index and measures that sprite where it measured the terrain image; a binder whose index has no sprite is named and not added (loader/docs/RESOLVER.md, "Textures") | `ClassicTextures` | `testAClassicTextureBinderNamesItsAtlasSpriteAndMeasuresIt`; combo host with MangoPack and Pitstop mods |
+| `payloads.carry` | carry 1.2.5 custom payloads only when the plan names the same 1.2.5 mod set on both sides, and end a connection that gets one otherwise | `Payloads` | `testGuestsShareThe125ModSet`; `MixedHostAcceptance.java bridge125-host` |
 | `side-frame.bounds` | end a connection on a frame outside 0 to 2 MiB | `SideFrame` | `testSideFrameMatchesItsFormat` |
 | `side-frame.one-pass` | deflate a side frame's payload whole, in one pass at the fastest level, and inflate it through a buffer | `SideFrame` | `testASideFrameIsDeflatedAtTheFastestLevelAndReadsBack` |
 | `host-wire.codec` | write and read every host message in one place | `HostWire` | `testHostWriterMatchesItsFormats`, `testHostReaderMatchesItsFormats` |
