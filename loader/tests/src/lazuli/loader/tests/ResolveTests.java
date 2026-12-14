@@ -47,6 +47,22 @@ public final class ResolveTests {
         check(Resolve.plan(game, false).agreement().isEmpty(), "a classic pack alone has plan lines");
     }
 
+    /** The 1.2.5 mod set is in the agreement even alone, by content: the 1.2.5 channel opens only for it. */
+    public static void testGuestsShareThe125ModSet() throws Exception {
+        Path game = Files.createTempDirectory("resolve");
+        Files.createDirectories(game.resolve("mods"));
+        archive(game.resolve("mods/chests.zip"), "mod_Chests.class");
+        Resolve alone = Resolve.plan(game, false);
+        String host = alone.agreement();
+        check(alone.identity() && host.startsWith("plan fingerprint ") && host.contains(Resolve.MODS_125), host);
+        Files.move(game.resolve("mods/chests.zip"), game.resolve("mods/renamed.zip"));
+        check(host.equals(Resolve.plan(game, false).agreement()), "a renamed 1.2.5 archive changed the plan");
+        archive(game.resolve("mods/renamed.zip"), "mod_Chests.class", "extra.class");
+        check(!host.equals(Resolve.plan(game, false).agreement()), "another 1.2.5 archive kept the plan");
+        Files.delete(game.resolve("mods/renamed.zip"));
+        check(Resolve.plan(game, false).agreement().isEmpty(), "no 1.2.5 mod and still plan lines");
+    }
+
     public static void testStationApiWithForgeIsResolvedAndRefusalsAreNamed() throws Exception {
         Path game = Files.createTempDirectory("resolve");
         archive(game.resolve("forge.zip"), "uu.class");

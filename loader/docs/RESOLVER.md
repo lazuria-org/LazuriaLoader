@@ -318,7 +318,10 @@ machine reads from its own files. A guest whose
 lines differ leaves, naming the first difference (`ids.same-plan` in
 HOST_CONTRACT.md). **A guest plays the host's plan or leaves; it never plays
 one of its own.** An identity plan adds no lines, so a single-ecosystem login
-is unchanged.
+is unchanged, except with 1.2.5 mods: then the lines also name each 1.2.5
+archive by its SHA-256 (`plan bridge-1.2.5 <hash>`), alone or beside other
+ecosystems, so host and guest share the 1.2.5 mod set the host's custom
+payload channel exists for (HOST_CONTRACT.md, "Custom payloads").
 
 ## State
 

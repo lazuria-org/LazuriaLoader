@@ -31,6 +31,8 @@ public final class Resolve {
     public static final String FINGERPRINT = "lazuli.loader.resolve.fingerprint";
     /** The plan's lines host and guest must share ({@link #agreement}), for the host's first packet. */
     public static final String AGREEMENT = "lazuli.loader.resolve.agreement";
+    /** The agreement line of one 1.2.5 archive, by its SHA-256: host and guest share the 1.2.5 mod set. */
+    public static final String MODS_125 = "plan bridge-1.2.5 ";
 
     final Map<String, List<String>> ecosystems = new TreeMap<>();
     final Map<String, List<String>> classOwners = new TreeMap<>();
@@ -39,6 +41,8 @@ public final class Resolve {
     final List<String[]> refusals = new ArrayList<>();
     /** The id table's entries ({@link ResolveIds}): kind, id range, owners, status. */
     final List<String[]> ids = new ArrayList<>();
+    /** The SHA-256 of each 1.2.5 archive, sorted: the 1.2.5 mod set host and guest must share. */
+    final java.util.SortedSet<String> mods125 = new java.util.TreeSet<>();
 
     private Resolve() {
     }
@@ -86,6 +90,9 @@ public final class Resolve {
                         String kind = kind(path);
                         if (kind != null) {
                             plan.add(kind, "mods/" + name);
+                        }
+                        if ("bridge-1.2.5".equals(kind)) {
+                            plan.mods125.add(sha256(Files.readAllBytes(path)));
                         }
                     }
                 }
@@ -217,14 +224,17 @@ public final class Resolve {
     /**
      * The decisions a guest must share with its host, without file names (two machines name the same
      * archive differently): the ecosystems, each conflict's kind, subject and reason, each rule and
-     * each refusal, under a first line with their SHA-256. Empty for the identity plan, so a single
-     * ecosystem's login is unchanged.
+     * each refusal, under a first line with their SHA-256; with 1.2.5 mods, each 1.2.5 archive's
+     * SHA-256, the mod set the 1.2.5 channel is opened for. Empty for an identity plan without 1.2.5
+     * mods, so a single ecosystem's login is unchanged.
      */
     public String agreement() {
-        if (identity()) {
+        if (identity() && mods125.isEmpty()) {
             return "";
         }
         StringBuilder lines = new StringBuilder("plan ecosystems " + String.join(" ", ecosystems.keySet()) + "\n");
+        // the 1.2.5 custom payload channel exists only for this mod set (BRIDGE_125.md, "Multiplayer")
+        mods125.forEach(mod -> lines.append(MODS_125).append(mod).append('\n'));
         for (String[] c : conflicts) {
             if (c[0].equals(ResolveCollisions.CONFLICT)) {
                 continue; // read from each machine's own files; the id tables compare the numbers themselves
