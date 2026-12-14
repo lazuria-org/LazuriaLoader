@@ -12,16 +12,24 @@ import net.minecraft.world.World;
  * The official server's description packets of block entities (rule {@code block-entities.description}):
  * after a tick's block changes in a chunk, and after a chunk's data, it sends each block entity's own
  * packet there. Only a sign has one in Beta: its four lines. The host's save-data sync carries every
- * other block entity on its side channel.
+ * other block entity on its side channel. A sign line longer than the packet's 15 characters (a mod's
+ * generated sign) goes out cut to 15: the client refuses a longer one and leaves.
  */
 final class Descriptions {
+    /** The longest sign line the protocol's sign packet carries. */
+    private static final int LINE = 15;
+
     private Descriptions() {
     }
 
     /** The block entity's description packet, or {@code null} for one that has none. */
     static Packet of(BlockEntity be) {
         if (be instanceof SignBlockEntity) {
-            return new SignUpdatePacket(be.x, be.y, be.z, ((SignBlockEntity) be).lines);
+            String[] lines = ((SignBlockEntity) be).lines.clone();
+            for (int i = 0; i < lines.length; i++) {
+                lines[i] = lines[i] != null && lines[i].length() > LINE ? lines[i].substring(0, LINE) : lines[i];
+            }
+            return new SignUpdatePacket(be.x, be.y, be.z, lines);
         }
         return null;
     }
