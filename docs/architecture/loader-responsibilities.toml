@@ -789,6 +789,13 @@ methods = [
     "officialReflection",
 ]
 
+[responsibility.ids.station-classic-stats]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationSync.java"
+methods = [
+    "perProcessStat",
+]
+
 [responsibility.side-frame.bounds]
 owner = "wire"
 file = "loader/core/src/lazuli/loader/core/net/SideFrame.java"

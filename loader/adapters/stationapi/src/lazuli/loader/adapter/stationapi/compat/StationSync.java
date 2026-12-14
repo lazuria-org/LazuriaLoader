@@ -24,6 +24,8 @@ public final class StationSync {
     static final String LINES = "hosting.id-lines";
     private static final String API = "net.modificationstation.stationapi.api.";
     private static final String PREFIX = "station ";
+    private static final String STATS = "stationapi:stats";
+    private static final String CLASSIC = "modloader:";
 
     private StationSync() {
     }
@@ -35,6 +37,9 @@ public final class StationSync {
             ClassLoader loader = (ClassLoader) e.arg(1);
             java.util.Set<String> before = new java.util.HashSet<>(java.util.Arrays.asList(lines(loader).split("\n")));
             String error = apply(loader, (String) e.arg(0));
+            if (error != null) {
+                error += "; entries this guest lacks: " + missing(before, (String) e.arg(0));
+            }
             int moved = 0;
             for (String line : lines(loader).split("\n")) {
                 moved += before.contains(line) ? 0 : 1;
@@ -43,6 +48,30 @@ public final class StationSync {
                     : "took the host's StationAPI numbering: " + moved + " entries renumbered");
             e.result(error);
         });
+    }
+
+    /**
+     * A classic-named stat: named by its number, which a StationAPI item's stat takes from the item's number in this
+     * process; two processes number such items apart, so the stat is left to each.
+     */
+    private static boolean perProcessStat(Object registryId, Object id) {
+        return registryId.toString().equals(STATS) && id.toString().startsWith(CLASSIC);
+    }
+
+    /** The first 8 of the host's entries ({@code <registry> <entry>}) this process's lines do not name. */
+    private static String missing(java.util.Set<String> own, String host) {
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (String line : own) {
+            names.add(line.substring(0, Math.max(0, line.lastIndexOf(' '))));
+        }
+        List<String> out = new ArrayList<>();
+        for (String line : host.split("\n")) {
+            String name = line.substring(0, Math.max(0, line.lastIndexOf(' ')));
+            if (line.startsWith(PREFIX) && !names.contains(name) && out.size() < 8) {
+                out.add(name.substring(PREFIX.length()));
+            }
+        }
+        return String.join(", ", out);
     }
 
     /** The synced, modded registries' entries as lines, sorted; empty before StationAPI has started. */
@@ -125,7 +154,7 @@ public final class StationSync {
             Map<Object, Integer> entries = new java.util.LinkedHashMap<>();
             for (Object value : (Iterable<?>) registry) {
                 Object id = getId.invoke(registry, value);
-                if (id != null) {
+                if (id != null && !perProcessStat(registryId, id)) {
                     entries.put(id, (Integer) getRawId.invoke(registry, value));
                 }
             }
