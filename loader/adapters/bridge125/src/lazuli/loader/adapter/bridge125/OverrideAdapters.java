@@ -62,11 +62,12 @@ final class OverrideAdapters {
      * {@code closeChest}, an item's display name and tooltip lines, which Beta's menu screens ask
      * ({@code api/era/Tooltips}), whether an item draws in passes and each pass's sprite
      * ({@code api/era/Layers}), the end of a timed item use ({@code api/era/Players}) and whether a
-     * mob may walk through a block, which Beta's path finder asks ({@code api/era/Mobs}).
+     * mob may walk through a block, which Beta's path finder asks, and a mob's most health, which a
+     * built mod mob starts with and Beta's {@code heal} stops at ({@code api/era/Mobs}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
             "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I",
-            "yr.b(Laan;Lxd;Lyw;)Laan;", "pb.b(Lali;III)Z"));
+            "yr.b(Laan;Lxd;Lyw;)Laan;", "pb.b(Lali;III)Z", "acq.d()I"));
 
     private OverrideAdapters() {
     }

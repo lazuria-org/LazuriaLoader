@@ -296,6 +296,9 @@ final class Era125Members {
         return FORGE_HOOKS.contains(name + desc);
     }
 
+    /** 1.2.5's {@code EntityLiving}. */
+    static final String MOB = "acq";
+
     /** 1.2.5's TileEntity and its tick method, {@code updateEntity()}. */
     static final String TILE_ENTITY = "kw";
     static final String TICK = "n_";

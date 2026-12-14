@@ -163,7 +163,8 @@ Redirected game members (`Era125Members`):
 | `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received (payloads ride the host's side channel) |
 | `NetClientHandler.addToSendQueue(packet)` | a custom payload goes to the Lazuli host this client joined (none to another server, which has no such channel); another packet is Beta's `sendPacket` |
 | `Entity.attackEntityFrom(source, amount)` with a translated `DamageSource` | a mod entity's own override gets the source; else Beta's damage by the source's attacker (none for a fall, fire or a potion) (`Mobs`) |
-| `EntityLiving.getHealth()`, `getMaxHealth()`, `isEntityUndead()`, `setPositionAndUpdate(x, y, z)` | Beta's health field; 20, the most Beta heals any mob to; zombies, pigmen and skeletons; Beta's move keeping where the mob looks |
+| `EntityLiving.getHealth()`, `getMaxHealth()`, `isEntityUndead()`, `setPositionAndUpdate(x, y, z)` | Beta's health field; a mod mob's own `getMaxHealth`, else 20, the most Beta heals its own mobs to; zombies, pigmen and skeletons; Beta's move keeping where the mob looks |
+| 1.2.5's `EntityLiving.getMaxHealth()` overridden by a mod mob | the mob's health once its game parent's constructor ran, as 1.2.5's `EntityLiving` starts it (the bridge's call after that constructor, `Mobs.startHealth`), and the most Beta's `heal` gives it (`MobSites`) |
 | `EntityLiving.addPotionEffect(effect)` | stops the game, naming the effect: Beta has no status effects |
 | `EntityPlayer.addExhaustion(amount)` | nothing: Beta has no hunger |
 | `EntityPlayer.dropPlayerItem(stack)` | Beta's drop, answering the item entity it spawned |
@@ -251,6 +252,7 @@ game without 1.2.5 mods loads none of them.
 | `RedstoneWireBlock` | `forge-solid-sites` (`SolidSites`) | `shouldConnectTo` first asks `Blocks.connects` |
 | `World` | `forge-placement-sites` (`PlacementSites`) | `canPlace` reads the block in the way through `Blocks.placedOver` |
 | `FurnaceBlockEntity` | `forge-furnace-sites` (`FurnaceSites`) | `canCook` and `finishCooking` read the result of the stack they cook through `Smelting.cooking` |
+| `MobEntity` | `mob-health-sites` (`MobSites`) | `heal` stops at `Mobs.maxHealth(this)` instead of 20, which answers 20 for Beta's own mobs and players |
 | `PlayerEntity` | `forge-handler-sites` (`HandlerSites`) | `clearItemInHand` tells the destroy tool handlers of the stack that left (`ForgeEvents.toolDestroyed`) |
 | `ItemEntity` | `forge-handler-sites` (`HandlerSites`) | `onPlayerCollision` first asks the pickup handlers (`ForgeEvents.pickup`) and returns when one keeps the item; a pickup that went through tells the mods (`ForgeEvents.pickedUp`) |
 | `LightUpdate`, `World` | `forge-light-sites` (`LightSites`) | a light update's read of a block's light asks the block's Forge `getLightValue(world, x, y, z)` (`Lights.emission`) |

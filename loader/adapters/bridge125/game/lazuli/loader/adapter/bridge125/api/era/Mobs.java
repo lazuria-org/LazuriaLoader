@@ -25,6 +25,8 @@ public final class Mobs {
     private static final String WALK_THROUGH = "m_93785535";
     private static final Overrides WALKS = new Overrides(WALK_THROUGH, net.minecraft.world.WorldView.class,
             int.class, int.class, int.class);
+    /** 1.2.5's {@code EntityLiving.getMaxHealth()}, as a mod mob overrides it. */
+    private static final Overrides MAX_HEALTH = new Overrides("m_42484344");
     private static Overrides damages;
     private static Method attacker;
 
@@ -61,9 +63,24 @@ public final class Mobs {
         return mob.health;
     }
 
-    /** 1.2.5's {@code getMaxHealth()}: 20, the most health Beta lets any mob heal to. */
+    /**
+     * 1.2.5's {@code getMaxHealth()}: a mod mob's own override; else 20, the most health Beta lets any of
+     * its mobs heal to. Beta's {@code heal} stops there ({@code MobSites}).
+     */
     public static int maxHealth(MobEntity mob) {
-        return 20;
+        Method own = MAX_HEALTH.of(mob);
+        return own != null ? (Integer) Overrides.call(own, mob) : 20;
+    }
+
+    /**
+     * A mod mob was built (the bridge's call right after its game parent's constructor): a mob whose class
+     * answers {@code getMaxHealth()} starts with that health, as 1.2.5's {@code EntityLiving} starts it.
+     */
+    public static void startHealth(MobEntity mob) {
+        Method own = MAX_HEALTH.of(mob);
+        if (own != null) {
+            mob.health = (Integer) Overrides.call(own, mob);
+        }
     }
 
     public static int maxHealthSuper(MobEntity mob) {

@@ -71,6 +71,52 @@ public final class Era125EntityTests {
                 "EntityModels.textureWidth")), "the model's calls and texture size go to EntityModels: " + own);
     }
 
+    /** A mod mob's {@code getMaxHealth()} is its starting health and the most Beta's {@code heal} gives it. */
+    public static void testAModMobStartsAndHealsToItsMostHealth() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "BigMob", null, "acq", null);
+        MethodVisitor init = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(Lxd;)V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitVarInsn(Opcodes.ALOAD, 1);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "acq", "<init>", "(Lxd;)V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        MethodVisitor most = w.visitMethod(Opcodes.ACC_PUBLIC, "d", "()I", null, null);
+        most.visitCode();
+        most.visitIntInsn(Opcodes.BIPUSH, 60);
+        most.visitInsn(Opcodes.IRETURN);
+        most.visitMaxs(0, 0);
+        most.visitEnd();
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("BigMob.class", w.toByteArray());
+        ModTranslation.Result result = Bridge125Tests.translate("clientOfficial", classes);
+        check(result.problems.isEmpty(), "a mod mob's getMaxHealth is asked: " + result.problems);
+        Set<String> built = calls(result, "BigMob", "<init>", null);
+        check(built.contains("Mobs.startHealth"), "the built mob starts with its most health: " + built);
+        MobSites sites = new MobSites(Bridge125Tests.mappings("clientOfficial"));
+        java.util.Map<String, byte[]> patched = new TreeMap<>();
+        int asked = 0;
+        for (String target : sites.targets()) {
+            byte[] bytes = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+            patched.put(target + ".class", bytes);
+            for (MethodNode m : Bridge125Tests.fullNode(bytes).methods) {
+                for (AbstractInsnNode insn : m.instructions) {
+                    asked += insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("maxHealth") ? 1 : 0;
+                }
+            }
+        }
+        check(asked == 2, "Beta's heal stops at the mob's most health: " + asked);
+        patched.put("BigMob.class", result.entries.get("BigMob.class"));
+        ClassLoader game = Bridge125Tests.client(patched);
+        for (String target : sites.targets()) {
+            Class.forName(target.replace('/', '.'), true, game); // the patched class verifies
+        }
+        Class.forName("BigMob", true, game); // and the translated mob
+    }
+
     public static void testBetaRecordsTheEntityItDraws() throws Exception {
         RenderSites sites = new RenderSites(Bridge125Tests.mappings("clientOfficial"));
         Set<String> asked = new TreeSet<>();
@@ -101,7 +147,7 @@ public final class Era125EntityTests {
     static Set<String> calls(ModTranslation.Result result, String type, String name, String desc) {
         Set<String> out = new TreeSet<>();
         for (MethodNode m : Bridge125Tests.fullNode(result.entries.get(type + ".class")).methods) {
-            if (name != null && !(m.name.equals(name) && m.desc.equals(desc))) {
+            if (name != null && !(m.name.equals(name) && (desc == null || m.desc.equals(desc)))) {
                 continue;
             }
             for (AbstractInsnNode insn : m.instructions) {

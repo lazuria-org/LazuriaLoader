@@ -20,11 +20,13 @@ final class Redirects extends ClassVisitor {
     }
 
     private String self;
+    private String parent;
     private int version;
 
     @Override
     public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
         this.self = name;
+        this.parent = superName;
         this.version = version;
         super.visit(version, access, name, signature, Era125Members.PART.equals(superName) ? Era125Members.PIECE
                 : superName, interfaces);
@@ -35,13 +37,17 @@ final class Redirects extends ClassVisitor {
         boolean guard = name.equals(Era125Members.TICK) && desc.equals("()V") && (access & Opcodes.ACC_STATIC) == 0
                 && Era125Members.descends(names, self, Era125Members.TILE_ENTITY, 0)
                 && Era125Members.answersCanUpdate(names, self, 0);
+        boolean builds = name.equals("<init>") && parent != null && !names.inArchive(parent)
+                && Era125Members.descends(names, self, Era125Members.MOB, 0);
         return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, name, desc, signature, exceptions)) {
             /** Whether a constructor call was shaped ({@link Ctors}), which may take two more stack slots. */
             private boolean shaped;
+            /** A mob's constructor whose game parent's constructor call is still ahead ({@code Mobs.startHealth}). */
+            private boolean mob = builds;
 
             @Override
             public void visitMaxs(int maxStack, int maxLocals) {
-                super.visitMaxs(shaped ? maxStack + 2 : maxStack, maxLocals);
+                super.visitMaxs((shaped ? maxStack + 2 : maxStack) + (builds ? 1 : 0), maxLocals);
             }
 
             /** Forge's tick rule: {@code updateEntity()} does nothing while {@code canUpdate()} is false. */
@@ -95,6 +101,15 @@ final class Redirects extends ClassVisitor {
                     String desc = Era125Members.helperDesc(names, helper[2], methodDesc, opcode);
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1], desc, false);
                     castBack(desc, methodDesc);
+                }
+                if (mob && opcode == Opcodes.INVOKESPECIAL && member.equals("<init>")
+                        && (owner.equals(parent) || owner.equals(self))) {
+                    if (owner.equals(parent)) { // the game parent built it: 1.2.5's EntityLiving starts its health
+                        super.visitVarInsn(Opcodes.ALOAD, 0);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Mobs", "startHealth",
+                                "(L" + Era125Members.MOB + ";)V", false);
+                    }
+                    mob = false;
                 }
             }
 
