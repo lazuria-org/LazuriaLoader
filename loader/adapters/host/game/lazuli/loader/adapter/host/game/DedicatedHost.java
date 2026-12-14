@@ -42,6 +42,30 @@ public final class DedicatedHost extends Minecraft {
         super(null, canvas, null, 854, 480, false);
         this.worldName = worldName;
         this.seed = seed;
+        startFabric(this);
+    }
+
+    /**
+     * Fabric starts its mods from a call it writes into the game's constructor. A jar-mod's copy of the game
+     * class (MangoPack's) replaces the class after that patch, so when several ecosystems share the game
+     * (the resolver's id record is on) and Fabric has no game yet, the call is made here, where the
+     * constructor ends. A single-ecosystem launch is unchanged.
+     */
+    private static void startFabric(Object game) {
+        if (System.getProperty("lazuli.loader.resolve.ids") == null) {
+            return;
+        }
+        try {
+            Object fabric = Class.forName("net.fabricmc.loader.api.FabricLoader").getMethod("getInstance").invoke(null);
+            if (fabric.getClass().getMethod("getGameInstance").invoke(fabric) != null) {
+                return;
+            }
+            java.io.File dir = ((java.nio.file.Path) fabric.getClass().getMethod("getGameDir").invoke(fabric)).toFile();
+            Class.forName("net.fabricmc.loader.impl.game.minecraft.Hooks").getMethod("startClient", java.io.File.class,
+                    Object.class).invoke(null, dir, game);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("cannot start Fabric's mods: " + error, error);
+        }
     }
 
     /**

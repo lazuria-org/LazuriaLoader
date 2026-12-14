@@ -56,7 +56,10 @@ final class ClassicEntries {
                 }
                 String held = StationIds.held(each, rawId, loader);
                 if (held != null && held.startsWith("modloader:")) {
-                    continue; // two classic entries on one number: the classic game sorts them out as before
+                    // two classic entries on one number: the classic game sorts them out as before, and
+                    // StationAPI's registry keeps the first (an unbound holder would stop its freeze)
+                    reserved.remove(key);
+                    continue;
                 }
                 if (held != null) {
                     conflicts.add("ids.conflict " + kind + " " + rawId + ": a classic mod asks for the number " + held
