@@ -79,6 +79,39 @@ public final class Mobs {
         return undead(mob);
     }
 
+    /** 1.2.5's {@code setEntityHealth(health)}: the health, at most the mob's most. */
+    public static void setHealth(MobEntity mob, int health) {
+        mob.health = Math.min(health, maxHealth(mob));
+    }
+
+    /** 1.2.5's {@code Entity.setFire(seconds)}: burns at least that long, in ticks of Beta's fire timer. */
+    public static void setOnFireFor(Entity entity, int seconds) {
+        entity.onFireTimer = Math.max(entity.onFireTimer, seconds * 20);
+    }
+
+    /** 1.2.5's {@code Entity.extinguish()}: Beta's fire timer runs out. */
+    public static void extinguish(Entity entity) {
+        entity.onFireTimer = 0;
+    }
+
+    /** 1.2.5's {@code Entity.getAir()}, {@code setAir(air)}: Beta's breath. */
+    public static int breath(Entity entity) {
+        return entity.breath;
+    }
+
+    public static void breath(Entity entity, int air) {
+        entity.breath = air;
+    }
+
+    /** 1.2.5's {@code Entity.isSprinting()}: Beta has no sprinting, so no entity sprints. */
+    public static boolean sprinting(Entity entity) {
+        return false;
+    }
+
+    /** 1.2.5's {@code Entity.setSprinting(on)}: Beta has no sprinting, so nothing changes. */
+    public static void sprinting(Entity entity, boolean on) {
+    }
+
     /** 1.2.5's {@code addPotionEffect}: Beta has no status effects, so the game stops, naming it. */
     public static void addEffect(MobEntity mob, Object effect) {
         throw new IllegalStateException("1.2.5 bridge: Beta 1.7.3 has no status effects (potions): " + effect

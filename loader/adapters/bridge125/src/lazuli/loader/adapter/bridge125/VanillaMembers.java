@@ -21,6 +21,14 @@ final class VanillaMembers {
         redirects.put("acq.bh()Z", "Mobs.undead");
         redirects.put("acq.b(Lalg;)V", "Mobs.addEffect");
         redirects.put("acq.j(DDD)V", "Mobs.teleport");
+        redirects.put("acq.l(I)V", "Mobs.setHealth");
+        // an entity's fire, breath and sprinting (api/era/Mobs)
+        redirects.put("nn.e(I)V", "Mobs.setOnFireFor");
+        redirects.put("nn.D()V", "Mobs.extinguish");
+        redirects.put("nn.Y()I", "Mobs.breath");
+        redirects.put("nn.g(I)V", "Mobs.breath");
+        redirects.put("nn.W()Z", "Mobs.sprinting");
+        redirects.put("nn.d(Z)V", "Mobs.sprinting");
         // a player's hunger, a dropped stack, timed item use, abilities and menus Beta lacks (api/era/Players)
         redirects.put("yw.c(F)V", "Players.addFatigue");
         redirects.put("yw.a(Laan;)Lfq;", "Players.dropItem");
@@ -73,6 +81,8 @@ final class VanillaMembers {
         redirects.put("ho.a(Lnn;FFFFFF)V", "EntityModels.render");
         redirects.put("ho.l I", "EntityModels.textureWidth");
         redirects.put("ho.m I", "EntityModels.textureHeight");
+        // Forge's test of a block entity by metadata (api/era/Blocks)
+        redirects.put("pb.hasTileEntity(I)Z", "Blocks.hasTileEntity");
         // Forge's replaceable block in the way of a placement (PlacementSites, api/era/Blocks)
         redirects.put("pb.isBlockReplaceable(Lxd;III)Z", "Blocks.replaceable");
         // Forge's smelting recipes by metadata, which Beta's furnace asks (FurnaceSites, api/era/Smelting)

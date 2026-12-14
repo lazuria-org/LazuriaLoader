@@ -136,6 +136,9 @@ Redirected game members (`Era125Members`):
 | `NBTBase.copy()`, `CompressedStreamTools.compress`, `decompress` | a deep copy and the gzipped compound, through Beta's own NBT encoding |
 | Forge's `World.isBlockSolidOnSide(x, y, z, side)`, `Block.isBlockSolidOnSide(world, ...)` | no block is solid nowhere; else the block's override, else Forge's default: the block's `isBlockNormalCube` override, else Beta's normal-cube test (opaque material, full cube) |
 | Forge's `Block.getTileEntity(metadata)`, `BlockContainer.getBlockEntity(metadata)` | the block's override; a block with a block entity makes one through its `getBlockEntity(metadata)`, else Beta's `createBlockEntity()` |
+| Forge's `Block.hasTileEntity(metadata)` called by a mod | the block's override, else whether Beta gives the block a block entity |
+| `EntityLiving.setEntityHealth(health)`, `Entity.setFire(seconds)`, `extinguish()`, `getAir()`, `setAir(air)` | Beta's health field, at most the mob's most health; Beta's fire timer, at least that many seconds; the timer run out; Beta's breath (`Mobs`) |
+| `Entity.isSprinting()`, `setSprinting(on)` | false; nothing: Beta has no sprinting |
 | Forge's `Item.onItemUseFirst(...)` called by a mod | the item's override, else Forge's default, false |
 | `ItemStack.damageItem(amount, living)` | Beta's `takeDamageAndBreak(amount, entity)` (Beta has no unbreaking enchantment, nor break particles and sound) |
 | `ItemStack.onCrafting(world, player, amount)` | Beta's `onResult(world, player)` |

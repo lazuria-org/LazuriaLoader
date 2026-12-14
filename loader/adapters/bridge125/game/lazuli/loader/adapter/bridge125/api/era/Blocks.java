@@ -24,6 +24,7 @@ public final class Blocks {
     private static final Overrides REPLACEABLE = new Overrides("isBlockReplaceable", World.class, int.class,
             int.class, int.class);
     private static final Overrides TILE_ENTITY = new Overrides("getTileEntity", int.class);
+    private static final Overrides HAS_TILE_ENTITY = new Overrides("hasTileEntity", int.class);
     private static final Overrides BLOCK_ENTITY = new Overrides("getBlockEntity", int.class);
 
     private Blocks() {
@@ -116,6 +117,16 @@ public final class Blocks {
         Method own = NORMAL_CUBE.of(block);
         return own != null ? (Boolean) Overrides.call(own, block, world, x, y, z)
                 : block.material.isSolidBlocking() && block.isCube();
+    }
+
+    /** Forge's {@code Block.hasTileEntity(metadata)}: the block's override, else whether Beta gives it a block entity. */
+    public static boolean hasTileEntity(Block block, int metadata) {
+        Method own = HAS_TILE_ENTITY.of(block);
+        return own != null ? (Boolean) Overrides.call(own, block, metadata) : hasTileEntitySuper(block, metadata);
+    }
+
+    public static boolean hasTileEntitySuper(Block block, int metadata) {
+        return Block.HAS_BLOCK_ENTITY[block.id];
     }
 
     /** Forge's {@code Block.getTileEntity(metadata)}: a block with a block entity makes one, else none. */
