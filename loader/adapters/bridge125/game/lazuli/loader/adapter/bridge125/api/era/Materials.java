@@ -37,6 +37,32 @@ public final class Materials {
         return requiresTool(material);
     }
 
+    /** The material of the 1.2.5 fence being built ({@link #taking}), until Beta's constructor ran ({@link #fenced}). */
+    private static final ThreadLocal<Material> FENCE = new ThreadLocal<>();
+
+    /**
+     * 1.2.5's {@code BlockFence(id, sprite, material)}: Beta's fence takes no material (its fences are wooden), so
+     * the material is kept until the fence is built, then set on it.
+     */
+    public static void taking(Material material) {
+        FENCE.set(material);
+    }
+
+    public static void fenced(Object block) {
+        Material material = FENCE.get();
+        FENCE.remove();
+        for (java.lang.reflect.Field field : net.minecraft.block.Block.class.getDeclaredFields()) {
+            if (field.getType() == Material.class && material != null) {
+                try {
+                    field.setAccessible(true);
+                    field.set(block, material);
+                } catch (IllegalAccessException error) {
+                    throw new IllegalStateException("1.2.5 bridge: the fence's material", error);
+                }
+            }
+        }
+    }
+
     /**
      * Forge's {@code Block.setBurnProperties(id, encouragement, flammability)}: Beta's fire's own table of
      * how readily fire spreads to the block and burns it away, which its {@code setFlammable} fills.

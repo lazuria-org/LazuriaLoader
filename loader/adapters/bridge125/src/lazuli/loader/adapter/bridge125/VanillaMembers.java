@@ -91,6 +91,57 @@ final class VanillaMembers {
         // Forge's item repair flag: Beta's crafting grid repairs nothing (api/era/Items)
         redirects.put("yr.setNoRepair()Lyr;", "Items.setNoRepair");
         industrial(redirects);
+        equivalent(redirects);
+        forestry(redirects);
+    }
+
+    /**
+     * The members Forestry and RedPower Machine reach: a feature's blocks, Forge's armor materials, an item's use
+     * length, a stack's tooltip lines and rarity, the language, the version, a text field's focus and keys, eating,
+     * clearing status effects and a timed item use.
+     */
+    private static void forestry(Map<String, String> redirects) {
+        redirects.put("li.a(Lxd;IIII)V", "Worlds.featureBlock");
+        redirects.put("li.a(Lxd;IIIII)V", "Worlds.featureBlock");
+        redirects.put("forge/EnumHelper.addArmorMaterial(Ljava/lang/String;I[II)Lcg;", "ArmorTiers.addArmorMaterial");
+        redirects.put("yr.b(Laan;)I", "Players.useDuration");
+        redirects.put("aan.q()Ljava/util/List;", "Tooltips.lines");
+        redirects.put("aan.s()Lfo;", "Tooltips.rarity");
+        redirects.put("adn.c()Ljava/lang/String;", "Screens.languageCode");
+        redirects.put("net/minecraft/client/Minecraft.C()Ljava/lang/String;", "Worlds.version");
+        redirects.put("agu.j()Z", "Screens.fieldFocused");
+        redirects.put("agu.a(CI)Z", "Screens.fieldKey");
+        redirects.put("yw.a(Z)Z", "Players.canEat");
+        redirects.put("acq.bf()V", "Mobs.clearEffects");
+        redirects.put("yw.aj()Z", "Players.usingItem");
+        redirects.put("yw.am()V", "Players.stopUsing");
+        redirects.put("ama.getItemsDropped()Ljava/util/List;", "Items.cartDrops");
+        redirects.put("pb.isAirBlock(Lxd;III)Z", "Blocks.airBlock");
+        redirects.put("pb.isBlockNormalCube(Lxd;III)Z", "Blocks.normalCubeAt");
+    }
+
+    /**
+     * The members Equivalent Exchange 2 reaches: a player's experience (api/era/Experience), status effects and air
+     * speed, its hunger as a field, a key binding held, the creative flag, item stack tags compared, an item's
+     * colour, and Forge's sound pool.
+     */
+    private static void equivalent(Map<String, String> redirects) {
+        redirects.put("yw.aU I", "Experience.level");
+        redirects.put("yw.aW F", "Experience.progress");
+        redirects.put("yw.aV I", "Experience.total");
+        redirects.put("yw.i(I)V", "Experience.add");
+        redirects.put("yw.j(I)V", "Experience.removeLevels");
+        redirects.put("yw.aE()I", "Experience.nextLevel");
+        redirects.put("yw.as Lne;", "Players.hunger");
+        redirects.put("acq.a(Laad;)Z", "Mobs.hasEffect");
+        redirects.put("acq.e(Lalg;)V", "Mobs.effectEnded");
+        redirects.put("acq.bu F", "Mobs.airSpeed");
+        redirects.put("afu.e Z", "Screens.keyPressed");
+        redirects.put("ki.h()Z", "Players.creativeInventory");
+        redirects.put("aan.a(Laan;Laan;)Z", "ItemStacks.tagsEqual");
+        redirects.put("yr.b(II)I", "Layers.color");
+        redirects.put("sd.getSoundsPool()Lzo;", "SoundPools.pool");
+        redirects.put("zo.addSound(Ljava/lang/String;Ljava/net/URL;)Lub;", "SoundPools.add");
     }
 
     /**

@@ -148,7 +148,8 @@ public final class Items {
     /**
      * 1.2.5's armor material, which a 1.2.5 armor item is built with: Beta's armor item takes the number of
      * the material it draws and wears as (cloth 0, chain 1, iron 2, diamond 3, gold 4) and has Beta's
-     * protection and durability for it. A material Beta has no form of stops the game, naming it.
+     * protection and durability for it. A mod material (Forge's {@code EnumHelper}) is built as cloth and then
+     * takes its own ({@link ArmorTiers}).
      */
     public static int armorMaterial(Object material) {
         // 1.2.5's CLOTH, CHAIN, IRON, DIAMOND and GOLD, in Beta's order
@@ -162,8 +163,26 @@ public final class Items {
                 throw new IllegalStateException("1.2.5 bridge: the armor materials", error);
             }
         }
-        throw new IllegalStateException("1.2.5 bridge: the armor material " + material + ", which Beta 1.7.3 has no"
-                + " armor of (cloth, chain, iron, diamond and gold only)");
+        return ArmorTiers.building(material); // a mod's, which the armor takes after it is built
+    }
+
+    /**
+     * Forge's {@code EntityMinecart.getItemsDropped()}: what a broken cart drops, as Beta drops it: the minecart,
+     * and a chest or furnace for a chest or furnace cart (a chest cart's contents spill on their own).
+     */
+    public static java.util.List<ItemStack> cartDrops(net.minecraft.entity.vehicle.MinecartEntity cart) {
+        java.util.List<ItemStack> drops = new java.util.ArrayList<>();
+        drops.add(new ItemStack(Item.MINECART));
+        if (cart.type == 1) {
+            drops.add(new ItemStack(Block.CHEST));
+        } else if (cart.type == 2) {
+            drops.add(new ItemStack(Block.FURNACE));
+        }
+        return drops;
+    }
+
+    public static java.util.List<ItemStack> cartDropsSuper(net.minecraft.entity.vehicle.MinecartEntity cart) {
+        return cartDrops(cart);
     }
 
     /**

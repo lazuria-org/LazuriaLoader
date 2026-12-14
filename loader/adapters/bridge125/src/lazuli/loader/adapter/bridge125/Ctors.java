@@ -18,9 +18,16 @@ import org.objectweb.asm.Opcodes;
  *       seeds for another soil are kept with their crop and soil ({@code Items.seedSoil}, {@code seeded}),
  *       which Beta's seeds then plant on ({@code PlacementSites});
  *   <li>{@code ItemArmor(id, material, sprite, slot)}: Beta's {@code (id, material, sprite, slot)}, whose
- *       material is a number ({@code Items.armorMaterial});
+ *       material is a number ({@code Items.armorMaterial}); a mod material's armor then takes the material's
+ *       durability and protection ({@code ArmorTiers.built});
  *   <li>{@code BiomeGenBase(id)}: Beta's {@code ()}, then the number is kept for the built biome
  *       ({@code Biomes.taking}, {@code numbered});
+ *   <li>{@code BlockFence(id, sprite, material)} (the nether brick fence): Beta's {@code (id, sprite)}, a wooden
+ *       fence, then the material is set on the built fence ({@code Materials.taking}, {@code fenced});
+ *   <li>{@code GuiTextField(font, x, y, width, height)}: Beta's {@code (screen, font, x, y, width, height, text)}
+ *       with no screen and no text; the arguments wait in {@code Screens.fieldTaking} while the two are added;
+ *   <li>a tree feature's {@code (updates)} (birch, spruce, oak, large oak): Beta's {@code ()}, whose trees are
+ *       placed without telling the neighbours, as Beta's saplings grow them ({@code Worlds.treeUpdates});
  *   <li>{@code ChunkPosition(vec)}: Beta's {@code (x, y, z)}, each the vector's coordinate rounded
  *       down, as 1.2.5 rounds it ({@code Worlds.floorX}, {@code floorY}, {@code floorZ});
  *   <li>an NBT element's {@code (name, value)} and {@code (name)}: Beta's {@code (value)} and
@@ -38,6 +45,12 @@ final class Ctors {
         SHAPES.put("qo(Lbo;)V", new String[] {"(III)V", "Worlds.floorX(Lbo;)I", "vector"});
         SHAPES.put("abn(I)V", new String[] {"()V", "Biomes.taking(I)V", "top"});
         SHAPES.put("ql(ILcg;II)V", new String[] {"(IIII)V", "Items.armorMaterial(Ljava/lang/Object;)I", "third"});
+        SHAPES.put("abg(IILacn;)V", new String[] {"(II)V", "Materials.taking(Lacn;)V", "top"});
+        SHAPES.put("agu(Lnl;IIII)V", new String[] {"(Lvp;Lnl;IIIILjava/lang/String;)V",
+            "Screens.fieldTaking(Lnl;IIII)V", "field"});
+        for (String tree : new String[] {"i", "rb", "sb", "zz"}) { // birch, spruce, oak and large oak trees
+            SHAPES.put(tree + "(Z)V", new String[] {"()V", "Worlds.treeUpdates(Z)V", "top"});
+        }
         String[][] named = {{"ahl", "D", "wide"}, {"adb", "J", "wide"}, {"m", "F", "under"}, {"afn", "I", "under"},
             {"mf", "B", "under"}, {"ow", "S", "under"}, {"zl", "[B", "under"}, {"ald", "Ljava/lang/String;", "under"}};
         for (String[] row : named) {
@@ -77,6 +90,17 @@ final class Ctors {
             out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], axis + "Z", helper[2], false);
             return helper[3];
         }
+        if (kind.equals("field")) { // font, x, y, width, height: Beta's takes a screen first and the text last
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1], helper[2], false);
+            out.visitInsn(Opcodes.ACONST_NULL);
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], "fieldFont", "()Lnl;", false);
+            for (int i = 0; i < 4; i++) {
+                out.visitIntInsn(Opcodes.BIPUSH, i);
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], "fieldPlace", "(I)I", false);
+            }
+            out.visitLdcInsn("");
+            return helper[3];
+        }
         if (kind.equals("third")) { // id, material, sprite, slot: the material, third from the top, becomes a number
             out.visitInsn(Opcodes.DUP2_X1);
             out.visitInsn(Opcodes.POP2);
@@ -110,7 +134,10 @@ final class Ctors {
         String[] shape = SHAPES.get(owner + desc);
         String[] to = shape[1].startsWith("Nbts.name(") ? new String[] {"Nbts", "named", "(Lgh;)V"}
                 : shape[2].equals("seeds") ? new String[] {"Items", "seeded", "(Ljava/lang/Object;)V"}
-                : shape[1].startsWith("Biomes.") ? new String[] {"Biomes", "numbered", "(Ljava/lang/Object;)V"} : null;
+                : shape[1].startsWith("Biomes.") ? new String[] {"Biomes", "numbered", "(Ljava/lang/Object;)V"}
+                : shape[1].startsWith("Materials.") ? new String[] {"Materials", "fenced", "(Ljava/lang/Object;)V"}
+                : shape[1].startsWith("Items.armorMaterial") ? new String[] {"ArmorTiers", "built", "(Ljava/lang/Object;)V"}
+                : null;
         if (to != null) {
             if (made) {
                 out.visitInsn(Opcodes.DUP);

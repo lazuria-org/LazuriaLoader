@@ -43,12 +43,42 @@ public final class Vanilla {
                 }
                 // built on Beta only up to what it lacks: left unbuilt, a mod's read of it stops the game then;
                 // a 1.2.5-only biome stands as a biome Beta's worlds never hold (Biomes.absent)
+                ModLoader.getLogger().info("1.2.5 bridge: left unbuilt: " + holder + ": " + error.getCause().getMessage());
                 if (net.minecraft.world.biome.Biome.class.isAssignableFrom(type.getMethod("get").getReturnType())) {
                     java.lang.reflect.Field built = type.getDeclaredField("built");
                     built.setAccessible(true);
                     built.set(null, Biomes.absent(holder.substring(holder.lastIndexOf('$') + 1)));
                 }
             }
+        }
+    }
+
+    /**
+     * A constant 1.2.5 adds to an enum both versions share (its sleep result {@code NOT_SAFE}), as its holder builds
+     * it: the enum's constructor of a name and a number is private to the enum, so it runs through the JVM's own
+     * accessor ({@link #newEnum}).
+     */
+    public static Object enumConstant(Class<?> type, String name, int ordinal) {
+        try {
+            java.lang.reflect.Constructor<?> make = type.getDeclaredConstructor(String.class, int.class);
+            return newEnum(make, name, ordinal);
+        } catch (NoSuchMethodException error) {
+            throw new IllegalStateException("1.2.5 bridge: the constant " + name + " of " + type, error);
+        }
+    }
+
+    /** An enum constant built by its own constructor through the JVM's accessor, as Forge's enum helper builds one. */
+    static Object newEnum(java.lang.reflect.Constructor<?> make, Object... args) {
+        try {
+            make.setAccessible(true);
+            Object factory = Class.forName("sun.reflect.ReflectionFactory").getMethod("getReflectionFactory")
+                    .invoke(null);
+            Object accessor = factory.getClass().getMethod("newConstructorAccessor", java.lang.reflect.Constructor.class)
+                    .invoke(factory, make);
+            return Class.forName("sun.reflect.ConstructorAccessor").getMethod("newInstance", Object[].class)
+                    .invoke(accessor, (Object) args);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("1.2.5 bridge: the enum constant " + args[0], error);
         }
     }
 

@@ -37,6 +37,37 @@ public final class Players {
         return true;
     }
 
+    /** 1.2.5's {@code canEat(alwaysEdible)}: Beta has no hunger, and its player eats food at any time. */
+    public static boolean canEat(PlayerEntity player, boolean always) {
+        return true;
+    }
+
+    /** 1.2.5's {@code isUsingItem()}: no, as Beta uses an item at once ({@link #useItem}). */
+    public static boolean usingItem(PlayerEntity player) {
+        return false;
+    }
+
+    /** 1.2.5's {@code stopUsingItem()}: nothing is in use on Beta. */
+    public static void stopUsing(PlayerEntity player) {
+    }
+
+    private static final Overrides DURATION = new Overrides("m_35957506", ItemStack.class);
+
+    /** A mod's call of 1.2.5's {@code Item.getMaxItemUseDuration(stack)}: the item's override, else 0. */
+    public static int useDuration(Item item, ItemStack stack) {
+        Method own = DURATION.of(item);
+        return own != null ? (Integer) Overrides.call(own, item, stack) : 0;
+    }
+
+    public static int useDurationSuper(Item item, ItemStack stack) {
+        return 0;
+    }
+
+    /** 1.2.5's {@code PlayerController.isInCreativeMode()}: Beta's creative flag of the interaction manager. */
+    public static boolean creativeInventory(net.minecraft.client.ClientPlayerInteractionManager manager) {
+        return manager.creative;
+    }
+
     /** 1.2.5's {@code WorldInfo.getGameType()}: survival (0), the one game mode Beta has. */
     public static int gameMode(net.minecraft.world.WorldData data) {
         return 0;

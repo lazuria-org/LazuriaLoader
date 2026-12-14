@@ -260,6 +260,51 @@ public final class Era125HookTests {
                 "a game class's declared fields are read by the 1.2.5 table: " + calls);
     }
 
+    /** EE2's members: a tree feature built with Beta's shape, experience, a key held, stack tags compared. */
+    public static void testCarriesEquivalentExchangeMembers() throws Exception {
+        ClassWriter cw = writer("RingUser", "java/lang/Object");
+        MethodVisitor tree = method(cw, "tree", "()Ljava/lang/Object;");
+        tree.visitTypeInsn(Opcodes.NEW, "sb");
+        tree.visitInsn(Opcodes.DUP);
+        tree.visitInsn(Opcodes.ICONST_1);
+        tree.visitMethodInsn(Opcodes.INVOKESPECIAL, "sb", "<init>", "(Z)V", false);
+        end(tree, Opcodes.ARETURN);
+        MethodVisitor mind = method(cw, "mind", "(Lyw;Lafu;Laan;)I");
+        mind.visitVarInsn(Opcodes.ALOAD, 0);
+        mind.visitIntInsn(Opcodes.BIPUSH, 10);
+        mind.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "yw", "i", "(I)V", false);
+        mind.visitVarInsn(Opcodes.ALOAD, 0);
+        mind.visitInsn(Opcodes.ICONST_1);
+        mind.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "yw", "j", "(I)V", false);
+        mind.visitVarInsn(Opcodes.ALOAD, 1);
+        mind.visitFieldInsn(Opcodes.GETFIELD, "afu", "e", "Z");
+        mind.visitInsn(Opcodes.POP);
+        mind.visitVarInsn(Opcodes.ALOAD, 2);
+        mind.visitVarInsn(Opcodes.ALOAD, 2);
+        mind.visitMethodInsn(Opcodes.INVOKESTATIC, "aan", "a", "(Laan;Laan;)Z", false);
+        mind.visitInsn(Opcodes.POP);
+        mind.visitVarInsn(Opcodes.ALOAD, 0);
+        mind.visitFieldInsn(Opcodes.GETFIELD, "yw", "aU", "I");
+        end(mind, Opcodes.IRETURN);
+        cw.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("RingUser.class", cw.toByteArray());
+        ModTranslation.Result result = translate(classes);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        Set<String> calls = Era125EntityTests.calls(result, "RingUser", null, null);
+        check(calls.containsAll(Arrays.asList("Worlds.treeUpdates", "Experience.add", "Experience.removeLevels",
+                "Experience.level",
+                "Screens.keyPressed", "ItemStacks.tagsEqual")), "EE2's members go to the bridge: " + calls);
+        ClassLoader game = Bridge125Tests.client(result.entries);
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        Class<?> experience = game.loadClass("lazuli.loader.adapter.bridge125.api.era.Experience");
+        Class<?> player = beta.type("C_40996800");
+        experience.getMethod("add", player, int.class).invoke(null, null, 10);
+        int level = (Integer) experience.getMethod("level", player).invoke(null, (Object) null);
+        float filled = (Float) experience.getMethod("progress", player).invoke(null, (Object) null);
+        check(level == 1 && Math.abs(filled - 0.3F) < 1e-5F, "10 points: level 1, 3 of 10 filled: " + level + " " + filled);
+    }
+
     public static void testAModBiomeKeepsItsNumberAfterSuper() throws Exception {
         ClassWriter cw = writer("ModBiome", "abn");
         MethodVisitor init = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);

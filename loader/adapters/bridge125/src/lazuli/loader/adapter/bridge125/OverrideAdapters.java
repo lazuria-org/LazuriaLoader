@@ -23,6 +23,8 @@ import org.objectweb.asm.Type;
  *       {@code ModelBase.render(entity, ...)} the entity being drawn ({@code api/era/EntityModels}).
  *   <li>{@code TileEntity.receiveClientEvent(a, b)}: Beta's block with a block entity hands a block
  *       event to it ({@link ForgeSites}).
+ *   <li>{@code Entity.attackEntityFrom(source, amount)}: Beta's damage by an attacker calls it with the
+ *       attacker's 1.2.5 source ({@link DamageOverrides}).
  * </ul>
  */
 final class OverrideAdapters {
@@ -52,11 +54,14 @@ final class OverrideAdapters {
      * touch drop (Beta has no enchanting), and the
      * length and animation of a timed item use (Beta uses an item at once: {@code api/era/Players}),
      * and a slot's crafted count and crafting callback, which 1.2.5 calls from its own result slots
-     * and from {@code onSlotChange} only (a mod that calls that is refused for it).
+     * and from {@code onSlotChange} only (a mod that calls that is refused for it), and whether a crafted item's
+     * container leaves the grid for the player's inventory: Beta keeps each container in the grid, 1.2.5's answer
+     * false (EE2's philosopher's stone answers false; an item answering true keeps its container in the grid too),
+     * and whether a world view is empty, which 1.2.5's chunk renderer asks of its own chunk caches only.
      */
     private static final Set<String> UNUSED = new HashSet<>(Arrays.asList("io.b(I)Laan;", "yr.f(Laan;)Lfo;",
             "yr.e(Laan;)Z", "yr.b()I", "yr.k()Z", "pb.i()I", "yr.b(Laan;)I", "yr.c(Laan;)Laaq;", "yu.c(Laan;)V",
-            "yu.a(Laan;I)V", "pb.b(I)Laan;"));
+            "yu.a(Laan;I)V", "pb.b(I)Laan;", "yr.i(Laan;)Z", "ali.a()Z"));
 
     /**
      * 1.2.5 methods whose override the bridge's helper calls by name: {@code IInventory.openChest},
@@ -64,11 +69,15 @@ final class OverrideAdapters {
      * ({@code api/era/Tooltips}), whether an item draws in passes and each pass's sprite
      * ({@code api/era/Layers}), the end of a timed item use ({@code api/era/Players}) and whether a
      * mob may walk through a block, which Beta's path finder asks, and a mob's most health, which a
-     * built mod mob starts with and Beta's {@code heal} stops at ({@code api/era/Mobs}).
+     * built mod mob starts with and Beta's {@code heal} stops at ({@code api/era/Mobs}), and a menu's
+     * {@code mergeItemStack}, which 1.2.5 calls from its menus' own shift-clicks only ({@code api/era/Menus}),
+     * and a mod's own world view's biome, light, height and air, which a 1.2.5 class asks through the bridge's
+     * helpers ({@code api/era/Worlds}, {@code Lights}, {@code Blocks}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
             "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I",
-            "yr.b(Laan;Lxd;Lyw;)Laan;", "pb.b(Lali;III)Z", "acq.d()I"));
+            "yr.b(Laan;Lxd;Lyw;)Laan;", "pb.b(Lali;III)Z", "acq.d()I", "dd.a(Laan;IIZ)Z", "ali.a(II)Labn;",
+            "ali.b(IIII)I", "ali.b()I", "ali.i(III)Z", "ajw.i()Ljava/lang/String;"));
 
     private OverrideAdapters() {
     }
@@ -76,7 +85,7 @@ final class OverrideAdapters {
     /** Whether Beta reaches a mod class's override of this 1.2.5 method, or does not need to. */
     static boolean covered(Era125Names names, String type, String name, String desc) {
         String member = name + desc;
-        return adapter(names, type, member) != null
+        return adapter(names, type, member) != null || DamageOverrides.covers(names, type, member)
                 || member.equals("b(II)V") && Era125Members.descends(names, type, Era125Members.TILE_ENTITY, 0)
                 || unused(names, type, member, 0);
     }
@@ -109,7 +118,7 @@ final class OverrideAdapters {
      */
     static ClassVisitor wrap(Era125Names names, byte[] bytes, ClassVisitor next) {
         String self = new ClassReader(bytes).getClassName();
-        ClassVisitor out = next;
+        ClassVisitor out = DamageOverrides.wrap(names, bytes, next);
         for (String[] row : ADAPTED) {
             int paren = row[1].indexOf('(');
             String name = row[1].substring(0, paren);

@@ -23,6 +23,7 @@ public final class Layers {
     private static final Overrides LAYERED = new Overrides("m_87139855");
     private static final Overrides SPRITE = new Overrides("m_89388115", int.class, int.class);
     private static final Overrides PASSES = new Overrides("getRenderPasses", int.class);
+    private static final Overrides COLOR = new Overrides("m_73217034", int.class, int.class);
     private static int pass = -1;
 
     private Layers() {
@@ -75,6 +76,19 @@ public final class Layers {
 
     public static int passSpriteSuper(Item item, int metadata, int pass) {
         return item.getSprite(metadata);
+    }
+
+    /**
+     * A mod's call of 1.2.5's {@code getColorFromDamage(meta, pass)}: the item's override, else Beta's
+     * {@code getDisplayColor(meta)}, which answers white as 1.2.5's default does for an item that colours nothing.
+     */
+    public static int color(Item item, int metadata, int pass) {
+        Method own = COLOR.of(item);
+        return own != null ? (Integer) Overrides.call(own, item, metadata, pass) : item.getDisplayColor(metadata);
+    }
+
+    public static int colorSuper(Item item, int metadata, int pass) {
+        return 0xFFFFFF;
     }
 
     private static int passSprite(ItemStack stack) {

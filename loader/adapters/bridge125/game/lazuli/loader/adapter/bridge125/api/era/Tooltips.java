@@ -105,4 +105,32 @@ public final class Tooltips {
 
     public static void hoverTextSuper(Item item, ItemStack stack, List<String> lines) {
     }
+
+    /**
+     * 1.2.5's {@code ItemStack.getItemNameandInformation()}: the stack's display name, then its item's lines, as a
+     * menu screen's tooltip shows them.
+     */
+    public static List<String> lines(ItemStack stack) {
+        List<String> lines = new ArrayList<>();
+        Item item = stack.getItem();
+        lines.add(displayName(item, stack));
+        hoverText(item, stack, lines);
+        return lines;
+    }
+
+    private static final Overrides ACHIEVEMENT = new Overrides("m_61186462");
+
+    /**
+     * An achievement's name, as Beta's toast and achievements screen show it ({@code CallSites}): a 1.2.5
+     * achievement's own {@code getName()} (Forestry translates its name there), else the name Beta keeps.
+     */
+    public static String achievement(net.minecraft.stat.achievement.AchievementStat stat) {
+        Method own = ACHIEVEMENT.of(stat);
+        return own != null ? (String) Overrides.call(own, stat) : stat.key;
+    }
+
+    /** 1.2.5's {@code ItemStack.getRarity()}: its item's rarity for the stack. */
+    public static Enum<?> rarity(ItemStack stack) {
+        return Items.rarity(stack.getItem(), stack);
+    }
 }

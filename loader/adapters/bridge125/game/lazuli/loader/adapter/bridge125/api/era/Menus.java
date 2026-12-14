@@ -13,9 +13,33 @@ public final class Menus {
      * 1.2.5's {@code mergeItemStack}: moves as much of {@code stack} as fits into the menu's slots
      * {@code from} (inclusive) to {@code to} (exclusive), last slot first when {@code reverse}: first
      * onto stacks of the same item, then into the first empty slot. Returns whether anything moved.
-     * Stacks of the same item with different tags do not merge.
+     * Stacks of the same item with different tags do not merge. A mod menu that overrides it is asked instead.
      */
     public static boolean moveItem(InventoryMenu menu, ItemStack stack, int from, int to, boolean reverse) {
+        java.lang.reflect.Method own = OWN.computeIfAbsent(menu.getClass(), Menus::own);
+        return own != null ? (Boolean) Overrides.call(own, menu, stack, from, to, reverse)
+                : merged(menu, stack, from, to, reverse);
+    }
+
+    /** 1.2.5's {@code mergeItemStack} as a mod menu class overrides it (its intermediary name), else {@code null}. */
+    private static final java.util.Map<Class<?>, java.lang.reflect.Method> OWN =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static java.lang.reflect.Method own(Class<?> type) {
+        for (Class<?> at = type; at != null && at != InventoryMenu.class; at = at.getSuperclass()) {
+            for (java.lang.reflect.Method method : at.getDeclaredMethods()) { // 1.2.5 keeps it protected
+                if (method.getName().equals("m_27783919") && method.getReturnType() == boolean.class
+                        && java.util.Arrays.equals(method.getParameterTypes(),
+                                new Class<?>[] {ItemStack.class, int.class, int.class, boolean.class})) {
+                    method.setAccessible(true);
+                    return method;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean merged(InventoryMenu menu, ItemStack stack, int from, int to, boolean reverse) {
         boolean moved = false;
         int i = reverse ? to - 1 : from;
         if (stack.isStackable()) {
@@ -55,8 +79,8 @@ public final class Menus {
         return moved;
     }
 
-    /** {@code super.mergeItemStack}: the same. */
+    /** {@code super.mergeItemStack}: 1.2.5's own merge. */
     public static boolean moveItemSuper(InventoryMenu menu, ItemStack stack, int from, int to, boolean reverse) {
-        return moveItem(menu, stack, from, to, reverse);
+        return merged(menu, stack, from, to, reverse);
     }
 }

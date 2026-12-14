@@ -17,6 +17,56 @@ public final class Screens {
     private Screens() {
     }
 
+    /** 1.2.5's {@code StringTranslate.getCurrentLanguage()}: Beta has en_US only. */
+    public static String languageCode(net.minecraft.locale.Language language) {
+        return "en_US";
+    }
+
+    /** The font and place of the 1.2.5 text field being built ({@code Ctors}), until Beta's constructor takes them. */
+    private static final ThreadLocal<Object[]> FIELD = new ThreadLocal<>();
+
+    public static void fieldTaking(TextRenderer font, int x, int y, int width, int height) {
+        FIELD.set(new Object[] {font, x, y, width, height});
+    }
+
+    public static TextRenderer fieldFont() {
+        return (TextRenderer) FIELD.get()[0];
+    }
+
+    public static int fieldPlace(int which) {
+        return (Integer) FIELD.get()[which + 1];
+    }
+
+    /** 1.2.5's {@code GuiTextField.isFocused()}: Beta's field's focus. */
+    public static boolean fieldFocused(net.minecraft.client.gui.widget.TextFieldWidget field) {
+        return field.focused;
+    }
+
+    /**
+     * 1.2.5's {@code GuiTextField.textboxKeyTyped(char, key)}: Beta's field takes the key while focused and
+     * editable, and the answer is whether it took it. A tab is not typed, as 1.2.5's field takes none (Beta's
+     * moves to its screen's next field, and a 1.2.5 field has no screen).
+     */
+    public static boolean fieldKey(net.minecraft.client.gui.widget.TextFieldWidget field, char typed, int key) {
+        if (typed == '\t') {
+            return false;
+        }
+        boolean takes = field.focused && field.editable;
+        field.keyPressed(typed, key);
+        return takes;
+    }
+
+    /**
+     * 1.2.5's {@code KeyBinding.pressed}: whether the binding's key (or mouse button, below 0) is down now. 1.2.5
+     * keeps it from the key events it reads; Beta reads none for a binding, so the bridge asks the keyboard.
+     */
+    public static boolean keyPressed(net.minecraft.client.options.KeyBinding binding) {
+        if (binding.keyCode < 0) {
+            return org.lwjgl.input.Mouse.isCreated() && org.lwjgl.input.Mouse.isButtonDown(binding.keyCode + 100);
+        }
+        return org.lwjgl.input.Keyboard.isCreated() && org.lwjgl.input.Keyboard.isKeyDown(binding.keyCode);
+    }
+
     /**
      * 1.2.5's {@code GuiContainer.guiLeft} and {@code guiTop}: where a menu screen's background starts,
      * centred as Beta draws it.

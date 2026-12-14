@@ -26,6 +26,10 @@ public final class Lights {
 
     /** 1.2.5's {@code getLightBrightnessForSkyBlocks(x, y, z, least)}: Beta's level there, at least {@code least}. */
     public static int color(WorldView view, int x, int y, int z, int least) {
+        java.lang.reflect.Method own = COLOR.of(view); // a mod's own view of the world (RedPower's moving frames)
+        if (own != null) {
+            return (Integer) Overrides.call(own, view, x, y, z, least);
+        }
         World world = view instanceof World ? (World) view : client();
         int level = world == null ? 15 : Math.max(world.getRawBrightness(x, y, z), least);
         return level << 20 | level << 4;
@@ -102,8 +106,13 @@ public final class Lights {
 
     /** 1.2.5's {@code getHeight()}: Beta's worlds are 128 blocks high. */
     public static int height(WorldView view) {
-        return 128;
+        java.lang.reflect.Method own = HEIGHT.of(view);
+        return own != null ? (Integer) Overrides.call(own, view) : 128;
     }
+
+    /** 1.2.5's {@code IBlockAccess.getLightBrightnessForSkyBlocks} and {@code getHeight} as a mod's own access answers. */
+    private static final Overrides COLOR = new Overrides("m_72193523", int.class, int.class, int.class, int.class);
+    private static final Overrides HEIGHT = new Overrides("m_98920689");
 
     private static World client() {
         return ModLoader.getMinecraftInstance() == null ? null : ModLoader.getMinecraftInstance().world;

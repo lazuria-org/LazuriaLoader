@@ -50,6 +50,56 @@ public final class Mobs {
         }
     }
 
+    /** The entity whose damage goes on to its game parent's ({@link #takeDamageSuper}), on this thread. */
+    private static final ThreadLocal<Object> PASSING = new ThreadLocal<>();
+
+    /**
+     * A mod entity's {@code super.attackEntityFrom(source, amount)} reaching the game: Beta's damage by the source's
+     * attacker, with the entity marked so that the Beta method the loader added to its class goes on to the game
+     * parent's ({@code DamageOverrides}) instead of the mod's override again.
+     */
+    public static boolean takeDamageSuper(Entity entity, Object source, int amount) {
+        damages();
+        Object before = PASSING.get();
+        Object named = Armors.SOURCE.get();
+        PASSING.set(entity);
+        Armors.SOURCE.set(source);
+        try {
+            return entity.takeDamage((Entity) Overrides.call(attacker, source), amount);
+        } finally {
+            PASSING.set(before);
+            Armors.SOURCE.set(named);
+        }
+    }
+
+    /** Whether the entity's damage goes on to its game parent's now ({@link #takeDamageSuper}). */
+    public static boolean passing(Object entity) {
+        return PASSING.get() == entity;
+    }
+
+    /**
+     * The 1.2.5 damage source of Beta's damage by {@code attacker}: the source a 1.2.5 call named, else a player's
+     * or a mob's attack, else 1.2.5's generic damage (Beta's falls, fire, cactus and drowning have no attacker).
+     */
+    public static Object source(Entity attacker) {
+        Object named = Armors.SOURCE.get();
+        if (named != null) {
+            return named;
+        }
+        Class<?> type = Vanilla.type("C_83334639");
+        try {
+            if (attacker instanceof net.minecraft.entity.mob.player.PlayerEntity) {
+                return type.getMethod("m_67181721", net.minecraft.entity.mob.player.PlayerEntity.class)
+                        .invoke(null, attacker);
+            } else if (attacker instanceof MobEntity) {
+                return type.getMethod("m_08091808", MobEntity.class).invoke(null, attacker);
+            }
+            return type.getField("f_38698910").get(null);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("1.2.5 bridge: DamageSource of " + attacker, error);
+        }
+    }
+
     private static synchronized Overrides damages() {
         if (damages == null) {
             Class<?> type = Vanilla.type("C_83334639");
@@ -143,6 +193,37 @@ public final class Mobs {
     /** 1.2.5's {@code getActivePotionEffect(potion)}: none, as Beta has no status effects. */
     public static Object effect(MobEntity mob, Object potion) {
         return null;
+    }
+
+    /** 1.2.5's {@code isPotionActive(potion)}: false, as Beta has no status effects. */
+    public static boolean hasEffect(MobEntity mob, Object potion) {
+        return false;
+    }
+
+    /** 1.2.5's {@code clearActivePotions()}: nothing to clear, as Beta has no status effects. */
+    public static void clearEffects(MobEntity mob) {
+    }
+
+    /** 1.2.5's {@code onFinishedPotionEffect(effect)}: nothing, as no effect ran on Beta. */
+    public static void effectEnded(MobEntity mob, Object effect) {
+    }
+
+    public static void effectEndedSuper(MobEntity mob, Object effect) {
+    }
+
+    private static final java.util.Map<MobEntity, Float> AIR_SPEED = new java.util.WeakHashMap<>();
+
+    /**
+     * 1.2.5's {@code jumpMovementFactor} ({@code speedInAir}): kept per mob, 0.02 until a mod sets it, as 1.2.5
+     * starts it. Beta's movement in the air takes its own 0.02, so a mod's change is kept but moves no mob.
+     */
+    public static synchronized float airSpeed(MobEntity mob) {
+        Float speed = AIR_SPEED.get(mob);
+        return speed == null ? 0.02F : speed;
+    }
+
+    public static synchronized void airSpeed(MobEntity mob, float speed) {
+        AIR_SPEED.put(mob, speed);
     }
 
     /** 1.2.5's {@code removePotionEffect(id)}: nothing to remove, as Beta has no status effects. */

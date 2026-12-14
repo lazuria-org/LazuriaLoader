@@ -48,7 +48,9 @@ final class ForgeSites implements ClassTransform {
         // asked by Beta's test of a place a block may go and of a normal cube there (PlacementSites)
         {"isBlockReplaceable(Lxd;III)Z", "pb"}, {"isBlockNormalCube(Lxd;III)Z", "pb"},
         // asked by a chunk's unload (HandlerSites) and before a mined block breaks (CallSites)
-        {"onChunkUnload()V", "kw"}, {"onBlockStartBreak(Laan;IIILyw;)Z", "yr"}};
+        {"onChunkUnload()V", "kw"}, {"onBlockStartBreak(Laan;IIILyw;)Z", "yr"},
+        // asked by fire's tick of the block under it (CallSites)
+        {"isFireSource(Lxd;IIIII)Z", "pb"}};
     private final String container;
     private final String interaction;
     private final String onAdded;

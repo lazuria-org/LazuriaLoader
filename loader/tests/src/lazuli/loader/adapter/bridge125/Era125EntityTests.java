@@ -117,6 +117,40 @@ public final class Era125EntityTests {
         Class.forName("BigMob", true, game); // and the translated mob
     }
 
+    /**
+     * A mod entity's 1.2.5 {@code attackEntityFrom(source, amount)} gets Beta's {@code takeDamage(attacker, amount)},
+     * which calls it with the attacker's source, and its {@code super} call goes on to Beta's damage.
+     */
+    public static void testAModEntitysDamageOverrideHearsBetasHits() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "HurtEntity", null, "nn", null);
+        MethodVisitor hurt = w.visitMethod(Opcodes.ACC_PUBLIC, "a", "(Lmd;I)Z", null, null);
+        hurt.visitCode();
+        hurt.visitVarInsn(Opcodes.ALOAD, 0);
+        hurt.visitVarInsn(Opcodes.ALOAD, 1);
+        hurt.visitVarInsn(Opcodes.ILOAD, 2);
+        hurt.visitMethodInsn(Opcodes.INVOKESPECIAL, "nn", "a", "(Lmd;I)Z", false);
+        hurt.visitInsn(Opcodes.IRETURN);
+        hurt.visitMaxs(0, 0);
+        hurt.visitEnd();
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("HurtEntity.class", w.toByteArray());
+        ModTranslation.Result result = ModTranslation.translate(classes, Collections.emptyMap(),
+                Collections.singletonList("HurtEntity"), Bridge125Tests.tiny(), "clientOfficial",
+                Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get, Game125.of(StandIn125.jar()));
+        check(result.problems.isEmpty(), "a mod entity's 1.2.5 damage override is reached: " + result.problems);
+        lazuli.loader.spi.Mappings names = Bridge125Tests.mappings("clientOfficial");
+        String betaDesc = "(L" + U + "C_42232651;I)Z";
+        String beta = names.mapMethod("intermediary", U + "C_42232651", "m_40469716", betaDesc);
+        Set<String> added = calls(result, "HurtEntity", beta, names.mapDescriptor("intermediary", betaDesc));
+        check(added.containsAll(java.util.Arrays.asList("Mobs.passing", "Mobs.source")),
+                "Beta's takeDamage calls the override with the attacker's source: " + added);
+        Set<String> own = calls(result, "HurtEntity", null, null);
+        check(own.contains("Mobs.takeDamageSuper"), "the override's super call goes on to Beta's damage: " + own);
+    }
+
     public static void testBetaRecordsTheEntityItDraws() throws Exception {
         RenderSites sites = new RenderSites(Bridge125Tests.mappings("clientOfficial"));
         Set<String> asked = new TreeSet<>();

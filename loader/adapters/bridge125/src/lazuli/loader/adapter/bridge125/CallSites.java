@@ -36,7 +36,11 @@ import org.objectweb.asm.Opcodes;
  *       the mods' ModLoader {@code dispenseEntity} first;
  *   <li>a chunk asked for a missing block entity calls the block's {@code onAdded} through
  *       {@code api/era/Blocks.chunkAdded}, which makes it through the mod block's
- *       {@code getBlockEntity(metadata)} when the block's own {@code onAdded} makes none, as Forge's chunk does.
+ *       {@code getBlockEntity(metadata)} when the block's own {@code onAdded} makes none, as Forge's chunk does;
+ *   <li>the achievement toast and the achievements screen read an achievement's name through
+ *       {@code api/era/Tooltips.achievement}, which asks a 1.2.5 achievement's own {@code getName()};
+ *   <li>fire's tick reads the block under it through {@code api/era/Blocks.fireBase}, which asks a 1.2.5 block's
+ *       Forge {@code isFireSource} whether the fire burns on for ever, as on netherrack.
  * </ul>
  */
 final class CallSites implements ClassTransform {
@@ -85,6 +89,19 @@ final class CallSites implements ClassTransform {
         String withEntity = U + "C_73452336";
         site(U + "C_14917579", U + "C_14917579", "m_88099179", "(III)L" + U + "C_40735137;", withEntity + "@" + U + "C_81592558", "m_69334720",
                 "(" + WORLD + "III)V", "Blocks", "chunkAdded", "(L" + withEntity + ";" + WORLD + "III)V", "");
+        String fire = U + "C_32290952";
+        site(fire, U + "C_81592558", "m_56075420", "(" + WORLD + "IIILjava/util/Random;)V", U + "C_64041439",
+                "m_33234383", "(III)I", "Blocks", "fireBase", "(" + WORLD + "III)I", "");
+        String achievement = U + "C_90931970";
+        String[][] named = {{U + "C_15723796", "m_25745051", "(L" + achievement + ";)V"},
+            {U + "C_15723796", "m_24905263", "(L" + achievement + ";)V"}, {U + "C_15891356", "m_91083575", "(IIF)V"}};
+        for (String[] where : named) {
+            String read = mappings.mapClass("intermediary", achievement) + "." + mappings.mapField("intermediary",
+                    U + "C_62649600", "f_88525248", "Ljava/lang/String;") + " Ljava/lang/String;";
+            sites.computeIfAbsent(mappings.mapClass("intermediary", where[0]), t -> new ArrayList<>()).add(new String[] {
+                key(where[0], where[1], where[2]), read, Era125Members.HELPERS + "Tooltips", "achievement",
+                mappings.mapDescriptor("intermediary", "(L" + achievement + ";)Ljava/lang/String;"), ""});
+        }
         String stack = "L" + U + "C_88708284;";
         site(U + "C_84615110", U + "C_84615110", "m_23040289", "(L" + U + "C_06774341;DDDFF)V", U + "C_88708284",
                 "m_98662398", "()I", "Layers", "sprite", "(" + stack + ")I", "");
@@ -176,6 +193,18 @@ final class CallSites implements ClassTransform {
                     }
                 }
                 super.visitMethodInsn(opcode, owner, member, desc, itf);
+            }
+
+            /** A site whose call key is a field ({@code owner.name desc}): its read becomes the helper's call. */
+            @Override
+            public void visitFieldInsn(int opcode, String owner, String name, String desc) {
+                for (String[] site : mine) {
+                    if (opcode == Opcodes.GETFIELD && site[1].equals(owner + "." + name + " " + desc)) {
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, site[2], site[3], site[4], false);
+                        return;
+                    }
+                }
+                super.visitFieldInsn(opcode, owner, name, desc);
             }
 
             @Override

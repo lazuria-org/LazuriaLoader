@@ -182,8 +182,60 @@ public final class Blocks {
         return block.createBlockEntity();
     }
 
+    private static final Overrides FIRE_SOURCE = new Overrides("isFireSource", World.class, int.class, int.class,
+            int.class, int.class, int.class);
+
+    /**
+     * Fire's read of the block under it, which Beta compares with netherrack to keep the fire burning
+     * ({@code CallSites}): a block whose class answers Forge's {@code isFireSource(world, x, y, z, metadata, up)}
+     * reads as netherrack when it answers true, as Forge's fire asks it; any other block reads as itself.
+     */
+    public static int fireBase(World world, int x, int y, int z) {
+        int id = world.getBlock(x, y, z);
+        Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
+        Method own = block == null ? null : FIRE_SOURCE.of(block);
+        if (own == null) {
+            return id;
+        }
+        boolean source = (Boolean) Overrides.call(own, block, world, x, y, z, world.getBlockMetadata(x, y, z), 1);
+        return source ? Block.NETHERRACK.id : id;
+    }
+
+    private static final Overrides AIR = new Overrides("isAirBlock", World.class, int.class, int.class, int.class);
+
+    /** A mod's call of Forge's {@code Block.isAirBlock(world, x, y, z)}: the block's override, else false. */
+    public static boolean airBlock(Block block, World world, int x, int y, int z) {
+        Method own = AIR.of(block);
+        return own != null && (Boolean) Overrides.call(own, block, world, x, y, z);
+    }
+
+    public static boolean airBlockSuper(Block block, World world, int x, int y, int z) {
+        return false;
+    }
+
+    /**
+     * A mod's call of Forge's {@code Block.isBlockNormalCube(world, x, y, z)}: the block's override, else Forge's
+     * default, a solid material's full cube.
+     */
+    public static boolean normalCubeAt(Block block, World world, int x, int y, int z) {
+        Method own = NORMAL_CUBE.of(block);
+        return own != null ? (Boolean) Overrides.call(own, block, world, x, y, z)
+                : normalCubeAtSuper(block, world, x, y, z);
+    }
+
+    public static boolean normalCubeAtSuper(Block block, World world, int x, int y, int z) {
+        return block.material.isSolidBlocking() && block.isCube();
+    }
+
     /** 1.2.5's {@code IBlockAccess.isAirBlock}: no block there, as Beta's {@code World.isAir} answers. */
     public static boolean isAir(net.minecraft.world.WorldView view, int x, int y, int z) {
+        Method own = VIEW_AIR.of(view); // a mod's own view of the world (RedPower's moving frames)
+        return own != null ? (Boolean) Overrides.call(own, view, x, y, z) : view.getBlock(x, y, z) == 0;
+    }
+
+    private static final Overrides VIEW_AIR = new Overrides("m_64558657", int.class, int.class, int.class);
+
+    public static boolean isAirSuper(net.minecraft.world.WorldView view, int x, int y, int z) {
         return view.getBlock(x, y, z) == 0;
     }
 

@@ -63,6 +63,10 @@ public final class Worlds {
      * {@link #foliageColor(Biome)}, which 1.2.5's vines ask right after.
      */
     public static Biome biome(WorldView view, int x, int z) {
+        java.lang.reflect.Method own = BIOME.of(view); // a mod's own view of the world (RedPower's moving frames)
+        if (own != null) {
+            return (Biome) Overrides.call(own, view, x, z);
+        }
         BiomeSource source = view.getBiomeSource();
         Biome biome = source.getBiomes(x, z, 1, 1)[0];
         PLACE.set(new Object[] {biome, source.temperatures[0], source.downfalls[0]});
@@ -87,6 +91,35 @@ public final class Worlds {
         Object[] place = PLACE.get();
         return place != null && place[0] == biome ? new double[] {(Double) place[1], (Double) place[2]} : null;
     }
+
+    /**
+     * 1.2.5's {@code WorldGenerator.setBlockAndMetadata(world, x, y, z, id[, metadata])} of a feature built without
+     * block updates, as a mod's feature is: Beta's quiet placement, as Beta's own features place their blocks.
+     */
+    public static void featureBlock(net.minecraft.world.gen.feature.Feature feature, World world, int x, int y, int z,
+            int id) {
+        world.setBlockQuietly(x, y, z, id);
+    }
+
+    public static void featureBlock(net.minecraft.world.gen.feature.Feature feature, World world, int x, int y, int z,
+            int id, int metadata) {
+        world.setBlockWithMetadataQuietly(x, y, z, id, metadata);
+    }
+
+    /** 1.2.5's {@code Minecraft.getVersion()}: the version the bridge stands in for. */
+    public static String version() {
+        return "1.2.5";
+    }
+
+    /**
+     * A 1.2.5 tree feature's {@code (updates)}: whether its blocks tell their neighbours. Beta's tree features
+     * have one way, that of world generation and of Beta's own saplings: the tree grows with no block update.
+     */
+    public static void treeUpdates(boolean updates) {
+    }
+
+    /** 1.2.5's {@code IBlockAccess.getBiomeGenForCoords(x, z)} as a mod's own block access answers it. */
+    private static final Overrides BIOME = new Overrides("m_25174963", int.class, int.class);
 
     /** A vector's coordinates rounded down, for 1.2.5's {@code ChunkPosition(vec)} (the loader's {@code Ctors}). */
     public static int floorX(net.minecraft.util.math.Vec3d vector) {

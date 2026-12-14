@@ -95,8 +95,24 @@ final class Content125 {
         get.visitFieldInsn(Opcodes.GETSTATIC, name, "built", desc);
         get.visitInsn(Opcodes.ARETURN);
         get.visitLabel(build);
-        for (AbstractInsnNode insn : run) {
-            insn.clone(Collections.emptyMap()).accept(get);
+        AbstractInsnNode first = run.get(0);
+        AbstractInsnNode last = run.get(run.size() - 1);
+        if (run.size() == 5 && first.getOpcode() == Opcodes.NEW && last.getOpcode() == Opcodes.INVOKESPECIAL
+                && ((org.objectweb.asm.tree.MethodInsnNode) last).desc.equals("(Ljava/lang/String;I)V")
+                && run.get(2).getType() == AbstractInsnNode.LDC_INSN) {
+            // an enum constant 1.2.5 adds to a shared enum (a sleep result): its constructor is private to the
+            // enum, so the bridge builds the constant through the JVM's own accessor (Vanilla.enumConstant)
+            String type = ((org.objectweb.asm.tree.TypeInsnNode) first).desc;
+            get.visitLdcInsn(org.objectweb.asm.Type.getObjectType(type));
+            run.get(2).clone(Collections.emptyMap()).accept(get);
+            run.get(3).clone(Collections.emptyMap()).accept(get);
+            get.visitMethodInsn(Opcodes.INVOKESTATIC, CREATED, "enumConstant",
+                    "(Ljava/lang/Class;Ljava/lang/String;I)Ljava/lang/Object;", false);
+            get.visitTypeInsn(Opcodes.CHECKCAST, type);
+        } else {
+            for (AbstractInsnNode insn : run) {
+                insn.clone(Collections.emptyMap()).accept(get);
+            }
         }
         get.visitInsn(Opcodes.DUP);
         get.visitFieldInsn(Opcodes.PUTSTATIC, name, "built", desc);
