@@ -9,7 +9,8 @@ import java.util.function.BiConsumer;
 /**
  * What the guest of {@link Bridge125Host} does around its spot, and what is checked after: {@code chests} (Iron
  * Chests and EnderStorage, the default), {@code machines} ({@code scene=machines}: BuildCraft and RedPower) or
- * {@code power} ({@code scene=power}: IndustrialCraft 2).
+ * {@code power} ({@code scene=power}: IndustrialCraft 2) or {@code exchange} ({@code scene=exchange}: Equivalent
+ * Exchange 2).
  */
 interface Bridge125Scenes {
     /** The guest's script lines, at ticks from 200. */
@@ -32,6 +33,9 @@ interface Bridge125Scenes {
 
     static Bridge125Scenes of(String[] args) {
         String scene = Bridge125Host.text(args, "scene", "chests");
+        if (scene.equals("exchange")) {
+            return new Exchange(Bridge125Host.option(args, "collector", 175), Bridge125Host.option(args, "tablet", 179));
+        }
         if (scene.equals("power")) {
             return new Power(Bridge125Host.option(args, "generator", 246), Bridge125Host.option(args, "store", 227));
         }
@@ -156,6 +160,47 @@ interface Bridge125Scenes {
             System.out.println("bridge125 host: the host saved block " + lampBlock + " west of the spot");
             expect.accept(table instanceof Map, "the host keeps the machine's block entity: " + table);
             expect.accept(lampBlock == lamp, "the host keeps the guest's lamp: " + lampBlock);
+        }
+    }
+
+    /**
+     * An EE2 energy collector east of the spot and a transmutation tablet west of it, each opened from the host's
+     * container. Checked on the host's save: the collector gathers sunlight, and the tablet stands.
+     */
+    record Exchange(int collector, int tablet) implements Bridge125Scenes {
+        @Override
+        public List<String> script(Bridge125Host.Spot s) {
+            int g = s.ground();
+            return List.of("200 hold " + collector, Bridge125Host.use(202, s.x() + 2, g, s.z()),
+                    "230 select 8", Bridge125Host.use(232, s.x() + 2, g + 1, s.z()), "270 close",
+                    "300 hold " + tablet, Bridge125Host.use(302, s.x() - 2, g, s.z()),
+                    "330 select 8", Bridge125Host.use(332, s.x() - 2, g + 1, s.z()), "370 close");
+        }
+
+        @Override
+        public List<String> gives() {
+            return List.of(collector + " 1", tablet + " 1");
+        }
+
+        /** EE2's collector gathers sunlight each tick on the host, which its guests are not sent. */
+        @Override
+        public boolean clientCopies() {
+            return false;
+        }
+
+        @Override
+        public void check(AcceptInputs in, Path world, String guestLoader, Bridge125Host.Spot s,
+                BiConsumer<Boolean, String> expect) throws Exception {
+            expect.accept(MixedHost.count(guestLoader, "host menu ee.") >= 2,
+                    "the guest opened two EE2 menus from the host's containers");
+            Object made = Bridge125Host.Spot.tile(in, world, s.x() + 2, s.ground() + 1, s.z());
+            int stands = Bridge125Host.Spot.block(in, world, s.x() - 2, s.ground() + 1, s.z());
+            System.out.println("bridge125 host: the host saved the collector " + made);
+            System.out.println("bridge125 host: the host saved block " + stands + " west of the spot");
+            Object sun = made instanceof Map ? ((Map<?, ?>) made).get("sunTime") : null;
+            expect.accept(sun instanceof Number && ((Number) sun).intValue() > 0,
+                    "the host's collector gathers sunlight: " + made);
+            expect.accept(stands == tablet, "the host keeps the guest's transmutation tablet: " + stands);
         }
     }
 }

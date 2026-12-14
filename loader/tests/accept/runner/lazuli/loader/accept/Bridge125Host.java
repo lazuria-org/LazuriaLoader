@@ -19,15 +19,17 @@ import java.util.stream.Stream;
  *       the ground around it.
  *   <li>Both start again. The guest walks to a flat spot and plays the scene ({@link Bridge125Scenes}): Iron
  *       Chests and EnderStorage with CodeChickenCore ({@code scene=chests}, the default), BuildCraft and
- *       RedPower ({@code scene=machines}), or IndustrialCraft 2 ({@code scene=power}).
+ *       RedPower ({@code scene=machines}), IndustrialCraft 2 ({@code scene=power}), or Equivalent Exchange 2
+ *       ({@code scene=exchange}).
  *   <li>Checked: the guest played to its end with the host's plan, the guest's blocks and block entities are the
  *       host's (its last views from the scene's tick 430 on, against the host's record once the host held still
  *       around one: {@link TraceRecord#settled}), and the scene's own checks.
  * </ol>
  *
- * <p>Options: {@code scene=chests|machines|power}; {@code iron=<block id>} (181), {@code ender=<block id>} (241),
- * {@code machine=<block id>} (152), {@code lamp=<block id>} (147), {@code generator=<block id>} (246),
- * {@code store=<block id>} (227). The player's 1.2.5 JAR is {@code $LAZULI_CLIENT125}; the run's folder {@code $LAZULI_ACCEPT_RUN}, else
+ * <p>Options: {@code scene=chests|machines|power|exchange}; {@code iron=<block id>} (181), {@code ender=<block id>}
+ * (241), {@code machine=<block id>} (152), {@code lamp=<block id>} (147), {@code generator=<block id>} (246),
+ * {@code store=<block id>} (227), {@code collector=<block id>} (175), {@code tablet=<block id>} (179). The player's
+ * 1.2.5 JAR is {@code $LAZULI_CLIENT125}; the run's folder {@code $LAZULI_ACCEPT_RUN}, else
  * {@code target/loader/accept/bridge125-host}. Run through {@code MixedHostAcceptance.java bridge125-host}.
  */
 public final class Bridge125Host {
