@@ -281,7 +281,15 @@ Policy, smallest change first:
 2. **Give back a member the jar-mod removed**, when StationAPI reaches it: Forge's tessellator gets
    the game's buffer size field (Forge's growing buffer, under the game's name) and the constructor
    taking a size; its buffer is allocated where Forge drops it.
-3. **Keep both owners' calls** where both change one call. In Forge's interaction managers the
+3. **Let StationAPI size the block and item tables.** StationAPI's flattening grows the block and item
+   tables with each id its registries hand out and replaces the game's width constants (256 blocks, 32000
+   items, the 8-bit metadata shift of a block event) with their size. A jar-mod that widened the same
+   tables itself (Block ID Expansion's 32000-entry block arrays, a table's own `length`, Forge's 16-bit
+   block event) leaves those `@ModifyConstant`s nothing to replace. Where the copy's code matches the
+   game's around a constant one of StationAPI's `@ModifyConstant`s names, and the copy has a larger
+   constant or a table's length in its place, the copy gets the game's constant back; StationAPI's mixin
+   then gives that place its tables' size, for the jar-mod's ids and its own.
+4. **Keep both owners' calls** where both change one call. In Forge's interaction managers the
    game's call is made again for StationAPI's redirect and item hook; the answer is StationAPI's for a
    block a StationAPI mod defines, Forge's for every other block (`StationBlocks`).
 
@@ -296,13 +304,16 @@ without an error, and is listed as `silent` when it applies fewer times than wit
 | --- | --- | --- |
 | ModLoader, ModLoaderMP, Forge 1.0.7 | 13 | 0 |
 | MangoPack's ModLoader, ModLoaderMP, Forge 1.0.6 | 13 | 0 |
-| MangoPack's full jar-mod list | 59 | 35 |
+| MangoPack's full jar-mod list | 59 | 20 |
+| MangoPack's full jar-mod list, with 22 more Pitstop Pack mods | 36 | 20 |
+
+The failures counted before and now include the `silent` ones.
 
 **Start.** A headless host with StationAPI, Stone Walls, ModLoaderMP, ModLoader and Forge 1.0.7
 starts and ticks a world: ModLoader starts before StationAPI freezes its registries, and the loader's
 `PATCH` transforms run after MixinExtras' late injectors (loader/docs/RESOLVER.md). MangoPack's other
-jar-mods (Block ID Expansion, ForgeGLSL, PlayerAPI) still break 35 injectors, most of them
-flattening's block id limits. A windowed client and a server are not tested.
+jar-mods (Block ID Expansion, ForgeGLSL, PlayerAPI, a dimension API) still break 20 injectors: 11 fail
+outright and 9 apply fewer times. A windowed client and a server are not tested.
 
 ## Remap hooks
 

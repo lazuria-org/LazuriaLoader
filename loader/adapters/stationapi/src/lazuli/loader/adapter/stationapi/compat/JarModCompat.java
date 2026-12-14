@@ -52,14 +52,21 @@ public final class JarModCompat {
         if (replaced.isEmpty()) {
             return;
         }
+        WidthSites widths;
+        try {
+            String folder = System.getProperty("fabric.modsFolder");
+            widths = WidthSites.scan(folder == null ? null : java.nio.file.Paths.get(folder));
+        } catch (java.io.IOException error) {
+            throw context.diagnostics().fatal("stationapi.compat", "width sites", error.toString());
+        }
         context.transforms().register("jar-mod-compat", ClassTransform.Phase.REPLACE, 100, ClassTransform.Scope.GAME,
-                replaced, (name, bytes) -> patch(context, name, bytes));
+                replaced, (name, bytes) -> patch(context, widths, name, bytes));
         context.transforms().register("jar-mod-static-accessors", ClassTransform.Phase.PATCH, 100,
                 ClassTransform.Scope.GAME, replaced, (name, bytes) -> StaticAccessors.patch(bytes));
     }
 
     /** The jar-mod's copy, reshaped and patched; null when it is the game's own class or kept as it is. */
-    private static byte[] patch(AdapterContext context, String name, byte[] bytes) {
+    private static byte[] patch(AdapterContext context, WidthSites widths, String name, byte[] bytes) {
         byte[] game = context.gameClassBytes(name);
         if (game == null || java.util.Arrays.equals(game, bytes)) {
             return null;
@@ -74,6 +81,11 @@ public final class JarModCompat {
         String aligned = ClassShape.reshape(copy, original);
         Diagnostics diagnostics = context.diagnostics();
         diagnostics.log(Severity.INFO, "compat " + name + " shape" + (aligned.isEmpty() ? "" : ", locals of " + aligned));
+        int restored = widths.restore(copy, original);
+        if (restored > 0) {
+            diagnostics.report(Severity.INFO, "stationapi.compat", name, restored + " block or item table widths: "
+                    + "the game's constants, which StationAPI sets to its tables' size");
+        }
         if (ForgeTessellator.applies(copy)) {
             ForgeTessellator.patch(copy);
             diagnostics.report(Severity.INFO, "stationapi.compat", name, "Forge's tessellator: the game's buffer size"

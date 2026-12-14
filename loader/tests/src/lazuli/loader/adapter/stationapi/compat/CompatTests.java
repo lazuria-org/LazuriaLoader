@@ -25,7 +25,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * the original's local slots, and keeps its own when the renaming would change what a load reads; a
  * folded int local is unfolded with the same results; a Java 8 copy takes the game's shape unless its code
  * needs Java 8; Forge's tessellator gets the game's buffer size
- * field and sized constructor; Forge's mining calls get the game's call and the per-block choice.
+ * field and sized constructor; Forge's mining calls get the game's call and the per-block choice; a widened
+ * table size takes the game's constant back where StationAPI replaces it.
  */
 public final class CompatTests {
     private CompatTests() {
@@ -209,6 +210,45 @@ public final class CompatTests {
         ClassWriter partial = new ClassWriter(0);
         node.accept(partial);
         check(ModLoaderTiming.patch(partial.toByteArray()) == null, "a start without the renderer was patched");
+    }
+
+    public static void testWidenedTableSizesGetTheGameConstantBack() throws Exception {
+        WidthSites sites = new WidthSites();
+        sites.add("T", "f", 256);
+        // the game: new int[256].length + 256; the copy: new int[32000].length + T.table.length, then a 7 it added
+        MethodNode game = method(Opcodes.ACC_STATIC, "(I)I", 1, new IntInsnNode(Opcodes.SIPUSH, 256),
+                new IntInsnNode(Opcodes.NEWARRAY, Opcodes.T_INT), new InsnNode(Opcodes.ARRAYLENGTH),
+                new IntInsnNode(Opcodes.SIPUSH, 256), new InsnNode(Opcodes.IADD), new InsnNode(Opcodes.IRETURN));
+        MethodNode copy = method(Opcodes.ACC_STATIC, "(I)I", 1, new IntInsnNode(Opcodes.SIPUSH, 32000),
+                new IntInsnNode(Opcodes.NEWARRAY, Opcodes.T_INT), new InsnNode(Opcodes.ARRAYLENGTH),
+                new FieldInsnNode(Opcodes.GETSTATIC, "T", "table", "[I"), new InsnNode(Opcodes.ARRAYLENGTH),
+                new InsnNode(Opcodes.IADD), new IntInsnNode(Opcodes.BIPUSH, 7), new InsnNode(Opcodes.IADD),
+                new InsnNode(Opcodes.IRETURN));
+        ClassNode gameClass = new ClassNode();
+        gameClass.name = "T";
+        gameClass.methods.add(game);
+        ClassNode copyClass = new ClassNode();
+        copyClass.name = "T";
+        copyClass.methods.add(copy);
+        check(sites.restore(copyClass, gameClass) == 2, "restored " + constants(copy));
+        List<Object> ints = constants(copy);
+        check(ints.equals(Arrays.asList(256, 256, 7)), "constants " + ints);
+        ClassNode other = new ClassNode();
+        other.name = "U";
+        other.methods.add(copy);
+        check(sites.restore(other, gameClass) == 0, "a class StationAPI does not change kept its widths");
+    }
+
+    /** The int constants a method pushes, in order. */
+    private static List<Object> constants(MethodNode method) {
+        List<Object> out = new ArrayList<>();
+        for (AbstractInsnNode insn : method.instructions) {
+            Integer value = WidthSites.intValue(insn);
+            if (value != null) {
+                out.add(value);
+            }
+        }
+        return out;
     }
 
     private static MethodNode method(int access, String desc, int maxLocals, AbstractInsnNode... insns) {
