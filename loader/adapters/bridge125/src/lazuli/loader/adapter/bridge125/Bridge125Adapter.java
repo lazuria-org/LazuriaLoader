@@ -149,10 +149,18 @@ public final class Bridge125Adapter implements Adapter {
         };
         context.events().on(Lifecycle.INIT, 0, begin);
         // with StationAPI, where ModLoader starts before StationAPI freezes its registries (registries.open)
-        context.events().on(REGISTRIES_OPEN, 0, begin);
+        // and their modsLoaded() there too: RedPower makes its items in it, which a frozen registry refuses
+        boolean[] loaded = {false};
+        context.events().on(REGISTRIES_OPEN, 0, e -> {
+            begin.handle(e);
+            loaded[0] = true;
+            start(context, "loaded", mods);
+        });
         GameCall callbacks = new GameCall(context, "lazuli.loader.adapter.bridge125.api.Callbacks");
         context.events().on(Lifecycle.POST_INIT, 0, e -> {
-            start(context, "loaded", mods);
+            if (!loaded[0]) {
+                start(context, "loaded", mods);
+            }
             callbacks.call("textures");
         });
         context.events().on(Lifecycle.CLIENT_TICK, 0, e -> callbacks.call("tick", e.arg(0)));
