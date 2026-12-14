@@ -135,9 +135,9 @@ final class Era125Members {
             "removeBlockByPlayer(Lxd;Lyw;III)Z", "setBedOccupied(Lxd;IIILyw;Z)V", "getBlockEntity(I)Lkw;",
             "isShearable(Laan;Lxd;III)Z", "onSheared(Laan;Lxd;IIII)Ljava/util/ArrayList;",
             "canBlockCatchFire(Lali;IIII)Z", "getChanceToEncourageFire(Lxd;IIIII)I",
-            // Item
+            // Item (not isRepairable(): 1.2.5 asks it only to repair in the crafting grid, which Beta lacks)
             "getIconIndex(Laan;ILyw;Laan;I)I", "getRenderPasses(I)I", "getStrVsBlock(Laan;Lpb;I)F",
-            "isRepairable()Z", "onBlockStartBreak(Laan;IIILyw;)Z", "onDroppedByPlayer(Laan;Lyw;)Z",
+            "onBlockStartBreak(Laan;IIILyw;)Z", "onDroppedByPlayer(Laan;Lyw;)Z",
             "onItemUseFirst(Laan;Lyw;Lxd;IIII)Z", "onLeftClickEntity(Laan;Lyw;Lnn;)Z",
             "onUsingItemTick(Laan;Lyw;I)V", "canEnchantItem(Laan;)Z",
             // Entity, TileEntity, WorldProvider

@@ -40,7 +40,9 @@ final class ForgeSites implements ClassTransform {
         {"getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;", "pb"}, {"quantityDropped(IILjava/util/Random;)I", "pb"},
         {"removeBlockByPlayer(Lxd;Lyw;III)Z", "pb"},
         // asked by Beta's item drawing for an item drawn in passes (ItemModelSites)
-        {"getRenderPasses(I)I", "yr"}};
+        {"getRenderPasses(I)I", "yr"},
+        // asked by Beta's light updates (LightSites)
+        {"getLightValue(Lali;III)I", "pb"}};
     private final String container;
     private final String interaction;
     private final String onAdded;

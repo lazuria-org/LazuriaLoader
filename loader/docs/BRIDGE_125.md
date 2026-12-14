@@ -162,7 +162,12 @@ Redirected game members (`Era125Members`):
 | `new ItemFood(id, heal, saturation, wolfFood)`, `new ItemSeeds(id, crop, soil)` | Beta's `(id, heal, wolfFood)` and `(id, crop)` constructors (`Ctors`): Beta has no saturation; seeds for a soil other than farmland stop the game |
 | `new ChunkPosition(vec)` | Beta's `(x, y, z)` constructor with the vector's coordinates rounded down |
 | Forge's `WorldProvider.getSaveFolder()` | none for the overworld, else `DIM<id>` (Beta keeps the nether in `DIM-1`) |
-| `Material` setters and `RenderBlocks.uvRotate*` fields public in 1.2.5 and private on Beta | the loader's accessors (`Materials`, `FaceRotations`); any other Beta-private member a class names is refused (`bridge125.missing-member`, "private on Beta") |
+| `Material` setters and `RenderBlocks.uvRotate*` fields public in 1.2.5 and private on Beta | the loader's accessors (`Materials`, `RenderFields`); any other Beta-private member a class names is refused (`bridge125.missing-member`, "private on Beta") |
+| `Tesselator.setBrightness(packed)`, its colour setters and `startDrawing` called by a 1.2.5 class | the colour drawn times the light's brightness, as Beta draws light (`Tesselators`) |
+| `IBlockAccess.getLightBrightnessForSkyBlocks(x, y, z, least)`, `Block.getMixedBrightnessForBlock`, `getAmbientOcclusionLightValue`, Forge's `getLightValue(world, x, y, z)` | Beta's light level of the place in both halves of the packed value; 0.2 beside a solid block, else 1; the block's override, else its light (`Lights`) |
+| `World.updateAllLightTypes(x, y, z)`, `getHeight()` | Beta's sky (where the world has one) and block light updates at the place; 128 |
+| `RenderBlocks.overrideBlockTexture`, `RenderGlobal.renderEngine`, `TileEntityFurnace.getItemBurnTime(stack)` | the loader's accessors (`RenderFields`, `BlockEntities`) |
+| Forge's `Item.setNoRepair()`, `isRepairable()` | nothing: Beta's crafting grid repairs no item, so an override is not refused |
 | `new ModelRenderer(...)`, a class extending it, `setTextureSize`, `setTextureOffset`, `addBox(...)` returning the part, `addChild` | the bridge's `ModelPiece`, a Beta model part with 1.2.5's many boxes, any texture size and child parts drawn with it; each box has the faces of Beta's box with texture coordinates scaled to the part's texture. On a part Beta built (a Beta model's), these members stop the game, naming it |
 
 Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
@@ -174,6 +179,7 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | `TileEntity.receiveClientEvent(a, b)` overridden by a mod block entity | a block event at its block (`World.playNoteAt`), from `BlockWithBlockEntity` |
 | `GuiContainer.drawGuiContainerBackgroundLayer(partial, mouseX, mouseY)` overridden by a mod menu screen | Beta's `renderMenuBackground(partial)`, which the bridge adds to the mod class, with the mouse position Beta's `render` began with (`OverrideAdapters`) |
 | `Block.idDropped(metadata, random, fortune)` overridden by a mod block | Beta's `getDropItem(metadata, random)`, which the bridge adds to the mod class, with a fortune of 0 (Beta has no fortune); a `super` call of the 1.2.5 method is refused |
+| Forge's `Block.getLightValue(world, x, y, z)` overridden by a mod block | Beta's light updates, for the block's light at its place (`LightSites`) |
 | `Block.dropBlockAsItemWithChance(..., chance, fortune)` overridden by a mod block | Beta's `dropItems(world, x, y, z, metadata, chance)`, which the bridge adds to the mod class, with a fortune of 0; its `super` call drops the stacks of `getBlockDropped` |
 | Forge's `Block.getBlockDropped`, `quantityDropped(metadata, fortune, random)` overridden by a mod block | Beta's `dropItems`, which the bridge adds to the mod class: each stack of `getBlockDropped` (Forge's default asks `quantityDropped`), with the chance, on single player's world |
 | Forge's `Block.blockStrength`, `canHarvestBlock`, `getHardness`, `Item.getStrVsBlock` overridden by a mod | single player's mining: a block's mining speed and whether it drops (`SurvivalInteractionManager`); a block whose class answers Beta's `getMiningSpeed(player)` keeps that answer |
@@ -214,6 +220,7 @@ game without 1.2.5 mods loads none of them.
 | `entity.ItemRenderer`, `ItemInHandRenderer` | `forge-call-sites` (`CallSites`) | a dropped item's and a held item's sprite come from `Layers`, the pass's while an item is drawn in passes |
 | `SurvivalInteractionManager`, `ClientPlayerInteractionManager` | `forge-call-sites` (`CallSites`) | the mining speed and drop test ask `Harvest`; a mined block is removed through `Drops.removed` |
 | `PathFinder` | `forge-call-sites` (`CallSites`) | a block's material test asks `Mobs.blocked`: a 1.2.5 block's `getBlocksMovement` (an open fence gate) decides |
+| `LightUpdate`, `World` | `forge-light-sites` (`LightSites`) | a light update's read of a block's light asks the block's Forge `getLightValue(world, x, y, z)` (`Lights.emission`) |
 | `BucketItem` | `forge-handler-sites` (`HandlerSites`) | an empty bucket first asks the Forge bucket handlers (`ForgeEvents.bucket`) |
 | `WorldChunk`, `AlphaChunkStorage` | `forge-handler-sites` (`HandlerSites`) | a chunk's unload, and the writing and reading of its compound, tell the Forge save handlers (`ForgeEvents`) |
 
@@ -246,8 +253,10 @@ the running game instead, because they depend on a value: a configured block id 
   block on its own, so many of them cost more than in Forge, which batches them per file. Block
   break particles and a piston moving such a block still use the terrain sheet.
   `ModLoader.addOverride` is refused.
-- **Rendering**: a mod block model draws with Beta's block renderer, which lacks 1.2.5's
-  brightness and light-colour members; a model that uses them is refused.
+- **Rendering**: Beta has no light map. A 1.2.5 light value carries Beta's light level of the place, and
+  a 1.2.5 class's tesselator colours are drawn times that level's brightness (`Lights`, `Tesselators`),
+  so a block lit by 1.2.5's light map is shaded as Beta shades its own blocks, not with the light
+  map's colours or flicker.
 - **Item stack tags**: Beta's copy, split, save, load and `matches` keep the tag, and
   `mergeItemStack` compares it. Beta's own inventory and cursor merging do not: two stacks of the
   same item with different tags can merge there (1.2.5 keeps them apart).

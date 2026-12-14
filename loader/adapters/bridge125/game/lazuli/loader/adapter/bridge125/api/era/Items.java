@@ -84,6 +84,18 @@ public final class Items {
         return INGREDIENTS.get(item) != null;
     }
 
+    /**
+     * Forge's {@code Item.setNoRepair()}: nothing to keep. It stops 1.2.5's crafting grid from
+     * repairing the item (two damaged ones into one), and Beta's grid repairs no item at all.
+     */
+    public static Item setNoRepair(Item item) {
+        return item;
+    }
+
+    public static Item setNoRepairSuper(Item item) {
+        return item;
+    }
+
     /** 1.2.5's food saturation, which a 1.2.5 food item is built with: Beta has no hunger, so none is kept. */
     public static void saturation(float saturation) {
     }

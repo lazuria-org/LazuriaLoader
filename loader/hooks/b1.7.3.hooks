@@ -852,7 +852,7 @@ access material.flammable client
 access material.requires-tool client
   virtual net/minecraft/block/material/Material#setRequiresTool()Lnet/minecraft/block/material/Material;
 
-# A 1.2.5 mod sets the face rotations of the block renderer, private on Beta (bridge125 api/era/FaceRotations)
+# A 1.2.5 mod sets the face rotations of the block renderer, private on Beta (bridge125 api/era/RenderFields)
 access block-renderer.north client
   field net/minecraft/client/render/block/BlockRenderer#northFaceRotation
 
@@ -870,3 +870,9 @@ access block-renderer.top client
 
 access block-renderer.bottom client
   field net/minecraft/client/render/block/BlockRenderer#bottomFaceRotation
+
+access block-renderer.forced-sprite client
+  field net/minecraft/client/render/block/BlockRenderer#forcedSprite
+
+access world-renderer.textures client
+  field net/minecraft/client/render/world/WorldRenderer#textureManager

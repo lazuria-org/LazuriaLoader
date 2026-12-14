@@ -47,4 +47,10 @@ public final class BlockEntities {
             Overrides.call(own, entity, a, b);
         }
     }
+
+    /** 1.2.5's {@code TileEntityFurnace.getItemBurnTime(stack)}, private on Beta: Beta's burn time, mods' fuel too. */
+    public static int fuelTime(net.minecraft.block.entity.FurnaceBlockEntity furnace,
+            net.minecraft.item.ItemStack stack) {
+        return stack == null ? 0 : (Integer) lazuli.loader.hooks.b173.Access.furnace_fuel_time(furnace, stack);
+    }
 }

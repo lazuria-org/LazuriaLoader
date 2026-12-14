@@ -216,7 +216,7 @@ public final class Era125HookTests {
                 }
             }
         }
-        check(calls.contains("Items.saturation(F)V") && calls.toString().contains("FaceRotations.north("),
+        check(calls.contains("Items.saturation(F)V") && calls.toString().contains("RenderFields.north("),
                 "the saturation is taken and the rotation read through the accessor: " + calls);
         check(calls.toString().contains(".<init>(IIZ)V"), "the food is built with Beta's constructor: " + calls);
         check(calls.contains("PrivateFields.getDeclaredFields(Ljava/lang/Class;)[Ljava/lang/reflect/Field;"),

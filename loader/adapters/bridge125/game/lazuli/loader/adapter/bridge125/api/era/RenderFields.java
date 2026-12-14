@@ -4,12 +4,26 @@ import lazuli.loader.hooks.b173.Access;
 import net.minecraft.client.render.block.BlockRenderer;
 
 /**
- * 1.2.5's {@code RenderBlocks.uvRotate*} fields, which a mod sets to turn a face's texture: Beta's
- * block renderer has the same rotations (its pistons use them) but keeps them private, so a 1.2.5
- * read or write goes through the loader's accessors.
+ * Renderer fields 1.2.5 makes public and Beta keeps private, so a 1.2.5 read or write goes through
+ * the loader's accessors: {@code RenderBlocks.uvRotate*}, which a mod sets to turn a face's texture
+ * (Beta's pistons use the same rotations), {@code overrideBlockTexture}, and the world renderer's
+ * texture manager.
  */
-public final class FaceRotations {
-    private FaceRotations() {
+public final class RenderFields {
+    private RenderFields() {
+    }
+
+    public static int forcedSprite(BlockRenderer renderer) {
+        return (Integer) Access.block_renderer_forced_sprite(renderer);
+    }
+
+    public static void forcedSprite(BlockRenderer renderer, int sprite) {
+        Access.block_renderer_forced_sprite_set(renderer, sprite);
+    }
+
+    public static net.minecraft.client.render.texture.TextureManager textures(
+            net.minecraft.client.render.world.WorldRenderer renderer) {
+        return (net.minecraft.client.render.texture.TextureManager) Access.world_renderer_textures(renderer);
     }
 
     public static int north(BlockRenderer renderer) {

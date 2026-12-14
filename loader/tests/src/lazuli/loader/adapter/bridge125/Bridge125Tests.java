@@ -523,12 +523,12 @@ public final class Bridge125Tests {
                 Collections.<String>emptyList(), tiny(), "clientOfficial", mappings("intermediary"),
                 game("intermediary")::get, api("intermediary")::get);
         check(String.join("\n", result.problems).contains("bridge125.unhooked\tHookBlock\toverrides the Forge 1.2.5 hook "
-                + "getLightValue"), "an override Beta would never call is refused: " + result.problems);
+                + "getFlammability"), "an override Beta would never call is refused: " + result.problems);
         check(result.problems.size() == 1, "addCreativeItems is not refused (Beta has no creative inventory): "
                 + result.problems);
         TreeMap<String, byte[]> creative = ForgeFixture.hook();
         ClassNode block = fullNode(creative.get("HookBlock.class"));
-        block.methods.removeIf(m -> m.name.equals("getLightValue"));
+        block.methods.removeIf(m -> m.name.equals("getFlammability"));
         ClassWriter writer = new ClassWriter(0);
         block.accept(writer);
         creative.put("HookBlock.class", writer.toByteArray());

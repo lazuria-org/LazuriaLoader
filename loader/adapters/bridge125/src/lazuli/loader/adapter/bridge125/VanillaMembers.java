@@ -44,12 +44,30 @@ final class VanillaMembers {
         redirects.put("acn.o()Lacn;", "Materials.translucent");
         redirects.put("acn.f()Lacn;", "Materials.flammable");
         redirects.put("acn.e()Lacn;", "Materials.requiresTool");
-        // the block renderer's face rotations a mod sets, private on Beta (api/era/FaceRotations)
-        redirects.put("vl.g I", "FaceRotations.north");
-        redirects.put("vl.h I", "FaceRotations.south");
-        redirects.put("vl.i I", "FaceRotations.west");
-        redirects.put("vl.j I", "FaceRotations.east");
-        redirects.put("vl.k I", "FaceRotations.top");
-        redirects.put("vl.l I", "FaceRotations.bottom");
+        // the block renderer's face rotations a mod sets, private on Beta (api/era/RenderFields)
+        redirects.put("vl.g I", "RenderFields.north");
+        redirects.put("vl.h I", "RenderFields.south");
+        redirects.put("vl.i I", "RenderFields.west");
+        redirects.put("vl.j I", "RenderFields.east");
+        redirects.put("vl.k I", "RenderFields.top");
+        redirects.put("vl.l I", "RenderFields.bottom");
+        redirects.put("vl.d I", "RenderFields.forcedSprite");
+        redirects.put("l.j Laaw;", "RenderFields.textures");
+        redirects.put("ahg.a(Laan;)I", "BlockEntities.fuelTime");
+        // 1.2.5's light map values and colours drawn as Beta draws light (api/era/Lights, Tesselators)
+        redirects.put("adz.b(I)V", "Tesselators.brightness");
+        redirects.put("adz.b()V", "Tesselators.begin");
+        redirects.put("adz.a(I)V", "Tesselators.begin");
+        for (String color : new String[] {"a(FFF)V", "a(FFFF)V", "a(II)V", "a(III)V", "a(IIII)V", "c(I)V"}) {
+            redirects.put("adz." + color, "Tesselators.color");
+        }
+        redirects.put("ali.b(IIII)I", "Lights.color");
+        redirects.put("pb.d(Lali;III)I", "Lights.blockColor");
+        redirects.put("pb.f(Lali;III)F", "Lights.ambient");
+        redirects.put("pb.getLightValue(Lali;III)I", "Lights.lightValue");
+        redirects.put("xd.u(III)V", "Lights.checkLight");
+        redirects.put("ali.b()I", "Lights.height");
+        // Forge's item repair flag: Beta's crafting grid repairs nothing (api/era/Items)
+        redirects.put("yr.setNoRepair()Lyr;", "Items.setNoRepair");
     }
 }
