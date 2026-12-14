@@ -100,6 +100,9 @@ final class Era125Members {
         // 1.2.5's item display name and tooltip lines, which Beta's menu screens ask (CallSites)
         REDIRECTS.put("yr.d(Laan;)Ljava/lang/String;", "Tooltips.displayName");
         REDIRECTS.put("yr.a(Laan;Ljava/util/List;)V", "Tooltips.hoverText");
+        // items drawn in passes, which Beta's item drawing asks (ItemModelSites, api/era/Layers)
+        REDIRECTS.put("yr.c()Z", "Layers.layered");
+        REDIRECTS.put("yr.getRenderPasses(I)I", "Layers.passes");
         // 1.2.5 members BuildCraft's core reaches: a compound's element, the game mode, the crafted
         // stack's callback, text and lighting of screens, a menu item's depth, a slot taken quietly
         REDIRECTS.put("ady.b(Ljava/lang/String;)Lgh;", "Nbts.get");

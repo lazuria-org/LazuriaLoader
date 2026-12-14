@@ -79,12 +79,34 @@ public final class Era125HarvestTests {
                 }
             }
         }
-        check(asked.equals(new TreeSet<>(java.util.Arrays.asList("Harvest.mined", "Harvest.canHarvest", "Drops.removed",
-                "Tooltips.key", "Tooltips.name", "Tooltips.draw"))), "Beta's sites ask the bridge: " + asked);
+        check(asked.equals(new TreeSet<>(java.util.Arrays.asList("Harvest.mined", "Harvest.canHarvest",
+                "Drops.removed", "Layers.sprite", "Tooltips.key", "Tooltips.name", "Tooltips.draw"))),
+                "Beta's sites ask the bridge: " + asked);
         ClassLoader game = Bridge125Tests.client(Collections.<String, byte[]>emptyMap());
         for (String target : sites.targets()) {
             Class.forName(target.replace('/', '.'), true, game); // the patched class verifies
         }
+    }
+
+    public static void testLayeredItemsColourEachPass() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "LayerItem", null, "yr", null);
+        for (String[] m : new String[][] {{"c", "()Z"}, {"b", "(II)I"}, {"a", "(II)I"}}) {
+            MethodVisitor v = w.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+            v.visitCode();
+            v.visitInsn(Opcodes.ICONST_1);
+            v.visitInsn(Opcodes.IRETURN);
+            v.visitMaxs(0, 0);
+            v.visitEnd();
+        }
+        w.visitEnd();
+        ModTranslation.Result result = translate(new TreeMap<>(Collections.singletonMap("LayerItem.class",
+                w.toByteArray())));
+        check(result.problems.isEmpty(), "a layered item's 1.2.5 methods are asked: " + result.problems);
+        String color = Bridge125Tests.mappings("clientOfficial").mapMethod("intermediary", U + "C_98888256",
+                "m_73217034", "(I)I");
+        check(calls(result, "LayerItem", color).contains("Layers.pass"),
+                "Beta's getDisplayColor asks the colour of the pass: " + calls(result, "LayerItem", color));
     }
 
     public static void testBetaItemDrawingAsksItemRenderers() throws Exception {

@@ -136,6 +136,7 @@ Redirected game members (`Era125Members`):
 | Forge's `Block.getHardness(metadata)`, `blockStrength(...)`, `canHarvestBlock(player, metadata)`, `Item.getStrVsBlock(stack, block, metadata)`, `EntityPlayer.getCurrentPlayerStrVsBlock(block, metadata)` | the receiver's override, else Forge's default on the harvest levels (`Harvest`): Beta's hardness; Beta's player speed with the held item's share from `getStrVsBlock`, where a Beta tool mines at its tier's speed if its class is effective there |
 | Forge's `Block.getBlockDropped(world, x, y, z, metadata, fortune)`, `quantityDropped(metadata, fortune, random)`, `removeBlockByPlayer(...)` | the block's override, else Forge's default (`Drops`): `quantityDropped` stacks of Beta's drop item and metadata; Beta's count; the block set to air |
 | 1.2.5's `Item.getItemDisplayName(stack)`, `addInformation(stack, lines)` | the item's override, else Beta's translated name; no line (`Tooltips`) |
+| 1.2.5's `Item.requiresMultipleRenderPasses()`, Forge's `Item.getRenderPasses(metadata)` | the item's override, else false; 2 passes for an item drawn in passes, else 1 (`Layers`) |
 | `TileEntity.updateContainingBlockInfo()`, `TileEntityChest.checkForAdjacentChests()` | nothing: Beta's block entities cache no block, and Beta's chest finds its neighbours as it is drawn |
 | `TileEntityChest.numUsingPlayers` read | 0: Beta counts no viewers, and in single player the player acting has no chest open. A write is refused |
 | `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received |
@@ -155,6 +156,8 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | Forge's `Block.blockStrength`, `canHarvestBlock`, `getHardness`, `Item.getStrVsBlock` overridden by a mod | single player's mining: a block's mining speed and whether it drops (`SurvivalInteractionManager`); a block whose class answers Beta's `getMiningSpeed(player)` keeps that answer |
 | Forge's `Block.removeBlockByPlayer(world, player, x, y, z)` overridden by a mod block | the removal of a block single player mined (`ClientPlayerInteractionManager.finishMiningBlock`) |
 | 1.2.5's `Item.getItemDisplayName(stack)`, `addInformation(stack, lines)` overridden by a mod item | a menu screen's item tooltip: the name, then the lines in grey below it, on a box grown to hold them (`InventoryMenuScreen.render`) |
+| 1.2.5's `Item.getColorFromDamage(metadata, pass)` overridden by a mod item | Beta's `getDisplayColor(metadata)`, which the bridge adds to the mod class, with the pass being drawn (0 for an item drawn once, as 1.2.5 colours it) |
+| 1.2.5's `Item.requiresMultipleRenderPasses()`, `getIconFromDamageForRenderPass(metadata, pass)`, Forge's `getRenderPasses(metadata)` overridden by a mod item | a dropped item, a menu slot's item and a held item drawn in passes: Beta's own drawing runs once per pass, with the pass's sprite and colour (`ItemModelSites`, `Layers`) |
 
 Lifecycle: at `mod.init` each mod class is constructed, each of its static fields marked
 `@SidedProxy` gets a new instance of the field's `clientSide` class, and its `load()` runs,
@@ -184,7 +187,8 @@ game without 1.2.5 mods loads none of them.
 | `ClientPlayerInteractionManager` | `forge-hook-sites` (`ForgeSites`) | `useBlock` asks the held item's `onItemUseFirst` first |
 | `InventoryMenuScreen` | `forge-hook-sites` (`ForgeSites`) | `render` records the mouse position, which a 1.2.5 menu's background method takes |
 | `InventoryMenuScreen` | `forge-call-sites` (`CallSites`) | the tooltip's name and lines come from `Tooltips` |
-| `entity.ItemRenderer`, `ItemInHandRenderer` | `forge-item-renderers` (`ItemModelSites`) | a dropped item, a menu slot's item and a held item open with `ItemModels`, which draws an item whose Forge renderer takes that drawing, as Forge places it |
+| `entity.ItemRenderer`, `ItemInHandRenderer` | `forge-item-renderers` (`ItemModelSites`) | a dropped item, a menu slot's item and a held item open with `ItemModels`, which draws an item whose Forge renderer takes that drawing, as Forge places it, then with `Layers`, which draws an item of several passes once per pass |
+| `entity.ItemRenderer`, `ItemInHandRenderer` | `forge-call-sites` (`CallSites`) | a dropped item's and a held item's sprite come from `Layers`, the pass's while an item is drawn in passes |
 | `SurvivalInteractionManager`, `ClientPlayerInteractionManager` | `forge-call-sites` (`CallSites`) | the mining speed and drop test ask `Harvest`; a mined block is removed through `Drops.removed` |
 
 ## Refusals

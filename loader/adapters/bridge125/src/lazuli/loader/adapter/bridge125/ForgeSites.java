@@ -38,7 +38,9 @@ final class ForgeSites implements ClassTransform {
         {"getHardness(I)F", "pb"}, {"blockStrength(Lyw;I)F", "pb"}, {"blockStrength(Lxd;Lyw;III)F", "pb"},
         {"canHarvestBlock(Lyw;I)Z", "pb"}, {"getStrVsBlock(Laan;Lpb;I)F", "yr"},
         {"getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;", "pb"}, {"quantityDropped(IILjava/util/Random;)I", "pb"},
-        {"removeBlockByPlayer(Lxd;Lyw;III)Z", "pb"}};
+        {"removeBlockByPlayer(Lxd;Lyw;III)Z", "pb"},
+        // asked by Beta's item drawing for an item drawn in passes (ItemModelSites)
+        {"getRenderPasses(I)I", "yr"}};
     private final String container;
     private final String interaction;
     private final String onAdded;

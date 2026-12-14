@@ -31,12 +31,20 @@ final class ItemModelSites implements ClassTransform {
     ItemModelSites(Mappings mappings) {
         this.mappings = mappings;
         String items = U + "C_84615110";
-        site(items, "m_23040289", "(L" + U + "C_06774341;DDDFF)V", "entity", "(L" + U + "C_06774341;DDDF)Z",
-                "A1 D2 D4 D6 F9");
-        site(items, "m_28591838", "(L" + U + "C_23014920;L" + U + "C_82920792;" + STACK + "II)V", "inventory",
-                "(" + STACK + "II)Z", "A3 I4 I5");
-        site(U + "C_35412243", "m_36303312", "(L" + U + "C_74425583;" + STACK + ")V", "equipped",
-                "(L" + U + "C_74425583;" + STACK + ")Z", "A1 A2");
+        String renderer = "L" + items + ";";
+        String entity = "(L" + U + "C_06774341;DDDFF)V";
+        site(items, "m_23040289", entity, "ItemModels.entity", "(L" + U + "C_06774341;DDDF)Z", "A1 D2 D4 D6 F9");
+        site(items, "m_23040289", entity, "Layers.entity", "(" + renderer + entity.substring(1, entity.length() - 1) + "Z",
+                "A0 A1 D2 D4 D6 F8 F9");
+        String gui = "(L" + U + "C_23014920;L" + U + "C_82920792;" + STACK + "II)V";
+        site(items, "m_28591838", gui, "ItemModels.inventory", "(" + STACK + "II)Z", "A3 I4 I5");
+        site(items, "m_28591838", gui, "Layers.inventory", "(" + renderer + gui.substring(1, gui.length() - 1) + "Z",
+                "A0 A1 A2 A3 I4 I5");
+        String hand = "(L" + U + "C_74425583;" + STACK + ")V";
+        site(U + "C_35412243", "m_36303312", hand, "ItemModels.equipped", "(L" + U + "C_74425583;" + STACK + ")Z",
+                "A1 A2");
+        site(U + "C_35412243", "m_36303312", hand, "Layers.equipped", "(L" + U + "C_35412243;"
+                + hand.substring(1, hand.length() - 1) + "Z", "A0 A1 A2");
     }
 
     private void site(String owner, String name, String desc, String helper, String helperDesc, String loads) {
@@ -64,9 +72,9 @@ final class ItemModelSites implements ClassTransform {
             @Override
             public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
-                for (String[] site : here) {
+                for (String[] site : here) { // in order: the first site's guard runs first
                     if (site[0].equals(n + d)) {
-                        return guard(next, site[1], site[2], site[3], version);
+                        next = guard(next, site[1], site[2], site[3], version);
                     }
                 }
                 return next;
@@ -75,7 +83,7 @@ final class ItemModelSites implements ClassTransform {
         return writer.toByteArray();
     }
 
-    /** Opens the method with {@code if (ItemModels.<helper>(loads)) return;}. */
+    /** Opens the method with {@code if (<helper>(loads)) return;}. */
     private static MethodVisitor guard(MethodVisitor next, String helper, String desc, String loads, int version) {
         return new MethodVisitor(Opcodes.ASM9, next) {
             @Override
@@ -98,7 +106,9 @@ final class ItemModelSites implements ClassTransform {
                             super.visitVarInsn(Opcodes.ILOAD, local);
                     }
                 }
-                super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "ItemModels", helper, desc, false);
+                int dot = helper.indexOf('.');
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + helper.substring(0, dot),
+                        helper.substring(dot + 1), desc, false);
                 super.visitJumpInsn(Opcodes.IFEQ, beta);
                 super.visitInsn(Opcodes.RETURN);
                 super.visitLabel(beta);
@@ -110,7 +120,7 @@ final class ItemModelSites implements ClassTransform {
 
             @Override
             public void visitMaxs(int stackSize, int locals) {
-                super.visitMaxs(Math.max(stackSize, 8), locals);
+                super.visitMaxs(Math.max(stackSize, 10), locals);
             }
         };
     }

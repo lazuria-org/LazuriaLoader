@@ -27,7 +27,9 @@ import org.objectweb.asm.Opcodes;
  *   <li>a mined block is removed through {@code api/era/Drops.removed}, which asks the block's
  *       {@code removeBlockByPlayer};
  *   <li>a menu screen's item tooltip ({@code InventoryMenuScreen.render}) asks {@code api/era/Tooltips}
- *       for a 1.2.5 item's name and hover lines.
+ *       for a 1.2.5 item's name and hover lines;
+ *   <li>a dropped item's and a held item's sprite come from {@code api/era/Layers}, the pass's sprite
+ *       while a 1.2.5 item is drawn in passes.
  * </ul>
  */
 final class CallSites implements ClassTransform {
@@ -37,19 +39,22 @@ final class CallSites implements ClassTransform {
     private static final String PLAYER = "L" + U + "C_40996800;";
     private static final String MINER = U + "C_34267874";
     private final Mappings mappings;
-    /** Runtime class to its sites: {method key, call key, helper owner, helper name, helper desc, extra loads}. */
+    /**
+     * Runtime class to its sites: {method key, call key (the call's owner, name and descriptor), helper
+     * owner, helper name, helper desc, extra loads}.
+     */
     private final Map<String, List<String[]>> sites = new HashMap<>();
     private final String metadata;
 
     CallSites(Mappings mappings) {
         this.mappings = mappings;
-        metadata = key(U + "C_64041439", "m_06541281", "(III)I");
+        metadata = call(U + "C_64041439", "m_06541281", "(III)I");
         String survival = U + "C_54765678";
         for (String mining : new String[] {"m_60676490", "m_16761237"}) {
             site(survival, MINER, mining, "(IIII)V", U + "C_81592558", "m_04780401", "(" + PLAYER + ")F", "Harvest",
                     "mined", "(" + BLOCK + PLAYER + "III)F", "1 2 3");
         }
-        site(survival, MINER, "m_30410395", "(IIII)Z", U + "C_40996800", "m_32006461", "(" + BLOCK + ")Z", "Harvest",
+        site(survival, MINER, "m_30410395", "(IIII)Z", U + "C_57778754@" + U + "C_40996800", "m_32006461", "(" + BLOCK + ")Z", "Harvest",
                 "canHarvest", "(" + PLAYER + BLOCK + "I)Z", "meta");
         site(MINER, MINER, "m_30410395", "(IIII)Z", U + "C_64041439", "m_41448427", "(IIII)Z", "Drops", "removed",
                 "(" + WORLD + "IIII)Z", "");
@@ -62,16 +67,30 @@ final class CallSites implements ClassTransform {
                 "(L" + U + "C_16154270;Ljava/lang/String;)Ljava/lang/String;", "");
         site(screen, U + "C_85740840", render, "(IIF)V", U + "C_23014920", "m_27673420", "(Ljava/lang/String;III)V",
                 "Tooltips", "draw", "(L" + U + "C_23014920;Ljava/lang/String;III)V", "");
+        String stack = "L" + U + "C_88708284;";
+        site(U + "C_84615110", U + "C_84615110", "m_23040289", "(L" + U + "C_06774341;DDDFF)V", U + "C_88708284",
+                "m_98662398", "()I", "Layers", "sprite", "(" + stack + ")I", "");
+        site(U + "C_35412243", U + "C_35412243", "m_36303312", "(L" + U + "C_74425583;" + stack + ")V",
+                U + "C_74425583", "m_75043345", "(" + stack + ")I", "Layers", "sprite",
+                "(L" + U + "C_74425583;" + stack + ")I", "");
     }
 
     private String key(String owner, String name, String desc) {
         return mappings.mapMethod("intermediary", owner, name, desc) + mappings.mapDescriptor("intermediary", desc);
     }
 
+    /** {@code <owner>.<name><desc>} of a call; {@code owner@declaring} names the call's owner and the member's. */
+    private String call(String owner, String name, String desc) {
+        int at = owner.indexOf('@');
+        String declaring = at < 0 ? owner : owner.substring(at + 1);
+        return mappings.mapClass("intermediary", at < 0 ? owner : owner.substring(0, at)) + "." + key(declaring, name,
+                desc);
+    }
+
     private void site(String type, String declaring, String method, String desc, String calledOwner, String called,
             String calledDesc, String helper, String helperName, String helperDesc, String loads) {
         sites.computeIfAbsent(mappings.mapClass("intermediary", type), t -> new ArrayList<>()).add(new String[] {
-            key(declaring, method, desc), key(calledOwner, called, calledDesc), Era125Members.HELPERS + helper,
+            key(declaring, method, desc), call(calledOwner, called, calledDesc), Era125Members.HELPERS + helper,
             helperName, mappings.mapDescriptor("intermediary", helperDesc), loads});
     }
 
@@ -119,9 +138,9 @@ final class CallSites implements ClassTransform {
 
             @Override
             public void visitMethodInsn(int opcode, String owner, String member, String desc, boolean itf) {
-                readMetadata = (member + desc).equals(metadata);
+                readMetadata = (owner + "." + member + desc).equals(metadata);
                 for (String[] site : mine) {
-                    if (opcode == Opcodes.INVOKEVIRTUAL && site[1].equals(member + desc)) {
+                    if (opcode == Opcodes.INVOKEVIRTUAL && site[1].equals(owner + "." + member + desc)) {
                         for (String load : site[5].split(" ")) {
                             if (load.equals("meta")) {
                                 if (meta < 0) {

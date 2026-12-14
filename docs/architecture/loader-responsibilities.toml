@@ -234,6 +234,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ItemModels.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ItemStacks.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Items.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Layers.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Menus.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ModelPiece.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Models.java",

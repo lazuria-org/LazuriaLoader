@@ -34,7 +34,8 @@ final class OverrideAdapters {
     private static final String[][] ADAPTED = {
         {"gb", "a(FII)V", U + "C_87711245", "m_98661498", "(F)V", "mouse"},
         {"pb", "a(ILjava/util/Random;I)I", U + "C_81592558", "m_78174230", "(ILjava/util/Random;)I", "zero"},
-        {"pb", "a(Lxd;IIIIFI)V", U + "C_81592558", "m_86108397", "(L" + U + "C_64041439;IIIIF)V", "zero"}};
+        {"pb", "a(Lxd;IIIIFI)V", U + "C_81592558", "m_86108397", "(L" + U + "C_64041439;IIIIF)V", "zero"},
+        {"yr", "b(II)I", U + "C_98888256", "m_73217034", "(I)I", "pass"}};
 
     /** Forge hooks of a block's drops: a class declaring one gets Beta's {@code dropItems}, which asks them. */
     private static final String[] DROP_HOOKS = {"getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;",
@@ -51,11 +52,12 @@ final class OverrideAdapters {
 
     /**
      * 1.2.5 methods whose override the bridge's helper calls by name: {@code IInventory.openChest},
-     * {@code closeChest}, and an item's display name and tooltip lines, which Beta's menu screens ask
-     * ({@code api/era/Tooltips}).
+     * {@code closeChest}, an item's display name and tooltip lines, which Beta's menu screens ask
+     * ({@code api/era/Tooltips}), and whether an item draws in passes and each pass's sprite
+     * ({@code api/era/Layers}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
-            "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V"));
+            "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I"));
 
     private OverrideAdapters() {
     }
@@ -183,6 +185,8 @@ final class OverrideAdapters {
                 if (fill.equals("mouse")) {
                     m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Screens", "mouseX", "()I", false);
                     m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Screens", "mouseY", "()I", false);
+                } else if (fill.equals("pass")) {
+                    m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Layers", "pass", "()I", false);
                 } else {
                     m.visitInsn(Opcodes.ICONST_0);
                 }
