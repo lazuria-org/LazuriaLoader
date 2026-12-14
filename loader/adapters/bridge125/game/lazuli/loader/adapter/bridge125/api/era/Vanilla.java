@@ -26,13 +26,40 @@ public final class Vanilla {
     private Vanilla() {
     }
 
-    /** {@code mod.init}, before the mods: builds each holder's constant ({@code get()}), in the order given. */
+    /**
+     * {@code mod.init}, before the mods: builds each holder's constant ({@code get()}), in the order given. A
+     * constant built of what Beta lacks stays unbuilt, and stops the game when a mod reads it.
+     */
     public static void build(List<String> holders, Registries registries) throws ReflectiveOperationException {
         Vanilla.registries = registries;
         Harvest.betaBlocks();
         for (String holder : holders) {
-            Class.forName(holder.replace('/', '.'), true, Vanilla.class.getClassLoader()).getMethod("get")
-                    .invoke(null);
+            try {
+                Class.forName(holder.replace('/', '.'), true, Vanilla.class.getClassLoader()).getMethod("get")
+                        .invoke(null);
+            } catch (java.lang.reflect.InvocationTargetException error) {
+                if (!(error.getCause() instanceof Stop)) {
+                    throw error;
+                }
+                // built on Beta only up to what it lacks: left unbuilt, a mod's read of it stops the game then
+            }
+        }
+    }
+
+    /**
+     * Where a class translated from the 1.2.5 JAR uses what Beta lacks (the loader's {@code Stops125}): the
+     * game stops, naming it.
+     */
+    public static void stop(String what) {
+        throw new Stop("1.2.5 bridge: " + what);
+    }
+
+    /** The stop of {@link #stop}. */
+    static final class Stop extends IllegalStateException {
+        private static final long serialVersionUID = 1L;
+
+        Stop(String message) {
+            super(message);
         }
     }
 

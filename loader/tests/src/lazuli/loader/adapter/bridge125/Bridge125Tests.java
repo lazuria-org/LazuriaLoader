@@ -317,7 +317,7 @@ public final class Bridge125Tests {
                 "a ModLoader method the bridge lacks: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback onTickInGUI"),
                 "a callback the bridge does not call: " + all);
-        check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/DimensionManager"),
+        check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/EnumHelper"),
                 "a Forge class the bridge lacks: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API forge/MinecraftForge.getDungeonLootTries"),
                 "a Forge member the bridge lacks: " + all);

@@ -36,7 +36,6 @@ public final class ModTranslation {
      * {@code serverConnect} and {@code serverDisconnect} are called on a guest of a Lazuli host.)
      */
     static final Set<String> UNBRIDGED_CALLBACKS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "dispenseEntity", "keyboardEvent",
             "onTickInGUI", "registerAnimation")));
 
     /** The translated entries, the archive's 1.2.5 mod classes, and the problems that refuse it. */
@@ -50,6 +49,10 @@ public final class ModTranslation {
         public final SortedSet<String> content = new TreeSet<>();
         /** The 1.2.5 fields of the game classes FML's reflection helper is handed ({@link Fml#fields}). */
         public final List<String> fields = new ArrayList<>();
+        /** Forge's added game methods the bridge carries out, for {@code api/era/ForgeMethods} ({@link Fml#methods}). */
+        public final List<String> methods = new ArrayList<>();
+        /** What the translated 1.2.5 classes lack, which stops the game where it runs ({@link Stops125}). */
+        public final SortedSet<String> stops = new TreeSet<>();
         /** The archive's optional integration classes left out, as Forge 1.2.5 never loads them ({@link Optional125}). */
         public final SortedSet<String> unloaded = new TreeSet<>();
 
@@ -106,6 +109,7 @@ public final class ModTranslation {
         }
         Era125Names names = new Era125Names(tiny, side, mappings, game,
                 n -> classes.containsKey(n) ? classes.get(n) : others.get(n), game125);
+        names.api(api);
         Map<String, SortedSet<String>> found = new TreeMap<>();
         for (Map.Entry<String, byte[]> e : classes.entrySet()) {
             found.put(e.getKey(), new TreeSet<>());
@@ -120,8 +124,10 @@ public final class ModTranslation {
         }
         classes.keySet().removeAll(unloaded);
         SortedSet<String> reached = Reach125.closure(names, classes.values());
+        Map<String, SortedSet<String>> lacks = new TreeMap<>();
         for (String name : reached) {
-            new ClassReader(names.archiveBytes(name)).accept(new ReferenceCheck(names, game, api, problems), 0);
+            lacks.put(name, new TreeSet<>());
+            new ClassReader(names.archiveBytes(name)).accept(new ReferenceCheck(names, game, api, lacks.get(name)), 0);
         }
         if (!game125.present() && !modClasses.isEmpty() && problems.toString().contains("bridge125.missing-")) {
             problems.add("bridge125.client-jar\t" + modClasses.get(0) + "\t" + game125.missing());
@@ -147,14 +153,24 @@ public final class ModTranslation {
                 out.put(e.getKey(), e.getValue());
                 continue;
             }
-            out.put(names.runtimeClass(name) + ".class", rewrite(names, remapper, e.getValue()));
+            out.put(names.runtimeClass(name) + ".class", rewrite(names, remapper, e.getValue(), null));
         }
         Result result = new Result(out, modClasses, problems);
         result.fields.addAll(fields);
+        result.methods.addAll(Fml.methods(names));
         result.unloaded.addAll(unloaded);
         for (String name : reached) {
             String runtime = names.runtimeClass(name);
-            result.game125.put(runtime + ".class", rewrite(names, remapper, names.archiveBytes(name)));
+            result.stops.addAll(lacks.get(name));
+            Set<String> never = new TreeSet<>();
+            for (String lack : lacks.get(name)) {
+                if (lack.startsWith("bridge125.unhooked\t")) {
+                    never.add(lack.split("\t", 3)[2]);
+                }
+            }
+            byte[] bytes = names.archiveBytes(name);
+            result.game125.put(runtime + ".class", rewrite(names, remapper, bytes, new Stops125(null, names, game, api,
+                    never)));
             if (name.startsWith(Content125.PREFIX)) {
                 result.content.add(runtime);
             }
@@ -162,10 +178,12 @@ public final class ModTranslation {
         return result;
     }
 
-    private static byte[] rewrite(Era125Names names, Remapper remapper, byte[] bytes) {
+    /** The class in runtime names; a translated 1.2.5 class first through its {@link Stops125}. */
+    private static byte[] rewrite(Era125Names names, Remapper remapper, byte[] bytes, Stops125 stops) {
         ClassWriter writer = new ClassWriter(0);
-        new ClassReader(bytes).accept(new Redirects(names, new ClassRemapper(OverrideAdapters.wrap(names, bytes, writer),
-                remapper)), 0);
+        ClassVisitor chain = new Redirects(names, new ClassRemapper(OverrideAdapters.wrap(names, bytes, writer),
+                remapper));
+        new ClassReader(bytes).accept(stops == null ? chain : stops.into(chain), 0);
         return writer.toByteArray();
     }
 

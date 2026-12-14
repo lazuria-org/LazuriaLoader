@@ -31,7 +31,34 @@ final class Fml {
             "java/lang/Class.getDeclaredFields()[Ljava/lang/reflect/Field;",
             "java/lang/Class.getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;"));
 
+    /** The JDK's method lookup, which a 1.2.5 mod uses to test for Forge's added methods ({@code api/era/ForgeMethods}). */
+    static final String GET_METHOD = "java/lang/Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;";
+
     private Fml() {
+    }
+
+    /**
+     * The table lines ({@code <runtime class>\t<name>\t<helper class>\t<helper name>}, dotted) of the methods
+     * Forge 1.2.5 adds to game classes that the bridge carries out by a helper: Forge's own names, which no
+     * obfuscated 1.2.5 member has.
+     */
+    static List<String> methods(Era125Names names) {
+        List<String> out = new ArrayList<>();
+        for (String key : new TreeSet<>(Era125Members.redirects())) {
+            int dot = key.indexOf('.');
+            int paren = key.indexOf('(');
+            String owner = key.substring(0, dot);
+            String name = paren < 0 ? "" : key.substring(dot + 1, paren);
+            if (name.length() <= 3 || name.startsWith("m_") || names.intermediary(owner) == null
+                    || names.isTranslated(owner)) {
+                continue;
+            }
+            String[] helper = Era125Members.redirect(names, org.objectweb.asm.Opcodes.INVOKEVIRTUAL, owner, name,
+                    key.substring(paren));
+            out.add(names.runtimeClass(owner).replace('/', '.') + "\t" + name + "\t" + helper[0].replace('/', '.')
+                    + "\t" + helper[1]);
+        }
+        return out;
     }
 
     /**

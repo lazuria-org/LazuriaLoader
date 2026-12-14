@@ -242,6 +242,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Drops.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/EntityModels.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ForgeEvents.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ForgeMethods.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Guis.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Harvest.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Inventories.java",
@@ -334,6 +335,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/RuntimeMembers.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/SolidSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/StackTags.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Stops125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/TextureSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/VanillaMembers.java",
 ]

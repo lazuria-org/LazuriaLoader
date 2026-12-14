@@ -92,6 +92,9 @@ final class Redirects extends ClassVisitor {
                     shaped = true;
                     super.visitMethodInsn(opcode, owner, member, Ctors.emit(mv, owner, methodDesc), itf);
                     Ctors.after(mv, owner, methodDesc);
+                } else if (Fml.GET_METHOD.equals(owner + "." + member + methodDesc)) { // Forge's added methods
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Api125.ROOT + "era/ForgeMethods", member,
+                            "(Ljava/lang/Class;" + methodDesc.substring(1), false);
                 } else if (Fml.JDK_REFLECTION.contains(owner + "." + member + methodDesc)) { // by the 1.2.5 table
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, Api125.ROOT + "fml/common/PrivateFields", member,
                             "(Ljava/lang/Class;" + methodDesc.substring(1), false);
@@ -128,7 +131,9 @@ final class Redirects extends ClassVisitor {
                 if (helper == null) {
                     super.visitFieldInsn(opcode, owner, member, fieldDesc);
                 } else {
-                    String desc = Era125Members.helperDesc(names, helper[2], fieldDesc, opcode);
+                    // a constant holder returns the 1.2.5 class it builds, not a Beta parent
+                    String desc = helper[0].startsWith(Content125.PREFIX) ? "()" + fieldDesc
+                            : Era125Members.helperDesc(names, helper[2], fieldDesc, opcode);
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1], desc, false);
                     if (opcode == Opcodes.GETFIELD || opcode == Opcodes.GETSTATIC) {
                         castBack(desc, fieldDesc);

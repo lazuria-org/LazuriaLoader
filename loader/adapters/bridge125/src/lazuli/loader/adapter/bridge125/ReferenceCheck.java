@@ -242,10 +242,13 @@ final class ReferenceCheck extends ClassVisitor {
 
     /** Whether a game member another class names is private on Beta, so the call would fail when run. */
     private boolean privateOnBeta(String owner, String name, String desc, boolean method) {
-        if (owner.startsWith("[") || names.inArchive(owner) || name.startsWith("<")) {
+        if (owner.startsWith("[") || names.inArchive(owner) && method || name.startsWith("<")) {
             return false;
         }
         Era125Names.Member m = names.resolve(owner, name, desc, method);
+        if (m == null && names.inArchive(owner)) {
+            return false; // the mod's own field; a game field it inherits (ItemTool's) is checked as the game's
+        }
         String[] target = m != null ? names.runtime(m, method)
                 : new String[] {names.runtimeClass(owner), name, names.runtimeDesc(desc)};
         return !target[0].equals(names.runtimeClass(self))

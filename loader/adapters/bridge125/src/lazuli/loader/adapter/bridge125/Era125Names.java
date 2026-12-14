@@ -57,6 +57,8 @@ public final class Era125Names {
     private final Map<String, Boolean> translated = new HashMap<>();
     private final Map<String, byte[]> holders = new HashMap<>();
     private String gamePackage;
+    /** The bridge's API classes by runtime name, which a mod class may extend ({@link #api}). */
+    private Function<String, byte[]> api = n -> null;
 
     /**
      * @param tiny the 1.2.5 Calamus gen2 file ({@code intermediary clientOfficial serverOfficial})
@@ -247,11 +249,23 @@ public final class Era125Names {
         return found[0];
     }
 
-    /** The parents of a class in 1.2.5 names: the archive's own, else the Beta game class's. */
+    /** The bridge's API classes by runtime name, so a mod class extending one reaches the game class above it. */
+    void api(Function<String, byte[]> classes) {
+        api = classes;
+    }
+
+    /**
+     * The parents of a class in 1.2.5 names: the archive's own, else the Beta game class's, or those of
+     * the bridge's API class a 1.2.5 API class is relocated to (FML's {@code FMLTextureFX} extends Beta's
+     * dynamic texture).
+     */
     public List<String> parents(String name) {
         byte[] bytes = archive.apply(name);
         boolean fromGame = bytes == null;
-        if (fromGame) {
+        String relocated = fromGame ? Api125.of(name) : null;
+        if (relocated != null) {
+            bytes = api.apply(relocated);
+        } else if (fromGame) {
             String inter = toIntermediary.get(name);
             bytes = inter == null ? null : game.apply(mappings.mapClass("intermediary", inter));
         }

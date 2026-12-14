@@ -81,6 +81,7 @@ public final class Bridge125Adapter implements Adapter {
         SortedMap<String, byte[]> era = new TreeMap<>();
         java.util.SortedSet<String> content = new java.util.TreeSet<>();
         List<String> fields = new ArrayList<>();
+        java.util.SortedSet<String> methods = new java.util.TreeSet<>();
         int refused = 0;
         java.util.Map<String, byte[]> together = new java.util.HashMap<>();
         for (Archive archive : context.claimed()) {
@@ -104,6 +105,7 @@ public final class Bridge125Adapter implements Adapter {
                 era.putAll(result.game125);
                 content.addAll(result.content);
                 fields.addAll(result.fields);
+                methods.addAll(result.methods);
                 context.diagnostics().log(Severity.INFO, "translated " + archive.fileName() + " " + result.modClasses);
                 if (!result.unloaded.isEmpty()) {
                     context.diagnostics().log(Severity.INFO, "left out " + result.unloaded.size() + " class(es) of "
@@ -126,6 +128,8 @@ public final class Bridge125Adapter implements Adapter {
         List<String> holders = new ArrayList<>(content);
         context.events().on(Lifecycle.INIT, 0, e -> {
             new GameCall(context, "lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields").call("table", fields);
+            new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.ForgeMethods").call("table",
+                    new ArrayList<>(methods));
             start(context, "content", holders);
             start(context, "load", mods);
         });
