@@ -17,8 +17,19 @@ import org.objectweb.asm.Type;
  */
 public final class ReflectNames {
     private static final String FROM = "official";
+    /** Whether the JDK hides {@code Field.modifiers} (12 and later) or lacks {@code Thread.target} (19 and later). */
+    static final boolean STAND_INS = ThreadTargets.NEEDED || hidden();
 
     private ReflectNames() {
+    }
+
+    private static boolean hidden() {
+        try {
+            Field.class.getDeclaredField("modifiers");
+            return false;
+        } catch (NoSuchFieldException gone) {
+            return true;
+        }
     }
 
     public static Class<?> forName(String name) throws ClassNotFoundException {
@@ -49,6 +60,9 @@ public final class ReflectNames {
             if (owner == Field.class && name.equals("modifiers")) {
                 return FinalFields.STAND_IN;
             }
+            if (owner == Thread.class && name.equals("target")) {
+                return ThreadTargets.STAND_IN;
+            }
             throw absent;
         }
     }
@@ -60,6 +74,33 @@ public final class ReflectNames {
 
     public static void setInt(Field field, Object target, int value) throws IllegalAccessException {
         FinalFields.setInt(field, target, value);
+    }
+
+    /**
+     * {@code Class.getDeclaredFields}, where the JDK hides {@code Field.modifiers} or lacks {@code Thread.target}:
+     * the list of {@code Field} or {@code Thread} with the stand-in a lookup by name gets, for code that
+     * searches the list by name (BetaTweaks, OverrideAPI). Any other class's list is the JDK's.
+     */
+    public static Field[] getDeclaredFields(Class<?> owner) {
+        Field[] fields = owner.getDeclaredFields();
+        Field standIn = owner == Field.class ? FinalFields.STAND_IN
+                : owner == Thread.class && ThreadTargets.NEEDED ? ThreadTargets.STAND_IN : null;
+        if (standIn == null) {
+            return fields;
+        }
+        for (Field field : fields) {
+            if (field.getName().equals(standIn.getName())) {
+                return fields;
+            }
+        }
+        Field[] out = Arrays.copyOf(fields, fields.length + 1);
+        out[fields.length] = standIn;
+        return out;
+    }
+
+    /** {@code Field.get} on Java 19 and later: through the {@code Thread.target} stand-in, a thread's task. */
+    public static Object get(Field field, Object target) throws IllegalAccessException {
+        return ThreadTargets.get(field, target);
     }
 
     public static void set(Field field, Object target, Object value) throws IllegalAccessException {

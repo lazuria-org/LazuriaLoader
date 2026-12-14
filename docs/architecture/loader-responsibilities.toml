@@ -61,6 +61,7 @@ files = [
     "loader/core/src/lazuli/loader/core/mapping/ReflectRedirect.java",
     "loader/core/src/lazuli/loader/core/mapping/RemapTool.java",
     "loader/core/src/lazuli/loader/core/mapping/RuntimeMappings.java",
+    "loader/core/src/lazuli/loader/core/mapping/ThreadTargets.java",
     "loader/core/src/lazuli/loader/core/mapping/TreeRemapper.java",
     "loader/core/src/lazuli/loader/core/mapping/Widen.java",
     "loader/core/src/lazuli/loader/core/pipeline/TransformTable.java",
@@ -602,6 +603,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/wideids/WideIdsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/ArrayCastsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/FinalFieldsTests.java",
+    "loader/tests/src/lazuli/loader/core/mapping/ThreadTargetsTests.java",
     "loader/tests/src/lazuli/loader/modpatch/ModPatchTests.java",
     "loader/tests/src/lazuli/loader/tests/BlockIdTests.java",
     "loader/tests/src/lazuli/loader/tests/CommandTests.java",
@@ -742,6 +744,13 @@ owner = "jarmod"
 file = "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/AgentLibrary.java"
 methods = [
     "continueAfterMixins",
+]
+
+[responsibility.reflect.thread-target]
+owner = "core"
+file = "loader/core/src/lazuli/loader/core/mapping/ThreadTargets.java"
+methods = [
+    "task",
 ]
 
 [responsibility.side-frame.bounds]

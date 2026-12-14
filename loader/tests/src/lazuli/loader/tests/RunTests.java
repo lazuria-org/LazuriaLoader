@@ -36,6 +36,7 @@ public final class RunTests {
             Class.forName("lazuli.loader.adapter.stationapi.bridge.StepTests"),
             Class.forName("lazuli.loader.core.mapping.ArrayCastsTests"),
             Class.forName("lazuli.loader.core.mapping.FinalFieldsTests"),
+            Class.forName("lazuli.loader.core.mapping.ThreadTargetsTests"),
             Class.forName("lazuli.loader.adapter.host.HostTests"),
             Class.forName("lazuli.loader.adapter.host.WireFormatTests"),
             Class.forName("lazuli.loader.modpatch.ModPatchTests"),

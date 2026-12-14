@@ -13,7 +13,9 @@ import org.objectweb.asm.Opcodes;
  * its reads of a class's package ({@code Class.getPackage}) and of class names ({@code Class.getName},
  * {@code getSimpleName}, {@code StackTraceElement.getClassName}, {@code Field.getName}, {@code Method.getName}),
  * its writes through {@code Field.modifiers} ({@code Field.getInt}, {@code setInt}, {@code set}:
- * {@link FinalFields}) and the classes it defines at run time ({@code Unsafe.defineAnonymousClass}) to
+ * {@link FinalFields}), on Java 19 and later its field reads ({@code Field.get}, for {@code Thread.target}:
+ * {@link ThreadTargets}), where the JDK hides either of those fields its field lists
+ * ({@code Class.getDeclaredFields}, with the stand-ins) and the classes it defines at run time ({@code Unsafe.defineAnonymousClass}) to
  * {@link ReflectNames}, which translates between official and runtime names. Each call keeps its stack shape: an instance call becomes a static
  * call taking the receiver first. On Java 9 and later a collection's {@code toArray()} cast to a typed array is
  * given that type first ({@link ArrayCasts}), as Java 8 answered it.
@@ -38,6 +40,8 @@ public final class ReflectRedirect implements ClassTransform {
         {"java/lang/reflect/Field", "getInt", "(Ljava/lang/Object;)I", "virtual"},
         {"java/lang/reflect/Field", "setInt", "(Ljava/lang/Object;I)V", "virtual"},
         {"java/lang/reflect/Field", "set", "(Ljava/lang/Object;Ljava/lang/Object;)V", "virtual"},
+        {"java/lang/reflect/Field", "get", "(Ljava/lang/Object;)Ljava/lang/Object;", "thread-target"},
+        {"java/lang/Class", "getDeclaredFields", "()[Ljava/lang/reflect/Field;", "stand-ins"},
         {"sun/misc/Unsafe", "defineAnonymousClass", "(Ljava/lang/Class;[B[Ljava/lang/Object;)Ljava/lang/Class;", "object"},
     };
 
@@ -83,6 +87,10 @@ public final class ReflectRedirect implements ClassTransform {
             }
             if (call[3].equals("static")) {
                 return opcode == Opcodes.INVOKESTATIC ? desc : null;
+            }
+            if (call[3].equals("thread-target") && !ThreadTargets.NEEDED
+                    || call[3].equals("stand-ins") && !ReflectNames.STAND_INS) {
+                return null;
             }
             String receiver = call[3].equals("object") ? "java/lang/Object" : owner;
             return opcode == Opcodes.INVOKEVIRTUAL ? "(L" + receiver + ";" + desc.substring(1) : null;
