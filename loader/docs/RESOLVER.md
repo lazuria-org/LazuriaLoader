@@ -47,7 +47,8 @@ checked against them.
 With classic mods and StationAPI both installed, the plan reserves the numbers
 ID Resolver, the classic id manager, recorded in
 `config/IDResolverknownIDs.properties`: each block's number (above 255 too) and
-each item's (its config id plus 256), the numbers the classic mods take on the
+each item's (the game's index, which ID Resolver records: its config id plus
+256), the numbers the classic mods take on the
 next start and that their worlds store. The block and item constructors' head
 (sites `registry.block-id`, `registry.item-id`) gives a block or item StationAPI
 numbers itself the next number its registry has not handed out and the plan does

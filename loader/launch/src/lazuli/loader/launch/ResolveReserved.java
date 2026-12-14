@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * The classic ids a plan reserves before StationAPI numbers its content (loader/docs/RESOLVER.md, "Ids"). ID
  * Resolver, the classic id manager, keeps the number it gave each classic block and item in
  * {@code config/IDResolverknownIDs.properties} ({@code BlockID.<name>|<mod>|<asked>=<given>}; an item's given
- * number is its config id, 256 below the game's). Those numbers, above 255 too, are the classic mods' on the next
+ * number is the game's index, its config id plus 256). Those numbers, above 255 too, are the classic mods' on the next
  * start and in the worlds saved with them; the plan lists them as {@code reserved} and StationAPI numbers its
  * identifiers around them. Without that file nothing is reserved.
  */
@@ -46,7 +46,7 @@ final class ResolveReserved {
                 blocks.add(given);
                 items.add(given); // a block's item has the block's number
             } else {
-                items.add(given + 256);
+                items.add(given); // ID Resolver gives an item's number as the game indexes it
             }
         }
         if (!blocks.isEmpty()) {
