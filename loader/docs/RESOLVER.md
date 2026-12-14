@@ -344,13 +344,22 @@ back to jar-mod copies where StationAPI's mixins look (class ownership, step
 Stone Walls and with 24 Pitstop mods (20 before), all in the achievements
 screen. A headless host with MangoPack and those 24 mods starts ModLoader, its
 mods and StationAPI's resources on Java 17 (Java 8 mods read `Thread.target`,
-gone in Java 19), and stops where ModLoader sizes its texture overrides from
-the terrain texture, which StationAPI makes its atlas.
+gone in Java 19).
 
-Not built yet: the achievements screen (Shockah's achievement pages and
-InfSprites' background against StationAPI's pages and atlas), an owner for the
-terrain texture between ModLoader's overrides and StationAPI's atlas, the
-first launch's reservation of classic ids neither a config file nor ID
+Built since: the texture owner. The combo host now reserves MangoPack's
+fixed-config blocks from its second launch, gets through ModLoader's texture
+overrides and opens its world. It stops in StationAPI's biome modifier: the
+game's dimensions are not in StationAPI's registry, because StationAPI
+registers them where the game's start ends, and BetaTweaks' title screen runs
+the whole game loop from inside that start, so it never ends. Letting the start
+end (a host closing no screen while the game starts) then meets StationAPI's
+dimension registry already frozen at its second dimension.
+
+Not built yet: the game's start end under BetaTweaks with StationAPI (above);
+sprites for InfSprites' indices past the game's 256 (MangoPack's mods hold 226
+classic texture binders there, left undrawn and named); the achievements
+screen (Shockah's achievement pages and InfSprites' background against
+StationAPI's pages and atlas); the first launch's reservation of classic ids neither a config file nor ID
 Resolver names (MineColony's `MineColony.properties`, Zipline's
 `mods/zipline/zipline.txt`; the last launch's record holds them from the
 second), moving a 1.2.5 number off a classic one (today a named conflict), and
