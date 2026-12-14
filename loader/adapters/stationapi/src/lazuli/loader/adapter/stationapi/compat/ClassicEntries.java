@@ -55,9 +55,12 @@ final class ClassicEntries {
                     continue;
                 }
                 String held = StationIds.held(each, rawId, loader);
+                if (held != null && held.startsWith("modloader:")) {
+                    continue; // two classic entries on one number: the classic game sorts them out as before
+                }
                 if (held != null) {
                     conflicts.add("ids.conflict " + kind + " " + rawId + ": a classic mod asks for the number " + held
-                            + " holds");
+                            + " holds (" + key.getClass().getName() + ")");
                     record.add("conflict " + kind + " " + rawId + " " + held);
                     continue;
                 }
