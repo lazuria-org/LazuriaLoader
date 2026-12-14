@@ -220,6 +220,9 @@ final class ResolveClaims {
                 claims.add(new Claim(f[0], Integer.parseInt(f[1]), RECORD_SOURCE, RECORD_SOURCE));
             } else if (f.length == 4 && f[0].equals("conflict") && f[2].matches("\\d+")) {
                 recordedConflicts.add(new String[] {f[1], f[2], f[3]});
+                if (!f[3].startsWith("modloader:")) { // the number the classic mod asked for: StationAPI numbers around it
+                    claims.add(new Claim(f[1], Integer.parseInt(f[2]), RECORD_SOURCE, RECORD_SOURCE));
+                }
             }
         }
     }

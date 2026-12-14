@@ -154,7 +154,7 @@ public final class ResolveTests {
                 + "conflict item 4100 stonewall:wall\nconflict item 4200 modloader:item_4200\n")
                 .getBytes(StandardCharsets.UTF_8));
         String report = Resolve.plan(game, false).report("f");
-        check(report.contains("ids block 300 classic: reserved\n") && report.contains("ids item 300 4000 classic: reserved\n"),
+        check(report.contains("ids block 300 classic: reserved\n") && report.contains("ids item 300 4000 4100 classic: reserved\n"),
                 report);
         check(report.contains("conflict ids.claim item 4100: a classic mod asked at the last launch for the number "
                 + "stonewall:wall held -> reserved: StationAPI numbers around it\n"), report);
