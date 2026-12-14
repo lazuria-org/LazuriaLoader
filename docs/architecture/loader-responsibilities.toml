@@ -478,6 +478,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerHealth.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerTicks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/RenderProbe.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/SendQueues.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/SpawnProtection.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/TimeSync.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/WorldDraw.java",

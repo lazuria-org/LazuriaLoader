@@ -198,10 +198,16 @@ the cells that left, cell by cell along x. Each announced chunk is loaded and wa
 announcement order; each of the guest's moves, once its client echoed its place, sends the first
 one's data (`host.chunks_per_move`, 1 as the official server) while fewer than 4 packets wait in the
 chunk data queue. The data so goes at least one move after its announcement, which travels in the
-faster queue. At the end of each tick the host wakes each guest's writer, so what the tick queued
-goes out before the next. Code: `ChunkPacing`. Evidence: gold lockstep `players-actions`;
+faster queue. The packets waiting are the official server's queue in step with its ticks, not the
+socket's: the writer woken in a tick runs once the tick is over and sends one packet of each queue
+per call until neither sends, the delayed one (chunk data, block changes, signs, maps) after its
+warm-up of 49 calls. So the block changes a guest's own place queued before its move count, and
+whatever the host's writer thread drained meanwhile does not. At the end of each tick the host
+wakes each guest's writer, so what the tick queued goes out before the next. Code: `ChunkPacing`,
+`SendQueues`. Evidence: gold lockstep `players-actions`;
 `testALoginAnnouncesTheSquareInTheOfficialSpiral`, `testEachMoveSendsTheFirstWaitingChunk`,
-`testChunkDataKeepsFewerThanFourPacketsWaiting`.
+`testChunkDataKeepsFewerThanFourPacketsWaiting`, `testTheChunksInFlightAreTheOfficialQueueAtTheTicksEnd`;
+gold lockstep `mp-blocks-fire-redstone-tail4` (tick 94), `mp-redstone-pistons` (tick 347).
 
 ### Muted replay
 
@@ -291,7 +297,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `wide-ids.pending` | apply a chunk packet's entries once the world shows their low byte | `WideWire.applyPending` | scene `wide-ids`; `StationHostAcceptance` |
 | `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `WideRegions.clearStale` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |
 | `wide-ids.height` | read a height outside the chunk as air through the wide getter, as StationAPI's flattened chunks answer it | `WideTransforms.airOutsideHeight` | headless Pitstop Pack guest with NyaLib (its fluid check reads y -1) |
-| `chunks.pacing` | announce, unload and send chunks by the official [chunk pacing](#chunk-pacing); the chunks in flight count only official packets in the delayed queue, not the host's side channel | `ChunkPacing` | scene `chunks-walk`; gold lockstep `players-actions` |
+| `chunks.pacing` | announce, unload and send chunks by the official [chunk pacing](#chunk-pacing); the chunks in flight count only official packets in the delayed queue, not the host's side channel, as the official writer leaves it at the end of each tick | `ChunkPacing`, `SendQueues` | scene `chunks-walk`; gold lockstep `players-actions` |
 | `chunks.unload` | unload only chunks single player could not show | `ChunkUnloader` | scenes `unload-return`, `unload-wireless` |
 | `block-entities.save-data` | send a block entity's save data when it changed, behind its chunk, only for the one its chunk holds at its place | `WorldChanges.syncIfChanged` | scenes `engine-place`, `fossils-menu-cadence`; `MixedHostAcceptance` |
 | `block-entities.description` | send a block entity's own packet as the official server: a sign's lines after the tick's block changes of its chunk (its cell's for a single change, none for a list, every block entity in the box for ten or more), and after its chunk's data; a guest's written sign goes out that way, not on its own; a line longer than the packet's 15 characters (a mod's generated sign) goes out cut to 15, as the client refuses a longer one | `Descriptions` | gold lockstep `mp-blocks-fire-tail` (tick 48: `sign x=-28 y=65 z=-24`) |

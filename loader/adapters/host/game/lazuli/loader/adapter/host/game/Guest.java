@@ -14,6 +14,8 @@ final class Guest {
     final Connection connection;
     final String address;
     final ChunkView view;
+    /** Its send queues as the official server's ticks see them: the chunks in flight a move counts. */
+    final lazuli.loader.adapter.host.SendQueues queues = new lazuli.loader.adapter.host.SendQueues();
     String name = "?";
     long features;
     GuestPlayer player;
@@ -99,6 +101,9 @@ final class Guest {
             host.stats.sent(packet);
             if (!ghost) {
                 connection.send(packet);
+                if (packet.getId() != host.settings.packet) {
+                    queues.queued(packet.shouldDelay); // the side channel is no packet of the official server
+                }
             }
         }
     }

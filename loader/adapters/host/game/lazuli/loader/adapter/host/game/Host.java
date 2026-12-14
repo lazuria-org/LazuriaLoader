@@ -138,6 +138,9 @@ final class Host {
             g.endTick();
         }
         console.process();
+        for (Guest g : guests) {
+            g.queues.drain(); // the official writer woken in the tick runs once it is over (rule chunks.pacing)
+        }
         if (ticks >= stopAt) {
             finishStop();
         }

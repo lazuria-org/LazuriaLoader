@@ -5,10 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lazuli.loader.adapter.host.ChunkPacing;
-import lazuli.loader.hooks.b173.Access;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.LoadWorldChunkPacket;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -110,22 +108,13 @@ final class ChunkView implements ChunkPacing.Link {
     }
 
     /**
-     * The official chunk-data packets waiting in the guest's delayed queue: the host's side channel
-     * (block entity data, wide ids) waits there too but is no packet of the official server, so it does
-     * not count against the chunks in flight (rule {@code chunks.pacing}).
+     * The official packets waiting in the guest's delayed queue, in step with the host's ticks: the
+     * host's side channel waits there too but is no packet of the official server, and the real
+     * queue drains whenever the writer thread runs (rule {@code chunks.pacing}).
      */
     @Override
     public int waiting() {
-        int count = 0;
-        // the connection's writer thread takes from this queue under the connection's lock (rule chunks.pacing)
-        synchronized (Access.connection_lock(guest.connection)) {
-            for (Object o : (List<?>) Access.connection_delayed_send_queue(guest.connection)) {
-                if (((Packet) o).getId() != guest.host.settings.packet) {
-                    count++;
-                }
-            }
-        }
-        return count;
+        return guest.queues.delayed();
     }
 
     /** The chunk's full data and its block entities, in the queue chunk data shares. */

@@ -177,6 +177,25 @@ public final class HostTests {
         check(pacing.next(link) == null, "no chunk while four wait");
     }
 
+    public static void testTheChunksInFlightAreTheOfficialQueueAtTheTicksEnd() {
+        SendQueues queues = new SendQueues();
+        for (int i = 0; i < 3; i++) {
+            queues.queued(true);
+        }
+        queues.drain();
+        check(queues.delayed() == 3, "the warm-up holds chunk data: " + queues.delayed());
+        for (int i = 0; i < SendQueues.WARM_UP; i++) {
+            queues.queued(false);
+        }
+        queues.queued(true);
+        check(queues.delayed() == 4, "a tick's packets wait until it is over: " + queues.delayed());
+        queues.drain();
+        check(queues.delayed() == 0, "the writer drains both queues once the warm-up is over: " + queues.delayed());
+        queues.queued(true);
+        queues.queued(true);
+        check(queues.delayed() == 2, "the next tick counts only its own: " + queues.delayed());
+    }
+
     public static void testAChunkThatLeftTheSquareIsUnloadedAndNotSent() {
         ChunkPacing pacing = new ChunkPacing(1);
         FakeLink link = new FakeLink();

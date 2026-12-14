@@ -761,9 +761,6 @@ access connection.listener client
 access connection.send-queue client
   field net/minecraft/network/Connection#sendQueue
 
-access connection.delayed-send-queue client
-  field net/minecraft/network/Connection#delayedSendQueue
-
 access connection.lock client
   field net/minecraft/network/Connection#lock
 
