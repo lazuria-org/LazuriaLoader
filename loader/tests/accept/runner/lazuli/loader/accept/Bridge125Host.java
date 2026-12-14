@@ -8,26 +8,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.stream.Stream;
 
 /**
  * The 1.2.5 bridge on a Lazuli host: a dedicated host and one headless guest with the same 1.2.5 mods
- * ({@code args[0]}, Iron Chests and EnderStorage with CodeChickenCore), checked on what the guest sees.
+ * ({@code args[0]}), checked on what the guest sees.
  *
  * <ol>
  *   <li>The host makes its world and the guest joins once, so the host's save shows where the guest stands and
  *       the ground around it.
- *   <li>Both start again. The guest walks to a flat spot, places an iron chest east of it and opens it from the
- *       host's container, puts 8 cobblestone in, places an ender chest west of it, clicks the ender chest's middle
- *       dye button with an ink sac (the host changes its frequency) and opens it.
- *   <li>Checked: the guest opened both menus with the host's window ids, custom payloads crossed the side
- *       channel on the mods' channels, the guest's blocks and block entities are the host's, and the host keeps
- *       the cobblestone in the iron chest and a frequency other than 0 on the ender chest.
+ *   <li>Both start again. The guest walks to a flat spot and plays the scene ({@link Bridge125Scenes}): Iron
+ *       Chests and EnderStorage with CodeChickenCore ({@code scene=chests}, the default), or BuildCraft and
+ *       RedPower ({@code scene=machines}).
+ *   <li>Checked: the guest played to its end with the host's plan, the guest's blocks and block entities are the
+ *       host's, and the scene's own checks.
  * </ol>
  *
- * <p>Options: {@code iron=<block id>} (181), {@code ender=<block id>} (241). The player's 1.2.5 JAR is
+ * <p>Options: {@code scene=chests|machines}; {@code iron=<block id>} (181), {@code ender=<block id>} (241),
+ * {@code machine=<block id>} (152), {@code lamp=<block id>} (147). The player's 1.2.5 JAR is
  * {@code $LAZULI_CLIENT125}; the run's folder {@code $LAZULI_ACCEPT_RUN}, else
  * {@code target/loader/accept/bridge125-host}. Run through {@code MixedHostAcceptance.java bridge125-host}.
  */
@@ -41,8 +39,7 @@ public final class Bridge125Host {
     public static void main(Path root, String[] args) throws Exception {
         AcceptInputs in = new AcceptInputs(root);
         Path mods = Path.of(args[0]);
-        int iron = option(args, "iron", 181);
-        int ender = option(args, "ender", 241);
+        Bridge125Scenes play = Bridge125Scenes.of(args);
         String own = System.getenv("LAZULI_ACCEPT_RUN");
         Path run = own == null || own.isEmpty() ? root.resolve("target/loader/accept/bridge125-host") : Path.of(own);
         MixedHost.delete(run);
@@ -61,13 +58,13 @@ public final class Bridge125Host {
             at = survey(in, fixtures, host, guest, port);
             spot = Spot.find(in, host.game.resolve("saves/world"), at);
             System.out.println("bridge125 host: the guest stood at " + at[0] + " " + at[1] + " " + at[2] + "; " + spot);
-            scene(in, fixtures, host, guest, port, spot, iron, ender);
+            scene(in, fixtures, host, guest, port, spot, play);
         } finally {
             guest.stop();
             host.stop();
         }
         Bridge125Host check = new Bridge125Host();
-        check.check(in, host, guest, spot);
+        check.check(in, host, guest, spot, play);
         if (!check.failures.isEmpty()) {
             throw new AssertionError("bridge125 host, " + check.failures.size() + " failures (" + run + "):\n  "
                     + String.join("\n  ", check.failures));
@@ -112,17 +109,12 @@ public final class Bridge125Host {
 
     /** The second start: the guest's script around the spot. */
     private static void scene(AcceptInputs in, FixtureBuild fixtures, Peer host, Peer guest, int port, Spot s,
-            int iron, int ender) throws Exception {
+            Bridge125Scenes play) throws Exception {
         int g = s.ground;
-        String look = String.format(Locale.ROOT, "%.2f %.2f", 90.0, Math.toDegrees(Math.asin(0.6825
-                / Math.sqrt(4 + 0.6825 * 0.6825))));
-        guest.writeFile("script.txt", String.join("\n",
-                "200 hold " + iron, use(202, s.x + 2, g, s.z),
-                "230 hold 4", use(232, s.x + 2, g + 1, s.z), "250 clickitem 4 0 0 first", "260 click 0 0 0", "270 close",
-                "300 hold " + ender, use(302, s.x - 2, g, s.z),
-                "330 hold 351", "332 look " + look, use(340, s.x - 2, g + 1, s.z),
-                "360 select 8", use(362, s.x - 2, g + 1, s.z), "390 close",
-                "430 trace final", ""));
+        List<String> script = new ArrayList<>(play.script(s));
+        script.add("430 trace final");
+        script.add("");
+        guest.writeFile("script.txt", String.join("\n", script));
         String box = (s.x - 4) + "," + g + "," + (s.z - 4) + "," + (s.x + 4) + "," + (g + 3) + "," + (s.z + 4);
         startHost(in, host, List.of("-Dlazuli.loader.host.trace=" + host.dir.resolve("trace.txt"),
                 "-Dlazuli.loader.host.trace-box=" + box, "-Dlazuli.loader.host.trace-every=10"));
@@ -131,7 +123,7 @@ public final class Bridge125Host {
         guest.await("GUEST stands at", 300);
         // the host learns that the guest looks down a few ticks later; given before that, items fly off its feet
         Thread.sleep(3000);
-        for (String give : List.of(iron + " 1", "4 8", ender + " 1", "351 1")) {
+        for (String give : play.gives()) {
             host.console("give " + GUEST + " " + give);
         }
         guest.waitFor(300);
@@ -177,7 +169,7 @@ public final class Bridge125Host {
         }
     }
 
-    private void check(AcceptInputs in, Peer host, Peer guest, Spot s) throws Exception {
+    private void check(AcceptInputs in, Peer host, Peer guest, Spot s, Bridge125Scenes play) throws Exception {
         String hostLog = host.logText();
         String guestLog = guest.logText();
         Path loaderLog = guest.game.resolve("lazuli-loader.log");
@@ -190,11 +182,6 @@ public final class Bridge125Host {
                 System.out.println("bridge125 host: " + line.trim());
             }
         }
-        expect(guestLoader.contains("custom payloads from the host on channel IronChest"),
-                "Iron Chests' description payload reached the guest");
-        expect(guestLoader.contains("custom payloads from the host on channel EnderStorage"),
-                "EnderStorage's description payload reached the guest");
-        expect(count(guestLoader, "host menu ") >= 2, "the guest opened two menus from the host's containers");
         List<TraceRecord> hostTrace = TraceRecord.read(host.dir.resolve("trace.txt"));
         TraceRecord seen = TraceRecord.labelled(TraceRecord.read(guest.dir.resolve("trace.txt")), "final");
         TraceRecord truth = seen == null ? null : TraceRecord.nearest(hostTrace, seen.time(), GUEST);
@@ -205,15 +192,7 @@ public final class Bridge125Host {
             expect(seen.blockEntities().equals(truth.blockEntities()), "the guest sees the host's block entities: "
                     + seen.blockEntities() + " vs " + truth.blockEntities());
         }
-        Object chest = Spot.tile(in, host.game.resolve("saves/world"), s.x + 2, s.ground + 1, s.z);
-        Object enderChest = Spot.tile(in, host.game.resolve("saves/world"), s.x - 2, s.ground + 1, s.z);
-        System.out.println("bridge125 host: the host saved the iron chest " + chest);
-        System.out.println("bridge125 host: the host saved the ender chest " + enderChest);
-        expect(String.valueOf(chest).contains("Count=8") && String.valueOf(chest).contains("id=4"),
-                "the host's iron chest holds the guest's 8 cobblestone");
-        Object freq = enderChest instanceof Map ? ((Map<?, ?>) enderChest).get("freq") : null;
-        expect(freq instanceof Number && ((Number) freq).intValue() != 0,
-                "the guest's dye click gave the host's ender chest a frequency: " + freq);
+        play.check(in, host.game.resolve("saves/world"), guestLoader, s, this::expect);
     }
 
     private void expect(boolean condition, String what) {
@@ -222,11 +201,16 @@ public final class Bridge125Host {
         }
     }
 
-    private static int count(String text, String marker) {
-        return MixedHost.count(text, marker);
+    static String text(String[] args, String name, String fallback) {
+        for (String arg : args) {
+            if (arg.startsWith(name + "=")) {
+                return arg.substring(name.length() + 1);
+            }
+        }
+        return fallback;
     }
 
-    private static int option(String[] args, String name, int fallback) {
+    static int option(String[] args, String name, int fallback) {
         for (String arg : args) {
             if (arg.startsWith(name + "=")) {
                 return Integer.parseInt(arg.substring(name.length() + 1));
@@ -280,6 +264,14 @@ public final class Bridge125Host {
                 }
             }
             return -1;
+        }
+
+        static int block(AcceptInputs in, Path world, int x, int y, int z) throws Exception {
+            try (URLClassLoader kit = kit(in)) {
+                Class<?> type = kit.loadClass("lazuli.loader.tool.worldkit.Region");
+                Object region = type.getConstructor(Path.class).newInstance(world);
+                return (Integer) type.getMethod("block", int.class, int.class, int.class).invoke(region, x, y, z);
+            }
         }
 
         static Object tile(AcceptInputs in, Path world, int x, int y, int z) throws Exception {
