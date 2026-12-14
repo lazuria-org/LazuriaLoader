@@ -782,6 +782,13 @@ methods = [
     "task",
 ]
 
+[responsibility.reflect.agent-mods]
+owner = "jarmod"
+file = "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/JarModAgentAdapter.java"
+methods = [
+    "officialReflection",
+]
+
 [responsibility.side-frame.bounds]
 owner = "wire"
 file = "loader/core/src/lazuli/loader/core/net/SideFrame.java"

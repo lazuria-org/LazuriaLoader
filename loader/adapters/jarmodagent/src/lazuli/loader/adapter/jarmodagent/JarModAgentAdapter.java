@@ -130,9 +130,28 @@ public final class JarModAgentAdapter implements Adapter {
         for (Archive archive : claimed) {
             context.classPath().add(names.classPath(archive));
         }
+        officialReflection(context, claimed, names);
         TreeMap<String, byte[]> callback = new TreeMap<>();
         callback.put(AgentLibrary.CALLBACK, entry(agentJar, AgentLibrary.CALLBACK));
         context.classPath().add(context.derive("jarmodagent-callback.jar", callback));
+    }
+
+    /** Their own code names the game in official names, as a jar-mod's does (FrontViewMod's {@code Thread.target}). */
+    private static void officialReflection(AdapterContext context, List<Archive> claimed, Translation names) {
+        ClassTransform reflection = context.mappings().reflectionNames("official");
+        if (reflection == null) {
+            return;
+        }
+        Set<String> own = new java.util.TreeSet<>();
+        for (Archive archive : claimed) {
+            for (String entry : archive.entries()) {
+                if (entry.endsWith(".class")) {
+                    own.add(names.runtimeName(entry.substring(0, entry.length() - 6)));
+                }
+            }
+        }
+        context.transforms().register("reflection-names", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD,
+                own, reflection);
     }
 
     /** The archives a transformer or a target class is read from: the transform archives, then the jar-mods, last first. */
