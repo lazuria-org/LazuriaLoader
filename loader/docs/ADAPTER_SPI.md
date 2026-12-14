@@ -360,7 +360,8 @@ Lifecycle and game events share one bus. Ids are the event names of the hook-sur
 | `server.tick` | server: once per run-loop pass, before the ticks of that pass |
 | `client.started` | client: at the end of `Minecraft.init`, before the first frame |
 | `client.tick` | client: once per game tick, after the vanilla tick |
-| `worldgen.chunk-populate` | after a chunk's vanilla population (world, generator, chunk x, chunk z) |
+| `worldgen.chunk-populate` | server: after a chunk's vanilla population (world, generator, chunk x, chunk z) |
+| `worldgen.local-populate` | client: the same point in the client's own chunk cache (single player, a Lazuli host) |
 | `player.login` | server: after a player is added to the world at login |
 | `network.packet` | a packet whose id an adapter registered was received |
 

@@ -79,6 +79,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per game tick while a world is open; `false` ends the hook |
 | `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, the first mod's nonzero answer (site `item.fuel`) |
 | `BaseMod.takenFromFurnace(player, stack)` | each mod, from the furnace's output slot (site `item.smelted`) |
+| `BaseMod.generateSurface(world, random, x, z)`, `generateNether(...)` | each mod, once Beta populated a chunk of the overworld or the nether in single player or on a Lazuli host (site `worldgen.local-populate`), at the chunk's first block, with one random of the world seed and the chunk |
 | `BaseMod.onItemPickup(player, stack)` | each mod, once Beta's pickup of an item off the ground went through, before the player's pickup animation (`HandlerSites`) |
 | `BaseMod.takenFromCrafting(player, stack, grid)`, Forge's crafting handlers | each mod, then each handler, from the crafting slot (site `item.crafted`), with the grid of the open crafting table or of the player's inventory |
 | `ModLoader.registerPacketChannel(mod, channel)`, `BaseMod.receiveCustomPacket` | on a guest of a Lazuli host, each payload of the channel from the host ([Multiplayer](#multiplayer)); single player calls nothing, as ModLoader 1.2.5 calls it on a multiplayer connection only |
@@ -268,7 +269,7 @@ refused archive is translated.
 | `bridge125.side` | a 1.2.5 mod on a server | |
 | `bridge125.client-jar` | the mod reaches what only 1.2.5 has and the player's 1.2.5 JAR is missing or another file | `... from your own Minecraft 1.2.5 client JAR, which is not there: put Mojang's 1.2.5 client.jar at <path>` |
 
-An overridden callback or Forge hook is refused rather than ignored: a mod whose `generateSurface`
+An overridden callback or Forge hook is refused rather than ignored: a mod whose `keyboardEvent`
 or `getFlammability` never runs would load and quietly behave differently. Two refusals happen in
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).

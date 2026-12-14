@@ -35,7 +35,7 @@ public final class ModTranslation {
      * {@code serverConnect} and {@code serverDisconnect} are called on a guest of a Lazuli host.)
      */
     static final Set<String> UNBRIDGED_CALLBACKS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "dispenseEntity", "generateNether", "generateSurface", "keyboardEvent",
+            "dispenseEntity", "keyboardEvent",
             "onTickInGUI", "registerAnimation")));
 
     /** The translated entries, the archive's 1.2.5 mod classes, and the problems that refuse it. */

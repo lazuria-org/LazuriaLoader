@@ -46,6 +46,14 @@ public abstract class BaseMod implements lazuli.loader.adapter.bridge125.api.fml
             net.minecraft.item.ItemStack stack) {
     }
 
+    /** Adds the mod's features to a chunk of the overworld, at block {@code x z}, once its terrain is populated. */
+    public void generateSurface(net.minecraft.world.World world, java.util.Random random, int x, int z) {
+    }
+
+    /** Adds the mod's features to a chunk of the nether, at block {@code x z}. */
+    public void generateNether(net.minecraft.world.World world, java.util.Random random, int x, int z) {
+    }
+
     /** Told of each item a player picked up off the ground, with its stack, as ModLoader 1.2.5 tells it. */
     public void onItemPickup(net.minecraft.entity.mob.player.PlayerEntity player, net.minecraft.item.ItemStack stack) {
     }

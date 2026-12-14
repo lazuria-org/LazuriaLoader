@@ -42,6 +42,13 @@ site worldgen.chunk-populate server
   at after-invoke net/minecraft/world/chunk/ChunkSource#populateChunk(Lnet/minecraft/world/chunk/ChunkSource;II)V 0
   pass field world field generator arg 2 arg 3
 
+# the same point in the client's own chunk cache (single player and a Lazuli host)
+site worldgen.local-populate client
+  from basemod:GenerateSurface from basemod:GenerateNether
+  in net/minecraft/world/chunk/ChunkCache#populateChunk(Lnet/minecraft/world/chunk/ChunkSource;II)V
+  at after-invoke net/minecraft/world/chunk/ChunkSource#populateChunk(Lnet/minecraft/world/chunk/ChunkSource;II)V 0
+  pass field world field generator arg 2 arg 3
+
 # Players
 site player.login server
   from basemodmp:HandleLogin

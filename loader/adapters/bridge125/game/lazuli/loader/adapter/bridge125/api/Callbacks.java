@@ -107,6 +107,26 @@ public final class Callbacks {
         lazuli.loader.adapter.bridge125.api.forge.ForgeHooks.onTakenFromCrafting(crafter, (ItemStack) stack, grid);
     }
 
+    /**
+     * {@code worldgen.local-populate}: once Beta populated chunk {@code chunkX chunkZ}, each mod's
+     * {@code generateSurface} in the overworld or {@code generateNether} in the nether, at the chunk's
+     * first block, with one random of the world seed and the chunk shared in load order.
+     */
+    public static void populate(Object world, Object generator, int chunkX, int chunkZ) {
+        net.minecraft.world.World at = (net.minecraft.world.World) world;
+        java.util.Random random = new java.util.Random(at.getSeed());
+        long xSeed = random.nextLong() / 2L * 2L + 1L;
+        long zSeed = random.nextLong() / 2L * 2L + 1L;
+        random.setSeed((long) chunkX * xSeed + (long) chunkZ * zSeed ^ at.getSeed());
+        for (BaseMod mod : Mods.LOADED) {
+            if (at.dimension.id == -1) {
+                mod.generateNether(at, random, chunkX << 4, chunkZ << 4);
+            } else if (at.dimension.id == 0) {
+                mod.generateSurface(at, random, chunkX << 4, chunkZ << 4);
+            }
+        }
+    }
+
     /** A player picked an item up ({@code ForgeEvents.pickedUp}): each mod's {@code onItemPickup}. */
     public static void pickedUp(PlayerEntity player, ItemStack stack) {
         for (BaseMod mod : Mods.LOADED) {
