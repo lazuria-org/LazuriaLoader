@@ -103,6 +103,7 @@ final class Era125Members {
         // items drawn in passes, which Beta's item drawing asks (ItemModelSites, api/era/Layers)
         REDIRECTS.put("yr.c()Z", "Layers.layered");
         REDIRECTS.put("yr.getRenderPasses(I)I", "Layers.passes");
+        REDIRECTS.put("yr.getIconIndex(Laan;ILyw;Laan;I)I", "Layers.icon");
         // 1.2.5 members BuildCraft's core reaches: a compound's element, the game mode, the crafted
         // stack's callback, text and lighting of screens, a menu item's depth, a slot taken quietly
         REDIRECTS.put("ady.b(Ljava/lang/String;)Lgh;", "Nbts.get");

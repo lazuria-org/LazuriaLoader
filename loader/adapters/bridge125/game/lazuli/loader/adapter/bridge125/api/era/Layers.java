@@ -24,6 +24,8 @@ public final class Layers {
     private static final Overrides SPRITE = new Overrides("m_89388115", int.class, int.class);
     private static final Overrides PASSES = new Overrides("getRenderPasses", int.class);
     private static final Overrides COLOR = new Overrides("m_73217034", int.class, int.class);
+    private static final Overrides ICON = new Overrides("getIconIndex", ItemStack.class, int.class,
+            net.minecraft.entity.mob.player.PlayerEntity.class, ItemStack.class, int.class);
     private static int pass = -1;
 
     private Layers() {
@@ -89,6 +91,22 @@ public final class Layers {
 
     public static int colorSuper(Item item, int metadata, int pass) {
         return 0xFFFFFF;
+    }
+
+    /**
+     * A mod's call of Forge's {@code getIconIndex(stack, pass, player, using, useLeft)} (IC2's BuildCraft triggers):
+     * the item's override, else the stack's sprite, as Forge's default answers through {@code getIconIndex(stack)}.
+     */
+    public static int icon(Item item, ItemStack stack, int pass, net.minecraft.entity.mob.player.PlayerEntity player,
+            ItemStack using, int useLeft) {
+        Method own = ICON.of(item);
+        return own != null ? (Integer) Overrides.call(own, item, stack, pass, player, using, useLeft)
+                : iconSuper(item, stack, pass, player, using, useLeft);
+    }
+
+    public static int iconSuper(Item item, ItemStack stack, int pass, net.minecraft.entity.mob.player.PlayerEntity player,
+            ItemStack using, int useLeft) {
+        return stack.getSprite();
     }
 
     private static int passSprite(ItemStack stack) {

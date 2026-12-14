@@ -67,6 +67,29 @@ public final class Era125HarvestTests {
                 + calls);
     }
 
+    /** IC2's BuildCraft triggers call Forge's five-argument {@code getIconIndex}, which goes to the bridge. */
+    public static void testForgesFiveArgumentIconGoesToTheBridge() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "Trigger", null, "java/lang/Object", null);
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "icon", "(Laan;)I", null, null);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "aan", "a", "()Lyr;", false);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitInsn(Opcodes.ICONST_0);
+        m.visitInsn(Opcodes.ACONST_NULL);
+        m.visitInsn(Opcodes.ACONST_NULL);
+        m.visitInsn(Opcodes.ICONST_0);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "yr", "getIconIndex", "(Laan;ILyw;Laan;I)I", false);
+        m.visitInsn(Opcodes.IRETURN);
+        m.visitMaxs(0, 0);
+        w.visitEnd();
+        ModTranslation.Result result = translate(new TreeMap<>(Collections.singletonMap("Trigger.class",
+                w.toByteArray())));
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        check(calls(result, "Trigger", "icon").contains("Layers.icon"), "the call goes to Layers.icon: "
+                + calls(result, "Trigger", "icon"));
+    }
+
     /** The solid side, light and handler sites reach their helpers in each class they patch. */
     public static void testPatchesBetaSolidSidesLightAndHandlers() throws Exception {
         lazuli.loader.spi.Mappings mappings = Bridge125Tests.mappings("clientOfficial");
