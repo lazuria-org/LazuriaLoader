@@ -73,6 +73,8 @@ final class VanillaMembers {
         redirects.put("ho.a(Lnn;FFFFFF)V", "EntityModels.render");
         redirects.put("ho.l I", "EntityModels.textureWidth");
         redirects.put("ho.m I", "EntityModels.textureHeight");
+        // Forge's replaceable block in the way of a placement (PlacementSites, api/era/Blocks)
+        redirects.put("pb.isBlockReplaceable(Lxd;III)Z", "Blocks.replaceable");
         // Forge's item repair flag: Beta's crafting grid repairs nothing (api/era/Items)
         redirects.put("yr.setNoRepair()Lyr;", "Items.setNoRepair");
     }

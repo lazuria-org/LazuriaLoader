@@ -100,6 +100,33 @@ public final class Era125HarvestTests {
                 "Beta's solid side, light, render and handler sites ask the bridge: " + asked);
     }
 
+    /** {@code World.canPlace} reads the block in the way through {@code Blocks.placedOver}, and still verifies. */
+    public static void testBetaPlacementAsksWhetherTheBlockInTheWayIsReplaceable() throws Exception {
+        PlacementSites sites = new PlacementSites(Bridge125Tests.mappings("clientOfficial"));
+        java.util.Map<String, byte[]> patched = new TreeMap<>();
+        int asked = 0;
+        for (String target : sites.targets()) {
+            byte[] bytes = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+            patched.put(target + ".class", bytes);
+            for (MethodNode m : Bridge125Tests.fullNode(bytes).methods) {
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("placedOver")) {
+                        asked++;
+                    }
+                }
+            }
+        }
+        check(asked == 1, "World.canPlace asks Blocks.placedOver once: " + asked);
+        ClassLoader game = Bridge125Tests.client(patched);
+        for (String target : sites.targets()) {
+            try {
+                Class.forName(target.replace('/', '.'), true, game); // the patched class verifies
+            } catch (ExceptionInInitializerError windowless) {
+                // verified and linked
+            }
+        }
+    }
+
     public static void testPatchesBetaMiningAndTooltips() throws Exception {
         CallSites sites = new CallSites(Bridge125Tests.mappings("clientOfficial"));
         Set<String> asked = new TreeSet<>();

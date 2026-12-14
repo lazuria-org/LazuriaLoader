@@ -320,6 +320,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/LightSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ModTranslation.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/OverrideAdapters.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/PlacementSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/PlatformClasses.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Reach125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Redirects.java",

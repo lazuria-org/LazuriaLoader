@@ -21,10 +21,32 @@ public final class Blocks {
             int.class, int.class, int.class);
     private static final Overrides NORMAL_CUBE = new Overrides("isBlockNormalCube", World.class, int.class, int.class,
             int.class);
+    private static final Overrides REPLACEABLE = new Overrides("isBlockReplaceable", World.class, int.class,
+            int.class, int.class);
     private static final Overrides TILE_ENTITY = new Overrides("getTileEntity", int.class);
     private static final Overrides BLOCK_ENTITY = new Overrides("getBlockEntity", int.class);
 
     private Blocks() {
+    }
+
+    /**
+     * {@code World.canPlace}'s read of the block in the way: no block (0) where that block's class answers
+     * Forge's {@code isBlockReplaceable} with true, else its id.
+     */
+    public static int placedOver(World world, int x, int y, int z) {
+        int id = world.getBlock(x, y, z);
+        Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
+        return block != null && replaceable(block, world, x, y, z) ? 0 : id;
+    }
+
+    /** Forge's {@code Block.isBlockReplaceable(world, x, y, z)}: the block's override, else Forge's default, false. */
+    public static boolean replaceable(Block block, World world, int x, int y, int z) {
+        Method own = REPLACEABLE.of(block);
+        return own != null && (Boolean) Overrides.call(own, block, world, x, y, z);
+    }
+
+    public static boolean replaceableSuper(Block block, World world, int x, int y, int z) {
+        return false;
     }
 
     /** Forge's {@code World.isBlockSolidOnSide}: no block is solid nowhere, else the block answers. */

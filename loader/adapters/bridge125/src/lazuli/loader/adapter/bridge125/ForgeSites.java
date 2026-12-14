@@ -44,7 +44,9 @@ final class ForgeSites implements ClassTransform {
         // asked by Beta's light updates (LightSites)
         {"getLightValue(Lali;III)I", "pb"},
         // asked by Beta's placement and update of attached blocks (SolidSites)
-        {"isBlockSolidOnSide(Lxd;IIII)Z", "pb"}};
+        {"isBlockSolidOnSide(Lxd;IIII)Z", "pb"},
+        // asked by Beta's test of a place a block may go (PlacementSites)
+        {"isBlockReplaceable(Lxd;III)Z", "pb"}};
     private final String container;
     private final String interaction;
     private final String onAdded;
