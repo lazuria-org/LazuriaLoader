@@ -172,6 +172,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkReads.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassShape.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeMining.java",
@@ -183,6 +184,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Members.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderTiming.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ResourceNames.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StaticAccessors.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationBlocks.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationIds.java",
@@ -615,6 +617,14 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkReads.java"
 patterns = [
     "MangoBlockIds.blockId(",
+]
+
+[responsibility.textures.owner]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java"
+methods = [
+    "atlasSprite",
+    "patchManager",
 ]
 
 [responsibility.side-frame.bounds]

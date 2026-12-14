@@ -13,7 +13,7 @@ This page is the design and its state. Rules a change must keep are in bold.
 
 The resolver runs at launch, before Fabric starts and
 before the first game class loads. It reads every installed archive and
-produces one plan. It answers four questions:
+produces one plan. It answers five questions:
 
 | Table | Question it answers | Today |
 | --- | --- | --- |
@@ -21,6 +21,7 @@ produces one plan. It answers four questions:
 | Class ownership | Who changes each game class, and in which order | fixed order, below |
 | Rule authority | Who decides a contested rule for a block (hardness, harvest) | `StationBlocks` |
 | Dimensions and block storage | Who opens a saved dimension; which store holds block ids | `DimensionOwners`, `ChunkReads` |
+| Textures | Who draws into the terrain and item textures | `ClassicTextures` |
 
 **A launch with one ecosystem gets the identity plan: nothing moves.** Gold
 lockstep runs and MangoPack alone behave exactly as without the resolver.
@@ -204,6 +205,31 @@ its store (`ChunkReads`). Mango's `upperBlocks` stays empty in such a world.
 Not built: carrying a MangoPack world saved without StationAPI into
 StationAPI's store. Its high bytes are under Mango's own chunk tag, which
 StationAPI's conversion does not read.
+
+### Textures
+
+**With ModLoader and StationAPI installed, StationAPI's atlas owns the terrain
+and item textures.** StationAPI answers `/terrain.png` and `/gui/items.png`
+with its atlas and draws only the texture binders that name an atlas sprite.
+A classic binder (ModLoader's `ModTextureStatic` and `ModTextureAnimation`, a
+mod's own `TextureFX`) names none: it would size itself from the atlas as if it
+were the terrain image, and be drawn over the atlas's corner.
+
+Each class that extends the game's texture binder in a mod gets the name of
+the atlas sprite of its index (`ClassicTextures`): the terrain's sprite, or
+the items' when its image is 1. Where it measured the bound texture
+(`glGetTexLevelParameteri` for the width or height), it reads 16 tiles of that
+sprite's size, as it would read a texture pack's terrain. StationAPI then
+draws the binder into that sprite. A binder whose index the atlas has no
+sprite for (InfSprites numbers sprites past the game's 256) is not added to
+the texture manager: a `textures.owner` line names it, and it is never drawn
+into another sprite. A launch without ModLoader changes no binder.
+
+StationAPI asks its resource packs first for each texture pack resource, and
+refuses a path that is no resource name (Xie's `orange juice.png` has a
+space) with an exception. A path StationAPI cannot name is no resource of its
+packs, so with ModLoader installed it is asked as one they do not hold, and
+the texture pack serves it as before (`ResourceNames`).
 
 ### Class ownership
 

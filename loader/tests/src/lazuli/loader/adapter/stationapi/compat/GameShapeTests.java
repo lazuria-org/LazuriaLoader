@@ -110,6 +110,74 @@ public final class GameShapeTests {
                 "IF_ICMPGE", "RETURN")), "code " + ops(held));
     }
 
+    public static void testAClassicTextureBinderNamesItsAtlasSpriteAndMeasuresIt() {
+        ClassNode binder = node("ModTextureStatic", 0);
+        binder.superName = ClassicTextures.BINDER;
+        MethodNode init = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        for (int pname : new int[] {4096, 4097, 4098}) {
+            init.instructions.add(new IntInsnNode(Opcodes.SIPUSH, 3553));
+            init.instructions.add(new InsnNode(Opcodes.ICONST_0));
+            init.instructions.add(new IntInsnNode(Opcodes.SIPUSH, pname));
+            init.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "org/lwjgl/opengl/GL11",
+                    "glGetTexLevelParameteri", "(III)I", false));
+            init.instructions.add(new InsnNode(Opcodes.POP));
+        }
+        init.instructions.add(new InsnNode(Opcodes.RETURN));
+        binder.methods.add(init);
+        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
+        binder.accept(writer);
+        byte[] bytes = writer.toByteArray();
+        check(ClassicTextures.applies(bytes), "a binder subclass was not seen");
+        ClassNode out = new ClassNode();
+        new org.objectweb.asm.ClassReader(ClassicTextures.patch(bytes)).accept(out, 0);
+        check(out.interfaces.contains("net/modificationstation/stationapi/api/client/texture/binder/"
+                + "StaticReferenceProvider"), "interfaces " + out.interfaces);
+        List<String> code = ops(out.methods.get(0));
+        check(code.subList(0, 10).equals(Arrays.asList("SIPUSH", "ICONST_0", "SIPUSH", "ALOAD", "INVOKESTATIC level",
+                "POP", "SIPUSH", "ICONST_0", "SIPUSH", "ALOAD")) && code.get(14).equals("SIPUSH")
+                && code.get(15).equals("INVOKESTATIC glGetTexLevelParameteri"), "measures " + code);
+        check(ops(out.methods.get(1)).equals(Arrays.asList("ALOAD", "INVOKESTATIC sprite",
+                "CHECKCAST net/modificationstation/stationapi/api/client/texture/atlas/Atlas$Sprite", "ARETURN")),
+                "reference " + ops(out.methods.get(1)));
+        writer = new org.objectweb.asm.ClassWriter(0);
+        out.accept(writer);
+        check(ClassicTextures.patch(writer.toByteArray()) == null, "a binder naming its sprite was patched again");
+        ClassNode manager = node(ClassicTextures.MANAGER, 0);
+        MethodNode add = new MethodNode(Opcodes.ACC_PUBLIC, "m_15195964", "(L" + ClassicTextures.BINDER + ";)V", null,
+                null);
+        add.instructions.add(new InsnNode(Opcodes.RETURN));
+        manager.methods.add(add);
+        writer = new org.objectweb.asm.ClassWriter(0);
+        manager.accept(writer);
+        ClassNode guarded = new ClassNode();
+        new org.objectweb.asm.ClassReader(ClassicTextures.patchManager(writer.toByteArray())).accept(guarded, 0);
+        check(ops(guarded.methods.get(0)).equals(Arrays.asList("ALOAD", "INVOKESTATIC placed", "IFNE", "RETURN",
+                "RETURN")), "adding " + ops(guarded.methods.get(0)));
+    }
+
+    public static void testAPathStationApiCannotNameIsAskedAsOneItDoesNotHold() {
+        ClassNode pack = node("net/minecraft/unmapped/C_55615542", 0);
+        MethodNode stream = new MethodNode(Opcodes.ACC_PUBLIC, "m_26802260", "(Ljava/lang/String;)Ljava/io/InputStream;",
+                null, null);
+        stream.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        stream.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        stream.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        stream.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, pack.name,
+                "handler$zna001$station-resource-loader-v0$stationapi_getFromResourceManager",
+                "(Ljava/lang/String;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V", false));
+        stream.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        stream.instructions.add(new InsnNode(Opcodes.ARETURN));
+        pack.methods.add(stream);
+        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
+        pack.accept(writer);
+        ClassNode out = new ClassNode();
+        new org.objectweb.asm.ClassReader(ResourceNames.patch(writer.toByteArray())).accept(out, 0);
+        check(ops(out.methods.get(0)).equals(Arrays.asList("ALOAD", "ALOAD", "ACONST_NULL", "SWAP", "INVOKESTATIC named",
+                "SWAP", "INVOKESPECIAL handler$zna001$station-resource-loader-v0$stationapi_getFromResourceManager",
+                "ACONST_NULL", "ARETURN")), "asks " + ops(out.methods.get(0)));
+        check(ResourceNames.named("lazuli") == "lazuli", "a path without a slash was changed");
+    }
+
     private static ClassNode node(String name, int access) {
         ClassNode node = new ClassNode();
         node.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC | access, name, null, "java/lang/Object", null);
