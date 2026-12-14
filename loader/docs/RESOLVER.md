@@ -170,7 +170,11 @@ crash later.** At registration:
   free block number, a loop over the block table bounded by 255
   (CodeChickenCore's `getFreeBlockID`, RedPower's `Config.getBlockID`),
   searches the wide table, where a number whose item slot is held reads as
-  taken (`BlockSearches`, rule `ids.era125-search`). An item whose code asks a
+  taken (`BlockSearches`, rule `ids.era125-search`). Only the loop's own reads
+  do: RedPower's check of its configured number, before its search, reads the
+  game's table, where a number its own file claims (reserved by the plan)
+  read as taken and stopped a guest given the host's file ("BlockID 31584
+  occupied"). An item whose code asks a
   fixed number another ecosystem's item holds (BuildCraft's gates and pipe
   wires) gets the number `config/bridge-1.2.5.cfg` gave it, else the highest
   free one, saved there in Forge's item category as `<class>.<asked>`, which

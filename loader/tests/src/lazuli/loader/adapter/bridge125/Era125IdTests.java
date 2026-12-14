@@ -44,6 +44,9 @@ public final class Era125IdTests {
                     "Ids.searchTable")), "the upward search: " + calls(shared, "BlockSearch", "up"));
             check(calls(shared, "BlockSearch", "down").containsAll(java.util.Arrays.asList("Ids.searchTop",
                     "Ids.searchTable")), "the downward search: " + calls(shared, "BlockSearch", "down"));
+            check(calls(shared, "BlockSearch", "configured").contains("Ids.searchTable") && tableReads(shared,
+                    "configured") == 1, "the configured number's own read keeps the game's table, the search reads"
+                    + " the wide one: " + calls(shared, "BlockSearch", "configured"));
             check(calls(shared, "BlockSearch", "light").isEmpty(), "255 that bounds no loop stays: "
                     + calls(shared, "BlockSearch", "light"));
         } finally {
@@ -106,6 +109,18 @@ public final class Era125IdTests {
         loop(up, true);
         MethodVisitor down = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "down", "(I)I", null, null);
         loop(down, false);
+        // RedPower's getBlockID: the configured number's own read first, then the search at another local
+        MethodVisitor configured = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "configured", "(I)I", null,
+                null);
+        Label search = new Label();
+        configured.visitFieldInsn(Opcodes.GETSTATIC, "pb", "m", "[Lpb;");
+        configured.visitVarInsn(Opcodes.ILOAD, 0);
+        configured.visitInsn(Opcodes.AALOAD);
+        configured.visitJumpInsn(Opcodes.IFNONNULL, search);
+        configured.visitVarInsn(Opcodes.ILOAD, 0);
+        configured.visitInsn(Opcodes.IRETURN);
+        configured.visitLabel(search);
+        loop(configured, false);
         MethodVisitor light = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "light", "()I", null, null);
         light.visitFieldInsn(Opcodes.GETSTATIC, "pb", "m", "[Lpb;");
         light.visitInsn(Opcodes.ARRAYLENGTH);
@@ -173,6 +188,18 @@ public final class Era125IdTests {
         } else {
             System.setProperty(SHARED, before);
         }
+    }
+
+    /** The method's reads of a static array field (the game's block table, renamed). */
+    private static int tableReads(ModTranslation.Result result, String method) {
+        int n = 0;
+        for (MethodNode m : Bridge125Tests.fullNode(result.entries.get("BlockSearch.class")).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                n += m.name.equals(method) && insn.getOpcode() == Opcodes.GETSTATIC
+                        && ((org.objectweb.asm.tree.FieldInsnNode) insn).desc.startsWith("[") ? 1 : 0;
+            }
+        }
+        return n;
     }
 
     private static Set<String> calls(ModTranslation.Result result, String type, String method) {
