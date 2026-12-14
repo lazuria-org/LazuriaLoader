@@ -45,7 +45,7 @@ interface Bridge125Scenes {
     }
 
     /**
-     * An IC2 generator two blocks east of the spot and a BatBox east of it; the generator opened from the host's
+     * An IC2 generator a block east of the spot and a BatBox east of it, inside the flat ground the spot has; the generator opened from the host's
      * container and 8 coal put in its fuel slot. Checked on the host's save: the generator burns the coal and the
      * BatBox stores the energy it sends.
      */
@@ -53,9 +53,9 @@ interface Bridge125Scenes {
         @Override
         public List<String> script(Bridge125Host.Spot s) {
             int g = s.ground();
-            return List.of("200 hold " + generator, Bridge125Host.use(202, s.x() + 2, g, s.z()),
-                    "220 hold " + store, Bridge125Host.use(222, s.x() + 3, g, s.z()),
-                    "240 select 8", Bridge125Host.use(242, s.x() + 2, g + 1, s.z()),
+            return List.of("200 hold " + generator, Bridge125Host.use(202, s.x() + 1, g, s.z()),
+                    "220 hold " + store, Bridge125Host.use(222, s.x() + 2, g, s.z()),
+                    "240 select 8", Bridge125Host.use(242, s.x() + 1, g + 1, s.z()),
                     "260 clickitem 263 0 0 first", "270 click 1 0 0", "280 close");
         }
 
@@ -73,8 +73,8 @@ interface Bridge125Scenes {
         public void check(AcceptInputs in, Path world, String guestLoader, Bridge125Host.Spot s,
                 BiConsumer<Boolean, String> expect) throws Exception {
             expect.accept(guestLoader.contains("host menu ic2."), "the guest opened an IC2 menu from the host's container");
-            Object made = Bridge125Host.Spot.tile(in, world, s.x() + 2, s.ground() + 1, s.z());
-            Object kept = Bridge125Host.Spot.tile(in, world, s.x() + 3, s.ground() + 1, s.z());
+            Object made = Bridge125Host.Spot.tile(in, world, s.x() + 1, s.ground() + 1, s.z());
+            Object kept = Bridge125Host.Spot.tile(in, world, s.x() + 2, s.ground() + 1, s.z());
             System.out.println("bridge125 host: the host saved the generator " + made);
             System.out.println("bridge125 host: the host saved the BatBox " + kept);
             Object fuel = made instanceof Map ? ((Map<?, ?>) made).get("fuel") : null;

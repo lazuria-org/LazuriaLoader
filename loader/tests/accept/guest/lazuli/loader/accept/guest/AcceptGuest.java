@@ -34,6 +34,7 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
             if (++waiting == 40) {
                 interactionManager = new net.minecraft.client.SurvivalInteractionManager(this);
                 startGame(solo, solo, Long.getLong("accept.seed", 0L));
+                openScreen(null); // as the world list leaves the title screen: a screen left open pauses the world
             }
             return;
         }
@@ -178,9 +179,14 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         return cell == end ? new double[] {x, z} : new double[] {sx + cell / size - REACH + 0.5, sz + cell % size - REACH + 0.5};
     }
 
-    /** Whether the player, at its height, fits at the centre of the block column {@code x}, {@code z}. */
+    /**
+     * Whether the player, at its height, fits at the centre of the block column {@code x}, {@code z} with ground
+     * under it: a walk over a hole drops the player into it, out of the path's height.
+     */
     private boolean fits(int x, int z) {
-        return world.getCollisions(player, player.shape.moved(x + 0.5 - player.x, 0.0, z + 0.5 - player.z)).isEmpty();
+        net.minecraft.util.math.Box there = player.shape.moved(x + 0.5 - player.x, 0.0, z + 0.5 - player.z);
+        return world.getCollisions(player, there).isEmpty()
+                && !world.getCollisions(player, there.moved(0.0, -0.5, 0.0)).isEmpty();
     }
 
     /**
