@@ -11,14 +11,19 @@ import java.util.TreeMap;
 import lazuli.loader.core.archive.Jars;
 import lazuli.loader.spi.Archive;
 
-/** An archive read once into memory. */
+/**
+ * An archive read once into memory. Once the loader has started, the core releases the bytes
+ * ({@link #release}): a later read takes the entry from the file again.
+ */
 public final class ArchiveFile implements Archive {
     private final String fileName;
     private final Path path;
     private final String sha256;
     private final Origin origin;
     private final int order;
-    private final TreeMap<String, byte[]> entries;
+    private volatile TreeMap<String, byte[]> entries;
+    private final java.util.Set<String> present;
+    private java.util.zip.ZipFile file;
     private final List<String> names;
     private final List<String> stored;
     private final Archive source;
@@ -44,6 +49,7 @@ public final class ArchiveFile implements Archive {
         this.order = order;
         this.entries = entries;
         this.names = Collections.unmodifiableList(new ArrayList<>(entries.keySet()));
+        this.present = new java.util.HashSet<>(names);
         this.stored = Collections.unmodifiableList(Jars.ordered(entries, stored));
     }
 
@@ -98,21 +104,57 @@ public final class ArchiveFile implements Archive {
 
     @Override
     public boolean has(String entry) {
-        return entries.containsKey(entry);
+        return present.contains(entry);
     }
 
     @Override
     public byte[] read(String entry) throws IOException {
-        byte[] bytes = entries.get(entry);
+        TreeMap<String, byte[]> held = entries;
+        byte[] bytes = held != null ? held.get(entry) : present.contains(entry) ? fromFile(entry) : null;
         if (bytes == null) {
             throw new FileNotFoundException(fileName + "!" + entry);
         }
-        return bytes.clone();
+        return held != null ? bytes.clone() : bytes;
     }
 
-    /** The entry map itself, for the core's own remapping and packaging. */
+    /** The entry map itself, for the core's own remapping and packaging, before {@link #release}. */
     public TreeMap<String, byte[]> entryMap() {
-        return entries;
+        TreeMap<String, byte[]> held = entries;
+        if (held == null) {
+            throw new IllegalStateException(fileName + ": its entries were released when the loader started");
+        }
+        return held;
+    }
+
+    /**
+     * Drops the bytes held in memory when the archive's file is there to read them again: the loader
+     * no longer needs them once it has started, and a whole pack's archives would stay in the heap.
+     */
+    public void release() {
+        if (path != null && Files.isRegularFile(path)) {
+            entries = null;
+        }
+    }
+
+    /**
+     * One entry out of the archive's file, kept open for the next read (a transform library asks for
+     * class after class); the loader's own reader takes a file {@code java.util.zip} refuses.
+     */
+    private synchronized byte[] fromFile(String entry) throws IOException {
+        try {
+            if (file == null) {
+                file = new java.util.zip.ZipFile(path.toFile());
+            }
+            java.util.zip.ZipEntry found = file.getEntry(entry);
+            if (found != null && !found.isDirectory()) {
+                try (java.io.InputStream in = file.getInputStream(found)) {
+                    return Jars.drain(in);
+                }
+            }
+        } catch (java.util.zip.ZipException | IllegalArgumentException refused) {
+            return Jars.read(path).get(entry);
+        }
+        return Jars.read(path).get(entry);
     }
 
     @Override

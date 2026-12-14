@@ -73,6 +73,15 @@ final class SiteInjector {
         materialize();
         core.transformTable().seal();
         sealed = true;
+        // the class path is written: the archives' bytes leave the heap, a later read takes the file
+        for (lazuli.loader.core.discovery.ArchiveFile archive : core.archives()) {
+            archive.release();
+        }
+        for (Archive archive : core.pendingClassPath()) {
+            if (archive instanceof lazuli.loader.core.discovery.ArchiveFile) {
+                ((lazuli.loader.core.discovery.ArchiveFile) archive).release();
+            }
+        }
     }
 
     /**

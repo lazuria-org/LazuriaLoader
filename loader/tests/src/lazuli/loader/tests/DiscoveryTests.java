@@ -42,6 +42,31 @@ public final class DiscoveryTests {
         check(found.get(2).origin() == Archive.Origin.MODS, "mods origin");
     }
 
+    /** A released archive no longer holds its bytes and reads each entry from its file again. */
+    public static void testAReleasedArchiveReadsItsEntriesFromItsFile() throws Exception {
+        Path game = Files.createTempDirectory("lazuli-release");
+        Path jar = game.resolve("mod.zip");
+        TreeMap<String, byte[]> entries = new TreeMap<>();
+        entries.put("mod_A.class", new byte[] {1, 2, 3});
+        entries.put("a/b.png", new byte[] {4});
+        Jars.write(jar, entries);
+        ArchiveFile archive = ArchiveFile.open(jar, Archive.Origin.MODS, 0);
+        archive.release();
+        check(Arrays.equals(archive.read("mod_A.class"), new byte[] {1, 2, 3})
+                && Arrays.equals(archive.read("a/b.png"), new byte[] {4}), "the entries come from the file");
+        check(archive.has("a/b.png") && !archive.has("c.png") && archive.entries().size() == 2, "its names stay");
+        boolean refused = false;
+        try {
+            archive.entryMap();
+        } catch (IllegalStateException expected) {
+            refused = true;
+        }
+        check(refused, "its entry map is gone");
+        ArchiveFile memory = new ArchiveFile("m.zip", game.resolve("absent.zip"), "0", Archive.Origin.MODS, 0, entries);
+        memory.release();
+        check(memory.entryMap() == entries, "an archive without its file keeps its bytes");
+    }
+
     /**
      * A Fabric mod beside jar-mods runs the game under intermediary names: Fabric Loader remaps a mod's
      * intermediary names only in development, and under official names its first game class failed to load
