@@ -62,23 +62,35 @@ public final class PrivateFields {
         }
     }
 
+    /** What stands for a 1.2.5 field Beta lacks in {@link #getDeclaredFields}: a static {@code Void}, always null. */
+    private static final Void ABSENT = null;
+
     /**
      * A 1.2.5 mod's {@code type.getDeclaredFields()}: on a game class with a table, its 1.2.5 fields in
-     * 1.2.5's order, each the Beta field of the same meaning; those Beta has none of are left out, as a
-     * mod walks the array (an index into it is {@code getPrivateValue}'s, which keeps 1.2.5's).
+     * 1.2.5's order, each the Beta field of the same meaning. Where Beta has none stands the bridge's
+     * {@code ABSENT}, a static {@code Void} field that reads null, so a mod indexing the array (CodeChickenCore)
+     * finds 1.2.5's positions and a mod walking it (IC2, for a {@code File}) matches nothing there.
      */
     public static synchronized Field[] getDeclaredFields(Class<?> type) {
         List<String[]> fields = FIELDS.get(type.getName().replace('.', '/'));
         if (fields == null) {
             return type.getDeclaredFields();
         }
-        List<Field> out = new ArrayList<>();
-        for (int i = 0; i < fields.size(); i++) {
-            if (fields.get(i)[1] != null) {
-                out.add(field(type, i, null));
-            }
+        Field[] out = new Field[fields.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = fields.get(i)[1] == null ? absent() : field(type, i, null);
         }
-        return out.toArray(new Field[0]);
+        return out;
+    }
+
+    private static Field absent() {
+        try {
+            Field field = PrivateFields.class.getDeclaredField("ABSENT");
+            field.setAccessible(true);
+            return field;
+        } catch (NoSuchFieldException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     /** A 1.2.5 mod's {@code type.getDeclaredField(name)}: by its 1.2.5 name on a game class with a table. */

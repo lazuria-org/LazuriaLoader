@@ -26,6 +26,31 @@ public final class RenderFields {
         return (net.minecraft.client.render.texture.TextureManager) Access.world_renderer_textures(renderer);
     }
 
+    /** 1.2.5's {@code RenderBlocks.blockAccess}, {@code renderAllFaces}, {@code enableAO}: private on Beta. */
+    public static net.minecraft.world.WorldView world(BlockRenderer renderer) {
+        return (net.minecraft.world.WorldView) Access.block_renderer_world(renderer);
+    }
+
+    public static void world(BlockRenderer renderer, net.minecraft.world.WorldView world) {
+        Access.block_renderer_world_set(renderer, world);
+    }
+
+    public static boolean faceAlways(BlockRenderer renderer) {
+        return (Boolean) Access.block_renderer_face_always(renderer);
+    }
+
+    public static void faceAlways(BlockRenderer renderer, boolean always) {
+        Access.block_renderer_face_always_set(renderer, always);
+    }
+
+    public static boolean ambientOcclusion(BlockRenderer renderer) {
+        return (Boolean) Access.block_renderer_ambient_occlusion(renderer);
+    }
+
+    public static void ambientOcclusion(BlockRenderer renderer, boolean on) {
+        Access.block_renderer_ambient_occlusion_set(renderer, on);
+    }
+
     public static int north(BlockRenderer renderer) {
         return (Integer) Access.block_renderer_north(renderer);
     }

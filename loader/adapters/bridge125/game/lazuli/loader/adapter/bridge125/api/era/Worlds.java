@@ -96,6 +96,11 @@ public final class Worlds {
     }
 
     /** 1.2.5's {@code ChunkCoordIntPair.getCenterXPos()}: the block x at the chunk's middle. */
+    /** 1.2.5's {@code Minecraft.mcDataDir}: the game's folder, private on Beta. */
+    public static java.io.File gameDir(net.minecraft.client.Minecraft game) {
+        return (java.io.File) lazuli.loader.hooks.b173.Access.game_dir(game);
+    }
+
     public static int centerX(net.minecraft.util.math.ChunkPos chunk) {
         return (chunk.x << 4) + 8;
     }

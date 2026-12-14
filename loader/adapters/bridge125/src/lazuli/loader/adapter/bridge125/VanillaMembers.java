@@ -124,6 +124,13 @@ final class VanillaMembers {
         redirects.put("kw.onChunkUnload()V", "BlockEntities.chunkUnload");
         redirects.put("pb.isGenMineableReplaceable(Lxd;III)Z", "Blocks.genMineable");
         redirects.put("da.a F", "Items.miningSpeed");
+        // protected or public in 1.2.5, which a mod's subclass reads, private on Beta
+        redirects.put("gb.a Ltw;", "Screens.itemRenderer");
+        redirects.put("yu.b Lio;", "Screens.inventory");
+        redirects.put("vl.a Lali;", "RenderFields.world");
+        redirects.put("vl.f Z", "RenderFields.faceAlways");
+        redirects.put("vl.m Z", "RenderFields.ambientOcclusion");
+        redirects.put("net/minecraft/client/Minecraft.F Ljava/io/File;", "Worlds.gameDir");
         redirects.put("da.bV I", "Items.attackDamage");
     }
 }

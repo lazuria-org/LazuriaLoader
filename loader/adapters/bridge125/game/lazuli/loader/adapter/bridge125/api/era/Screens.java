@@ -29,6 +29,16 @@ public final class Screens {
         return (screen.height - (Integer) lazuli.loader.hooks.b173.Access.menu_screen_height(screen)) / 2;
     }
 
+    /** 1.2.5's {@code GuiContainer.itemRenderer}, which a mod's menu screen reads; private on Beta. */
+    public static ItemRenderer itemRenderer() {
+        return (ItemRenderer) lazuli.loader.hooks.b173.Access.menu_screen_item_renderer(null);
+    }
+
+    /** 1.2.5's {@code Slot.inventory}, which a mod's slot reads; private on Beta. */
+    public static net.minecraft.inventory.Inventory inventory(net.minecraft.inventory.slot.InventorySlot slot) {
+        return (net.minecraft.inventory.Inventory) lazuli.loader.hooks.b173.Access.slot_inventory(slot);
+    }
+
     public static void mouse(int mouseX, int mouseY) {
         x = mouseX;
         y = mouseY;

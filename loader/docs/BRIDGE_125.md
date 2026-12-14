@@ -340,7 +340,7 @@ the running game instead, because they depend on a value: a configured block id 
   missing, so a class built on it is refused. Potions, brewing stands and enchanting tables load
   (a mod's blueprints and recipes name them) but stop the game when one is drunk, thrown or opened.
   A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once.
-- **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, and so is a mod's own `Class.getDeclaredFields()` and `getDeclaredField(name)`, for the game classes the archive names as class constants (a field Beta lacks is left out of the array; `getPrivateValue` by index keeps 1.2.5's order); a game object's class reached only through `getClass()` is read with its Beta fields.
+- **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, and so is a mod's own `Class.getDeclaredFields()` and `getDeclaredField(name)`, for the game classes the archive names as class constants (the array keeps 1.2.5's positions; a field Beta lacks is a static `Void` field of the bridge that reads null); a game object's class reached only through `getClass()` is read with its Beta fields.
 - **Multiplayer is a Lazuli host's.** Beta's own server does not load 1.2.5 mods, and a 1.2.5
   mod on a client that joins Beta's server is told of no connection and receives no packets.
   Forge's own network id packets (`NetworkMod.onPacketData(connection, id, data)`) and ModLoader's

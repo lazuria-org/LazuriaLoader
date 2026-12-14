@@ -866,6 +866,24 @@ access menu-screen.width client
 access menu-screen.height client
   field net/minecraft/client/gui/screen/inventory/menu/InventoryMenuScreen#backgroundHeight
 
+# Fields 1.2.5 keeps protected or public that its subclasses read, private on Beta (bridge125 api/era/Screens,
+# RenderFields, Worlds): a menu screen's item renderer, the block renderer's world and flags, the game's
+# folder; a slot's inventory reads slot.inventory above
+access menu-screen.item-renderer client
+  field net/minecraft/client/gui/screen/inventory/menu/InventoryMenuScreen#itemRenderer
+
+access block-renderer.world client
+  field net/minecraft/client/render/block/BlockRenderer#world
+
+access block-renderer.face-always client
+  field net/minecraft/client/render/block/BlockRenderer#renderFaceAlways
+
+access block-renderer.ambient-occlusion client
+  field net/minecraft/client/render/block/BlockRenderer#ambientOcclusion
+
+access game.dir client
+  field net/minecraft/client/Minecraft#gameDir
+
 # A 1.2.5 tool's mining speed and damage, which its subclass sets, private on Beta (bridge125 api/era/Items)
 access tool.mining-speed client
   field net/minecraft/item/ToolItem#miningSpeed
