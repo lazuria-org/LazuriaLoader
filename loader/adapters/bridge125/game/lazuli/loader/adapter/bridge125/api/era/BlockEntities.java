@@ -48,9 +48,30 @@ public final class BlockEntities {
         }
     }
 
+    private static final Overrides CHUNK_UNLOAD = new Overrides("onChunkUnload");
+
+    /**
+     * Forge's {@code TileEntity.onChunkUnload()}: the block entity's override, which Forge calls for each
+     * block entity of a chunk as the chunk unloads ({@code ForgeEvents.chunkUnloaded}); Forge's default does nothing.
+     */
+    public static void chunkUnload(BlockEntity entity) {
+        java.lang.reflect.Method own = CHUNK_UNLOAD.of(entity);
+        if (own != null) {
+            Overrides.call(own, entity);
+        }
+    }
+
+    public static void chunkUnloadSuper(BlockEntity entity) {
+    }
+
     /** 1.2.5's {@code TileEntityFurnace.getItemBurnTime(stack)}, private on Beta: Beta's burn time, mods' fuel too. */
     public static int fuelTime(net.minecraft.block.entity.FurnaceBlockEntity furnace,
             net.minecraft.item.ItemStack stack) {
         return stack == null ? 0 : (Integer) lazuli.loader.hooks.b173.Access.furnace_fuel_time(furnace, stack);
+    }
+
+    /** The same called statically, as Forge 1.2.5's furnace has it (IC2's generators ask it). */
+    public static int fuelTime(net.minecraft.item.ItemStack stack) {
+        return fuelTime(new net.minecraft.block.entity.FurnaceBlockEntity(), stack);
     }
 }

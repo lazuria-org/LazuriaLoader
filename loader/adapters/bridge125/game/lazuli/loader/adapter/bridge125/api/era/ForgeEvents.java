@@ -119,6 +119,7 @@ public final class ForgeEvents {
         for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
             handler.onWorldLoad((World) world);
         }
+        lazuli.loader.adapter.bridge125.api.fml.common.FMLCommonHandler.instance().worldLoaded(world);
     }
 
     /** {@code world.saved}: the world has saved. */
@@ -136,9 +137,37 @@ public final class ForgeEvents {
         }
     }
 
-    /** {@code WorldChunk.unload}: a chunk leaves its world. */
+    /**
+     * A dispenser's choice of the stack it throws ({@code DispenserBlock.dispense}, {@code CallSites}): each
+     * mod's ModLoader {@code dispenseEntity} is asked first, from the place and toward the side Beta throws
+     * from. When one threw the stack itself, the dispenser smokes as after a throw and throws nothing; Beta
+     * then clicks as an empty dispenser does, where ModLoader's is silent.
+     */
+    public static net.minecraft.item.ItemStack dispense(net.minecraft.block.entity.DispenserBlockEntity dispenser,
+            World world, int x, int y, int z) {
+        net.minecraft.item.ItemStack stack = dispenser.pickNonEmptySlot();
+        if (stack == null) {
+            return null;
+        }
+        int facing = world.getBlockMetadata(x, y, z);
+        int dx = facing == 5 ? 1 : facing == 4 || facing < 2 ? -1 : 0;
+        int dz = facing == 3 ? 1 : facing == 2 ? -1 : 0;
+        for (lazuli.loader.adapter.bridge125.api.BaseMod mod : lazuli.loader.adapter.bridge125.api.ModLoader
+                .getLoadedMods()) {
+            if (mod.dispenseEntity(world, x + dx * 0.6 + 0.5, y + 0.5, z + dz * 0.6 + 0.5, dx, dz, stack)) {
+                world.doEvent(2000, x, y, z, dx + 1 + (dz + 1) * 3);
+                return null;
+            }
+        }
+        return stack;
+    }
+
+    /** {@code WorldChunk.unload}: a chunk leaves its world; each of its block entities is told first, as Forge tells them. */
     public static void chunkUnloaded(WorldChunk chunk) {
         World world = (World) Access.chunk_world(chunk);
+        for (Object entity : new java.util.ArrayList<Object>(chunk.blockEntities.values())) {
+            BlockEntities.chunkUnload((net.minecraft.block.entity.BlockEntity) entity);
+        }
         for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
             handler.onChunkUnload(world, chunk);
         }

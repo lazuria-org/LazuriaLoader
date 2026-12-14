@@ -112,6 +112,35 @@ public final class Blocks {
         return dy != 0 ? (dy > 0 ? 1 : 0) : dz != 0 ? (dz > 0 ? 3 : 2) : dx > 0 ? 5 : 4;
     }
 
+    /**
+     * Forge's {@code World.isBlockNormalCube(x, y, z)}, asked first by Beta's {@code World.isSolidBlock}
+     * ({@code PlacementSites}): 1 or 0 for a block whose class overrides {@code isBlockNormalCube}, else -1,
+     * which leaves the answer to Beta.
+     */
+    public static int normalCube(World world, int x, int y, int z) {
+        int id = world.getBlock(x, y, z);
+        Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
+        Method own = block == null ? null : NORMAL_CUBE.of(block);
+        return own == null ? -1 : (Boolean) Overrides.call(own, block, world, x, y, z) ? 1 : 0;
+    }
+
+    private static final Overrides GEN_MINEABLE = new Overrides("isGenMineableReplaceable", World.class, int.class,
+            int.class, int.class);
+
+    /**
+     * Forge's {@code Block.isGenMineableReplaceable(world, x, y, z)}, whether an ore vein may replace the
+     * block: the block's override, else Forge's default, stone only, as Beta's ore veins replace.
+     */
+    public static boolean genMineable(Block block, World world, int x, int y, int z) {
+        Method own = GEN_MINEABLE.of(block);
+        return own != null ? (Boolean) Overrides.call(own, block, world, x, y, z)
+                : genMineableSuper(block, world, x, y, z);
+    }
+
+    public static boolean genMineableSuper(Block block, World world, int x, int y, int z) {
+        return block.id == Block.STONE.id;
+    }
+
     /** Forge's default: the block is a normal cube there. */
     public static boolean solidOnSideSuper(Block block, World world, int x, int y, int z, int side) {
         Method own = NORMAL_CUBE.of(block);
@@ -214,6 +243,27 @@ public final class Blocks {
 
     /** {@code onAdded}'s block entity: the one for the metadata at the place. */
     public static BlockEntity placed(BlockWithBlockEntity block, World world, int x, int y, int z) {
+        MADE.set(Boolean.TRUE);
         return blockEntity(block, world.getBlockMetadata(x, y, z));
+    }
+
+    /** Whether Beta's {@code onAdded} made a block entity since {@link #chunkAdded} asked. */
+    private static final ThreadLocal<Boolean> MADE = new ThreadLocal<>();
+
+    /**
+     * A chunk asked for the missing block entity of a block with one: Beta asks the block's {@code onAdded};
+     * where a mod block's own {@code onAdded} makes none, the block entity is made as Forge's chunk makes it,
+     * through {@code getBlockEntity(metadata)}.
+     */
+    public static void chunkAdded(BlockWithBlockEntity block, World world, int x, int y, int z) {
+        MADE.set(Boolean.FALSE);
+        block.onAdded(world, x, y, z);
+        if (!MADE.get() && BLOCK_ENTITY.of(block) != null) {
+            BlockEntity entity = placed(block, world, x, y, z);
+            if (entity != null) {
+                world.setBlockEntity(x, y, z, entity);
+            }
+        }
+        MADE.remove();
     }
 }

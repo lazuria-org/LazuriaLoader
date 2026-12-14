@@ -75,13 +75,27 @@ public final class Drops {
         }
     }
 
-    /** Single player's removal of a mined block (Beta's {@code world.setBlock(x, y, z, 0)}). */
+    /**
+     * Single player's removal of a mined block (Beta's {@code world.setBlock(x, y, z, 0)}). The held item's
+     * Forge {@code onBlockStartBreak(stack, x, y, z, player)} is asked first: true keeps the block, as Forge
+     * stops the break there (Beta has played the break's particles and sound by then).
+     */
     public static boolean removed(World world, int x, int y, int z, int id) {
         Block block = Block.BY_ID[world.getBlock(x, y, z)];
         PlayerEntity player = ModLoader.getMinecraftInstance().player;
-        return block != null && id == 0 && player != null ? removeByPlayer(block, world, player, x, y, z)
-                : world.setBlock(x, y, z, id);
+        if (block == null || id != 0 || player == null) {
+            return world.setBlock(x, y, z, id);
+        }
+        ItemStack held = player.getItemInHand();
+        Method start = held == null || held.getItem() == null ? null : START_BREAK.of(held.getItem());
+        if (start != null && (Boolean) Overrides.call(start, held.getItem(), held, x, y, z, player)) {
+            return false;
+        }
+        return removeByPlayer(block, world, player, x, y, z);
     }
+
+    private static final Overrides START_BREAK = new Overrides("onBlockStartBreak", ItemStack.class, int.class,
+            int.class, int.class, PlayerEntity.class);
 
     /** A block's {@code removeBlockByPlayer(world, player, x, y, z)}: its override, else the block is set to air. */
     public static boolean removeByPlayer(Block block, World world, PlayerEntity player, int x, int y, int z) {

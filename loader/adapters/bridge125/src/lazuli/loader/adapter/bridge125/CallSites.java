@@ -17,8 +17,8 @@ import org.objectweb.asm.Opcodes;
  * Game calls Beta's code makes where Forge 1.2.5's patched code asks a Forge hook, sent to a bridge
  * helper instead, as a {@code PATCH} registered only while 1.2.5 mods are installed. Each site names
  * the game method it patches and the call in it; the call becomes a static call of the helper with
- * the receiver first, its own arguments, then the method's arguments or the block metadata the method
- * read last ({@code meta}):
+ * the receiver first, its own arguments, then the method's arguments (by local, {@code a<n>} for an
+ * object) or the block metadata the method read last ({@code meta}):
  *
  * <ul>
  *   <li>single player's mining speed and drop test ({@code SurvivalInteractionManager}) ask
@@ -31,7 +31,12 @@ import org.objectweb.asm.Opcodes;
  *   <li>a dropped item's and a held item's sprite come from {@code api/era/Layers}, the pass's sprite
  *       while a 1.2.5 item is drawn in passes;
  *   <li>the path finder's test of a block's material asks {@code api/era/Mobs} whether a 1.2.5 block
- *       lets a mob walk through it ({@code getBlocksMovement}: an open fence gate does).
+ *       lets a mob walk through it ({@code getBlocksMovement}: an open fence gate does);
+ *   <li>a dispenser takes the stack it throws through {@code api/era/ForgeEvents.dispense}, which asks
+ *       the mods' ModLoader {@code dispenseEntity} first;
+ *   <li>a chunk asked for a missing block entity calls the block's {@code onAdded} through
+ *       {@code api/era/Blocks.chunkAdded}, which makes it through the mod block's
+ *       {@code getBlockEntity(metadata)} when the block's own {@code onAdded} makes none, as Forge's chunk does.
  * </ul>
  */
 final class CallSites implements ClassTransform {
@@ -73,6 +78,13 @@ final class CallSites implements ClassTransform {
         String material = U + "C_89604096";
         site(finder, finder, "m_23042962", "(L" + U + "C_42232651;IIIL" + U + "C_03498964;)I", material, "m_99009358",
                 "()Z", "Mobs", "blocked", "(L" + material + ";IIII)Z", "6 7 8 9");
+        String dispenser = U + "C_63102660";
+        site(U + "C_75648698", U + "C_75648698", "m_94478966", "(" + WORLD + "IIILjava/util/Random;)V", dispenser,
+                "m_55480268", "()L" + U + "C_88708284;", "ForgeEvents", "dispense",
+                "(L" + dispenser + ";" + WORLD + "III)L" + U + "C_88708284;", "a1 2 3 4");
+        String withEntity = U + "C_73452336";
+        site(U + "C_14917579", U + "C_14917579", "m_88099179", "(III)L" + U + "C_40735137;", withEntity + "@" + U + "C_81592558", "m_69334720",
+                "(" + WORLD + "III)V", "Blocks", "chunkAdded", "(L" + withEntity + ";" + WORLD + "III)V", "");
         String stack = "L" + U + "C_88708284;";
         site(U + "C_84615110", U + "C_84615110", "m_23040289", "(L" + U + "C_06774341;DDDFF)V", U + "C_88708284",
                 "m_98662398", "()I", "Layers", "sprite", "(" + stack + ")I", "");
@@ -153,6 +165,8 @@ final class CallSites implements ClassTransform {
                                     throw new IllegalStateException("1.2.5 bridge: no metadata read before " + member);
                                 }
                                 super.visitVarInsn(Opcodes.ILOAD, meta);
+                            } else if (load.startsWith("a")) {
+                                super.visitVarInsn(Opcodes.ALOAD, Integer.parseInt(load.substring(1)));
                             } else if (!load.isEmpty()) {
                                 super.visitVarInsn(Opcodes.ILOAD, Integer.parseInt(load));
                             }
@@ -166,7 +180,7 @@ final class CallSites implements ClassTransform {
 
             @Override
             public void visitMaxs(int stackSize, int locals) {
-                super.visitMaxs(stackSize + 3, locals);
+                super.visitMaxs(stackSize + 4, locals);
             }
         };
     }

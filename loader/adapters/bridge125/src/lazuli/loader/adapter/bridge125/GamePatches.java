@@ -47,6 +47,8 @@ final class GamePatches {
         patch(context, "forge-furnace-sites", furnace.targets(), furnace);
         MobSites mobs = new MobSites(m);
         patch(context, "mob-health-sites", mobs.targets(), mobs);
+        PlayerSites players = new PlayerSites(m);
+        patch(context, "forge-player-sites", players.targets(), players);
     }
 
     private static void patch(AdapterContext context, String id, Set<String> targets, ClassTransform transform) {

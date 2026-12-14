@@ -48,14 +48,15 @@ final class OverrideAdapters {
      * 1.2.5 methods (declaring class, name, descriptor) whose override Beta never needs: 1.2.5 calls
      * them only for what Beta lacks: an inventory's item on closing (1.2.5 asks its own crafting
      * grids only), an item's rarity colour, enchantment glint, enchantability and whether its tag
-     * goes to multiplayer clients, a block's colour (1.2.5 draws only a lily pad with it), and the
+     * goes to multiplayer clients, a block's colour (1.2.5 draws only a lily pad with it), a block's silk
+     * touch drop (Beta has no enchanting), and the
      * length and animation of a timed item use (Beta uses an item at once: {@code api/era/Players}),
      * and a slot's crafted count and crafting callback, which 1.2.5 calls from its own result slots
      * and from {@code onSlotChange} only (a mod that calls that is refused for it).
      */
     private static final Set<String> UNUSED = new HashSet<>(Arrays.asList("io.b(I)Laan;", "yr.f(Laan;)Lfo;",
             "yr.e(Laan;)Z", "yr.b()I", "yr.k()Z", "pb.i()I", "yr.b(Laan;)I", "yr.c(Laan;)Laaq;", "yu.c(Laan;)V",
-            "yu.a(Laan;I)V"));
+            "yu.a(Laan;I)V", "pb.b(I)Laan;"));
 
     /**
      * 1.2.5 methods whose override the bridge's helper calls by name: {@code IInventory.openChest},

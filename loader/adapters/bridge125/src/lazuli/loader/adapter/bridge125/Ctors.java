@@ -15,7 +15,10 @@ import org.objectweb.asm.Opcodes;
  *   <li>{@code ItemFood(id, heal, saturation, wolfFood)}: Beta's {@code (id, heal, wolfFood)}; Beta
  *       has no hunger, so no saturation ({@code Items.saturation});
  *   <li>{@code ItemSeeds(id, crop, soil)}: Beta's {@code (id, crop)}, whose seeds go on farmland only;
- *       another soil stops the game ({@code Items.seedSoil});
+ *       seeds for another soil are kept with their crop and soil ({@code Items.seedSoil}, {@code seeded}),
+ *       which Beta's seeds then plant on ({@code PlacementSites});
+ *   <li>{@code ItemArmor(id, material, sprite, slot)}: Beta's {@code (id, material, sprite, slot)}, whose
+ *       material is a number ({@code Items.armorMaterial});
  *   <li>{@code ChunkPosition(vec)}: Beta's {@code (x, y, z)}, each the vector's coordinate rounded
  *       down, as 1.2.5 rounds it ({@code Worlds.floorX}, {@code floorY}, {@code floorZ});
  *   <li>an NBT element's {@code (name, value)} and {@code (name)}: Beta's {@code (value)} and
@@ -29,8 +32,9 @@ final class Ctors {
 
     static {
         SHAPES.put("amm(IIFZ)V", new String[] {"(IIZ)V", "Items.saturation(F)V", "under"});
-        SHAPES.put("mt(III)V", new String[] {"(II)V", "Items.seedSoil(I)V", "top"});
+        SHAPES.put("mt(III)V", new String[] {"(II)V", "Items.seedSoil(II)V", "seeds"});
         SHAPES.put("qo(Lbo;)V", new String[] {"(III)V", "Worlds.floorX(Lbo;)I", "vector"});
+        SHAPES.put("ql(ILcg;II)V", new String[] {"(IIII)V", "Items.armorMaterial(Ljava/lang/Object;)I", "third"});
         String[][] named = {{"ahl", "D", "wide"}, {"adb", "J", "wide"}, {"m", "F", "under"}, {"afn", "I", "under"},
             {"mf", "B", "under"}, {"ow", "S", "under"}, {"zl", "[B", "under"}, {"ald", "Ljava/lang/String;", "under"}};
         for (String[] row : named) {
@@ -70,6 +74,20 @@ final class Ctors {
             out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], axis + "Z", helper[2], false);
             return helper[3];
         }
+        if (kind.equals("third")) { // id, material, sprite, slot: the material, third from the top, becomes a number
+            out.visitInsn(Opcodes.DUP2_X1);
+            out.visitInsn(Opcodes.POP2);
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1], helper[2], false);
+            out.visitInsn(Opcodes.DUP_X2);
+            out.visitInsn(Opcodes.POP);
+            return helper[3];
+        }
+        if (kind.equals("seeds")) { // id, crop, soil: the helper keeps crop and soil, Beta takes id and crop
+            out.visitInsn(Opcodes.DUP2);
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1], helper[2], false);
+            out.visitInsn(Opcodes.POP);
+            return helper[3];
+        }
         if (kind.equals("under")) {
             out.visitInsn(Opcodes.SWAP);
         } else if (kind.equals("wide")) {
@@ -80,8 +98,16 @@ final class Ctors {
         return helper[3];
     }
 
-    /** After the Beta constructor of a named NBT element, sets the name the helper took on it. */
+    /**
+     * After the Beta constructor of a named NBT element, sets the name the helper took on it; after
+     * seeds', binds the soil the helper took to them.
+     */
     static void after(MethodVisitor out, String owner, String desc) {
+        if (SHAPES.get(owner + desc)[2].equals("seeds")) {
+            out.visitInsn(Opcodes.DUP);
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Items", "seeded", "(Ljava/lang/Object;)V",
+                    false);
+        }
         if (SHAPES.get(owner + desc)[1].startsWith("Nbts.name(")) {
             out.visitInsn(Opcodes.DUP);
             out.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Nbts", "named", "(Lgh;)V", false);

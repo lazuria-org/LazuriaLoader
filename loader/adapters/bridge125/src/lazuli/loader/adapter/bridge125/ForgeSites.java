@@ -45,8 +45,10 @@ final class ForgeSites implements ClassTransform {
         {"getLightValue(Lali;III)I", "pb"},
         // asked by Beta's placement and update of attached blocks (SolidSites)
         {"isBlockSolidOnSide(Lxd;IIII)Z", "pb"},
-        // asked by Beta's test of a place a block may go (PlacementSites)
-        {"isBlockReplaceable(Lxd;III)Z", "pb"}};
+        // asked by Beta's test of a place a block may go and of a normal cube there (PlacementSites)
+        {"isBlockReplaceable(Lxd;III)Z", "pb"}, {"isBlockNormalCube(Lxd;III)Z", "pb"},
+        // asked by a chunk's unload (HandlerSites) and before a mined block breaks (CallSites)
+        {"onChunkUnload()V", "kw"}, {"onBlockStartBreak(Laan;IIILyw;)Z", "yr"}};
     private final String container;
     private final String interaction;
     private final String onAdded;
