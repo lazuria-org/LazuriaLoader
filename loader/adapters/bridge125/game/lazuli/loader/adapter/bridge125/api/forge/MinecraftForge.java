@@ -4,7 +4,10 @@ import java.util.Hashtable;
 import java.util.LinkedList;
 import java.util.List;
 import lazuli.loader.adapter.bridge125.api.BaseMod;
+import lazuli.loader.adapter.bridge125.api.era.Harvest;
 import lazuli.loader.adapter.bridge125.api.forge.oredict.OreDictionary;
+import net.minecraft.block.Block;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 /**
@@ -68,5 +71,37 @@ public class MinecraftForge {
 
     public static void registerConnectionHandler(IConnectionHandler handler) {
         CONNECTION_HANDLERS.add(handler);
+    }
+
+    /** An item's tool class and harvest level ({@code "pickaxe"}, {@code "shovel"}, {@code "axe"}, or a mod's). */
+    public static void setToolClass(Item item, String toolClass, int level) {
+        Harvest.setToolClass(item, toolClass, level);
+    }
+
+    /** The level of a tool class the block needs at a metadata value, and that class mines it fast. */
+    public static void setBlockHarvestLevel(Block block, int metadata, String toolClass, int level) {
+        Harvest.setLevel(block, metadata, toolClass, level);
+    }
+
+    /** {@link #setBlockHarvestLevel(Block, int, String, int)} for each of the 16 metadata values. */
+    public static void setBlockHarvestLevel(Block block, String toolClass, int level) {
+        for (int metadata = 0; metadata < 16; metadata++) {
+            setBlockHarvestLevel(block, metadata, toolClass, level);
+        }
+    }
+
+    public static void removeBlockEffectiveness(Block block, int metadata, String toolClass) {
+        Harvest.removeEffectiveness(block, metadata, toolClass);
+    }
+
+    public static void removeBlockEffectiveness(Block block, String toolClass) {
+        for (int metadata = 0; metadata < 16; metadata++) {
+            removeBlockEffectiveness(block, metadata, toolClass);
+        }
+    }
+
+    /** Told of each stack taken from a crafting grid ({@link ForgeHooks#onTakenFromCrafting}). */
+    public static void registerCraftingHandler(ICraftingHandler handler) {
+        ForgeHooks.CRAFTING_HANDLERS.add(handler);
     }
 }

@@ -829,3 +829,12 @@ access block-entity-renderers client
 
 access minecraft.timer client
   field net/minecraft/client/Minecraft#timer
+
+access tool.effective-blocks client
+  field net/minecraft/item/ToolItem#effectiveBlocks
+
+access furnace.fuel-time client
+  virtual net/minecraft/block/entity/FurnaceBlockEntity#getFuelTime(Lnet/minecraft/item/ItemStack;)I
+
+access entity-renderers client
+  field net/minecraft/client/render/entity/EntityRenderDispatcher#renderers

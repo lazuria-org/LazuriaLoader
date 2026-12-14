@@ -80,7 +80,7 @@ public final class Blocks {
     }
 
     public static void dropItemsSuper(Block block, World world, int x, int y, int z, int metadata, int fortune) {
-        dropItems(block, world, x, y, z, metadata, 1.0F, fortune);
+        dropItemsSuper(block, world, x, y, z, metadata, 1.0F, fortune);
     }
 
     /** 1.2.5's {@code dropBlockAsItemWithChance(..., chance, fortune)}: Beta's, as above. */
@@ -93,9 +93,16 @@ public final class Blocks {
         block.dropItems(world, x, y, z, metadata, chance);
     }
 
+    /**
+     * A mod block's {@code super} call: Forge's default, the stacks of {@code getBlockDropped}. Beta's
+     * {@code dropItems} would call the mod's own 1.2.5 method again ({@code OverrideAdapters}).
+     */
     public static void dropItemsSuper(Block block, World world, int x, int y, int z, int metadata, float chance,
             int fortune) {
-        dropItems(block, world, x, y, z, metadata, chance, fortune);
+        if (fortune != 0) {
+            dropItems(block, world, x, y, z, metadata, chance, fortune);
+        }
+        Drops.dropAll(block, world, x, y, z, metadata, chance);
     }
 
     /** {@code onAdded}'s block entity: the one for the metadata at the place. */

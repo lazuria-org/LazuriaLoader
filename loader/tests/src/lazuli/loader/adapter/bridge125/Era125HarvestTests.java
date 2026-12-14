@@ -1,0 +1,140 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.util.Collections;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+/**
+ * Forge 1.2.5's harvest levels, drops and item tooltips on the official Beta client: mod blocks
+ * whose drops Beta's {@code dropItems} asks, mod calls of the Forge members, and Beta's mining and
+ * menu screen calls the patch sends to the bridge ({@link CallSites}).
+ */
+public final class Era125HarvestTests {
+    private static final String U = "net/minecraft/unmapped/";
+
+    private Era125HarvestTests() {
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    public static void testBetaDropsAskTheForgeHooks() throws Exception {
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("ListBlock.class", block("ListBlock", "getBlockDropped", "(Lxd;IIIII)Ljava/util/ArrayList;"));
+        classes.put("ChanceBlock.class", block("ChanceBlock", "a", "(Lxd;IIIIFI)V"));
+        ModTranslation.Result result = translate(classes);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        String dropItems = Bridge125Tests.mappings("clientOfficial").mapMethod("intermediary", U + "C_81592558",
+                "m_86108397", "(L" + U + "C_64041439;IIIIF)V");
+        check(calls(result, "ListBlock", dropItems).contains("Drops.dropAll"),
+                "Beta's dropItems drops the stacks of getBlockDropped: " + calls(result, "ListBlock", dropItems));
+        check(calls(result, "ChanceBlock", dropItems).stream().anyMatch(c -> c.startsWith("ChanceBlock.")),
+                "Beta's dropItems calls 1.2.5's dropBlockAsItemWithChance: " + calls(result, "ChanceBlock", dropItems));
+    }
+
+    public static void testRedirectsTheForgeHarvestMembers() throws Exception {
+        ClassWriter user = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        user.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "HarvestUser", null, "java/lang/Object", null);
+        MethodVisitor m = user.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "use", "(Lpb;Lyr;Lyw;Laan;Lxd;)V",
+                null, null);
+        m.visitCode();
+        call(m, "pb", "getBlockDropped", "(Lxd;IIIII)Ljava/util/ArrayList;", 0, "4 I I I I I");
+        call(m, "pb", "getHardness", "(I)F", 0, "I");
+        call(m, "yw", "getCurrentPlayerStrVsBlock", "(Lpb;I)F", 2, "0 I");
+        call(m, "yr", "d", "(Laan;)Ljava/lang/String;", 1, "3");
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        user.visitEnd();
+        ModTranslation.Result result = translate(new TreeMap<>(Collections.singletonMap("HarvestUser.class",
+                user.toByteArray())));
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        Set<String> calls = calls(result, "HarvestUser", "use");
+        check(calls.containsAll(new TreeSet<>(java.util.Arrays.asList("Drops.dropped", "Harvest.hardness",
+                "Harvest.playerSpeed", "Tooltips.displayName"))), "the Forge members go to the bridge: " + calls);
+    }
+
+    public static void testPatchesBetaMiningAndTooltips() throws Exception {
+        CallSites sites = new CallSites(Bridge125Tests.mappings("clientOfficial"));
+        Set<String> asked = new TreeSet<>();
+        for (String target : sites.targets()) {
+            byte[] patched = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+            for (MethodNode m : Bridge125Tests.fullNode(patched).methods) {
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.contains("bridge125/api/")) {
+                        MethodInsnNode call = (MethodInsnNode) insn;
+                        asked.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+                    }
+                }
+            }
+        }
+        check(asked.equals(new TreeSet<>(java.util.Arrays.asList("Harvest.mined", "Harvest.canHarvest", "Drops.removed",
+                "Tooltips.key", "Tooltips.name", "Tooltips.draw"))), "Beta's sites ask the bridge: " + asked);
+        ClassLoader game = Bridge125Tests.client(Collections.<String, byte[]>emptyMap());
+        for (String target : sites.targets()) {
+            Class.forName(target.replace('/', '.'), true, game); // the patched class verifies
+        }
+    }
+
+    /** A block overriding one method, which returns nothing or {@code null}. */
+    private static byte[] block(String name, String method, String desc) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, name, null, "pb", null);
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, method, desc, null, null);
+        m.visitCode();
+        if (desc.endsWith("V")) {
+            m.visitInsn(Opcodes.RETURN);
+        } else {
+            m.visitInsn(Opcodes.ACONST_NULL);
+            m.visitInsn(Opcodes.ARETURN);
+        }
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    /** A virtual call on local {@code receiver}; each argument is an object local's number or {@code I} for 0. */
+    private static void call(MethodVisitor m, String owner, String name, String desc, int receiver, String args) {
+        m.visitVarInsn(Opcodes.ALOAD, receiver);
+        for (String arg : args.split(" ")) {
+            if (arg.equals("I")) {
+                m.visitInsn(Opcodes.ICONST_0);
+            } else {
+                m.visitVarInsn(Opcodes.ALOAD, Integer.parseInt(arg));
+            }
+        }
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, owner, name, desc, false);
+        m.visitInsn(org.objectweb.asm.Type.getReturnType(desc).getSize() == 2 ? Opcodes.POP2 : Opcodes.POP);
+    }
+
+    private static Set<String> calls(ModTranslation.Result result, String type, String method) {
+        Set<String> out = new TreeSet<>();
+        for (MethodNode m : Bridge125Tests.fullNode(result.entries.get(type + ".class")).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                if (m.name.equals(method) && insn instanceof MethodInsnNode) {
+                    MethodInsnNode call = (MethodInsnNode) insn;
+                    out.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static ModTranslation.Result translate(SortedMap<String, byte[]> classes) throws Exception {
+        return ModTranslation.translate(classes, Collections.<String>emptyList(), Bridge125Tests.tiny(),
+                "clientOfficial", Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get);
+    }
+}

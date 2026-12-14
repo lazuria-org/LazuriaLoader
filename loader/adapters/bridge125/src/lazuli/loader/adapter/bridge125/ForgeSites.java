@@ -33,7 +33,12 @@ final class ForgeSites implements ClassTransform {
     private static final String CONTAINER = U + "C_73452336";
     private static final String INTERACTION = U + "C_34267874";
     /** The Forge hooks the patched sites call, by 1.2.5 name and descriptor, with the class whose descendants override them. */
-    private static final String[][] HOOKED = {{"getBlockEntity(I)Lkw;", "agy"}, {"onItemUseFirst(Laan;Lyw;Lxd;IIII)Z", "yr"}};
+    private static final String[][] HOOKED = {{"getBlockEntity(I)Lkw;", "agy"}, {"onItemUseFirst(Laan;Lyw;Lxd;IIII)Z", "yr"},
+        // asked by the mining and drop sites of CallSites, and by Beta's dropItems (OverrideAdapters)
+        {"getHardness(I)F", "pb"}, {"blockStrength(Lyw;I)F", "pb"}, {"blockStrength(Lxd;Lyw;III)F", "pb"},
+        {"canHarvestBlock(Lyw;I)Z", "pb"}, {"getStrVsBlock(Laan;Lpb;I)F", "yr"},
+        {"getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;", "pb"}, {"quantityDropped(IILjava/util/Random;)I", "pb"},
+        {"removeBlockByPlayer(Lxd;Lyw;III)Z", "pb"}};
     private final String container;
     private final String interaction;
     private final String onAdded;

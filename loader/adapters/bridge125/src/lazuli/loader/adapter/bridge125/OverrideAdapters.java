@@ -33,7 +33,12 @@ final class OverrideAdapters {
      */
     private static final String[][] ADAPTED = {
         {"gb", "a(FII)V", U + "C_87711245", "m_98661498", "(F)V", "mouse"},
-        {"pb", "a(ILjava/util/Random;I)I", U + "C_81592558", "m_78174230", "(ILjava/util/Random;)I", "zero"}};
+        {"pb", "a(ILjava/util/Random;I)I", U + "C_81592558", "m_78174230", "(ILjava/util/Random;)I", "zero"},
+        {"pb", "a(Lxd;IIIIFI)V", U + "C_81592558", "m_86108397", "(L" + U + "C_64041439;IIIIF)V", "zero"}};
+
+    /** Forge hooks of a block's drops: a class declaring one gets Beta's {@code dropItems}, which asks them. */
+    private static final String[] DROP_HOOKS = {"getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;",
+        "quantityDropped(IILjava/util/Random;)I"};
 
     /**
      * 1.2.5 methods (declaring class, name, descriptor) whose override Beta never needs: 1.2.5 calls
@@ -44,8 +49,13 @@ final class OverrideAdapters {
     private static final Set<String> UNUSED = new HashSet<>(Arrays.asList("io.b(I)Laan;", "yr.f(Laan;)Lfo;",
             "yr.e(Laan;)Z", "yr.b()I", "yr.k()Z"));
 
-    /** 1.2.5 methods whose override the bridge's helper calls by name: {@code IInventory.openChest}, {@code closeChest}. */
-    private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V"));
+    /**
+     * 1.2.5 methods whose override the bridge's helper calls by name: {@code IInventory.openChest},
+     * {@code closeChest}, and an item's display name and tooltip lines, which Beta's menu screens ask
+     * ({@code api/era/Tooltips}).
+     */
+    private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
+            "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V"));
 
     private OverrideAdapters() {
     }
@@ -96,7 +106,53 @@ final class OverrideAdapters {
                         names.runtime(new Era125Names.Member(row[2], row[3], row[4]), true), row[5], out);
             }
         }
+        if (Era125Members.descends(names, self, "pb", 0) && !RuntimeMembers.declares(bytes, "a", "(Lxd;IIIIFI)V", true)) {
+            for (String hook : DROP_HOOKS) {
+                int paren = hook.indexOf('(');
+                if (RuntimeMembers.declares(bytes, hook.substring(0, paren), hook.substring(paren), true)) {
+                    String[] beta = names.runtime(new Era125Names.Member(U + "C_81592558", "m_86108397",
+                            "(L" + U + "C_64041439;IIIIF)V"), true);
+                    return drops(beta, out);
+                }
+            }
+        }
         return out;
+    }
+
+    /**
+     * Adds Beta's {@code dropItems(world, x, y, z, metadata, chance)} calling
+     * {@code Drops.dropAll(this, ...)}, which drops the stacks of the class's Forge hooks.
+     */
+    private static ClassVisitor drops(String[] beta, ClassVisitor next) {
+        return new ClassVisitor(Opcodes.ASM9, next) {
+            private boolean declared;
+
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] ex) {
+                declared |= name.equals(beta[1]) && desc.equals(beta[2]);
+                return super.visitMethod(access, name, desc, signature, ex);
+            }
+
+            @Override
+            public void visitEnd() {
+                if (!declared) {
+                    MethodVisitor m = super.visitMethod(Opcodes.ACC_PUBLIC, beta[1], beta[2], null, null);
+                    m.visitCode();
+                    m.visitVarInsn(Opcodes.ALOAD, 0);
+                    m.visitVarInsn(Opcodes.ALOAD, 1);
+                    for (int local = 2; local <= 5; local++) {
+                        m.visitVarInsn(Opcodes.ILOAD, local);
+                    }
+                    m.visitVarInsn(Opcodes.FLOAD, 6);
+                    m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Drops", "dropAll",
+                            "(L" + beta[0] + ";" + beta[2].substring(1), false);
+                    m.visitInsn(Opcodes.RETURN);
+                    m.visitMaxs(7, 7);
+                    m.visitEnd();
+                }
+                super.visitEnd();
+            }
+        };
     }
 
     /** Adds Beta's method {@code beta} calling the mod's {@code target} with its own arguments and the filled ones. */

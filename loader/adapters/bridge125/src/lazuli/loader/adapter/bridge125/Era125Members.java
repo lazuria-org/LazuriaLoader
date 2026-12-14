@@ -86,6 +86,20 @@ final class Era125Members {
         REDIRECTS.put("qp.a(II)Lqp;", "Pieces.setTextureOffset");
         REDIRECTS.put("qp.a(FFFIII)Lqp;", "Pieces.addBox");
         REDIRECTS.put("qp.a(Lqp;)V", "Pieces.addChild");
+        // Forge's harvest levels, mining speed and drops (api/era/Harvest, Drops), which the patched
+        // mining also asks (CallSites)
+        REDIRECTS.put("pb.getHardness(I)F", "Harvest.hardness");
+        REDIRECTS.put("pb.blockStrength(Lyw;I)F", "Harvest.blockStrength");
+        REDIRECTS.put("pb.blockStrength(Lxd;Lyw;III)F", "Harvest.blockStrength");
+        REDIRECTS.put("pb.canHarvestBlock(Lyw;I)Z", "Harvest.canHarvest");
+        REDIRECTS.put("yr.getStrVsBlock(Laan;Lpb;I)F", "Harvest.itemSpeed");
+        REDIRECTS.put("yw.getCurrentPlayerStrVsBlock(Lpb;I)F", "Harvest.playerSpeed");
+        REDIRECTS.put("pb.getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;", "Drops.dropped");
+        REDIRECTS.put("pb.quantityDropped(IILjava/util/Random;)I", "Drops.quantity");
+        REDIRECTS.put("pb.removeBlockByPlayer(Lxd;Lyw;III)Z", "Drops.removeByPlayer");
+        // 1.2.5's item display name and tooltip lines, which Beta's menu screens ask (CallSites)
+        REDIRECTS.put("yr.d(Laan;)Ljava/lang/String;", "Tooltips.displayName");
+        REDIRECTS.put("yr.a(Laan;Ljava/util/List;)V", "Tooltips.hoverText");
         // NetHandler.handleCustomPayload, which a translated custom payload packet calls on receipt
         REDIRECTS.put("oe.a(Lee;)V", "Packets.customPayload");
         String[] hooks = {

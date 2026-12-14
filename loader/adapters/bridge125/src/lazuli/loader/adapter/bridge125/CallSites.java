@@ -1,0 +1,148 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import lazuli.loader.spi.ClassTransform;
+import lazuli.loader.spi.Mappings;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+
+/**
+ * Game calls Beta's code makes where Forge 1.2.5's patched code asks a Forge hook, sent to a bridge
+ * helper instead, as a {@code PATCH} registered only while 1.2.5 mods are installed. Each site names
+ * the game method it patches and the call in it; the call becomes a static call of the helper with
+ * the receiver first, its own arguments, then the method's arguments or the block metadata the method
+ * read last ({@code meta}):
+ *
+ * <ul>
+ *   <li>single player's mining speed and drop test ({@code SurvivalInteractionManager}) ask
+ *       {@code api/era/Harvest}: Forge's harvest levels and the block's {@code blockStrength},
+ *       {@code canHarvestBlock}, {@code getHardness} and the item's {@code getStrVsBlock};
+ *   <li>a mined block is removed through {@code api/era/Drops.removed}, which asks the block's
+ *       {@code removeBlockByPlayer};
+ *   <li>a menu screen's item tooltip ({@code InventoryMenuScreen.render}) asks {@code api/era/Tooltips}
+ *       for a 1.2.5 item's name and hover lines.
+ * </ul>
+ */
+final class CallSites implements ClassTransform {
+    private static final String U = "net/minecraft/unmapped/";
+    private static final String WORLD = "L" + U + "C_64041439;";
+    private static final String BLOCK = "L" + U + "C_81592558;";
+    private static final String PLAYER = "L" + U + "C_40996800;";
+    private static final String MINER = U + "C_34267874";
+    private final Mappings mappings;
+    /** Runtime class to its sites: {method key, call key, helper owner, helper name, helper desc, extra loads}. */
+    private final Map<String, List<String[]>> sites = new HashMap<>();
+    private final String metadata;
+
+    CallSites(Mappings mappings) {
+        this.mappings = mappings;
+        metadata = key(U + "C_64041439", "m_06541281", "(III)I");
+        String survival = U + "C_54765678";
+        for (String mining : new String[] {"m_60676490", "m_16761237"}) {
+            site(survival, MINER, mining, "(IIII)V", U + "C_81592558", "m_04780401", "(" + PLAYER + ")F", "Harvest",
+                    "mined", "(" + BLOCK + PLAYER + "III)F", "1 2 3");
+        }
+        site(survival, MINER, "m_30410395", "(IIII)Z", U + "C_40996800", "m_32006461", "(" + BLOCK + ")Z", "Harvest",
+                "canHarvest", "(" + PLAYER + BLOCK + "I)Z", "meta");
+        site(MINER, MINER, "m_30410395", "(IIII)Z", U + "C_64041439", "m_41448427", "(IIII)Z", "Drops", "removed",
+                "(" + WORLD + "IIII)Z", "");
+        String screen = U + "C_87711245";
+        String render = "m_93956703";
+        site(screen, U + "C_85740840", render, "(IIF)V", U + "C_88708284", "m_27822537", "()Ljava/lang/String;",
+                "Tooltips", "key", "(L" + U + "C_88708284;)Ljava/lang/String;", "");
+        site(screen, U + "C_85740840", render, "(IIF)V", U + "C_16154270", "m_36441695",
+                "(Ljava/lang/String;)Ljava/lang/String;", "Tooltips", "name",
+                "(L" + U + "C_16154270;Ljava/lang/String;)Ljava/lang/String;", "");
+        site(screen, U + "C_85740840", render, "(IIF)V", U + "C_23014920", "m_27673420", "(Ljava/lang/String;III)V",
+                "Tooltips", "draw", "(L" + U + "C_23014920;Ljava/lang/String;III)V", "");
+    }
+
+    private String key(String owner, String name, String desc) {
+        return mappings.mapMethod("intermediary", owner, name, desc) + mappings.mapDescriptor("intermediary", desc);
+    }
+
+    private void site(String type, String declaring, String method, String desc, String calledOwner, String called,
+            String calledDesc, String helper, String helperName, String helperDesc, String loads) {
+        sites.computeIfAbsent(mappings.mapClass("intermediary", type), t -> new ArrayList<>()).add(new String[] {
+            key(declaring, method, desc), key(calledOwner, called, calledDesc), Era125Members.HELPERS + helper,
+            helperName, mappings.mapDescriptor("intermediary", helperDesc), loads});
+    }
+
+    /** The runtime names of the patched classes. */
+    Set<String> targets() {
+        return sites.keySet();
+    }
+
+    @Override
+    public byte[] transform(String name, byte[] bytes) {
+        List<String[]> here = sites.get(name);
+        if (here == null) {
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9, writer) {
+            @Override
+            public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
+                MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
+                List<String[]> mine = new ArrayList<>();
+                for (String[] site : here) {
+                    if (site[0].equals(n + d)) {
+                        mine.add(site);
+                    }
+                }
+                return mine.isEmpty() ? next : calls(next, mine);
+            }
+        }, 0);
+        return writer.toByteArray();
+    }
+
+    private MethodVisitor calls(MethodVisitor next, List<String[]> mine) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            private boolean readMetadata;
+            private int meta = -1;
+
+            @Override
+            public void visitVarInsn(int opcode, int local) {
+                if (readMetadata && opcode == Opcodes.ISTORE) {
+                    meta = local;
+                }
+                readMetadata = false;
+                super.visitVarInsn(opcode, local);
+            }
+
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String member, String desc, boolean itf) {
+                readMetadata = (member + desc).equals(metadata);
+                for (String[] site : mine) {
+                    if (opcode == Opcodes.INVOKEVIRTUAL && site[1].equals(member + desc)) {
+                        for (String load : site[5].split(" ")) {
+                            if (load.equals("meta")) {
+                                if (meta < 0) {
+                                    throw new IllegalStateException("1.2.5 bridge: no metadata read before " + member);
+                                }
+                                super.visitVarInsn(Opcodes.ILOAD, meta);
+                            } else if (!load.isEmpty()) {
+                                super.visitVarInsn(Opcodes.ILOAD, Integer.parseInt(load));
+                            }
+                        }
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, site[2], site[3], site[4], false);
+                        return;
+                    }
+                }
+                super.visitMethodInsn(opcode, owner, member, desc, itf);
+            }
+
+            @Override
+            public void visitMaxs(int stackSize, int locals) {
+                super.visitMaxs(stackSize + 3, locals);
+            }
+        };
+    }
+}

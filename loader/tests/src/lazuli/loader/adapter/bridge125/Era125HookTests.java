@@ -160,8 +160,17 @@ public final class Era125HookTests {
         item.visitEnd();
         classes.clear();
         classes.put("NamedItem.class", item.toByteArray());
-        check(translate(classes).problems.toString().contains("overrides the 1.2.5 method d(Laan;)Ljava/lang/String;"),
-                "an item's 1.2.5 display name, which Beta never asks, is refused");
+        check(translate(classes).problems.isEmpty(), "an item's 1.2.5 display name is asked by Beta's tooltip");
+        ClassWriter using = writer("UsedItem", "yr");
+        MethodVisitor duration = using.visitMethod(Opcodes.ACC_PUBLIC, "b", "(Laan;)I", null, null);
+        duration.visitCode();
+        duration.visitInsn(Opcodes.ICONST_1);
+        end(duration, Opcodes.IRETURN);
+        using.visitEnd();
+        classes.clear();
+        classes.put("UsedItem.class", using.toByteArray());
+        check(translate(classes).problems.toString().contains("overrides the 1.2.5 method b(Laan;)I"),
+                "an item's 1.2.5 use duration, which Beta never asks, is refused");
     }
 
     private static ModTranslation.Result translate(SortedMap<String, byte[]> classes) throws Exception {

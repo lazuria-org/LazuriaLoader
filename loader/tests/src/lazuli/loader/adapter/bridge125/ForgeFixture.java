@@ -98,17 +98,16 @@ final class ForgeFixture {
     }
 
     /**
-     * {@code HookBlock extends pb} overriding Forge's {@code getBlockDropped}, which Beta never calls,
+     * {@code HookBlock extends pb} overriding Forge's {@code getLightValue}, which Beta never calls,
      * and {@code addCreativeItems}, which calls its parent's.
      */
     static TreeMap<String, byte[]> hook() {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "HookBlock", null, "pb", null);
-        MethodVisitor drops = w.visitMethod(Opcodes.ACC_PUBLIC, "getBlockDropped", "(Lxd;IIIII)Ljava/util/ArrayList;",
-                null, null);
-        drops.visitInsn(Opcodes.ACONST_NULL);
-        drops.visitInsn(Opcodes.ARETURN);
-        drops.visitMaxs(0, 0);
+        MethodVisitor light = w.visitMethod(Opcodes.ACC_PUBLIC, "getLightValue", "(Lali;III)I", null, null);
+        light.visitInsn(Opcodes.ICONST_0);
+        light.visitInsn(Opcodes.IRETURN);
+        light.visitMaxs(0, 0);
         MethodVisitor creative = w.visitMethod(Opcodes.ACC_PUBLIC, "addCreativeItems", "(Ljava/util/ArrayList;)V", null,
                 null);
         creative.visitVarInsn(Opcodes.ALOAD, 0);

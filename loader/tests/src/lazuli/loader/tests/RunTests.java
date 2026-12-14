@@ -25,6 +25,7 @@ public final class RunTests {
             Class.forName("lazuli.loader.adapter.bridge125.Bridge125Tests"),
             Class.forName("lazuli.loader.adapter.bridge125.Era125ApiTests"),
             Class.forName("lazuli.loader.adapter.bridge125.Era125HookTests"),
+            Class.forName("lazuli.loader.adapter.bridge125.Era125HarvestTests"),
             Class.forName("lazuli.loader.adapter.stationapi.AdapterTests"),
             Class.forName("lazuli.loader.adapter.stationapi.compat.CompatTests"),
             Class.forName("lazuli.loader.adapter.stationapi.bridge.RemapTests"),

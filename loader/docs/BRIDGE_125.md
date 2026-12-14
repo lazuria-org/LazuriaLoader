@@ -87,7 +87,9 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `ModLoader.getLogger()`, `getLoadedMods()`, `isModLoaded(String)` | as in ModLoader 1.2.5 |
 | `forge.NetworkMod` | the mod base; single player receives no packets |
 | `forge.Configuration`, `forge.Property` | Forge's file format and id rule; block ids inside Beta's range (below) |
-| `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler` | as Forge 3.3.8.152 |
+| `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler`, `registerCraftingHandler` | as Forge 3.3.8.152 |
+| `forge.MinecraftForge`: `setToolClass`, `setBlockHarvestLevel`, `removeBlockEffectiveness`; `forge.ForgeHooks`: `canHarvestBlock`, `blockStrength`, `isToolEffective` | Forge's tool classes and harvest levels (`api/era/Harvest`), which single player's mining asks (below). Beta's pickaxes, shovels and axes start with Forge's classes at their tier's level, the blocks their Beta lists mine fast need level 0, and the ores Beta guards by tier need that level, so Beta's blocks mine and drop as before |
+| `forge.ForgeHooks.getItemBurnTime(stack)`, `onTakenFromCrafting(player, stack, grid)` | the furnace's burn time with the mods' fuel; each registered `ICraftingHandler` |
 | `forge.oredict.OreDictionary` | Forge's names, numbers and handler replay |
 | `forge.oredict.ShapedOreRecipe`, `ShapelessOreRecipe` | Beta crafting recipes whose ingredients may be ore names: an ore name matches any stack registered under it, also later; a shaped one matches mirrored unless a leading `false` says otherwise; damage -1 matches any |
 | `forge.ITextureProvider`, a block's or item's `getTextureFile()` | Beta's renderers bind the block's or item's own file (below) |
@@ -120,6 +122,9 @@ Redirected game members (`Era125Members`):
 | `IBlockAccess.isAirBlock(x, y, z)` | no block there, as Beta's `World.isAir` answers |
 | `Block.dropBlockAsItem(world, x, y, z, metadata, fortune)`, `dropBlockAsItemWithChance(..., chance, fortune)` | Beta's drop; a fortune other than 0 stops the game, naming the block (Beta has no fortune) |
 | `EntityPlayer.canPlayerEdit(x, y, z)` | true, as 1.2.5 answers for any player and Beta has no such check |
+| Forge's `Block.getHardness(metadata)`, `blockStrength(...)`, `canHarvestBlock(player, metadata)`, `Item.getStrVsBlock(stack, block, metadata)`, `EntityPlayer.getCurrentPlayerStrVsBlock(block, metadata)` | the receiver's override, else Forge's default on the harvest levels (`Harvest`): Beta's hardness; Beta's player speed with the held item's share from `getStrVsBlock`, where a Beta tool mines at its tier's speed if its class is effective there |
+| Forge's `Block.getBlockDropped(world, x, y, z, metadata, fortune)`, `quantityDropped(metadata, fortune, random)`, `removeBlockByPlayer(...)` | the block's override, else Forge's default (`Drops`): `quantityDropped` stacks of Beta's drop item and metadata; Beta's count; the block set to air |
+| 1.2.5's `Item.getItemDisplayName(stack)`, `addInformation(stack, lines)` | the item's override, else Beta's translated name; no line (`Tooltips`) |
 | `TileEntity.updateContainingBlockInfo()`, `TileEntityChest.checkForAdjacentChests()` | nothing: Beta's block entities cache no block, and Beta's chest finds its neighbours as it is drawn |
 | `TileEntityChest.numUsingPlayers` read | 0: Beta counts no viewers, and in single player the player acting has no chest open. A write is refused |
 | `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received |
@@ -134,6 +139,11 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | `TileEntity.receiveClientEvent(a, b)` overridden by a mod block entity | a block event at its block (`World.playNoteAt`), from `BlockWithBlockEntity` |
 | `GuiContainer.drawGuiContainerBackgroundLayer(partial, mouseX, mouseY)` overridden by a mod menu screen | Beta's `renderMenuBackground(partial)`, which the bridge adds to the mod class, with the mouse position Beta's `render` began with (`OverrideAdapters`) |
 | `Block.idDropped(metadata, random, fortune)` overridden by a mod block | Beta's `getDropItem(metadata, random)`, which the bridge adds to the mod class, with a fortune of 0 (Beta has no fortune); a `super` call of the 1.2.5 method is refused |
+| `Block.dropBlockAsItemWithChance(..., chance, fortune)` overridden by a mod block | Beta's `dropItems(world, x, y, z, metadata, chance)`, which the bridge adds to the mod class, with a fortune of 0; its `super` call drops the stacks of `getBlockDropped` |
+| Forge's `Block.getBlockDropped`, `quantityDropped(metadata, fortune, random)` overridden by a mod block | Beta's `dropItems`, which the bridge adds to the mod class: each stack of `getBlockDropped` (Forge's default asks `quantityDropped`), with the chance, on single player's world |
+| Forge's `Block.blockStrength`, `canHarvestBlock`, `getHardness`, `Item.getStrVsBlock` overridden by a mod | single player's mining: a block's mining speed and whether it drops (`SurvivalInteractionManager`); a block whose class answers Beta's `getMiningSpeed(player)` keeps that answer |
+| Forge's `Block.removeBlockByPlayer(world, player, x, y, z)` overridden by a mod block | the removal of a block single player mined (`ClientPlayerInteractionManager.finishMiningBlock`) |
+| 1.2.5's `Item.getItemDisplayName(stack)`, `addInformation(stack, lines)` overridden by a mod item | a menu screen's item tooltip: the name, then the lines in grey below it, on a box grown to hold them (`InventoryMenuScreen.render`) |
 
 Lifecycle: at `mod.init` each mod class is constructed, each of its static fields marked
 `@SidedProxy` gets a new instance of the field's `clientSide` class, and its `load()` runs,
@@ -162,6 +172,8 @@ game without 1.2.5 mods loads none of them.
 | `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` makes the block entity through `getBlockEntity(metadata)`; a block event reaches the block entity's 1.2.5 `receiveClientEvent` |
 | `ClientPlayerInteractionManager` | `forge-hook-sites` (`ForgeSites`) | `useBlock` asks the held item's `onItemUseFirst` first |
 | `InventoryMenuScreen` | `forge-hook-sites` (`ForgeSites`) | `render` records the mouse position, which a 1.2.5 menu's background method takes |
+| `InventoryMenuScreen` | `forge-call-sites` (`CallSites`) | the tooltip's name and lines come from `Tooltips` |
+| `SurvivalInteractionManager`, `ClientPlayerInteractionManager` | `forge-call-sites` (`CallSites`) | the mining speed and drop test ask `Harvest`; a mined block is removed through `Drops.removed` |
 
 ## Refusals
 
@@ -174,14 +186,14 @@ refused archive is translated.
 | `bridge125.missing-class` | a 1.2.5 game class Beta 1.7.3 does not have | `names the 1.2.5 class aic (net/minecraft/unmapped/C_...), which Beta 1.7.3 does not have` |
 | `bridge125.missing-member` | a 1.2.5 field or method Beta 1.7.3 does not have | `uses the 1.2.5 member yr.bx Lyr; (...C_98888256.f_01382254), which Beta 1.7.3 does not have` |
 | `bridge125.unbridged` | a ModLoader, Forge or FML class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/DimensionManager, which the 1.2.5 bridge does not provide yet` |
-| `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getBlockDropped`, `isBlockSolidOnSide`, ...): Beta never calls it, and the bridge does not call it either (`canUpdate`, `getTextureFile`, `getBlockEntity` and `onItemUseFirst` are called) | `overrides the Forge 1.2.5 hook getBlockDropped(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
-| `bridge125.unhooked` | a mod class overrides a 1.2.5 game method Beta lacks (its 1.2.5 signature), which 1.2.5's game calls and Beta's never does, unless the bridge adapts it (above) or 1.2.5 calls it only for what Beta has none of (an inventory's item on closing, an item's rarity, glint, enchantability or multiplayer tag) | `overrides the 1.2.5 method d(Laan;)Ljava/lang/String; (Item.getName), which Beta 1.7.3 does not have, so the game never calls it` |
+| `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getLightValue`, `isBlockSolidOnSide`, ...): Beta never calls it, and the bridge does not call it either (`canUpdate`, `getTextureFile`, `getBlockEntity`, `onItemUseFirst`, the harvest and drop hooks above are called) | `overrides the Forge 1.2.5 hook getLightValue(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
+| `bridge125.unhooked` | a mod class overrides a 1.2.5 game method Beta lacks (its 1.2.5 signature), which 1.2.5's game calls and Beta's never does, unless the bridge adapts it (above) or 1.2.5 calls it only for what Beta has none of (an inventory's item on closing, an item's rarity, glint, enchantability or multiplayer tag) | `overrides the 1.2.5 method b(Laan;)I (Item.getUseDuration), which Beta 1.7.3 does not have, so the game never calls it` |
 | `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
 | `bridge125.side` | a 1.2.5 mod on a server | |
 | `bridge125.client-jar` | the mod reaches what only 1.2.5 has and the player's 1.2.5 JAR is missing or another file | `... from your own Minecraft 1.2.5 client JAR, which is not there: put Mojang's 1.2.5 client.jar at <path>` |
 
 An overridden callback or Forge hook is refused rather than ignored: a mod whose `generateSurface`
-or `getBlockDropped` never runs would load and quietly behave differently. Two refusals happen in
+or `getLightValue` never runs would load and quietly behave differently. Two refusals happen in
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
 
