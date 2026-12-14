@@ -33,8 +33,9 @@ Classic packs run under the names their code was written against. The setting `r
 Knot reads its namespace before any mod loads, so the choice is made by the launch entry
 `lazuli.loader.launch.Launch client|server [game arguments]` (`lazuli-loader-launch-<version>.jar`
 on the class path, in place of `KnotClient`/`KnotServer`). It sets
-`fabric.runtimeMappingNamespace`, `fabric.fixPackageAccess=true`, and for official names
-`fabric.loader.useCompatibilityClassLoader=true`; a value given on the command line wins. The
+`fabric.runtimeMappingNamespace`, `fabric.fixPackageAccess=true`, and for official names or a game
+folder with a `jarmods.list` `fabric.loader.useCompatibilityClassLoader=true`; a value given on the
+command line wins. The
 core checks the choice again at boot: a mismatch is a `names.mode` warning under `auto` and fatal
 when the setting is explicit. Under official names the bridge mixin targets the official classes,
 the generated hook patches are applied in intermediary names and mapped back, and no reflection
@@ -223,7 +224,8 @@ Mixin's metadata of that class (`ClassInfo`) is the replaced class's too, so ano
 into it sees the members it really has.
 
 Launch setting: some jar-mods cast the game class loader to `URLClassLoader`. The launch entry
-sets `-Dfabric.loader.useCompatibilityClassLoader=true` for official names; started another way,
+sets `-Dfabric.loader.useCompatibilityClassLoader=true` for official names and whenever the game folder
+has a `jarmods.list` (MangoPack with StationAPI runs under intermediary names); started another way,
 pass it to Knot, since Knot reads it before the loader boots.
 
 ## StationAPI (`stationapi-bridge`)

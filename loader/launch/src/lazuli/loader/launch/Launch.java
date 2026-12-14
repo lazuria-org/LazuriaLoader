@@ -96,7 +96,10 @@ public final class Launch {
         if (System.getProperty("fabric.runtimeMappingNamespace") == null && !namespace.equals(NameMode.INTERMEDIARY)) {
             System.setProperty("fabric.runtimeMappingNamespace", namespace);
         }
-        if (choice.mode.equals(NameMode.OFFICIAL) && System.getProperty("fabric.loader.useCompatibilityClassLoader") == null) {
+        // some jar-mods cast the game class loader to URLClassLoader (OverrideAPI), under any names
+        boolean jarMods = Files.exists(gameDir.resolve("jarmods.list"));
+        if ((choice.mode.equals(NameMode.OFFICIAL) || jarMods)
+                && System.getProperty("fabric.loader.useCompatibilityClassLoader") == null) {
             System.setProperty("fabric.loader.useCompatibilityClassLoader", "true");
         }
         if (System.getProperty("fabric.fixPackageAccess") == null) {
