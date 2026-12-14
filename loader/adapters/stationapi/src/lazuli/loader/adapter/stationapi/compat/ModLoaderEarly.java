@@ -13,6 +13,9 @@ import java.lang.reflect.Method;
  * ModLoader would have set it. Without ModLoader, or once it has started, nothing happens.
  */
 public final class ModLoaderEarly {
+    private static final String TEXT_RENDERER = "f_21497584";
+    private static final String OPTIONS = "f_58088711";
+    private static final String TEXTURES = "f_45465196";
     private static boolean started;
 
     private ModLoaderEarly() {
@@ -30,6 +33,7 @@ public final class ModLoaderEarly {
             return;
         }
         started = true;
+        textRenderer(minecraft);
         Method init = modLoader.getDeclaredMethod("init");
         init.setAccessible(true);
         init.invoke(null);
@@ -39,6 +43,28 @@ public final class ModLoaderEarly {
         } catch (java.io.IOException error) {
             throw new IllegalStateException("resolver-ids: " + error, error);
         }
+    }
+
+    /**
+     * The game's text renderer, made as the game makes it, when ModLoader starts before the game does: at
+     * ModLoader's own start the game had one, and a mod that draws or measures text while it loads (a
+     * button made in its constructor, which Translated Legacy measures) needs it. The game makes its own
+     * right after, as it always does.
+     */
+    private static void textRenderer(Object minecraft) throws ReflectiveOperationException {
+        ClassLoader loader = minecraft.getClass().getClassLoader();
+        Class<?> game = Class.forName(ModLoaderTiming.MINECRAFT.replace('/', '.'), false, loader);
+        Field text = game.getDeclaredField(TEXT_RENDERER);
+        text.setAccessible(true);
+        if (text.get(minecraft) != null) {
+            return;
+        }
+        Field options = game.getDeclaredField(OPTIONS);
+        Field textures = game.getDeclaredField(TEXTURES);
+        options.setAccessible(true);
+        textures.setAccessible(true);
+        Constructor<?> make = text.getType().getConstructor(options.getType(), String.class, textures.getType());
+        text.set(minecraft, make.newInstance(options.get(minecraft), "/font/default.png", textures.get(minecraft)));
     }
 
     /** Puts ModLoader's renderer proxy back as the game's renderer, when ModLoader started here. */
