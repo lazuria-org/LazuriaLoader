@@ -83,7 +83,9 @@ public final class StationIds {
         }
         StringBuilder agreement = new StringBuilder();
         for (String line : System.getProperty(AGREEMENT, "").split("\n")) {
-            if (!line.isEmpty() && !line.startsWith("ids block ") && !line.startsWith("ids item ")) {
+            boolean station = (line.startsWith("ids block ") || line.startsWith("ids item "))
+                    && !line.contains(" bridge-1.2.5:");
+            if (!line.isEmpty() && !station) {
                 agreement.append(line).append('\n');
             }
         }
