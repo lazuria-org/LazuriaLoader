@@ -212,6 +212,14 @@ public final class ResolveTests {
         check(report.endsWith("0 unresolved\n"), report);
     }
 
+    /** A flat config file (CodeChickenCore's EnderStorage.cfg) reads as a property file: its {@code block.id}. */
+    public static void testAFlatConfigFilesBlockIdIsReserved() throws Exception {
+        Path game = pack(false);
+        config(game, "EnderStorage.cfg", "#EnderStorage Configuration File\n\nblock.id=1451\n\nchest-size=1\n");
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ids block 1451 classic: reserved\n") && report.endsWith("0 unresolved\n"), report);
+    }
+
     /** Forge as a jar-mod (with ID Resolver when asked) and a StationAPI mod. */
     private static Path pack(boolean idResolver) throws IOException {
         Path game = Files.createTempDirectory("resolve");

@@ -117,8 +117,7 @@ final class ResolveClaims {
                 if (raw.trim().startsWith("#") || !m.matches()) {
                     continue;
                 }
-                String key = m.group(1).toLowerCase(Locale.ROOT).replace(".", "").replace("_", "");
-                String kind = key.endsWith("blockid") ? "block" : key.endsWith("itemid") ? "item" : "";
+                String kind = propertyKind(m.group(1));
                 int value = Integer.parseInt(m.group(2));
                 int number = kind.equals("item") ? value + 256 : value;
                 if (!kind.isEmpty() && value > 0 && !(idResolver && settled(kind + " " + number, name))) {
@@ -149,7 +148,8 @@ final class ResolveClaims {
     /**
      * A config file: Forge's format (categories in braces) gives the numbers in its {@code block} and {@code item}
      * categories; a ModLoader {@code mod_*.cfg} the properties whose name says a block or item id
-     * ({@code idBlockQuicksoil}, {@code ItemID}), never an entity's or a screen's.
+     * ({@code idBlockQuicksoil}, {@code ItemID}), never an entity's or a screen's; any other file, as a property
+     * file, each property whose name ends in {@code blockID} or {@code itemID} (EnderStorage's {@code block.id}).
      */
     private void config(String name, Path file, boolean idResolver) throws IOException {
         String simple = file.getFileName().toString();
@@ -181,9 +181,8 @@ final class ResolveClaims {
     private void config(String name, String simple, List<String> lines, boolean idResolver) {
         String source = name.contains("!") ? ASKED_SOURCE : CONFIG_SOURCE; // an archive's defaults only reserve
         boolean forge = lines.stream().anyMatch(l -> SECTION.matcher(l.trim()).matches());
-        if (!forge && !simple.startsWith("mod_")) {
-            return;
-        }
+        // a flat file of neither shape (CodeChickenCore's EnderStorage.cfg: block.id=1451) reads as a property file
+        boolean flat = !forge && !simple.startsWith("mod_");
         // the outermost open category names the kind: Forge's block { }, RedPower 1.2.5's blocks { base { } }
         java.util.Deque<String> open = new java.util.ArrayDeque<>();
         for (String raw : lines) {
@@ -202,7 +201,7 @@ final class ResolveClaims {
             if (line.startsWith("#") || !m.matches()) {
                 continue;
             }
-            String kind = forge ? section : kindOf(m.group(1));
+            String kind = forge ? section : flat ? propertyKind(m.group(1)) : kindOf(m.group(1));
             int value = Integer.parseInt(m.group(2));
             if (!(kind.equals("block") || kind.equals("item")) || value <= 0) {
                 continue;
@@ -234,6 +233,12 @@ final class ResolveClaims {
     /** Whether two mod names are one mod's: a config file and its mod's class ({@code IC2.cfg}, mod_IC2). */
     static boolean sameMod(String a, String b) {
         return a.startsWith(b) || b.startsWith(a);
+    }
+
+    /** {@code block} or {@code item} for a property file's key ending in {@code blockID} or {@code itemID}. */
+    private static String propertyKind(String name) {
+        String key = name.toLowerCase(Locale.ROOT).replace(".", "").replace("_", "");
+        return key.endsWith("blockid") ? "block" : key.endsWith("itemid") ? "item" : "";
     }
 
     /** {@code block} or {@code item} for a property named for one's id, else empty. */

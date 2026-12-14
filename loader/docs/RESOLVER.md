@@ -58,7 +58,7 @@ indexes it by: its config id plus 256.
 | ID Resolver | `config/IDResolverknownIDs.properties` | the number it gave each ask | the mod class (`mod_IC2`) |
 | Forge config | `config/**/*.cfg` with categories in braces | the `block` and `item` categories | the file (`config/IC2.cfg`) |
 | ModLoader properties | `config/**/mod_*.cfg` | each property named for a block or item id | the file (`config/mod_Aether.cfg`) |
-| Mod property files | `*.properties`, `*.props`, `*.txt` beside the game and in a mod's own folder under `mods/` | each property whose name ends in `blockID` or `itemID` | the file (`MineColony.properties`) |
+| Mod property files | `*.properties`, `*.props`, `*.txt` beside the game and in a mod's own folder under `mods/`; a `config/**/*.cfg` of neither shape above | each property whose name ends in `blockID` or `itemID` | the file (`MineColony.properties`) |
 | Last launch | `resolver-classic-ids.txt` | the numbers the classic mods registered | none |
 
 **ID Resolver.** Its line `BlockID.<name>|<mod>|<asked>=<given>` gives the
@@ -79,7 +79,11 @@ MineColony's `MineColony.properties` (`MinerBlockID=850`), Zipline's
 `mods/zipline/zipline.txt` (`rope.blockID=31200`, `arrowRope.itemID=31204`).
 A property whose name ends in `blockID` or `itemID` (dots and underscores
 ignored) counts, so those numbers are reserved on a first launch too, before
-any record exists.
+any record exists. A config file with no categories that is no `mod_*.cfg`
+reads the same way: CodeChickenCore's `config/EnderStorage.cfg` keeps the
+ender chest's number as `block.id=1451`. Unread, a guest given the host's file
+numbered a StationAPI block there (Tropicraft's foliage) before EnderStorage
+asked for it, and stopped (`ids.conflict block 1451`).
 
 **Last launch.** The stationapi adapter writes the record when ModLoader's
 mods have registered (`ClassicEntries`): `<kind> <id>` per classic block and
