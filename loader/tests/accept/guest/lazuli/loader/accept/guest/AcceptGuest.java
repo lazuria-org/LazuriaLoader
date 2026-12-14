@@ -81,6 +81,7 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         if (inWorld >= ticks) {
             saved("placed", 0);
             saved("beside", 1);
+            carts();
             dumpBlocks();
             probeBlocks();
             OUT.println("GUEST done " + inWorld);
@@ -296,26 +297,86 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
 
     /**
      * {@code accept.use=<item translation key>}: right-clicks the placed block's top with that item, as a
-     * single-player click does, and prints {@code GUEST used <key> <answer> <block id> <block entity>}.
+     * single-player click does, and prints {@code GUEST used <key> <answer> <block id> <block entity>}. The item may be
+     * named by its number ({@code 205}, {@code 205#12} with a damage); {@code <what>@<dx>:<dy>:<dz>} clicks the block
+     * that far from the placed one, and {@code push@...} pushes the minecart nearest that place east
+     * ({@code GUEST pushed <cart class> <x> <y> <z>}).
      */
-    private void use(String key) {
+    private void use(String token) {
+        int at = token.indexOf('@');
+        String key = at < 0 ? token : token.substring(0, at);
+        int[] target = placed == null ? null : placed.clone();
+        if (at >= 0 && target != null) {
+            String[] d = token.substring(at + 1).split(":");
+            for (int i = 0; i < 3; i++) {
+                target[i] += Integer.parseInt(d[i]);
+            }
+        }
         if (key.startsWith("mine:")) {
             startMining(key.substring(5));
             return;
+        } else if (key.equals("push") && target != null) {
+            push(target);
+            return;
         }
-        net.minecraft.item.Item item = null;
-        for (net.minecraft.item.Item candidate : net.minecraft.item.Item.BY_ID) {
-            item = candidate != null && key.equals(candidate.getTranslationKey()) ? candidate : item;
-        }
-        if (item == null && !key.equals("hand") || placed == null) {
+        net.minecraft.item.ItemStack stack = stack(key);
+        if (stack == null && !key.equals("hand") || target == null) {
             OUT.println("GUEST used " + key + " missing");
             return;
         }
-        boolean answer = interactionManager.useBlock(player, world, item == null ? null
-                : new net.minecraft.item.ItemStack(item), placed[0], placed[1], placed[2], 1);
-        OUT.println("GUEST used " + key + " " + answer + " " + world.getBlock(placed[0], placed[1], placed[2]) + " "
-                + describe(world.getBlockEntity(placed[0], placed[1], placed[2])) + " screen="
-                + (screen == null ? "none" : screen.getClass().getName()));
+        player.inventory.items[player.inventory.selectedSlot] = stack;
+        boolean answer = interactionManager.useBlock(player, world, stack, target[0], target[1], target[2], 1);
+        OUT.println("GUEST used " + key + " " + answer + " " + world.getBlock(target[0], target[1], target[2]) + " "
+                + describe(world.getBlockEntity(target[0], target[1], target[2])) + " above="
+                + world.getBlock(target[0], target[1] + 1, target[2]) + " " + describe(world.getBlockEntity(target[0],
+                target[1] + 1, target[2])) + " screen=" + (screen == null ? "none" : screen.getClass().getName()));
+    }
+
+    /** The stack an item key names: a translation key, or a number with an optional {@code #damage}. */
+    private static net.minecraft.item.ItemStack stack(String key) {
+        if (!key.isEmpty() && Character.isDigit(key.charAt(0))) {
+            String[] f = key.split("#");
+            int id = Integer.parseInt(f[0]);
+            return net.minecraft.item.Item.BY_ID[id] == null ? null
+                    : new net.minecraft.item.ItemStack(id, 1, f.length > 1 ? Integer.parseInt(f[1]) : 0);
+        }
+        for (net.minecraft.item.Item candidate : net.minecraft.item.Item.BY_ID) {
+            if (candidate != null && key.equals(candidate.getTranslationKey())) {
+                return new net.minecraft.item.ItemStack(candidate);
+            }
+        }
+        return null;
+    }
+
+    /** Pushes the minecart nearest a place east, as a player walking into it does over a few ticks. */
+    private void push(int[] target) {
+        net.minecraft.entity.vehicle.MinecartEntity nearest = null;
+        for (Object entity : world.entities) {
+            if (entity instanceof net.minecraft.entity.vehicle.MinecartEntity) {
+                net.minecraft.entity.vehicle.MinecartEntity cart = (net.minecraft.entity.vehicle.MinecartEntity) entity;
+                if (nearest == null || cart.squaredDistanceTo(target[0] + 0.5, target[1] + 0.5, target[2] + 0.5)
+                        < nearest.squaredDistanceTo(target[0] + 0.5, target[1] + 0.5, target[2] + 0.5)) {
+                    nearest = cart;
+                }
+            }
+        }
+        if (nearest == null) {
+            OUT.println("GUEST pushed none");
+            return;
+        }
+        nearest.velocityX += 0.3;
+        OUT.println("GUEST pushed " + nearest.getClass().getName() + " " + nearest.x + " " + nearest.y + " " + nearest.z);
+    }
+
+    /** {@code GUEST cart <class> <x> <y> <z> <velocity x>} for each minecart of the world. */
+    private void carts() {
+        for (Object entity : world.entities) {
+            if (entity instanceof net.minecraft.entity.vehicle.MinecartEntity) {
+                net.minecraft.entity.vehicle.MinecartEntity cart = (net.minecraft.entity.vehicle.MinecartEntity) entity;
+                OUT.println("GUEST cart " + cart.getClass().getName() + " " + cart.x + " " + cart.y + " " + cart.z + " "
+                        + cart.velocityX);
+            }
+        }
     }
 
     /** Ticks spent mining the placed block, or -1 while none is mined; the item key held. */
