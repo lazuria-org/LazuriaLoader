@@ -120,7 +120,8 @@ final class ReferenceCheck extends ClassVisitor {
         if (name.startsWith("[") && Type.getType(name).getElementType().getSort() != Type.OBJECT) {
             return true;
         }
-        if (names.inArchive(element) || platform.bytes(element) != null) {
+        if (names.inArchive(element) || platform.bytes(element) != null
+                || element.startsWith(Era125Names.API_ROOT) && api.apply(element) != null) {
             return true;
         }
         String relocated = Era125Names.api(element);
@@ -171,6 +172,9 @@ final class ReferenceCheck extends ClassVisitor {
                         + helper[0] + "." + helper[1] + target + " is missing");
             }
             return;
+        }
+        if (opcode == Opcodes.GETSTATIC && names.holder(owner, name, desc) != null) {
+            return; // a 1.2.5-only constant built by its holder (Content125)
         }
         if (Era125Names.api(owner) != null) {
             problems.add("bridge125.unbridged\t" + self + "\tcalls the 1.2.5 API " + shown

@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.function.Function;
 import lazuli.loader.spi.Mappings;
 import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.Type;
 
 /**
  * One side's Minecraft 1.2.5 official names, joined to the running Beta 1.7.3 game through Calamus
@@ -55,11 +54,18 @@ public final class Era125Names {
         public final String owner;
         public final String name;
         public final String desc;
+        /** A member of a class translated from the 1.2.5 JAR: Beta has neither it nor its class. */
+        public final boolean translated;
 
         Member(String owner, String name, String desc) {
+            this(owner, name, desc, false);
+        }
+
+        Member(String owner, String name, String desc, boolean translated) {
             this.owner = owner;
             this.name = name;
             this.desc = desc;
+            this.translated = translated;
         }
     }
 
@@ -70,18 +76,28 @@ public final class Era125Names {
     private final Mappings mappings;
     private final Function<String, byte[]> game;
     private final Function<String, byte[]> archive;
+    private final Game125 game125;
+    private final Map<String, Boolean> translated = new HashMap<>();
+    private final Map<String, byte[]> holders = new HashMap<>();
+    private String gamePackage;
 
     /**
      * @param tiny the 1.2.5 Calamus gen2 file ({@code intermediary clientOfficial serverOfficial})
      * @param side {@code clientOfficial} or {@code serverOfficial}
      * @param game a runtime game class's bytes, or {@code null}
      * @param archive a mod archive class's bytes by its 1.2.5 name, or {@code null}
+     * @param game125 the player's 1.2.5 JAR, out of which 1.2.5-only classes and constants translate
      */
     public Era125Names(InputStream tiny, String side, Mappings mappings, Function<String, byte[]> game,
-            Function<String, byte[]> archive) throws IOException {
+            Function<String, byte[]> archive, Game125 game125) throws IOException {
         this.mappings = mappings;
         this.game = game;
-        this.archive = archive;
+        this.game125 = game125;
+        this.archive = n -> {
+            byte[] own = archive.apply(n);
+            return own != null ? own : n.startsWith(Content125.PREFIX) ? holders.get(n)
+                    : isTranslated(n) ? game125.classBytes(n) : null;
+        };
         BufferedReader reader = new BufferedReader(new InputStreamReader(tiny, StandardCharsets.UTF_8));
         String[] header = reader.readLine().split("\t");
         int column = java.util.Arrays.asList(header).indexOf(side) - 3;
@@ -124,6 +140,13 @@ public final class Era125Names {
 
     /** A 1.2.5 class name in the runtime namespace: archive classes keep theirs, the API is relocated. */
     public String runtimeClass(String name) {
+        if (name.startsWith(Content125.PREFIX)) {
+            return gamePackage() + name;
+        }
+        if (isTranslated(name)) {
+            String inter = toIntermediary.get(name);
+            return gamePackage() + inter.substring(inter.lastIndexOf('/') + 1);
+        }
         if (inArchive(name)) {
             return name;
         }
@@ -156,6 +179,9 @@ public final class Era125Names {
         if (owner == null || depth > 64) {
             return null;
         }
+        if (isTranslated(owner)) {
+            return translatedMember(owner, key, name, depth);
+        }
         if (key.startsWith("f:") && inArchive(owner) && declaresField(archive.apply(owner), name)) {
             return null; // the mod's own field, which hides any game field of that name
         }
@@ -164,6 +190,10 @@ public final class Era125Names {
         if (declared != null && declared.containsKey(key)) {
             return new Member(inter, declared.get(key), declared.get(key + "#desc"));
         }
+        return inParents(owner, key, name, depth);
+    }
+
+    private Member inParents(String owner, String key, String name, int depth) {
         for (String parent : parents(owner)) {
             Member found = find(parent, key, name, depth + 1);
             if (found != null) {
@@ -171,6 +201,61 @@ public final class Era125Names {
             }
         }
         return null;
+    }
+
+    /**
+     * A member of a class translated from the 1.2.5 JAR. A method it overrides keeps the name of the
+     * game method above it; its own fields and methods take their intermediary names, which no Beta
+     * member has, so a 1.2.5 name never lands on an unrelated Beta member by accident.
+     */
+    private Member translatedMember(String owner, String key, String name, int depth) {
+        String inter = toIntermediary.get(owner);
+        Map<String, String> declared = members.get(inter);
+        boolean own = declared != null && declared.containsKey(key);
+        Member above = own && key.startsWith("f:") ? null : inParents(owner, key, name, depth);
+        return above != null || !own ? above : new Member(inter, declared.get(key), declared.get(key + "#desc"), true);
+    }
+
+    /** Whether a 1.2.5 game class Beta 1.7.3 lacks is translated out of the player's 1.2.5 JAR. */
+    public boolean isTranslated(String name) {
+        return translated.computeIfAbsent(name, n -> toIntermediary.containsKey(n) && game125.classBytes(n) != null
+                && game.apply(mappings.mapClass("intermediary", toIntermediary.get(n))) == null);
+    }
+
+    /**
+     * The holder class ({@link Content125}, 1.2.5 names) of a 1.2.5-only static constant of a game class
+     * Beta 1.7.3 also has, or {@code null} when Beta has the field or the JAR has no straight
+     * initialiser for it.
+     */
+    public String holder(String owner, String name, String desc) {
+        Member m = game125.present() ? resolve(owner, name, desc, false) : null;
+        byte[] beta = m == null || m.translated ? null : game.apply(runtime(m, false)[0]);
+        if (beta == null || declaresField(beta, runtime(m, false)[1])) {
+            return null;
+        }
+        String declaring = fromIntermediary.get(m.owner);
+        String key = Content125.holder(declaring, name);
+        if (!holders.containsKey(key)) {
+            byte[] bytes = game125.classBytes(declaring);
+            holders.put(key, bytes == null ? null : Content125.build(declaring, bytes, name));
+        }
+        return holders.get(key) == null ? null : key;
+    }
+
+    /** The runtime package of the game's classes, where translated 1.2.5 classes join them. */
+    private String gamePackage() {
+        if (gamePackage == null) {
+            String block = mappings.mapClass("intermediary", "net/minecraft/unmapped/C_81592558"); // Block
+            gamePackage = block.substring(0, block.lastIndexOf('/') + 1);
+        }
+        return gamePackage;
+    }
+
+    /** An intermediary class in runtime names: Beta's, else the translated 1.2.5 class's. */
+    private String runtimeOfIntermediary(String inter) {
+        String official = fromIntermediary.get(inter);
+        return official != null && isTranslated(official) ? runtimeClass(official)
+                : mappings.mapClass("intermediary", inter);
     }
 
     private static boolean declaresField(byte[] bytes, String name) {
@@ -215,10 +300,14 @@ public final class Era125Names {
 
     /** A resolved member's {@code {owner, name, descriptor}} in the runtime namespace. */
     public String[] runtime(Member member, boolean method) {
+        if (member.translated) {
+            return new String[] {runtimeOfIntermediary(member.owner), member.name,
+                remapDesc(member.desc, this::runtimeOfIntermediary)};
+        }
         String name = method ? mappings.mapMethod("intermediary", member.owner, member.name, member.desc)
                 : mappings.mapField("intermediary", member.owner, member.name, member.desc);
         return new String[] {mappings.mapClass("intermediary", member.owner), name,
-            mappings.mapDescriptor("intermediary", member.desc)};
+            remapDesc(member.desc, this::runtimeOfIntermediary)};
     }
 
     /** A 1.2.5 descriptor in runtime names. */
@@ -228,19 +317,13 @@ public final class Era125Names {
 
     /** Maps the class names of a field or method descriptor. */
     public static String remapDesc(String desc, Function<String, String> map) {
-        if (desc.startsWith("(")) {
-            Type[] args = Type.getArgumentTypes(desc);
-            StringBuilder out = new StringBuilder("(");
-            for (Type arg : args) {
-                out.append(remapDesc(arg.getDescriptor(), map));
+        org.objectweb.asm.commons.Remapper names = new org.objectweb.asm.commons.Remapper(
+                org.objectweb.asm.Opcodes.ASM9) {
+            @Override
+            public String map(String internalName) {
+                return map.apply(internalName);
             }
-            return out.append(')').append(remapDesc(Type.getReturnType(desc).getDescriptor(), map)).toString();
-        }
-        Type type = Type.getType(desc);
-        if (type.getSort() == Type.ARRAY) {
-            String element = remapDesc(type.getElementType().getDescriptor(), map);
-            return desc.substring(0, type.getDimensions()) + element;
-        }
-        return type.getSort() == Type.OBJECT ? "L" + map.apply(type.getInternalName()) + ";" : desc;
+        };
+        return desc.startsWith("(") ? names.mapMethodDesc(desc) : names.mapDesc(desc);
     }
 }

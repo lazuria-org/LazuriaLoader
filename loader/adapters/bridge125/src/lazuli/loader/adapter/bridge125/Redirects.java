@@ -49,6 +49,8 @@ final class Redirects extends ClassVisitor {
         if (member.startsWith("<") || owner.startsWith("[")) {
             return null;
         }
-        return Era125Members.redirect(names, opcode, owner, member, desc);
+        String[] helper = Era125Members.redirect(names, opcode, owner, member, desc);
+        String holder = helper == null && opcode == Opcodes.GETSTATIC ? names.holder(owner, member, desc) : null;
+        return holder == null ? helper : new String[] {holder, "get", null};
     }
 }

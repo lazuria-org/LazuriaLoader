@@ -190,6 +190,66 @@ public final class Bridge125Tests {
         };
     }
 
+    public static void testTranslates125OnlyClassesAndConstantsFromThePlayersJar() throws Exception {
+        Game125 jar = Game125.of(StandIn125.jar());
+        ModTranslation.Result result = ModTranslation.translate(StandIn125.user(false), Collections.emptyMap(),
+                Collections.singletonList(StandIn125.USER), tiny(), "clientOfficial", mappings("clientOfficial"),
+                game("clientOfficial")::get, api("clientOfficial")::get, jar);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        check(result.game125.keySet().equals(new java.util.TreeSet<>(Arrays.asList("C_83334639.class",
+                "Lazuli125Content$pb$bm.class"))), "the damage source class and the stone bricks' holder: "
+                + result.game125.keySet());
+        check(result.content.equals(new java.util.TreeSet<>(Collections.singletonList("Lazuli125Content$pb$bm"))),
+                "one constant to build: " + result.content);
+        ClassNode damage = fullNode(result.game125.get("C_83334639.class"));
+        check(damage.fields.stream().anyMatch(f -> f.name.equals("f_38698910")), "its own members take intermediary"
+                + " names, which no Beta member has");
+        Map<String, byte[]> all = new TreeMap<>(result.entries);
+        all.putAll(result.game125);
+        all.putAll(jar.resources());
+        ClassLoader game = client(all);
+        RegistryTable registries = new RegistryTable(null);
+        game.loadClass("lazuli.loader.adapter.bridge125.api.era.Vanilla").getMethod("build", List.class,
+                Registries.class).invoke(null, new java.util.ArrayList<>(result.content), registries);
+        Game beta = new Game(mappings("clientOfficial"), game);
+        Object block = Array.get(beta.staticField("C_81592558", "f_44428008"), 98);
+        check(block != null && block.getClass() == beta.type("C_81592558"), "block 98 is a Beta Block: " + block);
+        check(Array.get(beta.staticField("C_98888256", "f_38445253"), 98) != null, "with its block item");
+        Class<?> user = game.loadClass(StandIn125.USER);
+        check(user.getMethod("stone").invoke(null) == block, "the mod's Block.STONE_BRICKS is that block");
+        check((Boolean) user.getMethod("generic").invoke(null), "the translated damage source runs");
+        check(registries.snapshot().toString().contains("BLOCK 98 " + "bridge-1.2.5:minecraft-1.2.5"),
+                "recorded in the registry facade: " + registries.snapshot());
+        Object language = beta.method("C_16154270", "m_56062593", "()Lnet/minecraft/unmapped/C_16154270;").invoke(null);
+        Method translate = beta.method("C_16154270", "m_77288988", "(Ljava/lang/String;)Ljava/lang/String;");
+        check("Stone Bricks".equals(translate.invoke(language, "tile.stonebricksmooth.name")),
+                "named from the 1.2.5 language file");
+        ModTranslation.Result inter = ModTranslation.translate(StandIn125.user(false), Collections.emptyMap(),
+                Collections.singletonList(StandIn125.USER), tiny(), "clientOfficial", mappings("intermediary"),
+                game("intermediary")::get, api("intermediary")::get, jar);
+        check(inter.problems.isEmpty() && inter.game125.containsKey("net/minecraft/unmapped/C_83334639.class"),
+                "in intermediary names the class joins the game's package: " + inter.game125.keySet() + inter.problems);
+    }
+
+    public static void testRefusesWhatThe125JarCannotGive() throws Exception {
+        ModTranslation.Result crooked = ModTranslation.translate(StandIn125.user(true), Collections.emptyMap(),
+                Collections.singletonList(StandIn125.USER), tiny(), "clientOfficial", mappings("intermediary"),
+                game("intermediary")::get, api("intermediary")::get, Game125.of(StandIn125.jar()));
+        check(crooked.problems.size() == 1 && crooked.problems.first().startsWith("bridge125.missing-member\t"
+                + StandIn125.USER + "\tuses the 1.2.5 member pb.bn"), "a constant built through a local: "
+                + crooked.problems);
+        ModTranslation.Result none = ModTranslation.translate(StandIn125.user(false), Collections.emptyMap(),
+                Collections.singletonList(StandIn125.USER), tiny(), "clientOfficial", mappings("intermediary"),
+                game("intermediary")::get, api("intermediary")::get, Game125.absent("/game/versions/1.2.5/1.2.5.jar"));
+        String all = String.join("\n", none.problems);
+        check(all.contains("bridge125.missing-class\t" + StandIn125.USER + "\tnames the 1.2.5 class md"),
+                "without the JAR the class is missing: " + all);
+        check(all.contains("bridge125.client-jar\t" + StandIn125.USER + "\t") && all.contains(
+                "put Mojang's 1.2.5 client.jar at /game/versions/1.2.5/1.2.5.jar"), "and the finding says where: " + all);
+        check(!Game125.read(Paths.get("loader/tests/src/lazuli/loader/tests/RunTests.java")).present(),
+                "another file is not taken for the 1.2.5 JAR");
+    }
+
     public static void testRefusesWhatBetaOrTheBridgeLacks() throws Exception {
         SortedMap<String, byte[]> entries = new TreeMap<>();
         entries.put("mod_Broken.class", Refusals.broken());
@@ -209,7 +269,8 @@ public final class Bridge125Tests {
         check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API forge/MinecraftForge.getDungeonLootTries"),
                 "a Forge member the bridge lacks: " + all);
         check(all.contains("bridge125.library\tmod_Broken\tnames buildcraft/api/BuildCraftAPI"), "another mod: " + all);
-        check(result.problems.size() == 7, "seven problems: " + all);
+        check(all.contains("bridge125.client-jar\tmod_Broken\t"), "a 1.2.5-only class needs the 1.2.5 JAR: " + all);
+        check(result.problems.size() == 8, "eight problems: " + all);
     }
 
     public static void testRunsTheForgeApiOnTheBetaClient() throws Exception {

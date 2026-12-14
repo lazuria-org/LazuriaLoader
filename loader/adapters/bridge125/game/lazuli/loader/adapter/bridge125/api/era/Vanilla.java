@@ -1,0 +1,82 @@
+package lazuli.loader.adapter.bridge125.api.era;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import java.util.Properties;
+import lazuli.loader.adapter.bridge125.api.ModLoader;
+import lazuli.loader.spi.Registries;
+import net.minecraft.block.Block;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+
+/**
+ * The 1.2.5-only blocks, items and other constants the mods read, built out of the player's 1.2.5
+ * JAR by their holder classes (the loader's {@code Content125}). They are built before the first mod
+ * loads, so their 1.2.5 ids are taken before a mod picks one. A block or item draws from the 1.2.5
+ * terrain or item sheet and is named from the 1.2.5 language file, both read from the same JAR; it
+ * is recorded in the registry facade, owned {@code bridge-1.2.5:minecraft-1.2.5}.
+ */
+public final class Vanilla {
+    public static final String OWNER = "bridge-1.2.5:minecraft-1.2.5";
+    private static final String FILES = "/lazuli/bridge125/v125/";
+    private static Registries registries;
+    private static boolean named;
+
+    private Vanilla() {
+    }
+
+    /** {@code mod.init}, before the mods: builds each holder's constant ({@code get()}), in the order given. */
+    public static void build(List<String> holders, Registries registries) throws ReflectiveOperationException {
+        Vanilla.registries = registries;
+        for (String holder : holders) {
+            Class.forName(holder.replace('/', '.'), true, Vanilla.class.getClassLoader()).getMethod("get")
+                    .invoke(null);
+        }
+    }
+
+    /** A holder's constant, the first time it is built. */
+    public static void created(Object constant) {
+        names();
+        if (constant instanceof Block) {
+            Block block = (Block) constant;
+            Textures.setBlock(block, FILES + "terrain.png");
+            if (Item.BY_ID[block.id] == null) {
+                Item.BY_ID[block.id] = new BlockItem(block.id - 256);
+            }
+            record(Registries.Kind.BLOCK, block.id, block);
+        } else if (constant instanceof Item) {
+            Item item = (Item) constant;
+            Textures.setItem(item, FILES + "items.png");
+            record(Registries.Kind.ITEM, item.id, item);
+        }
+    }
+
+    private static void record(Registries.Kind kind, int id, Object handle) {
+        if (registries != null) {
+            registries.register(kind, OWNER, handle.getClass().getName() + "#" + id, id, handle);
+        }
+    }
+
+    /** The 1.2.5 language keys Beta's table lacks. */
+    private static void names() {
+        if (named) {
+            return;
+        }
+        named = true;
+        Properties table = ModLoader.translations();
+        Properties era = new Properties();
+        try (InputStream in = Vanilla.class.getResourceAsStream(FILES + "en_US.lang")) {
+            if (in != null) {
+                era.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (IOException error) {
+            throw new IllegalStateException("1.2.5 bridge: the 1.2.5 language file", error);
+        }
+        for (String key : era.stringPropertyNames()) {
+            if (!table.containsKey(key)) {
+                table.setProperty(key, era.getProperty(key));
+            }
+        }
+    }
+}

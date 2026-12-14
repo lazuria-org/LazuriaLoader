@@ -174,7 +174,7 @@ public final class ModLoader {
     }
 
     /** The language table: the one {@link Properties} field of the game's language class. */
-    private static Properties translations() {
+    public static Properties translations() {
         Language language = Language.getInstance();
         for (Field field : Language.class.getDeclaredFields()) {
             if (field.getType() == Properties.class) {

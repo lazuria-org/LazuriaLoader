@@ -43,6 +43,10 @@ public final class ModTranslation {
         public final SortedMap<String, byte[]> entries;
         public final List<String> modClasses;
         public final SortedSet<String> problems;
+        /** The 1.2.5-only game classes and constant holders the archive reaches, translated, by entry. */
+        public final SortedMap<String, byte[]> game125 = new TreeMap<>();
+        /** The constant holders among them (runtime names): the adapter builds each before the mods load. */
+        public final SortedSet<String> content = new TreeSet<>();
 
         Result(SortedMap<String, byte[]> entries, List<String> modClasses, SortedSet<String> problems) {
             this.entries = entries;
@@ -78,6 +82,17 @@ public final class ModTranslation {
     public static Result translate(SortedMap<String, byte[]> entries, Map<String, byte[]> others,
             List<String> modClasses, InputStream tiny, String side, Mappings mappings, Function<String, byte[]> game,
             Function<String, byte[]> api) throws IOException {
+        return translate(entries, others, modClasses, tiny, side, mappings, game, api, Game125.absent("<none>"));
+    }
+
+    /**
+     * {@link #translate(SortedMap, Map, List, InputStream, String, Mappings, Function, Function)} with the
+     * player's 1.2.5 JAR, out of which the 1.2.5-only game classes and constants the archive reaches are
+     * checked and translated with it ({@link Result#game125}).
+     */
+    public static Result translate(SortedMap<String, byte[]> entries, Map<String, byte[]> others,
+            List<String> modClasses, InputStream tiny, String side, Mappings mappings, Function<String, byte[]> game,
+            Function<String, byte[]> api, Game125 game125) throws IOException {
         Map<String, byte[]> classes = new TreeMap<>();
         for (Map.Entry<String, byte[]> e : entries.entrySet()) {
             if (e.getKey().endsWith(".class") && !e.getKey().startsWith("META-INF/")) {
@@ -85,10 +100,17 @@ public final class ModTranslation {
             }
         }
         Era125Names names = new Era125Names(tiny, side, mappings, game,
-                n -> classes.containsKey(n) ? classes.get(n) : others.get(n));
+                n -> classes.containsKey(n) ? classes.get(n) : others.get(n), game125);
         SortedSet<String> problems = new TreeSet<>();
         for (Map.Entry<String, byte[]> e : classes.entrySet()) {
             new ClassReader(e.getValue()).accept(new ReferenceCheck(names, game, api, problems), 0);
+        }
+        SortedSet<String> reached = Reach125.closure(names, classes.values());
+        for (String name : reached) {
+            new ClassReader(names.archiveBytes(name)).accept(new ReferenceCheck(names, game, api, problems), 0);
+        }
+        if (!game125.present() && !modClasses.isEmpty() && problems.toString().contains("bridge125.missing-")) {
+            problems.add("bridge125.client-jar\t" + modClasses.get(0) + "\t" + game125.missing());
         }
         for (String mod : modClasses) {
             for (String callback : overridden(classes, mod)) {
@@ -107,11 +129,23 @@ public final class ModTranslation {
                 out.put(e.getKey(), e.getValue());
                 continue;
             }
-            ClassWriter writer = new ClassWriter(0);
-            new ClassReader(e.getValue()).accept(new Redirects(names, new ClassRemapper(writer, remapper)), 0);
-            out.put(names.runtimeClass(name) + ".class", writer.toByteArray());
+            out.put(names.runtimeClass(name) + ".class", rewrite(names, remapper, e.getValue()));
         }
-        return new Result(out, modClasses, problems);
+        Result result = new Result(out, modClasses, problems);
+        for (String name : reached) {
+            String runtime = names.runtimeClass(name);
+            result.game125.put(runtime + ".class", rewrite(names, remapper, names.archiveBytes(name)));
+            if (name.startsWith(Content125.PREFIX)) {
+                result.content.add(runtime);
+            }
+        }
+        return result;
+    }
+
+    private static byte[] rewrite(Era125Names names, Remapper remapper, byte[] bytes) {
+        ClassWriter writer = new ClassWriter(0);
+        new ClassReader(bytes).accept(new Redirects(names, new ClassRemapper(writer, remapper)), 0);
+        return writer.toByteArray();
     }
 
     /** Game members a mod class names or overrides take their Beta names; the rest keep theirs. */

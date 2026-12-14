@@ -78,6 +78,9 @@ public final class Bridge125Adapter implements Adapter {
         String runtime = context.mappings().runtimeNamespace();
         SortedMap<String, byte[]> api = nested("lazuli/bridge125/game-" + runtime + ".jar");
         List<String> mods = new ArrayList<>();
+        Game125 game125 = Game125.locate(context.environment());
+        SortedMap<String, byte[]> era = new TreeMap<>();
+        java.util.SortedSet<String> content = new java.util.TreeSet<>();
         int refused = 0;
         java.util.Map<String, byte[]> together = new java.util.HashMap<>();
         for (Archive archive : context.claimed()) {
@@ -88,7 +91,7 @@ public final class Bridge125Adapter implements Adapter {
             }
         }
         for (Archive archive : context.claimed()) {
-            ModTranslation.Result result = translate(context, archive, api, together);
+            ModTranslation.Result result = translate(context, archive, api, together, game125);
             for (String problem : result.problems) {
                 String[] p = problem.split("\t", 3);
                 context.diagnostics().report(Severity.ERROR, p[0], archive.fileName() + "!" + p[1], p[2]);
@@ -98,6 +101,8 @@ public final class Bridge125Adapter implements Adapter {
                 context.classPath().add(context.derive(archive.fileName() + "@1.2.5>" + runtime, result.entries,
                         archive));
                 mods.addAll(result.modClasses);
+                era.putAll(result.game125);
+                content.addAll(result.content);
                 context.diagnostics().log(Severity.INFO, "translated " + archive.fileName() + " " + result.modClasses);
             }
         }
@@ -106,6 +111,12 @@ public final class Bridge125Adapter implements Adapter {
                     "1.2.5 mods use what Beta 1.7.3 or the bridge does not have; see the bridge125.* findings");
         }
         context.classPath().add(context.derive("bridge-1.2.5-api-" + runtime + ".jar", api));
+        if (!era.isEmpty()) {
+            era.putAll(game125.resources());
+            context.classPath().add(context.derive("minecraft-1.2.5@translated>" + runtime, era));
+            context.diagnostics().log(Severity.INFO, "translated " + era.size() + " entries out of the player's"
+                    + " 1.2.5 JAR, " + content.size() + " constant(s)");
+        }
         StackTags tags = new StackTags(context.mappings());
         context.transforms().register("item-stack-tags", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                 java.util.Collections.singleton(tags.target()), tags);
@@ -115,7 +126,11 @@ public final class Bridge125Adapter implements Adapter {
         TextureSites textures = new TextureSites(context.mappings());
         context.transforms().register("forge-texture-files", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                 textures.targets(), textures);
-        context.events().on(Lifecycle.INIT, 0, e -> start(context, "load", mods));
+        List<String> holders = new ArrayList<>(content);
+        context.events().on(Lifecycle.INIT, 0, e -> {
+            start(context, "content", holders);
+            start(context, "load", mods);
+        });
         GameCall callbacks = new GameCall(context, "lazuli.loader.adapter.bridge125.api.Callbacks");
         context.events().on(Lifecycle.POST_INIT, 0, e -> {
             start(context, "loaded", mods);
@@ -141,7 +156,7 @@ public final class Bridge125Adapter implements Adapter {
 
     /** One archive, with the classes of the 1.2.5 archives beside it ({@code together}) visible to it. */
     private static ModTranslation.Result translate(AdapterContext context, Archive archive,
-            SortedMap<String, byte[]> api, java.util.Map<String, byte[]> together) {
+            SortedMap<String, byte[]> api, java.util.Map<String, byte[]> together, Game125 game125) {
         try (InputStream tiny = resource(TINY)) {
             SortedMap<String, byte[]> entries = new TreeMap<>();
             for (String entry : archive.entries()) {
@@ -149,7 +164,7 @@ public final class Bridge125Adapter implements Adapter {
             }
             String side = context.environment().side() == Side.CLIENT ? "clientOfficial" : "serverOfficial";
             return ModTranslation.translate(entries, together, modClasses(archive), tiny, side, context.mappings(),
-                    context::gameClassBytes, n -> api.get(n + ".class"));
+                    context::gameClassBytes, n -> api.get(n + ".class"), game125);
         } catch (IOException error) {
             throw context.diagnostics().fatal("bridge125.read", archive.fileName(), error.toString());
         }
@@ -158,9 +173,12 @@ public final class Bridge125Adapter implements Adapter {
     /** Calls {@code Mods.load} or {@code Mods.loaded} of the API on the game class path. */
     private static void start(AdapterContext context, String step, List<String> mods) {
         try {
-            Class<?> type = Class.forName("lazuli.loader.adapter.bridge125.api.Mods", true,
-                    context.classPath().gameLoader());
-            if (step.equals("load")) {
+            Class<?> type = Class.forName("lazuli.loader.adapter.bridge125.api."
+                    + (step.equals("content") ? "era.Vanilla" : "Mods"), true, context.classPath().gameLoader());
+            if (step.equals("content")) {
+                type.getMethod("build", List.class, lazuli.loader.spi.Registries.class).invoke(null, mods,
+                        context.registries());
+            } else if (step.equals("load")) {
                 type.getMethod(step, List.class, lazuli.loader.spi.Registries.class).invoke(null, mods,
                         context.registries());
             } else {
