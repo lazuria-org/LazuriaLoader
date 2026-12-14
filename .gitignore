@@ -11,3 +11,6 @@ local/reports/
 **/local/sessions/
 **/local/reports/
 __pycache__/
+
+# Agent tooling state (linked worktrees, settings)
+/.claude/
