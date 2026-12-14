@@ -107,6 +107,13 @@ public final class Callbacks {
         lazuli.loader.adapter.bridge125.api.forge.ForgeHooks.onTakenFromCrafting(crafter, (ItemStack) stack, grid);
     }
 
+    /** A player picked an item up ({@code ForgeEvents.pickedUp}): each mod's {@code onItemPickup}. */
+    public static void pickedUp(PlayerEntity player, ItemStack stack) {
+        for (BaseMod mod : Mods.LOADED) {
+            mod.onItemPickup(player, stack);
+        }
+    }
+
     /** {@code item.smelted}: each mod's {@code takenFromFurnace}. */
     public static void smelted(Object player, Object stack) {
         for (BaseMod mod : Mods.LOADED) {

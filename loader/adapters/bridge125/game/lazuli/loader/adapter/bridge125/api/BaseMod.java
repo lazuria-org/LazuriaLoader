@@ -46,6 +46,10 @@ public abstract class BaseMod implements lazuli.loader.adapter.bridge125.api.fml
             net.minecraft.item.ItemStack stack) {
     }
 
+    /** Told of each item a player picked up off the ground, with its stack, as ModLoader 1.2.5 tells it. */
+    public void onItemPickup(net.minecraft.entity.mob.player.PlayerEntity player, net.minecraft.item.ItemStack stack) {
+    }
+
     /** Told of each stack taken from a crafting grid: Beta's crafting slot and {@code ModLoader.takenFromCrafting}. */
     public void takenFromCrafting(net.minecraft.entity.mob.player.PlayerEntity player,
             net.minecraft.item.ItemStack stack, net.minecraft.inventory.Inventory grid) {

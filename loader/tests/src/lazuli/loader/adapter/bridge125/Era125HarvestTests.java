@@ -95,7 +95,8 @@ public final class Era125HarvestTests {
                 && asked.get("chunkUnloaded") == 1 && asked.get("chunkSaved") == 1 && asked.get("chunkRead") >= 1
                 && asked.get("layer") == 1 && asked.get("end") >= 1 && asked.get("miningProgress") == 2
                 && asked.get("outline") == 2 && asked.get("blastResistance") == 1 && asked.get("connects") == 1
-                && asked.get("toolDestroying") == 1 && asked.get("toolDestroyed") >= 1,
+                && asked.get("toolDestroying") == 1 && asked.get("toolDestroyed") >= 1
+                && asked.get("pickup") == 1 && asked.get("pickedUp") == 1,
                 "Beta's solid side, light, render and handler sites ask the bridge: " + asked);
     }
 

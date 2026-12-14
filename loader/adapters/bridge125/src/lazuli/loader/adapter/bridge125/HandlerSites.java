@@ -26,7 +26,8 @@ import org.objectweb.asm.Opcodes;
  *   <li>{@code PlayerEntity.clearItemInHand}, where a used up tool leaves the hand, tells the destroy
  *       tool handlers ({@code registerDestroyToolHandler}) of the stack once it left;
  *   <li>{@code ItemEntity.onPlayerCollision}, a player touching an item, first asks the pickup
- *       handlers ({@code registerPickupHandler}), and returns when one keeps the item on the ground.
+ *       handlers ({@code registerPickupHandler}), and returns when one keeps the item on the ground; a
+ *       pickup Beta made calls each mod's ModLoader {@code onItemPickup}.
  * </ul>
  */
 final class HandlerSites implements ClassTransform {
@@ -46,11 +47,13 @@ final class HandlerSites implements ClassTransform {
     private final String clear;
     private final String dropped;
     private final String touch;
+    private final String pickUp;
 
     HandlerSites(Mappings mappings) {
         clear = method(mappings, U + "C_40996800", "m_59400529", "()V");
         dropped = mappings.mapClass("intermediary", U + "C_06774341");
         touch = method(mappings, U + "C_42232651", "m_37734789", "(L" + U + "C_40996800;)V");
+        pickUp = method(mappings, U + "C_40996800", "m_44124769", "(L" + U + "C_42232651;I)V");
         bucket = mappings.mapClass("intermediary", U + "C_90901456");
         String useDesc = "(L" + U + "C_88708284;L" + U + "C_64041439;L" + U + "C_40996800;)L" + U + "C_88708284;";
         use = method(mappings, U + "C_98888256", "m_94551825", useDesc);
@@ -152,7 +155,10 @@ final class HandlerSites implements ClassTransform {
         };
     }
 
-    /** Opens with {@code if (!ForgeEvents.pickup(this, player)) return;}. */
+    /**
+     * Opens with {@code if (!ForgeEvents.pickup(this, player)) return;}; a pickup Beta made tells the mods
+     * ({@code ForgeEvents.pickedUp(this, player)}) before the player's {@code pickUp(item, count)}.
+     */
     private MethodVisitor pickupFirst(MethodVisitor next, int version) {
         return new MethodVisitor(Opcodes.ASM9, next) {
             @Override
@@ -172,8 +178,19 @@ final class HandlerSites implements ClassTransform {
             }
 
             @Override
+            public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
+                if (opcode == Opcodes.INVOKEVIRTUAL && pickUp.equals(name + desc)) {
+                    super.visitVarInsn(Opcodes.ALOAD, 0);
+                    super.visitVarInsn(Opcodes.ALOAD, 1);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "ForgeEvents", "pickedUp",
+                            "(L" + dropped + ";L" + player + ";)V", false);
+                }
+                super.visitMethodInsn(opcode, owner, name, desc, itf);
+            }
+
+            @Override
             public void visitMaxs(int stackSize, int locals) {
-                super.visitMaxs(Math.max(stackSize, 2), locals);
+                super.visitMaxs(Math.max(stackSize, 2) + 2, locals);
             }
         };
     }

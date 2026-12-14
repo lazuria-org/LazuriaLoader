@@ -49,6 +49,11 @@ public final class ForgeEvents {
                 || lazuli.loader.adapter.bridge125.api.forge.ForgeHooks.onItemPickup(player, item);
     }
 
+    /** Beta's pickup of {@code item} went through: each mod's ModLoader {@code onItemPickup}, in load order. */
+    public static void pickedUp(net.minecraft.entity.ItemEntity item, PlayerEntity player) {
+        lazuli.loader.adapter.bridge125.api.Callbacks.pickedUp(player, item.item);
+    }
+
     /** The stack leaving the hand, from {@link #toolDestroying} to {@link #toolDestroyed}. */
     private static ItemStack leaving;
 

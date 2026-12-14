@@ -79,6 +79,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per game tick while a world is open; `false` ends the hook |
 | `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, the first mod's nonzero answer (site `item.fuel`) |
 | `BaseMod.takenFromFurnace(player, stack)` | each mod, from the furnace's output slot (site `item.smelted`) |
+| `BaseMod.onItemPickup(player, stack)` | each mod, once Beta's pickup of an item off the ground went through, before the player's pickup animation (`HandlerSites`) |
 | `BaseMod.takenFromCrafting(player, stack, grid)`, Forge's crafting handlers | each mod, then each handler, from the crafting slot (site `item.crafted`), with the grid of the open crafting table or of the player's inventory |
 | `ModLoader.registerPacketChannel(mod, channel)`, `BaseMod.receiveCustomPacket` | on a guest of a Lazuli host, each payload of the channel from the host ([Multiplayer](#multiplayer)); single player calls nothing, as ModLoader 1.2.5 calls it on a multiplayer connection only |
 | `ModLoader.sendPacket(packet)`, `BaseMod.serverConnect(handler)`, `serverDisconnect()` | a custom payload goes to the Lazuli host this client joined, another packet to the server; told when this client joins and leaves a Lazuli host |
@@ -243,7 +244,7 @@ game without 1.2.5 mods loads none of them.
 | `Explosion` | `forge-explosion-sites` (`ExplosionSites`) | the blast resistance of a block an explosion reaches is asked of `Blocks.blastResistance` with the world, the place and the centre |
 | `RedstoneWireBlock` | `forge-solid-sites` (`SolidSites`) | `shouldConnectTo` first asks `Blocks.connects` |
 | `PlayerEntity` | `forge-handler-sites` (`HandlerSites`) | `clearItemInHand` tells the destroy tool handlers of the stack that left (`ForgeEvents.toolDestroyed`) |
-| `ItemEntity` | `forge-handler-sites` (`HandlerSites`) | `onPlayerCollision` first asks the pickup handlers (`ForgeEvents.pickup`) and returns when one keeps the item |
+| `ItemEntity` | `forge-handler-sites` (`HandlerSites`) | `onPlayerCollision` first asks the pickup handlers (`ForgeEvents.pickup`) and returns when one keeps the item; a pickup that went through tells the mods (`ForgeEvents.pickedUp`) |
 | `LightUpdate`, `World` | `forge-light-sites` (`LightSites`) | a light update's read of a block's light asks the block's Forge `getLightValue(world, x, y, z)` (`Lights.emission`) |
 | `BucketItem` | `forge-handler-sites` (`HandlerSites`) | an empty bucket first asks the Forge bucket handlers (`ForgeEvents.bucket`) |
 | `WorldChunk`, `AlphaChunkStorage` | `forge-handler-sites` (`HandlerSites`) | a chunk's unload, and the writing and reading of its compound, tell the Forge save handlers (`ForgeEvents`) |
