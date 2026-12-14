@@ -120,6 +120,8 @@ final class Era125Members {
         REDIRECTS.put("oe.a(Lee;)V", "Packets.customPayload");
         // NetClientHandler.addToSendQueue: a custom payload rides the Lazuli host's side channel (api/Channels)
         REDIRECTS.put("adl.c(Labs;)V", "Packets.send");
+        // Packet.addIdClassMapping: a packet number a classic mod holds stays its (api/era/Packets)
+        REDIRECTS.put("abs.a(IZZLjava/lang/Class;)V", "Packets.register");
         VanillaMembers.into(REDIRECTS);
         String[] hooks = {
             // Block
