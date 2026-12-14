@@ -88,6 +88,12 @@ public final class JarModCompat {
             diagnostics.report(Severity.INFO, "stationapi.compat", name, restored + " block or item table widths: "
                     + "the game's constants, which StationAPI sets to its tables' size");
         }
+        int members = Members.patch(copy, original);
+        int calls = GameCalls.patch(copy);
+        if (members + calls > 0) {
+            diagnostics.report(Severity.INFO, "stationapi.compat", name, members + " members and " + calls
+                    + " calls or tests in the game's shape, where StationAPI's mixins look for them");
+        }
         if (ForgeTessellator.applies(copy)) {
             ForgeTessellator.patch(copy);
             diagnostics.report(Severity.INFO, "stationapi.compat", name, "Forge's tessellator: the game's buffer size"

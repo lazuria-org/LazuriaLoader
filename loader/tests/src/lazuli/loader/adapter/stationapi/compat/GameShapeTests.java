@@ -1,0 +1,133 @@
+package lazuli.loader.adapter.stationapi.compat;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+import org.objectweb.asm.tree.VarInsnNode;
+
+/**
+ * A jar-mod copy's members, calls and tests given back in the game's shape: a renamed and narrowed
+ * private field, an enum constructor that repeats the name and ordinal, ItemNBT's stack constructor, and
+ * ID Resolver's block item tests in the two methods StationAPI redirects.
+ */
+public final class GameShapeTests {
+    private static final String STACK = "net/minecraft/unmapped/C_88708284";
+    private static final String NBT = "net/minecraft/unmapped/C_74087615";
+    private static final String ITEM = "net/minecraft/unmapped/C_98888256";
+    private static final java.util.Map<Integer, String> NAMES = new java.util.HashMap<>();
+
+    static {
+        for (java.lang.reflect.Field field : Opcodes.class.getFields()) {
+            String name = field.getName();
+            boolean opcode = field.getType() == int.class && !name.startsWith("ACC_") && !name.startsWith("ASM")
+                    && !name.startsWith("V") && !name.startsWith("T_") && !name.startsWith("H_")
+                    && !name.startsWith("F_") && !name.startsWith("SOURCE_");
+            try {
+                if (opcode && !NAMES.containsKey(field.getInt(null))) {
+                    NAMES.put(field.getInt(null), name);
+                }
+            } catch (IllegalAccessException error) {
+                throw new IllegalStateException(error);
+            }
+        }
+    }
+
+    private GameShapeTests() {
+    }
+
+    public static void testARenamedFieldAndARepeatingEnumConstructorGetTheGamesShape() {
+        ClassNode game = node(NBT, 0);
+        game.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, "f_94231650", "Ljava/util/Map;", null, null));
+        ClassNode copy = node(NBT, 0);
+        copy.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, "tagMap", "Ljava/util/HashMap;", null, null));
+        MethodNode size = new MethodNode(Opcodes.ACC_PUBLIC, "size", "()I", null, null);
+        size.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        size.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, NBT, "tagMap", "Ljava/util/HashMap;"));
+        size.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/HashMap", "size", "()I", false));
+        size.instructions.add(new InsnNode(Opcodes.IRETURN));
+        copy.methods.add(size);
+        check(Members.patch(copy, game) == 1, "the field was not renamed");
+        check(copy.fields.get(0).name.equals("f_94231650") && copy.fields.get(0).desc.equals("Ljava/util/Map;"),
+                "field " + copy.fields.get(0).name);
+        check(ops(size).equals(Arrays.asList("ALOAD", "GETFIELD f_94231650", "CHECKCAST java/util/HashMap", "INVOKEVIRTUAL size",
+                "IRETURN")), "reads " + ops(size));
+        String material = "net/minecraft/unmapped/C_74597326";
+        ClassNode gameEnum = node(material, Opcodes.ACC_ENUM);
+        gameEnum.methods.add(new MethodNode(Opcodes.ACC_PRIVATE, "<init>", "(Ljava/lang/String;IIIFI)V", null, null));
+        ClassNode copyEnum = node(material, Opcodes.ACC_ENUM);
+        copyEnum.methods.add(new MethodNode(Opcodes.ACC_PRIVATE, "<init>", "(Ljava/lang/String;ILjava/lang/String;IIIFI)V",
+                null, null));
+        check(Members.patch(copyEnum, gameEnum) == 1, "the enum constructor was not added");
+        MethodNode added = copyEnum.methods.get(1);
+        check(added.desc.equals("(Ljava/lang/String;IIIFI)V") && ops(added).equals(Arrays.asList("ALOAD", "ALOAD", "ILOAD",
+                "ALOAD", "ILOAD", "ILOAD", "ILOAD", "FLOAD", "ILOAD", "INVOKESPECIAL <init>", "RETURN")),
+                "constructor " + ops(added));
+    }
+
+    public static void testItemNbtsStackAndIdResolversTestTakeTheGamesForm() {
+        ClassNode copy = node("net/minecraft/unmapped/C_34859172", 0);
+        MethodNode held = new MethodNode(Opcodes.ACC_PUBLIC, "m_52625690", "(Ljava/lang/Object;)V", null, null);
+        LabelNode skip = new LabelNode();
+        held.instructions.add(new TypeInsnNode(Opcodes.NEW, STACK));
+        held.instructions.add(new InsnNode(Opcodes.DUP));
+        held.instructions.add(new InsnNode(Opcodes.ICONST_1));
+        held.instructions.add(new InsnNode(Opcodes.ICONST_2));
+        held.instructions.add(new InsnNode(Opcodes.ICONST_3));
+        held.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        held.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, STACK, "<init>", "(IIIL" + NBT + ";)V", false));
+        held.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, STACK, "m_23235460", "()L" + ITEM + ";", false));
+        held.instructions.add(new TypeInsnNode(Opcodes.INSTANCEOF, "net/minecraft/unmapped/C_71827890"));
+        held.instructions.add(new JumpInsnNode(Opcodes.IFEQ, skip));
+        held.instructions.add(skip);
+        held.instructions.add(new InsnNode(Opcodes.RETURN));
+        held.maxLocals = 2;
+        copy.methods.add(held);
+        check(GameCalls.patch(copy) == 2, "the stack and the test were not both rewritten");
+        check(ops(held).equals(Arrays.asList("NEW", "DUP", "ICONST_1", "ICONST_2", "ICONST_3", "ACONST_NULL", "ASTORE",
+                "INVOKESPECIAL <init>", "DUP", "ALOAD", "PUTFIELD itemData", "INVOKEVIRTUAL m_23235460",
+                "GETFIELD f_57562535", "SIPUSH", "IF_ICMPGE", "RETURN")), "code " + ops(held));
+    }
+
+    private static ClassNode node(String name, int access) {
+        ClassNode node = new ClassNode();
+        node.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC | access, name, null, "java/lang/Object", null);
+        return node;
+    }
+
+    /** Opcode names, with the member name for calls and field accesses and the type for casts. */
+    private static List<String> ops(MethodNode method) {
+        List<String> out = new ArrayList<>();
+        for (AbstractInsnNode insn : method.instructions) {
+            if (insn.getOpcode() < 0) {
+                continue;
+            }
+            String op = NAMES.get(insn.getOpcode());
+            if (insn instanceof MethodInsnNode) {
+                op += " " + ((MethodInsnNode) insn).name;
+            } else if (insn instanceof FieldInsnNode) {
+                op += " " + ((FieldInsnNode) insn).name;
+            } else if (insn.getOpcode() == Opcodes.CHECKCAST) {
+                op += " " + ((TypeInsnNode) insn).desc;
+            }
+            out.add(op);
+        }
+        return out;
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+}

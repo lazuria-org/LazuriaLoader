@@ -32,12 +32,13 @@ import org.objectweb.asm.tree.MethodNode;
  * registries give the tables, which grow with each id. A jar-mod that widened the same tables itself (Block
  * ID Expansion's 32000 blocks, a table's own length, Forge's 16-bit block event) leaves those mixins no
  * constant to replace. Where the copy's code matches the game's around a constant a StationAPI
- * {@code @ModifyConstant} replaces, and the copy puts another width there (a larger constant, or a table's
+ * {@code @ModifyConstant} or {@code @ModifyExpressionValue} replaces, and the copy puts another width there (a larger constant, or a table's
  * length), the copy gets the game's constant back: StationAPI's mixin then sets the width for both owners.
  */
 final class WidthSites {
     private static final String MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;";
     private static final String MODIFY_CONSTANT = "Lorg/spongepowered/asm/mixin/injection/ModifyConstant;";
+    private static final String MODIFY_EXPRESSION = "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;";
 
     /** Target class, then method name, then the constants StationAPI replaces there. */
     private final Map<String, Map<String, Set<Integer>>> sites = new HashMap<>();
@@ -64,7 +65,7 @@ final class WidthSites {
                     byte[] content = drain(zip);
                     if (name.endsWith(".jar")) {
                         archive(content);
-                    } else if (contains(content, MODIFY_CONSTANT)) {
+                    } else if (contains(content, MODIFY_CONSTANT) || contains(content, MODIFY_EXPRESSION)) {
                         mixin(content);
                     }
                 }
@@ -88,23 +89,43 @@ final class WidthSites {
         }
         for (MethodNode method : node.methods) {
             for (AnnotationNode annotation : annotations(method.invisibleAnnotations, method.visibleAnnotations)) {
-                if (!MODIFY_CONSTANT.equals(annotation.desc)) {
-                    continue;
-                }
-                for (Object constant : values(annotation, "constant")) {
-                    List<Object> ints = values((AnnotationNode) constant, "intValue");
+                for (Integer value : constants(annotation)) {
                     for (Object target : values(annotation, "method")) {
                         String name = (String) target;
                         name = name.indexOf('(') >= 0 ? name.substring(0, name.indexOf('(')) : name;
                         for (String owner : targets) {
-                            for (Object value : ints) {
-                                add(owner, name, (Integer) value);
-                            }
+                            add(owner, name, value);
                         }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * The int constants an injector replaces: a {@code @ModifyConstant}'s, or the {@code CONSTANT} points
+     * of a MixinExtras {@code @ModifyExpressionValue}, which changes the value the constant gives.
+     */
+    private static List<Integer> constants(AnnotationNode annotation) {
+        List<Integer> out = new java.util.ArrayList<>();
+        if (MODIFY_CONSTANT.equals(annotation.desc)) {
+            for (Object constant : values(annotation, "constant")) {
+                for (Object value : values((AnnotationNode) constant, "intValue")) {
+                    out.add((Integer) value);
+                }
+            }
+        } else if (MODIFY_EXPRESSION.equals(annotation.desc)) {
+            for (Object at : values(annotation, "at")) {
+                if (values((AnnotationNode) at, "value").contains("CONSTANT")) {
+                    for (Object arg : values((AnnotationNode) at, "args")) {
+                        if (((String) arg).startsWith("intValue=")) {
+                            out.add(Integer.valueOf(((String) arg).substring(9)));
+                        }
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     /** A constant StationAPI replaces in a method (by name) of a game class. */

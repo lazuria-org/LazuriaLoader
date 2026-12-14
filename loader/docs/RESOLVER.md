@@ -211,6 +211,15 @@ transforms and mixed into by StationAPI. The order is fixed:
 4. the loader's `PATCH` transforms run on the result (`PipelineExtension`
    keeps them after MixinExtras).
 
+In step 2 a copy's code that means what the game's code means, in another
+form, goes back to the game's form where StationAPI's mixins look for it, so
+StationAPI's change lands and the jar-mod keeps its own: a renamed private
+field (ItemNBT's tag map), an enum constructor that repeats the name and
+ordinal (the Aether paxels' tool materials), ItemNBT's four-argument item stack
+(the game's constructor, then its tag), ID Resolver's `instanceof ItemBlock`
+in the two methods where StationAPI redirects the game's id test, and a table
+length where the game has 256 (`Members`, `GameCalls`, `WidthSites`).
+
 **A transform that rewrites a class must run after step 3.** Rewriting before
 MixinExtras' late injectors drops them without an error.
 
