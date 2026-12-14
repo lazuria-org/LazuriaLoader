@@ -66,6 +66,12 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         if (inWorld >= collect && collect > 0) {
             collect();
         }
+        if (inWorld == 60 && System.getProperty("accept.place") != null) {
+            place(System.getProperty("accept.place"));
+        }
+        if (inWorld == 80 && System.getProperty("accept.use") != null) {
+            use(System.getProperty("accept.use"));
+        }
         if (inWorld >= ticks) {
             dumpBlocks();
             probeBlocks();
@@ -220,6 +226,56 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         } catch (java.io.IOException error) {
             OUT.println("GUEST could not write " + file + ": " + error);
         }
+    }
+
+    /** Where {@code accept.place} puts its block: two blocks east of the player's feet. */
+    private int[] placed;
+
+    /**
+     * {@code accept.place=<id>:<meta>}: sets that block two blocks east of the player, which turns to look at
+     * it, puts five cobblestone in its first slot when it is an inventory, and prints
+     * {@code GUEST placed <id> <block entity>}.
+     */
+    private void place(String what) {
+        String[] f = what.split(":");
+        placed = new int[] {(int) Math.floor(player.x) + 2, (int) Math.floor(player.y - player.eyeHeight),
+            (int) Math.floor(player.z)};
+        player.yaw = -90.0F;
+        player.pitch = 20.0F;
+        world.setBlockWithMetadata(placed[0], placed[1], placed[2], Integer.parseInt(f[0]), Integer.parseInt(f[1]));
+        net.minecraft.block.entity.BlockEntity entity = world.getBlockEntity(placed[0], placed[1], placed[2]);
+        if (entity instanceof net.minecraft.inventory.Inventory) {
+            ((net.minecraft.inventory.Inventory) entity).setItem(0, new net.minecraft.item.ItemStack(4, 5, 0));
+        }
+        OUT.println("GUEST placed " + world.getBlock(placed[0], placed[1], placed[2]) + " " + describe(entity));
+    }
+
+    /**
+     * {@code accept.use=<item translation key>}: right-clicks the placed block's top with that item, as a
+     * single-player click does, and prints {@code GUEST used <key> <answer> <block id> <block entity>}.
+     */
+    private void use(String key) {
+        net.minecraft.item.Item item = null;
+        for (net.minecraft.item.Item candidate : net.minecraft.item.Item.BY_ID) {
+            item = candidate != null && key.equals(candidate.getTranslationKey()) ? candidate : item;
+        }
+        if (item == null || placed == null) {
+            OUT.println("GUEST used " + key + " missing");
+            return;
+        }
+        boolean answer = interactionManager.useBlock(player, world, new net.minecraft.item.ItemStack(item), placed[0],
+                placed[1], placed[2], 1);
+        OUT.println("GUEST used " + key + " " + answer + " " + world.getBlock(placed[0], placed[1], placed[2]) + " "
+                + describe(world.getBlockEntity(placed[0], placed[1], placed[2])));
+    }
+
+    /** A block entity's class and, for an inventory, its first slot as {@code id x count}. */
+    private static String describe(net.minecraft.block.entity.BlockEntity entity) {
+        if (!(entity instanceof net.minecraft.inventory.Inventory)) {
+            return entity == null ? "none" : entity.getClass().getName();
+        }
+        net.minecraft.item.ItemStack first = ((net.minecraft.inventory.Inventory) entity).getItem(0);
+        return entity.getClass().getName() + " slot0=" + (first == null ? "empty" : first.id + "x" + first.size);
     }
 
     /** {@code GUEST block <id> <class> <translated name>} for each id of {@code accept.probe-blocks}. */

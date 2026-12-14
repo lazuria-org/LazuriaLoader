@@ -15,7 +15,10 @@ import javax.tools.ToolProvider;
  * The 1.2.5 bridge in a live single-player client: a headless client with the bridge's fixture mod
  * ({@code loader/tests/fixtures/mod125}) in {@code mods/} makes a world, plays it and reports what the game's
  * block table holds. With a folder of other 1.2.5 mods ({@code args[0]}) beside it, the boot must instead stop
- * with the bridge's findings, which are printed. Run through {@code loader/tests/accept/Bridge125SoloAcceptance.java}.
+ * with the bridge's findings, which are printed; with {@code plays} after the folder, the mods must load and the
+ * world must run, where {@code place=<id>:<meta>} sets a block beside the player and {@code use=<item key>}
+ * right-clicks it with that item. The player's 1.2.5 JAR is {@code $LAZULI_CLIENT125}, when set. Run through
+ * {@code loader/tests/accept/MixedHostAcceptance.java bridge125-solo}.
  */
 public final class Bridge125Solo {
     private Bridge125Solo() {
@@ -32,6 +35,8 @@ public final class Bridge125Solo {
                 client.game.resolve("mods/lazuli-loader-b1.7.3-client-0.1.0.jar"));
         fixtureMod(root, run.resolve("fixture"), client.game.resolve("mods/lz125-ruby.zip"));
         boolean others = args.length > 0;
+        List<String> options = List.of(args).subList(Math.min(1, args.length), args.length);
+        boolean plays = options.contains("plays");
         if (others) {
             try (Stream<Path> mods = Files.list(Path.of(args[0]))) {
                 for (Path mod : mods.sorted().toList()) {
@@ -40,14 +45,23 @@ public final class Bridge125Solo {
             }
         }
         client.writeFile("options.txt", "music:0.0\nsound:0.0\n");
-        List<String> properties = List.of("-Daccept.world=bridge125", "-Daccept.seed=125", "-Daccept.ticks=100",
-                "-Daccept.player=Solo", "-Daccept.probe-blocks=200",
+        List<String> properties = new ArrayList<>(List.of("-Daccept.world=bridge125", "-Daccept.seed=125",
+                "-Daccept.ticks=" + (plays ? 300 : 100), "-Daccept.player=Solo", "-Daccept.probe-blocks=200",
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
-                "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary);
+                "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary));
+        for (String option : options) {
+            if (option.startsWith("place=") || option.startsWith("use=")) {
+                properties.add("-Daccept." + option);
+            }
+        }
+        String jar125 = System.getenv("LAZULI_CLIENT125");
+        if (jar125 != null && !jar125.isEmpty()) {
+            properties.add("-Dlazuli.loader.bridge125.client-jar=" + jar125);
+        }
         try {
-            client.start(in, List.of(fixtures.guestBoot), properties, "lazuli.loader.accept.guest.GuestBoot",
+            client.start(in, in.java8(), List.of(fixtures.guestBoot), properties, "lazuli.loader.accept.guest.GuestBoot",
                     client.game.toString());
-            if (others) {
+            if (others && !plays) {
                 int exit = client.waitFor(600);
                 System.out.println("bridge125 solo: the boot ended (exit " + exit + "); findings by archive:");
                 Path log = client.game.resolve("lazuli-loader.log");
@@ -67,8 +81,22 @@ public final class Bridge125Solo {
             client.await("GUEST done", 900);
             check(block.equals("GUEST block 200 LazuliRubyBlock Ruby Block"), "the world's block 200 is the mod's: "
                     + block);
-            check(Files.readString(client.game.resolve("lazuli-loader.log")).contains("translated lz125-ruby.zip"),
-                    "the bridge translated the fixture");
+            String loaderLog = Files.readString(client.game.resolve("lazuli-loader.log"));
+            check(loaderLog.contains("translated lz125-ruby.zip"), "the bridge translated the fixture");
+            for (String line : client.logText().split("\n")) {
+                if (line.startsWith("GUEST placed") || line.startsWith("GUEST used")) {
+                    System.out.println("bridge125 solo: " + line);
+                }
+            }
+            check(!client.logText().contains("GUEST crashed") && !client.logText().contains("GUEST uncaught"),
+                    "the world runs without a crash");
+            if (plays) {
+                try (Stream<Path> mods = Files.list(Path.of(args[0]))) {
+                    for (Path mod : mods.sorted().toList()) {
+                        check(loaderLog.contains("translated " + mod.getFileName()), "translated " + mod.getFileName());
+                    }
+                }
+            }
             System.out.println("bridge125 solo: PASS (" + block + ")");
         } finally {
             client.stop();
