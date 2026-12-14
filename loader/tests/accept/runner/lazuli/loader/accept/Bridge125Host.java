@@ -129,6 +129,8 @@ public final class Bridge125Host {
         startGuest(in, fixtures, guest, port, box, (s.x + 0.5) + "," + (s.z + 0.5), 600,
                 guest.game.resolve("script.txt"));
         guest.await("GUEST stands at", 300);
+        // the host learns that the guest looks down a few ticks later; given before that, items fly off its feet
+        Thread.sleep(3000);
         for (String give : List.of(iron + " 1", "4 8", ender + " 1", "351 1")) {
             host.console("give " + GUEST + " " + give);
         }
