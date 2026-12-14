@@ -24,6 +24,7 @@ public class MinecraftForge {
     /** Kept as Forge keeps them; single player makes no connection, so none is told of one. */
     private static final LinkedList<IConnectionHandler> CONNECTION_HANDLERS = new LinkedList<>();
     private static final List<IBucketHandler> BUCKET_HANDLERS = new java.util.ArrayList<>();
+    private static final List<ISaveEventHandler> SAVE_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static String getVersionString() {
         return String.format("Minecraft Forge %d.%d.%d.%d", MAJOR, MINOR, REVISION, BUILD);
@@ -115,6 +116,16 @@ public class MinecraftForge {
             }
         }
         return null;
+    }
+
+    /** Told of world and chunk loads and saves ({@code api/era/ForgeEvents}), in registration order. */
+    public static void registerSaveHandler(ISaveEventHandler handler) {
+        SAVE_HANDLERS.add(handler);
+    }
+
+    /** The save handlers, for the bridge's game sites. */
+    public static List<ISaveEventHandler> saveHandlers() {
+        return java.util.Collections.unmodifiableList(SAVE_HANDLERS);
     }
 
     /** Told of each stack taken from a crafting grid ({@link ForgeHooks#onTakenFromCrafting}). */

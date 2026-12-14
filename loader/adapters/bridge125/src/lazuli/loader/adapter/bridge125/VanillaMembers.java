@@ -38,6 +38,8 @@ final class VanillaMembers {
         redirects.put("ali.a(II)Labn;", "Worlds.biome");
         redirects.put("abn.l()I", "Worlds.foliageColor");
         redirects.put("pb.a(ILjava/util/Random;I)I", "Blocks.dropId");
+        // Forge's dimension save folder (api/era/Worlds)
+        redirects.put("alb.getSaveFolder()Ljava/lang/String;", "Worlds.saveFolder");
         // material setters 1.2.5 builds its materials with, private on Beta (api/era/Materials)
         redirects.put("acn.o()Lacn;", "Materials.translucent");
         redirects.put("acn.f()Lacn;", "Materials.flammable");

@@ -276,6 +276,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IItemRenderer.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IOreHandler.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IPacketHandler.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISaveEventHandler.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISidedInventory.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ITextureProvider.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/MessageManager.java",

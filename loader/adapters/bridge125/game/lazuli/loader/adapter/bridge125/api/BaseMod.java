@@ -38,7 +38,7 @@ public abstract class BaseMod implements lazuli.loader.adapter.bridge125.api.fml
             net.minecraft.item.ItemStack stack) {
     }
 
-    /** Told by {@code ModLoader.takenFromCrafting}; Beta's crafting slot does not call it (refused if overridden). */
+    /** Told of each stack taken from a crafting grid: Beta's crafting slot and {@code ModLoader.takenFromCrafting}. */
     public void takenFromCrafting(net.minecraft.entity.mob.player.PlayerEntity player,
             net.minecraft.item.ItemStack stack, net.minecraft.inventory.Inventory grid) {
     }

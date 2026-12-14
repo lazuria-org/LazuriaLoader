@@ -197,6 +197,11 @@ public final class Era125HookTests {
         turn.visitVarInsn(Opcodes.ALOAD, 0);
         turn.visitFieldInsn(Opcodes.GETFIELD, "vl", "g", "I");
         end(turn, Opcodes.IRETURN);
+        MethodVisitor fields = method(cw, "fields", "()[Ljava/lang/reflect/Field;");
+        fields.visitLdcInsn(org.objectweb.asm.Type.getObjectType("java/lang/Object"));
+        fields.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getDeclaredFields",
+                "()[Ljava/lang/reflect/Field;", false);
+        end(fields, Opcodes.ARETURN);
         cw.visitEnd();
         SortedMap<String, byte[]> classes = new TreeMap<>();
         classes.put("ShapeUser.class", cw.toByteArray());
@@ -214,6 +219,8 @@ public final class Era125HookTests {
         check(calls.contains("Items.saturation(F)V") && calls.toString().contains("FaceRotations.north("),
                 "the saturation is taken and the rotation read through the accessor: " + calls);
         check(calls.toString().contains(".<init>(IIZ)V"), "the food is built with Beta's constructor: " + calls);
+        check(calls.contains("PrivateFields.getDeclaredFields(Ljava/lang/Class;)[Ljava/lang/reflect/Field;"),
+                "a game class's declared fields are read by the 1.2.5 table: " + calls);
     }
 
     private static ModTranslation.Result translate(SortedMap<String, byte[]> classes) throws Exception {

@@ -31,12 +31,13 @@ import org.objectweb.asm.commons.Remapper;
 public final class ModTranslation {
     /**
      * The 1.2.5 {@code BaseMod} callbacks the bridge does not call yet. A mod class that overrides
-     * one is refused: its behaviour would silently be missing.
+     * one is refused: its behaviour would silently be missing. ({@code receiveCustomPacket} is not
+     * among them: ModLoader 1.2.5 calls it on a multiplayer connection only.)
      */
     static final Set<String> UNBRIDGED_CALLBACKS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "dispenseEntity", "generateNether", "generateSurface", "keyboardEvent",
-            "onItemPickup", "onTickInGUI", "receiveCustomPacket", "registerAnimation",
-            "serverConnect", "serverDisconnect", "takenFromCrafting")));
+            "onItemPickup", "onTickInGUI", "registerAnimation",
+            "serverConnect", "serverDisconnect")));
 
     /** The translated entries, the archive's 1.2.5 mod classes, and the problems that refuse it. */
     public static final class Result {

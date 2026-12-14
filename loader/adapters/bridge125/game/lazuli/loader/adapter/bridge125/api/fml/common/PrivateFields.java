@@ -62,6 +62,33 @@ public final class PrivateFields {
         }
     }
 
+    /**
+     * A 1.2.5 mod's {@code type.getDeclaredFields()}: on a game class with a table, its 1.2.5 fields in
+     * 1.2.5's order, each the Beta field of the same meaning, {@code null} where Beta has none.
+     */
+    public static synchronized Field[] getDeclaredFields(Class<?> type) {
+        List<String[]> fields = FIELDS.get(type.getName().replace('.', '/'));
+        if (fields == null) {
+            return type.getDeclaredFields();
+        }
+        Field[] out = new Field[fields.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = fields.get(i)[1] == null ? null : field(type, i, null);
+        }
+        return out;
+    }
+
+    /** A 1.2.5 mod's {@code type.getDeclaredField(name)}: by its 1.2.5 name on a game class with a table. */
+    public static synchronized Field getDeclaredField(Class<?> type, String name) throws NoSuchFieldException {
+        List<String[]> fields = FIELDS.get(type.getName().replace('.', '/'));
+        for (String[] f : fields == null ? new ArrayList<String[]>() : fields) {
+            if (f[0].equals(name)) {
+                return field(type, -1, name);
+            }
+        }
+        return type.getDeclaredField(name);
+    }
+
     private static synchronized Field field(Class<?> type, int index, String name) {
         List<String[]> fields = FIELDS.get(type.getName().replace('.', '/'));
         try {

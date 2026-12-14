@@ -200,7 +200,8 @@ final class ReferenceCheck extends ClassVisitor {
         }
         if (name.equals("<init>") && Ctors.shaped(owner, desc)) { // built with Beta's constructor
             String[] helper = Ctors.helper(owner, desc);
-            if (type(owner) && (!RuntimeMembers.declares(api.apply(helper[0]), helper[1], helper[2], true)
+            String helperDesc = names.runtimeDesc(helper[2]);
+            if (type(owner) && (!RuntimeMembers.declares(api.apply(helper[0]), helper[1], helperDesc, true)
                     || !exists(owner, name, helper[3], true))) {
                 problems.add("bridge125.unbridged\t" + self + "\tbuilds " + owner + desc + " with Beta's "
                         + helper[3] + ", which is missing");

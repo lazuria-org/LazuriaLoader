@@ -1,11 +1,17 @@
 package lazuli.loader.adapter.bridge125.api.era;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+import lazuli.loader.adapter.bridge125.api.forge.ISaveEventHandler;
 import lazuli.loader.adapter.bridge125.api.forge.MinecraftForge;
+import lazuli.loader.hooks.b173.Access;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.WorldChunk;
 
 /**
  * Where Forge 1.2.5's patched game code tells the handlers mods register with {@code MinecraftForge},
@@ -28,5 +34,63 @@ public final class ForgeEvents {
             return null;
         }
         return MinecraftForge.fillCustomBucket(world, hit.x, hit.y, hit.z);
+    }
+
+    /** The worlds the save handlers were told of, so each is loaded once. */
+    private static final Map<World, Boolean> LOADED = new WeakHashMap<>();
+
+    /**
+     * {@code client.world-set}: a world the client starts playing in has loaded, as Forge tells the
+     * save handlers when a world is built (single player sets each world it builds).
+     */
+    public static void worldSet(Object world) {
+        if (world == null) {
+            return;
+        }
+        synchronized (LOADED) {
+            if (LOADED.put((World) world, Boolean.TRUE) != null) {
+                return;
+            }
+        }
+        for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
+            handler.onWorldLoad((World) world);
+        }
+    }
+
+    /** {@code world.saved}: the world has saved. */
+    public static void worldSaved(Object world) {
+        for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
+            handler.onWorldSave((World) world);
+        }
+    }
+
+    /** {@code world.chunk-loaded}: a chunk joins its world. */
+    public static void chunkLoaded(Object chunk) {
+        World world = (World) Access.chunk_world(chunk);
+        for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
+            handler.onChunkLoad(world, (WorldChunk) chunk);
+        }
+    }
+
+    /** {@code WorldChunk.unload}: a chunk leaves its world. */
+    public static void chunkUnloaded(WorldChunk chunk) {
+        World world = (World) Access.chunk_world(chunk);
+        for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
+            handler.onChunkUnload(world, chunk);
+        }
+    }
+
+    /** {@code AlphaChunkStorage.saveChunkToNbt}: the chunk's compound is written. */
+    public static void chunkSaved(WorldChunk chunk, World world, NbtCompound data) {
+        for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
+            handler.onChunkSaveData(world, chunk, data);
+        }
+    }
+
+    /** {@code AlphaChunkStorage.loadChunkFromNbt}: a chunk was read from its compound. */
+    public static void chunkRead(WorldChunk chunk, World world, NbtCompound data) {
+        for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
+            handler.onChunkLoadData(world, chunk, data);
+        }
     }
 }

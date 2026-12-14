@@ -29,6 +29,7 @@ public final class Vanilla {
     /** {@code mod.init}, before the mods: builds each holder's constant ({@code get()}), in the order given. */
     public static void build(List<String> holders, Registries registries) throws ReflectiveOperationException {
         Vanilla.registries = registries;
+        Harvest.betaBlocks();
         for (String holder : holders) {
             Class.forName(holder.replace('/', '.'), true, Vanilla.class.getClassLoader()).getMethod("get")
                     .invoke(null);

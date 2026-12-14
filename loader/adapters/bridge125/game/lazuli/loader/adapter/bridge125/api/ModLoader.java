@@ -132,6 +132,17 @@ public final class ModLoader {
         }
     }
 
+    /**
+     * A mod's custom payload channel. ModLoader 1.2.5 hands a channel's packets to the mod's
+     * {@code receiveCustomPacket} on a multiplayer connection only; single player sends none, so the
+     * channel is only kept.
+     */
+    public static void registerPacketChannel(BaseMod mod, String channel) {
+        CHANNELS.put(channel, mod);
+    }
+
+    private static final java.util.Map<String, BaseMod> CHANNELS = new java.util.HashMap<>();
+
     /** An image of the selected texture pack; a missing one stops the mod, as ModLoader 1.2.5 does. */
     public static java.awt.image.BufferedImage loadImage(net.minecraft.client.render.texture.TextureManager textures,
             String path) throws Exception {

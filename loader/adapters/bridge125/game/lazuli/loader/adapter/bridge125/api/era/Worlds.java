@@ -72,4 +72,29 @@ public final class Worlds {
     }
 
     private static final ThreadLocal<Object[]> PLACE = new ThreadLocal<>();
+
+    /** A vector's coordinates rounded down, for 1.2.5's {@code ChunkPosition(vec)} (the loader's {@code Ctors}). */
+    public static int floorX(net.minecraft.util.math.Vec3d vector) {
+        return net.minecraft.util.math.MathHelper.floor(vector.x);
+    }
+
+    public static int floorY(net.minecraft.util.math.Vec3d vector) {
+        return net.minecraft.util.math.MathHelper.floor(vector.y);
+    }
+
+    public static int floorZ(net.minecraft.util.math.Vec3d vector) {
+        return net.minecraft.util.math.MathHelper.floor(vector.z);
+    }
+
+    /**
+     * Forge's {@code WorldProvider.getSaveFolder()}: none for the overworld, else {@code DIM<id>},
+     * the folder Beta keeps the nether in ({@code DIM-1}).
+     */
+    public static String saveFolder(net.minecraft.world.dimension.Dimension dimension) {
+        return dimension.id == 0 ? null : "DIM" + dimension.id;
+    }
+
+    public static String saveFolderSuper(net.minecraft.world.dimension.Dimension dimension) {
+        return saveFolder(dimension);
+    }
 }

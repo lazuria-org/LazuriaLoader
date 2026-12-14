@@ -18,12 +18,18 @@ import org.objectweb.asm.Type;
  * {@code ReflectionHelper} reads. That helper finds a field by its index among a class's declared
  * fields, or by name, as 1.2.5 declares them; on a game class Beta declares other fields, so each
  * 1.2.5 game class a mod hands it as a class constant gets a table of its 1.2.5 fields and the
- * Beta field each one is ({@code api/fml/common/PrivateFields}).
+ * Beta field each one is ({@code api/fml/common/PrivateFields}). A mod's own reflection over a
+ * class's declared fields ({@code Class.getDeclaredFields}, {@code getDeclaredField}) reads the same
+ * table, for each game class constant of an archive that reflects so.
  */
 final class Fml {
     /** FML's package, which moves to {@code api/fml/}. */
     static final String PACKAGE = "cpw/mods/fml/";
     private static final String REFLECTION = PACKAGE + "common/ReflectionHelper";
+    /** The JDK's reflection over declared fields, which a 1.2.5 mod's class goes through by the table. */
+    static final java.util.Set<String> JDK_REFLECTION = new java.util.HashSet<>(java.util.Arrays.asList(
+            "java/lang/Class.getDeclaredFields()[Ljava/lang/reflect/Field;",
+            "java/lang/Class.getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;"));
 
     private Fml() {
     }
@@ -38,8 +44,12 @@ final class Fml {
             Game125 game125,
             SortedSet<String> problems) {
         SortedSet<String> constants = new TreeSet<>();
+        boolean[] jdk = new boolean[1];
         for (byte[] bytes : classes) {
-            constants.addAll(reflected(bytes));
+            reflected(bytes, false, jdk);
+        }
+        for (byte[] bytes : classes) {
+            constants.addAll(reflected(bytes, jdk[0], jdk));
         }
         List<String> out = new ArrayList<>();
         for (String type : constants) {
@@ -82,8 +92,11 @@ final class Fml {
         return found[0];
     }
 
-    /** The class constants of a class that calls FML's reflection helper, else none. */
-    private static List<String> reflected(byte[] bytes) {
+    /**
+     * The class constants of a class that calls FML's reflection helper, or of any class when
+     * {@code all}, else none; {@code jdk[0]} is set when the class reflects over declared fields.
+     */
+    private static List<String> reflected(byte[] bytes, boolean all, boolean[] jdk) {
         List<String> constants = new ArrayList<>();
         boolean[] reflects = new boolean[1];
         new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
@@ -100,10 +113,11 @@ final class Fml {
                     @Override
                     public void visitMethodInsn(int opcode, String owner, String member, String d, boolean itf) {
                         reflects[0] |= owner.equals(REFLECTION);
+                        jdk[0] |= JDK_REFLECTION.contains(owner + "." + member + d);
                     }
                 };
             }
         }, 0);
-        return reflects[0] ? constants : new ArrayList<>();
+        return reflects[0] || all ? constants : new ArrayList<>();
     }
 }

@@ -15,7 +15,9 @@ import org.objectweb.asm.Opcodes;
  *   <li>{@code ItemFood(id, heal, saturation, wolfFood)}: Beta's {@code (id, heal, wolfFood)}; Beta
  *       has no hunger, so no saturation ({@code Items.saturation});
  *   <li>{@code ItemSeeds(id, crop, soil)}: Beta's {@code (id, crop)}, whose seeds go on farmland only;
- *       another soil stops the game ({@code Items.seedSoil}).
+ *       another soil stops the game ({@code Items.seedSoil});
+ *   <li>{@code ChunkPosition(vec)}: Beta's {@code (x, y, z)}, each the vector's coordinate rounded
+ *       down, as 1.2.5 rounds it ({@code Worlds.floorX}, {@code floorY}, {@code floorZ}).
  * </ul>
  */
 final class Ctors {
@@ -25,6 +27,7 @@ final class Ctors {
     static {
         SHAPES.put("amm(IIFZ)V", new String[] {"(IIZ)V", "Items.saturation(F)V", "under"});
         SHAPES.put("mt(III)V", new String[] {"(II)V", "Items.seedSoil(I)V", "top"});
+        SHAPES.put("qo(Lbo;)V", new String[] {"(III)V", "Worlds.floorX(Lbo;)I", "vector"});
     }
 
     private Ctors() {
@@ -38,13 +41,25 @@ final class Ctors {
     /**
      * Writes the helper call that takes the argument Beta lacks, right before the constructor call,
      * and answers Beta's descriptor for it. The argument is on top of the stack, or just under the
-     * top ({@code under}, both one slot wide).
+     * top ({@code under}, both one slot wide); a {@code vector} on top becomes its three coordinates.
      */
     static String emit(MethodVisitor out, String owner, String desc) {
-        if (SHAPES.get(owner + desc)[2].equals("under")) {
+        String kind = SHAPES.get(owner + desc)[2];
+        String[] helper = helper(owner, desc);
+        if (kind.equals("vector")) {
+            String axis = helper[1].substring(0, helper[1].length() - 1);
+            out.visitInsn(Opcodes.DUP);
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], axis + "X", helper[2], false);
+            out.visitInsn(Opcodes.SWAP);
+            out.visitInsn(Opcodes.DUP);
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], axis + "Y", helper[2], false);
+            out.visitInsn(Opcodes.SWAP);
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], axis + "Z", helper[2], false);
+            return helper[3];
+        }
+        if (kind.equals("under")) {
             out.visitInsn(Opcodes.SWAP);
         }
-        String[] helper = helper(owner, desc);
         out.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1], helper[2], false);
         return helper[3];
     }

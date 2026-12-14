@@ -159,6 +159,11 @@ public final class Bridge125Adapter implements Adapter {
             }
         });
         context.events().on("item.smelted", 0, e -> callbacks.call("smelted", e.arg(0), e.arg(1)));
+        context.events().on("item.crafted", 0, e -> callbacks.call("crafted", e.arg(0), e.arg(1)));
+        GameCall events = new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.ForgeEvents");
+        context.events().on("client.world-set", 0, e -> events.call("worldSet", e.arg(1)));
+        context.events().on("world.saved", 0, e -> events.call("worldSaved", e.arg(0)));
+        context.events().on("world.chunk-loaded", 0, e -> events.call("chunkLoaded", e.arg(0)));
     }
 
     private static byte[] read(AdapterContext context, Archive archive, String entry) {

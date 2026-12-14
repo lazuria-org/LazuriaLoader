@@ -117,10 +117,31 @@ public final class Harvest {
     }
 
     public static float itemSpeedSuper(Item item, ItemStack stack, Block block, int metadata) {
-        if (item instanceof ToolItem && effective(stack, block, metadata)) {
+        if (item instanceof ToolItem && (effective(stack, block, metadata) || byMaterial(item, block))) {
             return ((ToolItem) item).tier.getMiningSpeed();
         }
         return item.getMiningSpeed(stack, block);
+    }
+
+    /** The blocks there were before 1.2.5 content was built: Beta's own, which keep Beta's tool lists. */
+    private static Block[] beta;
+
+    /** At {@code mod.init}, before the 1.2.5 constants and mods add blocks. */
+    public static synchronized void betaBlocks() {
+        beta = Block.BY_ID.clone();
+    }
+
+    /**
+     * 1.2.5's pickaxe and axe speed: a pickaxe is fast on any stone or iron block, an axe on any
+     * wooden one. Beta's tools only know their own block lists, so this holds for a block a 1.2.5 mod
+     * or the 1.2.5 content adds, as it would in 1.2.5.
+     */
+    private static boolean byMaterial(Item item, Block block) {
+        boolean era125 = beta != null && (block.id >= beta.length || beta[block.id] != block);
+        net.minecraft.block.material.Material material = block.material;
+        return era125 && (item instanceof net.minecraft.item.PickaxeItem && (material
+                == net.minecraft.block.material.Material.STONE || material == net.minecraft.block.material.Material.IRON)
+                || item instanceof net.minecraft.item.AxeItem && material == net.minecraft.block.material.Material.WOOD);
     }
 
     /**

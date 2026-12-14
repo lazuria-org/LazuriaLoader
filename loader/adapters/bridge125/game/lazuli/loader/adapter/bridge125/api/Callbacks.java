@@ -91,6 +91,22 @@ public final class Callbacks {
         }
     }
 
+    /**
+     * {@code item.crafted}: each mod's {@code takenFromCrafting}, then Forge's crafting handlers, with
+     * the grid of the player's open crafting table or of its own inventory, as Forge 1.2.5's crafting
+     * slot tells them.
+     */
+    public static void crafted(Object player, Object stack) {
+        PlayerEntity crafter = (PlayerEntity) player;
+        net.minecraft.inventory.menu.InventoryMenu menu = crafter.menu;
+        net.minecraft.inventory.Inventory grid = menu instanceof net.minecraft.inventory.menu.CraftingTableMenu
+                ? ((net.minecraft.inventory.menu.CraftingTableMenu) menu).inventory
+                : menu instanceof net.minecraft.inventory.menu.PlayerMenu
+                        ? ((net.minecraft.inventory.menu.PlayerMenu) menu).craftingInventory : null;
+        ModLoader.takenFromCrafting(crafter, (ItemStack) stack, grid);
+        lazuli.loader.adapter.bridge125.api.forge.ForgeHooks.onTakenFromCrafting(crafter, (ItemStack) stack, grid);
+    }
+
     /** {@code item.smelted}: each mod's {@code takenFromFurnace}. */
     public static void smelted(Object player, Object stack) {
         for (BaseMod mod : Mods.LOADED) {

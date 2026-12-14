@@ -79,6 +79,8 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per game tick while a world is open; `false` ends the hook |
 | `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, the first mod's nonzero answer (site `item.fuel`) |
 | `BaseMod.takenFromFurnace(player, stack)` | each mod, from the furnace's output slot (site `item.smelted`) |
+| `BaseMod.takenFromCrafting(player, stack, grid)`, Forge's crafting handlers | each mod, then each handler, from the crafting slot (site `item.crafted`), with the grid of the open crafting table or of the player's inventory |
+| `ModLoader.registerPacketChannel(mod, channel)`, `BaseMod.receiveCustomPacket` | the channel is kept; ModLoader 1.2.5 hands a channel's packets to the mod on a multiplayer connection only, so single player calls nothing |
 | `ModLoader.getUniqueBlockModelID(mod, item3d)`, `BaseMod.renderWorldBlock`, `renderInvBlock`, `ModLoader.renderWorldBlock`, `renderInvBlock`, `renderBlockIsItemFull3D` | a render type from 1000 up; Beta's block renderer hands a block of that type to its mod once its own types are done (`BlockModels`) |
 | `ModLoader.registerBlock`, `addName`, `addRecipe`, `addShapelessRecipe`, `addSmelting` | the game's block item, language, crafting and smelting tables |
 | `ModLoader.addLocalization(key, value)`, `(key, "en_US", value)` | the game's language table (Beta has en_US only) |
@@ -93,7 +95,8 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.Configuration`, `forge.Property` | Forge's file format and id rule; block ids inside Beta's range (below) |
 | `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler`, `registerCraftingHandler` | as Forge 3.3.8.152 |
 | `forge.MinecraftForge.registerCustomBucketHandler`, `fillCustomBucket`, `forge.IBucketHandler` | an empty bucket used on a block asks the handlers first, in registration order, and becomes the full bucket the first one answers (`HandlerSites`) |
-| `forge.MinecraftForge`: `setToolClass`, `setBlockHarvestLevel`, `removeBlockEffectiveness`; `forge.ForgeHooks`: `canHarvestBlock`, `blockStrength`, `isToolEffective` | Forge's tool classes and harvest levels (`api/era/Harvest`), which single player's mining asks (below). Beta's pickaxes, shovels and axes start with Forge's classes at their tier's level, the blocks their Beta lists mine fast need level 0, and the ores Beta guards by tier need that level, so Beta's blocks mine and drop as before |
+| `forge.MinecraftForge.registerSaveHandler`, `forge.ISaveEventHandler` | told when a world loads (single player sets it: site `client.world-set`) and saves (`world.saved`), when a chunk loads (`world.chunk-loaded`) and unloads, and of a chunk's compound as it is written and read (`HandlerSites`) |
+| `forge.MinecraftForge`: `setToolClass`, `setBlockHarvestLevel`, `removeBlockEffectiveness`; `forge.ForgeHooks`: `canHarvestBlock`, `blockStrength`, `isToolEffective` | Forge's tool classes and harvest levels (`api/era/Harvest`), which single player's mining asks (below). Beta's pickaxes, shovels and axes start with Forge's classes at their tier's level, the blocks their Beta lists mine fast need level 0, and the ores Beta guards by tier need that level, so Beta's blocks mine and drop as before. A block a 1.2.5 mod or the 1.2.5 content adds also mines as in 1.2.5: a pickaxe is fast on any stone or iron block, an axe on any wooden one |
 | `forge.ForgeHooks.getItemBurnTime(stack)`, `onTakenFromCrafting(player, stack, grid)` | the furnace's burn time with the mods' fuel; each registered `ICraftingHandler` |
 | `forge.oredict.OreDictionary` | Forge's names, numbers and handler replay |
 | `forge.oredict.ShapedOreRecipe`, `ShapelessOreRecipe` | Beta crafting recipes whose ingredients may be ore names: an ore name matches any stack registered under it, also later; a shaped one matches mirrored unless a leading `false` says otherwise; damage -1 matches any |
@@ -157,6 +160,8 @@ Redirected game members (`Era125Members`):
 | `IBlockAccess.getBiomeGenForCoords(x, z)`, `BiomeGenBase.getBiomeFoliageColor()` | Beta's biome there; the foliage colour Beta's leaves take at the place last looked up, else Beta's default foliage colour (`Worlds`) |
 | `Block.idDropped(metadata, random, fortune)` called by a mod | Beta's `getDropItem(metadata, random)`; a `super` call gets the block's own id, 1.2.5's default; a fortune other than 0 stops the game |
 | `new ItemFood(id, heal, saturation, wolfFood)`, `new ItemSeeds(id, crop, soil)` | Beta's `(id, heal, wolfFood)` and `(id, crop)` constructors (`Ctors`): Beta has no saturation; seeds for a soil other than farmland stop the game |
+| `new ChunkPosition(vec)` | Beta's `(x, y, z)` constructor with the vector's coordinates rounded down |
+| Forge's `WorldProvider.getSaveFolder()` | none for the overworld, else `DIM<id>` (Beta keeps the nether in `DIM-1`) |
 | `Material` setters and `RenderBlocks.uvRotate*` fields public in 1.2.5 and private on Beta | the loader's accessors (`Materials`, `FaceRotations`); any other Beta-private member a class names is refused (`bridge125.missing-member`, "private on Beta") |
 | `new ModelRenderer(...)`, a class extending it, `setTextureSize`, `setTextureOffset`, `addBox(...)` returning the part, `addChild` | the bridge's `ModelPiece`, a Beta model part with 1.2.5's many boxes, any texture size and child parts drawn with it; each box has the faces of Beta's box with texture coordinates scaled to the part's texture. On a part Beta built (a Beta model's), these members stop the game, naming it |
 
@@ -210,6 +215,7 @@ game without 1.2.5 mods loads none of them.
 | `SurvivalInteractionManager`, `ClientPlayerInteractionManager` | `forge-call-sites` (`CallSites`) | the mining speed and drop test ask `Harvest`; a mined block is removed through `Drops.removed` |
 | `PathFinder` | `forge-call-sites` (`CallSites`) | a block's material test asks `Mobs.blocked`: a 1.2.5 block's `getBlocksMovement` (an open fence gate) decides |
 | `BucketItem` | `forge-handler-sites` (`HandlerSites`) | an empty bucket first asks the Forge bucket handlers (`ForgeEvents.bucket`) |
+| `WorldChunk`, `AlphaChunkStorage` | `forge-handler-sites` (`HandlerSites`) | a chunk's unload, and the writing and reading of its compound, tell the Forge save handlers (`ForgeEvents`) |
 
 ## Refusals
 
@@ -249,7 +255,7 @@ the running game instead, because they depend on a value: a configured block id 
   missing, so a class built on it is refused. Potions, brewing stands and enchanting tables load
   (a mod's blueprints and recipes name them) but stop the game when one is drunk, thrown or opened.
   A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once.
-- **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, for the game classes a mod names as class constants; a game object's class reached only through `getClass()` is read with its Beta fields.
+- **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, and so is a mod's own `Class.getDeclaredFields()` and `getDeclaredField(name)`, for the game classes the archive names as class constants (a field Beta lacks is `null` in the array); a game object's class reached only through `getClass()` is read with its Beta fields.
 - **Single player only.** On a multiplayer server a 1.2.5 mod is not told of the connection
   (`IConnectionHandler`) and receives no packets.
 - **The player's own Beta ModLoader** also scans `mods/` for `mod_*` classes; a pack with both is
@@ -268,6 +274,8 @@ java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> pl
 #   the mods load; a chest is set beside the player and right-clicked with Iron Chests' upgrade
 java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> plays place=54:0 use=item.woodIronUpgrade,hand,mine:item.pickaxeIron
 #   then clicked with an empty hand, and mined with an iron pickaxe: the run reports the ticks and the drops
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <EnderStorage and CodeChickenCore> plays place=241:0 use=mine:item.pickaxeDiamond ticks=800
+#   ticks=<n> plays longer, for a block that takes long to mine (an ender chest mines like obsidian)
 ```
 
 It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`), and

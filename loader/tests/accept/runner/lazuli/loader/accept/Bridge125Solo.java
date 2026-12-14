@@ -17,7 +17,8 @@ import javax.tools.ToolProvider;
  * block table holds. With a folder of other 1.2.5 mods ({@code args[0]}) beside it, the boot must instead stop
  * with the bridge's findings, which are printed; with {@code plays} after the folder, the mods must load and the
  * world must run, where {@code place=<id>:<meta>} sets a block beside the player and {@code use=<item key>}
- * right-clicks it with that item ({@code mine:<item key>} mines it with that item held instead). The player's
+ * right-clicks it with that item ({@code mine:<item key>} mines it with that item held instead), and
+ * {@code ticks=<n>} plays that many ticks (300 by default) for a block that takes long to mine. The player's
  * 1.2.5 JAR is {@code $LAZULI_CLIENT125}, when set. Run through
  * {@code loader/tests/accept/MixedHostAcceptance.java bridge125-solo}.
  */
@@ -46,8 +47,12 @@ public final class Bridge125Solo {
             }
         }
         client.writeFile("options.txt", "music:0.0\nsound:0.0\n");
+        String ticks = plays ? "300" : "100";
+        for (String option : options) {
+            ticks = option.startsWith("ticks=") ? option.substring(6) : ticks;
+        }
         List<String> properties = new ArrayList<>(List.of("-Daccept.world=bridge125", "-Daccept.seed=125",
-                "-Daccept.ticks=" + (plays ? 300 : 100), "-Daccept.player=Solo", "-Daccept.probe-blocks=200",
+                "-Daccept.ticks=" + ticks, "-Daccept.player=Solo", "-Daccept.probe-blocks=200",
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary));
         for (String option : options) {

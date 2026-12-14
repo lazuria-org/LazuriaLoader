@@ -1,6 +1,5 @@
 package lazuli.loader.adapter.bridge125;
 
-import java.util.Collections;
 import java.util.Set;
 import lazuli.loader.spi.ClassTransform;
 import lazuli.loader.spi.Mappings;
@@ -19,7 +18,11 @@ import org.objectweb.asm.Opcodes;
  * <ul>
  *   <li>{@code BucketItem.startUsing} first asks the bucket handlers
  *       ({@code registerCustomBucketHandler}) for the full bucket an empty one becomes, and answers
- *       it when one does.
+ *       it when one does;
+ *   <li>{@code WorldChunk.unload} tells the save handlers ({@code registerSaveHandler}) that the
+ *       chunk unloads, and {@code AlphaChunkStorage}'s writing and reading of a chunk's compound tell
+ *       them of the compound (world loads and saves and chunk loads come through the loader's own
+ *       sites {@code client.world-set}, {@code world.saved} and {@code world.chunk-loaded}).
  * </ul>
  */
 final class HandlerSites implements ClassTransform {
@@ -30,21 +33,38 @@ final class HandlerSites implements ClassTransform {
     private final String world;
     private final String player;
     private final String item;
+    private final String chunk;
+    private final String unload;
+    private final String storage;
+    private final String save;
+    private final String load;
+    private final String nbt;
 
     HandlerSites(Mappings mappings) {
         bucket = mappings.mapClass("intermediary", U + "C_90901456");
         String useDesc = "(L" + U + "C_88708284;L" + U + "C_64041439;L" + U + "C_40996800;)L" + U + "C_88708284;";
-        use = mappings.mapMethod("intermediary", U + "C_98888256", "m_94551825", useDesc)
-                + mappings.mapDescriptor("intermediary", useDesc);
+        use = method(mappings, U + "C_98888256", "m_94551825", useDesc);
         stack = mappings.mapClass("intermediary", U + "C_88708284");
         world = mappings.mapClass("intermediary", U + "C_64041439");
         player = mappings.mapClass("intermediary", U + "C_40996800");
         item = mappings.mapClass("intermediary", U + "C_98888256");
+        chunk = mappings.mapClass("intermediary", U + "C_14917579");
+        unload = method(mappings, U + "C_14917579", "m_89451805", "()V");
+        storage = mappings.mapClass("intermediary", U + "C_72739095");
+        nbt = mappings.mapClass("intermediary", U + "C_74087615");
+        save = method(mappings, U + "C_72739095", "m_58338808",
+                "(L" + U + "C_14917579;L" + U + "C_64041439;L" + U + "C_74087615;)V");
+        load = method(mappings, U + "C_72739095", "m_60349170",
+                "(L" + U + "C_64041439;L" + U + "C_74087615;)L" + U + "C_14917579;");
+    }
+
+    private static String method(Mappings mappings, String owner, String name, String desc) {
+        return mappings.mapMethod("intermediary", owner, name, desc) + mappings.mapDescriptor("intermediary", desc);
     }
 
     /** The runtime names of the patched classes. */
     Set<String> targets() {
-        return Collections.singleton(bucket);
+        return new java.util.HashSet<>(java.util.Arrays.asList(bucket, chunk, storage));
     }
 
     @Override
@@ -56,10 +76,56 @@ final class HandlerSites implements ClassTransform {
             @Override
             public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
-                return name.equals(bucket) && (n + d).equals(use) ? bucketFirst(next, version) : next;
+                String method = n + d;
+                String both = "(L" + chunk + ";L" + world + ";L" + nbt + ";)V";
+                if (name.equals(chunk) && method.equals(unload)) {
+                    return call(next, "chunkUnloaded", "(L" + chunk + ";)V", new int[] {0}, false);
+                } else if (name.equals(storage) && method.equals(save)) {
+                    return call(next, "chunkSaved", both, new int[] {0, 1, 2}, false);
+                } else if (name.equals(storage) && method.equals(load)) {
+                    return call(next, "chunkRead", both, new int[] {0, 1}, true);
+                }
+                return name.equals(bucket) && method.equals(use) ? bucketFirst(next, version) : next;
             }
         }, 0);
         return writer.toByteArray();
+    }
+
+    /**
+     * Calls {@code ForgeEvents.<helper>} with the arguments at {@code locals}: at the head, or before
+     * each return of the chunk the method answers ({@code result}), which goes first.
+     */
+    private static MethodVisitor call(MethodVisitor next, String helper, String desc, int[] locals, boolean result) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitCode() {
+                super.visitCode();
+                if (!result) {
+                    emit();
+                }
+            }
+
+            @Override
+            public void visitInsn(int opcode) {
+                if (result && opcode == Opcodes.ARETURN) {
+                    super.visitInsn(Opcodes.DUP);
+                    emit();
+                }
+                super.visitInsn(opcode);
+            }
+
+            private void emit() {
+                for (int local : locals) {
+                    super.visitVarInsn(Opcodes.ALOAD, local);
+                }
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "ForgeEvents", helper, desc, false);
+            }
+
+            @Override
+            public void visitMaxs(int stackSize, int maxLocals) {
+                super.visitMaxs(stackSize + 4, maxLocals);
+            }
+        };
     }
 
     /** Opens with {@code ItemStack filled = ForgeEvents.bucket(this, stack, world, player); if (filled != null) return filled;}. */
