@@ -1,11 +1,12 @@
 package lazuli.loader.adapter.bridge125.api.forge;
 
 import lazuli.loader.adapter.bridge125.api.ModLoader;
+import lazuli.loader.adapter.bridge125.api.era.ItemModels;
 import lazuli.loader.adapter.bridge125.api.era.Textures;
 
 /**
- * Forge 1.2.5's client members the bridge provides: texture files and the version check. The rest
- * (item renderers, render and highlight handlers) are refused until the bridge calls them.
+ * Forge 1.2.5's client members the bridge provides: texture files, item renderers and the version
+ * check. The rest (render and highlight handlers) are refused until the bridge calls them.
  */
 public final class MinecraftForgeClient {
     /** The window title Forge compares a mod's expected version with. */
@@ -24,12 +25,14 @@ public final class MinecraftForgeClient {
         Textures.bind(file);
     }
 
-    /**
-     * The renderer registered for the stack's item that handles {@code type}, else {@code null}. The
-     * bridge registers none yet ({@code registerItemRenderer} is refused), so the game draws the item.
-     */
+    /** The item's renderer, which Beta's item drawing asks first ({@code api/era/ItemModels}). */
+    public static void registerItemRenderer(int id, IItemRenderer renderer) {
+        ItemModels.register(id, renderer);
+    }
+
+    /** The renderer registered for the stack's item that handles {@code type}, else {@code null}. */
     public static IItemRenderer getItemRenderer(net.minecraft.item.ItemStack stack, IItemRenderer.ItemRenderType type) {
-        return null;
+        return ItemModels.of(stack, type);
     }
 
     /** Binds the terrain again. */

@@ -114,6 +114,42 @@ public final class ModLoader {
         return lazuli.loader.adapter.bridge125.api.era.Models.full3d(type);
     }
 
+    /** The first loaded mod's nonzero {@code addFuel} answer, else 0. */
+    public static int addAllFuel(int id, int damage) {
+        for (BaseMod mod : Mods.LOADED) {
+            int time = mod.addFuel(id, damage);
+            if (time != 0) {
+                return time;
+            }
+        }
+        return 0;
+    }
+
+    /** Tells each loaded mod of a stack taken from a crafting grid, as a mod's own crafting slot asks. */
+    public static void takenFromCrafting(PlayerEntity player, ItemStack stack, net.minecraft.inventory.Inventory grid) {
+        for (BaseMod mod : Mods.LOADED) {
+            mod.takenFromCrafting(player, stack, grid);
+        }
+    }
+
+    /** An image of the selected texture pack; a missing one stops the mod, as ModLoader 1.2.5 does. */
+    public static java.awt.image.BufferedImage loadImage(net.minecraft.client.render.texture.TextureManager textures,
+            String path) throws Exception {
+        java.io.InputStream in = getMinecraftInstance().texturePacks.selected.getResource(path);
+        if (in == null) {
+            throw new Exception("Image not found: " + path);
+        }
+        try {
+            java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(in);
+            if (image == null) {
+                throw new Exception("Image corrupted: " + path);
+            }
+            return image;
+        } finally {
+            in.close();
+        }
+    }
+
     public static List<BaseMod> getLoadedMods() {
         return new ArrayList<>(Mods.LOADED);
     }

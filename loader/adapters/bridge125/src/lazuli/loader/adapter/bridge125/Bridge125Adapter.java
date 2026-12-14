@@ -134,6 +134,9 @@ public final class Bridge125Adapter implements Adapter {
         CallSites calls = new CallSites(context.mappings());
         context.transforms().register("forge-call-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                 calls.targets(), calls);
+        ItemModelSites itemModels = new ItemModelSites(context.mappings());
+        context.transforms().register("forge-item-renderers", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                itemModels.targets(), itemModels);
         List<String> holders = new ArrayList<>(content);
         context.events().on(Lifecycle.INIT, 0, e -> {
             new GameCall(context, "lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields").call("table", fields);

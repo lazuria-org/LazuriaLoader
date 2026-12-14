@@ -85,6 +85,10 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `ModLoader.registerTileEntity(type, id)`, `(type, id, renderer)`, `registerEntityID(type, name, id)` | the registry facade, which registers them in the game; the renderer joins the game's TileEntity renderers |
 | `ModLoader.getMinecraftInstance()`, `openGUI(player, screen)`, `throwException(...)` | the client, its screen, the mod's error |
 | `ModLoader.getLogger()`, `getLoadedMods()`, `isModLoaded(String)` | as in ModLoader 1.2.5 |
+| `ModLoader.addAllFuel(id, damage)`, `takenFromCrafting(player, stack, grid)` | the first mod's nonzero `addFuel`; each mod's `takenFromCrafting` (Beta's crafting slot does not call it, so a mod overriding the callback is still refused) |
+| `ModLoader.loadImage(textures, path)` | the image of the selected texture pack; a missing one stops the mod |
+| `BaseMod.addRenderer(map)` | once, before `modsLoaded()`: the renderers join the game's entity renderers, each told of the dispatcher |
+| `ModTextureStatic(sprite, atlas, image)`, `(sprite, size, atlas, image)` | a Beta dynamic texture drawing the image, scaled to a 16 by 16 sprite, into the terrain (0) or item (1) sheet, or the file the subclass binds; anaglyph colours as Beta's |
 | `forge.NetworkMod` | the mod base; single player receives no packets |
 | `forge.Configuration`, `forge.Property` | Forge's file format and id rule; block ids inside Beta's range (below) |
 | `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler`, `registerCraftingHandler` | as Forge 3.3.8.152 |
@@ -95,7 +99,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.ITextureProvider`, a block's or item's `getTextureFile()` | Beta's renderers bind the block's or item's own file (below) |
 | Forge's `TileEntity.canUpdate()` overridden by a mod TileEntity | its `updateEntity()` opens with that test, so Beta's tick loop skips it while it answers false, as Forge never ticks it |
 | `forge.MinecraftForgeClient`: `preloadTexture`, `bindTexture(file)`, `unbindTexture`, `checkMinecraftVersion` | as Forge 3.3.8.152; the version check accepts `Minecraft 1.2.5` |
-| `forge.MinecraftForgeClient.getItemRenderer`, `forge.IItemRenderer` | the interface and its enums; no renderer is found, since `registerItemRenderer` is refused until Beta's item renderers ask for one |
+| `forge.MinecraftForgeClient.registerItemRenderer`, `getItemRenderer`, `forge.IItemRenderer` | an item's renderer (`api/era/ItemModels`): Beta's dropped item, menu slot and held item drawing ask it first (below); `FIRST_PERSON_MAP` is never asked, Beta drawing only its own map item as one |
 | `forge.ForgeHooksClient`: `getTexture`, `overrideTexture` | the file a block, item or texture provider draws from, and binding it |
 | `forge.MessageManager` | channels kept per connection, as Forge keeps them; single player makes no connection, and Beta has no custom payload packet, so no data arrives yet |
 | `forge.IGuiHandler`, `IOreHandler`, `IConnectionHandler`, `IPacketHandler`, `ISidedInventory` | the interfaces |
@@ -119,6 +123,13 @@ Redirected game members (`Era125Members`):
 | Forge's `Block.getTileEntity(metadata)`, `BlockContainer.getBlockEntity(metadata)` | the block's override; a block with a block entity makes one through its `getBlockEntity(metadata)`, else Beta's `createBlockEntity()` |
 | Forge's `Item.onItemUseFirst(...)` called by a mod | the item's override, else Forge's default, false |
 | `ItemStack.damageItem(amount, living)` | Beta's `takeDamageAndBreak(amount, entity)` (Beta has no unbreaking enchantment, nor break particles and sound) |
+| `ItemStack.onCrafting(world, player, amount)` | Beta's `onResult(world, player)` |
+| `NBTTagCompound.getTag(key)` | the compound's element of that name, else `null` |
+| `WorldInfo.getGameType()` | 0, survival: Beta has no other game mode |
+| `FontRenderer.drawStringWithShadow` returning `int` | Beta's, answering where the text ends |
+| `RenderHelper.enableGUIStandardItemLighting()` | Beta's item lighting, its lights turned toward a flat screen |
+| `RenderItem.zLevel` | kept per renderer; Beta draws menu items at the screen's depth, so it draws nothing differently |
+| `IInventory.getStackInSlotOnClosing(slot)` | a mod inventory's own, else the slot's stack, taken out of the slot |
 | `IBlockAccess.isAirBlock(x, y, z)` | no block there, as Beta's `World.isAir` answers |
 | `Block.dropBlockAsItem(world, x, y, z, metadata, fortune)`, `dropBlockAsItemWithChance(..., chance, fortune)` | Beta's drop; a fortune other than 0 stops the game, naming the block (Beta has no fortune) |
 | `EntityPlayer.canPlayerEdit(x, y, z)` | true, as 1.2.5 answers for any player and Beta has no such check |
@@ -173,6 +184,7 @@ game without 1.2.5 mods loads none of them.
 | `ClientPlayerInteractionManager` | `forge-hook-sites` (`ForgeSites`) | `useBlock` asks the held item's `onItemUseFirst` first |
 | `InventoryMenuScreen` | `forge-hook-sites` (`ForgeSites`) | `render` records the mouse position, which a 1.2.5 menu's background method takes |
 | `InventoryMenuScreen` | `forge-call-sites` (`CallSites`) | the tooltip's name and lines come from `Tooltips` |
+| `entity.ItemRenderer`, `ItemInHandRenderer` | `forge-item-renderers` (`ItemModelSites`) | a dropped item, a menu slot's item and a held item open with `ItemModels`, which draws an item whose Forge renderer takes that drawing, as Forge places it |
 | `SurvivalInteractionManager`, `ClientPlayerInteractionManager` | `forge-call-sites` (`CallSites`) | the mining speed and drop test ask `Harvest`; a mined block is removed through `Drops.removed` |
 
 ## Refusals

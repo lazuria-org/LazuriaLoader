@@ -87,6 +87,27 @@ public final class Era125HarvestTests {
         }
     }
 
+    public static void testBetaItemDrawingAsksItemRenderers() throws Exception {
+        ItemModelSites sites = new ItemModelSites(Bridge125Tests.mappings("clientOfficial"));
+        Set<String> asked = new TreeSet<>();
+        for (String target : sites.targets()) {
+            byte[] patched = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+            for (MethodNode m : Bridge125Tests.fullNode(patched).methods) {
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.endsWith("/ItemModels")) {
+                        asked.add(((MethodInsnNode) insn).name);
+                    }
+                }
+            }
+        }
+        check(asked.equals(new TreeSet<>(java.util.Arrays.asList("entity", "inventory", "equipped"))),
+                "Beta's item drawing asks the item renderers: " + asked);
+        ClassLoader game = Bridge125Tests.client(Collections.<String, byte[]>emptyMap());
+        for (String target : sites.targets()) {
+            Class.forName(target.replace('/', '.'), true, game); // the patched class verifies
+        }
+    }
+
     /** A block overriding one method, which returns nothing or {@code null}. */
     private static byte[] block(String name, String method, String desc) {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);

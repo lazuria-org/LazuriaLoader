@@ -100,6 +100,15 @@ final class Era125Members {
         // 1.2.5's item display name and tooltip lines, which Beta's menu screens ask (CallSites)
         REDIRECTS.put("yr.d(Laan;)Ljava/lang/String;", "Tooltips.displayName");
         REDIRECTS.put("yr.a(Laan;Ljava/util/List;)V", "Tooltips.hoverText");
+        // 1.2.5 members BuildCraft's core reaches: a compound's element, the game mode, the crafted
+        // stack's callback, text and lighting of screens, a menu item's depth, a slot taken quietly
+        REDIRECTS.put("ady.b(Ljava/lang/String;)Lgh;", "Nbts.get");
+        REDIRECTS.put("wq.q()I", "Players.gameMode");
+        REDIRECTS.put("aan.a(Lxd;Lyw;I)V", "ItemStacks.onResult");
+        REDIRECTS.put("nl.a(Ljava/lang/String;III)I", "Screens.drawWithShadow");
+        REDIRECTS.put("tf.c()V", "Screens.turnOnGui");
+        REDIRECTS.put("tw.b F", "Screens.zOffset");
+        REDIRECTS.put("io.b(I)Laan;", "Inventories.takeQuietly");
         // NetHandler.handleCustomPayload, which a translated custom payload packet calls on receipt
         REDIRECTS.put("oe.a(Lee;)V", "Packets.customPayload");
         String[] hooks = {

@@ -6,6 +6,8 @@ import java.util.Set;
 import lazuli.loader.hooks.b173.Access;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.TickTimer;
+import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 
@@ -67,6 +69,25 @@ public final class Callbacks {
             }
         }
         return null;
+    }
+
+    /**
+     * Each mod's {@code addRenderer} fills one map; its renderers join the game's entity renderers,
+     * each told of the dispatcher, as ModLoader 1.2.5 does.
+     */
+    @SuppressWarnings("unchecked")
+    static void renderers() {
+        java.util.Map<Class<? extends net.minecraft.entity.Entity>, EntityRenderer> added = new java.util.HashMap<>();
+        for (BaseMod mod : Mods.LOADED) {
+            mod.addRenderer(added);
+        }
+        EntityRenderDispatcher dispatcher = EntityRenderDispatcher.INSTANCE;
+        java.util.Map<Class<?>, EntityRenderer> table = (java.util.Map<Class<?>, EntityRenderer>) Access
+                .entity_renderers(dispatcher);
+        for (java.util.Map.Entry<Class<? extends net.minecraft.entity.Entity>, EntityRenderer> e : added.entrySet()) {
+            table.put(e.getKey(), e.getValue());
+            e.getValue().init(dispatcher);
+        }
     }
 
     /** {@code item.smelted}: each mod's {@code takenFromFurnace}. */

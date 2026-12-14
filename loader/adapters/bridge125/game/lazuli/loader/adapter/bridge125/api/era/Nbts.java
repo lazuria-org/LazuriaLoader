@@ -18,6 +18,16 @@ public final class Nbts {
     private Nbts() {
     }
 
+    /** 1.2.5's {@code NBTTagCompound.getTag(key)}: the element of that name, or {@code null}. */
+    public static NbtElement get(NbtCompound compound, String key) {
+        for (Object element : compound.getValues()) {
+            if (key.equals(((NbtElement) element).getName())) {
+                return (NbtElement) element;
+            }
+        }
+        return null;
+    }
+
     /** 1.2.5's {@code NBTBase.copy()}: a deep copy, name included (through Beta's own encoding). */
     public static NbtElement copy(NbtElement element) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

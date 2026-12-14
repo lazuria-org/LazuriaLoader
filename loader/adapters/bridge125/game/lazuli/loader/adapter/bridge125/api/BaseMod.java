@@ -38,6 +38,16 @@ public abstract class BaseMod implements lazuli.loader.adapter.bridge125.api.fml
             net.minecraft.item.ItemStack stack) {
     }
 
+    /** Told by {@code ModLoader.takenFromCrafting}; Beta's crafting slot does not call it (refused if overridden). */
+    public void takenFromCrafting(net.minecraft.entity.mob.player.PlayerEntity player,
+            net.minecraft.item.ItemStack stack, net.minecraft.inventory.Inventory grid) {
+    }
+
+    /** Puts the mod's entity renderers into the map, by entity class, once before {@link #modsLoaded()}. */
+    public void addRenderer(java.util.Map<Class<? extends net.minecraft.entity.Entity>,
+            net.minecraft.client.render.entity.EntityRenderer> renderers) {
+    }
+
     /** Draws a block of a render type this mod took; whether anything was drawn. */
     public boolean renderWorldBlock(net.minecraft.client.render.block.BlockRenderer renderer,
             net.minecraft.world.WorldView world, int x, int y, int z, net.minecraft.block.Block block, int type) {

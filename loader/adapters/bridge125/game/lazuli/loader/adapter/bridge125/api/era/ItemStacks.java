@@ -110,4 +110,13 @@ public final class ItemStacks {
     public static void takeDamageAndBreak(ItemStack stack, int amount, net.minecraft.entity.mob.MobEntity living) {
         stack.takeDamageAndBreak(amount, living);
     }
+
+    /**
+     * 1.2.5's {@code onCrafting(world, player, amount)}: Beta's {@code onResult(world, player)}, which
+     * counts the crafted stack in the player's statistics and tells the item.
+     */
+    public static void onResult(ItemStack stack, net.minecraft.world.World world,
+            net.minecraft.entity.mob.player.PlayerEntity player, int amount) {
+        stack.onResult(world, player);
+    }
 }

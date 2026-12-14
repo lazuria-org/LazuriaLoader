@@ -3,6 +3,7 @@ package lazuli.loader.adapter.bridge125.api.era;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.ItemStack;
 
 /**
  * 1.2.5's {@code IInventory.openChest()} and {@code closeChest()}, which Beta's inventory interface
@@ -15,6 +16,8 @@ public final class Inventories {
     /** Calamus gen2 names of 1.2.5's {@code openChest()V} and {@code closeChest()V}. */
     private static final String OPEN = "m_92895068";
     private static final String CLOSE = "m_95363151";
+    /** Calamus gen2 name of 1.2.5's {@code getStackInSlotOnClosing(I)}. */
+    private static final String TAKE_QUIETLY = "m_75956400";
 
     private Inventories() {
     }
@@ -25,6 +28,22 @@ public final class Inventories {
 
     public static void onClose(Inventory inventory) {
         call(inventory, CLOSE);
+    }
+
+    /**
+     * 1.2.5's {@code IInventory.getStackInSlotOnClosing(slot)}: a mod inventory's own, else the slot's
+     * stack, taken out of the slot, as 1.2.5's inventories answer.
+     */
+    public static ItemStack takeQuietly(Inventory inventory, int slot) {
+        Method own;
+        try {
+            own = inventory.getClass().getMethod(TAKE_QUIETLY, int.class);
+        } catch (NoSuchMethodException none) {
+            ItemStack stack = inventory.getItem(slot);
+            inventory.setItem(slot, null);
+            return stack;
+        }
+        return (ItemStack) Overrides.call(own, inventory, slot);
     }
 
     private static void call(Inventory inventory, String name) {

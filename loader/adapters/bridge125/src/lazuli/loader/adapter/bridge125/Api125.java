@@ -17,7 +17,7 @@ final class Api125 {
 
     static {
         Map<String, String> api = new HashMap<>();
-        for (String type : new String[] {"BaseMod", "ModLoader", "MLProp", "SidedProxy"}) {
+        for (String type : new String[] {"BaseMod", "ModLoader", "ModTextureStatic", "MLProp", "SidedProxy"}) {
             api.put(type, ROOT + type);
         }
         api.put(Fml.PACKAGE + "common/ReflectionHelper", ROOT + "fml/common/PrivateFields");

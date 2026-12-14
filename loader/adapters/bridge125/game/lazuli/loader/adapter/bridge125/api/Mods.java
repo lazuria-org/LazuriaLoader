@@ -86,8 +86,9 @@ public final class Mods {
         System.setProperty(agreement, System.getProperty(agreement, "") + "ids " + number + " " + owner + "\n");
     }
 
-    /** {@code mod.post-init}: {@code modsLoaded()} of each mod, in load order. */
+    /** {@code mod.post-init}: the mods' entity renderers, then {@code modsLoaded()} of each mod, in load order. */
     public static void loaded() {
+        Callbacks.renderers();
         for (BaseMod mod : LOADED) {
             mod.modsLoaded();
         }

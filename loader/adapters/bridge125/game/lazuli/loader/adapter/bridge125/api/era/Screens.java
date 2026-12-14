@@ -1,8 +1,14 @@
 package lazuli.loader.adapter.bridge125.api.era;
 
+import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.entity.ItemRenderer;
+import net.minecraft.client.render.platform.Lighting;
+import org.lwjgl.opengl.GL11;
+
 /**
- * The mouse position Beta's menu screen draws with: Beta's {@code InventoryMenuScreen.render} records
- * it while 1.2.5 mods are installed, for a 1.2.5 menu screen's background method, which takes it.
+ * 1.2.5's screen drawing members Beta lacks, and the mouse position Beta's menu screen draws with:
+ * Beta's {@code InventoryMenuScreen.render} records it while 1.2.5 mods are installed, for a 1.2.5
+ * menu screen's background method, which takes it.
  */
 public final class Screens {
     private static int x;
@@ -23,4 +29,37 @@ public final class Screens {
     public static int mouseY() {
         return y;
     }
+
+    /** 1.2.5's {@code drawStringWithShadow}, which answers where the drawn text ends; Beta's answers nothing. */
+    public static int drawWithShadow(TextRenderer text, String line, int x, int y, int color) {
+        text.drawWithShadow(line, x, y, color);
+        return line == null ? x : x + 1 + text.getWidth(line);
+    }
+
+    /**
+     * 1.2.5's {@code enableGUIStandardItemLighting}: Beta's item lighting with its two lights turned
+     * to face a flat screen (a quarter turn less about the vertical, tipped toward the viewer).
+     */
+    public static void turnOnGui() {
+        GL11.glPushMatrix();
+        GL11.glRotatef(-30, 0, 1, 0);
+        GL11.glRotatef(165, 1, 0, 0);
+        Lighting.turnOn();
+        GL11.glPopMatrix();
+    }
+
+    /**
+     * 1.2.5's {@code RenderItem.zLevel}, kept per renderer: Beta's item renderer draws menu items at
+     * the screen's own depth, so the value draws nothing differently.
+     */
+    public static float zOffset(ItemRenderer renderer) {
+        Float z = Z.get(renderer);
+        return z == null ? 0 : z;
+    }
+
+    public static void zOffset(ItemRenderer renderer, float z) {
+        Z.put(renderer, z);
+    }
+
+    private static final java.util.Map<ItemRenderer, Float> Z = new java.util.WeakHashMap<>();
 }

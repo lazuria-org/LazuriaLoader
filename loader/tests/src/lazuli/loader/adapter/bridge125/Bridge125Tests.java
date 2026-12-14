@@ -180,6 +180,10 @@ public final class Bridge125Tests {
         for (String target : calls.targets()) {
             classes.computeIfPresent(target + ".class", (name, bytes) -> calls.transform(target, bytes));
         }
+        ItemModelSites models125 = new ItemModelSites(mappings("clientOfficial"));
+        for (String target : models125.targets()) {
+            classes.computeIfPresent(target + ".class", (name, bytes) -> models125.transform(target, bytes));
+        }
         return new ClassLoader(Bridge125Tests.class.getClassLoader()) {
             @Override
             protected Class<?> findClass(String name) throws ClassNotFoundException {

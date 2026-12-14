@@ -34,7 +34,7 @@ public final class ModTranslation {
      * one is refused: its behaviour would silently be missing.
      */
     static final Set<String> UNBRIDGED_CALLBACKS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "addRenderer", "dispenseEntity", "generateNether", "generateSurface", "keyboardEvent",
+            "dispenseEntity", "generateNether", "generateSurface", "keyboardEvent",
             "onItemPickup", "onTickInGUI", "receiveCustomPacket", "registerAnimation",
             "serverConnect", "serverDisconnect", "takenFromCrafting")));
 
