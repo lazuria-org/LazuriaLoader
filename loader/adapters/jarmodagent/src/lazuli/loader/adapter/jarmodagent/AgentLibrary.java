@@ -23,6 +23,12 @@ final class AgentLibrary implements AutoCloseable {
     static final String PACKAGE = "net.lenni0451.classtransform.";
     /** The one library class transformed code calls at run time. */
     static final String CALLBACK = "net/lenni0451/classtransform/InjectionCallback.class";
+    /**
+     * Set when the resolver's plan covers several ecosystems (loader/docs/RESOLVER.md). The
+     * transforms then run after every mixin, and one whose target another mod's mixin already took
+     * is logged by the library and skipped, where the library would end the process.
+     */
+    private static final String SEVERAL_ECOSYSTEMS = "lazuli.loader.resolve.ids";
 
     private final URLClassLoader loader;
     private final Object manager;
@@ -54,11 +60,25 @@ final class AgentLibrary implements AutoCloseable {
             manager = managerType.getConstructor(providerType).newInstance(provider);
             transform = managerType.getMethod("transform", String.class, byte[].class);
             preprocessor(managerType, PACKAGE + "mixinstranslator.MixinsTranslator");
+            continueAfterMixins(managerType);
         } catch (ReflectiveOperationException error) {
             close();
             throw new LoaderException("jarmodagent.library", agentJar + ": not a JarModAgent archive the adapter can "
                     + "drive (" + error + ")", error);
         }
+    }
+
+    /**
+     * With several ecosystems, a transform whose target is gone (another mod's mixin, applied first, took it:
+     * UniTweaks' front view over FrontViewMod's) is logged by the library and skipped, where the library would
+     * end the process: the code the mixin left stands (rule {@code classes.agent-after-mixins}).
+     */
+    private void continueAfterMixins(Class<?> managerType) throws ReflectiveOperationException {
+        if (System.getProperty(SEVERAL_ECOSYSTEMS) == null) {
+            return;
+        }
+        Class<?> strategy = loader.loadClass(PACKAGE + "utils.FailStrategy");
+        managerType.getMethod("setFailStrategy", strategy).invoke(manager, strategy.getField("CONTINUE").get(null));
     }
 
     /** Mixin-annotated transformers go through the library's translator when the archive has one. */
