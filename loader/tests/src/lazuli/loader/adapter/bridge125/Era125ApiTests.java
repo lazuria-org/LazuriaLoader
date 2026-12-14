@@ -28,6 +28,53 @@ public final class Era125ApiTests {
         }
     }
 
+    public static void testMovesA125ArchiveWhoseClassesAClassicModHas() throws Exception {
+        Map<String, java.util.Set<String>> era = new java.util.LinkedHashMap<>();
+        era.put("core.zip", new java.util.TreeSet<>(Arrays.asList("mod_Core", "buildcraft/Core", "net/minecraft/client/Minecraft")));
+        era.put("module.zip", new java.util.TreeSet<>(Arrays.asList("mod_Module", "buildcraft/Module")));
+        era.put("chests.zip", new java.util.TreeSet<>(Arrays.asList("mod_Chests", "chests/Chest")));
+        java.util.Set<String> classic = new java.util.HashSet<>(Arrays.asList("mod_Core", "net/minecraft/client/Minecraft"));
+        Map<String, List<String>> why = new TreeMap<>();
+        Map<String, String> moves = Namespace125.moves(era, classic,
+                "net/minecraft/client/Minecraft"::equals, why);
+        check(why.keySet().equals(new java.util.TreeSet<>(Arrays.asList("core.zip", "module.zip"))),
+                "the colliding archive and the one sharing its package move, the other stays: " + why);
+        check(why.get("core.zip").equals(Collections.singletonList("mod_Core")), "the collision is named");
+        check("era125/buildcraft/Module".equals(moves.get("buildcraft/Module")) && "era125/mod_Core".equals(
+                moves.get("mod_Core")) && !moves.containsKey("net/minecraft/client/Minecraft")
+                && !moves.containsKey("mod_Chests"), "a game class and an unmoved archive keep their names: " + moves);
+        ClassWriter cw = new ClassWriter(0);
+        cw.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "buildcraft/Module", null, "buildcraft/Core", null);
+        MethodVisitor m = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "names", "()[Ljava/lang/Object;",
+                null, null);
+        m.visitCode();
+        m.visitLdcInsn("buildcraft.Core");
+        m.visitLdcInsn("mod_Core");
+        m.visitLdcInsn("chests.Chest");
+        m.visitInsn(Opcodes.ACONST_NULL);
+        m.visitInsn(Opcodes.ARETURN);
+        m.visitMaxs(3, 0);
+        m.visitEnd();
+        cw.visitEnd();
+        SortedMap<String, byte[]> entries = new TreeMap<>();
+        entries.put("buildcraft/Module.class", cw.toByteArray());
+        entries.put("buildcraft/module.png", new byte[] {1});
+        SortedMap<String, byte[]> moved = new Namespace125(moves).entries(entries);
+        check(moved.keySet().equals(new java.util.TreeSet<>(Arrays.asList("era125/buildcraft/Module.class",
+                "buildcraft/module.png"))), "classes move, resources stay: " + moved.keySet());
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(moved.get("era125/buildcraft/Module.class")).accept(node, 0);
+        List<Object> strings = new java.util.ArrayList<>();
+        for (org.objectweb.asm.tree.AbstractInsnNode insn : node.methods.get(0).instructions) {
+            if (insn instanceof org.objectweb.asm.tree.LdcInsnNode) {
+                strings.add(((org.objectweb.asm.tree.LdcInsnNode) insn).cst);
+            }
+        }
+        check("era125/buildcraft/Core".equals(node.superName), "its parent moves with it: " + node.superName);
+        check(strings.equals(Arrays.asList("era125.buildcraft.Core", "era125.mod_Core", "chests.Chest")),
+                "the strings that spell a moved class follow it: " + strings);
+    }
+
     public static void testReadsGameFieldsByTheir125Index() throws Exception {
         Map<String, byte[]> jar = new TreeMap<>();
         jar.put("hb.class", chest125());

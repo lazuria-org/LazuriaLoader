@@ -57,7 +57,9 @@ public final class JarModAdapter implements Adapter {
         boolean modsPriority = !"off".equals(context.environment().property("jarmod.mods-priority", "on"));
         List<Archive> mods = new ArrayList<>();
         for (Archive archive : context.archives()) {
-            if (modsPriority && archive.origin() == Archive.Origin.MODS) {
+            // a 1.2.5 archive's classes run translated under the bridge's names, never as a classic mods/ copy
+            if (modsPriority && archive.origin() == Archive.Origin.MODS
+                    && !"bridge-1.2.5".equals(context.ownerOf(archive))) {
                 mods.add(archive);
             }
         }

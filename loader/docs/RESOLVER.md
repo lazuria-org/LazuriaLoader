@@ -351,6 +351,28 @@ logged by its library and skipped, where the library would end the process
 (UniTweaks' front view over FrontViewMod's: `AgentLibrary`, rule
 `classes.agent-after-mixins`).
 
+**A class name belongs to the classic mod that has it; a 1.2.5 archive that
+has the same name moves to its own namespace.** MangoPack ships Beta builds of
+BuildCraft and RedPower under the class names their 1.2.5 builds use (48 of
+BuildCraft core's 155 classes, 29 of RedPower Core's 118, the `mod_` classes),
+and one class loader holds one class per name: one build would run the other's
+code. When a classic archive (a jar-mod or a Beta ModLoader mod) has a class
+name a 1.2.5 archive also has, the bridge moves that archive's classes under
+`era125/` before it translates them, and with it each 1.2.5 archive that
+shares a named package with a moved one (BuildCraft's modules and its core
+share `buildcraft/`, and package access crosses archives). The references of
+every 1.2.5 archive follow, and so do their string constants that spell a
+moved class, dotted or slashed (`Class.forName`, `isModLoaded`): IC2 finds the
+1.2.5 BuildCraft it was built for. A 1.2.5 game class an archive carries keeps
+its name; resources keep their paths. A 1.2.5 archive in `mods/` is never
+the `mods/` copy of a jar-mod's class (the copy Beta's ModLoader would load
+first): Beta's ModLoader, scanning `mods/`, gets the jar-mod's class by that
+name (`JarModAdapter`). Each moved archive is logged
+(`classes.era125-namespace: <archive> moves its classes under era125/`), and a
+1.2.5 mod's registry owner carries the moved name
+(`bridge-1.2.5:era125.mod_BuildCraftCore`). Without a collision nothing moves
+(`Namespace125`).
+
 A JarModAgent mod's own classes look the game up as a jar-mod does, in
 official names and through `Thread.target` (FrontViewMod's `getMC`). When the
 game runs in other names, they get the same reflection redirect as jar-mods

@@ -359,6 +359,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/LightSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/MobSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ModTranslation.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Namespace125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Optional125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/OverrideAdapters.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/PlacementSites.java",
@@ -753,6 +754,13 @@ owner = "ornithe"
 file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java"
 methods = [
     "relax",
+]
+
+[responsibility.classes.era125-namespace]
+owner = "bridge125"
+file = "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Namespace125.java"
+methods = [
+    "moves",
 ]
 
 [responsibility.classes.agent-after-mixins]

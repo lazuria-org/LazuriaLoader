@@ -96,8 +96,10 @@ public final class Bridge125Adapter implements Adapter {
             }
         }
         Map<String, String> copies = new HashMap<>(); // the translated copy to the installed archive (CodeSources)
+        Namespace125 space = namespace(context);
+        together = space.classes(together);
         for (Archive archive : context.claimed()) {
-            ModTranslation.Result result = translate(context, archive, api, together, game125);
+            ModTranslation.Result result = translate(context, archive, api, together, game125, space);
             for (String problem : result.problems) {
                 String[] p = problem.split("\t", 3);
                 context.diagnostics().report(Severity.ERROR, p[0], archive.fileName() + "!" + p[1], p[2]);
@@ -187,18 +189,33 @@ public final class Bridge125Adapter implements Adapter {
 
     /** One archive, with the classes of the 1.2.5 archives beside it ({@code together}) visible to it. */
     private static ModTranslation.Result translate(AdapterContext context, Archive archive,
-            SortedMap<String, byte[]> api, java.util.Map<String, byte[]> together, Game125 game125) {
+            SortedMap<String, byte[]> api, java.util.Map<String, byte[]> together, Game125 game125,
+            Namespace125 space) {
         try (InputStream tiny = resource(TINY)) {
             SortedMap<String, byte[]> entries = new TreeMap<>();
             for (String entry : archive.entries()) {
                 entries.put(entry, archive.read(entry));
             }
-            String side = context.environment().side() == Side.CLIENT ? "clientOfficial" : "serverOfficial";
-            return ModTranslation.translate(entries, together, modClasses(archive), tiny, side, context.mappings(),
-                    context::gameClassBytes, n -> api.get(n + ".class"), game125);
+            return ModTranslation.translate(space.entries(entries), together, space.names(modClasses(archive)), tiny,
+                    side(context), context.mappings(), context::gameClassBytes, n -> api.get(n + ".class"), game125);
         } catch (IOException error) {
             throw context.diagnostics().fatal("bridge125.read", archive.fileName(), error.toString());
         }
+    }
+
+    /** The 1.2.5 archives' namespace beside the classic mods' classes ({@link Namespace125}). */
+    private static Namespace125 namespace(AdapterContext context) {
+        try (InputStream tiny = resource(TINY)) {
+            Era125Names names = new Era125Names(tiny, side(context), context.mappings(), n -> null, n -> null,
+                    Game125.absent("<none>"));
+            return Namespace125.of(context, n -> names.intermediary(n) != null);
+        } catch (IOException error) {
+            throw context.diagnostics().fatal("bridge125.read", TINY, error.toString());
+        }
+    }
+
+    private static String side(AdapterContext context) {
+        return context.environment().side() == Side.CLIENT ? "clientOfficial" : "serverOfficial";
     }
 
     /** Calls {@code Mods.load} or {@code Mods.loaded} of the API on the game class path. */
