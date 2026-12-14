@@ -90,7 +90,10 @@ ids hard-coded in a mod.
 
 **Reservation.** With StationAPI installed, each claimed number is reserved: a
 block's among the blocks and the items (a block's item has its number), an
-item's among the items. The block and item constructors' head (sites
+item's among the items, and among the numbers StationAPI gives its own blocks,
+whose block items take them (`StationReserved`, rule
+`ids.station-around-reserved`; StationAPI's fluids took RedPower 1.2.5's item
+defaults before). The block and item constructors' head (sites
 `registry.block-id`, `registry.item-id`) gives a block or item StationAPI
 numbers itself the next number its registry has not handed out and the plan
 does not reserve. A reserved classic block above 255 is no conflict. Each
@@ -152,10 +155,31 @@ crash later.** At registration:
   tall grass: `ClassicBlockItems`, rule `blocks.classic-items`).
 - The 1.2.5 facade's entries, owned `bridge-1.2.5:<mod class>`, go into the
   same record; a number already recorded for another owner is a conflict.
-  A 1.2.5 block whose asked number is taken gets Forge's choice, the highest
-  free number of the block table; with MangoPack the numbers below 256 are
-  full, so with StationAPI it lands at the table's top (Iron Chests: 31999),
-  carried by wide ids.
+- **A 1.2.5 number never lands on another ecosystem's.** StationAPI numbers
+  its own entries before the 1.2.5 mods start, so on a first launch, with no
+  record yet, the bridge gives each new 1.2.5 number one no ecosystem holds:
+  its block and item slots empty, not reserved by the plan, not handed out
+  before. A configuration's new block or item id keeps its default when that
+  is so, else takes the highest such number, wide when StationAPI widens the
+  tables (`Ids`, rule `ids.era125-choice`); Forge's file saves it, and the
+  next launch's plan reads the file (`era125/` and `config/`, above) and
+  reserves it before StationAPI numbers. A block asked next to the one asked
+  just before keeps that neighbour (BuildCraft's still and moving oil:
+  moving = still − 1), the earlier moved while it is not made yet
+  (`Configuration`, rule `ids.era125-neighbours`). A mod's own search for a
+  free block number, a loop over the block table bounded by 255
+  (CodeChickenCore's `getFreeBlockID`, RedPower's `Config.getBlockID`),
+  searches the wide table, where a number whose item slot is held reads as
+  taken (`BlockSearches`, rule `ids.era125-search`). An item whose code asks a
+  fixed number another ecosystem's item holds (BuildCraft's gates and pipe
+  wires) gets the number `config/bridge-1.2.5.cfg` gave it, else the highest
+  free one, saved there in Forge's item category as `<class>.<asked>`, which
+  the next plan reserves as any Forge file's (`FixedIds`, rule
+  `ids.era125-fixed`). A guest given the host's configuration files takes
+  the host's numbers on its own first launch, without the host's record. A
+  guest whose files differ from the ones the host's first launch read (more
+  claims, fewer) can number the new ids apart, and leaves naming the entries
+  it lacks. Alone, a 1.2.5 mod keeps Forge's rule.
 - Block render types are numbers too: Beta's ModLoader and the 1.2.5 bridge
   both count them from 1000. With Beta's ModLoader in the game the bridge
   takes its types from Beta's counter (`Models`, rule `models.one-counter`);
@@ -561,12 +585,28 @@ conflicts reserved. BuildCraft 1.2.5 (core, factory, transport, silicon) runs
 beside MangoPack's BuildCraft in the full combo: a guest with a 1 GB heap
 places Colored Planks (500), Twilight Forest stone brick (1123), an iron chest
 (31999), an ender chest (31990) and BuildCraft's Automatic Crafting Table
-(31996), and a second guest joining after sees all five. Two launches are
-needed: the first records the numbers 1.2.5 BuildCraft's items ask for that
-StationAPI's items took, and the next reserves them; a guest needs the host's
-record or a launch of its own. With no free block number below 256, CodeChicken
-Core's own search gives the ender chest none: its configuration names one
-(31990).
+(31996), and a second guest joining after sees all five.
+
+Built since: the 1.2.5 numbers on a first launch (Ids, above): a new 1.2.5
+number one no ecosystem holds, neighbours kept, a mod's own free-block search
+on the wide table, fixed item asks in `config/bridge-1.2.5.cfg`, the default
+id files 1.2.5 archives carry and RedPower's nested categories read by the
+plan, and StationAPI's blocks numbered around the reserved item numbers. A
+fresh host with the full Pitstop Pack, MangoPack and 1.2.5 Iron Chests,
+EnderStorage with CodeChickenCore, and BuildCraft (core, energy, factory,
+transport, silicon) hosts on its first launch, with no configuration set by
+hand; a guest on its own first launch, given the host's configuration files
+but not its record, places Colored Planks (500), Twilight Forest stone brick
+(1123), an iron chest (31743), an ender chest (1263, CodeChickenCore's own
+search on the wide table), BuildCraft's Automatic Crafting Table (31727) and
+engine (31736), and a second guest joining after sees all six. BuildCraft's
+moving oil is its still oil's neighbour (31733, 31734). The second launch keeps
+the same numbers. With IC2 1.2.5 added (its BuildCraft triggers ask Forge's
+five-argument `getIconIndex`, which the bridge now carries), a first-launch
+guest places those blocks and an IC2 generator (31724), and a second guest sees
+them; the numbers differ from the run without IC2 (31585 for the iron chest),
+as IC2's files take their share, and host and guests agree. With RedPower 1.2.5
+too the host starts on its first launch.
 
 Parked in the Pitstop Pack, each the same mod as one of MangoPack's or tied to
 one: Aether and Aether Expansion (both Aethers register one achievement id),
@@ -576,13 +616,10 @@ Translated Legacy (its button label code cuts BetaTweaks' title screen
 buttons) and Good Clumps (an item MangoPack's water spring drops while the
 world is still being made reaches its tracker before it exists).
 
-Not built yet: a 1.2.5 number moved off a StationAPI one on the first launch
-(today the second launch reserves it); RedPower 1.2.5 in the combo (its own
-search for a free block number looks only below 256, where none is left);
-BuildCraft 1.2.5's energy module (Forge's free number search gives its moving
-and still oil numbers that are not neighbours); IC2 1.2.5 beside BuildCraft
-1.2.5 (its BuildCraft triggers call Forge's five-argument `getIconIndex`,
-which the bridge does not carry yet); sprites for
+Not built yet: RedPower 1.2.5 on a guest (its own item search, which runs where
+MangoPack's items hold its defaults, returns the table index but saves the
+index less 256, so several items save one number that the next launch, or a
+guest given the file, cannot load: "ItemID 768 exists"); sprites for
 InfSprites' indices past the game's 256 (MangoPack's mods hold 226 classic
 texture binders there, left undrawn and named); the achievements screen
 (Shockah's achievement pages and InfSprites' background against StationAPI's

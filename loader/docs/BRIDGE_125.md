@@ -187,6 +187,7 @@ Redirected game members (`Era125Members`):
 | Forge's `Block.getBlockDropped(world, x, y, z, metadata, fortune)`, `quantityDropped(metadata, fortune, random)`, `removeBlockByPlayer(...)` | the block's override, else Forge's default (`Drops`): `quantityDropped` stacks of Beta's drop item and metadata; Beta's count; the block set to air |
 | 1.2.5's `Item.getItemDisplayName(stack)`, `addInformation(stack, lines)` | the item's override, else Beta's translated name; no line (`Tooltips`) |
 | 1.2.5's `Item.requiresMultipleRenderPasses()`, Forge's `Item.getRenderPasses(metadata)` | the item's override, else false; 2 passes for an item drawn in passes, else 1 (`Layers`) |
+| Forge's `Item.getIconIndex(stack, pass, player, using, useLeft)` | the item's override, else the stack's sprite (`Layers`); IC2's BuildCraft triggers ask it |
 | `TileEntity.updateContainingBlockInfo()`, `TileEntityChest.checkForAdjacentChests()` | nothing: Beta's block entities cache no block, and Beta's chest finds its neighbours as it is drawn |
 | `TileEntityChest.numUsingPlayers` read | 0: Beta counts no viewers, and in single player the player acting has no chest open. A write is refused |
 | `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received (payloads ride the host's side channel) |
@@ -295,11 +296,15 @@ refuses the mod.
 The blocks and items a mod adds, and its TileEntities and entities, are recorded in the registry
 facade, owned `bridge-1.2.5:<mod class>`.
 
-**Block ids** are chosen in one place, `api/Ids`, which the loader's id plan takes over once it
-exists: Forge's rule (the default when free, else the highest free id) inside Beta's 0 to 255. A
-default above 255 takes a free Beta id and logs it; the id is saved in the mod's configuration like
-any id Forge picks. A configured id above 255 stops the game (`bridge125.block-id`), naming the key:
-no world is written with a cut-short id.
+**Block ids** are chosen in one place, `api/Ids`: Forge's rule (the default when free, else the
+highest free id) inside Beta's 0 to 255. A default above 255 takes a free Beta id and logs it; the id
+is saved in the mod's configuration like any id Forge picks. A configured id above the block table
+stops the game (`bridge125.block-id`), naming the key: no world is written with a cut-short id.
+With several ecosystems the resolver's plan sets the rules instead (loader/docs/RESOLVER.md, "Ids"):
+a new block or item id is one no ecosystem holds, wide when the tables are, a block asked next to
+the one before keeps its neighbour, a mod's own free-block search walks the wide table, and an item
+whose code asks a fixed number another ecosystem holds takes the number `config/bridge-1.2.5.cfg`
+saves for it.
 
 ## Game classes the bridge patches
 
