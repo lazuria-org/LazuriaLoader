@@ -644,21 +644,32 @@ them; the numbers differ from the run without IC2 (31585 for the iron chest),
 as IC2's files take their share, and host and guests agree. With RedPower 1.2.5
 too the host starts on its first launch.
 
+Built since: stacks read from the host keep its numbers, a mixin's own state
+before the jar-mod's constructor body, a sign line cut to the packet's 15
+characters, RedPower 1.2.5's item search and its configured block number. On
+a fresh full combo host (the default Pitstop Pack with Starter Kit, MangoPack,
+Iron Chests, EnderStorage, BuildCraft), a guest holding classic items, a
+MangoPack item above 255, StationAPI items (New Frontier Craft's, Microblocks')
+and 1.2.5 items (an iron chest, a BuildCraft gear) gets them back as the same
+items on a rejoin and after the host restarts; before, its Microblocks items
+came back as other items on each join. A guest standing still picks up what
+the console gives it, with Good Clumps too. Eight fresh combo hosts with Good
+Clumps start and host. With RedPower 1.2.5 (Core and Lighting) and IC2 1.2.5
+too, a fresh host saves distinct RedPower item numbers, and a second guest sees
+the RedPower lamp a first guest placed beside the other ecosystems' blocks.
+
 Parked in the Pitstop Pack, each the same mod as one of MangoPack's or tied to
 one: Aether and Aether Expansion (both Aethers register one achievement id),
 Better World Options (it makes the game's biomes inside the block table's
-start, and MangoPack's NetherCraft Hell biome needs ModLoader started),
+start, and MangoPack's NetherCraft Hell biome needs ModLoader started) and
 Translated Legacy (its button label code cuts BetaTweaks' title screen
-buttons) and Good Clumps (an item MangoPack's water spring drops while the
-world is still being made reaches its tracker before it exists).
+buttons). Good Clumps no longer needs parking (class ownership, above).
 
-Not built yet: RedPower 1.2.5 on a guest (its own item search, which runs where
-MangoPack's items hold its defaults, returns the table index but saves the
-index less 256, so several items save one number that the next launch, or a
-guest given the file, cannot load: "ItemID 768 exists"); sprites for
-InfSprites' indices past the game's 256 (MangoPack's mods hold 226 classic
-texture binders there, left undrawn and named); the achievements screen
-(Shockah's achievement pages and InfSprites' background against StationAPI's
-pages and atlas; with Portal Gun's achievements on, a guest stops in
-`ModLoader.AddAchievementDesc`); moving a 1.2.5 number off a classic one
-(today a named conflict), and the rule table beyond mining.
+Not built yet: sprites for InfSprites' indices past the game's 256
+(MangoPack's mods hold 226 classic texture binders there, left undrawn and
+named); the achievements screen (Shockah's achievement pages and InfSprites'
+background against StationAPI's pages and atlas; with Portal Gun's
+achievements on, a guest stops in `ModLoader.AddAchievementDesc`); Better Than
+Wolves items that replace their own blocks' items, unnamed; moving a 1.2.5
+number off a classic one (today a named conflict), and the rule table beyond
+mining.
