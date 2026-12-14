@@ -179,7 +179,9 @@ Redirected game members (`Era125Members`):
 | `RenderBlocks.overrideBlockTexture`, `RenderGlobal.renderEngine`, `TileEntityFurnace.getItemBurnTime(stack)` | the loader's accessors (`RenderFields`, `BlockEntities`) |
 | `EntityFX.setParticleTextureIndex(sprite)` | Beta's particle sprite field, which Beta keeps protected and sets with no method (`RenderFields`) |
 | Forge's `Item.setNoRepair()`, `isRepairable()` | nothing: Beta's crafting grid repairs no item, so an override is not refused |
-| `new ModelRenderer(...)`, a class extending it, `setTextureSize`, `setTextureOffset`, `addBox(...)` returning the part, `addChild` | the bridge's `ModelPiece`, a Beta model part with 1.2.5's many boxes, any texture size and child parts drawn with it; each box has the faces of Beta's box with texture coordinates scaled to the part's texture. On a part Beta built (a Beta model's), these members stop the game, naming it |
+| `new ModelRenderer(...)`, a class extending it, `setTextureSize`, `setTextureOffset`, `addBox(...)` returning the part, `addChild` | the bridge's `ModelPiece`, a Beta model part with 1.2.5's many boxes, any texture size (the model's `textureWidth` and `textureHeight` when built) and child parts drawn with it; each box has the faces of Beta's box with texture coordinates scaled to the part's texture. On a part Beta built (a Beta model's), these members stop the game, naming it |
+| `ModelBase.render(entity, ...)` | Beta's `render(...)` with the entity recorded as the one being drawn (`EntityModels`); a `super` call reaching `ModelBase` draws nothing, as 1.2.5's; one through a Beta model (`ModelBiped`) is refused |
+| `ModelBase.textureWidth`, `textureHeight` | kept per model, 64 and 32 until set (`EntityModels`) |
 
 Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 
@@ -198,6 +200,7 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | Forge's `Block.removeBlockByPlayer(world, player, x, y, z)` overridden by a mod block | the removal of a block single player mined (`ClientPlayerInteractionManager.finishMiningBlock`) |
 | 1.2.5's `Item.getItemDisplayName(stack)`, `addInformation(stack, lines)` overridden by a mod item | a menu screen's item tooltip: the name, then the lines in grey below it, on a box grown to hold them (`InventoryMenuScreen.render`) |
 | 1.2.5's `Item.getColorFromDamage(metadata, pass)` overridden by a mod item | Beta's `getDisplayColor(metadata)`, which the bridge adds to the mod class, with the pass being drawn (0 for an item drawn once, as 1.2.5 colours it) |
+| 1.2.5's `ModelBase.render(entity, ...)` overridden by a mod model | Beta's `render(...)`, which the bridge adds to the mod class, with the entity Beta's entity render dispatcher started drawing last, or the one a 1.2.5 class drew the model with (`EntityModels`); `null` for a block entity's model drawn by Beta |
 | 1.2.5's `Item.requiresMultipleRenderPasses()`, `getIconFromDamageForRenderPass(metadata, pass)`, Forge's `getRenderPasses(metadata)` overridden by a mod item | a dropped item, a menu slot's item and a held item drawn in passes: Beta's own drawing runs once per pass, with the pass's sprite and colour (`ItemModelSites`, `Layers`) |
 
 Lifecycle: at `mod.init` each mod class is constructed, each of its static fields marked
@@ -235,6 +238,7 @@ game without 1.2.5 mods loads none of them.
 | doors, rails, redstone wire, levers, fire, ladders, buttons, trapdoors, torches, repeaters, chests, pressure plates | `forge-solid-sites` (`SolidSites`) | a test of a solid neighbour asks the neighbour's Forge `isBlockSolidOnSide` for the side that faces the block (`Blocks.solidFacing`) |
 | `RenderChunk` | `forge-render-sites` (`RenderSites`) | a block's render layer is asked of `Passes.layer` with the pass being compiled; compiling's return ends the pass |
 | `GameRenderer` | `forge-render-sites` (`RenderSites`) | the mining progress and outline of the block looked at go through `ForgeEvents`, which asks the highlight handlers first |
+| `EntityRenderDispatcher` | `forge-render-sites` (`RenderSites`) | `render(entity, x, y, z, yaw, partial)` first records the entity, which a 1.2.5 model's `render(entity, ...)` takes (`EntityModels.drawing`) |
 | `Explosion` | `forge-explosion-sites` (`ExplosionSites`) | the blast resistance of a block an explosion reaches is asked of `Blocks.blastResistance` with the world, the place and the centre |
 | `RedstoneWireBlock` | `forge-solid-sites` (`SolidSites`) | `shouldConnectTo` first asks `Blocks.connects` |
 | `PlayerEntity` | `forge-handler-sites` (`HandlerSites`) | `clearItemInHand` tells the destroy tool handlers of the stack that left (`ForgeEvents.toolDestroyed`) |

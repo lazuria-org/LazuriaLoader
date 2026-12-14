@@ -14,7 +14,9 @@ import org.objectweb.asm.Opcodes;
  * bridge: a {@code PATCH} registered only while 1.2.5 mods are installed sends {@code RenderChunk}'s
  * read of a block's render layer to {@code api/era/Passes.layer} with the pass being compiled (and
  * ends the pass where compiling returns), and {@code GameRenderer}'s drawing of the mining progress
- * and outline of the block looked at to {@code api/era/ForgeEvents}.
+ * and outline of the block looked at to {@code api/era/ForgeEvents}. {@code EntityRenderDispatcher}
+ * records the entity it starts drawing ({@code api/era/EntityModels}), which a 1.2.5 model's
+ * {@code render(entity, ...)} takes.
  */
 final class RenderSites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -29,6 +31,9 @@ final class RenderSites implements ClassTransform {
     private final String progress;
     private final String outline;
     private final String highlightDesc;
+    private final String dispatcher;
+    private final String dispatch;
+    private final String dispatchDesc;
 
     RenderSites(Mappings mappings) {
         chunk = mappings.mapClass("intermediary", U + "C_68333747");
@@ -41,16 +46,23 @@ final class RenderSites implements ClassTransform {
         progress = mappings.mapMethod("intermediary", U + "C_24384787", "m_55621942", draw);
         outline = mappings.mapMethod("intermediary", U + "C_24384787", "m_89199588", draw);
         highlightDesc = mappings.mapDescriptor("intermediary", draw);
+        dispatcher = mappings.mapClass("intermediary", U + "C_32232284");
+        String entity = "(L" + U + "C_42232651;DDDFF)V";
+        dispatch = mappings.mapMethod("intermediary", U + "C_32232284", "m_81887182", entity);
+        dispatchDesc = mappings.mapDescriptor("intermediary", entity);
     }
 
     /** The runtime names of the patched classes. */
     Set<String> targets() {
-        return new java.util.HashSet<>(java.util.Arrays.asList(chunk, game));
+        return new java.util.HashSet<>(java.util.Arrays.asList(chunk, game, dispatcher));
     }
 
     @Override
     public byte[] transform(String name, byte[] bytes) {
         boolean compiling = name.equals(chunk);
+        if (name.equals(dispatcher)) {
+            return entities(bytes);
+        }
         if (!compiling && !name.equals(game)) {
             return bytes;
         }
@@ -63,6 +75,28 @@ final class RenderSites implements ClassTransform {
                     return n.equals(compile) && d.equals("()V") ? passes(next) : next;
                 }
                 return highlights(next);
+            }
+        }, 0);
+        return writer.toByteArray();
+    }
+
+    /** {@code render(entity, x, y, z, yaw, partial)} first records the entity ({@code EntityModels.drawing}). */
+    private byte[] entities(byte[] bytes) {
+        ClassWriter writer = new ClassWriter(0);
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9, writer) {
+            @Override
+            public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
+                MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
+                return !n.equals(dispatch) || !d.equals(dispatchDesc) ? next : new MethodVisitor(Opcodes.ASM9, next) {
+                    @Override
+                    public void visitCode() {
+                        super.visitCode();
+                        super.visitVarInsn(Opcodes.ALOAD, 1);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "EntityModels", "drawing",
+                                "(" + org.objectweb.asm.Type.getArgumentTypes(dispatchDesc)[0].getDescriptor() + ")V",
+                                false);
+                    }
+                };
             }
         }, 0);
         return writer.toByteArray();

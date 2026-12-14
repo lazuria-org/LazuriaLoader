@@ -174,11 +174,37 @@ final class Era125Members {
         if (found == null) {
             return null;
         }
+        if (opcode == org.objectweb.asm.Opcodes.INVOKESPECIAL && found.equals(MODEL_RENDER)
+                && throughGame(names, owner, "ho", 0)) {
+            return null; // the super call would skip a Beta model's own drawing
+        }
         String helper = REDIRECTS.get(found);
         int dot = helper.indexOf('.');
         String suffix = opcode == org.objectweb.asm.Opcodes.INVOKESPECIAL ? "Super" : "";
         return new String[] {HELPERS + helper.substring(0, dot), helper.substring(dot + 1) + suffix,
             found.substring(0, found.indexOf('.'))};
+    }
+
+    /**
+     * 1.2.5's {@code ModelBase.render(entity, ...)}: its {@code super} helper draws nothing, as
+     * {@code ModelBase}'s; a {@code super} call through a Beta model ({@code ModelBiped}) is refused.
+     */
+    private static final String MODEL_RENDER = "ho.a(Lnn;FFFFFF)V";
+
+    /** Whether a game class stands between a mod class and {@code declaring}. */
+    private static boolean throughGame(Era125Names names, String type, String declaring, int depth) {
+        if (type.equals(declaring) || depth > 64) {
+            return false;
+        }
+        if (!names.inArchive(type)) {
+            return true;
+        }
+        for (String parent : names.parents(type)) {
+            if (descends(names, parent, declaring, 0) && throughGame(names, parent, declaring, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String declaringKey(Era125Names names, String owner, String member, int depth) {

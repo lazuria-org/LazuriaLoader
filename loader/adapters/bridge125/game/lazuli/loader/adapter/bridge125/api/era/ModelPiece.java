@@ -32,18 +32,23 @@ public class ModelPiece extends ModelPart {
         this.v = v;
     }
 
-    /** 1.2.5's {@code new ModelRenderer(model)}: Beta's model keeps no part list or texture size. */
+    /**
+     * 1.2.5's {@code new ModelRenderer(model)}: the part takes the model's 1.2.5 texture size
+     * ({@code EntityModels}); Beta's model keeps no part list.
+     */
     public ModelPiece(Model model) {
-        this(0, 0);
+        this(model, 0, 0);
     }
 
     public ModelPiece(Model model, int u, int v) {
         this(u, v);
+        textureWidth = EntityModels.textureWidth(model);
+        textureHeight = EntityModels.textureHeight(model);
     }
 
     /** The name only names 1.2.5's named boxes, whose texture offsets Beta's model does not keep. */
     public ModelPiece(Model model, String name) {
-        this(0, 0);
+        this(model, 0, 0);
     }
 
     public ModelPiece setTextureSize(int width, int height) {

@@ -19,7 +19,8 @@ import org.objectweb.asm.Type;
  *       the Beta method, which calls the mod's with the missing arguments: for
  *       {@code GuiContainer.drawGuiContainerBackgroundLayer(partial, mouseX, mouseY)} the mouse
  *       position Beta's menu screen had when it began drawing ({@code api/era/Screens}), for
- *       {@code Block.idDropped(metadata, random, fortune)} a fortune of 0 (Beta has no fortune).
+ *       {@code Block.idDropped(metadata, random, fortune)} a fortune of 0 (Beta has no fortune), for
+ *       {@code ModelBase.render(entity, ...)} the entity being drawn ({@code api/era/EntityModels}).
  *   <li>{@code TileEntity.receiveClientEvent(a, b)}: Beta's block with a block entity hands a block
  *       event to it ({@link ForgeSites}).
  * </ul>
@@ -36,7 +37,8 @@ final class OverrideAdapters {
         {"pb", "a(ILjava/util/Random;I)I", U + "C_81592558", "m_78174230", "(ILjava/util/Random;)I", "zero"},
         {"pb", "a(Lxd;IIIIFI)V", U + "C_81592558", "m_86108397", "(L" + U + "C_64041439;IIIIF)V", "zero"},
         {"yr", "b(II)I", U + "C_98888256", "m_73217034", "(I)I", "pass"},
-        {"pb", "a(ILjava/util/Random;)I", U + "C_81592558", "m_23574716", "(Ljava/util/Random;)I", "zeroFirst"}};
+        {"pb", "a(ILjava/util/Random;)I", U + "C_81592558", "m_23574716", "(Ljava/util/Random;)I", "zeroFirst"},
+        {"ho", "a(Lnn;FFFFFF)V", U + "C_36076665", "m_61514729", "(FFFFFF)V", "entityFirst"}};
 
     /** Forge hooks of a block's drops: a class declaring one gets Beta's {@code dropItems}, which asks them. */
     private static final String[] DROP_HOOKS = {"getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;",
@@ -186,6 +188,9 @@ final class OverrideAdapters {
                 m.visitVarInsn(Opcodes.ALOAD, 0);
                 if (fill.equals("zeroFirst")) {
                     m.visitInsn(Opcodes.ICONST_0);
+                } else if (fill.equals("entityFirst")) {
+                    m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "EntityModels", "entity",
+                            "()" + Type.getArgumentTypes(target[2])[0].getDescriptor(), false);
                 }
                 int local = 1;
                 for (Type arg : Type.getArgumentTypes(beta[2])) {
