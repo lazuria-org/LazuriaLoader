@@ -263,6 +263,18 @@ public final class CompatTests {
         ClassWriter none = new ClassWriter(0);
         node.accept(none);
         check(StartEnd.patch(none.toByteArray()) == null, "a start without a title screen was patched");
+        String wrapper = "(L" + StartEnd.MINECRAFT + ";Lnet/minecraft/unmapped/C_85740840;"
+                + "Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;)V";
+        start.instructions.insert(start.instructions.get(1), new MethodInsnNode(Opcodes.INVOKESPECIAL,
+                StartEnd.MINECRAFT, "wrapOperation$c$tweaks$title", wrapper));
+        start.instructions.insert(start.instructions.get(1), new InsnNode(Opcodes.ACONST_NULL));
+        start.instructions.insert(start.instructions.get(0), new VarInsnNode(Opcodes.ALOAD, 0));
+        ClassWriter wrapped = new ClassWriter(0);
+        node.accept(wrapped);
+        ClassNode moved = new ClassNode();
+        new org.objectweb.asm.ClassReader(StartEnd.patch(wrapped.toByteArray())).accept(moved, 0);
+        check(calls(moved.methods.get(0)).equals(Arrays.asList("handler$a$dims", "handler$b$finished", "ended",
+                "wrapOperation$c$tweaks$title", "started")), "a wrapped opening: " + calls(moved.methods.get(0)));
     }
 
     public static void testAGeneratorsChunkArraysGoToTheStationStore() throws Exception {

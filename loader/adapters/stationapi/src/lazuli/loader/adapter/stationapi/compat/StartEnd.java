@@ -32,6 +32,7 @@ public final class StartEnd {
     private static final String START = "m_81815981";
     private static final String RUN = "run";
     private static final String OPEN_SCREEN = "m_52715402";
+    private static final String SCREEN = "net/minecraft/unmapped/C_85740840";
     private static final String CALLBACK = "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V";
     private static final String ENDED = StartEnd.class.getName().replace('.', '/');
 
@@ -102,11 +103,25 @@ public final class StartEnd {
     static List<AbstractInsnNode> openings(MethodNode start) {
         List<AbstractInsnNode> out = new ArrayList<>();
         for (AbstractInsnNode insn : start.instructions.toArray()) {
-            if (isCall(insn, OPEN_SCREEN) && endsAfter(insn.getNext())) {
+            if ((isCall(insn, OPEN_SCREEN) || wrappedOpening(insn)) && endsAfter(insn.getNext())) {
                 out.add(insn);
             }
         }
         return out;
+    }
+
+    /**
+     * An {@code openScreen} call a mod wrapped (MixinExtras' {@code @WrapOperation}: UniTweaks' title screen
+     * choice): the start calls the wrapper with the game and the screen, and the wrapper opens it.
+     */
+    private static boolean wrappedOpening(AbstractInsnNode insn) {
+        if (!(insn instanceof MethodInsnNode) || !((MethodInsnNode) insn).owner.equals(MINECRAFT)
+                || !((MethodInsnNode) insn).name.startsWith("wrapOperation$")) {
+            return false;
+        }
+        org.objectweb.asm.Type[] args = org.objectweb.asm.Type.getArgumentTypes(((MethodInsnNode) insn).desc);
+        return args.length == 3 && args[0].getInternalName().equals(MINECRAFT) && args[1].getInternalName()
+                .equals(SCREEN) && ((MethodInsnNode) insn).desc.endsWith(")V");
     }
 
     private static boolean endsAfter(AbstractInsnNode from) {
