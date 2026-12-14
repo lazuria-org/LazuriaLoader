@@ -59,7 +59,7 @@ load time out of the player's own Minecraft 1.2.5 client JAR, like a mod's class
 | Which JAR? | the released 1.2.5 `client.jar`, SHA-1 `4a2fac7504182a97dcbcd7560c6392d7c8139928`; another file is not used |
 | Which classes? | those the mods reach, directly or through each other, and nothing else |
 | Their names | the game's runtime package and the class's intermediary name (`C_83334639`); their own members take intermediary names, overrides of game methods take Beta's |
-| A constant (`Block.VINE`) | a holder class runs the straight run of 1.2.5's static initialiser that builds it, once; every holder runs at `mod.init` before the first mod loads, so its 1.2.5 id is taken before a mod picks one. A constant built any other way stays refused |
+| A constant (`Block.VINE`) | a holder class runs the straight run of 1.2.5's static initialiser that builds it, once; every holder runs at `mod.init` before the first mod loads, so its 1.2.5 id is taken before a mod picks one. An array literal (`Facing.offsetsXForSide`) is such a run. A constant built any other way (a branch, a local, a store into another static array) stays refused |
 | Its block or item | draws from the 1.2.5 terrain or item sheet, takes its 1.2.5 name, gets a block item, and is recorded in the registry facade as `bridge-1.2.5:minecraft-1.2.5` |
 | Without the JAR | the archive is refused: `bridge125.client-jar` names the path, beside each missing class or member |
 

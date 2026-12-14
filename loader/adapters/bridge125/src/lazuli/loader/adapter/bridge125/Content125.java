@@ -19,8 +19,9 @@ import org.objectweb.asm.tree.MethodNode;
  * such a constant in one straight run of instructions ending in its {@code PUTSTATIC}; a holder
  * class, still in 1.2.5 names, runs that same run once in its {@code get()} and keeps the result.
  * The bridge then translates the holder like any 1.2.5 class, and a mod's read of the constant
- * becomes a call of {@code get()}. A constant built any other way (a branch, a local, an array
- * store) has no holder and stays refused.
+ * becomes a call of {@code get()}. An array literal ({@code Facing.offsetsXForSide}) is such a run.
+ * A constant built any other way (a branch, a local, a store into another static array) has no
+ * holder and stays refused.
  */
 final class Content125 {
     /** The 1.2.5-space name prefix of a holder; the rest is {@code <owner>$<field>}. */
@@ -46,8 +47,8 @@ final class Content125 {
                     if (insn.getOpcode() == Opcodes.PUTSTATIC) {
                         FieldInsnNode put = (FieldInsnNode) insn;
                         if (put.owner.equals(owner) && put.name.equals(field)) {
-                            return straight(run) && put.desc.startsWith("L") ? write(holder(owner, field), run,
-                                    put.desc) : null;
+                            return straight(run) && (put.desc.startsWith("L") || put.desc.startsWith("["))
+                                    ? write(holder(owner, field), run, put.desc) : null;
                         }
                         run.clear();
                     } else if (insn.getOpcode() >= 0) {
@@ -59,19 +60,25 @@ final class Content125 {
         return null;
     }
 
-    /** One statement that only builds a value: no branch, local, array or field store, or throw. */
+    /**
+     * One statement that only builds a value: no branch, local, field store or throw, and array stores
+     * only into the array it builds (an array literal: no array read from a static field).
+     */
     private static boolean straight(List<AbstractInsnNode> run) {
+        boolean stores = false;
+        boolean shared = false;
         for (AbstractInsnNode insn : run) {
             int type = insn.getType();
             int op = insn.getOpcode();
             if (type == AbstractInsnNode.JUMP_INSN || type == AbstractInsnNode.TABLESWITCH_INSN
                     || type == AbstractInsnNode.LOOKUPSWITCH_INSN || type == AbstractInsnNode.VAR_INSN
-                    || type == AbstractInsnNode.IINC_INSN || op == Opcodes.ATHROW || op == Opcodes.PUTFIELD
-                    || op >= Opcodes.IASTORE && op <= Opcodes.SASTORE) {
+                    || type == AbstractInsnNode.IINC_INSN || op == Opcodes.ATHROW || op == Opcodes.PUTFIELD) {
                 return false;
             }
+            stores |= op >= Opcodes.IASTORE && op <= Opcodes.SASTORE;
+            shared |= op == Opcodes.GETSTATIC && ((FieldInsnNode) insn).desc.startsWith("[");
         }
-        return !run.isEmpty();
+        return !run.isEmpty() && !(stores && shared);
     }
 
     private static byte[] write(String name, List<AbstractInsnNode> run, String desc) {
