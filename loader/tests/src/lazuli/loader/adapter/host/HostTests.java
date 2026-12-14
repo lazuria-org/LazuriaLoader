@@ -494,7 +494,8 @@ public final class HostTests {
         stay.visitInsn(org.objectweb.asm.Opcodes.RETURN);
         stay.visitMaxs(8, 1);
         stay.visitEnd();
-        byte[] bytes = ModPlayerY.rewrite(w.toByteArray(), "aN", new HashSet<String>(java.util.Collections.singleton("e(DDD)V")));
+        byte[] bytes = ModPlayerY.rewrite(w.toByteArray(), "aN", "bf", "w",
+                new HashSet<String>(java.util.Collections.singleton("e(DDD)V")));
         check(bytes != null, "a class reading y is rewritten");
         Class<?> gun = new ClassLoader(HostTests.class.getClassLoader()) {
             Class<?> load() {
@@ -507,11 +508,81 @@ public final class HostTests {
         try {
             check((Double) shot.invoke(null, g) == 65.88, "no host: the y as it is");
             ModPlayerY.guests = gun;
-            check(Math.abs((Double) shot.invoke(null, g) - 67.5) < 1e-9, "a guest's player: its y at its eyes");
+            check((Double) shot.invoke(null, g) == 64.0 + 1.62f + 1.88, "a guest's player: its y at its eyes");
             gun.getMethod("lift", gun).invoke(null, g);
             check(Math.abs(gun.getField("aN").getDouble(g) - 65.0) < 1e-9, "a write gives the feet back: one block up");
             gun.getMethod("stay", gun).invoke(null, g);
             check(Math.abs(gun.getField("set").getDouble(g) - 65.0) < 1e-9, "a setter given the read y keeps the guest in place");
+        } finally {
+            ModPlayerY.guests = null;
+        }
+    }
+
+    /**
+     * NetherCraft's slime egg leaves from {@code y + eyes}: single player's player answers its eyes and 0.12,
+     * a guest's player answered its eyes and the server's 1.62, so its egg left 1.5 higher and landed a cell
+     * off (coverage row nethercraftv1-9b-i-31782). Its feet, {@code y - offset}, read as single player's too.
+     */
+    public static void testAModReadsAGuestsEyeHeightAsSinglePlayers() throws Exception {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_FRAMES);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "t/Egg", null, "java/lang/Object", null);
+        w.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "aN", "D", null, null).visitEnd();
+        w.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "bf", "F", null, null).visitEnd();
+        org.objectweb.asm.MethodVisitor c = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        c.visitCode();
+        c.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        c.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        c.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        c.visitMaxs(1, 1);
+        c.visitEnd();
+        org.objectweb.asm.MethodVisitor eyes = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "w", "()F", null, null);
+        eyes.visitCode();
+        eyes.visitLdcInsn(1.62f); // the guest's own answer: the server's eyes above its feet
+        eyes.visitInsn(org.objectweb.asm.Opcodes.FRETURN);
+        eyes.visitMaxs(1, 1);
+        eyes.visitEnd();
+        org.objectweb.asm.MethodVisitor start = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_STATIC,
+                "start", "(Lt/Egg;)D", null, null);
+        start.visitCode();
+        start.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        start.visitFieldInsn(org.objectweb.asm.Opcodes.GETFIELD, "t/Egg", "aN", "D");
+        start.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        start.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "t/Egg", "w", "()F", false);
+        start.visitInsn(org.objectweb.asm.Opcodes.F2D);
+        start.visitInsn(org.objectweb.asm.Opcodes.DADD);
+        start.visitInsn(org.objectweb.asm.Opcodes.DRETURN);
+        start.visitMaxs(5, 1);
+        start.visitEnd();
+        org.objectweb.asm.MethodVisitor feet = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_STATIC,
+                "feet", "(Lt/Egg;)D", null, null);
+        feet.visitCode();
+        feet.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        feet.visitFieldInsn(org.objectweb.asm.Opcodes.GETFIELD, "t/Egg", "aN", "D");
+        feet.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        feet.visitFieldInsn(org.objectweb.asm.Opcodes.GETFIELD, "t/Egg", "bf", "F");
+        feet.visitInsn(org.objectweb.asm.Opcodes.F2D);
+        feet.visitInsn(org.objectweb.asm.Opcodes.DSUB);
+        feet.visitInsn(org.objectweb.asm.Opcodes.DRETURN);
+        feet.visitMaxs(5, 1);
+        feet.visitEnd();
+        byte[] bytes = ModPlayerY.rewrite(w.toByteArray(), "aN", "bf", "w", new HashSet<String>());
+        check(bytes != null, "a class reading the eye height is rewritten");
+        Class<?> egg = new ClassLoader(HostTests.class.getClassLoader()) {
+            Class<?> load() {
+                return defineClass("t.Egg", bytes, 0, bytes.length);
+            }
+        }.load();
+        Object e = egg.getConstructor().newInstance();
+        egg.getField("aN").setDouble(e, 64.0); // the guest's feet; its offset stays 0, as the server's player's
+        java.lang.reflect.Method from = egg.getMethod("start", egg);
+        java.lang.reflect.Method under = egg.getMethod("feet", egg);
+        try {
+            check((Double) from.invoke(null, e) == 64.0 + 1.62f, "no host: the server's eyes above the feet");
+            check((Double) under.invoke(null, e) == 64.0, "no host: the offset as it is");
+            ModPlayerY.guests = egg;
+            // single player: y = feet + (double) 1.62f, eye height 0.12f
+            check((Double) from.invoke(null, e) == 64.0 + 1.62f + 0.12f, "a guest's player: its egg leaves as single player's");
+            check((Double) under.invoke(null, e) == 64.0 + 1.62f - 1.62f, "a guest's player: y - offset is its feet");
         } finally {
             ModPlayerY.guests = null;
         }
