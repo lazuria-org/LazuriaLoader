@@ -246,6 +246,8 @@ java loader/tests/accept/MixedHostAcceptance.java bridge125-solo                
 java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods>    # the game stops with the findings
 java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> plays place=54:0 use=item.woodIronUpgrade
 #   the mods load; a chest is set beside the player and right-clicked with Iron Chests' upgrade
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> plays place=54:0 use=item.woodIronUpgrade,hand,mine:item.pickaxeIron
+#   then clicked with an empty hand, and mined with an iron pickaxe: the run reports the ticks and the drops
 ```
 
 It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`), and
