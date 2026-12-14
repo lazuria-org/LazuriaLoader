@@ -754,6 +754,13 @@ methods = [
     "loose",
 ]
 
+[responsibility.ids.classic-current]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java"
+methods = [
+    "indexed",
+]
+
 [responsibility.blocks.classic-items]
 owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicBlockItems.java"

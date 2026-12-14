@@ -21,6 +21,10 @@ final class ClassicEntries {
     private static final String API = "net.modificationstation.stationapi.api.";
     private static final String BLOCK_ID = "f_84602679";
     private static final String ITEM_ID = "f_57562535";
+    private static final String BLOCK = "net.minecraft.unmapped.C_81592558";
+    private static final String ITEM = "net.minecraft.unmapped.C_98888256";
+    private static final String BLOCKS = "f_44428008";
+    private static final String ITEMS = "f_38445253";
 
     private ClassicEntries() {
     }
@@ -49,6 +53,10 @@ final class ClassicEntries {
             }
             String kind = kind(each);
             List<Object> keys = new ArrayList<>(reserved.keySet());
+            // the entry the game's table holds names its number first: a classic mod that put its own item on
+            // its block's number (BuildCraft's engines) replaced the item ModLoader made, as the game sees it
+            Object[] table = table(kind, loader);
+            keys.sort(java.util.Comparator.comparing(key -> !indexed(kind, table, key)));
             for (Object key : keys) {
                 // StationAPI's loading thread may still be reserving an entry when the keys were copied
                 Object reference = reserved.get(key);
@@ -101,6 +109,26 @@ final class ClassicEntries {
             return entry.getClass().getField(field).getInt(entry);
         } catch (NoSuchFieldException absent) {
             return null;
+        }
+    }
+
+    /** The game's block or item table, or null for another kind. */
+    private static Object[] table(String kind, ClassLoader loader) throws ReflectiveOperationException {
+        String[] owner = kind.equals("block") ? new String[] {BLOCK, BLOCKS} : kind.equals("item")
+                ? new String[] {ITEM, ITEMS} : null;
+        return owner == null ? null : (Object[]) Class.forName(owner[0], false, loader).getField(owner[1]).get(null);
+    }
+
+    /** Whether the game's table holds the entry at the number it is indexed by. */
+    private static boolean indexed(String kind, Object[] table, Object entry) {
+        if (table == null || entry == null) {
+            return false;
+        }
+        try {
+            Integer id = given(kind, entry);
+            return id != null && id >= 0 && id < table.length && table[id] == entry;
+        } catch (ReflectiveOperationException unreadable) {
+            return false;
         }
     }
 
