@@ -56,10 +56,14 @@ final class ResolveIds {
      * StationAPI's blocks above 255 reach guests through wide ids. StationAPI widens the block table and keeps
      * the blocks of its own worlds' chunks, but a guest's world is the game's chunk class, one byte per block,
      * so the loader keeps the high bytes there: sets
-     * {@code lazuli.loader.ids.extend} and {@code ids.extend.storage} unless the player set them.
+     * {@code lazuli.loader.ids.extend} and {@code ids.extend.storage} unless the player set them. The classic
+     * numbers the plan reserves go to StationAPI's adapter ({@link ResolveReserved#PROPERTY}).
      */
     static void carry(List<String[]> entries) {
         for (String[] e : entries) {
+            if (e[3].equals("reserved")) {
+                System.setProperty(ResolveReserved.PROPERTY + e[0], e[1]);
+            }
             if (e[0].equals("block") && e[2].equals("stationapi")) {
                 if (System.getProperty("lazuli.loader.ids.extend") == null) {
                     System.setProperty("lazuli.loader.ids.extend", "on");

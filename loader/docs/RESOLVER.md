@@ -42,6 +42,17 @@ checked against them.
 | block | 256- | stationapi | `planned`: StationAPI numbers its blocks from 256, above the protocol's byte |
 | item | 256-31999 | all | `recorded`: shared, each number checked at registration |
 | entity | 1-255 | classic, bridge-1.2.5 | `recorded` |
+| block, item | the numbers ID Resolver gave | classic | `reserved`: StationAPI numbers around them |
+
+With classic mods and StationAPI both installed, the plan reserves the numbers
+ID Resolver, the classic id manager, recorded in
+`config/IDResolverknownIDs.properties`: each block's number (above 255 too) and
+each item's (its config id plus 256), the numbers the classic mods take on the
+next start and that their worlds store. The block and item constructors' head
+(sites `registry.block-id`, `registry.item-id`) gives a block or item StationAPI
+numbers itself the next number its registry has not handed out and the plan does
+not reserve, so StationAPI's identifiers are numbered around the classic ones. A
+reserved classic block above 255 is no conflict.
 
 **A number two owners claim is a named conflict (`ids.conflict`), not a
 crash later.** At registration:
@@ -176,5 +187,9 @@ ModLoader and Forge and use its Stone Walls, ModLoader and Forge blocks, the
 walls above 255 included (`java loader/tests/accept/StationHostAcceptance.java`,
 HOST.md).
 
-Not built yet: moving a 1.2.5 or StationAPI number off a classic one (today it
-is a named conflict) and the rule table beyond mining.
+Built since: the classic reservations from ID Resolver's record, which StationAPI
+numbers around, and StationAPI's numbering sent to guests.
+
+Not built yet: reservations from classic config files without ID Resolver,
+moving a 1.2.5 number off a classic one (today a named conflict), and the rule
+table beyond mining.

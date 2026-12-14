@@ -103,6 +103,13 @@ site registry.block-id both
   pass arg 1
   result int-arg
 
+site registry.item-id both
+  from stationapi:ItemTemplate.getNextId
+  in net/minecraft/item/Item#<init>(I)V
+  at head
+  pass arg 1
+  result int-arg
+
 # Wide block ids (ids.extend): negotiation at login, the side channel, chunk storage and its sidecar
 site net.login-request client
   from lazuli:wide-ids

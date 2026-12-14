@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import lazuli.loader.adapter.stationapi.compat.JarModCompat;
+import lazuli.loader.adapter.stationapi.compat.StationReserved;
 import lazuli.loader.adapter.stationapi.compat.StationSync;
 import lazuli.loader.spi.Adapter;
 import lazuli.loader.spi.AdapterContext;
@@ -83,6 +84,7 @@ public final class StationApiAdapter implements Adapter {
         }
         JarModCompat.register(context);
         StationSync.listen(context);
+        StationReserved.listen(context);
     }
 
     /** The bridge report's archive lines by input SHA-256; empty when the step bridged nothing. */

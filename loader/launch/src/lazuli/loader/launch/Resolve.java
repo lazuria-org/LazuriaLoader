@@ -91,7 +91,7 @@ public final class Resolve {
                 }
             }
         }
-        plan.decide(server);
+        plan.decide(gameDir, server);
         return plan;
     }
 
@@ -106,9 +106,12 @@ public final class Resolve {
         java.util.Collections.sort(archives);
     }
 
-    private void decide(boolean server) {
+    private void decide(Path gameDir, boolean server) throws IOException {
         ids.addAll(ResolveIds.plan(ecosystems.keySet()));
         boolean station = ecosystems.containsKey("stationapi");
+        if (station && ecosystems.containsKey("classic")) {
+            ids.addAll(ResolveReserved.entries(gameDir));
+        }
         for (Map.Entry<String, List<String>> owned : classOwners.entrySet()) {
             List<String> owners = owned.getValue();
             if (owners.size() > 1) {

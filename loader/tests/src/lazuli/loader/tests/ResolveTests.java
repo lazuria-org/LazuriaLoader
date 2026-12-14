@@ -70,6 +70,22 @@ public final class ResolveTests {
         check(plan.agreement().contains("plan ids block 256- stationapi: planned\n"), plan.agreement());
     }
 
+    public static void testClassicIdsFromIdResolverAreReserved() throws Exception {
+        Path game = Files.createTempDirectory("resolve");
+        archive(game.resolve("forge.zip"), "uu.class");
+        Files.write(game.resolve("jarmods.list"), "forge.zip\n".getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(game.resolve("mods"));
+        archive(game.resolve("mods/walls.jar"), "fabric.mod.json");
+        Files.createDirectories(game.resolve("config"));
+        Files.write(game.resolve("config/IDResolverknownIDs.properties"), ("#IDs\n"
+                + "BlockID.uu|mod_Nether|212=31835\nBlockID.BlockTreasureChest|mod_Aether|188=188\n"
+                + "BlockID.uu|mod_Nether|213=31836\nItemID.ItemNetherSoup|mod_Nether|2378=300\n")
+                .getBytes(StandardCharsets.UTF_8));
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ids block 188 31835-31836 classic: reserved\n"), report);
+        check(report.contains("ids item 188 556 31835-31836 classic: reserved\n"), report);
+    }
+
     /** A zip with the named entries; fabric.mod.json depends on stationapi, mod_ classes declare getVersion. */
     private static void archive(Path path, String... entries) throws IOException {
         try (OutputStream file = Files.newOutputStream(path); ZipOutputStream zip = new ZipOutputStream(file)) {
