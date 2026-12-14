@@ -207,6 +207,14 @@ the chunk's byte plus Mango's `upperBlocks` byte) is put back to the game's
 read, `chunk.blocks[index] & 255`, where StationAPI's mixins redirect it to
 its store (`ChunkReads`). Mango's `upperBlocks` stays empty in such a world.
 
+A jar-mod chunk generator may fill a new chunk's own arrays instead of the
+array it made the chunk with (NetherCraft's Nether writes `chunk.blocks` and
+Mango's `chunk.upperBlocks`). StationAPI makes each new chunk a flattened one,
+which has neither array. The generator's reads of them get the array it made
+the chunk with, and a high byte array of the loader's; when the generator
+returns the chunk, its blocks go into StationAPI's store, a wide id by its full
+number (`ChunkWrites`). A chunk with its own arrays keeps them.
+
 Not built: carrying a MangoPack world saved without StationAPI into
 StationAPI's store. Its high bytes are under Mango's own chunk tag, which
 StationAPI's conversion does not read.

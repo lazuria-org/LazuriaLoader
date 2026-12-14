@@ -170,6 +170,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/StationApiAdapter.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Alignment.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkReads.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkWrites.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassShape.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java",
@@ -667,6 +668,13 @@ file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/S
 methods = [
     "openings",
     "ended",
+]
+
+[responsibility.blocks.generator-arrays]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ChunkWrites.java"
+methods = [
+    "made",
 ]
 
 [responsibility.classes.replaced-wideners]

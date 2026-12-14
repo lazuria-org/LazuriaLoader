@@ -246,6 +246,36 @@ public final class CompatTests {
         check(StartEnd.patch(none.toByteArray()) == null, "a start without a title screen was patched");
     }
 
+    public static void testAGeneratorsChunkArraysGoToTheStationStore() throws Exception {
+        String chunk = "net/minecraft/unmapped/C_14917579";
+        String world = "net/minecraft/unmapped/C_64041439";
+        ClassNode node = new ClassNode();
+        node.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "Gen", null, "java/lang/Object",
+                new String[] {"net/minecraft/unmapped/C_44627882"});
+        // getChunk: tiles = new byte[32768]; c = new Chunk(null, tiles, x, z); fill(c); return c
+        MethodNode get = method(0, "(II)L" + chunk + ";", 5, new IntInsnNode(Opcodes.SIPUSH, 32767),
+                new IntInsnNode(Opcodes.NEWARRAY, Opcodes.T_BYTE), new VarInsnNode(Opcodes.ASTORE, 3),
+                new org.objectweb.asm.tree.TypeInsnNode(Opcodes.NEW, chunk), new InsnNode(Opcodes.DUP),
+                new InsnNode(Opcodes.ACONST_NULL), new VarInsnNode(Opcodes.ALOAD, 3), new VarInsnNode(Opcodes.ILOAD, 1),
+                new VarInsnNode(Opcodes.ILOAD, 2),
+                new MethodInsnNode(Opcodes.INVOKESPECIAL, chunk, "<init>", "(L" + world + ";[BII)V", false),
+                new VarInsnNode(Opcodes.ASTORE, 4), new VarInsnNode(Opcodes.ALOAD, 4),
+                new FieldInsnNode(Opcodes.GETFIELD, chunk, "f_42859137", "[B"), new InsnNode(Opcodes.POP),
+                new VarInsnNode(Opcodes.ALOAD, 4), new FieldInsnNode(Opcodes.GETFIELD, chunk, "upperBlocks", "[B"),
+                new InsnNode(Opcodes.POP), new VarInsnNode(Opcodes.ALOAD, 4), new InsnNode(Opcodes.ARETURN));
+        get.name = "b";
+        node.methods.add(get);
+        check(ChunkWrites.patch(node) == 2, "two array reads");
+        check(calls(get).equals(Arrays.asList("<init>", "made", "blocks", "upper", "intoStore")), "calls " + calls(get));
+        byte[] own = new byte[1];
+        check(ChunkWrites.blocks(new Object(), own) == own && ChunkWrites.upper("x", own) == own,
+                "a chunk that is not StationAPI's kept its arrays");
+        ClassNode plain = new ClassNode();
+        plain.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "Plain", null, "java/lang/Object", null);
+        plain.methods.add(get);
+        check(ChunkWrites.patch(plain) == 0, "a class that is no chunk source was patched");
+    }
+
     private static List<String> calls(MethodNode method) {
         List<String> out = new ArrayList<>();
         for (AbstractInsnNode insn : method.instructions) {

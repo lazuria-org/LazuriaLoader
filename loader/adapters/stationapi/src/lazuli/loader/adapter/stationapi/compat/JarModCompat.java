@@ -130,6 +130,11 @@ public final class JarModCompat {
                 diagnostics.report(Severity.INFO, "stationapi.compat", name, reads + " wide block id reads: "
                         + "StationAPI's block store answers them");
             }
+            int writes = ChunkWrites.patch(copy);
+            if (writes > 0) {
+                diagnostics.report(Severity.INFO, "stationapi.compat", name, writes + " chunk block array reads of "
+                        + "a generator: StationAPI's block store takes the blocks it writes");
+            }
         } catch (org.objectweb.asm.tree.analysis.AnalyzerException error) {
             diagnostics.report(Severity.WARNING, "stationapi.compat", name, "kept as it is: " + error.getMessage());
         }
