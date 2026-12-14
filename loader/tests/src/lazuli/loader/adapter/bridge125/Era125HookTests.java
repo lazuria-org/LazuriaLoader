@@ -119,6 +119,33 @@ public final class Era125HookTests {
         check(Array.getLength(beta.staticField("C_81592558", "f_44428008")) == 256, "Beta's block table");
     }
 
+    public static void testAdaptsOrRefusesOverridesOf125OnlyMethods() throws Exception {
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        ClassWriter menu = writer("ModMenu", "gb");
+        end(menu.visitMethod(Opcodes.ACC_PROTECTED, "a", "(FII)V", null, null), Opcodes.RETURN);
+        menu.visitEnd();
+        classes.put("ModMenu.class", menu.toByteArray());
+        ModTranslation.Result result = translate(classes);
+        check(result.problems.isEmpty(), "a menu's 1.2.5 background is adapted: " + result.problems);
+        String beta = Bridge125Tests.mappings("clientOfficial").mapMethod("intermediary",
+                "net/minecraft/unmapped/C_87711245", "m_98661498", "(F)V");
+        boolean adapted = false;
+        for (MethodNode m : Bridge125Tests.fullNode(result.entries.get("ModMenu.class")).methods) {
+            adapted |= m.name.equals(beta) && m.desc.equals("(F)V");
+        }
+        check(adapted, "Beta's renderMenuBackground(float) calls it");
+        ClassWriter item = writer("NamedItem", "yr");
+        MethodVisitor name = item.visitMethod(Opcodes.ACC_PUBLIC, "d", "(Laan;)Ljava/lang/String;", null, null);
+        name.visitCode();
+        name.visitLdcInsn("x");
+        end(name, Opcodes.ARETURN);
+        item.visitEnd();
+        classes.clear();
+        classes.put("NamedItem.class", item.toByteArray());
+        check(translate(classes).problems.toString().contains("overrides the 1.2.5 method d(Laan;)Ljava/lang/String;"),
+                "an item's 1.2.5 display name, which Beta never asks, is refused");
+    }
+
     private static ModTranslation.Result translate(SortedMap<String, byte[]> classes) throws Exception {
         return ModTranslation.translate(classes, Collections.<String>emptyList(), Bridge125Tests.tiny(),
                 "clientOfficial", Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,

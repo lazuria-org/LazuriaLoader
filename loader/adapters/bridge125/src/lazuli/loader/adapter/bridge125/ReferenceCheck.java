@@ -28,7 +28,7 @@ final class ReferenceCheck extends ClassVisitor {
     private final Function<String, byte[]> game;
     private final Function<String, byte[]> api;
     private final SortedSet<String> problems;
-    private final PlatformClasses platform = new PlatformClasses();
+    private final RuntimeMembers runtime;
     private String self;
 
     ReferenceCheck(Era125Names names, Function<String, byte[]> game, Function<String, byte[]> api,
@@ -37,6 +37,7 @@ final class ReferenceCheck extends ClassVisitor {
         this.names = names;
         this.game = game;
         this.api = api;
+        this.runtime = new RuntimeMembers(game, api);
         this.problems = problems;
     }
 
@@ -75,6 +76,9 @@ final class ReferenceCheck extends ClassVisitor {
                 && !ForgeSites.hooked(names, self, name + desc)) {
             problems.add("bridge125.unhooked\t" + self + "\toverrides the Forge 1.2.5 hook " + name + desc
                     + ", which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet");
+        }
+        if ((access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) == 0 && !name.startsWith("<")) {
+            deadOverride(name, desc);
         }
         return new MethodVisitor(Opcodes.ASM9) {
             @Override
@@ -132,7 +136,7 @@ final class ReferenceCheck extends ClassVisitor {
         if (name.startsWith("[") && Type.getType(name).getElementType().getSort() != Type.OBJECT) {
             return true;
         }
-        if (names.inArchive(element) || platform.bytes(element) != null
+        if (names.inArchive(element) || runtime.platform(element) != null
                 || element.startsWith(Api125.ROOT) && api.apply(element) != null) {
             return true;
         }
@@ -159,6 +163,21 @@ final class ReferenceCheck extends ClassVisitor {
     }
 
 
+    /**
+     * A mod method overriding a 1.2.5 game method Beta lacks (its 1.2.5 signature): the game would call
+     * it in 1.2.5 and never does on Beta, unless the bridge's helper for that member calls it.
+     */
+    private void deadOverride(String name, String desc) {
+        Era125Names.Member m = names.resolve(self, name, desc, true);
+        String[] target = m == null || m.translated ? null : names.runtime(m, true);
+        if (target == null || runtime.has(target[0], target[1], target[2], true, 0)
+                || OverrideAdapters.covered(names, self, name, desc)) {
+            return;
+        }
+        problems.add("bridge125.unhooked\t" + self + "\toverrides the 1.2.5 method " + name + desc + " (" + m.owner
+                + "." + m.name + "), which Beta 1.7.3 does not have, so the game never calls it");
+    }
+
     /** Whether a class has a game class among its parents (1.2.5 names). */
     private boolean gameAncestor(String name, int depth) {
         for (String parent : names.parents(name)) {
@@ -173,7 +192,7 @@ final class ReferenceCheck extends ClassVisitor {
     private void member(int opcode, String owner, String name, String desc, boolean method) {
         if (owner.equals(Era125Members.PART) && name.equals("<init>")) { // built as the bridge's 1.2.5 part
             desc(desc);
-            if (!declares(api.apply(Era125Members.PIECE), name, names.runtimeDesc(desc), true)) {
+            if (!RuntimeMembers.declares(api.apply(Era125Members.PIECE), name, names.runtimeDesc(desc), true)) {
                 problems.add("bridge125.unbridged\t" + self + "\tbuilds a 1.2.5 model part with " + desc
                         + ", which the 1.2.5 bridge does not provide yet");
             }
@@ -188,7 +207,7 @@ final class ReferenceCheck extends ClassVisitor {
         String[] helper = Era125Members.redirect(names, opcode, owner, name, desc);
         if (helper != null) {
             String target = names.runtimeDesc(Era125Members.helperDesc(names, helper[2], desc, opcode));
-            if (!declares(api.apply(helper[0]), helper[1], target, true)) {
+            if (!RuntimeMembers.declares(api.apply(helper[0]), helper[1], target, true)) {
                 problems.add("bridge125.unbridged\t" + self + "\tuses the 1.2.5 member " + shown + ", whose bridge "
                         + helper[0] + "." + helper[1] + target + " is missing");
             }
@@ -209,10 +228,10 @@ final class ReferenceCheck extends ClassVisitor {
 
     private boolean exists(String owner, String name, String desc, boolean method) {
         if (owner.startsWith("[")) {
-            return has("java/lang/Object", name, names.runtimeDesc(desc), method, 0); // an array's clone()
+            return runtime.has("java/lang/Object", name, names.runtimeDesc(desc), method, 0); // an array's clone()
         }
         if (names.inArchive(owner)) {
-            if (declares(names.archiveBytes(owner), name, desc, method)) {
+            if (RuntimeMembers.declares(names.archiveBytes(owner), name, desc, method)) {
                 return true;
             }
             if (name.equals("<init>")) {
@@ -228,57 +247,7 @@ final class ReferenceCheck extends ClassVisitor {
         Era125Names.Member m = name.startsWith("<") ? null : names.resolve(owner, name, desc, method);
         String[] target = m != null ? names.runtime(m, method)
                 : new String[] {names.runtimeClass(owner), name, names.runtimeDesc(desc)};
-        return name.equals("<init>") ? declares(bytes(target[0]), name, target[2], true)
-                : has(target[0], target[1], target[2], method, 0);
-    }
-
-    /** Whether a runtime class (game, API or JDK) or one of its parents declares the member. */
-    private boolean has(String owner, String name, String desc, boolean method, int depth) {
-        byte[] bytes = bytes(owner);
-        if (bytes == null || depth > 64) {
-            return false;
-        }
-        if (declares(bytes, name, desc, method)) {
-            return true;
-        }
-        ClassReader reader = new ClassReader(bytes);
-        if (reader.getSuperName() != null && has(reader.getSuperName(), name, desc, method, depth + 1)) {
-            return true;
-        }
-        for (String parent : reader.getInterfaces()) {
-            if (has(parent, name, desc, method, depth + 1)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private byte[] bytes(String runtimeName) {
-        byte[] bytes = game.apply(runtimeName);
-        if (bytes == null) {
-            bytes = api.apply(runtimeName);
-        }
-        return bytes == null ? platform.bytes(runtimeName) : bytes;
-    }
-
-    private static boolean declares(byte[] bytes, String name, String desc, boolean method) {
-        if (bytes == null) {
-            return false;
-        }
-        boolean[] found = new boolean[1];
-        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
-            @Override
-            public FieldVisitor visitField(int access, String n, String d, String s, Object v) {
-                found[0] |= !method && n.equals(name) && d.equals(desc);
-                return null;
-            }
-
-            @Override
-            public MethodVisitor visitMethod(int access, String n, String d, String s, String[] e) {
-                found[0] |= method && n.equals(name) && d.equals(desc);
-                return null;
-            }
-        }, ClassReader.SKIP_CODE);
-        return found[0];
+        return name.equals("<init>") ? RuntimeMembers.declares(runtime.bytes(target[0]), name, target[2], true)
+                : runtime.has(target[0], target[1], target[2], method, 0);
     }
 }

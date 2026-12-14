@@ -21,7 +21,11 @@ import org.objectweb.asm.Opcodes;
  *       {@code api/era/Blocks.placed}, which asks a mod block's {@code getBlockEntity(metadata)};
  *   <li>{@code ClientPlayerInteractionManager.useBlock} (single player's right click on a block)
  *       first asks {@code api/era/Items.useFirst}, which calls a mod item's
- *       {@code onItemUseFirst} and stops there when it answers true, as Forge does.
+ *       {@code onItemUseFirst} and stops there when it answers true, as Forge does;
+ *   <li>{@code BlockWithBlockEntity} passes a block event on to its block entity's 1.2.5
+ *       {@code receiveClientEvent}, as 1.2.5's block container does;
+ *   <li>{@code InventoryMenuScreen.render} records the mouse position for a 1.2.5 menu's background
+ *       ({@link OverrideAdapters}).
  * </ul>
  */
 final class ForgeSites implements ClassTransform {
@@ -52,9 +56,23 @@ final class ForgeSites implements ClassTransform {
         String useDesc = "(L" + U + "C_40996800;L" + U + "C_64041439;L" + U + "C_88708284;IIII)Z";
         useBlock = mappings.mapMethod("intermediary", INTERACTION, "m_10759796", useDesc)
                 + mappings.mapDescriptor("intermediary", useDesc);
+        menu = mappings.mapClass("intermediary", U + "C_87711245");
+        render = mappings.mapMethod("intermediary", U + "C_85740840", "m_93956703", "(IIF)V") + "(IIF)V";
+        block = mappings.mapClass("intermediary", U + "C_81592558");
+        String eventDesc = "(L" + U + "C_64041439;IIIII)V";
+        event = new String[] {mappings.mapMethod("intermediary", U + "C_81592558", "m_95985470", eventDesc),
+            mappings.mapDescriptor("intermediary", eventDesc)};
+        String entityDesc = "(III)L" + U + "C_40735137;";
+        blockEntity = new String[] {mappings.mapMethod("intermediary", U + "C_64041439", "m_40611090", entityDesc),
+            mappings.mapDescriptor("intermediary", entityDesc)};
     }
 
-    /** The runtime names of the patched classes. */
+    private final String menu;
+    private final String render;
+    private final String block;
+    private final String[] event;
+    private final String[] blockEntity;
+
     /** Whether the bridge's game patches call this Forge hook (1.2.5 name and descriptor) of the class. */
     static boolean hooked(Era125Names names, String type, String hook) {
         for (String[] site : HOOKED) {
@@ -65,8 +83,9 @@ final class ForgeSites implements ClassTransform {
         return false;
     }
 
+    /** The runtime names of the patched classes. */
     Set<String> targets() {
-        return new HashSet<>(Arrays.asList(container, interaction));
+        return new HashSet<>(Arrays.asList(container, interaction, menu));
     }
 
     @Override
@@ -81,11 +100,66 @@ final class ForgeSites implements ClassTransform {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
                 if (type.equals(container) && (n + d).equals(onAdded)) {
                     return placed(next);
+                } else if (type.equals(menu) && (n + d).equals(render)) {
+                    return mouse(next);
                 }
                 return type.equals(interaction) && (n + d).equals(useBlock) ? useFirst(next, version) : next;
             }
+
+            @Override
+            public void visitEnd() {
+                if (type.equals(container)) {
+                    blockEvent(super.visitMethod(Opcodes.ACC_PUBLIC, event[0], event[1], null, null));
+                }
+                super.visitEnd();
+            }
         }, 0);
         return writer.toByteArray();
+    }
+
+    /** Opens with {@code Screens.mouse(mouseX, mouseY)}. */
+    private static MethodVisitor mouse(MethodVisitor next) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitCode() {
+                super.visitCode();
+                super.visitVarInsn(Opcodes.ILOAD, 1);
+                super.visitVarInsn(Opcodes.ILOAD, 2);
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Screens", "mouse", "(II)V", false);
+            }
+
+            @Override
+            public void visitMaxs(int stackSize, int locals) {
+                super.visitMaxs(Math.max(stackSize, 2), locals);
+            }
+        };
+    }
+
+    /**
+     * {@code BlockWithBlockEntity}'s block event: Beta's {@code Block} one, then the block entity's 1.2.5
+     * {@code receiveClientEvent} ({@code BlockEntities.event}).
+     */
+    private void blockEvent(MethodVisitor m) {
+        m.visitCode();
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        for (int local = 2; local <= 6; local++) {
+            m.visitVarInsn(Opcodes.ILOAD, local);
+        }
+        m.visitMethodInsn(Opcodes.INVOKESPECIAL, block, event[0], event[1], false);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        for (int local = 2; local <= 4; local++) {
+            m.visitVarInsn(Opcodes.ILOAD, local);
+        }
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, world, blockEntity[0], blockEntity[1], false);
+        m.visitVarInsn(Opcodes.ILOAD, 5);
+        m.visitVarInsn(Opcodes.ILOAD, 6);
+        String entity = blockEntity[1].substring(blockEntity[1].indexOf(')') + 1);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "BlockEntities", "event", "(" + entity + "II)V",
+                false);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(7, 7);
+        m.visitEnd();
     }
 
     /** {@code createBlockEntity()} becomes {@code Blocks.placed(this, world, x, y, z)}. */

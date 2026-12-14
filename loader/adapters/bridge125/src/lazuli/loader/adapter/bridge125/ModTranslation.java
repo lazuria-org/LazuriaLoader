@@ -148,7 +148,8 @@ public final class ModTranslation {
 
     private static byte[] rewrite(Era125Names names, Remapper remapper, byte[] bytes) {
         ClassWriter writer = new ClassWriter(0);
-        new ClassReader(bytes).accept(new Redirects(names, new ClassRemapper(writer, remapper)), 0);
+        new ClassReader(bytes).accept(new Redirects(names, new ClassRemapper(OverrideAdapters.wrap(names, bytes, writer),
+                remapper)), 0);
         return writer.toByteArray();
     }
 

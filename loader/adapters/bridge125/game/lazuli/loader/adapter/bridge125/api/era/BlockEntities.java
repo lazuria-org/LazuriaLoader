@@ -33,4 +33,18 @@ public final class BlockEntities {
     public static int viewers(ChestBlockEntity chest) {
         return 0;
     }
+
+    /** 1.2.5's {@code receiveClientEvent(a, b)} under its intermediary name, which a mod block entity keeps. */
+    private static final Overrides EVENT = new Overrides("m_76734513", int.class, int.class);
+
+    /**
+     * A block event at a block with a block entity (Beta's {@code World.playNoteAt}): the block entity's
+     * 1.2.5 {@code receiveClientEvent}, when a mod class declares it, as 1.2.5's block container does.
+     */
+    public static void event(BlockEntity entity, int a, int b) {
+        java.lang.reflect.Method own = entity == null ? null : EVENT.of(entity);
+        if (own != null) {
+            Overrides.call(own, entity, a, b);
+        }
+    }
 }

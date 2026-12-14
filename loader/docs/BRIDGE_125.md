@@ -127,6 +127,8 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | --- | --- |
 | `BlockContainer.getBlockEntity(metadata)` overridden by a mod block | `BlockWithBlockEntity.onAdded`, which makes a placed block's block entity, also when a chunk asks for a missing one |
 | `Item.onItemUseFirst(stack, player, world, x, y, z, side)` overridden by a mod item | first in `ClientPlayerInteractionManager.useBlock` (single player's right click on a block); true ends the click |
+| `TileEntity.receiveClientEvent(a, b)` overridden by a mod block entity | a block event at its block (`World.playNoteAt`), from `BlockWithBlockEntity` |
+| `GuiContainer.drawGuiContainerBackgroundLayer(partial, mouseX, mouseY)` overridden by a mod menu screen | Beta's `renderMenuBackground(partial)`, which the bridge adds to the mod class, with the mouse position Beta's `render` began with (`OverrideAdapters`) |
 
 Lifecycle: at `mod.init` each mod class is constructed, each of its static fields marked
 `@SidedProxy` gets a new instance of the field's `clientSide` class, and its `load()` runs,
@@ -152,8 +154,9 @@ game without 1.2.5 mods loads none of them.
 | `ItemStack` | `item-stack-tags` (`StackTags`) | a tag field, saved, loaded, copied, split and compared |
 | `BlockRenderer` | `block-models` (`BlockModels`), `forge-texture-files` (`TextureSites`) | mod render types drawn by their mod; a block's own texture file in chunks |
 | `ItemInHandRenderer`, `entity.ItemRenderer`, `RenderChunk` | `forge-texture-files` (`TextureSites`) | the block's or item's own texture file |
-| `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` makes the block entity through `getBlockEntity(metadata)` |
+| `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` makes the block entity through `getBlockEntity(metadata)`; a block event reaches the block entity's 1.2.5 `receiveClientEvent` |
 | `ClientPlayerInteractionManager` | `forge-hook-sites` (`ForgeSites`) | `useBlock` asks the held item's `onItemUseFirst` first |
+| `InventoryMenuScreen` | `forge-hook-sites` (`ForgeSites`) | `render` records the mouse position, which a 1.2.5 menu's background method takes |
 
 ## Refusals
 
@@ -167,6 +170,7 @@ refused archive is translated.
 | `bridge125.missing-member` | a 1.2.5 field or method Beta 1.7.3 does not have | `uses the 1.2.5 member yr.bx Lyr; (...C_98888256.f_01382254), which Beta 1.7.3 does not have` |
 | `bridge125.unbridged` | a ModLoader, Forge or FML class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/DimensionManager, which the 1.2.5 bridge does not provide yet` |
 | `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getBlockDropped`, `isBlockSolidOnSide`, ...): Beta never calls it, and the bridge does not call it either (`canUpdate`, `getTextureFile`, `getBlockEntity` and `onItemUseFirst` are called) | `overrides the Forge 1.2.5 hook getBlockDropped(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
+| `bridge125.unhooked` | a mod class overrides a 1.2.5 game method Beta lacks (its 1.2.5 signature), which 1.2.5's game calls and Beta's never does, unless the bridge adapts it (above) or 1.2.5 calls it only for what Beta has none of (an inventory's item on closing, an item's rarity, glint, enchantability or multiplayer tag) | `overrides the 1.2.5 method d(Laan;)Ljava/lang/String; (Item.getName), which Beta 1.7.3 does not have, so the game never calls it` |
 | `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
 | `bridge125.side` | a 1.2.5 mod on a server | |
 | `bridge125.client-jar` | the mod reaches what only 1.2.5 has and the player's 1.2.5 JAR is missing or another file | `... from your own Minecraft 1.2.5 client JAR, which is not there: put Mojang's 1.2.5 client.jar at <path>` |
