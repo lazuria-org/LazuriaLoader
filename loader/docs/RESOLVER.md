@@ -258,7 +258,9 @@ where they are. A launch without both changes nothing.
 A game class can be replaced by a jar-mod, changed by the loader's compat
 transforms and mixed into by StationAPI. The order is fixed:
 
-1. jar-mod copy replaces the game's class (`REPLACE`, before Mixin);
+1. jar-mod copy replaces the game's class (`REPLACE`, before Mixin), and gets
+   the Fabric mods' access wideners Knot gave the game's class (a merged JAR
+   would have given them the copy: Glass Networking widens `Minecraft.INSTANCE`);
 2. the copy is reshaped to the game's class shape so mixins find their
    targets (`jar-mod-compat`);
 3. Mixin applies every mixin, MixinExtras' late injectors included;

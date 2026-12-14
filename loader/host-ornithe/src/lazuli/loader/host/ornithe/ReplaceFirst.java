@@ -19,7 +19,8 @@ import org.spongepowered.asm.transformers.TreeTransformer;
  * The core's {@code REPLACE} phase where Knot defines a class, ahead of every other class-file
  * transformer: it wraps Knot's Mixin transformer, so a transformer another mod installs the same
  * way (LegacyFix's, which patches the game before Mixin) and Mixin itself see the replaced class,
- * as they see a jar-mod's class in a merged JAR. It keeps itself the outermost wrapper: when
+ * as they see a jar-mod's class in a merged JAR; Fabric's access wideners, which Knot applied to the game's
+ * class before, are applied to the replacement. It keeps itself the outermost wrapper: when
  * another wrapper goes around it, the next class re-wraps, and the inner copy steps aside.
  */
 final class ReplaceFirst extends TreeTransformer implements IMixinTransformer {
@@ -113,9 +114,25 @@ final class ReplaceFirst extends TreeTransformer implements IMixinTransformer {
             replaced = writer.toByteArray();
         }
         if (replaced != null && game) {
+            replaced = fabricTransforms(internalName, replaced);
             ReplacedClassInfo.record(replaced);
         }
         return replaced;
+    }
+
+    /**
+     * Knot's own pre-Mixin transform ({@code FabricTransformer}: the Fabric mods' access wideners) over the
+     * replacement. Knot ran it over the game's class before this wrapper replaced it, and a merged JAR would
+     * have given it the jar-mod's class: a widened member of a class a jar-mod replaced stays widened. A class
+     * no access widener names comes back as it was.
+     */
+    private static byte[] fabricTransforms(String internalName, byte[] bytes) {
+        if (!net.fabricmc.loader.impl.FabricLoaderImpl.INSTANCE.getClassTweaker().getTargets().contains(internalName)) {
+            return bytes;
+        }
+        net.fabricmc.loader.impl.launch.FabricLauncher launcher = FabricLauncherBase.getLauncher();
+        return net.fabricmc.loader.impl.transformer.FabricTransformer.transform(launcher.isDevelopment(),
+                launcher.getEnvironmentType(), internalName.replace('/', '.'), bytes);
     }
 
     @Override

@@ -669,6 +669,13 @@ methods = [
     "ended",
 ]
 
+[responsibility.classes.replaced-wideners]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/ReplaceFirst.java"
+methods = [
+    "fabricTransforms",
+]
+
 [responsibility.side-frame.bounds]
 owner = "wire"
 file = "loader/core/src/lazuli/loader/core/net/SideFrame.java"
