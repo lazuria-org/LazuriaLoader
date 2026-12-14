@@ -9,6 +9,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -93,10 +94,20 @@ public final class GameShapeTests {
         held.instructions.add(new InsnNode(Opcodes.RETURN));
         held.maxLocals = 2;
         copy.methods.add(held);
-        check(GameCalls.patch(copy) == 2, "the stack and the test were not both rewritten");
+        ClassNode game = node(copy.name, 0);
+        MethodNode original = new MethodNode(Opcodes.ACC_PUBLIC, "m_52625690", held.desc, null, null);
+        LabelNode gameSkip = new LabelNode();
+        original.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        original.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, STACK, "f_59294634", "I"));
+        original.instructions.add(new IntInsnNode(Opcodes.SIPUSH, 256));
+        original.instructions.add(new JumpInsnNode(Opcodes.IF_ICMPGE, gameSkip));
+        original.instructions.add(gameSkip);
+        original.instructions.add(new InsnNode(Opcodes.RETURN));
+        game.methods.add(original);
+        check(GameCalls.patch(copy, game) == 2, "the stack and the test were not both rewritten");
         check(ops(held).equals(Arrays.asList("NEW", "DUP", "ICONST_1", "ICONST_2", "ICONST_3", "ACONST_NULL", "ASTORE",
-                "INVOKESPECIAL <init>", "DUP", "ALOAD", "PUTFIELD itemData", "INVOKEVIRTUAL m_23235460",
-                "GETFIELD f_57562535", "SIPUSH", "IF_ICMPGE", "RETURN")), "code " + ops(held));
+                "INVOKESPECIAL <init>", "DUP", "ALOAD", "PUTFIELD itemData", "GETFIELD f_59294634", "SIPUSH",
+                "IF_ICMPGE", "RETURN")), "code " + ops(held));
     }
 
     private static ClassNode node(String name, int access) {

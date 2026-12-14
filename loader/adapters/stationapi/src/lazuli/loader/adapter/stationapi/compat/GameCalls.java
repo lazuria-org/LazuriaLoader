@@ -1,5 +1,6 @@
 package lazuli.loader.adapter.stationapi.compat;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.objectweb.asm.Opcodes;
@@ -25,7 +26,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  *       the game's constructor, then the tag: StationAPI wraps that constructor and starts its own stack
  *       data there, and ItemNBT's tag is kept as before.</li>
  *   <li>ID Resolver tests "a block's item" as {@code item instanceof ItemBlock}; the game tests the id
- *       ({@code Item.byId[i]} as {@code i < Block.byId.length}, any other item as {@code item.id < 256}).
+ *       ({@code item.id < 256}, {@code stack.itemId < 256}, {@code i < Block.byId.length}).
  *       In the two methods where StationAPI redirects the game's test to its block item forms (the
  *       crafting statistics, the player's held block), the game's test comes back and StationAPI answers
  *       it: every ItemBlock is a block item form, and a StationAPI mod's block items are too.</li>
@@ -46,15 +47,25 @@ final class GameCalls {
     }
 
     /** Puts the copy's calls and tests in the game's form; returns how many. */
-    static int patch(ClassNode copy) {
+    static int patch(ClassNode copy, ClassNode game) {
         int count = 0;
         for (MethodNode method : copy.methods) {
             count += stacks(method);
-            if (TESTS.contains(copy.name + "." + method.name)) {
-                count += blockItemTests(method);
+            MethodNode original = TESTS.contains(copy.name + "." + method.name) ? counterpart(game, method) : null;
+            if (original != null) {
+                count += blockItemTests(method, original);
             }
         }
         return count;
+    }
+
+    private static MethodNode counterpart(ClassNode game, MethodNode method) {
+        for (MethodNode candidate : game.methods) {
+            if (candidate.name.equals(method.name) && candidate.desc.equals(method.desc)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private static int stacks(MethodNode method) {
@@ -78,41 +89,84 @@ final class GameCalls {
         return count;
     }
 
-    private static int blockItemTests(MethodNode method) {
-        int count = 0;
-        for (AbstractInsnNode insn : method.instructions.toArray()) {
-            if (insn.getOpcode() != Opcodes.INSTANCEOF || !((TypeInsnNode) insn).desc.equals(ITEM_BLOCK)
-                    || !(insn.getNext() instanceof JumpInsnNode)) {
-                continue;
+    /**
+     * The copy's {@code instanceof ItemBlock} tests take the game's id tests of the same method, in order:
+     * {@code item.id < 256}, {@code stack.itemId < 256} (the copy's {@code stack.getItem()} read goes) or
+     * {@code i < Block.byId.length} (the copy's {@code Item.byId[i]} read goes). Nothing changes unless each
+     * test has its counterpart.
+     */
+    private static int blockItemTests(MethodNode method, MethodNode game) {
+        List<String> forms = new ArrayList<>();
+        for (AbstractInsnNode insn : game.instructions) {
+            AbstractInsnNode next = insn.getNext();
+            if (insn.getOpcode() == Opcodes.SIPUSH && ((IntInsnNode) insn).operand == 256 && comparison(next)
+                    && insn.getPrevious() instanceof FieldInsnNode) {
+                forms.add(((FieldInsnNode) insn.getPrevious()).owner.equals(STACK) ? "stack" : "item");
+            } else if (insn.getOpcode() == Opcodes.ARRAYLENGTH && comparison(next)
+                    && insn.getPrevious() instanceof FieldInsnNode && ((FieldInsnNode) insn.getPrevious()).owner.equals(BLOCK)) {
+                forms.add("index");
             }
-            JumpInsnNode jump = (JumpInsnNode) insn.getNext();
-            boolean whenBlock = jump.getOpcode() == Opcodes.IFNE;
-            if (!whenBlock && jump.getOpcode() != Opcodes.IFEQ) {
-                continue;
-            }
-            AbstractInsnNode load = insn.getPrevious();
-            AbstractInsnNode index = load == null ? null : load.getPrevious();
-            AbstractInsnNode table = index == null ? null : index.getPrevious();
-            InsnList game = new InsnList();
-            if (table != null && load.getOpcode() == Opcodes.AALOAD && index.getOpcode() == Opcodes.ILOAD
-                    && table.getOpcode() == Opcodes.GETSTATIC && ((FieldInsnNode) table).owner.equals(ITEM)
-                    && ((FieldInsnNode) table).name.equals("f_38445253")) {
-                game.add(new VarInsnNode(Opcodes.ILOAD, ((VarInsnNode) index).var));
-                game.add(new FieldInsnNode(Opcodes.GETSTATIC, BLOCK, "f_44428008", "[L" + BLOCK + ";"));
-                game.add(new InsnNode(Opcodes.ARRAYLENGTH));
-                method.instructions.remove(table);
-                method.instructions.remove(index);
-                method.instructions.remove(load);
-            } else {
-                game.add(new FieldInsnNode(Opcodes.GETFIELD, ITEM, "f_57562535", "I"));
-                game.add(new IntInsnNode(Opcodes.SIPUSH, 256));
-            }
-            game.add(new JumpInsnNode(whenBlock ? Opcodes.IF_ICMPLT : Opcodes.IF_ICMPGE, jump.label));
-            method.instructions.insert(jump, game);
-            method.instructions.remove(jump);
-            method.instructions.remove(insn);
-            count++;
         }
-        return count;
+        List<TypeInsnNode> tests = new ArrayList<>();
+        for (AbstractInsnNode insn : method.instructions) {
+            if (insn.getOpcode() == Opcodes.INSTANCEOF && ((TypeInsnNode) insn).desc.equals(ITEM_BLOCK)
+                    && (insn.getNext().getOpcode() == Opcodes.IFEQ || insn.getNext().getOpcode() == Opcodes.IFNE)) {
+                tests.add((TypeInsnNode) insn);
+            }
+        }
+        if (tests.size() != forms.size() || !fits(tests, forms)) {
+            return 0;
+        }
+        for (int i = 0; i < tests.size(); i++) {
+            rewrite(method, tests.get(i), forms.get(i));
+        }
+        return tests.size();
+    }
+
+    private static boolean comparison(AbstractInsnNode insn) {
+        return insn != null && (insn.getOpcode() == Opcodes.IF_ICMPGE || insn.getOpcode() == Opcodes.IF_ICMPLT);
+    }
+
+    /** Whether the code before each test reads what its form needs. */
+    private static boolean fits(List<TypeInsnNode> tests, List<String> forms) {
+        for (int i = 0; i < tests.size(); i++) {
+            AbstractInsnNode before = tests.get(i).getPrevious();
+            boolean fits = forms.get(i).equals("item") || forms.get(i).equals("stack")
+                    && before instanceof MethodInsnNode && ((MethodInsnNode) before).owner.equals(STACK)
+                    && ((MethodInsnNode) before).name.equals("m_23235460") || forms.get(i).equals("index")
+                    && before.getOpcode() == Opcodes.AALOAD && before.getPrevious().getOpcode() == Opcodes.ILOAD
+                    && before.getPrevious().getPrevious() instanceof FieldInsnNode
+                    && ((FieldInsnNode) before.getPrevious().getPrevious()).name.equals("f_38445253");
+            if (!fits) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void rewrite(MethodNode method, TypeInsnNode test, String form) {
+        JumpInsnNode jump = (JumpInsnNode) test.getNext();
+        AbstractInsnNode before = test.getPrevious();
+        InsnList code = new InsnList();
+        if (form.equals("index")) {
+            AbstractInsnNode index = before.getPrevious();
+            code.add(new VarInsnNode(Opcodes.ILOAD, ((VarInsnNode) index).var));
+            code.add(new FieldInsnNode(Opcodes.GETSTATIC, BLOCK, "f_44428008", "[L" + BLOCK + ";"));
+            code.add(new InsnNode(Opcodes.ARRAYLENGTH));
+            method.instructions.remove(index.getPrevious());
+            method.instructions.remove(index);
+            method.instructions.remove(before);
+        } else if (form.equals("stack")) {
+            code.add(new FieldInsnNode(Opcodes.GETFIELD, STACK, "f_59294634", "I"));
+            code.add(new IntInsnNode(Opcodes.SIPUSH, 256));
+            method.instructions.remove(before);
+        } else {
+            code.add(new FieldInsnNode(Opcodes.GETFIELD, ITEM, "f_57562535", "I"));
+            code.add(new IntInsnNode(Opcodes.SIPUSH, 256));
+        }
+        code.add(new JumpInsnNode(jump.getOpcode() == Opcodes.IFNE ? Opcodes.IF_ICMPLT : Opcodes.IF_ICMPGE, jump.label));
+        method.instructions.insert(jump, code);
+        method.instructions.remove(jump);
+        method.instructions.remove(test);
     }
 }
