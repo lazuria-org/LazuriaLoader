@@ -19,8 +19,8 @@ import javax.tools.ToolProvider;
  * world must run, where {@code place=<id>:<meta>} sets a block beside the player and {@code use=<item key>}
  * right-clicks it with that item ({@code mine:<item key>} mines it with that item held instead), and
  * {@code ticks=<n>} plays that many ticks (300 by default) for a block that takes long to mine. The player's
- * 1.2.5 JAR is {@code $LAZULI_CLIENT125}, when set. Run through
- * {@code loader/tests/accept/MixedHostAcceptance.java bridge125-solo}.
+ * 1.2.5 JAR is {@code $LAZULI_CLIENT125}, when set; the run's folder {@code $LAZULI_ACCEPT_RUN}, else
+ * {@code target/loader/accept/bridge125}. Run through {@code loader/tests/accept/MixedHostAcceptance.java bridge125-solo}.
  */
 public final class Bridge125Solo {
     private Bridge125Solo() {
@@ -28,7 +28,8 @@ public final class Bridge125Solo {
 
     public static void main(Path root, String[] args) throws Exception {
         AcceptInputs in = new AcceptInputs(root);
-        Path run = root.resolve("target/loader/accept/bridge125");
+        String own = System.getenv("LAZULI_ACCEPT_RUN");
+        Path run = own == null || own.isEmpty() ? root.resolve("target/loader/accept/bridge125") : Path.of(own);
         MixedHost.delete(run);
         FixtureBuild fixtures = new FixtureBuild(in, run.resolve("fixtures"));
         Peer client = new Peer("solo", run.resolve("solo"));
