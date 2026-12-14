@@ -181,4 +181,45 @@ final class Era125Members {
     static boolean forgeHook(String name, String desc) {
         return FORGE_HOOKS.contains(name + desc);
     }
+
+    /** 1.2.5's TileEntity and its tick method, {@code updateEntity()}. */
+    static final String TILE_ENTITY = "kw";
+    static final String TICK = "n_";
+
+    /**
+     * Whether a mod class's TileEntity override of Forge's {@code canUpdate()} is bridged: Forge never
+     * ticks a TileEntity that answers false, and the bridge's tick guard ({@link Redirects}) skips its
+     * {@code updateEntity()} the same way.
+     */
+    static boolean tickGuarded(Era125Names names, String type, String name, String desc) {
+        return name.equals("canUpdate") && desc.equals("()Z") && descends(names, type, TILE_ENTITY, 0);
+    }
+
+    /** Whether a mod class answers {@code canUpdate()} itself or through a parent of the 1.2.5 archives. */
+    static boolean answersCanUpdate(Era125Names names, String type, int depth) {
+        if (type == null || depth > 64 || !names.inArchive(type) || names.isTranslated(type)) {
+            return false;
+        }
+        if (declares(names.archiveBytes(type), "canUpdate()Z")) {
+            return true;
+        }
+        for (String parent : names.parents(type)) {
+            if (answersCanUpdate(names, parent, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean descends(Era125Names names, String type, String ancestor, int depth) {
+        if (type.equals(ancestor)) {
+            return true;
+        }
+        for (String parent : depth > 64 ? java.util.Collections.<String>emptyList() : names.parents(type)) {
+            if (descends(names, parent, ancestor, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

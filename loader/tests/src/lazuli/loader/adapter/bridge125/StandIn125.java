@@ -62,6 +62,47 @@ final class StandIn125 {
         return entries;
     }
 
+    /**
+     * A mod TileEntity in 1.2.5 names: {@code canUpdate()} answers its field {@code on}, and
+     * {@code updateEntity()} ({@code n_}) counts its ticks in {@code ticks}.
+     */
+    static SortedMap<String, byte[]> quietTile() {
+        String name = "TileQuiet";
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, name, null, "kw", null);
+        cw.visitField(Opcodes.ACC_PUBLIC, "on", "Z", null, null).visitEnd();
+        cw.visitField(Opcodes.ACC_PUBLIC, "ticks", "I", null, null).visitEnd();
+        MethodVisitor init = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "kw", "<init>", "()V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        MethodVisitor can = cw.visitMethod(Opcodes.ACC_PUBLIC, "canUpdate", "()Z", null, null);
+        can.visitCode();
+        can.visitVarInsn(Opcodes.ALOAD, 0);
+        can.visitFieldInsn(Opcodes.GETFIELD, name, "on", "Z");
+        can.visitInsn(Opcodes.IRETURN);
+        can.visitMaxs(0, 0);
+        can.visitEnd();
+        MethodVisitor tick = cw.visitMethod(Opcodes.ACC_PUBLIC, "n_", "()V", null, null);
+        tick.visitCode();
+        tick.visitVarInsn(Opcodes.ALOAD, 0);
+        tick.visitInsn(Opcodes.DUP);
+        tick.visitFieldInsn(Opcodes.GETFIELD, name, "ticks", "I");
+        tick.visitInsn(Opcodes.ICONST_1);
+        tick.visitInsn(Opcodes.IADD);
+        tick.visitFieldInsn(Opcodes.PUTFIELD, name, "ticks", "I");
+        tick.visitInsn(Opcodes.RETURN);
+        tick.visitMaxs(0, 0);
+        tick.visitEnd();
+        cw.visitEnd();
+        SortedMap<String, byte[]> entries = new TreeMap<>();
+        entries.put(name + ".class", cw.toByteArray());
+        return entries;
+    }
+
     private static byte[] damageSource() {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cw.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "md", null, "java/lang/Object", null);

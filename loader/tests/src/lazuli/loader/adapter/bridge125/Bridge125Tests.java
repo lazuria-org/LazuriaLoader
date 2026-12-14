@@ -231,6 +231,28 @@ public final class Bridge125Tests {
                 "in intermediary names the class joins the game's package: " + inter.game125.keySet() + inter.problems);
     }
 
+    public static void testSkipsTheTickOfATileEntityThatCannotUpdate() throws Exception {
+        ModTranslation.Result result = ModTranslation.translate(StandIn125.quietTile(), Collections.emptyMap(),
+                Collections.<String>emptyList(), tiny(), "clientOfficial", mappings("clientOfficial"),
+                game("clientOfficial")::get, api("clientOfficial")::get);
+        check(result.problems.isEmpty(), "a TileEntity's canUpdate() is bridged: " + result.problems);
+        ClassLoader game = client(result.entries);
+        Object tile = game.loadClass("TileQuiet").getConstructor().newInstance();
+        Method tick = new Game(mappings("clientOfficial"), game).method("C_40735137", "m_60917416", "()V");
+        Field on = tile.getClass().getField("on");
+        Field ticks = tile.getClass().getField("ticks");
+        tick.invoke(tile);
+        check(ticks.getInt(tile) == 0, "Beta's tick skips it while canUpdate() is false");
+        on.setBoolean(tile, true);
+        tick.invoke(tile);
+        tick.invoke(tile);
+        check(ticks.getInt(tile) == 2, "and runs it while it is true: " + ticks.getInt(tile));
+        ModTranslation.Result inter = ModTranslation.translate(StandIn125.quietTile(), Collections.emptyMap(),
+                Collections.<String>emptyList(), tiny(), "clientOfficial", mappings("intermediary"),
+                game("intermediary")::get, api("intermediary")::get);
+        check(inter.problems.isEmpty(), "in intermediary names too: " + inter.problems);
+    }
+
     public static void testRefusesWhatThe125JarCannotGive() throws Exception {
         ModTranslation.Result crooked = ModTranslation.translate(StandIn125.user(true), Collections.emptyMap(),
                 Collections.singletonList(StandIn125.USER), tiny(), "clientOfficial", mappings("intermediary"),

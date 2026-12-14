@@ -60,7 +60,8 @@ final class ReferenceCheck extends ClassVisitor {
     @Override
     public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
         desc(desc);
-        if (Era125Members.forgeHook(name, desc) && gameAncestor(self, 0)) {
+        if (Era125Members.forgeHook(name, desc) && gameAncestor(self, 0)
+                && !Era125Members.tickGuarded(names, self, name, desc)) {
             problems.add("bridge125.unhooked\t" + self + "\toverrides the Forge 1.2.5 hook " + name + desc
                     + ", which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet");
         }

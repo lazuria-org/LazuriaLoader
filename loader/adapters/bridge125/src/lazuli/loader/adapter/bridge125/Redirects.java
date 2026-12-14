@@ -17,9 +17,40 @@ final class Redirects extends ClassVisitor {
         this.names = names;
     }
 
+    private String self;
+    private int version;
+
+    @Override
+    public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+        this.self = name;
+        this.version = version;
+        super.visit(version, access, name, signature, superName, interfaces);
+    }
+
     @Override
     public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+        boolean guard = name.equals(Era125Members.TICK) && desc.equals("()V") && (access & Opcodes.ACC_STATIC) == 0
+                && Era125Members.descends(names, self, Era125Members.TILE_ENTITY, 0)
+                && Era125Members.answersCanUpdate(names, self, 0);
         return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, name, desc, signature, exceptions)) {
+            /** Forge's tick rule: {@code updateEntity()} does nothing while {@code canUpdate()} is false. */
+            @Override
+            public void visitCode() {
+                super.visitCode();
+                if (guard) {
+                    org.objectweb.asm.Label ticks = new org.objectweb.asm.Label();
+                    super.visitVarInsn(Opcodes.ALOAD, 0);
+                    super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, self, "canUpdate", "()Z", false);
+                    super.visitJumpInsn(Opcodes.IFNE, ticks);
+                    super.visitInsn(Opcodes.RETURN);
+                    super.visitLabel(ticks);
+                    if ((version & 0xFFFF) >= Opcodes.V1_6) {
+                        super.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                    }
+                    super.visitInsn(Opcodes.NOP);
+                }
+            }
+
             @Override
             public void visitMethodInsn(int opcode, String owner, String member, String methodDesc, boolean itf) {
                 String[] helper = name(opcode, owner, member, methodDesc);
