@@ -86,6 +86,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolveCollisions.java",
     "loader/launch/src/lazuli/loader/launch/ResolveIds.java",
     "loader/launch/src/lazuli/loader/launch/ResolveJson.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveLines.java",
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
     "loader/spi/src/lazuli/loader/spi/Adapter.java",
     "loader/spi/src/lazuli/loader/spi/AdapterContext.java",

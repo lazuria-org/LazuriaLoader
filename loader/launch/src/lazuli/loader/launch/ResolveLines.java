@@ -1,0 +1,68 @@
+package lazuli.loader.launch;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+
+/** The resolver's plan as lines: the agreement a guest shares with its host, and the human report. */
+final class ResolveLines {
+    private ResolveLines() {
+    }
+
+    /**
+     * The decisions a guest must share with its host, without file names (two machines name the same
+     * archive differently): the ecosystems, each conflict's kind, subject and reason, each rule and
+     * each refusal, under a first line with their SHA-256; with 1.2.5 mods, each 1.2.5 archive's
+     * SHA-256, the mod set the 1.2.5 channel is opened for. Empty for an identity plan without 1.2.5
+     * mods, so a single ecosystem's login is unchanged.
+     */
+    static String agreementOf(Resolve plan) {
+        if (plan.identity() && plan.mods125.isEmpty()) {
+            return "";
+        }
+        StringBuilder lines = new StringBuilder("plan ecosystems " + String.join(" ", plan.ecosystems.keySet()) + "\n");
+        // the 1.2.5 custom payload channel exists only for this mod set (BRIDGE_125.md, "Multiplayer")
+        plan.mods125.forEach(mod -> lines.append(Resolve.MODS_125).append(mod).append('\n'));
+        for (String[] c : plan.conflicts) {
+            if (c[0].equals(ResolveCollisions.CONFLICT)) {
+                continue; // read from each machine's own files; the id tables compare the numbers themselves
+            }
+            lines.append("plan conflict ").append(c[0]).append(' ').append(c[1]).append(": ").append(c[3]).append('\n');
+        }
+        ResolveIds.lines(plan.ids, lines);
+        for (String[] r : plan.rules) {
+            lines.append("plan rule ").append(r[0]).append(": ").append(r[1]).append('\n');
+        }
+        for (String[] r : plan.refusals) {
+            lines.append("plan refused ").append(r[0]).append(": ").append(r[2]).append('\n');
+        }
+        return "plan fingerprint " + Resolve.sha256(lines.toString().getBytes(StandardCharsets.UTF_8)) + "\n" + lines;
+    }
+
+    /** The human report: one line per decision. */
+    static String reportOf(Resolve plan, String fingerprint) {
+        StringBuilder out = new StringBuilder();
+        out.append(Resolve.SCHEMA).append(' ').append(plan.identity() ? "identity" : "resolved").append(' ')
+                .append(fingerprint).append('\n');
+        for (Map.Entry<String, List<String>> e : plan.ecosystems.entrySet()) {
+            out.append("ecosystem ").append(e.getKey()).append(' ').append(String.join(" ", e.getValue())).append('\n');
+        }
+        for (String[] c : plan.conflicts) {
+            out.append("conflict ").append(c[0]).append(' ').append(c[1]).append(": ").append(c[3]).append(" -> ")
+                    .append(c[4]).append('\n');
+        }
+        for (String[] i : plan.ids) {
+            out.append("ids ").append(i[0]).append(' ').append(i[1]).append(' ').append(i[2]).append(": ").append(i[3])
+                    .append('\n');
+        }
+        for (String[] r : plan.rules) {
+            out.append("rule ").append(r[0]).append(": ").append(r[1]).append('\n');
+        }
+        for (String[] r : plan.refusals) {
+            out.append("refused ").append(r[0]).append(' ').append(r[1]).append(": ").append(r[2]).append('\n');
+        }
+        out.append(plan.refusals.size()).append(" unresolved\n");
+        return out.toString();
+    }
+
+}
