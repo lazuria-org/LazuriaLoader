@@ -29,7 +29,9 @@ import org.objectweb.asm.Opcodes;
  *   <li>a menu screen's item tooltip ({@code InventoryMenuScreen.render}) asks {@code api/era/Tooltips}
  *       for a 1.2.5 item's name and hover lines;
  *   <li>a dropped item's and a held item's sprite come from {@code api/era/Layers}, the pass's sprite
- *       while a 1.2.5 item is drawn in passes.
+ *       while a 1.2.5 item is drawn in passes;
+ *   <li>the path finder's test of a block's material asks {@code api/era/Mobs} whether a 1.2.5 block
+ *       lets a mob walk through it ({@code getBlocksMovement}: an open fence gate does).
  * </ul>
  */
 final class CallSites implements ClassTransform {
@@ -67,6 +69,10 @@ final class CallSites implements ClassTransform {
                 "(L" + U + "C_16154270;Ljava/lang/String;)Ljava/lang/String;", "");
         site(screen, U + "C_85740840", render, "(IIF)V", U + "C_23014920", "m_27673420", "(Ljava/lang/String;III)V",
                 "Tooltips", "draw", "(L" + U + "C_23014920;Ljava/lang/String;III)V", "");
+        String finder = U + "C_48441102";
+        String material = U + "C_89604096";
+        site(finder, finder, "m_23042962", "(L" + U + "C_42232651;IIIL" + U + "C_03498964;)I", material, "m_99009358",
+                "()Z", "Mobs", "blocked", "(L" + material + ";IIII)Z", "6 7 8 9");
         String stack = "L" + U + "C_88708284;";
         site(U + "C_84615110", U + "C_84615110", "m_23040289", "(L" + U + "C_06774341;DDDFF)V", U + "C_88708284",
                 "m_98662398", "()I", "Layers", "sprite", "(" + stack + ")I", "");

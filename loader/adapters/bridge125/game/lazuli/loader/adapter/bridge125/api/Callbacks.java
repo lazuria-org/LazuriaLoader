@@ -48,6 +48,7 @@ public final class Callbacks {
         if (game.world == null) {
             return;
         }
+        lazuli.loader.adapter.bridge125.api.era.Players.finishUses();
         float partialTick = ((TickTimer) Access.minecraft_timer(game)).partialTick;
         for (BaseMod mod : new ArrayList<>(IN_GAME)) {
             if (!mod.onTickInGame(partialTick, game)) {

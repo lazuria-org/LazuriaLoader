@@ -137,6 +137,9 @@ public final class Bridge125Adapter implements Adapter {
         ItemModelSites itemModels = new ItemModelSites(context.mappings());
         context.transforms().register("forge-item-renderers", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                 itemModels.targets(), itemModels);
+        HandlerSites handlers = new HandlerSites(context.mappings());
+        context.transforms().register("forge-handler-sites", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                handlers.targets(), handlers);
         List<String> holders = new ArrayList<>(content);
         context.events().on(Lifecycle.INIT, 0, e -> {
             new GameCall(context, "lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields").call("table", fields);
@@ -197,7 +200,10 @@ public final class Bridge125Adapter implements Adapter {
                 type.getMethod(step).invoke(null);
             }
         } catch (ReflectiveOperationException error) {
-            Throwable cause = error.getCause() == null ? error : error.getCause();
+            Throwable cause = error;
+            while (cause instanceof java.lang.reflect.InvocationTargetException && cause.getCause() != null) {
+                cause = cause.getCause();
+            }
             StringBuilder where = new StringBuilder(cause.toString());
             for (StackTraceElement frame : java.util.Arrays.copyOf(cause.getStackTrace(), Math.min(8,
                     cause.getStackTrace().length))) {

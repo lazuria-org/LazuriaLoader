@@ -169,8 +169,51 @@ public final class Era125HookTests {
         using.visitEnd();
         classes.clear();
         classes.put("UsedItem.class", using.toByteArray());
-        check(translate(classes).problems.toString().contains("overrides the 1.2.5 method b(Laan;)I"),
-                "an item's 1.2.5 use duration, which Beta never asks, is refused");
+        check(translate(classes).problems.isEmpty(), "an item's 1.2.5 use duration is not needed: Beta uses at once");
+        ClassWriter released = writer("ReleasedItem", "yr");
+        MethodVisitor stopped = released.visitMethod(Opcodes.ACC_PUBLIC, "a", "(Laan;Lxd;Lyw;I)V", null, null);
+        stopped.visitCode();
+        end(stopped, Opcodes.RETURN);
+        released.visitEnd();
+        classes.clear();
+        classes.put("ReleasedItem.class", released.toByteArray());
+        check(translate(classes).problems.toString().contains("overrides the 1.2.5 method a(Laan;Lxd;Lyw;I)V"),
+                "an item's 1.2.5 release of a timed use, which Beta never calls, is refused");
+    }
+
+    /** A 1.2.5 food is built with Beta's constructor; a Beta-private renderer field goes to its accessor. */
+    public static void testBuildsWithBetaShapes() throws Exception {
+        ClassWriter cw = writer("ShapeUser", "java/lang/Object");
+        MethodVisitor food = method(cw, "food", "()Ljava/lang/Object;");
+        food.visitTypeInsn(Opcodes.NEW, "amm");
+        food.visitInsn(Opcodes.DUP);
+        food.visitIntInsn(Opcodes.SIPUSH, 500);
+        food.visitInsn(Opcodes.ICONST_3);
+        food.visitLdcInsn(0.3F);
+        food.visitInsn(Opcodes.ICONST_0);
+        food.visitMethodInsn(Opcodes.INVOKESPECIAL, "amm", "<init>", "(IIFZ)V", false);
+        end(food, Opcodes.ARETURN);
+        MethodVisitor turn = method(cw, "turn", "(Lvl;)I");
+        turn.visitVarInsn(Opcodes.ALOAD, 0);
+        turn.visitFieldInsn(Opcodes.GETFIELD, "vl", "g", "I");
+        end(turn, Opcodes.IRETURN);
+        cw.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("ShapeUser.class", cw.toByteArray());
+        ModTranslation.Result result = translate(classes);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        Set<String> calls = new TreeSet<>();
+        for (MethodNode m : Bridge125Tests.fullNode(result.entries.get("ShapeUser.class")).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof MethodInsnNode) {
+                    MethodInsnNode call = (MethodInsnNode) insn;
+                    calls.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name + call.desc);
+                }
+            }
+        }
+        check(calls.contains("Items.saturation(F)V") && calls.toString().contains("FaceRotations.north("),
+                "the saturation is taken and the rotation read through the accessor: " + calls);
+        check(calls.toString().contains(".<init>(IIZ)V"), "the food is built with Beta's constructor: " + calls);
     }
 
     private static ModTranslation.Result translate(SortedMap<String, byte[]> classes) throws Exception {

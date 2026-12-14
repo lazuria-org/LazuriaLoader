@@ -86,11 +86,31 @@ public final class Blocks {
     /** 1.2.5's {@code dropBlockAsItemWithChance(..., chance, fortune)}: Beta's, as above. */
     public static void dropItems(Block block, World world, int x, int y, int z, int metadata, float chance,
             int fortune) {
+        noFortune(block, fortune);
+        block.dropItems(world, x, y, z, metadata, chance);
+    }
+
+    private static void noFortune(Block block, int fortune) {
         if (fortune != 0) {
             throw new IllegalStateException("1.2.5 bridge: " + block + " drops with fortune " + fortune
                     + ", which Beta 1.7.3 does not have");
         }
-        block.dropItems(world, x, y, z, metadata, chance);
+    }
+
+    /**
+     * 1.2.5's {@code idDropped(metadata, random, fortune)}: Beta's {@code getDropItem(metadata, random)},
+     * which a 1.2.5 block's own override answers ({@code OverrideAdapters}); a fortune other than 0 stops
+     * the game, as above.
+     */
+    public static int dropId(Block block, int metadata, java.util.Random random, int fortune) {
+        noFortune(block, fortune);
+        return block.getDropItem(metadata, random);
+    }
+
+    /** A {@code super} call: 1.2.5's default, the block's own id. */
+    public static int dropIdSuper(Block block, int metadata, java.util.Random random, int fortune) {
+        noFortune(block, fortune);
+        return block.id;
     }
 
     /**

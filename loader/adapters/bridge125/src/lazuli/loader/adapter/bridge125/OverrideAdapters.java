@@ -35,7 +35,8 @@ final class OverrideAdapters {
         {"gb", "a(FII)V", U + "C_87711245", "m_98661498", "(F)V", "mouse"},
         {"pb", "a(ILjava/util/Random;I)I", U + "C_81592558", "m_78174230", "(ILjava/util/Random;)I", "zero"},
         {"pb", "a(Lxd;IIIIFI)V", U + "C_81592558", "m_86108397", "(L" + U + "C_64041439;IIIIF)V", "zero"},
-        {"yr", "b(II)I", U + "C_98888256", "m_73217034", "(I)I", "pass"}};
+        {"yr", "b(II)I", U + "C_98888256", "m_73217034", "(I)I", "pass"},
+        {"pb", "a(ILjava/util/Random;)I", U + "C_81592558", "m_23574716", "(Ljava/util/Random;)I", "zeroFirst"}};
 
     /** Forge hooks of a block's drops: a class declaring one gets Beta's {@code dropItems}, which asks them. */
     private static final String[] DROP_HOOKS = {"getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;",
@@ -45,19 +46,22 @@ final class OverrideAdapters {
      * 1.2.5 methods (declaring class, name, descriptor) whose override Beta never needs: 1.2.5 calls
      * them only for what Beta lacks: an inventory's item on closing (1.2.5 asks its own crafting
      * grids only), an item's rarity colour, enchantment glint, enchantability and whether its tag
-     * goes to multiplayer clients.
+     * goes to multiplayer clients, a block's colour (1.2.5 draws only a lily pad with it), and the
+     * length and animation of a timed item use (Beta uses an item at once: {@code api/era/Players}).
      */
     private static final Set<String> UNUSED = new HashSet<>(Arrays.asList("io.b(I)Laan;", "yr.f(Laan;)Lfo;",
-            "yr.e(Laan;)Z", "yr.b()I", "yr.k()Z"));
+            "yr.e(Laan;)Z", "yr.b()I", "yr.k()Z", "pb.i()I", "yr.b(Laan;)I", "yr.c(Laan;)Laaq;"));
 
     /**
      * 1.2.5 methods whose override the bridge's helper calls by name: {@code IInventory.openChest},
      * {@code closeChest}, an item's display name and tooltip lines, which Beta's menu screens ask
-     * ({@code api/era/Tooltips}), and whether an item draws in passes and each pass's sprite
-     * ({@code api/era/Layers}).
+     * ({@code api/era/Tooltips}), whether an item draws in passes and each pass's sprite
+     * ({@code api/era/Layers}), the end of a timed item use ({@code api/era/Players}) and whether a
+     * mob may walk through a block, which Beta's path finder asks ({@code api/era/Mobs}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
-            "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I"));
+            "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I",
+            "yr.b(Laan;Lxd;Lyw;)Laan;", "pb.b(Lali;III)Z"));
 
     private OverrideAdapters() {
     }
@@ -177,6 +181,9 @@ final class OverrideAdapters {
                 MethodVisitor m = super.visitMethod(Opcodes.ACC_PUBLIC, beta[1], beta[2], null, null);
                 m.visitCode();
                 m.visitVarInsn(Opcodes.ALOAD, 0);
+                if (fill.equals("zeroFirst")) {
+                    m.visitInsn(Opcodes.ICONST_0);
+                }
                 int local = 1;
                 for (Type arg : Type.getArgumentTypes(beta[2])) {
                     m.visitVarInsn(arg.getOpcode(Opcodes.ILOAD), local);
@@ -187,7 +194,7 @@ final class OverrideAdapters {
                     m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Screens", "mouseY", "()I", false);
                 } else if (fill.equals("pass")) {
                     m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Layers", "pass", "()I", false);
-                } else {
+                } else if (fill.equals("zero")) {
                     m.visitInsn(Opcodes.ICONST_0);
                 }
                 m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, self, target[1], target[2], false);

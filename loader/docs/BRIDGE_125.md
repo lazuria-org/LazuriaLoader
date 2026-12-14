@@ -92,6 +92,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.NetworkMod` | the mod base; single player receives no packets |
 | `forge.Configuration`, `forge.Property` | Forge's file format and id rule; block ids inside Beta's range (below) |
 | `forge.MinecraftForge`: `getVersionString`, `versionDetect`, `killMinecraft`, `isClient`, ore dictionary members, `setGuiHandler`, `getGuiHandler`, `registerConnectionHandler`, `registerCraftingHandler` | as Forge 3.3.8.152 |
+| `forge.MinecraftForge.registerCustomBucketHandler`, `fillCustomBucket`, `forge.IBucketHandler` | an empty bucket used on a block asks the handlers first, in registration order, and becomes the full bucket the first one answers (`HandlerSites`) |
 | `forge.MinecraftForge`: `setToolClass`, `setBlockHarvestLevel`, `removeBlockEffectiveness`; `forge.ForgeHooks`: `canHarvestBlock`, `blockStrength`, `isToolEffective` | Forge's tool classes and harvest levels (`api/era/Harvest`), which single player's mining asks (below). Beta's pickaxes, shovels and axes start with Forge's classes at their tier's level, the blocks their Beta lists mine fast need level 0, and the ores Beta guards by tier need that level, so Beta's blocks mine and drop as before |
 | `forge.ForgeHooks.getItemBurnTime(stack)`, `onTakenFromCrafting(player, stack, grid)` | the furnace's burn time with the mods' fuel; each registered `ICraftingHandler` |
 | `forge.oredict.OreDictionary` | Forge's names, numbers and handler replay |
@@ -142,6 +143,21 @@ Redirected game members (`Era125Members`):
 | `TileEntity.updateContainingBlockInfo()`, `TileEntityChest.checkForAdjacentChests()` | nothing: Beta's block entities cache no block, and Beta's chest finds its neighbours as it is drawn |
 | `TileEntityChest.numUsingPlayers` read | 0: Beta counts no viewers, and in single player the player acting has no chest open. A write is refused |
 | `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received |
+| `Entity.attackEntityFrom(source, amount)` with a translated `DamageSource` | a mod entity's own override gets the source; else Beta's damage by the source's attacker (none for a fall, fire or a potion) (`Mobs`) |
+| `EntityLiving.getHealth()`, `getMaxHealth()`, `isEntityUndead()`, `setPositionAndUpdate(x, y, z)` | Beta's health field; 20, the most Beta heals any mob to; zombies, pigmen and skeletons; Beta's move keeping where the mob looks |
+| `EntityLiving.addPotionEffect(effect)` | stops the game, naming the effect: Beta has no status effects |
+| `EntityPlayer.addExhaustion(amount)` | nothing: Beta has no hunger |
+| `EntityPlayer.dropPlayerItem(stack)` | Beta's drop, answering the item entity it spawned |
+| `EntityPlayer.setItemInUse(stack, ticks)` | Beta uses an item at once: at the next game tick the item's 1.2.5 `onFoodEaten` answers the stack the hand holds next, while the player still holds the stack (`Players.finishUses`) |
+| `EntityPlayer.capabilities` | one translated `PlayerCapabilities` per player, a survival player's |
+| `EntityPlayer.displayGUIBrewingStand`, `displayGUIEnchantment` | stops the game, naming the block: Beta has no brewing or enchanting |
+| `Item.getMovingObjectPositionFromPlayer(world, player, liquids)` | Beta's ray trace from the player's eyes, 5 blocks along where the player looks |
+| `Item.setPotionEffect(name)`, `getPotionEffect()`, `isPotionIngredient()` | kept per item by the bridge; Beta's own items have none |
+| `Item.getIconFromDamageForRenderPass(metadata, pass)` called by a mod | the item's override, else its sprite for the metadata (`Layers`) |
+| `IBlockAccess.getBiomeGenForCoords(x, z)`, `BiomeGenBase.getBiomeFoliageColor()` | Beta's biome there; the foliage colour Beta's leaves take at the place last looked up, else Beta's default foliage colour (`Worlds`) |
+| `Block.idDropped(metadata, random, fortune)` called by a mod | Beta's `getDropItem(metadata, random)`; a `super` call gets the block's own id, 1.2.5's default; a fortune other than 0 stops the game |
+| `new ItemFood(id, heal, saturation, wolfFood)`, `new ItemSeeds(id, crop, soil)` | Beta's `(id, heal, wolfFood)` and `(id, crop)` constructors (`Ctors`): Beta has no saturation; seeds for a soil other than farmland stop the game |
+| `Material` setters and `RenderBlocks.uvRotate*` fields public in 1.2.5 and private on Beta | the loader's accessors (`Materials`, `FaceRotations`); any other Beta-private member a class names is refused (`bridge125.missing-member`, "private on Beta") |
 | `new ModelRenderer(...)`, a class extending it, `setTextureSize`, `setTextureOffset`, `addBox(...)` returning the part, `addChild` | the bridge's `ModelPiece`, a Beta model part with 1.2.5's many boxes, any texture size and child parts drawn with it; each box has the faces of Beta's box with texture coordinates scaled to the part's texture. On a part Beta built (a Beta model's), these members stop the game, naming it |
 
 Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
@@ -192,6 +208,8 @@ game without 1.2.5 mods loads none of them.
 | `entity.ItemRenderer`, `ItemInHandRenderer` | `forge-item-renderers` (`ItemModelSites`) | a dropped item, a menu slot's item and a held item open with `ItemModels`, which draws an item whose Forge renderer takes that drawing, as Forge places it, then with `Layers`, which draws an item of several passes once per pass |
 | `entity.ItemRenderer`, `ItemInHandRenderer` | `forge-call-sites` (`CallSites`) | a dropped item's and a held item's sprite come from `Layers`, the pass's while an item is drawn in passes |
 | `SurvivalInteractionManager`, `ClientPlayerInteractionManager` | `forge-call-sites` (`CallSites`) | the mining speed and drop test ask `Harvest`; a mined block is removed through `Drops.removed` |
+| `PathFinder` | `forge-call-sites` (`CallSites`) | a block's material test asks `Mobs.blocked`: a 1.2.5 block's `getBlocksMovement` (an open fence gate) decides |
+| `BucketItem` | `forge-handler-sites` (`HandlerSites`) | an empty bucket first asks the Forge bucket handlers (`ForgeEvents.bucket`) |
 
 ## Refusals
 
@@ -227,8 +245,10 @@ the running game instead, because they depend on a value: a configured block id 
 - **Item stack tags**: Beta's copy, split, save, load and `matches` keep the tag, and
   `mergeItemStack` compares it. Beta's own inventory and cursor merging do not: two stacks of the
   same item with different tags can merge there (1.2.5 keeps them apart).
-- **1.2.5-only content** translates only as far as Beta has what it uses: most 1.2.5 mob AI,
-  potion and biome members of shared classes are missing, so a class built on them is refused.
+- **1.2.5-only content** translates only as far as Beta has what it uses: most 1.2.5 mob AI is
+  missing, so a class built on it is refused. Potions, brewing stands and enchanting tables load
+  (a mod's blueprints and recipes name them) but stop the game when one is drunk, thrown or opened.
+  A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once.
 - **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, for the game classes a mod names as class constants; a game object's class reached only through `getClass()` is read with its Beta fields.
 - **Single player only.** On a multiplayer server a 1.2.5 mod is not told of the connection
   (`IConnectionHandler`) and receives no packets.

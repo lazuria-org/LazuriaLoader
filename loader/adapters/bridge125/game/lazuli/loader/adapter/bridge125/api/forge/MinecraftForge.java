@@ -23,6 +23,7 @@ public class MinecraftForge {
     private static final Hashtable<BaseMod, IGuiHandler> GUI_HANDLERS = new Hashtable<>();
     /** Kept as Forge keeps them; single player makes no connection, so none is told of one. */
     private static final LinkedList<IConnectionHandler> CONNECTION_HANDLERS = new LinkedList<>();
+    private static final List<IBucketHandler> BUCKET_HANDLERS = new java.util.ArrayList<>();
 
     public static String getVersionString() {
         return String.format("Minecraft Forge %d.%d.%d.%d", MAJOR, MINOR, REVISION, BUILD);
@@ -98,6 +99,22 @@ public class MinecraftForge {
         for (int metadata = 0; metadata < 16; metadata++) {
             removeBlockEffectiveness(block, metadata, toolClass);
         }
+    }
+
+    /** Asked when an empty bucket is used on a block, in registration order ({@link #fillCustomBucket}). */
+    public static void registerCustomBucketHandler(IBucketHandler handler) {
+        BUCKET_HANDLERS.add(handler);
+    }
+
+    /** The first handler's full bucket for the block, or {@code null} when none takes its liquid. */
+    public static ItemStack fillCustomBucket(net.minecraft.world.World world, int x, int y, int z) {
+        for (IBucketHandler handler : BUCKET_HANDLERS) {
+            ItemStack filled = handler.fillCustomBucket(world, x, y, z);
+            if (filled != null) {
+                return filled;
+            }
+        }
+        return null;
     }
 
     /** Told of each stack taken from a crafting grid ({@link ForgeHooks#onTakenFromCrafting}). */

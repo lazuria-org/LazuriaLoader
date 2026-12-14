@@ -44,6 +44,33 @@ final class RuntimeMembers {
         return false;
     }
 
+    /** Whether the member a runtime class finds (itself or through its parents) is private there. */
+    boolean isPrivate(String owner, String name, String desc, boolean method, int depth) {
+        byte[] bytes = bytes(owner);
+        if (bytes == null || depth > 64) {
+            return false;
+        }
+        int[] access = {-1};
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public FieldVisitor visitField(int flags, String n, String d, String s, Object v) {
+                access[0] = !method && n.equals(name) && d.equals(desc) ? flags : access[0];
+                return null;
+            }
+
+            @Override
+            public MethodVisitor visitMethod(int flags, String n, String d, String s, String[] e) {
+                access[0] = method && n.equals(name) && d.equals(desc) ? flags : access[0];
+                return null;
+            }
+        }, ClassReader.SKIP_CODE);
+        if (access[0] >= 0) {
+            return (access[0] & Opcodes.ACC_PRIVATE) != 0;
+        }
+        String parent = new ClassReader(bytes).getSuperName();
+        return parent != null && isPrivate(parent, name, desc, method, depth + 1);
+    }
+
     byte[] bytes(String runtimeName) {
         byte[] bytes = game.apply(runtimeName);
         if (bytes == null) {

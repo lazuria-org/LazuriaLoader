@@ -3,15 +3,20 @@ package lazuli.loader.adapter.bridge125.api.era;
 import java.util.Map;
 import java.util.WeakHashMap;
 import lazuli.loader.hooks.b173.Access;
+import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.item.BlockItem;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.storage.WorldStorage;
 
 /**
  * 1.2.5 and Forge members of the world and its parts that Beta keeps under another shape: a
- * world's save storage, a block item's block, and Forge's sub-hit of a hit result (the part of a
- * block a ray met, which a mod's {@code collisionRayTrace} sets and its own code reads).
+ * world's save storage, a block item's block, the biome at a place, and Forge's sub-hit of a hit
+ * result (the part of a block a ray met, which a mod's {@code collisionRayTrace} sets and its own
+ * code reads).
  */
 public final class Worlds {
     /** Forge's {@code MovingObjectPosition.subHit}, -1 until a mod sets it, kept per hit result. */
@@ -42,4 +47,29 @@ public final class Worlds {
     public static synchronized void subHit(HitResult hit, int value) {
         SUB_HITS.put(hit, value);
     }
+
+    /**
+     * 1.2.5's {@code getBiomeGenForCoords(x, z)}: Beta's biome there. Beta colours foliage by the
+     * temperature and rainfall of the place, not by the biome, so the place's are kept for
+     * {@link #foliageColor(Biome)}, which 1.2.5's vines ask right after.
+     */
+    public static Biome biome(WorldView view, int x, int z) {
+        BiomeSource source = view.getBiomeSource();
+        Biome biome = source.getBiomes(x, z, 1, 1)[0];
+        PLACE.set(new Object[] {biome, source.temperatures[0], source.downfalls[0]});
+        return biome;
+    }
+
+    /**
+     * 1.2.5's {@code BiomeGenBase.getBiomeFoliageColor()}: Beta's foliage colour at the place the
+     * biome was last looked up at ({@link #biome}), as Beta's leaves take it; Beta's default
+     * foliage colour for a biome not looked up by place.
+     */
+    public static int foliageColor(Biome biome) {
+        Object[] place = PLACE.get();
+        return place != null && place[0] == biome ? FoliageColors.get((Double) place[1], (Double) place[2])
+                : FoliageColors.getDefaultColor();
+    }
+
+    private static final ThreadLocal<Object[]> PLACE = new ThreadLocal<>();
 }

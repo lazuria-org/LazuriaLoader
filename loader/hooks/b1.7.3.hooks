@@ -841,3 +841,32 @@ access entity-renderers client
 
 access block-item.block client
   field net/minecraft/item/BlockItem#block
+
+# 1.2.5 materials a 1.2.5 block is built of call these, private on Beta (bridge125 api/era/Materials)
+access material.translucent client
+  virtual net/minecraft/block/material/Material#setTranslucent()Lnet/minecraft/block/material/Material;
+
+access material.flammable client
+  virtual net/minecraft/block/material/Material#setFlammable()Lnet/minecraft/block/material/Material;
+
+access material.requires-tool client
+  virtual net/minecraft/block/material/Material#setRequiresTool()Lnet/minecraft/block/material/Material;
+
+# A 1.2.5 mod sets the face rotations of the block renderer, private on Beta (bridge125 api/era/FaceRotations)
+access block-renderer.north client
+  field net/minecraft/client/render/block/BlockRenderer#northFaceRotation
+
+access block-renderer.south client
+  field net/minecraft/client/render/block/BlockRenderer#southFaceRotation
+
+access block-renderer.west client
+  field net/minecraft/client/render/block/BlockRenderer#westFaceRotation
+
+access block-renderer.east client
+  field net/minecraft/client/render/block/BlockRenderer#eastFaceRotation
+
+access block-renderer.top client
+  field net/minecraft/client/render/block/BlockRenderer#topFaceRotation
+
+access block-renderer.bottom client
+  field net/minecraft/client/render/block/BlockRenderer#bottomFaceRotation

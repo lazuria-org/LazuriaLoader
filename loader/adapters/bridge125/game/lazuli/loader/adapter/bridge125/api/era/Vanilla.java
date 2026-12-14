@@ -35,6 +35,20 @@ public final class Vanilla {
         }
     }
 
+    /**
+     * A class translated from the 1.2.5 JAR, by its intermediary name: it sits in the game's own
+     * package (the package of Beta's {@code Block}).
+     */
+    public static Class<?> type(String intermediary) {
+        String block = Block.class.getName();
+        try {
+            return Class.forName(block.substring(0, block.lastIndexOf('.') + 1) + intermediary, true,
+                    Vanilla.class.getClassLoader());
+        } catch (ClassNotFoundException error) {
+            throw new IllegalStateException("1.2.5 bridge: the translated 1.2.5 class " + intermediary, error);
+        }
+    }
+
     /** A holder's constant, the first time it is built. */
     public static void created(Object constant) {
         names();

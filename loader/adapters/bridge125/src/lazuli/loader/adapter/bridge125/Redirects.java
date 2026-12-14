@@ -64,11 +64,23 @@ final class Redirects extends ClassVisitor {
                 String[] helper = name(opcode, owner, member, methodDesc);
                 if (member.equals("<init>") && owner.equals(Era125Members.PART)) {
                     super.visitMethodInsn(opcode, Era125Members.PIECE, member, methodDesc, itf);
+                } else if (member.equals("<init>") && Ctors.shaped(owner, methodDesc)) {
+                    super.visitMethodInsn(opcode, owner, member, Ctors.emit(mv, owner, methodDesc), itf);
                 } else if (helper == null) {
                     super.visitMethodInsn(opcode, owner, member, methodDesc, itf);
                 } else {
-                    super.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1],
-                            Era125Members.helperDesc(names, helper[2], methodDesc, opcode), false);
+                    String desc = Era125Members.helperDesc(names, helper[2], methodDesc, opcode);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1], desc, false);
+                    castBack(desc, methodDesc);
+                }
+            }
+
+            /** A translated class the helper returns as its Beta parent is cast back to itself. */
+            private void castBack(String helperDesc, String desc) {
+                String back = org.objectweb.asm.Type.getReturnType(desc.startsWith("(") ? desc : "()" + desc)
+                        .getDescriptor();
+                if (!org.objectweb.asm.Type.getReturnType(helperDesc).getDescriptor().equals(back)) {
+                    super.visitTypeInsn(Opcodes.CHECKCAST, org.objectweb.asm.Type.getType(back).getInternalName());
                 }
             }
 
@@ -78,8 +90,11 @@ final class Redirects extends ClassVisitor {
                 if (helper == null) {
                     super.visitFieldInsn(opcode, owner, member, fieldDesc);
                 } else {
-                    super.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1],
-                            Era125Members.helperDesc(names, helper[2], fieldDesc, opcode), false);
+                    String desc = Era125Members.helperDesc(names, helper[2], fieldDesc, opcode);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1], desc, false);
+                    if (opcode == Opcodes.GETFIELD || opcode == Opcodes.GETSTATIC) {
+                        castBack(desc, fieldDesc);
+                    }
                 }
             }
         };

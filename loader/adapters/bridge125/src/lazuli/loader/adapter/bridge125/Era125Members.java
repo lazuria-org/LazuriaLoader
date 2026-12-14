@@ -118,6 +118,7 @@ final class Era125Members {
         REDIRECTS.put("pl.subHit I", "Worlds.subHit");
         // NetHandler.handleCustomPayload, which a translated custom payload packet calls on receipt
         REDIRECTS.put("oe.a(Lee;)V", "Packets.customPayload");
+        VanillaMembers.into(REDIRECTS);
         String[] hooks = {
             // Block
             "beginLeavesDecay(Lxd;III)V", "blockStrength(Lxd;Lyw;III)F",
@@ -216,21 +217,28 @@ final class Era125Members {
     }
 
     /**
-     * {@link #helperDesc(String, String, int)} with each argument of a class translated from the 1.2.5
-     * JAR taken as its nearest Beta parent ({@code CustomPayloadPacket} as {@code Packet}): the
-     * bridge's helpers are built against Beta, where the translated class has no name.
+     * {@link #helperDesc(String, String, int)} with each argument and the result of a class translated
+     * from the 1.2.5 JAR taken as its nearest Beta parent ({@code CustomPayloadPacket} as {@code Packet}):
+     * the bridge's helpers are built against Beta, where the translated class has no name. The call
+     * site casts such a result back ({@link Redirects}).
      */
     static String helperDesc(Era125Names names, String declaring, String desc, int opcode) {
         org.objectweb.asm.Type type = org.objectweb.asm.Type.getMethodType(helperDesc(declaring, desc, opcode));
         org.objectweb.asm.Type[] args = type.getArgumentTypes();
         for (int i = 0; i < args.length; i++) {
-            String name = args[i].getSort() == org.objectweb.asm.Type.OBJECT ? args[i].getInternalName() : null;
-            for (int depth = 0; name != null && names.isTranslated(name) && depth < 64; depth++) {
-                name = new org.objectweb.asm.ClassReader(names.archiveBytes(name)).getSuperName();
-                args[i] = org.objectweb.asm.Type.getObjectType(name);
-            }
+            args[i] = lifted(names, args[i]);
         }
-        return org.objectweb.asm.Type.getMethodDescriptor(type.getReturnType(), args);
+        return org.objectweb.asm.Type.getMethodDescriptor(lifted(names, type.getReturnType()), args);
+    }
+
+    /** A translated class as its nearest Beta parent; any other type as it is. */
+    static org.objectweb.asm.Type lifted(Era125Names names, org.objectweb.asm.Type type) {
+        String name = type.getSort() == org.objectweb.asm.Type.OBJECT ? type.getInternalName() : null;
+        for (int depth = 0; name != null && names.isTranslated(name) && depth < 64; depth++) {
+            name = new org.objectweb.asm.ClassReader(names.archiveBytes(name)).getSuperName();
+            type = org.objectweb.asm.Type.getObjectType(name);
+        }
+        return type;
     }
 
     /**

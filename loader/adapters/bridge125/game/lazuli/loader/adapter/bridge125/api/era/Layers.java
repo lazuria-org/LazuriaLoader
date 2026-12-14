@@ -67,6 +67,16 @@ public final class Layers {
         return pass < 0 ? holder.getItemSprite(stack) : passSprite(stack);
     }
 
+    /** 1.2.5's {@code getIconFromDamageForRenderPass(meta, pass)}: the item's override, else its sprite. */
+    public static int passSprite(Item item, int metadata, int pass) {
+        Method own = SPRITE.of(item);
+        return own != null ? (Integer) Overrides.call(own, item, metadata, pass) : item.getSprite(metadata);
+    }
+
+    public static int passSpriteSuper(Item item, int metadata, int pass) {
+        return item.getSprite(metadata);
+    }
+
     private static int passSprite(ItemStack stack) {
         Item item = stack.getItem();
         Method own = SPRITE.of(item);

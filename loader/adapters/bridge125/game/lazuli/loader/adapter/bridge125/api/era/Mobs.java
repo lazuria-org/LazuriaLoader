@@ -1,0 +1,107 @@
+package lazuli.loader.adapter.bridge125.api.era;
+
+import java.lang.reflect.Method;
+import lazuli.loader.adapter.bridge125.api.ModLoader;
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.monster.SkeletonEntity;
+import net.minecraft.entity.mob.monster.ZombieEntity;
+import net.minecraft.world.World;
+
+/**
+ * 1.2.5's mob members Beta keeps under another shape: damage by a {@code DamageSource} (translated
+ * from the player's 1.2.5 JAR), health, the undead, a teleport, and whether a block lets a mob walk
+ * through it. Status effects (potions) Beta has no form of: adding one stops the game, naming it.
+ * A mod entity's override of a 1.2.5 method keeps the method's intermediary name.
+ */
+public final class Mobs {
+    /** 1.2.5's {@code Entity.attackEntityFrom(DamageSource, int)}, as a mod entity overrides it. */
+    private static final String TAKE_DAMAGE = "m_40469716";
+    /** {@code DamageSource.getEntity()}: the entity that attacks, the shooter of a projectile. */
+    private static final String ATTACKER = "m_24947399";
+    /** 1.2.5's {@code Block.getBlocksMovement(world, x, y, z)}: true where a mob may walk through. */
+    private static final String WALK_THROUGH = "m_93785535";
+    private static final Overrides WALKS = new Overrides(WALK_THROUGH, net.minecraft.world.WorldView.class,
+            int.class, int.class, int.class);
+    private static Overrides damages;
+    private static Method attacker;
+
+    private Mobs() {
+    }
+
+    /**
+     * 1.2.5's {@code attackEntityFrom(source, amount)}: a mod entity's own override gets the source;
+     * else Beta's damage, by the source's attacker (none for a fall, fire or a potion, as Beta's).
+     */
+    public static boolean takeDamage(Entity entity, Object source, int amount) {
+        Method own = damages().of(entity);
+        if (own != null) {
+            return (Boolean) Overrides.call(own, entity, source, amount);
+        }
+        return entity.takeDamage((Entity) Overrides.call(attacker, source), amount);
+    }
+
+    private static synchronized Overrides damages() {
+        if (damages == null) {
+            Class<?> type = Vanilla.type("C_83334639");
+            try {
+                attacker = type.getMethod(ATTACKER);
+            } catch (NoSuchMethodException error) {
+                throw new IllegalStateException("1.2.5 bridge: DamageSource.getEntity", error);
+            }
+            damages = new Overrides(TAKE_DAMAGE, type, int.class);
+        }
+        return damages;
+    }
+
+    /** 1.2.5's {@code getHealth()}: Beta's health field. */
+    public static int health(MobEntity mob) {
+        return mob.health;
+    }
+
+    /** 1.2.5's {@code getMaxHealth()}: 20, the most health Beta lets any mob heal to. */
+    public static int maxHealth(MobEntity mob) {
+        return 20;
+    }
+
+    public static int maxHealthSuper(MobEntity mob) {
+        return 20;
+    }
+
+    /** 1.2.5's {@code isEntityUndead()}: zombies (pigmen too) and skeletons, the undead Beta has. */
+    public static boolean undead(MobEntity mob) {
+        return mob instanceof ZombieEntity || mob instanceof SkeletonEntity;
+    }
+
+    public static boolean undeadSuper(MobEntity mob) {
+        return undead(mob);
+    }
+
+    /** 1.2.5's {@code addPotionEffect}: Beta has no status effects, so the game stops, naming it. */
+    public static void addEffect(MobEntity mob, Object effect) {
+        throw new IllegalStateException("1.2.5 bridge: Beta 1.7.3 has no status effects (potions): " + effect
+                + " on " + mob);
+    }
+
+    /** 1.2.5's {@code setPositionAndUpdate(x, y, z)}: the mob moves there, keeping where it looks. */
+    public static void teleport(MobEntity mob, double x, double y, double z) {
+        mob.setPositionAndAngles(x, y, z, mob.yaw, mob.pitch);
+    }
+
+    /**
+     * Beta's path finder's test of a block's material: a block whose class answers 1.2.5's
+     * {@code getBlocksMovement} decides there (an open fence gate lets a mob through); else the
+     * material, as Beta tests it. Single player paths through the client's world.
+     */
+    public static boolean blocked(Material material, int x, int y, int z, int id) {
+        Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
+        Method own = block == null ? null : WALKS.of(block);
+        World world = ModLoader.getMinecraftInstance() == null ? null : ModLoader.getMinecraftInstance().world;
+        if (own == null || world == null) {
+            return material.blocksMovement();
+        }
+        return !(Boolean) Overrides.call(own, block, world, x, y, z);
+    }
+}

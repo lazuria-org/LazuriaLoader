@@ -198,13 +198,26 @@ final class ReferenceCheck extends ClassVisitor {
             }
             return;
         }
-        boolean known = type(owner);
-        desc(desc);
-        if (!known || exists(owner, name, desc, method)) {
+        if (name.equals("<init>") && Ctors.shaped(owner, desc)) { // built with Beta's constructor
+            String[] helper = Ctors.helper(owner, desc);
+            if (type(owner) && (!RuntimeMembers.declares(api.apply(helper[0]), helper[1], helper[2], true)
+                    || !exists(owner, name, helper[3], true))) {
+                problems.add("bridge125.unbridged\t" + self + "\tbuilds " + owner + desc + " with Beta's "
+                        + helper[3] + ", which is missing");
+            }
             return;
         }
+        boolean known = type(owner);
+        desc(desc);
         String shown = owner + "." + name + (method ? desc : " " + desc);
         String[] helper = Era125Members.redirect(names, opcode, owner, name, desc);
+        if (!known || exists(owner, name, desc, method)) {
+            if (known && helper == null && privateOnBeta(owner, name, desc, method)) {
+                problems.add("bridge125.missing-member\t" + self + "\tuses the 1.2.5 member " + shown
+                        + ", which is private on Beta 1.7.3");
+            }
+            return;
+        }
         if (helper != null) {
             String target = names.runtimeDesc(Era125Members.helperDesc(names, helper[2], desc, opcode));
             if (!RuntimeMembers.declares(api.apply(helper[0]), helper[1], target, true)) {
@@ -224,6 +237,18 @@ final class ReferenceCheck extends ClassVisitor {
         Era125Names.Member m = names.resolve(owner, name, desc, method);
         problems.add("bridge125.missing-member\t" + self + "\tuses the 1.2.5 member " + shown
                 + (m == null ? "" : " (" + m.owner + "." + m.name + ")") + ", which Beta 1.7.3 does not have");
+    }
+
+    /** Whether a game member another class names is private on Beta, so the call would fail when run. */
+    private boolean privateOnBeta(String owner, String name, String desc, boolean method) {
+        if (owner.startsWith("[") || names.inArchive(owner) || name.startsWith("<")) {
+            return false;
+        }
+        Era125Names.Member m = names.resolve(owner, name, desc, method);
+        String[] target = m != null ? names.runtime(m, method)
+                : new String[] {names.runtimeClass(owner), name, names.runtimeDesc(desc)};
+        return !target[0].equals(names.runtimeClass(self))
+                && runtime.isPrivate(target[0], target[1], target[2], method, 0);
     }
 
     private boolean exists(String owner, String name, String desc, boolean method) {

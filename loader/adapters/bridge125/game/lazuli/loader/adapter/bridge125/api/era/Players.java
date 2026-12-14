@@ -1,9 +1,30 @@
 package lazuli.loader.adapter.bridge125.api.era;
 
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
 
-/** 1.2.5's player members Beta lacks, and the game mode a player plays in. */
+/**
+ * 1.2.5's player members Beta lacks or keeps under another shape: the game mode, hunger, a dropped
+ * stack's entity, a timed item use, the player's abilities, and the brewing and enchanting menus,
+ * which Beta has no form of (opening one stops the game, naming it).
+ */
 public final class Players {
+    /** 1.2.5's {@code Item.onFoodEaten(stack, world, player)}: the end of a timed use, as an item overrides it. */
+    private static final Overrides FINISH = new Overrides("m_46510914", ItemStack.class, World.class,
+            PlayerEntity.class);
+    /** The stack each player began a timed use of, finished at the next game tick. */
+    private static final Map<PlayerEntity, ItemStack> USING = new WeakHashMap<>();
+    private static final Map<PlayerEntity, Object> ABILITIES = new WeakHashMap<>();
+
     private Players() {
     }
 
@@ -19,5 +40,89 @@ public final class Players {
     /** 1.2.5's {@code WorldInfo.getGameType()}: survival (0), the one game mode Beta has. */
     public static int gameMode(net.minecraft.world.WorldData data) {
         return 0;
+    }
+
+    /** 1.2.5's {@code addExhaustion}: nothing, Beta has no hunger. */
+    public static void addFatigue(PlayerEntity player, float exhaustion) {
+    }
+
+    /** 1.2.5's {@code dropPlayerItem(stack)}: Beta's drop, answering the item entity it spawned. */
+    public static ItemEntity dropItem(PlayerEntity player, ItemStack stack) {
+        if (stack == null) {
+            return null;
+        }
+        player.dropItem(stack, false);
+        List<?> entities = player.world.entities;
+        for (int i = entities.size() - 1; i >= 0; i--) {
+            Object entity = entities.get(i);
+            if (entity instanceof ItemEntity && ((ItemEntity) entity).item == stack) {
+                return (ItemEntity) entity;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 1.2.5's {@code setItemInUse(stack, ticks)}: Beta uses an item at once (its food heals on the
+     * click), so the use ends at the next game tick, whatever its length ({@link #finishUses()}).
+     */
+    public static synchronized void useItem(PlayerEntity player, ItemStack stack, int ticks) {
+        USING.put(player, stack);
+    }
+
+    /**
+     * Each timed use begun since the last tick ends as 1.2.5 ends one: the item's
+     * {@code onFoodEaten} answers the stack the hand holds next, while the player still holds the
+     * stack it began with.
+     */
+    public static void finishUses() {
+        List<Map.Entry<PlayerEntity, ItemStack>> ending;
+        synchronized (Players.class) {
+            ending = new ArrayList<>(USING.entrySet());
+            USING.clear();
+        }
+        for (Map.Entry<PlayerEntity, ItemStack> use : ending) {
+            PlayerEntity player = use.getKey();
+            ItemStack stack = use.getValue();
+            int slot = player.inventory.selectedSlot;
+            Item item = stack.getItem();
+            Method own = item == null ? null : FINISH.of(item);
+            if (player.inventory.items[slot] != stack || own == null) {
+                continue;
+            }
+            int count = stack.size;
+            ItemStack result = (ItemStack) Overrides.call(own, item, stack, player.world, player);
+            if (result != stack || result.size != count) {
+                player.inventory.items[slot] = result == null || result.size == 0 ? null : result;
+            }
+        }
+    }
+
+    /**
+     * 1.2.5's {@code EntityPlayer.capabilities}: one per player, translated from the player's 1.2.5
+     * JAR, as a survival player has them (Beta has no other game mode).
+     */
+    public static synchronized Object abilities(PlayerEntity player) {
+        Object abilities = ABILITIES.get(player);
+        if (abilities == null) {
+            try {
+                abilities = Vanilla.type("C_81721916").getConstructor().newInstance();
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("1.2.5 bridge: PlayerCapabilities", error);
+            }
+            ABILITIES.put(player, abilities);
+        }
+        return abilities;
+    }
+
+    /** 1.2.5's brewing stand menu: Beta has no brewing, so the game stops, naming it. */
+    public static void openBrewingStand(PlayerEntity player, BlockEntity stand) {
+        throw new IllegalStateException("1.2.5 bridge: Beta 1.7.3 has no brewing: " + stand + " opened by " + player);
+    }
+
+    /** 1.2.5's enchanting table menu: Beta has no enchanting, so the game stops, naming it. */
+    public static void openEnchantingTable(PlayerEntity player, int x, int y, int z) {
+        throw new IllegalStateException("1.2.5 bridge: Beta 1.7.3 has no enchanting: the table at " + x + " " + y
+                + " " + z + " opened by " + player);
     }
 }
