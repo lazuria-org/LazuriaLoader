@@ -162,6 +162,18 @@ public final class ResolveTests {
         check(report.contains("refused ids.classic-collision item 4200: two classic mods registered it"), report);
     }
 
+    /** RedPower 1.2.5's file nests its categories (blocks { lighting { } }): the outer one names the kind. */
+    public static void testNestedCategoriesOfA125FileAreReserved() throws Exception {
+        Path game = pack(false);
+        Files.createDirectories(game.resolve("era125/redpower"));
+        Files.write(game.resolve("era125/redpower/redpower.cfg"), ("blocks {\n    lighting {\n        lampOff.id=31566\n"
+                + "    }\n\n    logic.logic.id=31570\n}\n\nenchant.disjunction.id=79\nitems {\n    base {\n"
+                + "        lumar.id=1000\n    }\n}\n").getBytes(StandardCharsets.UTF_8));
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ids block 31566 31570 classic: reserved\n"), report);
+        check(report.contains("ids item 1256 31566 31570 classic: reserved\n"), report);
+    }
+
     /** Rule {@code ids.era125-search}: a mod's own search reads a file's numbers as taken, the record's as free. */
     public static void testTheBridgeSeesTheFilesClaimsWithoutTheRecord() throws Exception {
         Path game = pack(false);

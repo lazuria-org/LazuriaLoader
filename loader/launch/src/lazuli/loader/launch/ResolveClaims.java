@@ -154,14 +154,20 @@ final class ResolveClaims {
         if (!forge && !simple.startsWith("mod_")) {
             return;
         }
-        String section = "";
+        // the outermost open category names the kind: Forge's block { }, RedPower 1.2.5's blocks { base { } }
+        java.util.Deque<String> open = new java.util.ArrayDeque<>();
         for (String raw : lines) {
             String line = raw.trim();
-            Matcher open = SECTION.matcher(line);
-            if (forge && open.matches()) {
-                section = open.group(1).toLowerCase(Locale.ROOT);
+            Matcher category = SECTION.matcher(line);
+            if (forge && category.matches()) {
+                open.push(category.group(1).toLowerCase(Locale.ROOT).replaceFirst("^(block|item)s$", "$1"));
                 continue;
             }
+            if (forge && line.equals("}")) {
+                open.poll();
+                continue;
+            }
+            String section = open.isEmpty() ? "" : open.peekLast();
             Matcher m = VALUE.matcher(line);
             if (line.startsWith("#") || !m.matches()) {
                 continue;
