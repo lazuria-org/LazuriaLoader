@@ -67,8 +67,8 @@ load time out of the player's own Minecraft 1.2.5 client JAR, like a mod's class
 A translated class is never refused: what it lacks on Beta becomes a stop right before the
 instruction that needs it, which ends the game naming the class and what it lacks, and a translated
 class that overrides a 1.2.5 method Beta never calls stops in its constructors (`Stops125`). A
-holder whose constant stops while it is built is left unbuilt: the mod that reads the constant
-stops there. So a mod that reaches 1.2.5's whole block and item list loads, and only what it really
+holder whose constant stops while it is built is left unbuilt, which the ModLoader log names with
+what it lacks: the mod that reads the constant stops there. So a mod that reaches 1.2.5's whole block and item list loads, and only what it really
 uses of what Beta lacks ends the game.
 
 The 1.2.5 mappings (`calamus-intermediary-gen2-1.2.5`, CC0) are a pinned build dependency; the
@@ -142,6 +142,13 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.MinecraftForge.registerBonemealHandler`, `forge.IBonemealHandler` | asked, in registration order, when bonemeal is used on a block, before Beta's own use; the first that answers true uses one bonemeal (`BonemealSites`, `Grass`) |
 | `forge.MinecraftForge.addGrassPlant(id, metadata, weight)`, `addGrassSeed(id, metadata, quantity, weight)` | bonemeal on grass grows a mod plant where Beta grows a flower, weighted against Beta's dandelion (20) and rose (10); tall grass drops a mod seed where it drops seeds, weighted against Beta's (10). Until a mod adds one, Beta's choice and random numbers are unchanged. A seed of another metadata or quantity stops the game |
 | `forge.MinecraftForge.addDungeonLoot(stack, rarity)`, `(stack, rarity, least, most)` | kept; Beta's dungeons pick their own loot, so the item is not found in them |
+| `forge.MinecraftForgeClient.registerSoundHandler`, `forge.ISoundHandler`, `forge.adaptors.SoundHandlerAdaptor` | Beta loads its sounds before the mods load, so the handler hears `onLoadSoundSettings` at once and adds its sounds to the pool Beta plays from. The play methods are never asked: a handler whose class answers one itself (not the adaptor's, the sound as asked) stops the game, naming it |
+| `forge.IArmorTextureProvider` | a player wearing such a piece is drawn with the file it answers, for both armor layers (`PlayerSites`, `Armors.texture`) |
+| FML's `FMLCommonHandler.registerWorldGenerator`, `IWorldGenerator` | each generator, after the mods' `generateSurface`, once Beta populated a chunk in single player, with a random seeded per chunk as FML seeds it |
+| `BaseMod.registerAnimation(game)`, `ModLoader.addAnimation(texture)` | once the game's textures are loaded; the texture joins Beta's dynamic textures |
+| `forge.MinecraftForgeClient.registerRenderContextHandler`, `bindTexture(file, subid)`, `forge.IRenderContextHandler`, `ForgeHooksClient.beforeBlockRender`, `afterBlockRender` | the handler hears of the switch to and from its file; the tesselator's open draw is flushed first (`RenderContexts`) |
+| `forge.ISleepHandler`, `forge.packets.ForgePacket`, `forge.EnumHelper.addArmorMaterial` | the interfaces and the packet base; a new armor material (`ArmorTiers`, below) |
+| `forge.MinecraftForge.registerChunkLoadHandler`, `forge.IChunkLoadHandler` | kept; Beta keeps the chunks near its players loaded and asks no handler, so a mod's chunk loader keeps no other chunk loaded |
 
 Redirected game members (`Era125Members`):
 
@@ -227,6 +234,30 @@ Redirected game members (`Era125Members`):
 | Forge's `Block.setBurnProperties(id, encouragement, flammability)` | Beta's fire table, through the loader's accessor (`Materials`) |
 | Forge's `TileEntity.onChunkUnload()`, `Block.isGenMineableReplaceable(world, x, y, z)` called by a mod | the block entity's override, else nothing; stone answers true |
 | `Class.getMethod(name, types)` naming a Forge hook | the game method the bridge gives that hook (`ForgeMethods`), so a mod's check that Forge is installed finds it |
+| `EntityPlayer.experienceLevel`, `experience`, `experienceTotal`, `addExperience(points)`, `removeExperience(levels)`, `xpBarCap()` | kept per player by the bridge while the game runs, with 1.2.5's level sizes (7, then 3.5 more per level); the points also count toward Beta's score (`Experience`). Beta drops no experience and draws no bar, so only a mod's calls change it; it is not saved |
+| `EntityLiving.isPotionActive(potion)`, `onFinishedPotionEffect(effect)` | false; nothing (Beta has no status effects) |
+| `EntityLiving.jumpMovementFactor` | kept per mob, 0.02 until a mod sets it; Beta's movement in the air takes its own 0.02 (`Mobs.airSpeed`) |
+| `EntityPlayer.foodStats` read as a field | the player's food stats, as `getFoodStats()` |
+| `KeyBinding.pressed` | whether the binding's key, or mouse button, is down now (`Screens.keyPressed`) |
+| `PlayerController.isInCreativeMode()` | the creative flag of Beta's interaction manager |
+| `ItemStack.areItemStackTagsEqual(a, b)` | both stacks' tags compared, as `isItemStackEqual` compares them (`ItemStacks.tagsEqual`) |
+| `Item.getColorFromDamage(metadata, pass)` called by a mod | the item's override, else Beta's `getDisplayColor(metadata)` (`Layers.color`) |
+| Forge's `SoundManager.getSoundsPool()`, `SoundPool.addSound(name, url)` | the pool Beta's sound effects are picked from, through the loader's accessor; the sound added under its name as Beta names its own, played from the URL (a mod's own archive) (`SoundPools`) |
+| `new WorldGenTrees(updates)`, and the birch, spruce and big tree features' | Beta's `()` constructors: Beta's trees, as its saplings grow them, set their blocks without block updates (`Ctors`, `Worlds.treeUpdates`) |
+| `new BlockFence(id, sprite, material)` (the nether brick fence) | Beta's `(id, sprite)` fence, then the material set on it (`Ctors`, `Materials.taking`, `fenced`) |
+| `WorldGenerator.setBlockAndMetadata(world, x, y, z, id, metadata)`, its `(id)` form | Beta's quiet block set, as Beta's features place blocks (`Worlds.featureBlock`) |
+| `forge.EnumHelper.addArmorMaterial(name, durability, reductions, enchantability)` | a new 1.2.5 armor material; an armor piece of it is built as cloth, then takes the material's durability and protection for its slot (`ArmorTiers`) |
+| `ItemStack.getTooltip()`, `getRarity()`, `Item.getMaxItemUseDuration(stack)` | the name and the item's lines (`Tooltips.lines`); the item's rarity; the item's override, else 0 |
+| `StringTranslate.getCurrentLanguage()`, `Minecraft.getVersion()` | `en_US`; `1.2.5` |
+| `GuiTextField.isFocused()`, `textboxKeyTyped(char, key)` | the field's focus; a focused, editable field takes the key through Beta's own (`Screens`) |
+| `EntityPlayer.canEat(any)`, `isUsingItem()`, `stopUsingItem()`, `EntityLiving.clearActivePotions()` | true (Beta has no hunger); false; nothing; nothing |
+| Forge's `EntityMinecart.getItemsDropped()` | the cart's item, then its contents for a chest cart (`Items.cartDrops`) |
+| Forge's `Block.isAirBlock(world, x, y, z)`, `isBlockNormalCube(world, x, y, z)` called by a mod | the block's override, else no block there; else Beta's solid test |
+| `Container.transferStackInSlot` merge override (`mergeItemStack` declared by a mod menu) | the menu's own, else 1.2.5's merge (`Menus.moveItem`) |
+| An enum constant a holder builds (`EnumStatus.NOT_SAFE`) | made through the JDK's reflection factory, as the enum is not the holder's (`Vanilla.enumConstant`) |
+| `Item.setContainerItem(item)` | the item's container set through the loader's accessor (`Menus.containerItem`): 1.2.5 allows it on a stackable item, Beta's setter refuses that |
+| `Class.getProtectionDomain()` called by a mod class | the code source of the archive the player installed, not the loader's translated copy (`CodeSources`): Forestry reads its plugins out of its own archive and skips it when it scans the mods folder |
+| Forge's `ITextureProvider.getTextureFile()` on a block or item | Forge's blocks and items are texture providers and Beta's are not: the block's or item's file, as `getTextureFile()` answers (`Textures.provided`) |
 
 Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 
@@ -251,6 +282,9 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | 1.2.5's `Item.getColorFromDamage(metadata, pass)` overridden by a mod item | Beta's `getDisplayColor(metadata)`, which the bridge adds to the mod class, with the pass being drawn (0 for an item drawn once, as 1.2.5 colours it) |
 | 1.2.5's `ModelBase.render(entity, ...)` overridden by a mod model | Beta's `render(...)`, which the bridge adds to the mod class, with the entity Beta's entity render dispatcher started drawing last, or the one a 1.2.5 class drew the model with (`EntityModels`); `null` for a block entity's model drawn by Beta |
 | 1.2.5's `Item.requiresMultipleRenderPasses()`, `getIconFromDamageForRenderPass(metadata, pass)`, Forge's `getRenderPasses(metadata)` overridden by a mod item | a dropped item, a menu slot's item and a held item drawn in passes: Beta's own drawing runs once per pass, with the pass's sprite and colour (`ItemModelSites`, `Layers`) |
+| 1.2.5's `Entity.attackEntityFrom(source, amount)` overridden by a mod entity | Beta's `takeDamage(attacker, amount)`, which the bridge adds to the mod class, with the attacker's 1.2.5 source: a player's or a mob's attack, else 1.2.5's generic damage (Beta's falls, fire and drowning name no attacker). The override's `super` call goes on to Beta's damage of its game parent (`DamageOverrides`, `Mobs.takeDamageSuper`) |
+| Forge's `Block.isFireSource(world, x, y, z, metadata, side)` overridden by a mod block | fire's tick, which treats a block answering true as netherrack below it (`Blocks.fireBase`) |
+| 1.2.5's `Achievement.getDescription()` overridden by a mod achievement | the achievement toast and screen, which read the description through `Tooltips.achievement` |
 
 Lifecycle: at `mod.init` each mod class is constructed, each of its static fields marked
 `@SidedProxy` gets a new instance of the field's `clientSide` class, and its `load()` runs,
@@ -304,9 +338,12 @@ game without 1.2.5 mods loads none of them.
 | `WheatSeedsItem` | `forge-placement-sites` (`PlacementSites`) | `useOn` first asks `Items.plant`, which plants 1.2.5 seeds of another soil |
 | `PlayerEntity` | `forge-player-sites` (`PlayerSites`) | `attack` and `interact` first ask the entity interaction handlers; `applyDamage` first asks `Armors.applied` |
 | `PlayerInventory` | `forge-player-sites` (`PlayerSites`) | `getArmorProtection` first asks `Armors.display` |
-| `PlayerRenderer` | `forge-player-sites` (`PlayerSites`) | `bindTexture` reads the armor texture names from `Armors.variants` |
+| `PlayerRenderer` | `forge-player-sites` (`PlayerSites`) | `bindTexture` reads the armor texture names from `Armors.variants`, and binds the file `Armors.texture` answers (a Forge `IArmorTextureProvider` piece's own) |
 | `DyeItem` | `forge-bonemeal-sites` (`BonemealSites`) | `useOn` first asks the bonemeal handlers (`Grass.bonemeal`); its flower pick and placement while bonemeal grows grass ask `Grass.flowerChoice` and `Grass.flower` |
 | `TallPlantBlock` | `forge-bonemeal-sites` (`BonemealSites`) | `getDropItem`'s seeds go through `Grass.seed` |
+| `CraftingResultSlot` | `forge-call-sites` (`CallSites`) | a used up ingredient's container item goes back through `Menus.remainder`: into the grid when its slot emptied, else to the player's inventory or dropped |
+| `FireBlock` | `forge-call-sites` (`CallSites`) | the block below fire is read through `Blocks.fireBase` |
+| `ToastGui`, `AchievementsScreen` | `forge-call-sites` (`CallSites`) | an achievement's description is read through `Tooltips.achievement` |
 
 ## Refusals
 
@@ -348,6 +385,12 @@ the running game instead, because they depend on a value: a configured block id 
   missing, so a class built on it is refused. Potions, brewing stands and enchanting tables load
   (a mod's blueprints and recipes name them) but stop the game when one is drunk, thrown or opened.
   A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once.
+- **Experience** a mod gives or takes (EE2's Mind Stone) is kept while the game runs and not saved; Beta has
+  no experience of its own. A mob's air speed a mod sets moves nothing.
+- **Crafting containers**: an item's `doesContainerItemLeaveCraftingGrid` is not asked; a used up
+  ingredient's container goes back into the grid as Beta puts it, 1.2.5's answer false (EE2's philosopher's
+  stone answers false). Only when the rest of a stackable ingredient is still in its slot does the container
+  go to the player, as in 1.2.5.
 - **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, and so is a mod's own `Class.getDeclaredFields()` and `getDeclaredField(name)`, for the game classes the archive names as class constants (the array keeps 1.2.5's positions; a field Beta lacks is a static `Void` field of the bridge that reads null); a game object's class reached only through `getClass()` is read with its Beta fields.
 - **Multiplayer is a Lazuli host's.** Beta's own server does not load 1.2.5 mods, and a 1.2.5
   mod on a client that joins Beta's server is told of no connection and receives no packets.
@@ -413,7 +456,22 @@ java loader/tests/accept/MixedHostAcceptance.java bridge125-host <IC2> scene=pow
 #   the guest places a generator and a BatBox, opens the generator from the host's container and puts coal
 #   in; the host's BatBox stores the generator's energy. IC2 sends its machines' facing and activity only,
 #   so the guest's block entities are compared by where they stand
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <EE2> plays place=175:0 use=hand ticks=400
+#   an EE2 energy collector opens its menu and gathers sunlight; place=179:0 opens the transmutation tablet
+java loader/tests/accept/MixedHostAcceptance.java bridge125-host <EE2> scene=exchange
+#   the guest places a collector and a transmutation tablet and opens both from the host's containers; the
+#   host's collector gathers sunlight
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <Forestry> plays place=205:0 use=,,,hand,mine:item.pickaxeIron
+#   a Forestry fermenter (machine block 205 in Forestry's base.conf, metadata 0) opens its menu once it ticked,
+#   and mines back into itself
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <RedPower Core, World, Wiring and Machine> plays place=150:0 use=hand,mine:item.pickaxeIron
+#   a RedPower deployer opens its menu and mines back into itself
 ```
+
+A host run compares the guest's view with the host's trace once the host held still around it: the guest
+traces its world six times after the scene, and the first view that has host records unchanged from 10
+ticks before it to the first record after it is compared with that record (`TraceRecord.settled`). A change
+still on its way to the guest shows as host records that differ, and moves the comparison to a later view.
 
 It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`), and
 for mods that reach 1.2.5-only content, the player's 1.2.5 JAR in `LAZULI_CLIENT125`.
