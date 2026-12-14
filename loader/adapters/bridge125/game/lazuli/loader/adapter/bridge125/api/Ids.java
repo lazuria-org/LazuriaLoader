@@ -146,6 +146,25 @@ public final class Ids {
         return view;
     }
 
+    /**
+     * The item table a mod's own search for a free item number reads: with several ecosystems, a number whose block
+     * slot is held, that the bridge handed out or that a mod's own file claims reads as taken (an iron shovel), as
+     * {@link #searchTable} does for blocks.
+     */
+    public static Item[] searchItems() {
+        if (!shared()) {
+            return Item.BY_ID;
+        }
+        Item[] view = Item.BY_ID.clone();
+        for (int id = 1; id < view.length; id++) {
+            if (view[id] == null && (HANDED.get(id) || claimed().get(id)
+                    || id < Block.BY_ID.length && Block.BY_ID[id] != null)) {
+                view[id] = Item.IRON_SHOVEL;
+            }
+        }
+        return view;
+    }
+
     private static int hand(int id) {
         HANDED.set(id);
         return id;

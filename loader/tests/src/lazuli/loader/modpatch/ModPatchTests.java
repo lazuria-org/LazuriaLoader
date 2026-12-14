@@ -133,4 +133,76 @@ public final class ModPatchTests {
         check(p.ran.equals(Collections.singletonList("alice")), "ran " + p.ran);
         check(lines.get(lines.size() - 1).startsWith("ERROR mod-patch.failed"), "lines " + lines);
     }
+
+    /**
+     * RedPower 1.2.5's item search, in its shape: the patched search returns the number it saves (the index less
+     * 256), tells the bridge, and reads the bridge's item view; the configured number's check stays.
+     */
+    public static void testRedPowersItemSearchReturnsTheNumberItSaves() {
+        String table = "[Lyr;";
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_FRAMES
+                | org.objectweb.asm.ClassWriter.COMPUTE_MAXS) {
+            @Override
+            protected String getCommonSuperClass(String a, String b) {
+                return "java/lang/Object";
+            }
+        };
+        w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "eloraam/core/Config", null,
+                "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor m = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC
+                | org.objectweb.asm.Opcodes.ACC_STATIC, "getItemID", "(Ljava/lang/String;)I", null, null);
+        org.objectweb.asm.Label search = new org.objectweb.asm.Label();
+        org.objectweb.asm.Label loop = new org.objectweb.asm.Label();
+        org.objectweb.asm.Label next = new org.objectweb.asm.Label();
+        m.visitInsn(org.objectweb.asm.Opcodes.ICONST_1);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ISTORE, 1);
+        m.visitFieldInsn(org.objectweb.asm.Opcodes.GETSTATIC, "yr", "e", table);
+        m.visitIntInsn(org.objectweb.asm.Opcodes.SIPUSH, 256);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ILOAD, 1);
+        m.visitInsn(org.objectweb.asm.Opcodes.IADD);
+        m.visitInsn(org.objectweb.asm.Opcodes.AALOAD);
+        m.visitJumpInsn(org.objectweb.asm.Opcodes.IFNONNULL, search);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ILOAD, 1);
+        m.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+        m.visitLabel(search);
+        m.visitIntInsn(org.objectweb.asm.Opcodes.SIPUSH, 1024);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ISTORE, 2);
+        m.visitLabel(loop);
+        m.visitFieldInsn(org.objectweb.asm.Opcodes.GETSTATIC, "yr", "e", table);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ILOAD, 2);
+        m.visitInsn(org.objectweb.asm.Opcodes.AALOAD);
+        m.visitJumpInsn(org.objectweb.asm.Opcodes.IFNONNULL, next);
+        m.visitInsn(org.objectweb.asm.Opcodes.ACONST_NULL);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ILOAD, 2);
+        m.visitIntInsn(org.objectweb.asm.Opcodes.SIPUSH, 256);
+        m.visitInsn(org.objectweb.asm.Opcodes.ISUB);
+        m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "eloraam/core/TagFile", "addInt",
+                "(Ljava/lang/String;I)V", false);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ILOAD, 2);
+        m.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+        m.visitLabel(next);
+        m.visitIincInsn(2, 1);
+        m.visitJumpInsn(org.objectweb.asm.Opcodes.GOTO, loop);
+        m.visitMaxs(0, 0);
+        w.visitEnd();
+        byte[] patched = lazuli.loader.modpatch.redpower.RedPowerItemIdsPatch.patch(w.toByteArray());
+        check(patched != null, "the search is found");
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(patched).accept(node, 0);
+        StringBuilder code = new StringBuilder();
+        for (org.objectweb.asm.tree.AbstractInsnNode insn : node.methods.get(0).instructions) {
+            if (insn instanceof org.objectweb.asm.tree.MethodInsnNode) {
+                code.append(((org.objectweb.asm.tree.MethodInsnNode) insn).name).append(' ');
+            } else if (insn instanceof org.objectweb.asm.tree.FieldInsnNode) {
+                code.append("table ");
+            } else if (insn.getOpcode() == org.objectweb.asm.Opcodes.IRETURN) {
+                code.append("return ");
+            } else if (insn.getOpcode() == org.objectweb.asm.Opcodes.ISUB) {
+                code.append("less ");
+            }
+        }
+        check(code.toString().equals("table return searchItems less addInt less configuredItem return "),
+                "the configured check stays, the search reads the view and returns what it saves: " + code);
+    }
 }

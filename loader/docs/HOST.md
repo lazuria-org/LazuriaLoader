@@ -162,7 +162,10 @@ The wire formats, the rules each part follows and the guard that proves each are
   `hosting.guest-tick` (the guest's player, the game) with the player context on that guest; a patch
   listens there. Each patch names the classes of the mod version it targets by SHA-256 and stays off
   for any other bytes (`mod-patch.version` in the report); a patch that throws is turned off and
-  reported. The core and the adapters name no mod.
+  reported. A patch may also fix a mod version's own class when it shares the game with other
+  ecosystems (RedPower 1.2.5's item number search, `loader/mod-patches/redpower`): it names the
+  archive by its SHA-256, changes only the method it names, logs that it did, and leaves any other
+  bytes and a single-ecosystem launch as they are. The core and the adapters name no mod.
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other

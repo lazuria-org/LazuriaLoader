@@ -174,7 +174,16 @@ crash later.** At registration:
   do: RedPower's check of its configured number, before its search, reads the
   game's table, where a number its own file claims (reserved by the plan)
   read as taken and stopped a guest given the host's file ("BlockID 31584
-  occupied"). An item whose code asks a
+  occupied"). RedPower 1.2.5's own search for a free item number
+  (`Config.getItemID`, from 1024 where its default is held) returns the table
+  index it found but saves the index less 256, and its item's constructor
+  raises the returned number by 256 again: the index stays free, so each later
+  item saved the same number (768) and the next launch, or a guest given the
+  file, stopped on "ItemID 768 exists". A per-mod patch for RedPower Core
+  2.0pr5b2, matched by its archive's SHA-256 (`loader/mod-patches/redpower`),
+  returns the number the search saves, hands it to the bridge, and lets the
+  search read the bridge's item view (`Ids.searchItems`: a number a mod's own
+  file claims or the bridge handed out reads as taken). An item whose code asks a
   fixed number another ecosystem's item holds (BuildCraft's gates and pipe
   wires) gets the number `config/bridge-1.2.5.cfg` gave it, else the highest
   free one, saved there in Forge's item category as `<class>.<asked>`, which
