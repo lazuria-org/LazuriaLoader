@@ -29,6 +29,8 @@ final class ResolveClaims {
     static final String ID_RESOLVER_SOURCE = "idresolver";
     static final String CONFIG_SOURCE = "config";
     static final String RECORD_SOURCE = "registered";
+    /** An item's ask ID Resolver gave another number: reserved, never a claimant (ID Resolver may give it away). */
+    static final String ASKED_SOURCE = "asked";
     /** ID Resolver's line: {@code BlockID.<name>|<mod>|<asked>=<given>}; numbers are the game's indexes. */
     private static final Pattern KNOWN = Pattern.compile("(BlockID|ItemID)\\.[^|]*\\|([^|]*)\\|(\\d+)=(\\d+)");
     private static final Pattern SECTION = Pattern.compile("([\\w .-]+?)\\s*\\{");
@@ -88,7 +90,7 @@ final class ResolveClaims {
                 claims.add(new Claim(kind, Integer.parseInt(m.group(4)), m.group(2), ID_RESOLVER_SOURCE));
                 if (kind.equals("item") && !m.group(3).equals(m.group(4))) {
                     // MangoPack's ID Resolver runs without its item hook: an item keeps the number it asked for
-                    claims.add(new Claim(kind, Integer.parseInt(m.group(3)), m.group(2), ID_RESOLVER_SOURCE));
+                    claims.add(new Claim(kind, Integer.parseInt(m.group(3)), m.group(2), ASKED_SOURCE));
                 }
             }
         }

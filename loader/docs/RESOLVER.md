@@ -119,8 +119,13 @@ crash later.** At registration:
 - StationAPI's registries are read once the classic mods have registered
   (`StationIds`): each block and item by its name, the classic mods' under
   `modloader:<kind>_<id>`. A classic block numbered 256 or above (a jar-mod that
-  widens block ids) is in StationAPI's range: conflict. A classic entry asking
-  for a number a StationAPI name holds: conflict. A classic mod replacing a game
+  widens block ids) that the plan does not reserve is logged as `ids.unreserved`:
+  StationAPI numbered nothing there this start, but nothing yet keeps a world
+  StationAPI saved earlier from numbering one of its blocks there (MangoPack's
+  fixed-config blocks 850-858 and 31200-31202, 31750, 31999 are such). A
+  classic entry asking for a number a StationAPI name holds: conflict. Two
+  classic entries on one number are left to the classic side, as without
+  StationAPI. A classic mod replacing a game
   block or item takes its number, as it always did.
 - The 1.2.5 facade's entries, owned `bridge-1.2.5:<mod class>`, go into the
   same record; a number already recorded for another owner is a conflict.
