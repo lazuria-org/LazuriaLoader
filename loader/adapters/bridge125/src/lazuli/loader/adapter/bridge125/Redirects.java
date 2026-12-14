@@ -72,8 +72,14 @@ final class Redirects extends ClassVisitor {
              * A 1.2.5 model part is built as the bridge's ({@link Era125Members#PIECE}); a test of 1.2.5's
              * network client world ({@code WorldClient}) asks {@code Worlds.networkCopy}.
              */
+            /** Objects {@code new} made whose constructor is still to run, by type: theirs leaves a copy on the stack. */
+            private final java.util.Map<String, Integer> fresh = new java.util.HashMap<>();
+
             @Override
             public void visitTypeInsn(int opcode, String type) {
+                if (opcode == Opcodes.NEW) {
+                    fresh.merge(type, 1, Integer::sum);
+                }
                 if (opcode == Opcodes.INSTANCEOF && type.equals(NETWORK_WORLD)) {
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Worlds", "networkCopy",
                             "(Ljava/lang/Object;)Z", false);
@@ -90,8 +96,10 @@ final class Redirects extends ClassVisitor {
                     super.visitMethodInsn(opcode, Era125Members.PIECE, member, methodDesc, itf);
                 } else if (member.equals("<init>") && Ctors.shaped(owner, methodDesc)) {
                     shaped = true;
+                    boolean made = fresh.getOrDefault(owner, 0) > 0; // else a constructor's super(...) call
+                    fresh.computeIfPresent(owner, (type, count) -> count - 1);
                     super.visitMethodInsn(opcode, owner, member, Ctors.emit(mv, owner, methodDesc), itf);
-                    Ctors.after(mv, owner, methodDesc);
+                    Ctors.after(mv, owner, methodDesc, made);
                 } else if (Fml.GET_METHOD.equals(owner + "." + member + methodDesc)) { // Forge's added methods
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, Api125.ROOT + "era/ForgeMethods", member,
                             "(Ljava/lang/Class;" + methodDesc.substring(1), false);

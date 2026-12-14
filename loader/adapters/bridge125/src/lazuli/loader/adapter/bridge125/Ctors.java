@@ -19,6 +19,8 @@ import org.objectweb.asm.Opcodes;
  *       which Beta's seeds then plant on ({@code PlacementSites});
  *   <li>{@code ItemArmor(id, material, sprite, slot)}: Beta's {@code (id, material, sprite, slot)}, whose
  *       material is a number ({@code Items.armorMaterial});
+ *   <li>{@code BiomeGenBase(id)}: Beta's {@code ()}, then the number is kept for the built biome
+ *       ({@code Biomes.taking}, {@code numbered});
  *   <li>{@code ChunkPosition(vec)}: Beta's {@code (x, y, z)}, each the vector's coordinate rounded
  *       down, as 1.2.5 rounds it ({@code Worlds.floorX}, {@code floorY}, {@code floorZ});
  *   <li>an NBT element's {@code (name, value)} and {@code (name)}: Beta's {@code (value)} and
@@ -34,6 +36,7 @@ final class Ctors {
         SHAPES.put("amm(IIFZ)V", new String[] {"(IIZ)V", "Items.saturation(F)V", "under"});
         SHAPES.put("mt(III)V", new String[] {"(II)V", "Items.seedSoil(II)V", "seeds"});
         SHAPES.put("qo(Lbo;)V", new String[] {"(III)V", "Worlds.floorX(Lbo;)I", "vector"});
+        SHAPES.put("abn(I)V", new String[] {"()V", "Biomes.taking(I)V", "top"});
         SHAPES.put("ql(ILcg;II)V", new String[] {"(IIII)V", "Items.armorMaterial(Ljava/lang/Object;)I", "third"});
         String[][] named = {{"ahl", "D", "wide"}, {"adb", "J", "wide"}, {"m", "F", "under"}, {"afn", "I", "under"},
             {"mf", "B", "under"}, {"ow", "S", "under"}, {"zl", "[B", "under"}, {"ald", "Ljava/lang/String;", "under"}};
@@ -99,18 +102,22 @@ final class Ctors {
     }
 
     /**
-     * After the Beta constructor of a named NBT element, sets the name the helper took on it; after
-     * seeds', binds the soil the helper took to them.
+     * After the Beta constructor, gives the built object to the helper that took what Beta has no place for:
+     * a named NBT element its name, seeds their soil, a biome its number. The object is the copy {@code new}
+     * left ({@code made}), else the {@code this} a constructor's {@code super(...)} call built.
      */
-    static void after(MethodVisitor out, String owner, String desc) {
-        if (SHAPES.get(owner + desc)[2].equals("seeds")) {
-            out.visitInsn(Opcodes.DUP);
-            out.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Items", "seeded", "(Ljava/lang/Object;)V",
-                    false);
-        }
-        if (SHAPES.get(owner + desc)[1].startsWith("Nbts.name(")) {
-            out.visitInsn(Opcodes.DUP);
-            out.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Nbts", "named", "(Lgh;)V", false);
+    static void after(MethodVisitor out, String owner, String desc, boolean made) {
+        String[] shape = SHAPES.get(owner + desc);
+        String[] to = shape[1].startsWith("Nbts.name(") ? new String[] {"Nbts", "named", "(Lgh;)V"}
+                : shape[2].equals("seeds") ? new String[] {"Items", "seeded", "(Ljava/lang/Object;)V"}
+                : shape[1].startsWith("Biomes.") ? new String[] {"Biomes", "numbered", "(Ljava/lang/Object;)V"} : null;
+        if (to != null) {
+            if (made) {
+                out.visitInsn(Opcodes.DUP);
+            } else {
+                out.visitVarInsn(Opcodes.ALOAD, 0);
+            }
+            out.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + to[0], to[1], to[2], false);
         }
     }
 

@@ -82,6 +82,12 @@ public final class Worlds {
 
     private static final ThreadLocal<Object[]> PLACE = new ThreadLocal<>();
 
+    /** The temperature and downfall of the place the biome was last looked up at ({@link #biome}), else null. */
+    static double[] placeOf(Biome biome) {
+        Object[] place = PLACE.get();
+        return place != null && place[0] == biome ? new double[] {(Double) place[1], (Double) place[2]} : null;
+    }
+
     /** A vector's coordinates rounded down, for 1.2.5's {@code ChunkPosition(vec)} (the loader's {@code Ctors}). */
     public static int floorX(net.minecraft.util.math.Vec3d vector) {
         return net.minecraft.util.math.MathHelper.floor(vector.x);

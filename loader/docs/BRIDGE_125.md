@@ -139,6 +139,9 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.IShearable`, `IThrowableEntity` | the interfaces; Beta's shears ask no block |
 | `forge.ForgeHooks.toolClasses`, `toolHarvestLevels`, read by reflection | the bridge's harvest tables, in Forge's map shapes (`Harvest`) |
 | `forge.MinecraftForge.registerEntity` | true: a Lazuli host spawns entities on guests as Beta's server does; the name and number come from `ModLoader.registerEntityID` |
+| `forge.MinecraftForge.registerBonemealHandler`, `forge.IBonemealHandler` | asked, in registration order, when bonemeal is used on a block, before Beta's own use; the first that answers true uses one bonemeal (`BonemealSites`, `Grass`) |
+| `forge.MinecraftForge.addGrassPlant(id, metadata, weight)`, `addGrassSeed(id, metadata, quantity, weight)` | bonemeal on grass grows a mod plant where Beta grows a flower, weighted against Beta's dandelion (20) and rose (10); tall grass drops a mod seed where it drops seeds, weighted against Beta's (10). Until a mod adds one, Beta's choice and random numbers are unchanged. A seed of another metadata or quantity stops the game |
+| `forge.MinecraftForge.addDungeonLoot(stack, rarity)`, `(stack, rarity, least, most)` | kept; Beta's dungeons pick their own loot, so the item is not found in them |
 
 Redirected game members (`Era125Members`):
 
@@ -213,6 +216,9 @@ Redirected game members (`Era125Members`):
 | `EntityLiving.getActivePotionEffect(potion)`, `removePotionEffect(id)` | none; nothing (Beta has no status effects) |
 | `ChunkCoordIntPair.getCenterXPos()`, `getCenterZPosition()`, `WorldProvider.getAverageGroundLevel()` | the chunk's middle block; 64 |
 | `BiomeGenBase.biomeID`, `Chunk.getBiomeGenForWorldCoords(x, z, manager)`, `Chunk.getBiomeArray()` | 1.2.5's id of Beta's biome where it has one (plains 1, desert 2, forest 4, taiga 5, swampland 6, hell 8, sky 9), 23 to 28 for Beta's own (rainforest, seasonal forest, savanna, shrubland, ice desert, tundra); Beta's biome at the place; the chunk's biomes by 1.2.5's index. `setBiomeArray` stops (`Biomes`) |
+| `BiomeGenBase.temperature`, `rainfall` | Beta keeps them per place: a biome looked up at a place answers that place's (as its foliage colour); read with no place, the game stops |
+| A 1.2.5-only biome constant (`BiomeGenBase.jungle`) | a biome of its 1.2.5 number that Beta's worlds never hold, so a mod's comparison with the biome at a place is false (`Biomes.absent`) |
+| `new BiomeGenBase(id)`, a mod biome's `super(id)` | Beta's `Biome()` constructor, then the number is kept for the biome (`Ctors`, `Biomes`) |
 | `Item.getRarity(stack)`, `getShareTag()`, `ItemFood.setAlwaysEdible()`, `ItemFood.setPotionEffect(...)` | the item's override, else the common rarity; the override, else false; nothing (Beta eats any food at any time); nothing (`Items`) |
 | `Item.onFoodEaten(stack, world, player)` called by a mod | a food item's heal and one item used up, else the stack |
 | `ItemDoor.placeDoorBlock(world, x, y, z, facing, door)` | the two halves as Beta's door item places them: Beta keeps a hinge on the other side as a turned facing with the open bit |
@@ -299,6 +305,8 @@ game without 1.2.5 mods loads none of them.
 | `PlayerEntity` | `forge-player-sites` (`PlayerSites`) | `attack` and `interact` first ask the entity interaction handlers; `applyDamage` first asks `Armors.applied` |
 | `PlayerInventory` | `forge-player-sites` (`PlayerSites`) | `getArmorProtection` first asks `Armors.display` |
 | `PlayerRenderer` | `forge-player-sites` (`PlayerSites`) | `bindTexture` reads the armor texture names from `Armors.variants` |
+| `DyeItem` | `forge-bonemeal-sites` (`BonemealSites`) | `useOn` first asks the bonemeal handlers (`Grass.bonemeal`); its flower pick and placement while bonemeal grows grass ask `Grass.flowerChoice` and `Grass.flower` |
+| `TallPlantBlock` | `forge-bonemeal-sites` (`BonemealSites`) | `getDropItem`'s seeds go through `Grass.seed` |
 
 ## Refusals
 
@@ -350,7 +358,9 @@ the running game instead, because they depend on a value: a configured block id 
   mod handled clicks as an empty one. FML's render and menu ticks never run, and its world ticks run
   once per game tick after Beta's.
 - **Biomes**: a 1.2.5 mod sees Beta's biomes under 1.2.5's ids where 1.2.5 has the biome, else
-  under 23 to 28; writing a chunk's biome array stops the game.
+  under 23 to 28; writing a chunk's biome array stops the game. A biome's temperature and rainfall
+  are the place's where it was looked up last. Forge's dungeon loot is kept but Beta's dungeons do
+  not hand it out.
 - **The player's own Beta ModLoader** also scans `mods/` for `mod_*` classes; a pack with both is
   not tested yet.
 

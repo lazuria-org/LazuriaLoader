@@ -14,8 +14,9 @@ import org.objectweb.asm.Opcodes;
  * What it lacks stops the game where it runs, naming it, before the instruction that names it: a 1.2.5
  * mod that only tests for such a class ({@code instanceof EntityDragon}) or uses its other members runs
  * as in 1.2.5. A class with an override of a 1.2.5 method Beta never calls stops in each constructor:
- * none of it is ever built, so none runs without that method. The checks are {@link ReferenceCheck}'s,
- * asked one instruction at a time.
+ * none of it is ever built, so none runs without that method. A 1.2.5-only biome (the jungle, which RedPower
+ * World compares the biome at a place with) is built: Beta's worlds never hold one, so Beta never asks it.
+ * The checks are {@link ReferenceCheck}'s, asked one instruction at a time.
  */
 final class Stops125 extends ClassVisitor {
     /** The bridge's helper that stops the game with a message. */

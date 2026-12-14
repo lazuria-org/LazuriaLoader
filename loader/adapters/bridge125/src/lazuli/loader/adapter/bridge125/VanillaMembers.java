@@ -123,6 +123,8 @@ final class VanillaMembers {
         redirects.put("pb.setBurnProperties(III)V", "Materials.setBurn");
         redirects.put("kw.onChunkUnload()V", "BlockEntities.chunkUnload");
         redirects.put("pb.isGenMineableReplaceable(Lxd;III)Z", "Blocks.genMineable");
+        redirects.put("abn.F F", "Biomes.temperature");
+        redirects.put("abn.G F", "Biomes.downfall");
         redirects.put("da.a F", "Items.miningSpeed");
         // protected or public in 1.2.5, which a mod's subclass reads, private on Beta
         redirects.put("gb.a Ltw;", "Screens.itemRenderer");

@@ -260,6 +260,34 @@ public final class Era125HookTests {
                 "a game class's declared fields are read by the 1.2.5 table: " + calls);
     }
 
+    public static void testAModBiomeKeepsItsNumberAfterSuper() throws Exception {
+        ClassWriter cw = writer("ModBiome", "abn");
+        MethodVisitor init = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitIntInsn(Opcodes.BIPUSH, 40);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "abn", "<init>", "(I)V", false);
+        end(init, Opcodes.RETURN);
+        cw.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("ModBiome.class", cw.toByteArray());
+        ModTranslation.Result result = translate(classes);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        org.objectweb.asm.tree.ClassNode node = Bridge125Tests.fullNode(result.entries.get("ModBiome.class"));
+        StringBuilder calls = new StringBuilder();
+        for (MethodNode m : node.methods) {
+            new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                    .analyze(node.name, m); // this, not a copy super(...) does not leave, goes to the helper
+            for (AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof MethodInsnNode) {
+                    calls.append(((MethodInsnNode) insn).name).append(((MethodInsnNode) insn).desc).append(' ');
+                }
+            }
+        }
+        check(calls.toString().contains("taking(I)V <init>()V numbered(Ljava/lang/Object;)V"),
+                "a mod biome is built with Beta's Biome() and keeps its number: " + calls);
+    }
+
     private static ModTranslation.Result translate(SortedMap<String, byte[]> classes) throws Exception {
         return ModTranslation.translate(classes, Collections.<String>emptyList(), Bridge125Tests.tiny(),
                 "clientOfficial", Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,

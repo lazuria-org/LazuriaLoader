@@ -34,14 +34,20 @@ public final class Vanilla {
         Vanilla.registries = registries;
         Harvest.betaBlocks();
         for (String holder : holders) {
+            Class<?> type = Class.forName(holder.replace('/', '.'), true, Vanilla.class.getClassLoader());
             try {
-                Class.forName(holder.replace('/', '.'), true, Vanilla.class.getClassLoader()).getMethod("get")
-                        .invoke(null);
+                type.getMethod("get").invoke(null);
             } catch (java.lang.reflect.InvocationTargetException error) {
                 if (!(error.getCause() instanceof Stop)) {
                     throw error;
                 }
-                // built on Beta only up to what it lacks: left unbuilt, a mod's read of it stops the game then
+                // built on Beta only up to what it lacks: left unbuilt, a mod's read of it stops the game then;
+                // a 1.2.5-only biome stands as a biome Beta's worlds never hold (Biomes.absent)
+                if (net.minecraft.world.biome.Biome.class.isAssignableFrom(type.getMethod("get").getReturnType())) {
+                    java.lang.reflect.Field built = type.getDeclaredField("built");
+                    built.setAccessible(true);
+                    built.set(null, Biomes.absent(holder.substring(holder.lastIndexOf('$') + 1)));
+                }
             }
         }
     }

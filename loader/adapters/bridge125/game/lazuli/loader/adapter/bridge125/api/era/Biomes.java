@@ -44,9 +44,62 @@ public final class Biomes {
         IDS.put(biome, id);
     }
 
+    /** 1.2.5's numbers of its biomes Beta has none of, by their 1.2.5 field (ocean is {@code b}, 0). */
+    private static final String ABSENT = "b0 e3 i7 l10 m11 n12 o13 p14 q15 r16 s17 t18 u19 v20 w21 x22";
+
+    /**
+     * A 1.2.5-only biome (the jungle) a mod reads to compare with the biome at a place: a biome of its 1.2.5
+     * number that Beta's worlds never hold, so the comparison is false as nowhere on Beta is that biome.
+     */
+    static synchronized Biome absent(String field) {
+        Biome biome = new Biome() {
+        };
+        for (String entry : ABSENT.split(" ")) {
+            if (entry.substring(0, 1).equals(field)) {
+                IDS.put(biome, Integer.parseInt(entry.substring(1)));
+            }
+        }
+        biome.name = "1.2.5 " + field;
+        return biome;
+    }
+
+    private static int taken = -1;
+
+    /** 1.2.5's {@code BiomeGenBase(id)}: the number, kept for the biome Beta's {@code Biome()} builds next. */
+    public static synchronized void taking(int id) {
+        taken = id;
+    }
+
+    public static synchronized void numbered(Object biome) {
+        IDS.put((Biome) biome, taken);
+        taken = -1;
+    }
+
     /** 1.2.5's {@code Chunk.getBiomeGenForWorldCoords(x, z, source)}: the biome of the chunk's column x, z. */
     public static Biome inChunk(WorldChunk chunk, int x, int z, BiomeSource source) {
         return source.getBiomes(chunk.chunkX * 16 + x, chunk.chunkZ * 16 + z, 1, 1)[0];
+    }
+
+    /**
+     * 1.2.5's {@code BiomeGenBase.temperature} and {@code rainfall}: Beta keeps them per place, not per biome,
+     * so a biome looked up at a place answers that place's ({@code getBiomeGenForCoords}, as foliage colours);
+     * a biome read with no place stops the game, naming it.
+     */
+    public static float temperature(Biome biome) {
+        return (float) place(biome, "temperature")[0];
+    }
+
+    public static float downfall(Biome biome) {
+        return (float) place(biome, "downfall")[1];
+    }
+
+    private static double[] place(Biome biome, String what) {
+        double[] place = Worlds.placeOf(biome);
+        if (place == null) {
+            Vanilla.stop("the " + what + " of the biome " + id(biome) + " read with no place: Beta 1.7.3 keeps it per"
+                    + " place");
+        }
+        return place;
     }
 
     /** 1.2.5's {@code Chunk.getBiomeArray()}: each column's biome number, at {@code z * 16 + x}. */
