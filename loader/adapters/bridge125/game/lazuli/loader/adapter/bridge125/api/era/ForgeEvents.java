@@ -2,9 +2,12 @@ package lazuli.loader.adapter.bridge125.api.era;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import lazuli.loader.adapter.bridge125.api.forge.IHighlightHandler;
 import lazuli.loader.adapter.bridge125.api.forge.ISaveEventHandler;
 import lazuli.loader.adapter.bridge125.api.forge.MinecraftForge;
+import lazuli.loader.adapter.bridge125.api.forge.MinecraftForgeClient;
 import lazuli.loader.hooks.b173.Access;
+import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -34,6 +37,33 @@ public final class ForgeEvents {
             return null;
         }
         return MinecraftForge.fillCustomBucket(world, hit.x, hit.y, hit.z);
+    }
+
+    /** Whether a highlight handler drew this frame's highlight, so Beta's outline is skipped too. */
+    private static boolean highlighted;
+
+    /**
+     * Beta's mining progress of the block looked at, unless a Forge highlight handler draws the
+     * highlight; asked once a frame, as Forge asks, and remembered for {@link #outline}.
+     */
+    public static void miningProgress(WorldRenderer renderer, PlayerEntity player, HitResult hit, int mode,
+            ItemStack held, float partial) {
+        highlighted = false;
+        for (IHighlightHandler handler : MinecraftForgeClient.highlightHandlers()) {
+            if (handler.onBlockHighlight(renderer, player, hit, mode, held, partial)) {
+                highlighted = true;
+                return;
+            }
+        }
+        renderer.renderMiningProgress(player, hit, mode, held, partial);
+    }
+
+    /** Beta's outline of the block looked at, unless a highlight handler drew this frame's. */
+    public static void outline(WorldRenderer renderer, PlayerEntity player, HitResult hit, int mode,
+            ItemStack held, float partial) {
+        if (!highlighted) {
+            renderer.renderBlockOutline(player, hit, mode, held, partial);
+        }
     }
 
     /** The worlds the save handlers were told of, so each is loaded once. */

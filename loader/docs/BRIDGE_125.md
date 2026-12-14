@@ -103,6 +103,8 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.ITextureProvider`, a block's or item's `getTextureFile()` | Beta's renderers bind the block's or item's own file (below) |
 | Forge's `TileEntity.canUpdate()` overridden by a mod TileEntity | its `updateEntity()` opens with that test, so Beta's tick loop skips it while it answers false, as Forge never ticks it |
 | `forge.MinecraftForgeClient`: `preloadTexture`, `bindTexture(file)`, `unbindTexture`, `checkMinecraftVersion` | as Forge 3.3.8.152; the version check accepts `Minecraft 1.2.5` |
+| `forge.MinecraftForgeClient.registerHighlightHandler`, `forge.IHighlightHandler` | asked once a frame before Beta draws the mining progress and outline of the block looked at, in registration order; the first that answers true draws instead of both (`RenderSites`) |
+| `forge.MinecraftForgeClient.getRenderPass`, `forge.IMultipassRender` | the pass of the chunk being compiled, -1 outside compiling; a multipass block is drawn in each pass its `canRenderInPass` accepts, any other block in its render layer (`Passes`) |
 | `forge.MinecraftForgeClient.registerItemRenderer`, `getItemRenderer`, `forge.IItemRenderer` | an item's renderer (`api/era/ItemModels`): Beta's dropped item, menu slot and held item drawing ask it first (below); `FIRST_PERSON_MAP` is never asked, Beta drawing only its own map item as one |
 | `forge.ForgeHooksClient`: `getTexture`, `overrideTexture` | the file a block, item or texture provider draws from, and binding it |
 | `forge.MessageManager` | channels kept per connection, as Forge keeps them; single player makes no connection, and Beta has no custom payload packet, so no data arrives yet |
@@ -222,6 +224,8 @@ game without 1.2.5 mods loads none of them.
 | `SurvivalInteractionManager`, `ClientPlayerInteractionManager` | `forge-call-sites` (`CallSites`) | the mining speed and drop test ask `Harvest`; a mined block is removed through `Drops.removed` |
 | `PathFinder` | `forge-call-sites` (`CallSites`) | a block's material test asks `Mobs.blocked`: a 1.2.5 block's `getBlocksMovement` (an open fence gate) decides |
 | doors, rails, redstone wire, levers, fire, ladders, buttons, trapdoors, torches, repeaters, chests, pressure plates | `forge-solid-sites` (`SolidSites`) | a test of a solid neighbour asks the neighbour's Forge `isBlockSolidOnSide` for the side that faces the block (`Blocks.solidFacing`) |
+| `RenderChunk` | `forge-render-sites` (`RenderSites`) | a block's render layer is asked of `Passes.layer` with the pass being compiled; compiling's return ends the pass |
+| `GameRenderer` | `forge-render-sites` (`RenderSites`) | the mining progress and outline of the block looked at go through `ForgeEvents`, which asks the highlight handlers first |
 | `LightUpdate`, `World` | `forge-light-sites` (`LightSites`) | a light update's read of a block's light asks the block's Forge `getLightValue(world, x, y, z)` (`Lights.emission`) |
 | `BucketItem` | `forge-handler-sites` (`HandlerSites`) | an empty bucket first asks the Forge bucket handlers (`ForgeEvents.bucket`) |
 | `WorldChunk`, `AlphaChunkStorage` | `forge-handler-sites` (`HandlerSites`) | a chunk's unload, and the writing and reading of its compound, tell the Forge save handlers (`ForgeEvents`) |

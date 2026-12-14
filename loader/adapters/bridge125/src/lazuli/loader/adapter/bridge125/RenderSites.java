@@ -1,0 +1,115 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.util.Set;
+import lazuli.loader.spi.ClassTransform;
+import lazuli.loader.spi.Mappings;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+
+/**
+ * Where Forge 1.2.5's patched drawing asks its render pass and highlight handlers, Beta's asks the
+ * bridge: a {@code PATCH} registered only while 1.2.5 mods are installed sends {@code RenderChunk}'s
+ * read of a block's render layer to {@code api/era/Passes.layer} with the pass being compiled (and
+ * ends the pass where compiling returns), and {@code GameRenderer}'s drawing of the mining progress
+ * and outline of the block looked at to {@code api/era/ForgeEvents}.
+ */
+final class RenderSites implements ClassTransform {
+    private static final String U = "net/minecraft/unmapped/";
+    /** The local of {@code RenderChunk.compile}'s pass. */
+    private static final int PASS = 11;
+    private final String chunk;
+    private final String compile;
+    private final String block;
+    private final String layer;
+    private final String game;
+    private final String worldRenderer;
+    private final String progress;
+    private final String outline;
+    private final String highlightDesc;
+
+    RenderSites(Mappings mappings) {
+        chunk = mappings.mapClass("intermediary", U + "C_68333747");
+        compile = mappings.mapMethod("intermediary", U + "C_68333747", "m_09308913", "()V");
+        block = mappings.mapClass("intermediary", U + "C_81592558");
+        layer = mappings.mapMethod("intermediary", U + "C_81592558", "m_52943252", "()I");
+        game = mappings.mapClass("intermediary", U + "C_03140863");
+        worldRenderer = mappings.mapClass("intermediary", U + "C_24384787");
+        String draw = "(L" + U + "C_40996800;L" + U + "C_24654288;IL" + U + "C_88708284;F)V";
+        progress = mappings.mapMethod("intermediary", U + "C_24384787", "m_55621942", draw);
+        outline = mappings.mapMethod("intermediary", U + "C_24384787", "m_89199588", draw);
+        highlightDesc = mappings.mapDescriptor("intermediary", draw);
+    }
+
+    /** The runtime names of the patched classes. */
+    Set<String> targets() {
+        return new java.util.HashSet<>(java.util.Arrays.asList(chunk, game));
+    }
+
+    @Override
+    public byte[] transform(String name, byte[] bytes) {
+        boolean compiling = name.equals(chunk);
+        if (!compiling && !name.equals(game)) {
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9, writer) {
+            @Override
+            public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
+                MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
+                if (compiling) {
+                    return n.equals(compile) && d.equals("()V") ? passes(next) : next;
+                }
+                return highlights(next);
+            }
+        }, 0);
+        return writer.toByteArray();
+    }
+
+    /** {@code block.getRenderLayer()} becomes {@code Passes.layer(block, pass)}; returns end the pass. */
+    private MethodVisitor passes(MethodVisitor next) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String n, String d, boolean itf) {
+                if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals(block) && n.equals(layer) && d.equals("()I")) {
+                    super.visitVarInsn(Opcodes.ILOAD, PASS);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Passes", "layer",
+                            "(L" + block + ";I)I", false);
+                } else {
+                    super.visitMethodInsn(opcode, owner, n, d, itf);
+                }
+            }
+
+            @Override
+            public void visitInsn(int opcode) {
+                if (opcode == Opcodes.RETURN) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Passes", "end", "()V", false);
+                }
+                super.visitInsn(opcode);
+            }
+
+            @Override
+            public void visitMaxs(int stackSize, int maxLocals) {
+                super.visitMaxs(stackSize + 1, maxLocals);
+            }
+        };
+    }
+
+    /** The mining progress and outline calls go to {@code ForgeEvents}, receiver first. */
+    private MethodVisitor highlights(MethodVisitor next) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String n, String d, boolean itf) {
+                boolean site = opcode == Opcodes.INVOKEVIRTUAL && owner.equals(worldRenderer) && d.equals(highlightDesc);
+                if (site && (n.equals(progress) || n.equals(outline))) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "ForgeEvents",
+                            n.equals(progress) ? "miningProgress" : "outline", "(L" + owner + ";" + d.substring(1), false);
+                } else {
+                    super.visitMethodInsn(opcode, owner, n, d, itf);
+                }
+            }
+        };
+    }
+}
