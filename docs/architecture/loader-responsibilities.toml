@@ -485,6 +485,7 @@ files = [
 [owner.guest]
 summary = "A joined client's side of a host: applies the host's sync and keeps the world the host's"
 files = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/EarlyStacks.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestDeath.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestSync.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java",
@@ -758,6 +759,13 @@ owner = "ornithe"
 file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java"
 methods = [
     "relax",
+]
+
+[responsibility.ids.host-numbered-stacks]
+owner = "guest"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EarlyStacks.java"
+methods = [
+    "readNotHandled",
 ]
 
 [responsibility.ids.station-around-reserved]

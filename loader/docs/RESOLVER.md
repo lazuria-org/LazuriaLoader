@@ -197,7 +197,15 @@ packet therefore also carries StationAPI's numbering, as StationAPI's own server
 sends it to its clients: one `station <registry> <entry> <raw id>` line per entry
 of each registry StationAPI syncs and marks modded. A guest renumbers its
 registries to those lines with StationAPI's client remap before the first chunk
-arrives, then compares the tables as above. On a Pitstop Pack host with
+arrives, then compares the tables as above. StationAPI's remap renumbers every
+item stack the process holds; the client builds a packet's stacks when it reads
+the packet, before it handles the lines, so the inventory sent right behind
+them was already built in the host's numbers and was moved as the guest's own:
+a rejoining guest saw its Microblocks items as other items, another set on each
+join, while the host kept and saved the right ones. **Stacks read from the host
+keep the host's numbers**: the stacks of packets read but not handled yet keep
+the numbers they were read with (`EarlyStacks`, rule
+`ids.host-numbered-stacks`). On a Pitstop Pack host with
 Microblocks, NyaLib and BuildCraft, a guest renumbers 1550 entries and joins.
 The lines leave out StationAPI's stats named `modloader:`: such a stat
 belongs to a StationAPI item and is named by the item's number, which the two

@@ -767,6 +767,12 @@ access connection.delayed-send-queue client
 access connection.lock client
   field net/minecraft/network/Connection#lock
 
+access connection.read-queue client
+  field net/minecraft/network/Connection#readQueue
+
+access client-handler.connection client
+  field net/minecraft/client/network/handler/ClientNetworkHandler#connection
+
 access entities.by-id client
   field net/minecraft/entity/Entities#ID_TO_TYPE
 
