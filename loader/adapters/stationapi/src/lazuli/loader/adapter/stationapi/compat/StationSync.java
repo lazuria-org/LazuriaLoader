@@ -1,0 +1,136 @@
+package lazuli.loader.adapter.stationapi.compat;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import lazuli.loader.spi.AdapterContext;
+
+/**
+ * StationAPI's registry numbering, played by a host's guests (loader/docs/RESOLVER.md, "Host and guest").
+ * StationAPI numbers some entries in the order mods hand them over, which two processes need not share (Microblocks'
+ * items, NyaLib's fluids), so a guest's own numbering can differ from its host's. The host's id tables carry each
+ * registry StationAPI syncs and marks modded, one {@code station <registry> <entry> <raw id>} line per entry, as
+ * StationAPI's own server sends them to its clients. A guest renumbers its registries to the host's lines with
+ * StationAPI's client remap before the first chunk arrives, so the numbers in chunks and packets name the host's
+ * entries; its own lines are then the host's, or it leaves naming the first that differs. Read through reflection:
+ * the loader does not link against StationAPI.
+ */
+public final class StationSync {
+    /** Fired on the client with the host's id tables and the game's class loader; the result is an error, or null. */
+    static final String APPLY = "hosting.host-ids";
+    /** Fired with the game's class loader; the result is this process's lines. */
+    static final String LINES = "hosting.id-lines";
+    private static final String API = "net.modificationstation.stationapi.api.";
+    private static final String PREFIX = "station ";
+
+    private StationSync() {
+    }
+
+    /** Listens for the host's id tables and for this process's lines, when StationAPI is bridged. */
+    public static void listen(AdapterContext context) {
+        context.events().on(LINES, 0, e -> e.result(lines((ClassLoader) e.arg(0))));
+        context.events().on(APPLY, 0, e -> {
+            ClassLoader loader = (ClassLoader) e.arg(1);
+            java.util.Set<String> before = new java.util.HashSet<>(java.util.Arrays.asList(lines(loader).split("\n")));
+            String error = apply(loader, (String) e.arg(0));
+            int moved = 0;
+            for (String line : lines(loader).split("\n")) {
+                moved += before.contains(line) ? 0 : 1;
+            }
+            context.diagnostics().log(lazuli.loader.spi.Severity.INFO, error != null ? error
+                    : "took the host's StationAPI numbering: " + moved + " entries renumbered");
+            e.result(error);
+        });
+    }
+
+    /** The synced, modded registries' entries as lines, sorted; empty before StationAPI has started. */
+    static String lines(ClassLoader loader) {
+        try {
+            TreeSet<String> out = new TreeSet<>();
+            for (Map.Entry<Object, Map<Object, Integer>> registry : numbering(loader).entrySet()) {
+                for (Map.Entry<Object, Integer> entry : registry.getValue().entrySet()) {
+                    out.add(PREFIX + registry.getKey() + " " + entry.getKey() + " " + entry.getValue());
+                }
+            }
+            StringBuilder text = new StringBuilder();
+            for (String line : out) {
+                text.append(line).append('\n');
+            }
+            return text.toString();
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("stationapi registries: " + error, error);
+        }
+    }
+
+    /** Renumbers this client's registries to the host's lines; null when done or when the host sent none. */
+    static String apply(ClassLoader loader, String host) {
+        try {
+            Method parse = Class.forName(API + "util.Identifier", true, loader).getMethod("tryParse", String.class);
+            Class<?> outer = Class.forName("it.unimi.dsi.fastutil.objects.Reference2ReferenceLinkedOpenHashMap", true, loader);
+            Class<?> inner = Class.forName("it.unimi.dsi.fastutil.objects.Reference2IntLinkedOpenHashMap", true, loader);
+            @SuppressWarnings("unchecked")
+            Map<Object, Object> map = (Map<Object, Object>) outer.getConstructor().newInstance();
+            for (String line : host.split("\n")) {
+                String[] part = line.split(" ");
+                if (!line.startsWith(PREFIX) || part.length != 4) {
+                    continue;
+                }
+                Object registry = parse.invoke(null, part[1]);
+                if (!map.containsKey(registry)) {
+                    map.put(registry, inner.getConstructor().newInstance());
+                }
+                @SuppressWarnings("unchecked")
+                Map<Object, Integer> entries = (Map<Object, Integer>) map.get(registry);
+                entries.put(parse.invoke(null, part[2]), Integer.valueOf(part[3]));
+            }
+            if (map.isEmpty()) {
+                return null;
+            }
+            Class<?> mode = Class.forName(API + "registry.RemappableRegistry$RemapMode", true, loader);
+            Class.forName("net.modificationstation.stationapi.impl.registry.sync.RegistrySyncManager", true, loader)
+                    .getMethod("apply", Map.class, mode).invoke(null, map, mode.getField("REMOTE").get(null));
+            return null;
+        } catch (java.lang.reflect.InvocationTargetException error) {
+            return "StationAPI could not take this host's numbering: " + error.getCause();
+        } catch (ReflectiveOperationException error) {
+            return "StationAPI could not take this host's numbering: " + error;
+        }
+    }
+
+    /** Registry id to entry id to raw id, for the registries StationAPI syncs and marks modded. */
+    private static Map<Object, Map<Object, Integer>> numbering(ClassLoader loader) throws ReflectiveOperationException {
+        Class<?> registryType = Class.forName(API + "registry.Registry", true, loader);
+        Class<?> remappable = Class.forName(API + "registry.RemappableRegistry", true, loader);
+        Class<?> holderType = Class.forName(API + "event.registry.RegistryAttributeHolder", true, loader);
+        Class<?> attribute = Class.forName(API + "event.registry.RegistryAttribute", true, loader);
+        Class<?> keyType = Class.forName(API + "registry.RegistryKey", true, loader);
+        Method holder = holderType.getMethod("get", keyType);
+        Method has = holderType.getMethod("hasAttribute", attribute);
+        Object synced = attribute.getField("SYNCED").get(null);
+        Object modded = attribute.getField("MODDED").get(null);
+        Method getId = registryType.getMethod("getId", Object.class);
+        Method getRawId = registryType.getMethod("getRawId", Object.class);
+        Object registries = Class.forName(API + "registry.Registries", true, loader).getField("REGISTRIES").get(null);
+        Map<Object, Map<Object, Integer>> out = new java.util.LinkedHashMap<>();
+        List<Object> ids = new ArrayList<>((java.util.Collection<?>) registryType.getMethod("getIds").invoke(registries));
+        for (Object registryId : ids) {
+            Object registry = registryType.getMethod("get", registryId.getClass()).invoke(registries, registryId);
+            Object attributes = registry == null ? null : holder.invoke(null, registryType.getMethod("getKey").invoke(registry));
+            if (attributes == null || !remappable.isInstance(registry) || !(Boolean) has.invoke(attributes, synced)
+                    || !(Boolean) has.invoke(attributes, modded)) {
+                continue;
+            }
+            Map<Object, Integer> entries = new java.util.LinkedHashMap<>();
+            for (Object value : (Iterable<?>) registry) {
+                Object id = getId.invoke(registry, value);
+                if (id != null) {
+                    entries.put(id, (Integer) getRawId.invoke(registry, value));
+                }
+            }
+            out.put(registryId, entries);
+        }
+        return out;
+    }
+}

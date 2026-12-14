@@ -68,7 +68,11 @@ final class GuestSync {
 
     private static void hello(ClientNetworkHandler client, DataInputStream in) throws IOException {
         String host = HostWire.readHello(in);
-        List<String> differences = Registry.differences(host, Registry.snapshot(), 8);
+        // an adapter that numbers entries itself takes the host's numbers first (StationAPI's registries)
+        Object refused = lazuli.loader.core.Hooks.fire(Registry.HOST_IDS, host, GuestSync.class.getClassLoader())
+                .result();
+        List<String> differences = refused instanceof String ? java.util.Collections.singletonList((String) refused)
+                : Registry.differences(host, Registry.snapshot(), 8);
         if (differences.isEmpty()) {
             joined = true;
             declared = null;

@@ -60,6 +60,15 @@ Its lines also ride in the host's first packet (`ids <kind> <id> <name>`), so a
 guest whose StationAPI gave a name another number leaves; class names alone
 would not tell Stone Walls' five walls apart.
 
+StationAPI numbers some entries in the order mods hand them over, which two
+processes need not share (Microblocks' items, NyaLib's fluids). The host's first
+packet therefore also carries StationAPI's numbering, as StationAPI's own server
+sends it to its clients: one `station <registry> <entry> <raw id>` line per entry
+of each registry StationAPI syncs and marks modded. A guest renumbers its
+registries to those lines with StationAPI's client remap before the first chunk
+arrives, then compares the tables as above. On a Pitstop Pack host with
+Microblocks, NyaLib and BuildCraft, a guest renumbers 1550 entries and joins.
+
 StationAPI's blocks above 255 do not fit the protocol's byte. The plan turns
 on wide ids (`ids.extend=on`, `ids.extend.storage=loader`, unless the player
 set them): the wide-ids adapter carries the full ids to guests, next to each

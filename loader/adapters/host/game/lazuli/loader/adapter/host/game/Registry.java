@@ -15,6 +15,11 @@ import net.minecraft.item.Item;
  * numbers, so a different table would silently show other blocks.
  */
 final class Registry {
+    /** Fired with the game's class loader; a listener's result is its registry's lines. */
+    static final String ID_LINES = "hosting.id-lines";
+    /** Fired on a guest with the host's tables and the game's class loader; a listener's result is an error. */
+    static final String HOST_IDS = "hosting.host-ids";
+
     private Registry() {
     }
 
@@ -35,6 +40,9 @@ final class Registry {
         table(out, "block-entity", (Map<?, ?>) Access.block_entities_by_type(null));
         // the resolver's plan when several ecosystems share the game (loader/docs/RESOLVER.md)
         out.append(System.getProperty("lazuli.loader.resolve.agreement", ""));
+        // the numbering of another registry the game's tables follow (StationAPI's), when an adapter keeps one
+        Object lines = lazuli.loader.core.Hooks.fire(ID_LINES, Registry.class.getClassLoader()).result();
+        out.append(lines instanceof String ? (String) lines : "");
         return out.toString();
     }
 

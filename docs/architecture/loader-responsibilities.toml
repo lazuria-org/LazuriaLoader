@@ -178,6 +178,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StaticAccessors.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationBlocks.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationIds.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationSync.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Webs.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/WidthSites.java",
 ]

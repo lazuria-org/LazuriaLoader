@@ -17,6 +17,7 @@ import java.util.zip.ZipOutputStream;
 import lazuli.loader.spi.AdapterContext;
 import lazuli.loader.spi.Archive;
 import lazuli.loader.spi.Diagnostics;
+import lazuli.loader.spi.EventBus;
 import lazuli.loader.spi.LoaderException;
 import lazuli.loader.spi.Mappings;
 import lazuli.loader.spi.Severity;
@@ -60,6 +61,8 @@ public final class AdapterTests {
             check(findings.contains("INFO stationapi.bridged StationAPI.jar"), "findings: " + findings);
             check(findings.contains("INFO stationapi.bridged Arda's Table [BABRIC].jar"), "findings: " + findings);
             check(findings.contains("INFO stationapi.unknown-members 1 names"), "findings: " + findings);
+            check(findings.contains("listen hosting.id-lines") && findings.contains("listen hosting.host-ids"),
+                    "the adapter keeps the host's StationAPI numbering for guests: " + findings);
             nested(host("StationAPI.jar", "abc", BABRIC_CLASS), "stationapi.names", "clientOfficial");
         } finally {
             System.clearProperty(StationApiAdapter.REPORT);
@@ -107,10 +110,18 @@ public final class AdapterTests {
                 });
         Mappings mappings = (Mappings) Proxy.newProxyInstance(Mappings.class.getClassLoader(),
                 new Class<?>[] {Mappings.class}, (proxy, method, args) -> runtime);
+        EventBus events = (EventBus) Proxy.newProxyInstance(EventBus.class.getClassLoader(),
+                new Class<?>[] {EventBus.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("on")) {
+                        findings.add("listen " + args[0]);
+                    }
+                    return null;
+                });
         return (AdapterContext) Proxy.newProxyInstance(AdapterContext.class.getClassLoader(),
                 new Class<?>[] {AdapterContext.class}, (proxy, method, args) -> {
                     switch (method.getName()) {
                         case "archives": return archives;
+                        case "events": return events;
                         case "diagnostics": return diagnostics;
                         case "mappings": return mappings;
                         default: throw new UnsupportedOperationException(method.getName());
