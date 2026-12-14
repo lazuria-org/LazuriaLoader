@@ -401,14 +401,29 @@ game's dimensions are not in StationAPI's registry, because StationAPI
 registers them where the game's start ends, and BetaTweaks' title screen runs
 the whole game loop from inside that start, so it never ends. Letting the start
 end (a host closing no screen while the game starts) then meets StationAPI's
-dimension registry already frozen at its second dimension.
+dimension registry already frozen: the loader's own record had loaded it
+before StationAPI froze its registries.
 
-Not built yet: the game's start end under BetaTweaks with StationAPI (above);
-sprites for InfSprites' indices past the game's 256 (MangoPack's mods hold 226
-classic texture binders there, left undrawn and named); the achievements
-screen (Shockah's achievement pages and InfSprites' background against
-StationAPI's pages and atlas); the first launch's reservation of classic ids neither a config file nor ID
-Resolver names (MineColony's `MineColony.properties`, Zipline's
-`mods/zipline/zipline.txt`; the last launch's record holds them from the
-second), moving a 1.2.5 number off a classic one (today a named conflict), and
-the rule table beyond mining.
+Built since: the start's end, the dimension record moved there, the access
+wideners and Fabric's start for jar-mod copies of game classes, a generator's
+chunk arrays and the air slot in StationAPI's store, and classic entries named
+by the number ID Resolver gives. The combo host with MangoPack and the 24
+Pitstop mods opens its world and its Nether and ticks at 20 per second. A guest
+with the same mods joins it, places a Pitstop block (Colored Planks, 338) and
+a MangoPack block above 255 (Twilight Forest stone brick, 1123), and a second
+guest joining after sees both. The host's record holds no number twice and
+logs no `ids.unreserved`; the StationAPI audit still finds the same 3 failing
+parts.
+
+Not built yet: sprites for InfSprites' indices past the game's 256 (MangoPack's
+mods hold 226 classic texture binders there, left undrawn and named); the
+achievements screen (Shockah's achievement pages and InfSprites' background
+against StationAPI's pages and atlas; with Portal Gun's achievements on, a
+guest stops in `ModLoader.AddAchievementDesc`); a classic entry replacing
+another's number (Better Than Wolves' items over their blocks' items) stays
+unnamed in StationAPI's registries; the first launch's reservation of classic
+ids neither a config file nor ID Resolver names (MineColony's
+`MineColony.properties`, Zipline's `mods/zipline/zipline.txt`, MangoPack's
+fixed-config blocks 850-858 and 31200-31202 on a guest's first launch; the
+last launch's record holds them from the second), moving a 1.2.5 number off a
+classic one (today a named conflict), and the rule table beyond mining.
