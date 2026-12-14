@@ -922,3 +922,18 @@ access particle.sprite client
 
 access world-renderer.textures client
   field net/minecraft/client/render/world/WorldRenderer#textureManager
+
+# Forge 1.2.5's SoundManager.getSoundsPool: the sound engine's pool of sounds, which a mod adds its own to, private
+# on Beta (bridge125 api/era/SoundPools)
+access sound-engine.sounds client
+  field net/minecraft/client/sound/SoundEngine#sounds
+
+# A mod armor material's protection, which a 1.2.5 armor item built with it takes, final on Beta (bridge125
+# api/era/ArmorTiers)
+access armor.protection client
+  field net/minecraft/item/ArmorItem#protection
+
+# Whether the tesselator is drawing, for a 1.2.5 texture switch that draws what it holds first (bridge125
+# api/era/RenderContexts)
+access tesselator.tesselating client
+  field net/minecraft/client/render/vertex/Tesselator#tesselating

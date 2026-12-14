@@ -37,6 +37,14 @@ public abstract class BaseMod implements lazuli.loader.adapter.bridge125.api.fml
     public void serverDisconnect() {
     }
 
+    /**
+     * Asked once after the mods' {@code modsLoaded}, as the game's textures load, to add its animated textures
+     * ({@code ModLoader.addAnimation}). ModLoader asks again when the texture pack changes; Beta's texture pack
+     * screen does not ask the mods.
+     */
+    public void registerAnimation(net.minecraft.client.Minecraft game) {
+    }
+
     /** Told of a key the mod bound with {@code ModLoader.registerKey} going down, or held when it repeats. */
     public void keyboardEvent(net.minecraft.client.options.KeyBinding binding) {
     }

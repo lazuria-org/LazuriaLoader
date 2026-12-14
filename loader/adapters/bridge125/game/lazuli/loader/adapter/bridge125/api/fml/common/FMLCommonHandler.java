@@ -31,6 +31,31 @@ public class FMLCommonHandler {
         ticks.add(handler);
     }
 
+    private final List<IWorldGenerator> generators = new CopyOnWriteArrayList<>();
+
+    /** A generator told of each chunk Beta populates, after the ModLoader mods' ({@link #generateWorld}). */
+    public void registerWorldGenerator(IWorldGenerator generator) {
+        generators.add(generator);
+    }
+
+    /**
+     * The bridge's: Beta populated chunk {@code chunkX chunkZ} ({@code api/Callbacks.populate}). Each generator, in
+     * registration order, with one random FML seeds from the world's seed and the chunk: two numbers of the seed,
+     * each shifted right by 3, times the chunk's coordinates, mixed with the seed.
+     */
+    public void generateWorld(Object world, long seed, int chunkX, int chunkZ, Object generator, Object source) {
+        if (generators.isEmpty()) {
+            return;
+        }
+        java.util.Random random = new java.util.Random(seed);
+        long xSeed = random.nextLong() >> 3;
+        long zSeed = random.nextLong() >> 3;
+        random.setSeed(xSeed * chunkX + zSeed * chunkZ ^ seed);
+        for (IWorldGenerator each : generators) {
+            each.generate(random, chunkX, chunkZ, world, generator, source);
+        }
+    }
+
     /** The bridge's: one game tick with a world open ({@code api/Callbacks.tick}). */
     public void gameTick(Object screen, Object world) {
         if (world != null && world == loading) {

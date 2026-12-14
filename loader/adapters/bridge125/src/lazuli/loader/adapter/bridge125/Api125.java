@@ -21,6 +21,7 @@ final class Api125 {
             api.put(type, ROOT + type);
         }
         api.put(Fml.PACKAGE + "common/ReflectionHelper", ROOT + "fml/common/PrivateFields");
+        api.put("forge/EnumHelper", ROOT + "forge/Enums");
         EXACT = Collections.unmodifiableMap(api);
     }
 

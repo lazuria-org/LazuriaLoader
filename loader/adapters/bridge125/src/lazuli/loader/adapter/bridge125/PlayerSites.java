@@ -25,7 +25,8 @@ import org.objectweb.asm.Opcodes;
  *   <li>{@code PlayerInventory.getArmorProtection()} first asks {@code Armors.display}: the armor points
  *       Forge shows for such a player;
  *   <li>{@code PlayerRenderer.bindTexture} reads the armor texture names from {@code Armors.variants},
- *       Beta's five and those ModLoader's {@code addArmor} added.
+ *       Beta's five and those ModLoader's {@code addArmor} added, and binds the file {@code Armors.texture}
+ *       answers: a Forge {@code IArmorTextureProvider} piece's own.
  * </ul>
  */
 final class PlayerSites implements ClassTransform {
@@ -156,9 +157,28 @@ final class PlayerSites implements ClassTransform {
         };
     }
 
-    /** Each read of {@code PlayerRenderer.ARMOR_VARIANTS} becomes {@code Armors.variants()}. */
+    /**
+     * Each read of {@code PlayerRenderer.ARMOR_VARIANTS} becomes {@code Armors.variants()}, and the armor texture
+     * bound goes through {@code Armors.texture(path, player, slot)} (a Forge {@code IArmorTextureProvider}'s file).
+     */
     private MethodVisitor armorVariants(MethodVisitor next) {
         return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String n, String d, boolean itf) {
+                if (opcode == Opcodes.INVOKEVIRTUAL && d.equals("(Ljava/lang/String;)V")) { // its one bind
+                    super.visitVarInsn(Opcodes.ALOAD, 1);
+                    super.visitVarInsn(Opcodes.ILOAD, 2);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Armors", "texture",
+                            "(Ljava/lang/String;L" + player + ";I)Ljava/lang/String;", false);
+                }
+                super.visitMethodInsn(opcode, owner, n, d, itf);
+            }
+
+            @Override
+            public void visitMaxs(int stackSize, int locals) {
+                super.visitMaxs(stackSize + 2, locals);
+            }
+
             @Override
             public void visitFieldInsn(int opcode, String owner, String n, String d) {
                 if (opcode == Opcodes.GETSTATIC && owner.equals(renderer) && n.equals(variants)) {

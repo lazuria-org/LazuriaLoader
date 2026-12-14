@@ -25,6 +25,32 @@ public final class MinecraftForgeClient {
         HIGHLIGHT_HANDLERS.add(handler);
     }
 
+    /**
+     * A sound handler: Beta loaded its sounds before the mods load, so the handler hears
+     * {@code onLoadSoundSettings} at once and adds its sounds to the pool Beta plays from. The bridge asks
+     * none of the play methods: a handler whose class answers one itself (not {@code SoundHandlerAdaptor}'s
+     * answer, the sound as asked) stops the game, naming it, as it would play differently.
+     */
+    public static void registerSoundHandler(ISoundHandler handler) {
+        for (java.lang.reflect.Method method : ISoundHandler.class.getMethods()) {
+            Class<?> answers;
+            try {
+                answers = handler.getClass().getMethod(method.getName(), method.getParameterTypes()).getDeclaringClass();
+            } catch (NoSuchMethodException error) {
+                throw new IllegalStateException(error);
+            }
+            boolean plays = method.getName().startsWith("onPlay") || method.getName().equals("onSetupAudio");
+            if (plays && answers != lazuli.loader.adapter.bridge125.api.forge.adaptors.SoundHandlerAdaptor.class) {
+                throw new IllegalStateException("1.2.5 bridge: the sound handler " + handler.getClass().getName()
+                        + " answers " + method.getName() + ", which the 1.2.5 bridge does not ask yet");
+            }
+        }
+        net.minecraft.client.Minecraft game = ModLoader.getMinecraftInstance();
+        if (game != null && game.soundEngine != null) {
+            handler.onLoadSoundSettings(game.soundEngine);
+        }
+    }
+
     /** The highlight handlers, in the order they were registered. */
     public static List<IHighlightHandler> highlightHandlers() {
         return HIGHLIGHT_HANDLERS;
@@ -55,9 +81,19 @@ public final class MinecraftForgeClient {
         return ItemModels.of(stack, type);
     }
 
-    /** Binds the terrain again. */
+    /** Binds the terrain again, ending a render context {@link #bindTexture(String, int)} began. */
     public static void unbindTexture() {
-        Textures.bind(Textures.TERRAIN);
+        lazuli.loader.adapter.bridge125.api.era.RenderContexts.unbind();
+    }
+
+    /** Draws on from the file and subid's render context ({@code api/era/RenderContexts}). */
+    public static void bindTexture(String file, int subid) {
+        lazuli.loader.adapter.bridge125.api.era.RenderContexts.bind(file, subid);
+    }
+
+    /** A handler told before and after the blocks of a file and subid are drawn. */
+    public static void registerRenderContextHandler(String file, int subid, IRenderContextHandler handler) {
+        lazuli.loader.adapter.bridge125.api.era.RenderContexts.register(file, subid, handler);
     }
 
     /**

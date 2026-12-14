@@ -42,6 +42,18 @@ public final class Armors {
     }
 
     /**
+     * The texture Beta's player renderer binds for the armor in {@code slot} (3 the helmet, 0 the boots): the file
+     * a Forge {@code IArmorTextureProvider} piece answers, else Beta's {@code path}.
+     */
+    public static String texture(String path, PlayerEntity player, int slot) {
+        ItemStack worn = player.inventory.getArmor(3 - slot);
+        Item item = worn == null ? null : worn.getItem();
+        return item instanceof lazuli.loader.adapter.bridge125.api.forge.IArmorTextureProvider
+                ? ((lazuli.loader.adapter.bridge125.api.forge.IArmorTextureProvider) item).getArmorTextureFile(worn)
+                : path;
+    }
+
+    /**
      * ModLoader's {@code addArmor(name)}: the sprite index of the armor drawn from {@code /armor/<name>_1.png}
      * and {@code _2.png}, added after Beta's five when new.
      */

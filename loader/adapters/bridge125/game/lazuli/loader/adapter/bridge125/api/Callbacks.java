@@ -35,10 +35,17 @@ public final class Callbacks {
         }
     }
 
-    /** After the mods' {@code modsLoaded}: their blocks' and items' own texture files are loaded. */
+    /**
+     * After the mods' {@code modsLoaded}: their blocks' and items' own texture files are loaded, and each mod's
+     * {@code registerAnimation} adds its animated textures.
+     */
     public static void textures() {
-        if (ModLoader.getMinecraftInstance() != null) {
+        Minecraft game = ModLoader.getMinecraftInstance();
+        if (game != null) {
             lazuli.loader.adapter.bridge125.api.era.Textures.preload();
+            for (BaseMod mod : Mods.LOADED) {
+                mod.registerAnimation(game);
+            }
         }
     }
 
@@ -137,6 +144,8 @@ public final class Callbacks {
                 mod.generateSurface(at, random, chunkX << 4, chunkZ << 4);
             }
         }
+        lazuli.loader.adapter.bridge125.api.fml.common.FMLCommonHandler.instance().generateWorld(at, at.getSeed(),
+                chunkX, chunkZ, generator, at.chunkSource);
     }
 
     /** A player picked an item up ({@code ForgeEvents.pickedUp}): each mod's {@code onItemPickup}. */

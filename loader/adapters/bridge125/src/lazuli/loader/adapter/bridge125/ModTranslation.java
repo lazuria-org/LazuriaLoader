@@ -36,7 +36,7 @@ public final class ModTranslation {
      * {@code serverConnect} and {@code serverDisconnect} are called on a guest of a Lazuli host.)
      */
     static final Set<String> UNBRIDGED_CALLBACKS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "onTickInGUI", "registerAnimation")));
+            "onTickInGUI")));
 
     /** The translated entries, the archive's 1.2.5 mod classes, and the problems that refuse it. */
     public static final class Result {

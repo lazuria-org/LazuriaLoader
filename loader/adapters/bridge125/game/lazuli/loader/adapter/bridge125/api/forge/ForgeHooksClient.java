@@ -19,6 +19,16 @@ public final class ForgeHooksClient {
         return o instanceof ITextureProvider ? ((ITextureProvider) o).getTextureFile() : fallback;
     }
 
+    /** Before a block a mod draws itself: a block of its own file switches to it ({@code api/era/RenderContexts}). */
+    public static void beforeBlockRender(Block block, net.minecraft.client.render.block.BlockRenderer renderer) {
+        lazuli.loader.adapter.bridge125.api.era.RenderContexts.beforeBlock(block);
+    }
+
+    /** After such a block: back to the terrain. */
+    public static void afterBlockRender(Block block, net.minecraft.client.render.block.BlockRenderer renderer) {
+        lazuli.loader.adapter.bridge125.api.era.RenderContexts.afterBlock(block);
+    }
+
     /** Binds the file a block, item or texture provider draws from; anything else leaves the binding. */
     public static void overrideTexture(Object o) {
         if (o instanceof Block || o instanceof Item || o instanceof ITextureProvider) {
