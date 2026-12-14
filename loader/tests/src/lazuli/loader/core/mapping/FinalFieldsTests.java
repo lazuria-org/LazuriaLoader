@@ -66,6 +66,19 @@ public final class FinalFieldsTests {
                 "Class.getPackage is redirected");
     }
 
+    /** On a JDK without {@code Unsafe.defineAnonymousClass} (17 and later) the class is defined hidden. */
+    public static void testAnAnonymousClassIsDefinedWithoutTheRemovedUnsafeMethod() throws Exception {
+        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
+        writer.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "lazuli/loader/core/mapping/Anonymous", null, "java/lang/Object", null);
+        writer.visitEnd();
+        Field theUnsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        theUnsafe.setAccessible(true);
+        Class<?> made = ReflectNames.defineAnonymousClass(theUnsafe.get(null), FinalFieldsTests.class,
+                writer.toByteArray(), null);
+        check(made.getName().startsWith("lazuli.loader.core.mapping.Anonymous"), "defined " + made.getName());
+    }
+
     private static void check(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);

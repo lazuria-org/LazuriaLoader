@@ -145,8 +145,13 @@ public final class ReflectNames {
         if (Hooks.booted() && Hooks.mappings() instanceof RuntimeMappings) {
             runtime = ((RuntimeMappings) Hooks.mappings()).remapClass(FROM, bytes);
         }
-        Method define = unsafe.getClass().getMethod("defineAnonymousClass", Class.class, byte[].class, Object[].class);
         try {
+            Method define;
+            try {
+                define = unsafe.getClass().getMethod("defineAnonymousClass", Class.class, byte[].class, Object[].class);
+            } catch (NoSuchMethodException removed) {
+                return hidden(host, runtime, patches);
+            }
             return (Class<?>) define.invoke(unsafe, host, runtime, patches);
         } catch (java.lang.reflect.InvocationTargetException error) {
             Throwable cause = error.getCause();
@@ -158,6 +163,32 @@ public final class ReflectNames {
             }
             throw error;
         }
+    }
+
+    /**
+     * Java 17 removed {@code Unsafe.defineAnonymousClass}; its successor is a hidden class defined
+     * through a lookup in the host, a nestmate so it reaches the host's private members as an anonymous
+     * class did. Constant pool patches have no successor: a call that gives one fails.
+     */
+    private static Class<?> hidden(Class<?> host, byte[] bytes, Object[] patches) throws ReflectiveOperationException {
+        for (int i = 0; patches != null && i < patches.length; i++) {
+            if (patches[i] != null) {
+                throw new UnsupportedOperationException("defineAnonymousClass with constant pool patches on Java 17");
+            }
+        }
+        Class<?> lookupType = java.lang.invoke.MethodHandles.Lookup.class;
+        Object lookup = java.lang.invoke.MethodHandles.class.getMethod("privateLookupIn", Class.class, lookupType)
+                .invoke(null, host, java.lang.invoke.MethodHandles.lookup());
+        Class<?> option = Class.forName("java.lang.invoke.MethodHandles$Lookup$ClassOption");
+        Object options = java.lang.reflect.Array.newInstance(option, 1);
+        for (Object constant : option.getEnumConstants()) {
+            if (constant.toString().equals("NESTMATE")) {
+                java.lang.reflect.Array.set(options, 0, constant);
+            }
+        }
+        Object defined = lookupType.getMethod("defineHiddenClass", byte[].class, boolean.class, options.getClass())
+                .invoke(lookup, bytes, true, options);
+        return (Class<?>) lookupType.getMethod("lookupClass").invoke(defined);
     }
 
     /** The official binary name of a runtime class name, or the name unchanged. */
