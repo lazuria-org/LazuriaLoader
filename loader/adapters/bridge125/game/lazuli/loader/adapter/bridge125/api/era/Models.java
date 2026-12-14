@@ -25,10 +25,28 @@ public final class Models {
 
     /** A new render type, drawn by {@code mod}; {@code item3d} draws its item as a block. */
     public static int take(BaseMod mod, boolean item3d) {
-        int id = next++;
+        int id = sharedType();
         OWNERS.put(id, mod);
         ITEM_3D.put(id, item3d);
         return id;
+    }
+
+    /**
+     * The next type: with the player's Beta ModLoader in the game (MangoPack's), from its counter too, since both
+     * count from 1000 and Beta's draws its own mods' types first; else from the bridge's own.
+     */
+    private static int sharedType() {
+        try {
+            java.lang.reflect.Field beta = Class.forName("ModLoader", false, Models.class.getClassLoader())
+                    .getDeclaredField("nextBlockModelID");
+            beta.setAccessible(true);
+            int id = Math.max(beta.getInt(null), next);
+            beta.setInt(null, id + 1);
+            next = id + 1;
+            return id;
+        } catch (ReflectiveOperationException | LinkageError absent) {
+            return next++;
+        }
     }
 
     /** {@code ModLoader.renderWorldBlock}: whether the type's mod drew anything. */
