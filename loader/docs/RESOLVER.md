@@ -704,11 +704,24 @@ start, and MangoPack's NetherCraft Hell biome needs ModLoader started) and
 Translated Legacy (its button label code cuts BetaTweaks' title screen
 buttons). Good Clumps no longer needs parking (class ownership, above).
 
-Not built yet: sprites for InfSprites' indices past the game's 256
-(MangoPack's mods hold 226 classic texture binders there, left undrawn and
-named); the achievements screen (Shockah's achievement pages and InfSprites'
-background against StationAPI's pages and atlas; with Portal Gun's
-achievements on, a guest stops in `ModLoader.AddAchievementDesc`); Better Than
-Wolves items that replace their own blocks' items, unnamed; moving a 1.2.5
-number off a classic one (today a named conflict), and the rule table beyond
-mining.
+Built since: the Mango Tweaks grid read and a flat config file's claim, the
+read queue's lock for early stacks, the achievements screen's owner and the
+classic sprites past 255. On a fresh full combo host with Starter Kit, a guest
+holding the kit's items and a filled inventory (36 slots: classic, MangoPack,
+StationAPI and 1.2.5 items, picked up standing still without Good Clumps) gets
+them back on a rejoin and after a host restart, and the host logs no item
+stack without StationAPI's name: the four on each player load were Mango
+Tweaks' empty crafting grid slots, read as empty stacks. Better Than Wolves'
+own block items (its omni slab, companion cube, unfired pottery, planter and
+vase, on their blocks' numbers) save under their names (`modloader:item_246`)
+and a stack of one of each survives a rejoin and a host restart. A guest opens
+the achievements screen (MangoPack's, with five StationAPI pages joined) and
+keeps it open; with Portal Gun's achievements on (`haveAchievements=1`) the
+mod stops in `ModLoader.AddAchievementDesc` on its own, as with MangoPack
+alone: it never makes its `portal_hepKill` achievement, and the pack ships it
+off. The classic binders past index 255 are added with atlas sprites of their
+own numbers (no `textures.owner` line on a host or a guest); a headless guest
+does not check their pixels.
+
+Not built yet: moving a 1.2.5 number off a classic one (today a named
+conflict), and the rule table beyond mining.
