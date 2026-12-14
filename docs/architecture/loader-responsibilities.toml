@@ -768,6 +768,13 @@ methods = [
     "link",
 ]
 
+[responsibility.start.registries-open]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java"
+methods = [
+    "openRegistries",
+]
+
 [responsibility.start.text-renderer]
 owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java"

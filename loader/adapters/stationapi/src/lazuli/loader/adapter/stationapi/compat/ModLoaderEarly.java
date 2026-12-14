@@ -37,6 +37,7 @@ public final class ModLoaderEarly {
         Method init = modLoader.getDeclaredMethod("init");
         init.setAccessible(true);
         init.invoke(null);
+        openRegistries(minecraft);
         ClassicEntries.name(minecraft.getClass().getClassLoader());
         ClassicBlockItems.link(minecraft.getClass().getClassLoader());
         try {
@@ -44,6 +45,15 @@ public final class ModLoaderEarly {
         } catch (java.io.IOException error) {
             throw new IllegalStateException("resolver-ids: " + error, error);
         }
+    }
+
+    /**
+     * Tells the other adapters StationAPI's registries still take entries ({@code registries.open}): the 1.2.5
+     * bridge starts its mods here, as ModLoader's, where it would start them after the freeze.
+     */
+    private static void openRegistries(Object minecraft) throws ReflectiveOperationException {
+        Class.forName("lazuli.loader.core.Hooks", true, minecraft.getClass().getClassLoader())
+                .getMethod("fire", String.class, Object[].class).invoke(null, "registries.open", new Object[] {minecraft});
     }
 
     /**

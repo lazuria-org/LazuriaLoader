@@ -30,6 +30,8 @@ import lazuli.loader.spi.Side;
 public final class Bridge125Adapter implements Adapter {
     /** The 1.2.5 Calamus gen2 file the build packs into the loader archive. */
     static final String TINY = "lazuli/bridge125/calamus-1.2.5.tiny";
+    /** Fired by the stationapi adapter where ModLoader starts, while StationAPI's registries still take entries. */
+    static final String REGISTRIES_OPEN = "registries.open";
 
     @Override
     public String id() {
@@ -126,13 +128,21 @@ public final class Bridge125Adapter implements Adapter {
         }
         GamePatches.register(context);
         List<String> holders = new ArrayList<>(content);
-        context.events().on(Lifecycle.INIT, 0, e -> {
-            new GameCall(context, "lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields").call("table", fields);
-            new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.ForgeMethods").call("table",
-                    new ArrayList<>(methods));
-            start(context, "content", holders);
-            start(context, "load", mods);
-        });
+        boolean[] begun = {false};
+        lazuli.loader.spi.EventBus.Listener begin = e -> {
+            if (!begun[0]) {
+                begun[0] = true;
+                new GameCall(context, "lazuli.loader.adapter.bridge125.api.fml.common.PrivateFields").call("table",
+                        fields);
+                new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.ForgeMethods").call("table",
+                        new ArrayList<>(methods));
+                start(context, "content", holders);
+                start(context, "load", mods);
+            }
+        };
+        context.events().on(Lifecycle.INIT, 0, begin);
+        // with StationAPI, where ModLoader starts before StationAPI freezes its registries (registries.open)
+        context.events().on(REGISTRIES_OPEN, 0, begin);
         GameCall callbacks = new GameCall(context, "lazuli.loader.adapter.bridge125.api.Callbacks");
         context.events().on(Lifecycle.POST_INIT, 0, e -> {
             start(context, "loaded", mods);
