@@ -140,6 +140,22 @@ public final class Worlds {
         return (java.io.File) lazuli.loader.hooks.b173.Access.game_dir(game);
     }
 
+    /**
+     * 1.2.5's static {@code Minecraft.getMinecraftDir()}: the game's folder. A class the bridge moved under
+     * {@code era125/}, as it shares a classic mod's class names, gets the folder {@code era125} in it, so its
+     * own files are not the classic namesake's (BuildCraft 1.2.5 and MangoPack's BuildCraft both keep
+     * {@code buildcraft/config/buildcraft.cfg}, both RedPowers {@code config/redpower.cfg}).
+     */
+    public static java.io.File runDirectory() {
+        java.io.File dir = gameDir(lazuli.loader.adapter.bridge125.api.ModLoader.getMinecraftInstance());
+        if (!new Throwable().getStackTrace()[1].getClassName().startsWith("era125.")) {
+            return dir;
+        }
+        java.io.File own = new java.io.File(dir, "era125");
+        own.mkdirs();
+        return own;
+    }
+
     public static int centerX(net.minecraft.util.math.ChunkPos chunk) {
         return (chunk.x << 4) + 8;
     }

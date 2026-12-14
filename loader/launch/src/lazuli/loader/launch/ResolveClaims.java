@@ -67,8 +67,11 @@ final class ResolveClaims {
     static ResolveClaims read(Path gameDir, boolean idResolver) throws IOException {
         ResolveClaims out = new ResolveClaims();
         out.idResolver(gameDir.resolve(ID_RESOLVER));
-        Path config = gameDir.resolve("config");
-        if (Files.isDirectory(config)) {
+        // config/, and era125/: the folder of the 1.2.5 archives moved off a classic mod's class names
+        for (Path config : new Path[] {gameDir.resolve("config"), gameDir.resolve("era125")}) {
+            if (!Files.isDirectory(config)) {
+                continue;
+            }
             List<Path> files;
             try (Stream<Path> walk = Files.walk(config, java.nio.file.FileVisitOption.FOLLOW_LINKS)) {
                 files = walk.filter(Files::isRegularFile).sorted().collect(Collectors.toList());

@@ -371,7 +371,12 @@ name (`JarModAdapter`). Each moved archive is logged
 (`classes.era125-namespace: <archive> moves its classes under era125/`), and a
 1.2.5 mod's registry owner carries the moved name
 (`bridge-1.2.5:era125.mod_BuildCraftCore`). Without a collision nothing moves
-(`Namespace125`).
+(`Namespace125`). A moved class that asks for the game's folder
+(`Minecraft.getMinecraftDir()`) gets `era125/` in it, so its files are not its
+classic namesake's: both BuildCraft builds keep
+`buildcraft/config/buildcraft.cfg`, both RedPowers `config/redpower.cfg`. The
+resolver reads the Forge configuration files under `era125/` as it reads
+`config/` (classic id sources, above).
 
 A JarModAgent mod's own classes look the game up as a jar-mod does, in
 official names and through `Thread.target` (FrontViewMod's `getMC`). When the

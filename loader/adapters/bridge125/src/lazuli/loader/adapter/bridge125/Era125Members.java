@@ -122,6 +122,8 @@ final class Era125Members {
         REDIRECTS.put("adl.c(Labs;)V", "Packets.send");
         // Packet.addIdClassMapping: a packet number a classic mod holds stays its (api/era/Packets)
         REDIRECTS.put("abs.a(IZZLjava/lang/Class;)V", "Packets.register");
+        // Minecraft.getMinecraftDir: a class moved under era125/ keeps its files apart (api/era/Worlds)
+        REDIRECTS.put("net/minecraft/client/Minecraft.b()Ljava/io/File;", "Worlds.runDirectory");
         VanillaMembers.into(REDIRECTS);
         String[] hooks = {
             // Block
