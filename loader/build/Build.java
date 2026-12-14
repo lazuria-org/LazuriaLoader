@@ -143,7 +143,7 @@ public final class Build {
         // the 1.2.5 bridge: its adapter and its game-linked ModLoader API (classes/bridge125-game-NS.jar)
         Path bridge = compile("bridge125", cp(asm, spi, mlCommon), "loader/adapters/bridge125/src");
         Map<String, byte[]> bridgeGame = gameHalf("bridge125-game", "loader/adapters/bridge125/game", tools, cp(asm,
-                spi, core, hooks, named.get("client")), named.get("client"));
+                spi, core, hooks, named.get("client"), dep("lwjgl")), named.get("client"));
         List<Path> testPath = cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient,
                 hostSpi, worldKit, stationLaunch, stationApi, bridge);
         testPath.add(compile("tests", testPath, "loader/tests/src"));

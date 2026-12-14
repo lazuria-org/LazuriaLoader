@@ -1,0 +1,263 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.lang.reflect.Array;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+
+/**
+ * 1.2.5 members of game classes Beta also has, redirected to the bridge's helpers, Forge hooks that
+ * Beta's patched code calls, and 1.2.5's model part, on the official Beta client with stand-in mod
+ * classes written as bytecode in the 1.2.5 client's names.
+ */
+public final class Era125HookTests {
+    private Era125HookTests() {
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    public static void testRedirectsSharedClassMembers() throws Exception {
+        ModTranslation.Result result = translate(hookUser());
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        Set<String> calls = new TreeSet<>();
+        Set<String> built = new TreeSet<>();
+        for (MethodNode m : Bridge125Tests.fullNode(result.entries.get("HookUser.class")).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.contains("bridge125/api/")) {
+                    MethodInsnNode call = (MethodInsnNode) insn;
+                    calls.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+                } else if (insn instanceof TypeInsnNode && insn.getOpcode() == Opcodes.NEW) {
+                    built.add(((TypeInsnNode) insn).desc);
+                }
+            }
+        }
+        check(calls.equals(new TreeSet<>(Arrays.asList("Blocks.solidOnSide", "Blocks.tileEntity",
+                "BlockEntities.viewers", "BlockEntities.forgetBlock", "BlockEntities.findNeighbours", "ModelPiece.<init>",
+                "Pieces.setTextureSize", "Pieces.addBox"))), "the 1.2.5 members go to the bridge: " + calls);
+        check(built.equals(Collections.singleton(Era125Members.PIECE)), "a 1.2.5 model part is the bridge's: " + built);
+        ClassLoader game = Bridge125Tests.client(result.entries);
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        Class<?> block = beta.type("C_81592558");
+        Object stone = beta.staticField("C_81592558", "f_38442324");
+        Object glass = beta.staticField("C_81592558", "f_32420701");
+        Class<?> blocks = game.loadClass("lazuli.loader.adapter.bridge125.api.era.Blocks");
+        Method normal = blocks.getMethod("solidOnSideSuper", block, beta.type("C_64041439"), int.class, int.class,
+                int.class, int.class);
+        check((Boolean) normal.invoke(null, stone, null, 0, 0, 0, 1) && !(Boolean) normal.invoke(null, glass, null, 0, 0,
+                0, 1), "Forge's default: stone is a normal cube, glass is not");
+        Class<?> user = game.loadClass("HookUser");
+        Object chest = game.loadClass("MetaChest").getConstructor(int.class).newInstance(201);
+        Object tile = user.getMethod("tile", block).invoke(null, chest);
+        check(tile.getClass().getName().equals("MetaTile") && tile.getClass().getField("meta").getInt(tile) == 3,
+                "getTileEntity(3) reaches the block's getBlockEntity(metadata)");
+        check(user.getMethod("tile", block).invoke(null, stone) == null, "a block without block entity makes none");
+        Object box = beta.type("C_51369719").getConstructor().newInstance();
+        check((Integer) user.getMethod("viewers", box.getClass()).invoke(null, box) == 0, "no viewers on Beta");
+        user.getMethod("forget", box.getClass()).invoke(null, box);
+        Object piece = user.getMethod("part").invoke(null);
+        check(piece.getClass().getName().endsWith("api.era.ModelPiece"), "the part is the bridge's: " + piece);
+    }
+
+    public static void testCallsForgeHooksFromBetasCode() throws Exception {
+        ModTranslation.Result result = translate(hookUser());
+        check(result.problems.isEmpty(), "getBlockEntity(metadata) and onItemUseFirst are called: " + result.problems);
+        ClassLoader game = Bridge125Tests.client(result.entries);
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        beta.staticField("C_81592558", "f_44428008");
+        Object item = game.loadClass("FirstItem").getConstructor(int.class).newInstance(3400);
+        Object stack = beta.type("C_88708284").getConstructor(beta.type("C_98888256")).newInstance(item);
+        String interaction = Bridge125Tests.mappings("clientOfficial").mapClass("intermediary",
+                "net/minecraft/unmapped/C_34267874");
+        boolean asks = false;
+        for (MethodNode m : Bridge125Tests.fullNode(new ForgeSites(Bridge125Tests.mappings("clientOfficial")).transform(
+                interaction, Bridge125Tests.game("clientOfficial").get(interaction))).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                asks |= insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("useFirst");
+            }
+        }
+        check(asks, "Beta's useBlock asks the bridge first");
+        Method useFirst = game.loadClass("lazuli.loader.adapter.bridge125.api.era.Items").getMethod("useFirst",
+                beta.type("C_88708284"), beta.type("C_40996800"), beta.type("C_64041439"), int.class, int.class,
+                int.class, int.class);
+        check((Boolean) useFirst.invoke(null, stack, null, null, 1, 2, 3, 4), "the helper calls the override");
+        Object manager = beta.type("C_54765678").getDeclaredConstructors()[0].newInstance((Object) null);
+        Method use = beta.method("C_34267874", "m_10759796", "(Lnet/minecraft/unmapped/C_40996800;Lnet/minecraft/"
+                + "unmapped/C_64041439;Lnet/minecraft/unmapped/C_88708284;IIII)Z");
+        check((Boolean) use.invoke(manager, null, null, stack, 1, 2, 3, 4), "the item's onItemUseFirst answers first");
+        check(game.loadClass("FirstItem").getField("side").getInt(null) == 4, "with the clicked side");
+        boolean placed = false;
+        String container = Bridge125Tests.mappings("clientOfficial").mapClass("intermediary",
+                "net/minecraft/unmapped/C_73452336");
+        byte[] patched = new ForgeSites(Bridge125Tests.mappings("clientOfficial")).transform(container,
+                Bridge125Tests.game("clientOfficial").get(container));
+        for (MethodNode m : Bridge125Tests.fullNode(patched).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                placed |= insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("placed");
+            }
+        }
+        check(placed, "Beta's onAdded makes the block entity through the bridge");
+        Object chest = game.loadClass("MetaChest").getConstructor(int.class).newInstance(202);
+        Class<?> containerType = beta.type("C_73452336");
+        Object tile = game.loadClass("lazuli.loader.adapter.bridge125.api.era.Blocks").getMethod("blockEntity",
+                containerType, int.class).invoke(null, chest, 5);
+        check(tile.getClass().getField("meta").getInt(tile) == 5, "a block entity for metadata 5");
+        check(Array.getLength(beta.staticField("C_81592558", "f_44428008")) == 256, "Beta's block table");
+    }
+
+    private static ModTranslation.Result translate(SortedMap<String, byte[]> classes) throws Exception {
+        return ModTranslation.translate(classes, Collections.<String>emptyList(), Bridge125Tests.tiny(),
+                "clientOfficial", Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get);
+    }
+
+    /**
+     * {@code MetaTile} (a TileEntity with its {@code meta}), {@code MetaChest} (a BlockContainer whose
+     * {@code getBlockEntity(metadata)} makes one), {@code FirstItem} (an item whose
+     * {@code onItemUseFirst} keeps the side in {@code side} and answers true) and {@code HookUser},
+     * which calls the 1.2.5 members.
+     */
+    private static SortedMap<String, byte[]> hookUser() {
+        SortedMap<String, byte[]> out = new TreeMap<>();
+        ClassWriter tile = writer("MetaTile", "kw");
+        tile.visitField(Opcodes.ACC_PUBLIC, "meta", "I", null, null).visitEnd();
+        constructor(tile, "kw", "()V");
+        out.put("MetaTile.class", tile.toByteArray());
+        ClassWriter chest = writer("MetaChest", "agy");
+        MethodVisitor init = chest.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(I)V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitVarInsn(Opcodes.ILOAD, 1);
+        init.visitFieldInsn(Opcodes.GETSTATIC, "acn", "e", "Lacn;");
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "agy", "<init>", "(ILacn;)V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        for (int meta = 0; meta < 2; meta++) {
+            MethodVisitor make = chest.visitMethod(Opcodes.ACC_PUBLIC, meta == 0 ? "u_" : "getBlockEntity",
+                    meta == 0 ? "()Lkw;" : "(I)Lkw;", null, null);
+            make.visitCode();
+            make.visitTypeInsn(Opcodes.NEW, "MetaTile");
+            make.visitInsn(Opcodes.DUP);
+            make.visitMethodInsn(Opcodes.INVOKESPECIAL, "MetaTile", "<init>", "()V", false);
+            make.visitInsn(Opcodes.DUP);
+            make.visitVarInsn(meta == 0 ? Opcodes.BIPUSH : Opcodes.ILOAD, meta == 0 ? -1 : 1);
+            make.visitFieldInsn(Opcodes.PUTFIELD, "MetaTile", "meta", "I");
+            make.visitInsn(Opcodes.ARETURN);
+            make.visitMaxs(0, 0);
+            make.visitEnd();
+        }
+        out.put("MetaChest.class", chest.toByteArray());
+        ClassWriter item = writer("FirstItem", "yr");
+        item.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "side", "I", null, null).visitEnd();
+        MethodVisitor itemInit = item.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(I)V", null, null);
+        itemInit.visitCode();
+        itemInit.visitVarInsn(Opcodes.ALOAD, 0);
+        itemInit.visitVarInsn(Opcodes.ILOAD, 1);
+        itemInit.visitMethodInsn(Opcodes.INVOKESPECIAL, "yr", "<init>", "(I)V", false);
+        itemInit.visitInsn(Opcodes.RETURN);
+        itemInit.visitMaxs(0, 0);
+        itemInit.visitEnd();
+        MethodVisitor first = item.visitMethod(Opcodes.ACC_PUBLIC, "onItemUseFirst", "(Laan;Lyw;Lxd;IIII)Z", null,
+                null);
+        first.visitCode();
+        first.visitVarInsn(Opcodes.ILOAD, 7);
+        first.visitFieldInsn(Opcodes.PUTSTATIC, "FirstItem", "side", "I");
+        first.visitInsn(Opcodes.ICONST_1);
+        first.visitInsn(Opcodes.IRETURN);
+        first.visitMaxs(0, 0);
+        first.visitEnd();
+        out.put("FirstItem.class", item.toByteArray());
+        out.put("HookUser.class", user());
+        return out;
+    }
+
+    private static byte[] user() {
+        ClassWriter cw = writer("HookUser", "java/lang/Object");
+        MethodVisitor solid = method(cw, "solid", "(Lxd;)Z");
+        solid.visitVarInsn(Opcodes.ALOAD, 0);
+        for (int i = 0; i < 4; i++) {
+            solid.visitInsn(Opcodes.ICONST_1);
+        }
+        solid.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "xd", "isBlockSolidOnSide", "(IIII)Z", false);
+        end(solid, Opcodes.IRETURN);
+        MethodVisitor tile = method(cw, "tile", "(Lpb;)Lkw;");
+        tile.visitVarInsn(Opcodes.ALOAD, 0);
+        tile.visitInsn(Opcodes.ICONST_3);
+        tile.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "pb", "getTileEntity", "(I)Lkw;", false);
+        end(tile, Opcodes.ARETURN);
+        MethodVisitor viewers = method(cw, "viewers", "(Lhb;)I");
+        viewers.visitVarInsn(Opcodes.ALOAD, 0);
+        viewers.visitFieldInsn(Opcodes.GETFIELD, "hb", "h", "I");
+        end(viewers, Opcodes.IRETURN);
+        MethodVisitor forget = method(cw, "forget", "(Lhb;)V");
+        forget.visitVarInsn(Opcodes.ALOAD, 0);
+        forget.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "hb", "b", "()V", false);
+        forget.visitVarInsn(Opcodes.ALOAD, 0);
+        forget.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "hb", "g", "()V", false);
+        end(forget, Opcodes.RETURN);
+        MethodVisitor part = method(cw, "part", "()Lqp;");
+        part.visitTypeInsn(Opcodes.NEW, "qp");
+        part.visitInsn(Opcodes.DUP);
+        part.visitInsn(Opcodes.ACONST_NULL);
+        part.visitInsn(Opcodes.ICONST_0);
+        part.visitInsn(Opcodes.ICONST_0);
+        part.visitMethodInsn(Opcodes.INVOKESPECIAL, "qp", "<init>", "(Lho;II)V", false);
+        part.visitIntInsn(Opcodes.BIPUSH, 64);
+        part.visitIntInsn(Opcodes.BIPUSH, 64);
+        part.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "qp", "b", "(II)Lqp;", false);
+        for (int i = 0; i < 3; i++) {
+            part.visitInsn(Opcodes.FCONST_0);
+        }
+        for (int i = 0; i < 3; i++) {
+            part.visitInsn(Opcodes.ICONST_2);
+        }
+        part.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "qp", "a", "(FFFIII)Lqp;", false);
+        end(part, Opcodes.ARETURN);
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+
+    private static ClassWriter writer(String name, String parent) {
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, name, null, parent, null);
+        return cw;
+    }
+
+    private static void constructor(ClassWriter cw, String parent, String desc) {
+        MethodVisitor init = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", desc, null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, parent, "<init>", desc, false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        cw.visitEnd();
+    }
+
+    private static MethodVisitor method(ClassWriter cw, String name, String desc) {
+        MethodVisitor m = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, name, desc, null, null);
+        m.visitCode();
+        return m;
+    }
+
+    private static void end(MethodVisitor m, int returnOp) {
+        m.visitInsn(returnOp);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+    }
+}

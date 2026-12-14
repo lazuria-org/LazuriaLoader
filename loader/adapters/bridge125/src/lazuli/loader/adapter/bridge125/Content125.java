@@ -26,7 +26,7 @@ final class Content125 {
     /** The 1.2.5-space name prefix of a holder; the rest is {@code <owner>$<field>}. */
     static final String PREFIX = "Lazuli125Content$";
     /** Told of each constant the first time it is built, in the game's runtime names. */
-    static final String CREATED = Era125Names.API_ROOT + "era/Vanilla";
+    static final String CREATED = Api125.ROOT + "era/Vanilla";
 
     private Content125() {
     }

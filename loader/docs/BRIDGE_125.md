@@ -113,9 +113,26 @@ Redirected game members (`Era125Members`):
 | `ItemStack.stackTagCompound`, `hasTagCompound`, `getTagCompound`, `setTagCompound`, `loadItemStackFromNBT` | a tag field the loader adds to Beta's item stack (`StackTags`), saved as `tag` beside the stack's id, count and damage |
 | Forge's `Block.getTextureFile()`, `Item.getTextureFile()`, `setTextureFile(file)` | the mod class's own `getTextureFile`, else the file set, else `/terrain.png` or `/gui/items.png`; a block item answers with its block's file |
 | `NBTBase.copy()`, `CompressedStreamTools.compress`, `decompress` | a deep copy and the gzipped compound, through Beta's own NBT encoding |
+| Forge's `World.isBlockSolidOnSide(x, y, z, side)`, `Block.isBlockSolidOnSide(world, ...)` | no block is solid nowhere; else the block's override, else Forge's default: the block's `isBlockNormalCube` override, else Beta's normal-cube test (opaque material, full cube) |
+| Forge's `Block.getTileEntity(metadata)`, `BlockContainer.getBlockEntity(metadata)` | the block's override; a block with a block entity makes one through its `getBlockEntity(metadata)`, else Beta's `createBlockEntity()` |
+| Forge's `Item.onItemUseFirst(...)` called by a mod | the item's override, else Forge's default, false |
+| `TileEntity.updateContainingBlockInfo()`, `TileEntityChest.checkForAdjacentChests()` | nothing: Beta's block entities cache no block, and Beta's chest finds its neighbours as it is drawn |
+| `TileEntityChest.numUsingPlayers` read | 0: Beta counts no viewers, and in single player the player acting has no chest open. A write is refused |
+| `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received |
+| `new ModelRenderer(...)`, a class extending it, `setTextureSize`, `setTextureOffset`, `addBox(...)` returning the part, `addChild` | the bridge's `ModelPiece`, a Beta model part with 1.2.5's many boxes, any texture size and child parts drawn with it; each box has the faces of Beta's box with texture coordinates scaled to the part's texture. On a part Beta built (a Beta model's), these members stop the game, naming it |
 
-Lifecycle: at `mod.init` each mod class is constructed and its `load()` runs, archives in discovery
-order and each archive's `mod_*` classes by name; at `mod.post-init` each mod's `modsLoaded()` runs.
+Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
+
+| Forge hook | Where Beta calls it |
+| --- | --- |
+| `BlockContainer.getBlockEntity(metadata)` overridden by a mod block | `BlockWithBlockEntity.onAdded`, which makes a placed block's block entity, also when a chunk asks for a missing one |
+| `Item.onItemUseFirst(stack, player, world, x, y, z, side)` overridden by a mod item | first in `ClientPlayerInteractionManager.useBlock` (single player's right click on a block); true ends the click |
+
+Lifecycle: at `mod.init` each mod class is constructed, each of its static fields marked
+`@SidedProxy` gets a new instance of the field's `clientSide` class, and its `load()` runs,
+archives in discovery order and each archive's `mod_*` classes by name; at `mod.post-init` each
+mod's `modsLoaded()` runs. A ModLoader or Forge annotation the bridge does not act on (`@MLProp`)
+refuses the mod.
 The blocks and items a mod adds, and its TileEntities and entities, are recorded in the registry
 facade, owned `bridge-1.2.5:<mod class>`.
 
@@ -124,6 +141,19 @@ exists: Forge's rule (the default when free, else the highest free id) inside Be
 default above 255 takes a free Beta id and logs it; the id is saved in the mod's configuration like
 any id Forge picks. A configured id above 255 stops the game (`bridge125.block-id`), naming the key:
 no world is written with a cut-short id.
+
+## Game classes the bridge patches
+
+The adapter registers these `PATCH` transforms only when it claims at least one 1.2.5 archive; a
+game without 1.2.5 mods loads none of them.
+
+| Game class (Feather name) | Patch | What changes |
+| --- | --- | --- |
+| `ItemStack` | `item-stack-tags` (`StackTags`) | a tag field, saved, loaded, copied, split and compared |
+| `BlockRenderer` | `block-models` (`BlockModels`), `forge-texture-files` (`TextureSites`) | mod render types drawn by their mod; a block's own texture file in chunks |
+| `ItemInHandRenderer`, `entity.ItemRenderer`, `RenderChunk` | `forge-texture-files` (`TextureSites`) | the block's or item's own texture file |
+| `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` makes the block entity through `getBlockEntity(metadata)` |
+| `ClientPlayerInteractionManager` | `forge-hook-sites` (`ForgeSites`) | `useBlock` asks the held item's `onItemUseFirst` first |
 
 ## Refusals
 
@@ -136,7 +166,7 @@ refused archive is translated.
 | `bridge125.missing-class` | a 1.2.5 game class Beta 1.7.3 does not have | `names the 1.2.5 class aic (net/minecraft/unmapped/C_...), which Beta 1.7.3 does not have` |
 | `bridge125.missing-member` | a 1.2.5 field or method Beta 1.7.3 does not have | `uses the 1.2.5 member yr.bx Lyr; (...C_98888256.f_01382254), which Beta 1.7.3 does not have` |
 | `bridge125.unbridged` | a ModLoader, Forge or FML class or member, or an overridden `BaseMod` callback, the bridge does not provide yet | `names the 1.2.5 API class forge/DimensionManager, which the 1.2.5 bridge does not provide yet` |
-| `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getBlockDropped`, `getTextureFile`, `canUpdate`, ...): Beta never calls it | `overrides the Forge 1.2.5 hook getBlockDropped(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
+| `bridge125.unhooked` | a mod class overrides a method Forge adds for its patched game code to call (`getBlockDropped`, `isBlockSolidOnSide`, ...): Beta never calls it, and the bridge does not call it either (`canUpdate`, `getTextureFile`, `getBlockEntity` and `onItemUseFirst` are called) | `overrides the Forge 1.2.5 hook getBlockDropped(...), which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet` |
 | `bridge125.library` | a class that is not in the 1.2.5 archives, the game, the bridge or the platform (another mod) | `names buildcraft/api/BuildCraftAPI, which is not in the mod archive, ...` |
 | `bridge125.side` | a 1.2.5 mod on a server | |
 | `bridge125.client-jar` | the mod reaches what only 1.2.5 has and the player's 1.2.5 JAR is missing or another file | `... from your own Minecraft 1.2.5 client JAR, which is not there: put Mojang's 1.2.5 client.jar at <path>` |
@@ -175,9 +205,12 @@ acceptance runs them in a live headless client:
 java loader/build/Build.java check
 java loader/tests/accept/MixedHostAcceptance.java bridge125-solo                 # the fixture mod plays a world
 java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods>    # the game stops with the findings
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> plays place=54:0 use=item.woodIronUpgrade
+#   the mods load; a chest is set beside the player and right-clicked with Iron Chests' upgrade
 ```
 
-It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`).
+It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`), and
+for mods that reach 1.2.5-only content, the player's 1.2.5 JAR in `LAZULI_CLIENT125`.
 
 ## Where the code is
 

@@ -1,0 +1,73 @@
+package lazuli.loader.adapter.bridge125.api.era;
+
+import java.lang.reflect.Method;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockWithBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.world.World;
+
+/**
+ * Forge 1.2.5's block members Beta lacks: which side of a block is solid, and the block entity a
+ * block makes for a metadata value. A mod block's override of the Forge method is called; else
+ * Forge's default runs on Beta's own members. {@code ...Super} is a mod's {@code super} call, which
+ * gets the default.
+ */
+public final class Blocks {
+    private static final Overrides SOLID_ON_SIDE = new Overrides("isBlockSolidOnSide", World.class, int.class,
+            int.class, int.class, int.class);
+    private static final Overrides NORMAL_CUBE = new Overrides("isBlockNormalCube", World.class, int.class, int.class,
+            int.class);
+    private static final Overrides TILE_ENTITY = new Overrides("getTileEntity", int.class);
+    private static final Overrides BLOCK_ENTITY = new Overrides("getBlockEntity", int.class);
+
+    private Blocks() {
+    }
+
+    /** Forge's {@code World.isBlockSolidOnSide}: no block is solid nowhere, else the block answers. */
+    public static boolean solidOnSide(World world, int x, int y, int z, int side) {
+        Block block = Block.BY_ID[world.getBlock(x, y, z)];
+        return block != null && solidOnSide(block, world, x, y, z, side);
+    }
+
+    public static boolean solidOnSide(Block block, World world, int x, int y, int z, int side) {
+        Method own = SOLID_ON_SIDE.of(block);
+        return own != null ? (Boolean) Overrides.call(own, block, world, x, y, z, side)
+                : solidOnSideSuper(block, world, x, y, z, side);
+    }
+
+    /** Forge's default: the block is a normal cube there. */
+    public static boolean solidOnSideSuper(Block block, World world, int x, int y, int z, int side) {
+        Method own = NORMAL_CUBE.of(block);
+        return own != null ? (Boolean) Overrides.call(own, block, world, x, y, z)
+                : block.material.isSolidBlocking() && block.isCube();
+    }
+
+    /** Forge's {@code Block.getTileEntity(metadata)}: a block with a block entity makes one, else none. */
+    public static BlockEntity tileEntity(Block block, int metadata) {
+        Method own = TILE_ENTITY.of(block);
+        return own != null ? (BlockEntity) Overrides.call(own, block, metadata) : tileEntitySuper(block, metadata);
+    }
+
+    public static BlockEntity tileEntitySuper(Block block, int metadata) {
+        return block instanceof BlockWithBlockEntity ? blockEntity((BlockWithBlockEntity) block, metadata) : null;
+    }
+
+    /**
+     * Forge's {@code BlockContainer.getBlockEntity(metadata)}: the mod block's override, else Beta's
+     * {@code createBlockEntity()}. Beta's {@code onAdded} asks here too while 1.2.5 mods are installed,
+     * so the block entity of a placed block knows its metadata as in Forge.
+     */
+    public static BlockEntity blockEntity(BlockWithBlockEntity block, int metadata) {
+        Method own = BLOCK_ENTITY.of(block);
+        return own != null ? (BlockEntity) Overrides.call(own, block, metadata) : block.createBlockEntity();
+    }
+
+    public static BlockEntity blockEntitySuper(BlockWithBlockEntity block, int metadata) {
+        return block.createBlockEntity();
+    }
+
+    /** {@code onAdded}'s block entity: the one for the metadata at the place. */
+    public static BlockEntity placed(BlockWithBlockEntity block, World world, int x, int y, int z) {
+        return blockEntity(block, world.getBlockMetadata(x, y, z));
+    }
+}

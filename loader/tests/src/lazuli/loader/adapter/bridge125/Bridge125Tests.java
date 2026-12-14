@@ -91,7 +91,7 @@ public final class Bridge125Tests {
             override |= m.name.equals("m_79262324") && m.desc.equals("(I)I");
         }
         check(override, "the 1.2.5 sprite override a_ takes Beta's intermediary name");
-        check(node(result.entries.get(MOD + ".class")).superName.equals(Era125Names.API.get("BaseMod")),
+        check(node(result.entries.get(MOD + ".class")).superName.equals(Api125.of("BaseMod")),
                 "the main class extends the relocated BaseMod");
     }
 
@@ -168,6 +168,10 @@ public final class Bridge125Tests {
         classes.computeIfPresent(tags.target() + ".class", tags::transform);
         BlockModels models = new BlockModels(mappings("clientOfficial"));
         classes.computeIfPresent(models.target() + ".class", models::transform);
+        ForgeSites forge = new ForgeSites(mappings("clientOfficial"));
+        for (String target : forge.targets()) {
+            classes.computeIfPresent(target + ".class", forge::transform);
+        }
         TextureSites textures = new TextureSites(mappings("clientOfficial"));
         for (String target : textures.targets()) {
             classes.computeIfPresent(target + ".class", textures::transform);

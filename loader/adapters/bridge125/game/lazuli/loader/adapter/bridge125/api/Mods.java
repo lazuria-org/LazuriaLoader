@@ -32,6 +32,13 @@ public final class Mods {
             Item[] items = Item.BY_ID.clone();
             Class<?> type = Class.forName(name.replace('/', '.'), true, Mods.class.getClassLoader());
             BaseMod mod = (BaseMod) type.getConstructor().newInstance();
+            for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+                SidedProxy proxy = field.getAnnotation(SidedProxy.class);
+                if (proxy != null && java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    field.setAccessible(true);
+                    field.set(null, Class.forName(proxy.clientSide(), true, type.getClassLoader()).newInstance());
+                }
+            }
             mod.load();
             LOADED.add(mod);
             for (int id = 0; id < Block.BY_ID.length; id++) {

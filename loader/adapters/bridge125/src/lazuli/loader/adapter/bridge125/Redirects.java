@@ -24,7 +24,8 @@ final class Redirects extends ClassVisitor {
     public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
         this.self = name;
         this.version = version;
-        super.visit(version, access, name, signature, superName, interfaces);
+        super.visit(version, access, name, signature, Era125Members.PART.equals(superName) ? Era125Members.PIECE
+                : superName, interfaces);
     }
 
     @Override
@@ -51,14 +52,23 @@ final class Redirects extends ClassVisitor {
                 }
             }
 
+            /** A 1.2.5 model part is built as the bridge's ({@link Era125Members#PIECE}). */
+            @Override
+            public void visitTypeInsn(int opcode, String type) {
+                super.visitTypeInsn(opcode, opcode == Opcodes.NEW && type.equals(Era125Members.PART)
+                        ? Era125Members.PIECE : type);
+            }
+
             @Override
             public void visitMethodInsn(int opcode, String owner, String member, String methodDesc, boolean itf) {
                 String[] helper = name(opcode, owner, member, methodDesc);
-                if (helper == null) {
+                if (member.equals("<init>") && owner.equals(Era125Members.PART)) {
+                    super.visitMethodInsn(opcode, Era125Members.PIECE, member, methodDesc, itf);
+                } else if (helper == null) {
                     super.visitMethodInsn(opcode, owner, member, methodDesc, itf);
                 } else {
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1],
-                            Era125Members.helperDesc(helper[2], methodDesc, opcode), false);
+                            Era125Members.helperDesc(names, helper[2], methodDesc, opcode), false);
                 }
             }
 
@@ -69,7 +79,7 @@ final class Redirects extends ClassVisitor {
                     super.visitFieldInsn(opcode, owner, member, fieldDesc);
                 } else {
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, helper[0], helper[1],
-                            Era125Members.helperDesc(helper[2], fieldDesc, opcode), false);
+                            Era125Members.helperDesc(names, helper[2], fieldDesc, opcode), false);
                 }
             }
         };

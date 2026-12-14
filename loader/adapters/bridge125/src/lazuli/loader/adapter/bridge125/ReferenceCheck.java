@@ -54,14 +54,25 @@ final class ReferenceCheck extends ClassVisitor {
     @Override
     public FieldVisitor visitField(int access, String name, String desc, String signature, Object value) {
         desc(desc);
-        return null;
+        return new FieldVisitor(Opcodes.ASM9) {
+            /** A ModLoader or Forge annotation the bridge acts on ({@code SidedProxy}), else refused. */
+            @Override
+            public org.objectweb.asm.AnnotationVisitor visitAnnotation(String annotation, boolean visible) {
+                String type = Type.getType(annotation).getInternalName();
+                if (Api125.of(type) != null) {
+                    type(type);
+                }
+                return null;
+            }
+        };
     }
 
     @Override
     public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
         desc(desc);
         if (Era125Members.forgeHook(name, desc) && gameAncestor(self, 0)
-                && !Era125Members.tickGuarded(names, self, name, desc)) {
+                && !Era125Members.tickGuarded(names, self, name, desc)
+                && !ForgeSites.hooked(names, self, name + desc)) {
             problems.add("bridge125.unhooked\t" + self + "\toverrides the Forge 1.2.5 hook " + name + desc
                     + ", which Beta 1.7.3 never calls and the 1.2.5 bridge does not call yet");
         }
@@ -122,10 +133,10 @@ final class ReferenceCheck extends ClassVisitor {
             return true;
         }
         if (names.inArchive(element) || platform.bytes(element) != null
-                || element.startsWith(Era125Names.API_ROOT) && api.apply(element) != null) {
+                || element.startsWith(Api125.ROOT) && api.apply(element) != null) {
             return true;
         }
-        String relocated = Era125Names.api(element);
+        String relocated = Api125.of(element);
         if (relocated != null) {
             if (api.apply(relocated) != null) {
                 return true;
@@ -147,6 +158,7 @@ final class ReferenceCheck extends ClassVisitor {
         return false;
     }
 
+
     /** Whether a class has a game class among its parents (1.2.5 names). */
     private boolean gameAncestor(String name, int depth) {
         for (String parent : names.parents(name)) {
@@ -159,6 +171,14 @@ final class ReferenceCheck extends ClassVisitor {
     }
 
     private void member(int opcode, String owner, String name, String desc, boolean method) {
+        if (owner.equals(Era125Members.PART) && name.equals("<init>")) { // built as the bridge's 1.2.5 part
+            desc(desc);
+            if (!declares(api.apply(Era125Members.PIECE), name, names.runtimeDesc(desc), true)) {
+                problems.add("bridge125.unbridged\t" + self + "\tbuilds a 1.2.5 model part with " + desc
+                        + ", which the 1.2.5 bridge does not provide yet");
+            }
+            return;
+        }
         boolean known = type(owner);
         desc(desc);
         if (!known || exists(owner, name, desc, method)) {
@@ -167,7 +187,7 @@ final class ReferenceCheck extends ClassVisitor {
         String shown = owner + "." + name + (method ? desc : " " + desc);
         String[] helper = Era125Members.redirect(names, opcode, owner, name, desc);
         if (helper != null) {
-            String target = names.runtimeDesc(Era125Members.helperDesc(helper[2], desc, opcode));
+            String target = names.runtimeDesc(Era125Members.helperDesc(names, helper[2], desc, opcode));
             if (!declares(api.apply(helper[0]), helper[1], target, true)) {
                 problems.add("bridge125.unbridged\t" + self + "\tuses the 1.2.5 member " + shown + ", whose bridge "
                         + helper[0] + "." + helper[1] + target + " is missing");
@@ -177,7 +197,7 @@ final class ReferenceCheck extends ClassVisitor {
         if (opcode == Opcodes.GETSTATIC && names.holder(owner, name, desc) != null) {
             return; // a 1.2.5-only constant built by its holder (Content125)
         }
-        if (Era125Names.api(owner) != null) {
+        if (Api125.of(owner) != null) {
             problems.add("bridge125.unbridged\t" + self + "\tcalls the 1.2.5 API " + shown
                     + ", which the 1.2.5 bridge does not provide yet");
             return;

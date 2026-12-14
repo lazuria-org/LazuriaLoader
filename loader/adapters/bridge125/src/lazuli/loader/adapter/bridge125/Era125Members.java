@@ -24,7 +24,14 @@ import java.util.Set;
  */
 final class Era125Members {
     /** Package of the bridge's static helpers. */
-    static final String HELPERS = Era125Names.API_ROOT + "era/";
+    static final String HELPERS = Api125.ROOT + "era/";
+
+    /**
+     * 1.2.5's model part ({@code ModelRenderer}), and the bridge's part that a 1.2.5 class builds and
+     * extends in its place ({@link Redirects}): many boxes, any texture size, child parts.
+     */
+    static final String PART = "qp";
+    static final String PIECE = HELPERS + "ModelPiece";
 
     private static final Map<String, String> REDIRECTS = new HashMap<>();
 
@@ -58,6 +65,23 @@ final class Era125Members {
         // missed; a mod's own call gets Forge's defaults
         REDIRECTS.put("pb.addCreativeItems(Ljava/util/ArrayList;)V", "Creative.block");
         REDIRECTS.put("yr.addCreativeItems(Ljava/util/ArrayList;)V", "Creative.item");
+        // Forge's solid sides and block entities by metadata: the mod block's override, else Forge's default
+        REDIRECTS.put("xd.isBlockSolidOnSide(IIII)Z", "Blocks.solidOnSide");
+        REDIRECTS.put("pb.isBlockSolidOnSide(Lxd;IIII)Z", "Blocks.solidOnSide");
+        REDIRECTS.put("pb.getTileEntity(I)Lkw;", "Blocks.tileEntity");
+        REDIRECTS.put("agy.getBlockEntity(I)Lkw;", "Blocks.blockEntity");
+        REDIRECTS.put("yr.onItemUseFirst(Laan;Lyw;Lxd;IIII)Z", "Items.useFirst");
+        // 1.2.5 block entity state Beta does not keep: its block cache, a chest's neighbours and viewers
+        REDIRECTS.put("kw.b()V", "BlockEntities.forgetBlock");
+        REDIRECTS.put("hb.g()V", "BlockEntities.findNeighbours");
+        REDIRECTS.put("hb.h I", "BlockEntities.viewers");
+        // 1.2.5 model part members, on the bridge's part (PIECE) a 1.2.5 class builds
+        REDIRECTS.put("qp.b(II)Lqp;", "Pieces.setTextureSize");
+        REDIRECTS.put("qp.a(II)Lqp;", "Pieces.setTextureOffset");
+        REDIRECTS.put("qp.a(FFFIII)Lqp;", "Pieces.addBox");
+        REDIRECTS.put("qp.a(Lqp;)V", "Pieces.addChild");
+        // NetHandler.handleCustomPayload, which a translated custom payload packet calls on receipt
+        REDIRECTS.put("oe.a(Lee;)V", "Packets.customPayload");
         String[] hooks = {
             // Block
             "beginLeavesDecay(Lxd;III)V", "blockStrength(Lxd;Lyw;III)F",
@@ -153,6 +177,24 @@ final class Era125Members {
             }
         }, org.objectweb.asm.ClassReader.SKIP_CODE);
         return found[0];
+    }
+
+    /**
+     * {@link #helperDesc(String, String, int)} with each argument of a class translated from the 1.2.5
+     * JAR taken as its nearest Beta parent ({@code CustomPayloadPacket} as {@code Packet}): the
+     * bridge's helpers are built against Beta, where the translated class has no name.
+     */
+    static String helperDesc(Era125Names names, String declaring, String desc, int opcode) {
+        org.objectweb.asm.Type type = org.objectweb.asm.Type.getMethodType(helperDesc(declaring, desc, opcode));
+        org.objectweb.asm.Type[] args = type.getArgumentTypes();
+        for (int i = 0; i < args.length; i++) {
+            String name = args[i].getSort() == org.objectweb.asm.Type.OBJECT ? args[i].getInternalName() : null;
+            for (int depth = 0; name != null && names.isTranslated(name) && depth < 64; depth++) {
+                name = new org.objectweb.asm.ClassReader(names.archiveBytes(name)).getSuperName();
+                args[i] = org.objectweb.asm.Type.getObjectType(name);
+            }
+        }
+        return org.objectweb.asm.Type.getMethodDescriptor(type.getReturnType(), args);
     }
 
     /**

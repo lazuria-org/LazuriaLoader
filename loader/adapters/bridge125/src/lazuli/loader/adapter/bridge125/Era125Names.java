@@ -19,39 +19,13 @@ import org.objectweb.asm.ClassReader;
  * gen2 intermediary: a class or member both versions share has one intermediary name, so a 1.2.5
  * name maps to intermediary through the 1.2.5 Calamus file, then to the runtime namespace through
  * the host's {@link Mappings}. Classes the mod archive defines keep their names; the 1.2.5
- * ModLoader API is relocated to the bridge's own classes ({@link #API}).
+ * ModLoader API is relocated to the bridge's own classes ({@link Api125}).
  *
  * <p>The 1.2.5 class hierarchy is not read from a 1.2.5 JAR: a shared game class's parents are
  * Beta's. A member 1.2.5 declares on a class Beta lacks is therefore never found, and the reference
  * check refuses it.
  */
 public final class Era125Names {
-    /** The relocated 1.2.5 ModLoader API, by its 1.2.5 name. */
-    public static final Map<String, String> API;
-
-    static {
-        Map<String, String> api = new HashMap<>();
-        api.put("BaseMod", "lazuli/loader/adapter/bridge125/api/BaseMod");
-        api.put("ModLoader", "lazuli/loader/adapter/bridge125/api/ModLoader");
-        api.put(Fml.PACKAGE + "common/ReflectionHelper", "lazuli/loader/adapter/bridge125/api/fml/common/PrivateFields");
-        API = Collections.unmodifiableMap(api);
-    }
-
-    /** Where the bridge's own 1.2.5 API classes live; the Forge 1.2.5 API keeps its package below it. */
-    static final String API_ROOT = "lazuli/loader/adapter/bridge125/api/";
-
-    /**
-     * The bridge's name for a 1.2.5 API class: ModLoader's {@code BaseMod} and {@code ModLoader}, a
-     * class of the Forge 1.2.5 API ({@code forge/}) moved under {@link #API_ROOT}, or one of Forge
-     * ModLoader's ({@code cpw/mods/fml/}) moved to {@code API_ROOT/fml/}; else {@code null}. Whether
-     * the bridge provides that class is a separate question.
-     */
-    public static String api(String name) {
-        String exact = API.get(name);
-        return exact != null ? exact : name.startsWith("forge/") ? API_ROOT + name
-                : name.startsWith(Fml.PACKAGE) ? API_ROOT + "fml/" + name.substring(Fml.PACKAGE.length()) : null;
-    }
-
     /** A game member resolved to the class that declares it, in intermediary names. */
     public static final class Member {
         public final String owner;
@@ -153,7 +127,7 @@ public final class Era125Names {
         if (inArchive(name)) {
             return name;
         }
-        String api = api(name);
+        String api = Api125.of(name);
         if (api != null) {
             return api;
         }
