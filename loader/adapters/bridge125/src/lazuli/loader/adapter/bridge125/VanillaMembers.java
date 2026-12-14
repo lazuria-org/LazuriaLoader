@@ -98,7 +98,8 @@ final class VanillaMembers {
     /**
      * The members Forestry and RedPower Machine reach: a feature's blocks, Forge's armor materials, an item's use
      * length, a stack's tooltip lines and rarity, the language, the version, a text field's focus and keys, eating,
-     * clearing status effects and a timed item use.
+     * clearing status effects, a timed item use, a stackable item's container item and a texture file asked of a
+     * block or item as a Forge texture provider.
      */
     private static void forestry(Map<String, String> redirects) {
         redirects.put("li.a(Lxd;IIII)V", "Worlds.featureBlock");
@@ -118,6 +119,8 @@ final class VanillaMembers {
         redirects.put("ama.getItemsDropped()Ljava/util/List;", "Items.cartDrops");
         redirects.put("pb.isAirBlock(Lxd;III)Z", "Blocks.airBlock");
         redirects.put("pb.isBlockNormalCube(Lxd;III)Z", "Blocks.normalCubeAt");
+        redirects.put("yr.a(Lyr;)Lyr;", "Menus.containerItem");
+        redirects.put("forge/ITextureProvider.getTextureFile()Ljava/lang/String;", "Textures.provided");
     }
 
     /**

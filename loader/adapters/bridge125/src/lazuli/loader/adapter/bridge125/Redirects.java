@@ -103,6 +103,9 @@ final class Redirects extends ClassVisitor {
                 } else if (Fml.GET_METHOD.equals(owner + "." + member + methodDesc)) { // Forge's added methods
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, Api125.ROOT + "era/ForgeMethods", member,
                             "(Ljava/lang/Class;" + methodDesc.substring(1), false);
+                } else if (Fml.CODE_SOURCE.equals(owner + "." + member + methodDesc)) { // the installed archive
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Api125.ROOT + "era/CodeSources", member,
+                            "(Ljava/lang/Class;" + methodDesc.substring(1), false);
                 } else if (Fml.JDK_REFLECTION.contains(owner + "." + member + methodDesc)) { // by the 1.2.5 table
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, Api125.ROOT + "fml/common/PrivateFields", member,
                             "(Ljava/lang/Class;" + methodDesc.substring(1), false);

@@ -1,6 +1,11 @@
 package lazuli.loader.adapter.bridge125.api.era;
 
+import lazuli.loader.hooks.b173.Access;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.slot.CraftingResultSlot;
+import net.minecraft.item.Item;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
@@ -82,5 +87,34 @@ public final class Menus {
     /** {@code super.mergeItemStack}: 1.2.5's own merge. */
     public static boolean moveItemSuper(InventoryMenu menu, ItemStack stack, int from, int to, boolean reverse) {
         return merged(menu, stack, from, to, reverse);
+    }
+
+    /**
+     * 1.2.5's {@code Item.setContainerItem(item)}: the item a used up ingredient leaves. 1.2.5 allows it on a
+     * stackable item, which Beta's setter refuses, so the field is set through the loader's accessor.
+     */
+    public static Item containerItem(Item item, Item container) {
+        Access.item_recipe_remainder_set(item, container);
+        return item;
+    }
+
+    public static Item containerItemSuper(Item item, Item container) {
+        return containerItem(item, container);
+    }
+
+    /**
+     * Beta's crafting result slot putting a used up ingredient's container item in the grid: there when the
+     * ingredient's slot emptied, as Beta does, else (a stack of a stackable 1.2.5 item) dropped by the player,
+     * as 1.2.5 does, instead of taking the place of the rest of the stack.
+     */
+    public static void remainder(Inventory grid, int slot, ItemStack container, CraftingResultSlot result) {
+        if (grid.getItem(slot) == null) {
+            grid.setItem(slot, container);
+            return;
+        }
+        PlayerEntity player = (PlayerEntity) Access.crafting_result_slot_player(result);
+        if (!player.inventory.addItem(container)) {
+            player.dropItem(container);
+        }
     }
 }

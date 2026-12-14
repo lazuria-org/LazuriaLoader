@@ -937,3 +937,13 @@ access armor.protection client
 # api/era/RenderContexts)
 access tesselator.tesselating client
   field net/minecraft/client/render/vertex/Tesselator#tesselating
+
+# The item a used up ingredient leaves, which a 1.2.5 mod sets on a stackable item: Beta's setter refuses that
+# (bridge125 api/era/Menus)
+access item.recipe-remainder client
+  field net/minecraft/item/Item#recipeRemainder
+
+# The player of a crafting result slot, given a container item that does not fit back in the grid (bridge125
+# api/era/Menus)
+access crafting-result-slot.player client
+  field net/minecraft/inventory/slot/CraftingResultSlot#player

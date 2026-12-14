@@ -34,6 +34,9 @@ final class Fml {
     /** The JDK's method lookup, which a 1.2.5 mod uses to test for Forge's added methods ({@code api/era/ForgeMethods}). */
     static final String GET_METHOD = "java/lang/Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;";
 
+    /** The JDK's code source lookup, which shows a 1.2.5 mod the archive the player installed ({@code api/era/CodeSources}). */
+    static final String CODE_SOURCE = "java/lang/Class.getProtectionDomain()Ljava/security/ProtectionDomain;";
+
     private Fml() {
     }
 

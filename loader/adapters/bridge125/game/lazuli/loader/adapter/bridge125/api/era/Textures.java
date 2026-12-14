@@ -59,6 +59,16 @@ public final class Textures {
         return own != null ? own : itemSuper(item);
     }
 
+    /**
+     * Forge's {@code ITextureProvider.getTextureFile()}: Forge's blocks and items are texture providers, Beta's
+     * are not, so a block or item answers as {@link #block} or {@link #item} does.
+     */
+    public static String provided(lazuli.loader.adapter.bridge125.api.forge.ITextureProvider provider) {
+        Object asked = provider; // a Beta block or item, which the verifier lets through as the interface
+        return asked instanceof Block ? block((Block) asked) : asked instanceof Item ? item((Item) asked)
+                : provider.getTextureFile();
+    }
+
     public static String itemSuper(Item item) {
         if (item.id < Block.BY_ID.length && Block.BY_ID[item.id] != null) {
             return block(Block.BY_ID[item.id]);

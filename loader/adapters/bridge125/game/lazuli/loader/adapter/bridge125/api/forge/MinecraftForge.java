@@ -219,6 +219,13 @@ public class MinecraftForge {
         ForgeHooks.FUEL_HANDLERS.add(handler);
     }
 
+    /** Forge's chunk load handlers: kept, never asked ({@link IChunkLoadHandler}). */
+    public static synchronized void registerChunkLoadHandler(IChunkLoadHandler handler) {
+        CHUNK_HANDLERS.add(handler);
+    }
+
+    private static final List<IChunkLoadHandler> CHUNK_HANDLERS = new java.util.ArrayList<>();
+
     /** Asked when a mod's hoe calls {@link ForgeHooks#onUseHoe}. */
     public static void registerHoeHandler(IHoeHandler handler) {
         ForgeHooks.HOE_HANDLERS.add(handler);

@@ -4,7 +4,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.zip.ZipEntry;
@@ -93,6 +95,7 @@ public final class Bridge125Adapter implements Adapter {
                 }
             }
         }
+        Map<String, String> copies = new HashMap<>(); // the translated copy to the installed archive (CodeSources)
         for (Archive archive : context.claimed()) {
             ModTranslation.Result result = translate(context, archive, api, together, game125);
             for (String problem : result.problems) {
@@ -101,8 +104,9 @@ public final class Bridge125Adapter implements Adapter {
             }
             refused += result.problems.isEmpty() ? 0 : 1;
             if (result.problems.isEmpty()) {
-                context.classPath().add(context.derive(archive.fileName() + "@1.2.5>" + runtime, result.entries,
-                        archive));
+                Archive copy = context.derive(archive.fileName() + "@1.2.5>" + runtime, result.entries, archive);
+                context.classPath().add(copy);
+                copies.put(copy.sha256(), archive.path().toUri().toString());
                 mods.addAll(result.modClasses);
                 era.putAll(result.game125);
                 content.addAll(result.content);
@@ -136,6 +140,7 @@ public final class Bridge125Adapter implements Adapter {
                         fields);
                 new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.ForgeMethods").call("table",
                         new ArrayList<>(methods));
+                new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.CodeSources").call("table", copies);
                 start(context, "content", holders);
                 start(context, "load", mods);
             }

@@ -166,7 +166,7 @@ public final class Era125HarvestTests {
         }
         check(asked.equals(new TreeSet<>(java.util.Arrays.asList("Harvest.mined", "Harvest.canHarvest",
                 "Drops.removed", "Layers.sprite", "Mobs.blocked", "Tooltips.key", "Tooltips.name", "Tooltips.draw",
-                "ForgeEvents.dispense", "Blocks.chunkAdded", "Blocks.fireBase", "Tooltips.achievement"))),
+                "ForgeEvents.dispense", "Blocks.chunkAdded", "Blocks.fireBase", "Tooltips.achievement", "Menus.remainder"))),
                 "Beta's sites ask the bridge: " + asked);
         ClassLoader game = Bridge125Tests.client(Collections.<String, byte[]>emptyMap());
         for (String target : sites.targets()) {
