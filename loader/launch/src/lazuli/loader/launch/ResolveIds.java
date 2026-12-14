@@ -75,9 +75,15 @@ final class ResolveIds {
         }
     }
 
-    /** The plan's id lines for the host's first packet ({@link Resolve#agreement}). */
+    /**
+     * The plan's id lines for the host's first packet ({@link Resolve#agreement}), without the reserved numbers:
+     * each machine reads them from its own files, and the id tables the host sends compare the numbers given.
+     */
     static void lines(List<String[]> entries, StringBuilder lines) {
         for (String[] e : entries) {
+            if (e[3].equals("reserved")) {
+                continue;
+            }
             lines.append("plan ids ").append(e[0]).append(' ').append(e[1]).append(' ').append(e[2]).append(": ")
                     .append(e[3]).append('\n');
         }

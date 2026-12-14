@@ -86,6 +86,8 @@ public final class Launch {
             Path record = gameDir.resolve(ResolveIds.RECORD_FILE);
             Files.deleteIfExists(record);
             System.setProperty(ResolveIds.RECORD, record.toString());
+            System.setProperty(ResolveClaims.RECORD, gameDir.resolve(ResolveClaims.RECORD_FILE).toString());
+            plan.refuseIds();
             ResolveIds.carry(plan.ids);
         }
         PreDiscovery.run(gameDir, server);

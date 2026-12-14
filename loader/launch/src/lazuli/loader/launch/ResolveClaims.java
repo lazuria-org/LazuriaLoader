@@ -1,0 +1,177 @@
+package lazuli.loader.launch;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * The block and item numbers classic mods claim, read before launch (loader/docs/RESOLVER.md, "Classic id
+ * sources"). An item's number is the one the game indexes it by, its config id plus 256. Sources: ID Resolver's
+ * known-ids file (the number it gave each ask), Forge config files' {@code block} and {@code item} categories,
+ * ModLoader's {@code mod_*.cfg} properties named for a block or item id, and the record of the numbers the
+ * classic mods registered at the last launch ({@code resolver-classic-ids.txt}, written by StationAPI's adapter).
+ */
+final class ResolveClaims {
+    static final String ID_RESOLVER = "config/IDResolverknownIDs.properties";
+    /** The record of the last launch's classic numbers, and the system property naming it for the adapter. */
+    static final String RECORD_FILE = "resolver-classic-ids.txt";
+    static final String RECORD = "lazuli.loader.resolve.classic";
+    static final String ID_RESOLVER_SOURCE = "idresolver";
+    static final String CONFIG_SOURCE = "config";
+    static final String RECORD_SOURCE = "registered";
+    /** ID Resolver's line: {@code BlockID.<name>|<mod>|<asked>=<given>}; numbers are the game's indexes. */
+    private static final Pattern KNOWN = Pattern.compile("(BlockID|ItemID)\\.[^|]*\\|([^|]*)\\|(\\d+)=(\\d+)");
+    private static final Pattern SECTION = Pattern.compile("([\\w .-]+?)\\s*\\{");
+    private static final Pattern VALUE = Pattern.compile("([^=#]+?)\\s*=\\s*(\\d+)");
+
+    /** One claim: {@code kind} block or item, its number, who claims it, and the source it was read from. */
+    static final class Claim {
+        final String kind;
+        final int number;
+        final String owner;
+        final String source;
+
+        Claim(String kind, int number, String owner, String source) {
+            this.kind = kind;
+            this.number = number;
+            this.owner = owner;
+            this.source = source;
+        }
+    }
+
+    final List<Claim> claims = new ArrayList<>();
+    /** The last launch's {@code kind, number, name}: a classic entry on a number the name already held. */
+    final List<String[]> recordedConflicts = new ArrayList<>();
+    /** {@code kind number mod} of each ask ID Resolver's file records: the number it gave is the mod's. */
+    final Set<String> settled = new HashSet<>();
+
+    private ResolveClaims() {
+    }
+
+    /** The claims of a game folder; with ID Resolver installed a config ask its file records is left out. */
+    static ResolveClaims read(Path gameDir, boolean idResolver) throws IOException {
+        ResolveClaims out = new ResolveClaims();
+        out.idResolver(gameDir.resolve(ID_RESOLVER));
+        Path config = gameDir.resolve("config");
+        if (Files.isDirectory(config)) {
+            List<Path> files;
+            try (Stream<Path> walk = Files.walk(config, java.nio.file.FileVisitOption.FOLLOW_LINKS)) {
+                files = walk.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
+            }
+            for (Path file : files) {
+                out.config(gameDir.relativize(file).toString().replace('\\', '/'), file, idResolver);
+            }
+        }
+        out.record(gameDir.resolve(RECORD_FILE));
+        return out;
+    }
+
+    private void idResolver(Path file) throws IOException {
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        for (String line : Files.readAllLines(file, StandardCharsets.ISO_8859_1)) {
+            Matcher m = KNOWN.matcher(line.trim());
+            if (m.matches()) {
+                String kind = m.group(1).equals("BlockID") ? "block" : "item";
+                settled.add(kind + " " + m.group(3) + " " + mod(m.group(2)));
+                claims.add(new Claim(kind, Integer.parseInt(m.group(4)), m.group(2), ID_RESOLVER_SOURCE));
+            }
+        }
+    }
+
+    /**
+     * A config file: Forge's format (categories in braces) gives the numbers in its {@code block} and {@code item}
+     * categories; a ModLoader {@code mod_*.cfg} the properties whose name says a block or item id
+     * ({@code idBlockQuicksoil}, {@code ItemID}), never an entity's or a screen's.
+     */
+    private void config(String name, Path file, boolean idResolver) throws IOException {
+        String simple = file.getFileName().toString();
+        if (!simple.endsWith(".cfg")) {
+            return;
+        }
+        List<String> lines = Files.readAllLines(file, StandardCharsets.ISO_8859_1);
+        boolean forge = lines.stream().anyMatch(l -> SECTION.matcher(l.trim()).matches());
+        if (!forge && !simple.startsWith("mod_")) {
+            return;
+        }
+        String section = "";
+        for (String raw : lines) {
+            String line = raw.trim();
+            Matcher open = SECTION.matcher(line);
+            if (forge && open.matches()) {
+                section = open.group(1).toLowerCase(Locale.ROOT);
+                continue;
+            }
+            Matcher m = VALUE.matcher(line);
+            if (line.startsWith("#") || !m.matches()) {
+                continue;
+            }
+            String kind = forge ? section : kindOf(m.group(1));
+            int value = Integer.parseInt(m.group(2));
+            if (!(kind.equals("block") || kind.equals("item")) || value <= 0) {
+                continue;
+            }
+            int number = kind.equals("item") ? value + 256 : value;
+            if (!(idResolver && settled(kind + " " + number, name))) {
+                claims.add(new Claim(kind, number, name, CONFIG_SOURCE));
+            }
+        }
+    }
+
+    /** Whether ID Resolver's file records this ask of the config file's mod. */
+    private boolean settled(String ask, String file) {
+        for (String each : settled) {
+            if (each.startsWith(ask + " ") && sameMod(each.substring(ask.length() + 1), mod(file))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A mod's name from a claim's owner: the file or class name, without folder, mod_ prefix and extension. */
+    static String mod(String owner) {
+        String name = owner.substring(owner.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
+        name = name.endsWith(".cfg") ? name.substring(0, name.length() - 4) : name;
+        return name.startsWith("mod_") ? name.substring(4) : name;
+    }
+
+    /** Whether two mod names are one mod's: a config file and its mod's class ({@code IC2.cfg}, mod_IC2). */
+    static boolean sameMod(String a, String b) {
+        return a.startsWith(b) || b.startsWith(a);
+    }
+
+    /** {@code block} or {@code item} for a property named for one's id, else empty. */
+    private static String kindOf(String key) {
+        String k = key.toLowerCase(Locale.ROOT);
+        if (!k.contains("id") || k.contains("entity") || k.contains("gui")) {
+            return "";
+        }
+        return k.contains("block") ? "block" : k.contains("item") ? "item" : "";
+    }
+
+    /** The record's lines: {@code <kind> <id>}, and {@code conflict <kind> <id> <name>}. */
+    private void record(Path file) throws IOException {
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            String[] f = line.trim().split(" ");
+            if (f.length == 2 && f[1].matches("\\d+")) {
+                claims.add(new Claim(f[0], Integer.parseInt(f[1]), RECORD_SOURCE, RECORD_SOURCE));
+            } else if (f.length == 4 && f[0].equals("conflict") && f[2].matches("\\d+")) {
+                recordedConflicts.add(new String[] {f[1], f[2], f[3]});
+            }
+        }
+    }
+}

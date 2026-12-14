@@ -109,8 +109,13 @@ public final class Resolve {
     private void decide(Path gameDir, boolean server) throws IOException {
         ids.addAll(ResolveIds.plan(ecosystems.keySet()));
         boolean station = ecosystems.containsKey("stationapi");
-        if (station && ecosystems.containsKey("classic")) {
-            ids.addAll(ResolveReserved.entries(gameDir));
+        if (!identity() && ecosystems.containsKey("classic")) {
+            boolean idResolver = classOwners.containsKey("IDResolver");
+            ResolveClaims claims = ResolveClaims.read(gameDir, idResolver);
+            if (station) {
+                ids.addAll(ResolveReserved.entries(claims));
+            }
+            ResolveCollisions.find(claims, idResolver, conflicts, refusals);
         }
         for (Map.Entry<String, List<String>> owned : classOwners.entrySet()) {
             List<String> owners = owned.getValue();
@@ -195,6 +200,11 @@ public final class Resolve {
         }
     }
 
+    /** Stops the launch on a refused id (two classic mods claim one number), naming each, before any game class. */
+    public void refuseIds() {
+        ResolveCollisions.refuse(refusals);
+    }
+
     /** Writes the JSON plan and the human report into the game folder; returns the fingerprint. */
     public String write(Path gameDir) throws IOException {
         byte[] json = ResolveJson.plan(this).getBytes(StandardCharsets.UTF_8);
@@ -216,6 +226,9 @@ public final class Resolve {
         }
         StringBuilder lines = new StringBuilder("plan ecosystems " + String.join(" ", ecosystems.keySet()) + "\n");
         for (String[] c : conflicts) {
+            if (c[0].equals(ResolveCollisions.CONFLICT)) {
+                continue; // read from each machine's own files; the id tables compare the numbers themselves
+            }
             lines.append("plan conflict ").append(c[0]).append(' ').append(c[1]).append(": ").append(c[3]).append('\n');
         }
         ResolveIds.lines(ids, lines);

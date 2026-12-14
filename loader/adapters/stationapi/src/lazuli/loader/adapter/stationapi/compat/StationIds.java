@@ -15,13 +15,14 @@ import java.util.TreeMap;
  * The resolver's record of the numbers StationAPI's registries hold once the classic mods have registered
  * (loader/docs/RESOLVER.md, "Ids"): each block and item by its name, StationAPI's mods' and the classic mods'
  * ({@code modloader:<kind>_<id>}). A classic block numbered in StationAPI's range (256 and above) that the plan
- * does not reserve ({@link StationReserved}) is a named conflict, as is a classic entry on a number a StationAPI name holds ({@link #taken}). The record goes to
+ * does not reserve ({@link StationReserved}) is a named conflict, as is a classic entry on a number a StationAPI name holds ({@link #held}). The record goes to
  * {@code resolver-ids.txt} and, as {@code ids <kind> <id> <name>} lines, into what a host sends its guests, so a
  * guest whose StationAPI numbered a name otherwise leaves. Without the launch's record file nothing is written.
  */
 public final class StationIds {
     private static final String API = "net.modificationstation.stationapi.api.";
     private static final String RECORD = "lazuli.loader.resolve.ids";
+    private static final String CLASSIC = "lazuli.loader.resolve.classic";
     private static final String AGREEMENT = "lazuli.loader.resolve.agreement";
     private static final int STATION_BLOCKS = 256;
 
@@ -71,16 +72,37 @@ public final class StationIds {
     }
 
     /**
-     * The conflict when a classic entry asks for a number a StationAPI name holds in that registry, else null:
+     * The name holding the number a classic entry asks for in that registry, when it is not the game's, else null:
      * two owners would share one number, and the world would save the one under the other's name. A classic mod
      * that replaces a game block or item takes its number, as without StationAPI.
      */
-    static String taken(Object registry, Object rawId, String kind, ClassLoader loader)
-            throws ReflectiveOperationException {
+    static String held(Object registry, Object rawId, ClassLoader loader) throws ReflectiveOperationException {
         Class<?> type = Class.forName(API + "registry.Registry", true, loader);
         Object held = ((java.util.Optional<?>) type.getMethod("getId", int.class).invoke(registry, rawId)).orElse(null);
-        return held == null || held.toString().startsWith("minecraft:") ? null : "ids.conflict " + kind + " " + rawId + ": a classic mod asks for the number "
-                + held + " holds";
+        return held == null || held.toString().startsWith("minecraft:") ? null : held.toString();
+    }
+
+    /**
+     * Writes this launch's classic block and item numbers, and each one a classic entry found held, over the
+     * resolver's classic record ({@code resolver-classic-ids.txt}), which the next launch's plan reserves. Without
+     * the launch's record file nothing is written.
+     */
+    static void classic(List<String> lines) {
+        String file = System.getProperty(CLASSIC);
+        if (file == null) {
+            return;
+        }
+        StringBuilder text = new StringBuilder();
+        for (String line : lines) {
+            if (line.matches("(conflict )?(block|item) .*")) {
+                text.append(line).append('\n');
+            }
+        }
+        try {
+            Files.write(Paths.get(file), text.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException error) {
+            throw new IllegalStateException("resolver-classic-ids: " + error, error);
+        }
     }
 
     private static Object registry(ClassLoader loader, String kind) throws ReflectiveOperationException {

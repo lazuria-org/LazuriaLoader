@@ -12,8 +12,10 @@ import java.util.Map;
  * reserves a registry entry when a block, item or stat is constructed and freezes its registries
  * once every entry has a name; ModLoader's mods and ModLoader itself construct theirs without one, so
  * the freeze would refuse them. Each such entry left without a name when ModLoader has started gets
- * {@code modloader:<kind>_<raw id>}, the raw id the game gave it, as Apron names them. Read through
- * reflection: the loader does not link against StationAPI.
+ * {@code modloader:<kind>_<raw id>}, the raw id the game gave it, as Apron names them. The numbers, and each
+ * one a classic entry asks for that another name holds, go to the resolver's classic record
+ * ({@link StationIds#classic}) before a conflict stops the game. Read through reflection: the loader does not
+ * link against StationAPI.
  */
 final class ClassicEntries {
     private static final String API = "net.modificationstation.stationapi.api.";
@@ -36,6 +38,8 @@ final class ClassicEntries {
         Iterable<?> all = (Iterable<?>) Class.forName(API + "registry.Registries", true, loader).getField("REGISTRIES")
                 .get(null);
         int named = 0;
+        List<String> record = new ArrayList<>();
+        List<String> conflicts = new ArrayList<>();
         for (Object each : all) {
             Map<?, ?> reserved = simple.isInstance(each) ? (Map<?, ?>) intrusive.get(each) : null;
             if (reserved == null) {
@@ -50,13 +54,21 @@ final class ClassicEntries {
                 if (key == null || rawId == null || getId.invoke(each, key) != null) {
                     continue;
                 }
-                String conflict = StationIds.taken(each, rawId, kind, loader);
-                if (conflict != null) {
-                    throw new IllegalStateException(conflict);
+                String held = StationIds.held(each, rawId, loader);
+                if (held != null) {
+                    conflicts.add("ids.conflict " + kind + " " + rawId + ": a classic mod asks for the number " + held
+                            + " holds");
+                    record.add("conflict " + kind + " " + rawId + " " + held);
+                    continue;
                 }
                 register.invoke(null, each, rawId, id.invoke(modloader, kind + "_" + rawId), key);
+                record.add(kind + " " + rawId);
                 named++;
             }
+        }
+        StationIds.classic(record);
+        if (!conflicts.isEmpty()) {
+            throw new IllegalStateException(String.join("; ", conflicts));
         }
         return named;
     }

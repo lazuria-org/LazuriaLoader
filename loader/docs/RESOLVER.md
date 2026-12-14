@@ -42,18 +42,75 @@ checked against them.
 | block | 256- | stationapi | `planned`: StationAPI numbers its blocks from 256, above the protocol's byte |
 | item | 256-31999 | all | `recorded`: shared, each number checked at registration |
 | entity | 1-255 | classic, bridge-1.2.5 | `recorded` |
-| block, item | the numbers ID Resolver gave | classic | `reserved`: StationAPI numbers around them |
+| block, item | each number a classic mod claims | classic | `reserved`: StationAPI numbers around them |
 
-With classic mods and StationAPI both installed, the plan reserves the numbers
-ID Resolver, the classic id manager, recorded in
-`config/IDResolverknownIDs.properties`: each block's number (above 255 too) and
-each item's (the game's index, which ID Resolver records: its config id plus
-256), the numbers the classic mods take on the
-next start and that their worlds store. The block and item constructors' head
-(sites `registry.block-id`, `registry.item-id`) gives a block or item StationAPI
-numbers itself the next number its registry has not handed out and the plan does
-not reserve, so StationAPI's identifiers are numbered around the classic ones. A
-reserved classic block above 255 is no conflict.
+#### Classic id sources
+
+With classic mods and another ecosystem installed, the plan reads the numbers
+the classic mods claim before launch. An item's number is the one the game
+indexes it by: its config id plus 256.
+
+| Source | Read from | Gives | Owner named |
+| --- | --- | --- | --- |
+| ID Resolver | `config/IDResolverknownIDs.properties` | the number it gave each ask | the mod class (`mod_IC2`) |
+| Forge config | `config/**/*.cfg` with categories in braces | the `block` and `item` categories | the file (`config/IC2.cfg`) |
+| ModLoader properties | `config/**/mod_*.cfg` | each property named for a block or item id | the file (`config/mod_Aether.cfg`) |
+| Last launch | `resolver-classic-ids.txt` | the numbers the classic mods registered | none |
+
+**ID Resolver.** Its line `BlockID.<name>|<mod>|<asked>=<given>` gives the
+number `<given>`, above 255 too. Its item numbers are already the game's index.
+With ID Resolver installed (a jar-mod holding `IDResolver.class`), a config ask
+of the same mod that its file records is left out: the number it gave wins.
+
+**Forge config.** Only the keys inside `block { }` and `item { }` count; the
+`general` category holds screen ids and settings.
+
+**ModLoader properties.** A property counts when its name holds `id` and
+`block` or `item`, and not `entity` or `gui` (`idBlockQuicksoil`,
+`idItemKey`); a block property is a block, else an item. Properties with other
+names are read from the last launch's record instead.
+
+**Last launch.** The stationapi adapter writes the record when ModLoader's
+mods have registered (`ClassicEntries`): `<kind> <id>` per classic block and
+item, and `conflict <kind> <id> <name>` per classic entry that asked for a
+number `<name>` held. Each launch that gets there replaces the file; a launch
+that stops earlier leaves the last one. It covers mods with no config file and
+ids hard-coded in a mod.
+
+**Reservation.** With StationAPI installed, each claimed number is reserved: a
+block's among the blocks and the items (a block's item has its number), an
+item's among the items. The block and item constructors' head (sites
+`registry.block-id`, `registry.item-id`) gives a block or item StationAPI
+numbers itself the next number its registry has not handed out and the plan
+does not reserve. A reserved classic block above 255 is no conflict. Each
+machine reads its own files, so the reserved lines stay out of the host's first
+packet; the id tables the host sends compare the numbers given.
+
+#### Classic id findings
+
+**Two classic mods claiming one number is a named finding, never settled
+silently.** The plan compares the claims from config files, and from ID
+Resolver when it is installed; two files or classes of one mod (`IC2.cfg`,
+`mod_IC2`) are one claimant.
+
+| Finding | When | Table | Resolution |
+| --- | --- | --- | --- |
+| `ids.claim` | several mods replace one game block (1-96) or item (256-359, 2256-2257) | conflicts | a classic mod replacing a game entry takes its number: the last to load |
+| `ids.claim` | several mods ask for one number and ID Resolver is installed | conflicts | ID Resolver gives each ask its own number as the mods register |
+| `ids.claim` | the last launch found a classic entry on a number a StationAPI name held | conflicts | reserved: StationAPI numbers around it |
+| `ids.classic-collision` | several mods ask for one number, without ID Resolver | refusals | none: the launch stops |
+| `ids.classic-collision` | ID Resolver's file gives one number twice | refusals | none: the launch stops |
+| `ids.classic-collision` | the last launch found two classic entries on one number | refusals | none: delete `resolver-classic-ids.txt` once one moves |
+
+A refusal stops the launch before any game class loads, naming each refused
+number. The dry run prints the same lines and exits 1:
+
+```
+conflict ids.claim block 130: several classic mods ask for one number -> ID Resolver gives each ask its own number as the mods register
+refused ids.classic-collision block 195: claimed by config/mod_Aether.cfg config/mod_Zeppelin.cfg
+```
+
+A plan with one ecosystem reads no claims and has no findings.
 
 **A number two owners claim is a named conflict (`ids.conflict`), not a
 crash later.** At registration:
@@ -157,8 +214,8 @@ the goal is 0 with all three packs installed.**
 | `ids` | `planned` (true when the plan is not the identity) and `entries`: `kind`, `id` (a range), `owner` (space-separated ecosystems), `status` (`asked`, `planned`, `recorded`) |
 | `classes` | per class a jar-mod holds: `class` (official name) and `order`, the steps that change it, first to last |
 | `rules` | `rule` and `authority`, who decides it |
-| `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution` |
-| `refusals` | `code`, `subject`, `reason` |
+| `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution`; classic id findings have `kind` `ids.claim` and `subject` `<kind> <number>` |
+| `refusals` | `code`, `subject`, `reason`; a classic id collision has `code` `ids.classic-collision` |
 
 The plan's fingerprint is the SHA-256 of the JSON file. The launch puts it in
 the system property `lazuli.loader.resolve.fingerprint`.
@@ -167,8 +224,10 @@ the system property `lazuli.loader.resolve.fingerprint`.
 
 When the plan is not the identity, the host's first side-channel packet
 carries the plan's decisions next to its id tables: `plan fingerprint <hash>`,
-then one line each for the ecosystems, conflicts, rules and refusals, without
-file names (two machines name the same archive differently). A guest whose
+then one line each for the ecosystems, conflicts, id ranges, rules and
+refusals, without file names (two machines name the same archive differently)
+and without the classic id reservations and `ids.claim` findings, which each
+machine reads from its own files. A guest whose
 lines differ leaves, naming the first difference (`ids.same-plan` in
 HOST_CONTRACT.md). **A guest plays the host's plan or leaves; it never plays
 one of its own.** An identity plan adds no lines, so a single-ecosystem login
@@ -188,9 +247,9 @@ ModLoader and Forge and use its Stone Walls, ModLoader and Forge blocks, the
 walls above 255 included (`java loader/tests/accept/StationHostAcceptance.java`,
 HOST.md).
 
-Built since: the classic reservations from ID Resolver's record, which StationAPI
-numbers around, and StationAPI's numbering sent to guests.
+Built since: the classic reservations from ID Resolver's record, config files
+and the last launch's record, which StationAPI numbers around, the classic id
+findings, and StationAPI's numbering sent to guests.
 
-Not built yet: reservations from classic config files without ID Resolver,
-moving a 1.2.5 number off a classic one (today a named conflict), and the rule
-table beyond mining.
+Not built yet: moving a 1.2.5 number off a classic one (today a named
+conflict), and the rule table beyond mining.
