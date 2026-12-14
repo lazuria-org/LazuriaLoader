@@ -39,6 +39,12 @@ public final class StationSync {
             String error = apply(loader, (String) e.arg(0));
             if (error != null) {
                 error += "; entries this guest lacks: " + missing(before, (String) e.arg(0));
+            } else {
+                try {
+                    StationIds.renumbered(loader);
+                } catch (ReflectiveOperationException failure) {
+                    error = "the renumbered entries could not be read: " + failure;
+                }
             }
             int moved = 0;
             for (String line : lines(loader).split("\n")) {

@@ -789,6 +789,13 @@ methods = [
     "officialReflection",
 ]
 
+[responsibility.ids.renumbered-agreement]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationIds.java"
+methods = [
+    "renumbered",
+]
+
 [responsibility.ids.station-classic-stats]
 owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationSync.java"

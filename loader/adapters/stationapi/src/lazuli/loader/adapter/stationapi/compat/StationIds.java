@@ -37,8 +37,21 @@ public final class StationIds {
         if (file == null) {
             return;
         }
-        Map<String, String> lines = new TreeMap<>();
         StringBuilder unreserved = new StringBuilder();
+        Map<String, String> lines = numbers(loader, unreserved);
+        write(file, lines);
+        if (unreserved.length() > 0) {
+            // StationAPI numbered nothing there this start (a name on it is refused at registration), but a
+            // world StationAPI saved earlier may number one of its blocks there: ids.unreserved, not refused
+            System.err.println("[lazuli-loader] ids.unreserved classic blocks in StationAPI's range 256-: "
+                    + unreserved);
+        }
+    }
+
+    /** The block and item registries' entries outside the game's own, as {@code <kind> <number> <name>}. */
+    private static Map<String, String> numbers(ClassLoader loader, StringBuilder unreserved)
+            throws ReflectiveOperationException {
+        Map<String, String> lines = new TreeMap<>();
         for (String kind : new String[] {"block", "item"}) {
             Object registry = registry(loader, kind);
             Class<?> type = Class.forName(API + "registry.Registry", true, loader);
@@ -57,13 +70,27 @@ public final class StationIds {
                 }
             }
         }
-        write(file, lines);
-        if (unreserved.length() > 0) {
-            // StationAPI numbered nothing there this start (a name on it is refused at registration), but a
-            // world StationAPI saved earlier may number one of its blocks there: ids.unreserved, not refused
-            System.err.println("[lazuli-loader] ids.unreserved classic blocks in StationAPI's range 256-: "
-                    + unreserved);
+        return lines;
+    }
+
+    /**
+     * After a guest took the host's StationAPI numbering, the block and item lines it compares with the host's are
+     * its renumbered entries: two processes may number entries apart before (fluids registered in another order).
+     */
+    static void renumbered(ClassLoader loader) throws ReflectiveOperationException {
+        if (System.getProperty(RECORD) == null) {
+            return;
         }
+        StringBuilder agreement = new StringBuilder();
+        for (String line : System.getProperty(AGREEMENT, "").split("\n")) {
+            if (!line.isEmpty() && !line.startsWith("ids block ") && !line.startsWith("ids item ")) {
+                agreement.append(line).append('\n');
+            }
+        }
+        for (String line : numbers(loader, new StringBuilder()).values()) {
+            agreement.append("ids ").append(line).append('\n');
+        }
+        System.setProperty(AGREEMENT, agreement.toString());
     }
 
     /**
