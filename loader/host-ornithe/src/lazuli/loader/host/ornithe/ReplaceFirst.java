@@ -114,7 +114,7 @@ final class ReplaceFirst extends TreeTransformer implements IMixinTransformer {
             replaced = writer.toByteArray();
         }
         if (replaced != null && game) {
-            replaced = fabricTransforms(internalName, replaced);
+            replaced = FabricStart.patch(internalName, fabricTransforms(internalName, replaced));
             ReplacedClassInfo.record(replaced);
         }
         return replaced;

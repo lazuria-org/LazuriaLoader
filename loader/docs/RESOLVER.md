@@ -279,6 +279,9 @@ transforms and mixed into by StationAPI. The order is fixed:
 1. jar-mod copy replaces the game's class (`REPLACE`, before Mixin), and gets
    the Fabric mods' access wideners Knot gave the game's class (a merged JAR
    would have given them the copy: Glass Networking widens `Minecraft.INSTANCE`);
+   with several ecosystems installed, the copy of the class Fabric writes its
+   mods' start into (`Minecraft`) starts them where its constructor ends
+   (`FabricStart`), on a host, a guest and a player's client alike;
 2. the copy is reshaped to the game's class shape so mixins find their
    targets (`jar-mod-compat`);
 3. Mixin applies every mixin, MixinExtras' late injectors included;

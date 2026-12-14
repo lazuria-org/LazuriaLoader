@@ -120,6 +120,7 @@ files = [
 summary = "The Ornithe/Fabric bridge that boots the loader inside the game"
 files = [
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/BridgePlugin.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/FabricStart.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/NodeCopy.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheEnvironment.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheHost.java",
@@ -690,6 +691,13 @@ owner = "ornithe"
 file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/ReplaceFirst.java"
 methods = [
     "fabricTransforms",
+]
+
+[responsibility.classes.replaced-fabric-start]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/FabricStart.java"
+methods = [
+    "startsFabric",
 ]
 
 [responsibility.side-frame.bounds]
