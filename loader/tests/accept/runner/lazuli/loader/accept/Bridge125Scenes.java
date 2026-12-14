@@ -8,11 +8,20 @@ import java.util.function.BiConsumer;
 
 /**
  * What the guest of {@link Bridge125Host} does around its spot, and what is checked after: {@code chests} (Iron
- * Chests and EnderStorage, the default) or {@code machines} ({@code scene=machines}: BuildCraft and RedPower).
+ * Chests and EnderStorage, the default), {@code machines} ({@code scene=machines}: BuildCraft and RedPower) or
+ * {@code power} ({@code scene=power}: IndustrialCraft 2).
  */
 interface Bridge125Scenes {
     /** The guest's script lines, at ticks from 200. */
     List<String> script(Bridge125Host.Spot s);
+
+    /**
+     * Whether the guest's block entities hold the host's data, as the scene's mods send it all; else only where
+     * they stand is compared (IC2 sends its machines' facing and activity, not their energy, fuel or slots).
+     */
+    default boolean clientCopies() {
+        return true;
+    }
 
     /** What the host gives the guest once it stands ({@code <id> <count>}). */
     List<String> gives();
@@ -22,9 +31,55 @@ interface Bridge125Scenes {
             BiConsumer<Boolean, String> expect) throws Exception;
 
     static Bridge125Scenes of(String[] args) {
-        return Bridge125Host.text(args, "scene", "chests").equals("machines")
+        String scene = Bridge125Host.text(args, "scene", "chests");
+        if (scene.equals("power")) {
+            return new Power(Bridge125Host.option(args, "generator", 246), Bridge125Host.option(args, "store", 227));
+        }
+        return scene.equals("machines")
                 ? new Machines(Bridge125Host.option(args, "machine", 152), Bridge125Host.option(args, "lamp", 147))
                 : new Chests(Bridge125Host.option(args, "iron", 181), Bridge125Host.option(args, "ender", 241));
+    }
+
+    /**
+     * An IC2 generator two blocks east of the spot and a BatBox east of it; the generator opened from the host's
+     * container and 8 coal put in its fuel slot. Checked on the host's save: the generator burns the coal and the
+     * BatBox stores the energy it sends.
+     */
+    record Power(int generator, int store) implements Bridge125Scenes {
+        @Override
+        public List<String> script(Bridge125Host.Spot s) {
+            int g = s.ground();
+            return List.of("200 hold " + generator, Bridge125Host.use(202, s.x() + 2, g, s.z()),
+                    "220 hold " + store, Bridge125Host.use(222, s.x() + 3, g, s.z()),
+                    "240 select 8", Bridge125Host.use(242, s.x() + 2, g + 1, s.z()),
+                    "260 clickitem 263 0 0 first", "270 click 1 0 0", "280 close");
+        }
+
+        @Override
+        public List<String> gives() {
+            return List.of(generator + " 1", store + " 1", "263 8");
+        }
+
+        @Override
+        public boolean clientCopies() {
+            return false;
+        }
+
+        @Override
+        public void check(AcceptInputs in, Path world, String guestLoader, Bridge125Host.Spot s,
+                BiConsumer<Boolean, String> expect) throws Exception {
+            expect.accept(guestLoader.contains("host menu ic2."), "the guest opened an IC2 menu from the host's container");
+            Object made = Bridge125Host.Spot.tile(in, world, s.x() + 2, s.ground() + 1, s.z());
+            Object kept = Bridge125Host.Spot.tile(in, world, s.x() + 3, s.ground() + 1, s.z());
+            System.out.println("bridge125 host: the host saved the generator " + made);
+            System.out.println("bridge125 host: the host saved the BatBox " + kept);
+            Object fuel = made instanceof Map ? ((Map<?, ?>) made).get("fuel") : null;
+            Object energy = kept instanceof Map ? ((Map<?, ?>) kept).get("energy") : null;
+            expect.accept(fuel instanceof Number && ((Number) fuel).intValue() > 0
+                    || String.valueOf(made).contains("storage="), "the host's generator burns the guest's coal: " + made);
+            expect.accept(energy instanceof Number && ((Number) energy).intValue() > 0,
+                    "the host's BatBox stores the generator's energy: " + energy);
+        }
     }
 
     /**

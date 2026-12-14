@@ -18,14 +18,15 @@ import java.util.stream.Stream;
  *   <li>The host makes its world and the guest joins once, so the host's save shows where the guest stands and
  *       the ground around it.
  *   <li>Both start again. The guest walks to a flat spot and plays the scene ({@link Bridge125Scenes}): Iron
- *       Chests and EnderStorage with CodeChickenCore ({@code scene=chests}, the default), or BuildCraft and
- *       RedPower ({@code scene=machines}).
+ *       Chests and EnderStorage with CodeChickenCore ({@code scene=chests}, the default), BuildCraft and
+ *       RedPower ({@code scene=machines}), or IndustrialCraft 2 ({@code scene=power}).
  *   <li>Checked: the guest played to its end with the host's plan, the guest's blocks and block entities are the
  *       host's, and the scene's own checks.
  * </ol>
  *
- * <p>Options: {@code scene=chests|machines}; {@code iron=<block id>} (181), {@code ender=<block id>} (241),
- * {@code machine=<block id>} (152), {@code lamp=<block id>} (147). The player's 1.2.5 JAR is
+ * <p>Options: {@code scene=chests|machines|power}; {@code iron=<block id>} (181), {@code ender=<block id>} (241),
+ * {@code machine=<block id>} (152), {@code lamp=<block id>} (147), {@code generator=<block id>} (246),
+ * {@code store=<block id>} (227). The player's 1.2.5 JAR is
  * {@code $LAZULI_CLIENT125}; the run's folder {@code $LAZULI_ACCEPT_RUN}, else
  * {@code target/loader/accept/bridge125-host}. Run through {@code MixedHostAcceptance.java bridge125-host}.
  */
@@ -189,8 +190,10 @@ public final class Bridge125Host {
             failures.add("no final trace of the guest, or no host record after it");
         } else {
             expect(seen.blocks().equals(truth.blocks()), "the guest sees the host's blocks");
-            expect(seen.blockEntities().equals(truth.blockEntities()), "the guest sees the host's block entities: "
-                    + seen.blockEntities() + " vs " + truth.blockEntities());
+            boolean same = play.clientCopies() ? seen.blockEntities().equals(truth.blockEntities())
+                    : seen.blockEntities().keySet().equals(truth.blockEntities().keySet());
+            expect(same, "the guest sees the host's block entities: " + seen.blockEntities() + " vs "
+                    + truth.blockEntities());
         }
         play.check(in, host.game.resolve("saves/world"), guestLoader, s, this::expect);
     }

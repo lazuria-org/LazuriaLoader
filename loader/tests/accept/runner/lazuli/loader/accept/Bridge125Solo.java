@@ -17,7 +17,9 @@ import javax.tools.ToolProvider;
  * block table holds. With a folder of other 1.2.5 mods ({@code args[0]}) beside it, the boot must instead stop
  * with the bridge's findings, which are printed; with {@code plays} after the folder, the mods must load and the
  * world must run, where {@code place=<id>:<meta>} sets a block beside the player and {@code use=<item key>}
- * right-clicks it with that item ({@code mine:<item key>} mines it with that item held instead), and
+ * right-clicks it with that item ({@code mine:<item key>} mines it with that item held instead, the player
+ * looking at the middle of its shape), {@code beside=<id>:<meta>} sets a second block east of it,
+ * {@code fill=<slot>:<item id>:<count>} puts a stack in the placed block's inventory, and
  * {@code ticks=<n>} plays that many ticks (300 by default) for a block that takes long to mine. The player's
  * 1.2.5 JAR is {@code $LAZULI_CLIENT125}, when set; the run's folder {@code $LAZULI_ACCEPT_RUN}, else
  * {@code target/loader/accept/bridge125}. Run through {@code loader/tests/accept/MixedHostAcceptance.java bridge125-solo}.
@@ -57,7 +59,8 @@ public final class Bridge125Solo {
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary));
         for (String option : options) {
-            if (option.startsWith("place=") || option.startsWith("use=")) {
+            if (option.startsWith("place=") || option.startsWith("use=") || option.startsWith("beside=")
+                    || option.startsWith("fill=")) {
                 properties.add("-Daccept." + option);
             }
         }
@@ -92,7 +95,7 @@ public final class Bridge125Solo {
             check(loaderLog.contains("translated lz125-ruby.zip"), "the bridge translated the fixture");
             for (String line : client.logText().split("\n")) {
                 if (line.startsWith("GUEST placed") || line.startsWith("GUEST used")
-                        || line.startsWith("GUEST mined")) {
+                        || line.startsWith("GUEST mined") || line.startsWith("GUEST saved")) {
                     System.out.println("bridge125 solo: " + line);
                 }
             }

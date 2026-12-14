@@ -78,6 +78,8 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
             mine();
         }
         if (inWorld >= ticks) {
+            saved("placed", 0);
+            saved("beside", 1);
             dumpBlocks();
             probeBlocks();
             OUT.println("GUEST done " + inWorld);
@@ -252,7 +254,38 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         if (entity instanceof net.minecraft.inventory.Inventory) {
             ((net.minecraft.inventory.Inventory) entity).setItem(0, new net.minecraft.item.ItemStack(4, 5, 0));
         }
+        String beside = System.getProperty("accept.beside");
+        if (beside != null) {
+            String[] b = beside.split(":");
+            world.setBlockWithMetadata(placed[0] + 1, placed[1], placed[2], Integer.parseInt(b[0]), Integer.parseInt(b[1]));
+        }
+        String fill = System.getProperty("accept.fill");
+        if (fill != null && entity instanceof net.minecraft.inventory.Inventory) {
+            String[] f2 = fill.split(":");
+            ((net.minecraft.inventory.Inventory) entity).setItem(Integer.parseInt(f2[0]),
+                    new net.minecraft.item.ItemStack(Integer.parseInt(f2[1]), Integer.parseInt(f2[2]), 0));
+        }
         OUT.println("GUEST placed " + world.getBlock(placed[0], placed[1], placed[2]) + " " + describe(entity));
+    }
+
+    /**
+     * {@code GUEST saved <what> <block id> <name>=<value>...}: the save data of the block entity of the placed block
+     * ({@code east} 0) or of the block {@code accept.beside} set east of it (1), when there is one.
+     */
+    private void saved(String what, int east) {
+        net.minecraft.block.entity.BlockEntity entity = placed == null || east > 0
+                && System.getProperty("accept.beside") == null ? null
+                : world.getBlockEntity(placed[0] + east, placed[1], placed[2]);
+        if (entity != null) {
+            net.minecraft.nbt.NbtCompound data = new net.minecraft.nbt.NbtCompound();
+            entity.writeNbt(data);
+            StringBuilder line = new StringBuilder();
+            for (Object element : data.getValues()) {
+                net.minecraft.nbt.NbtElement value = (net.minecraft.nbt.NbtElement) element;
+                line.append(' ').append(value.getName()).append('=').append(value);
+            }
+            OUT.println("GUEST saved " + what + " " + world.getBlock(placed[0] + east, placed[1], placed[2]) + line);
+        }
     }
 
     /**
@@ -300,7 +333,30 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
                 : new net.minecraft.item.ItemStack(item);
         miningKey = key;
         mining = 0;
+        aim();
         interactionManager.startMiningBlock(placed[0], placed[1], placed[2], 1);
+    }
+
+    /**
+     * Turns the player to the middle of the placed block's shape, as a player mining it looks at it: a block
+     * of parts (RedPower's) asks which part the player's look meets, and a thin one lies below the look
+     * {@link #place} sets.
+     */
+    private void aim() {
+        net.minecraft.block.Block block = net.minecraft.block.Block.BY_ID[world.getBlock(placed[0], placed[1],
+                placed[2])];
+        double y = placed[1] + 0.5;
+        if (block != null) {
+            block.updateShape(world, placed[0], placed[1], placed[2]);
+            y = placed[1] + (block.minY + block.maxY) / 2;
+        }
+        double dx = placed[0] + 0.5 - player.x;
+        double dy = y - player.y;
+        double dz = placed[2] + 0.5 - player.z;
+        player.yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
+        player.pitch = (float) -(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * 180.0 / Math.PI);
+        player.lastYaw = player.yaw;
+        player.lastPitch = player.pitch;
     }
 
     /**
