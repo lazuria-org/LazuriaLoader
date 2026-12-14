@@ -161,6 +161,20 @@ public final class ResolveTests {
         check(report.contains("refused ids.classic-collision item 4200: two classic mods registered it"), report);
     }
 
+    public static void testClassicIdsInAModsOwnPropertyFilesAreReserved() throws Exception {
+        Path game = pack(false);
+        Files.write(game.resolve("MineColony.properties"), "[Block IDs]\nMinerBlockID=850\nLumberjackBlockID=858\n"
+                .getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(game.resolve("mods/zipline"));
+        Files.write(game.resolve("mods/zipline/zipline.txt"), ("rope.blockID=31200\nrope.texture=/zipline/rope.png\n"
+                + "arrowRope.itemID=31204\n").getBytes(StandardCharsets.UTF_8));
+        Files.write(game.resolve("options.txt"), "renderDistance=2\nkey_jump=57\n".getBytes(StandardCharsets.UTF_8));
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ids block 850 858 31200 classic: reserved\n"), report);
+        check(report.contains("ids item 850 858 31200 31460 classic: reserved\n"), report);
+        check(report.endsWith("0 unresolved\n"), report);
+    }
+
     /** Forge as a jar-mod (with ID Resolver when asked) and a StationAPI mod. */
     private static Path pack(boolean idResolver) throws IOException {
         Path game = Files.createTempDirectory("resolve");

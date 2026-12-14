@@ -746,6 +746,13 @@ methods = [
     "continueAfterMixins",
 ]
 
+[responsibility.ids.classic-files]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/ResolveClaims.java"
+methods = [
+    "loose",
+]
+
 [responsibility.reflect.thread-target]
 owner = "core"
 file = "loader/core/src/lazuli/loader/core/mapping/ThreadTargets.java"

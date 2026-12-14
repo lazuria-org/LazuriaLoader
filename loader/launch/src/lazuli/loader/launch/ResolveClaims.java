@@ -35,6 +35,9 @@ final class ResolveClaims {
     private static final Pattern KNOWN = Pattern.compile("(BlockID|ItemID)\\.[^|]*\\|([^|]*)\\|(\\d+)=(\\d+)");
     private static final Pattern SECTION = Pattern.compile("([\\w .-]+?)\\s*\\{");
     private static final Pattern VALUE = Pattern.compile("([^=#]+?)\\s*=\\s*(\\d+)");
+    /** A property file a classic mod may keep outside {@code config/}. */
+    private static final java.util.function.Predicate<Path> LOOSE = p -> Files.isRegularFile(p)
+            && p.getFileName().toString().matches("(?i).+\\.(properties|props|txt)");
 
     /** One claim: {@code kind} block or item, its number, who claims it, and the source it was read from. */
     static final class Claim {
@@ -74,8 +77,45 @@ final class ResolveClaims {
                 out.config(gameDir.relativize(file).toString().replace('\\', '/'), file, idResolver);
             }
         }
+        out.loose(gameDir, idResolver);
         out.record(gameDir.resolve(RECORD_FILE));
         return out;
+    }
+
+    /**
+     * Property files a classic mod keeps beside the game or in its own folder under {@code mods/}
+     * ({@code MineColony.properties}, {@code mods/zipline/zipline.txt}): each property whose name ends in
+     * {@code blockID} or {@code itemID}.
+     */
+    private void loose(Path gameDir, boolean idResolver) throws IOException {
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> top = Files.list(gameDir)) {
+            top.filter(LOOSE::test).forEach(files::add);
+        }
+        Path mods = gameDir.resolve("mods");
+        if (Files.isDirectory(mods)) {
+            try (Stream<Path> walk = Files.walk(mods, 2)) {
+                walk.filter(p -> p.getParent() != null && !p.getParent().equals(mods) && LOOSE.test(p))
+                        .forEach(files::add);
+            }
+        }
+        java.util.Collections.sort(files);
+        for (Path file : files) {
+            String name = gameDir.relativize(file).toString().replace('\\', '/');
+            for (String raw : Files.readAllLines(file, StandardCharsets.ISO_8859_1)) {
+                Matcher m = VALUE.matcher(raw.trim());
+                if (raw.trim().startsWith("#") || !m.matches()) {
+                    continue;
+                }
+                String key = m.group(1).toLowerCase(Locale.ROOT).replace(".", "").replace("_", "");
+                String kind = key.endsWith("blockid") ? "block" : key.endsWith("itemid") ? "item" : "";
+                int value = Integer.parseInt(m.group(2));
+                int number = kind.equals("item") ? value + 256 : value;
+                if (!kind.isEmpty() && value > 0 && !(idResolver && settled(kind + " " + number, name))) {
+                    claims.add(new Claim(kind, number, name, CONFIG_SOURCE));
+                }
+            }
+        }
     }
 
     private void idResolver(Path file) throws IOException {
@@ -148,7 +188,7 @@ final class ResolveClaims {
     /** A mod's name from a claim's owner: the file or class name, without folder, mod_ prefix and extension. */
     static String mod(String owner) {
         String name = owner.substring(owner.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
-        name = name.endsWith(".cfg") ? name.substring(0, name.length() - 4) : name;
+        name = name.replaceFirst("\\.(cfg|properties|props|txt)$", "");
         return name.startsWith("mod_") ? name.substring(4) : name;
     }
 
