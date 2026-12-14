@@ -383,6 +383,21 @@ logged by its library and skipped, where the library would end the process
 (UniTweaks' front view over FrontViewMod's: `AgentLibrary`, rule
 `classes.agent-after-mixins`).
 
+**A mixin's own state is made before the jar-mod's constructor body.** With
+several ecosystems, in a game class a jar-mod replaced, a Fabric mod's handler
+at a constructor's tail whose only work is putting new objects, made with no
+arguments, in fields its mixin added runs right after the super constructor
+(`MixinStateFirst`, rule `classes.mixin-state-first`). The jar-mod's copy owns
+the constructor's body, and that body can reach the mod's other handlers
+before the tail: MangoPack's World makes its spawn area inside its
+constructor, a TelsTerrain spring flowing there drops an item, and Good
+Clumps' entity handler gave it to an item tracker its tail had not made yet
+("itemTracker is null"). A handler that reads anything, takes an argument or
+sets a field the class had, and a constructor that hands over to another of
+its own, stay where Mixin put them; each move is logged
+(`classes.mixin-state-first: <class>: <handler> makes its mixin's state after
+the super constructor`).
+
 **A class name belongs to the classic mod that has it; a 1.2.5 archive that
 has the same name moves to its own namespace.** MangoPack ships Beta builds of
 BuildCraft and RedPower under the class names their 1.2.5 builds use (48 of

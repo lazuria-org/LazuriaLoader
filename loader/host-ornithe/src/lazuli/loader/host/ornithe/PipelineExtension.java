@@ -78,12 +78,14 @@ final class PipelineExtension implements IExtension {
             }
         }
         JarModInjections.relax(context);
+        MixinStateFirst.before(context.getClassNode());
     }
 
     @Override
     public void postApply(ITargetClassContext context) {
         ClassNode target = context.getClassNode();
         JarModInjections.finished(target);
+        MixinStateFirst.after(target);
         if (!core.gameTargets().contains(target.name)) {
             return;
         }

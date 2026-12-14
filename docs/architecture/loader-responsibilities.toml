@@ -123,6 +123,7 @@ files = [
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/BridgePlugin.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/FabricStart.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/MixinStateFirst.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/NodeCopy.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheEnvironment.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheHost.java",
@@ -766,6 +767,14 @@ owner = "guest"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EarlyStacks.java"
 methods = [
     "readNotHandled",
+]
+
+[responsibility.classes.mixin-state-first]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/MixinStateFirst.java"
+methods = [
+    "stateOnly",
+    "callStart",
 ]
 
 [responsibility.ids.station-around-reserved]
