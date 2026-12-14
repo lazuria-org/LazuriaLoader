@@ -170,32 +170,27 @@ public final class ReflectNames {
     /**
      * Java 17 removed {@code Unsafe.defineAnonymousClass}; its successor is a hidden class defined
      * through a lookup in the host, a nestmate so it reaches the host's private members as an anonymous
-     * class did. A hidden class must share the host's package; a class in another one (InfSprites' proxies
-     * of game classes) is defined by the host's class loader under its own name with a numbered suffix, since an
- * anonymous class may carry the name of a class already loaded. Constant pool patches have
-     * no successor: a call that gives one fails.
+     * class did. A hidden class must share the host's package: a class built in another one (InfSprites'
+     * proxies of game classes, which carry the name of a class already loaded) moves into the host's package
+     * under a numbered name. Constant pool patches have no successor: a call that gives one fails.
      */
-    private static Class<?> hidden(Class<?> host, byte[] bytes, Object[] patches) throws ReflectiveOperationException {
+    private static Class<?> hidden(Class<?> host, byte[] given, Object[] patches) throws ReflectiveOperationException {
+        byte[] bytes = given;
         for (int i = 0; patches != null && i < patches.length; i++) {
             if (patches[i] != null) {
                 throw new UnsupportedOperationException("defineAnonymousClass with constant pool patches on Java 17");
             }
         }
         String name = new org.objectweb.asm.ClassReader(bytes).getClassName();
-        String hostPackage = host.getName().lastIndexOf('.') < 0 ? "" : host.getName().substring(0,
-                host.getName().lastIndexOf('.'));
-        if (!(name.lastIndexOf('/') < 0 ? "" : name.substring(0, name.lastIndexOf('/')).replace('/', '.'))
-                .equals(hostPackage)) {
-            // an anonymous class may share a loaded class's name (InfSprites' proxy of its own shadow class)
-            String unique = name + "$lazuli$" + ANONYMOUS.incrementAndGet();
+        String hostName = host.getName().replace('.', '/');
+        if (!packageOf(name).equals(packageOf(hostName))) {
+            // into the host's package, under a name of its own: it may carry a loaded class's name
+            String unique = packageOf(hostName) + name.substring(name.lastIndexOf('/') + 1) + "$lazuli$"
+                    + ANONYMOUS.incrementAndGet();
             org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
             new org.objectweb.asm.ClassReader(bytes).accept(new org.objectweb.asm.commons.ClassRemapper(writer,
                     new org.objectweb.asm.commons.SimpleRemapper(org.objectweb.asm.Opcodes.ASM9, name, unique)), 0);
-            byte[] renamed = writer.toByteArray();
-            Method define = ClassLoader.class.getDeclaredMethod("defineClass", String.class, byte[].class, int.class,
-                    int.class);
-            define.setAccessible(true);
-            return (Class<?>) define.invoke(host.getClassLoader(), unique.replace('/', '.'), renamed, 0, renamed.length);
+            bytes = writer.toByteArray();
         }
         Class<?> lookupType = java.lang.invoke.MethodHandles.Lookup.class;
         Object lookup = java.lang.invoke.MethodHandles.class.getMethod("privateLookupIn", Class.class, lookupType)
@@ -210,6 +205,11 @@ public final class ReflectNames {
         Object defined = lookupType.getMethod("defineHiddenClass", byte[].class, boolean.class, options.getClass())
                 .invoke(lookup, bytes, true, options);
         return (Class<?>) lookupType.getMethod("lookupClass").invoke(defined);
+    }
+
+    /** The package part of an internal class name, with its trailing slash; empty for the unnamed package. */
+    private static String packageOf(String internal) {
+        return internal.substring(0, internal.lastIndexOf('/') + 1);
     }
 
     /** The official binary name of a runtime class name, or the name unchanged. */

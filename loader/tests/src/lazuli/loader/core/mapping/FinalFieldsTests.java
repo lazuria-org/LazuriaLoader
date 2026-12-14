@@ -77,6 +77,14 @@ public final class FinalFieldsTests {
         Class<?> made = ReflectNames.defineAnonymousClass(theUnsafe.get(null), FinalFieldsTests.class,
                 writer.toByteArray(), null);
         check(made.getName().startsWith("lazuli.loader.core.mapping.Anonymous"), "defined " + made.getName());
+        writer = new org.objectweb.asm.ClassWriter(0);
+        writer.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "lazuli/loader/tests/FinalFieldsTests", null, "java/lang/Object", null);
+        writer.visitEnd();
+        made = ReflectNames.defineAnonymousClass(theUnsafe.get(null), FinalFieldsTests.class, writer.toByteArray(),
+                null);
+        check(made.getName().startsWith("lazuli.loader.core.mapping.FinalFieldsTests$lazuli$")
+                && made.getClassLoader() == FinalFieldsTests.class.getClassLoader(), "moved " + made.getName());
     }
 
     private static void check(boolean condition, String message) {
