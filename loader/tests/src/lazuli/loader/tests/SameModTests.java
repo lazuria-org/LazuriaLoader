@@ -5,6 +5,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.zip.GZIPOutputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import lazuli.loader.launch.Resolve;
@@ -56,6 +57,27 @@ public final class SameModTests {
         report = Resolve.plan(game, false).report("f");
         check(report.contains("refused mods.prefer ic2: [mods.prefer] names stationapi") && report.endsWith(
                 "1 unresolved\n"), report);
+    }
+
+    /** A StationAPI world holding a blocked copy's blocks refuses the launch, naming them. */
+    public static void testAWorldHoldingTheBlockedCopysBlocksIsRefused() throws Exception {
+        Path game = pack();
+        zip(game.resolve("mods/aether-stapi.jar"), "fabric.mod.json", "{\"id\":\"aether\",\"depends\":{\"stationapi\":\"*\"}}");
+        zip(game.resolve("aether.zip"), "mod_Aether.class", "");
+        Files.write(game.resolve("jarmods.list"), "ic2.zip\naether.zip\n".getBytes(StandardCharsets.UTF_8));
+        Path world = Files.createDirectories(game.resolve("saves/world"));
+        String name = "aether:holystone";
+        byte[] nbt = ("\u0008\u0000\u0002idstationapi:x\u0000" + (char) name.length() + name).getBytes(
+                StandardCharsets.ISO_8859_1);
+        try (OutputStream out = new GZIPOutputStream(Files.newOutputStream(world.resolve("level.dat")))) {
+            out.write(nbt);
+        }
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("refused mods.same-mod-world saves/world: holds aether's blocks, items or entities"
+                + " (aether:holystone) from mods/aether-stapi.jar"), report);
+        zip(game.resolve("mods/other.jar"), "fabric.mod.json", "{\"id\":\"harderthanaether\"}");
+        Files.delete(world.resolve("level.dat"));
+        check(Resolve.plan(game, false).report("f").endsWith("0 unresolved\n"), "a world without the blocks refused");
     }
 
     /** IC2 as a jar-mod, IC2 1.2.5 in mods/ and a StationAPI mod. */

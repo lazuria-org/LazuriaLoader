@@ -111,9 +111,10 @@ public final class Resolve {
         return plan;
     }
 
-    /** The same mod in several ecosystems runs once ({@link ResolveMods}). */
+    /** The same mod in several ecosystems runs once ({@link ResolveMods}); a world's saved copy is kept. */
     private void sameMod(Path gameDir, List<String> jarMods) throws IOException {
         ResolveMods mods = ResolveMods.find(gameDir, jarMods, ResolvePrefs.read(gameDir).prefer);
+        ResolveWorlds.refuseHeld(gameDir, mods);
         blocked.putAll(mods.blocked);
         conflicts.addAll(mods.findings);
         refusals.addAll(mods.refusals);

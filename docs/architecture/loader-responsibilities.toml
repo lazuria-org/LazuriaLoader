@@ -92,6 +92,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolveMods.java",
     "loader/launch/src/lazuli/loader/launch/ResolvePrefs.java",
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveWorlds.java",
     "loader/spi/src/lazuli/loader/spi/Adapter.java",
     "loader/spi/src/lazuli/loader/spi/AdapterContext.java",
     "loader/spi/src/lazuli/loader/spi/Archive.java",
@@ -854,6 +855,13 @@ owner = "core"
 file = "loader/launch/src/lazuli/loader/launch/ResolveMods.java"
 methods = [
     "keepOneCopy",
+]
+
+[responsibility.mods.same-mod-world]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/ResolveWorlds.java"
+methods = [
+    "refuseHeld",
 ]
 
 [responsibility.mods.blocked-listing]

@@ -84,6 +84,17 @@ A copy the rule keeps that would need a blocked copy (IC2 1.2.5 implements
 BuildCraft 1.2.5's interfaces) refuses the launch, naming both
 (`mods.same-mod-needs`): keep both mods in one ecosystem.
 
+**Saved content is never dropped silently.** Each world under `saves/` that
+holds a blocked copy's blocks, items or entities refuses the launch and names
+them (`ResolveWorlds`, `mods.same-mod-world`). A StationAPI world names each
+one: a StationAPI mod's under its id (`coralreef:coral_brown`), a 1.2.5 mod's
+as `modloader:<kind>_<number>` by the numbers the last launch's record
+(`resolver-ids.txt`) gave it. A world StationAPI did not save keeps numbers
+only, and a classic copy's numbers name no owner: such a world may hold them
+and is refused too. A combo world saved before this rule holds Pitstop's
+Coral Reef, BuildCraft oil and Mo' Creatures entities, and refuses the launch
+until `[mods.prefer]` keeps those copies.
+
 Blocked archives leave discovery (`Discovery`), the StationAPI bridge's
 Fabric folder (`PreDiscovery`) and Beta ModLoader's own listing of `mods/`
 (`BlockedMods`), so none of their classes is defined. The findings are
