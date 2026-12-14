@@ -134,6 +134,8 @@ public final class ReflectNames {
         return officialName(frame.getClassName());
     }
 
+    private static final java.util.concurrent.atomic.AtomicInteger ANONYMOUS = new java.util.concurrent.atomic.AtomicInteger();
+
     /**
      * {@code Unsafe.defineAnonymousClass} for a class built at run time in official names: the
      * bytes are remapped to runtime names first. The receiver is typed {@code Object} so this class
@@ -169,7 +171,8 @@ public final class ReflectNames {
      * Java 17 removed {@code Unsafe.defineAnonymousClass}; its successor is a hidden class defined
      * through a lookup in the host, a nestmate so it reaches the host's private members as an anonymous
      * class did. A hidden class must share the host's package; a class in another one (InfSprites' proxies
-     * of game classes) is defined by the host's class loader under its own name. Constant pool patches have
+     * of game classes) is defined by the host's class loader under its own name with a numbered suffix, since an
+ * anonymous class may carry the name of a class already loaded. Constant pool patches have
      * no successor: a call that gives one fails.
      */
     private static Class<?> hidden(Class<?> host, byte[] bytes, Object[] patches) throws ReflectiveOperationException {
@@ -183,10 +186,16 @@ public final class ReflectNames {
                 host.getName().lastIndexOf('.'));
         if (!(name.lastIndexOf('/') < 0 ? "" : name.substring(0, name.lastIndexOf('/')).replace('/', '.'))
                 .equals(hostPackage)) {
+            // an anonymous class may share a loaded class's name (InfSprites' proxy of its own shadow class)
+            String unique = name + "$lazuli$" + ANONYMOUS.incrementAndGet();
+            org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
+            new org.objectweb.asm.ClassReader(bytes).accept(new org.objectweb.asm.commons.ClassRemapper(writer,
+                    new org.objectweb.asm.commons.SimpleRemapper(org.objectweb.asm.Opcodes.ASM9, name, unique)), 0);
+            byte[] renamed = writer.toByteArray();
             Method define = ClassLoader.class.getDeclaredMethod("defineClass", String.class, byte[].class, int.class,
                     int.class);
             define.setAccessible(true);
-            return (Class<?>) define.invoke(host.getClassLoader(), name.replace('/', '.'), bytes, 0, bytes.length);
+            return (Class<?>) define.invoke(host.getClassLoader(), unique.replace('/', '.'), renamed, 0, renamed.length);
         }
         Class<?> lookupType = java.lang.invoke.MethodHandles.Lookup.class;
         Object lookup = java.lang.invoke.MethodHandles.class.getMethod("privateLookupIn", Class.class, lookupType)
