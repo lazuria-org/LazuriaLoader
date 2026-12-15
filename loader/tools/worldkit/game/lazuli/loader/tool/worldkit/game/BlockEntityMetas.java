@@ -19,7 +19,9 @@ final class BlockEntityMetas {
     /** Whether the block's own factory gives a block entity at the metadata; true when it cannot be asked. */
     static boolean makes(Block block, int meta) {
         try {
-            for (Class<?> type = block.getClass(); type != null; type = type.getSuperclass()) {
+            // the mod's own classes only: the game's block classes carry other mods' additions
+            for (Class<?> type = block.getClass(); type != null && type != BlockWithBlockEntity.class;
+                    type = type.getSuperclass()) {
                 for (Method method : type.getDeclaredMethods()) {
                     Class<?>[] args = method.getParameterTypes();
                     if (Modifier.isPublic(method.getModifiers()) && args.length == 1 && args[0] == int.class
@@ -30,7 +32,8 @@ final class BlockEntityMetas {
                 }
             }
             for (Method method : BlockWithBlockEntity.class.getDeclaredMethods()) {
-                if (method.getParameterTypes().length == 0 && BlockEntity.class.isAssignableFrom(method.getReturnType())) {
+                if (method.getParameterTypes().length == 0 && Modifier.isAbstract(method.getModifiers())
+                        && BlockEntity.class.isAssignableFrom(method.getReturnType())) {
                     method.setAccessible(true);
                     return method.invoke(block) != null;
                 }

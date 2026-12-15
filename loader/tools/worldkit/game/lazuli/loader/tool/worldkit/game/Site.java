@@ -199,7 +199,8 @@ final class Site {
                 failures.add("spawn " + key + ": a stand-in, drawn at the camera, not where it stands");
                 return "stand-in";
             }
-            e.setPositionAndAngles(x, y + e.eyeHeight, z, yaw, 0F); // its box's foot on the spot, as a minecart's item sets it
+            y += e.eyeHeight; // its box's foot on the spot, as a minecart's item sets it
+            e.setPositionAndAngles(x, y, z, yaw, 0F);
             world.addEntity(e);
             spawned = e;
         } catch (RuntimeException | LinkageError error) {
