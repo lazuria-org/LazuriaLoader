@@ -28,6 +28,9 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
 
     @Override
     public void tick() {
+        if (scenario != null) {
+            scenario.beforeTick();
+        }
         super.tick();
         String solo = System.getProperty("accept.world");
         if ((world == null || player == null) && solo != null) {

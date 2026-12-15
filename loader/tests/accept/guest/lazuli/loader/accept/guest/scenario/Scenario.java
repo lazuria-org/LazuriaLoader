@@ -16,8 +16,8 @@ import java.util.List;
  * sample 20                 a trace every 20 ticks (and at the end)
  * pad 6                     a stone floor of radius 6 at y 99 under the origin, air up to y 115
  * box -3 -1 -3 3 3 3        the traced box, from the origin
- * seed 125                  the world's random, reseeded at the start and from it at the end of each tick and
- *                           before the block entities tick
+ * seed 125                  the world's random, reseeded at the start and from it at each tick's start and end
+ *                           and before its block entities tick
  * biome Forest              the origin stands in that biome, the nearest such column on a 16-block grid
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
@@ -71,6 +71,16 @@ public final class Scenario {
             }
         }
         recorder = new Recorder(game, box, traceFile);
+    }
+
+    /**
+     * Before the game's own tick: the world's random as the last tick of the case left it. Between ticks the client
+     * draws frames, as many as the machine is fast, and a frame may draw from it.
+     */
+    public void beforeTick() {
+        if (tick >= 0) {
+            game.seed(seed ^ (tick + 1) * 0x9E3779B97F4A7C15L);
+        }
     }
 
     /** One game tick of the case, after the game's own; true once it is done. */

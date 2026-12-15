@@ -22,6 +22,9 @@ public final class OracleClient extends net.minecraft.client.Minecraft {
 
     @Override
     public void tick() {
+        if (scenario != null) {
+            scenario.beforeTick();
+        }
         super.tick();
         if (world == null || player == null) {
             if (++waiting == 40) {
