@@ -26,6 +26,13 @@ import net.minecraft.world.chunk.WorldChunk;
  * redraw a block arrive here too ({@link HostWire#SOUND}, {@link HostWire#REDRAW}).
  */
 final class GuestWorld {
+    /**
+     * Set by the 1.2.5 bridge once it claims a 1.2.5 archive: a mod block entity the host's data
+     * changes is then built anew from that data, as a chunk load builds it. A Forge 1.2.5 block entity
+     * sets its parts up once from the world it is placed in (BuildCraft's pipe), and re-reading its
+     * data in place leaves the parts that data builds without a world.
+     */
+    static final String REBUILD = "lazuli.loader.host.rebuild-mod-block-entities";
     /** Depth of the local player's actions and of block events now running. */
     private static int predicting;
     /** Depth of the host's block packets now applying. */
@@ -142,5 +149,19 @@ final class GuestWorld {
     static void redraw(MultiplayerWorld world, DataInputStream in) throws IOException {
         int[] at = HostWire.readPlace(in);
         world.notifyRegionChanged(at[0], at[1], at[2], at[0], at[1], at[2]);
+    }
+
+    /**
+     * Whether the host's data for a block entity builds it anew ({@link #REBUILD}): a mod's, while the
+     * guest has no menu open, so a menu keeps the block entity it shows.
+     */
+    static boolean rebuilds(PlayerEntity player, BlockEntity existing) {
+        if (System.getProperty(REBUILD) == null || player == null || player.menu != player.playerMenu) {
+            return false;
+        }
+        java.security.CodeSource game = BlockEntity.class.getProtectionDomain().getCodeSource();
+        java.security.CodeSource own = existing.getClass().getProtectionDomain().getCodeSource();
+        return game != null && own != null && own.getLocation() != null
+                && !String.valueOf(game.getLocation()).equals(own.getLocation().toString());
     }
 }

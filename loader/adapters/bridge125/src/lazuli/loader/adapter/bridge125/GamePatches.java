@@ -18,6 +18,8 @@ final class GamePatches {
 
     /** Registers each patch with the context's transforms, in the order Beta's classes see them. */
     static void register(AdapterContext context) {
+        // a guest builds a mod block entity anew from the host's data (the host adapter's GuestWorld)
+        System.setProperty("lazuli.loader.host.rebuild-mod-block-entities", "1.2.5");
         Mappings m = context.mappings();
         StackTags tags = new StackTags(m);
         patch(context, "item-stack-tags", Collections.singleton(tags.target()), tags);

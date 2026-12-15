@@ -102,7 +102,7 @@ final class GuestSync {
         int y = at[1];
         int z = at[2];
         BlockEntity existing = world.getBlockEntity(x, y, z);
-        if (existing != null && sameKind(existing, nbt)) {
+        if (existing != null && sameKind(existing, nbt) && !GuestWorld.rebuilds(minecraft.player, existing)) {
             existing.readNbt(nbt);
             return;
         }

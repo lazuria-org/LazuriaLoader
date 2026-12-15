@@ -1370,6 +1370,16 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java",
 ]
 
+[responsibility.guest.block-entity-rebuilt]
+owner = "guest"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java"
+patterns = [
+    "static boolean rebuilds(",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestSync.java",
+]
+
 [responsibility.guest.items-owned]
 owner = "guest"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestSync.java"
