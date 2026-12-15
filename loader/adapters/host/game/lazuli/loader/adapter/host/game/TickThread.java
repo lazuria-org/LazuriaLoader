@@ -5,6 +5,7 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import lazuli.loader.adapter.host.ListSnapshot;
 
 /**
  * The host's tick thread for its entity tracker. A mod may add an entity to the world, or take one out, from a
@@ -42,22 +43,18 @@ final class TickThread {
         }
     }
 
-    /** The world's entities now, by identity, read by index as the world's own loops read them. */
-    /** Drops each tracked entity no longer in the world's list, read by index, as the tick's own thread sees it. */
+    /**
+     * Drops each tracked entity no longer in the world's list. Another thread can change the list as it
+     * is read, so it is copied, twice: an entity a copy missed while the list shifted is in the other.
+     */
     static void dropGone(Set<TrackedEntity> tracked, List<?> entities, java.util.function.Consumer<Object> drop) {
-        Set<Object> live = live(entities);
+        Set<Object> live = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        java.util.Collections.addAll(live, ListSnapshot.taken(entities));
+        java.util.Collections.addAll(live, ListSnapshot.taken(entities));
         for (TrackedEntity t : new java.util.ArrayList<>(tracked)) {
             if (!live.contains(t.entity)) {
                 drop.accept(t.entity);
             }
         }
-    }
-
-    static Set<Object> live(List<?> entities) {
-        Set<Object> live = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        for (int i = 0; i < entities.size(); i++) {
-            live.add(entities.get(i));
-        }
-        return live;
     }
 }
