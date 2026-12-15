@@ -17,7 +17,9 @@ import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
  * {@code achievements} (the achievements screen, opened as the pause menu's button opens it), {@code screen} (prints
  * the open screen's class), {@code slots} (prints the open menu's class and slot count);
  * by item rather than slot: {@code hold id} (the hotbar slot holding it), {@code clickitem id button shift
- * first|last} and {@code clickempty first|last} (the first or last such slot of the open menu).
+ * first|last} and {@code clickempty first|last} (the first or last such slot of the open menu); by inventory
+ * place, {@code clickat player|block index button} (the open menu's slot that shows that slot of the player's
+ * inventory, or of the other inventory: a block's).
  */
 final class ProofScript {
     private final List<String[]> lines = new ArrayList<>();
@@ -104,6 +106,9 @@ final class ProofScript {
             case "clickempty":
                 im.clickSlot(p.menu.networkId, find(p, -1, w[2].equals("last")), 0, false, p);
                 break;
+            case "clickat":
+                im.clickSlot(p.menu.networkId, at(p, w[2].equals("player"), i(w[3])), i(w[4]), false, p);
+                break;
             case "achievements":
                 mc.openScreen(new net.minecraft.client.gui.screen.menu.AchievementsScreen(mc.stats));
                 break;
@@ -148,6 +153,51 @@ final class ProofScript {
             throw new IllegalStateException("no slot with item " + id + " in " + p.menu.getClass().getName());
         }
         return found;
+    }
+
+    /** The open menu's slot that shows slot {@code index} of the player's inventory, or of the menu's other one. */
+    private static int at(ClientPlayerEntity p, boolean player, int index) {
+        for (int slot = 0; slot < p.menu.slots.size(); slot++) {
+            net.minecraft.inventory.slot.InventorySlot s = p.menu.getSlot(slot);
+            net.minecraft.inventory.Inventory shown = inventory(s);
+            if ((shown == p.inventory) == player && shows(s, shown, index)) {
+                return slot;
+            }
+        }
+        throw new IllegalStateException("no slot " + index + " of the " + (player ? "player's" : "other")
+                + " inventory in " + p.menu.getClass().getName());
+    }
+
+    /** Whether a slot shows that slot of that inventory: the slot's own test, which has no shared name to call. */
+    private static boolean shows(net.minecraft.inventory.slot.InventorySlot slot, net.minecraft.inventory.Inventory of,
+            int index) {
+        for (java.lang.reflect.Method method : net.minecraft.inventory.slot.InventorySlot.class.getDeclaredMethods()) {
+            Class<?>[] p = method.getParameterTypes();
+            if (p.length == 2 && p[0] == net.minecraft.inventory.Inventory.class && p[1] == int.class
+                    && method.getReturnType() == boolean.class) {
+                try {
+                    return (Boolean) method.invoke(slot, of, index);
+                } catch (ReflectiveOperationException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+        }
+        throw new IllegalStateException("a slot with no test of its place");
+    }
+
+    /** The inventory a slot shows: its one field of that type, which the game keeps private. */
+    private static net.minecraft.inventory.Inventory inventory(net.minecraft.inventory.slot.InventorySlot slot) {
+        for (java.lang.reflect.Field field : net.minecraft.inventory.slot.InventorySlot.class.getDeclaredFields()) {
+            if (field.getType() == net.minecraft.inventory.Inventory.class) {
+                try {
+                    field.setAccessible(true);
+                    return (net.minecraft.inventory.Inventory) field.get(slot);
+                } catch (IllegalAccessException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+        }
+        throw new IllegalStateException("a slot with no inventory");
     }
 
     /**
