@@ -350,6 +350,15 @@ game without 1.2.5 mods loads none of them.
 | `CraftingResultSlot` | `forge-call-sites` (`CallSites`) | a used up ingredient's container item goes back through `Menus.remainder`: into the grid when its slot emptied, else to the player's inventory or dropped |
 | `FireBlock` | `forge-call-sites` (`CallSites`) | the block below fire is read through `Blocks.fireBase` |
 | `ToastGui`, `AchievementsScreen` | `forge-call-sites` (`CallSites`) | an achievement's description is read through `Tooltips.achievement` |
+| `MinecartEntity` | `forge-cart-sites` (`CartSites`, `CartMethods`) | the cart's type, rail test, rail shape, speed limit, drags, drops, collision box and push ask `Carts` and `CartEvents`, which call a Forge cart's overrides and the minecart handlers; Beta's three carts answer as Beta |
+| `RailBlock`, `RailNode` | `forge-cart-sites` (`CartSites`) | a rail test, a rail's shape and slopes ask `Rails`: a Forge rail's `isFlexibleRail`, `getBasicRailMetadata` and `canMakeSlopes` |
+| `Entity` | `forge-entity-data` (`EntitySites`) | Forge's `getEntityData()` is saved and read with the entity (`ForgeData`); `isRiding` also asks the vehicle's `shouldRiderSit` (`EntityData.sits`) |
+| `WorldChunk` | `forge-block-entity-sites` (`BlockEntitySites`) | a null block entity is not set, and a block holds one when Forge's `hasTileEntity(metadata)` says so (`BlockEntities`) |
+| `FireBlock` | `forge-fire-sites` (`FireSites`) | a neighbour's flammability and spread chance ask the block's Forge `getFlammability`, `isFlammable` and `getFireSpreadSpeed` (`Fires.chance`) |
+| `MobEntity` | `mob-health-sites` (`MobSites`) | climbing asks Forge's `isLadder` (`Mobs.ladder`); the mob tick's AI step goes through `MobAi.aiTick`, which runs 1.2.5's AI tasks for a mob whose `isAIEnabled()` answers true |
+| `BlockRenderer` | `forge-call-sites` (`CallSites`) | a fence's neighbour test asks Forge's `canConnectFenceTo` (`Blocks.fenceNeighbor`) |
+| `GameRenderer` | `forge-render-sites` (`RenderSites`) | the end of `render(partial)` ticks the mods' per-frame ModLoader hooks (`Callbacks.frame`) |
+| `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` sets the block entity only when the block made one (`Blocks.setPlaced`) |
 
 ## Refusals
 
@@ -387,10 +396,21 @@ the running game instead, because they depend on a value: a configured block id 
 - **Item stack tags**: Beta's copy, split, save, load and `matches` keep the tag, and
   `mergeItemStack` compares it. Beta's own inventory and cursor merging do not: two stacks of the
   same item with different tags can merge there (1.2.5 keeps them apart).
-- **1.2.5-only content** translates only as far as Beta has what it uses: most 1.2.5 mob AI is
-  missing, so a class built on it is refused. Potions, brewing stands and enchanting tables load
-  (a mod's blueprints and recipes name them) but stop the game when one is drunk, thrown or opened.
-  A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once.
+- **1.2.5-only content** translates only as far as Beta has what it uses. 1.2.5's mob AI (goal
+  selectors, path navigation, look, movement and jump controls, translated from the player's JAR) runs for a
+  mod mob whose `isAIEnabled()` answers true; Beta's own mobs keep Beta's AI. Potions, brewing stands and
+  enchanting tables load (a mod's blueprints and recipes name them) but stop the game when one is drunk,
+  thrown or opened. A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once:
+  Forge's `onUsingItemTick` is told of that one tick, and an item that only overrides
+  `onPlayerStoppedUsing` (a bow) is let go with no time left, a full draw.
+- **Enchantments** a mod puts on a stack are kept in its tag (`ench`, as 1.2.5 keeps them) and read back by
+  mods; Beta's combat, mining and armor never apply them. A mod's enchanting button (`clickMenuButton`) acts
+  in single player only: Beta's multiplayer has no packet for it.
+- **Kept, not applied**: a player's ground and air speed, a mob's move speed, an arrow's damage and knockback,
+  and the field of view a mod sets are kept and read back; Beta's movement, arrows and camera use their own.
+  `World.villageCollectionObj` is an empty collection: Beta has no villages. `ModLoader.addSpawn` keeps the
+  weight; Beta's spawner picks its own pack sizes. A mob's armor (`getTotalArmorValue`) is taken off the
+  damage Beta applies to that mod mob.
 - **Experience** a mod gives or takes (EE2's Mind Stone) is kept while the game runs and not saved; Beta has
   no experience of its own. A mob's air speed a mod sets moves nothing.
 - **Crafting containers**: an item's `doesContainerItemLeaveCraftingGrid` is not asked; a used up
@@ -408,8 +428,12 @@ the running game instead, because they depend on a value: a configured block id 
   once per game tick after Beta's.
 - **Biomes**: a 1.2.5 mod sees Beta's biomes under 1.2.5's ids where 1.2.5 has the biome, else
   under 23 to 28; writing a chunk's biome array stops the game. A biome's temperature and rainfall
-  are the place's where it was looked up last. Forge's dungeon loot is kept but Beta's dungeons do
-  not hand it out.
+  are the place's where it was looked up last. Forge's dungeon loot (Beta's own dungeon items with
+  Forge's weights, then the mods') is what `getRandomDungeonLoot` draws from; Beta's dungeons pick their
+  chests' loot themselves and do not hand a mod's item out.
+- **Minecarts**: Beta's minecart asks Forge's cart and rail hooks only while 1.2.5 mods are installed. A Forge
+  cart's own speeds and drags apply; Beta's three carts keep Beta's numbers exactly.
+- **Shears** shear a mod's `IShearable` block in single player only (Beta's shears in hand as the block breaks).
 - **The player's own Beta ModLoader** also scans `mods/` for `mod_*` classes; a pack with both is
   not tested yet.
 
@@ -472,6 +496,13 @@ java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <Forestry> play
 #   and mines back into itself
 java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <RedPower Core, World, Wiring and Machine> plays place=150:0 use=hand,mine:item.pickaxeIron
 #   a RedPower deployer opens its menu and mines back into itself
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <Railcraft> plays place=1:0 beside=1:0 use=205#12,205#12@1:0:0,328@0:1:0,push@0:1:0
+#   Railcraft's track is laid on the placed block and east of it, its cart set on the track and pushed east
+java loader/tests/accept/MixedHostAcceptance.java bridge125-host <Railcraft> scene=rails
+#   a host and one guest: the guest lays a rail and a boarding track, places a cart and walks into it, and opens
+#   an item loader from the host's container; the host saves the track and the cart
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <Thaumcraft> plays place=241:0 use=hand
+#   Thaumcraft makes a world (its monoliths and trees among it), and its condenser opens its menu and saves
 ```
 
 A host run compares the guest's view with the host's trace once the host held still around it: the guest
