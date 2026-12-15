@@ -84,10 +84,15 @@ final class Site {
     }
 
     void clear(int x, int y, int z) {
-        try {
-            world.setBlockWithMetadataQuietly(x, y, z, AIR, 0);
-        } catch (RuntimeException | LinkageError error) {
-            failures.add("clear " + x + " " + y + " " + z + ": " + error);
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                world.setBlockWithMetadataQuietly(x, y, z, AIR, 0);
+                return;
+            } catch (RuntimeException | LinkageError error) {
+                failures.add("clear " + x + " " + y + " " + z + ": " + error);
+                // a broken block entity (Forestry's engine of an unknown kind) throws as its block goes: drop it first
+                world.removeBlockEntity(x, y, z);
+            }
         }
     }
 

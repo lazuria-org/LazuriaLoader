@@ -24,6 +24,7 @@ final class BlockEntityMetas {
                     Class<?>[] args = method.getParameterTypes();
                     if (Modifier.isPublic(method.getModifiers()) && args.length == 1 && args[0] == int.class
                             && BlockEntity.class.isAssignableFrom(method.getReturnType())) {
+                        method.setAccessible(true); // declared public, in a class that may not be
                         return method.invoke(block, meta) != null;
                     }
                 }
