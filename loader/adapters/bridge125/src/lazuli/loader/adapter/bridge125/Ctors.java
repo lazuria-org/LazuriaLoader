@@ -20,6 +20,11 @@ import org.objectweb.asm.Opcodes;
  *   <li>{@code ItemArmor(id, material, sprite, slot)}: Beta's {@code (id, material, sprite, slot)}, whose
  *       material is a number ({@code Items.armorMaterial}); a mod material's armor then takes the material's
  *       durability and protection ({@code ArmorTiers.built});
+ *   <li>{@code TexturedQuad(corners, u1, v1, u2, v2, width, height)}: Beta's {@code Polygon(corners, u1, v1, u2,
+ *       v2)}, whose corners take a 64x32 texture, then scaled to the texture size ({@code Pieces.quadSize},
+ *       {@code quadMade});
+ *   <li>{@code ItemTree(id, block)}: Beta's {@code LogItem(id)}, which places the block of its id with the
+ *       stack's metadata and draws Beta's log sprite for it ({@code Items.treeBlock});
  *   <li>{@code BiomeGenBase(id)}: Beta's {@code ()}, then the number is kept for the built biome
  *       ({@code Biomes.taking}, {@code numbered});
  *   <li>{@code BlockFence(id, sprite, material)} (the nether brick fence): Beta's {@code (id, sprite)}, a wooden
@@ -44,6 +49,8 @@ final class Ctors {
         SHAPES.put("mt(III)V", new String[] {"(II)V", "Items.seedSoil(II)V", "seeds"});
         SHAPES.put("qo(Lbo;)V", new String[] {"(III)V", "Worlds.floorX(Lbo;)I", "vector"});
         SHAPES.put("abn(I)V", new String[] {"()V", "Biomes.taking(I)V", "top"});
+        SHAPES.put("on([Lzw;IIIIFF)V", new String[] {"([Lzw;IIII)V", "Pieces.quadSize(FF)V", "top"});
+        SHAPES.put("aba(ILpb;)V", new String[] {"(I)V", "Items.treeBlock(Lpb;)V", "top"});
         SHAPES.put("ql(ILcg;II)V", new String[] {"(IIII)V", "Items.armorMaterial(Ljava/lang/Object;)I", "third"});
         SHAPES.put("abg(IILacn;)V", new String[] {"(II)V", "Materials.taking(Lacn;)V", "top"});
         SHAPES.put("qk(IILacn;)V", new String[] {"(II)V", "Materials.taking(Lacn;)V", "top"});
@@ -137,6 +144,7 @@ final class Ctors {
                 : shape[2].equals("seeds") ? new String[] {"Items", "seeded", "(Ljava/lang/Object;)V"}
                 : shape[1].startsWith("Biomes.") ? new String[] {"Biomes", "numbered", "(Ljava/lang/Object;)V"}
                 : shape[1].startsWith("Materials.") ? new String[] {"Materials", "fenced", "(Ljava/lang/Object;)V"}
+                : shape[1].startsWith("Pieces.quad") ? new String[] {"Pieces", "quadMade", "(Ljava/lang/Object;)V"}
                 : shape[1].startsWith("Items.armorMaterial") ? new String[] {"ArmorTiers", "built", "(Ljava/lang/Object;)V"}
                 : null;
         if (to != null) {

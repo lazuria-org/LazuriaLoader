@@ -65,6 +65,23 @@ public final class EntityModels {
         size(model)[1] = height;
     }
 
+    private static final Map<Model, Map<String, int[]>> OFFSETS = new WeakHashMap<>();
+
+    /** 1.2.5's {@code ModelBase.setTextureOffset(name, u, v)}: where a named box's texture starts. */
+    public static synchronized void setTextureOffset(Model model, String name, int u, int v) {
+        OFFSETS.computeIfAbsent(model, key -> new java.util.HashMap<>()).put(name, new int[] {u, v});
+    }
+
+    /** The texture offset the model keeps for a named box; a name it has none for stops the game, naming it. */
+    public static synchronized int[] textureOffset(Model model, String name) {
+        Map<String, int[]> kept = model == null ? null : OFFSETS.get(model);
+        int[] offset = kept == null ? null : kept.get(name);
+        if (offset == null) {
+            throw new IllegalStateException("1.2.5 bridge: the model " + model + " has no texture offset for " + name);
+        }
+        return offset;
+    }
+
     private static int[] size(Model model) {
         return SIZES.computeIfAbsent(model, key -> new int[] {64, 32});
     }

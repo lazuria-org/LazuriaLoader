@@ -307,6 +307,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Mobs.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ModelPiece.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Models.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Mounts.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Nbts.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Overrides.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Packets.java",
@@ -423,6 +424,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/MobSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ModTranslation.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/MountMembers.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/MountSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Namespace125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Optional125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/OverrideAdapters.java",
@@ -441,6 +443,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ThaumcraftMembers.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/VanillaMembers.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125MobAiTests.java",
+    "loader/tests/src/lazuli/loader/adapter/bridge125/Era125MountTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125ThaumcraftTests.java",
 ]
 

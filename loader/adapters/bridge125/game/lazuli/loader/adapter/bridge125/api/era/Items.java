@@ -277,6 +277,13 @@ public final class Items {
     private static int[] pending;
 
     /** 1.2.5's seeds' crop and soil, taken before Beta builds the seeds with the crop alone. */
+    /**
+     * 1.2.5's {@code ItemTree(id, block)}: Beta's {@code LogItem(id)} places the block of its id with the stack's
+     * metadata, as 1.2.5's does; the block only gave 1.2.5's item its sprite, and Beta's draws the log's.
+     */
+    public static void treeBlock(Block block) {
+    }
+
     public static void seedSoil(int crop, int soil) {
         pending = soil == Block.FARMLAND.id ? null : new int[] {crop, soil};
     }

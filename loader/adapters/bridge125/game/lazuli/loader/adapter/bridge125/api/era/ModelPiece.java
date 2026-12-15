@@ -25,6 +25,12 @@ public class ModelPiece extends ModelPart {
     private int u;
     private int v;
     private int list = -1;
+    /** The model a named box takes its texture offset from, and the part's name: 1.2.5's {@code boxName}. */
+    private Model model;
+    private String name;
+    /** Each box as built: {u, v, x, y, z, w, h, d, grow}, which 1.2.5's {@code cubeList} holds as boxes. */
+    private final List<float[]> built = new ArrayList<>();
+    private List<Object> cubes;
 
     public ModelPiece(int u, int v) {
         super(u, v);
@@ -42,13 +48,66 @@ public class ModelPiece extends ModelPart {
 
     public ModelPiece(Model model, int u, int v) {
         this(u, v);
+        this.model = model;
         textureWidth = EntityModels.textureWidth(model);
         textureHeight = EntityModels.textureHeight(model);
     }
 
-    /** The name only names 1.2.5's named boxes, whose texture offsets Beta's model does not keep. */
+    /** 1.2.5's named part, whose named boxes take the texture offsets the model keeps for them ({@link #addBox}). */
     public ModelPiece(Model model, String name) {
         this(model, 0, 0);
+        this.name = name;
+    }
+
+    /** 1.2.5's {@code boxName}. */
+    public String name() {
+        return name;
+    }
+
+    public int textureWidth() {
+        return textureWidth;
+    }
+
+    public int textureHeight() {
+        return textureHeight;
+    }
+
+    /** 1.2.5's {@code childModels}: the children, or {@code null} for a part with none. */
+    public List<ModelPart> children() {
+        return children;
+    }
+
+    /**
+     * 1.2.5's {@code addBox(name, x, y, z, w, h, d)}: the box takes the texture offset the model keeps for
+     * {@code <part name>.<name>} ({@code ModelBase.setTextureOffset}).
+     */
+    public ModelPiece addBox(String box, float x, float y, float z, int w, int h, int d) {
+        int[] offset = EntityModels.textureOffset(model, name + "." + box);
+        setTextureOffset(offset[0], offset[1]);
+        addBox(x, y, z, w, h, d);
+        return this;
+    }
+
+    /**
+     * 1.2.5's {@code cubeList}: the boxes as 1.2.5's own {@code ModelBox} (translated from the player's JAR), built
+     * once a mod reads them, which a mod draws itself.
+     */
+    public synchronized List<Object> cubes() {
+        if (cubes == null) {
+            cubes = new ArrayList<>();
+            try {
+                java.lang.reflect.Constructor<?> make = Vanilla.type("C_67186370").getConstructor(ModelPart.class,
+                        int.class, int.class, float.class, float.class, float.class, int.class, int.class, int.class,
+                        float.class);
+                for (float[] b : built) {
+                    cubes.add(make.newInstance(this, (int) b[0], (int) b[1], b[2], b[3], b[4], (int) b[5], (int) b[6],
+                            (int) b[7], b[8]));
+                }
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("1.2.5 bridge: 1.2.5's ModelBox for " + this, error);
+            }
+        }
+        return cubes;
     }
 
     public ModelPiece setTextureSize(int width, int height) {
@@ -78,6 +137,8 @@ public class ModelPiece extends ModelPart {
 
     @Override
     public void addBox(float x, float y, float z, int w, int h, int d, float grow) {
+        built.add(new float[] {u, v, x, y, z, w, h, d, grow});
+        cubes = null;
         float x2 = x + w + grow;
         float y2 = y + h + grow;
         float z2 = z + d + grow;

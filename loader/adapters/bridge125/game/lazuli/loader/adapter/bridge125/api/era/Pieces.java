@@ -28,6 +28,53 @@ public final class Pieces {
         piece(part).addChild(child);
     }
 
+    /** 1.2.5's {@code addBox(name, x, y, z, w, h, d)}: a box at the model's texture offset for that name. */
+    public static ModelPart addBox(ModelPart part, String name, float x, float y, float z, int w, int h, int d) {
+        return piece(part).addBox(name, x, y, z, w, h, d);
+    }
+
+    /** 1.2.5's {@code cubeList}, 1.2.5's own boxes. */
+    public static java.util.List<Object> boxes(ModelPart part) {
+        return piece(part).cubes();
+    }
+
+    /** 1.2.5's {@code childModels}, {@code null} until a child is added. */
+    public static java.util.List<ModelPart> children(ModelPart part) {
+        return piece(part).children();
+    }
+
+    /** 1.2.5's {@code boxName}. */
+    public static String name(ModelPart part) {
+        return piece(part).name();
+    }
+
+    /** 1.2.5's {@code textureWidth} and {@code textureHeight}: a Beta part's texture is 64x32. */
+    public static float textureWidth(ModelPart part) {
+        return part instanceof ModelPiece ? ((ModelPiece) part).textureWidth() : 64;
+    }
+
+    public static float textureHeight(ModelPart part) {
+        return part instanceof ModelPiece ? ((ModelPiece) part).textureHeight() : 32;
+    }
+
+    private static final ThreadLocal<float[]> QUAD = new ThreadLocal<>();
+
+    /** 1.2.5's {@code TexturedQuad(..., width, height)}: the texture size its corners are scaled to once built. */
+    public static void quadSize(float width, float height) {
+        QUAD.set(new float[] {width, height});
+    }
+
+    /** Beta's {@code Polygon} took the corners for a 64x32 texture: they are scaled to the size given. */
+    public static void quadMade(Object quad) {
+        float[] size = QUAD.get();
+        QUAD.remove();
+        for (net.minecraft.client.render.model.Vertex corner : ((net.minecraft.client.render.model.Polygon) quad)
+                .vertices) {
+            corner.u = corner.u * 64.0F / size[0];
+            corner.v = corner.v * 32.0F / size[1];
+        }
+    }
+
     private static ModelPiece piece(ModelPart part) {
         if (part instanceof ModelPiece) {
             return (ModelPiece) part;
