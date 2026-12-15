@@ -123,6 +123,7 @@ final class Era125Members {
         REDIRECTS.put("net/minecraft/client/Minecraft.b()Ljava/io/File;", "Worlds.runDirectory");
         VanillaMembers.into(REDIRECTS);
         CartMembers.into(REDIRECTS);
+        MobAiMembers.into(REDIRECTS);
 
     }
 

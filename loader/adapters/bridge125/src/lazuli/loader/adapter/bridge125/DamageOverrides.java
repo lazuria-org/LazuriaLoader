@@ -7,37 +7,48 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 
 /**
- * A mod entity's override of 1.2.5's {@code Entity.attackEntityFrom(DamageSource, amount)}, which Beta never calls:
- * Beta damages an entity by its attacker ({@code takeDamage(attacker, amount)}). The mod class gets Beta's method,
- * which calls the override with the 1.2.5 source of that attacker ({@code api/era/Mobs.source}), so Beta's hits,
- * falls and fire reach the mod's damage code. The override's own {@code super} call goes to
- * {@code Mobs.takeDamageSuper}, which marks the entity and calls Beta's method again: marked, the added method
- * goes on to its game parent's damage, as 1.2.5's {@code super} call does.
+ * A mod entity's override of a 1.2.5 method that takes a {@code DamageSource} where Beta's takes the attacker, which
+ * Beta never calls: {@code Entity.attackEntityFrom(source, amount)} (Beta's {@code takeDamage(attacker, amount)}) and
+ * {@code EntityLiving.onDeath(source)} (Beta's {@code die(attacker)}). The mod class gets Beta's method, which calls the
+ * override with the 1.2.5 source of that attacker ({@code api/era/Mobs.source}), so Beta's hits, falls, fire and deaths
+ * reach the mod's code. The override's own {@code super} call goes to {@code Mobs.takeDamageSuper} or
+ * {@code Mobs.dieSuper}, which marks the entity and calls Beta's method again: marked, the added method goes on to
+ * its game parent's, as 1.2.5's {@code super} call does.
  */
 final class DamageOverrides {
     private static final String U = "net/minecraft/unmapped/";
-    /** 1.2.5's {@code Entity} and the override's name and descriptor in 1.2.5 names. */
-    private static final String ENTITY = "nn";
-    private static final String NAME = "a";
-    private static final String DESC = "(Lmd;I)Z";
+    /** {1.2.5 class, name, descriptor (1.2.5 names), Beta class, Beta method, Beta descriptor (intermediary)}. */
+    private static final String[][] ROWS = {
+        {"nn", "a", "(Lmd;I)Z", U + "C_42232651", "m_40469716", "(L" + U + "C_42232651;I)Z"},
+        {"acq", "a", "(Lmd;)V", U + "C_42232651", "m_21437816", "(L" + U + "C_42232651;)V"}};
 
     private DamageOverrides() {
     }
 
     /** Whether a mod class's method is such an override. */
     static boolean covers(Era125Names names, String type, String member) {
-        return member.equals(NAME + DESC) && Era125Members.descends(names, type, ENTITY, 0);
+        for (String[] row : ROWS) {
+            if (member.equals(row[1] + row[2]) && Era125Members.descends(names, type, row[0], 0)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    /** Wraps the remapped class's writer: a class declaring the override gets Beta's damage method. */
+    /** Wraps the remapped class's writer: a class declaring an override gets Beta's method. */
     static ClassVisitor wrap(Era125Names names, byte[] bytes, ClassVisitor next) {
         String self = new org.objectweb.asm.ClassReader(bytes).getClassName();
-        if (!Era125Members.descends(names, self, ENTITY, 0) || !RuntimeMembers.declares(bytes, NAME, DESC, true)) {
-            return next;
+        ClassVisitor out = next;
+        for (String[] row : ROWS) {
+            if (Era125Members.descends(names, self, row[0], 0) && RuntimeMembers.declares(bytes, row[1], row[2], true)) {
+                out = wrap(names.runtime(names.resolve(self, row[1], row[2], true), true),
+                        names.runtime(new Era125Names.Member(row[3], row[4], row[5]), true), out);
+            }
         }
-        String[] target = names.runtime(names.resolve(self, NAME, DESC, true), true);
-        String[] beta = names.runtime(new Era125Names.Member(U + "C_42232651", "m_40469716",
-                "(L" + U + "C_42232651;I)Z"), true);
+        return out;
+    }
+
+    private static ClassVisitor wrap(String[] target, String[] beta, ClassVisitor next) {
         String source = Type.getArgumentTypes(target[2])[0].getInternalName();
         return new ClassVisitor(Opcodes.ASM9, next) {
             private String owner;
@@ -67,34 +78,42 @@ final class DamageOverrides {
                 super.visitEnd();
             }
 
-            /** {@code if (Mobs.passing(this)) return super.takeDamage(a, n); return this.<1.2.5>(Mobs.source(a), n);} */
+            /** {@code if (Mobs.passing(this)) return super.<beta>(a, ...); return this.<1.2.5>(Mobs.source(a), ...);} */
             private void added(MethodVisitor m) {
                 String helpers = Era125Members.HELPERS + "Mobs";
-                String entity = Type.getArgumentTypes(beta[2])[0].getInternalName();
+                Type[] args = Type.getArgumentTypes(beta[2]);
+                int returns = Type.getReturnType(beta[2]).getOpcode(Opcodes.IRETURN);
                 Label own = new Label();
                 m.visitCode();
                 m.visitVarInsn(Opcodes.ALOAD, 0);
                 m.visitMethodInsn(Opcodes.INVOKESTATIC, helpers, "passing", "(Ljava/lang/Object;)Z", false);
                 m.visitJumpInsn(Opcodes.IFEQ, own);
                 m.visitVarInsn(Opcodes.ALOAD, 0);
-                m.visitVarInsn(Opcodes.ALOAD, 1);
-                m.visitVarInsn(Opcodes.ILOAD, 2);
+                loads(m, args, 0);
                 m.visitMethodInsn(Opcodes.INVOKESPECIAL, parent, beta[1], beta[2], false);
-                m.visitInsn(Opcodes.IRETURN);
+                m.visitInsn(returns);
                 m.visitLabel(own);
                 if (frames) {
                     m.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                 }
                 m.visitVarInsn(Opcodes.ALOAD, 0);
                 m.visitVarInsn(Opcodes.ALOAD, 1);
-                m.visitMethodInsn(Opcodes.INVOKESTATIC, helpers, "source", "(L" + entity + ";)Ljava/lang/Object;", false);
+                m.visitMethodInsn(Opcodes.INVOKESTATIC, helpers, "source", "(" + args[0].getDescriptor()
+                        + ")Ljava/lang/Object;", false);
                 m.visitTypeInsn(Opcodes.CHECKCAST, source);
-                m.visitVarInsn(Opcodes.ILOAD, 2);
+                loads(m, args, 1);
                 m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, owner, target[1], target[2], false);
-                m.visitInsn(Opcodes.IRETURN);
-                m.visitMaxs(3, 3);
+                m.visitInsn(returns);
+                m.visitMaxs(1 + args.length, 1 + args.length);
                 m.visitEnd();
             }
         };
+    }
+
+    /** Loads the arguments from {@code from} on (each takes one slot: an entity or an int). */
+    private static void loads(MethodVisitor m, Type[] args, int from) {
+        for (int i = from; i < args.length; i++) {
+            m.visitVarInsn(args[i].getOpcode(Opcodes.ILOAD), i + 1);
+        }
     }
 }

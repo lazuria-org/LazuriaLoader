@@ -40,7 +40,8 @@ final class OverrideAdapters {
         {"pb", "a(Lxd;IIIIFI)V", U + "C_81592558", "m_86108397", "(L" + U + "C_64041439;IIIIF)V", "zero"},
         {"yr", "b(II)I", U + "C_98888256", "m_73217034", "(I)I", "pass"},
         {"pb", "a(ILjava/util/Random;)I", U + "C_81592558", "m_23574716", "(Ljava/util/Random;)I", "zeroFirst"},
-        {"ho", "a(Lnn;FFFFFF)V", U + "C_36076665", "m_61514729", "(FFFFFF)V", "entityFirst"}};
+        {"ho", "a(Lnn;FFFFFF)V", U + "C_36076665", "m_61514729", "(FFFFFF)V", "entityFirst"},
+        {"acq", "a(ZI)V", U + "C_74425583", "m_88345579", "()V", "hitNoLooting"}};
 
     /** Forge hooks of a block's drops: a class declaring one gets Beta's {@code dropItems}, which asks them. */
     private static final String[] DROP_HOOKS = {"getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;",
@@ -74,12 +75,14 @@ final class OverrideAdapters {
      * {@code mergeItemStack}, which 1.2.5 calls from its menus' own shift-clicks only ({@code api/era/Menus}),
      * and a mod's own world view's biome, light, height and air, which a 1.2.5 class asks through the bridge's
      * helpers ({@code api/era/Worlds}, {@code Lights}, {@code Blocks}), and a fence's {@code canConnectFenceTo},
-     * which Beta's fence drawing asks ({@code api/era/Blocks.fenceNeighbor}).
+     * which Beta's fence drawing asks ({@code api/era/Blocks.fenceNeighbor}), and a mob's AI members, which Beta's
+     * mob tick and the translated AI ask ({@code api/era/MobAi}, {@code MobTargets}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
             "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I",
             "yr.b(Laan;Lxd;Lyw;)Laan;", "pb.b(Lali;III)Z", "acq.d()I", "dd.a(Laan;IIZ)Z", "ali.a(II)Labn;",
-            "ali.b(IIII)I", "ali.b()I", "ali.i(III)Z", "ajw.i()Ljava/lang/String;", "abg.g(Lali;III)Z"));
+            "ali.b(IIII)I", "ali.b()I", "ali.i(III)Z", "ajw.i()Ljava/lang/String;", "abg.g(Lali;III)Z",
+            "acq.b_()Z", "acq.s_()V", "acq.g()V", "acq.v()V", "acq.a(Lacq;)V"));
 
     private OverrideAdapters() {
     }
@@ -216,6 +219,9 @@ final class OverrideAdapters {
                 } else if (fill.equals("pass")) {
                     m.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Layers", "pass", "()I", false);
                 } else if (fill.equals("zero")) {
+                    m.visitInsn(Opcodes.ICONST_0);
+                } else if (fill.equals("hitNoLooting")) { // Beta's dead mob drops as one a player hit, with no looting
+                    m.visitInsn(Opcodes.ICONST_1);
                     m.visitInsn(Opcodes.ICONST_0);
                 }
                 m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, self, target[1], target[2], false);

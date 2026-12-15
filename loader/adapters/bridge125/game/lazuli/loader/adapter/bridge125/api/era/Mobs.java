@@ -72,6 +72,26 @@ public final class Mobs {
         }
     }
 
+    /**
+     * A mod mob's {@code super.onDeath(source)} reaching the game: Beta's death by the source's attacker, with the mob
+     * marked so that the Beta method the loader added to its class goes on to the game parent's ({@code DamageOverrides}).
+     */
+    public static void die(MobEntity mob, Object source) {
+        damages();
+        mob.die((Entity) Overrides.call(attacker, source));
+    }
+
+    public static void dieSuper(MobEntity mob, Object source) {
+        damages();
+        Object before = PASSING.get();
+        PASSING.set(mob);
+        try {
+            mob.die((Entity) Overrides.call(attacker, source));
+        } finally {
+            PASSING.set(before);
+        }
+    }
+
     /** Whether the entity's damage goes on to its game parent's now ({@link #takeDamageSuper}). */
     public static boolean passing(Object entity) {
         return PASSING.get() == entity;

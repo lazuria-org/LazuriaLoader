@@ -16,6 +16,7 @@ final class VanillaMembers {
     static void into(Map<String, String> redirects) {
         // a mob's damage by a DamageSource, its health, the undead and the teleport (api/era/Mobs)
         redirects.put("nn.a(Lmd;I)Z", "Mobs.takeDamage");
+        redirects.put("acq.a(Lmd;)V", "Mobs.die");
         redirects.put("acq.bb()I", "Mobs.health");
         redirects.put("acq.d()I", "Mobs.maxHealth");
         redirects.put("acq.bh()Z", "Mobs.undead");

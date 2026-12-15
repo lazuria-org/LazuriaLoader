@@ -24,12 +24,16 @@ final class MobSites implements ClassTransform {
     private final String mob;
     private final String heal;
     private final String climbing;
+    private final String mobTick;
+    private final String aiTick;
     private final String world;
 
     MobSites(Mappings mappings) {
         mob = mappings.mapClass("intermediary", U + "C_74425583");
         heal = mappings.mapMethod("intermediary", U + "C_74425583", "m_36201314", "(I)V");
         climbing = mappings.mapMethod("intermediary", U + "C_74425583", "m_05676876", "()Z");
+        mobTick = mappings.mapMethod("intermediary", U + "C_74425583", "m_11642923", "()V");
+        aiTick = mappings.mapMethod("intermediary", U + "C_74425583", "m_85081302", "()V");
         world = mappings.mapClass("intermediary", U + "C_64041439");
     }
 
@@ -49,7 +53,7 @@ final class MobSites implements ClassTransform {
             public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
                 return n.equals(heal) && d.equals("(I)V") ? most(next) : n.equals(climbing) && d.equals("()Z")
-                        ? ladder(next) : next;
+                        ? ladder(next) : n.equals(mobTick) && d.equals("()V") ? ai(next) : next;
             }
         }, 0);
         return writer.toByteArray();
@@ -79,6 +83,21 @@ final class MobSites implements ClassTransform {
                 if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals(world) && desc.equals("(III)I")) {
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Mobs", "ladder",
                             "(L" + world + ";III)I", false);
+                } else {
+                    super.visitMethodInsn(opcode, owner, member, desc, itf);
+                }
+            }
+        };
+    }
+
+    /** The mob tick's call of {@code aiTick()} asks {@code MobAi.aiTick(this)}, which runs 1.2.5's AI where enabled. */
+    private MethodVisitor ai(MethodVisitor next) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String member, String desc, boolean itf) {
+                if (opcode == Opcodes.INVOKEVIRTUAL && member.equals(aiTick) && desc.equals("()V")) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "MobAi", "aiTick",
+                            "(L" + mob + ";)V", false);
                 } else {
                     super.visitMethodInsn(opcode, owner, member, desc, itf);
                 }
