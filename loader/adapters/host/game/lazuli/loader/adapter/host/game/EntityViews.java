@@ -36,6 +36,7 @@ final class EntityViews {
     private final Map<Integer, TrackedEntity> byId = new HashMap<>();
     /** The tracked entities in the original tracker's iteration order (a hash set by entity id). */
     private final Set<TrackedEntity> tracked = new HashSet<>();
+    private final TickThread thread = new TickThread();
 
     EntityViews(Host host, net.minecraft.world.World world) {
         this.host = host;
@@ -54,7 +55,7 @@ final class EntityViews {
 
     /** An entity joins the world: tracked, and seen at once by the guests in range. */
     void add(Entity e) {
-        if (e == host.hidden || byId.containsKey(e.networkId)) {
+        if (thread.defer(() -> add(e), e, "joined") || e == host.hidden || byId.containsKey(e.networkId)) {
             return;
         }
         TrackedEntity t = new TrackedEntity(e);
@@ -72,7 +73,9 @@ final class EntityViews {
 
     /** Drops an entity's view; a respawned player that took the id over keeps its own. */
     void remove(Entity e) {
-        if (e instanceof GuestPlayer && ((GuestPlayer) e).guest.player == e) {
+        if (thread.defer(() -> remove(e), e, "left")) {
+            return;
+        } else if (e instanceof GuestPlayer && ((GuestPlayer) e).guest.player == e) {
             // as the official tracker: a player that leaves stops watching first, then its watchers lose it
             forget(((GuestPlayer) e).guest);
         }
@@ -116,13 +119,8 @@ final class EntityViews {
      * marked removed is dropped when the world drops it, on its next tick, as there.
      */
     void tick() {
-        Set<Object> live = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        live.addAll(world.entities);
-        for (TrackedEntity t : new ArrayList<>(tracked)) {
-            if (!live.contains(t.entity)) {
-                remove(t.entity);
-            }
-        }
+        thread.tick(host);
+        TickThread.dropGone(tracked, world.entities, e -> remove((Entity) e));
         List<Guest> moved = new ArrayList<>();
         // a copy, in the set's order: an entity that joins during this pass (a mod's code run by a spawn or a move)
         // is tracked from its join and updated from the next tick (rule entities.tracker-pass)

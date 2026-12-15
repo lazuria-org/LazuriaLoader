@@ -543,6 +543,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Signs.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/SpawnPackets.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Stacks.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/TickThread.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/TrackedEntity.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Use.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Weather.java",
@@ -2059,4 +2060,14 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java"
 patterns = [
     "List<TrackedEntity> pass = new ArrayList<>(tracked);",
+]
+
+[responsibility.entities.tick-thread]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/TickThread.java"
+methods = [
+    "defer",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java",
 ]
