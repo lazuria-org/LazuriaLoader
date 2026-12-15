@@ -61,11 +61,18 @@ public final class Biomes {
     /** 1.2.5's numbers of its biomes Beta has none of, by their 1.2.5 field (ocean is {@code b}, 0). */
     private static final String ABSENT = "b0 e3 i7 l10 m11 n12 o13 p14 q15 r16 s17 t18 u19 v20 w21 x22";
 
+    /** The 1.2.5-only biomes built so far, by their 1.2.5 field: one object each, as 1.2.5 has. */
+    private static final Map<String, Biome> ABSENT_BUILT = new java.util.HashMap<>();
+
     /**
      * A 1.2.5-only biome (the jungle) a mod reads to compare with the biome at a place: a biome of its 1.2.5
      * number that Beta's worlds never hold, so the comparison is false as nowhere on Beta is that biome.
      */
     static synchronized Biome absent(String field) {
+        Biome built = ABSENT_BUILT.get(field);
+        if (built != null) {
+            return built;
+        }
         Biome biome = new Biome() {
         };
         for (String entry : ABSENT.split(" ")) {
@@ -74,8 +81,42 @@ public final class Biomes {
             }
         }
         biome.name = "1.2.5 " + field;
+        ABSENT_BUILT.put(field, biome);
+        if (list != null && IDS.get(biome) != null) {
+            list[IDS.get(biome)] = biome;
+        }
         return biome;
     }
+
+    /** 1.2.5's {@code BiomeGenBase.biomeList}, built once it is first read. */
+    private static Biome[] list;
+
+    /**
+     * 1.2.5's {@code BiomeGenBase.biomeList}: each of 1.2.5's biomes at its number, as they put themselves there as
+     * they are built, and each a 1.2.5 mod builds. A biome both versions have is Beta's, a 1.2.5-only one the biome
+     * Beta's worlds never hold ({@link #absent}), each with its 1.2.5 climate. A biome only Beta has is not there, as
+     * 1.2.5 has no such biome and Beta keeps its climate per place. Forestry sorts its bees' climates by this list.
+     */
+    public static synchronized Biome[] list() {
+        if (list == null) {
+            list = new Biome[256];
+            for (String entry : ABSENT.split(" ")) {
+                absent(entry.substring(0, 1));
+            }
+            for (Map.Entry<Biome, Integer> biome : IDS.entrySet()) {
+                if (biome.getValue() >= 0 && biome.getValue() <= LAST_125 || MODDED.contains(biome.getKey())) {
+                    list[biome.getValue()] = biome.getKey();
+                }
+            }
+        }
+        return list;
+    }
+
+    /** 1.2.5's last biome number (jungle hills). */
+    private static final int LAST_125 = 22;
+
+    /** The biomes 1.2.5 mods build. */
+    private static final java.util.Set<Biome> MODDED = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
     private static int taken = -1;
 
@@ -86,6 +127,10 @@ public final class Biomes {
 
     public static synchronized void numbered(Object biome) {
         IDS.put((Biome) biome, taken);
+        MODDED.add((Biome) biome);
+        if (list != null && taken >= 0 && taken < 256) { // a mod's biome built after the list was read
+            list[taken] = (Biome) biome;
+        }
         taken = -1;
     }
 
