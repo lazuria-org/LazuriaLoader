@@ -124,4 +124,24 @@ public final class Era125MountTests {
         check(asked.equals(new TreeSet<>(Arrays.asList("added", "dying", "step", "rendered"))),
                 "Beta's chunk, mob tick, move and mob renderer ask the mounts: " + asked);
     }
+
+    /** Beta's shift-click going round again and its menu screen's click on a slot ask the bridge's menus. */
+    public static void testBetasMenusAskForRetriedAndScreenClicks() throws Exception {
+        MenuSites sites = new MenuSites(Bridge125Tests.mappings("clientOfficial"));
+        Set<String> asked = new TreeSet<>();
+        for (String target : sites.targets()) {
+            byte[] patched = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+            ClassNode node = Bridge125Tests.fullNode(patched);
+            for (MethodNode m : node.methods) {
+                new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                        .analyze(node.name, m);
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.endsWith("/Menus")) {
+                        asked.add(((MethodInsnNode) insn).name);
+                    }
+                }
+            }
+        }
+        check(asked.equals(new TreeSet<>(Arrays.asList("retry", "screenClick"))), "Beta's menus ask: " + asked);
+    }
 }

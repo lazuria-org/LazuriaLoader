@@ -86,7 +86,9 @@ final class OverrideAdapters {
      * a mob's creature type, which 1.2.5's smite and bane of arthropods ask ({@code api/era/Mobs.mobType}), and whether
      * a used ingredient's container leaves the crafting grid, which Beta's crafting asks ({@code api/era/Menus.leavesGrid}),
      * and an entity's parts and equality, a mob's death and attack, an entity's step sound and a mob renderer's
-     * {@code renderModel}, which Beta's chunk, mob tick, move and mob renderer ask ({@code api/era/Mounts}).
+     * {@code renderModel}, which Beta's chunk, mob tick, move and mob renderer ask ({@code api/era/Mounts}), and a
+     * menu's {@code retrySlotClick} and its screen's {@code handleMouseClick}, which Beta's menus ask
+     * ({@code api/era/Menus}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
             "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I",
@@ -94,7 +96,8 @@ final class OverrideAdapters {
             "ali.b(IIII)I", "ali.b()I", "ali.i(III)Z", "ajw.i()Ljava/lang/String;", "abg.g(Lali;III)Z",
             "acq.b_()Z", "acq.s_()V", "acq.g()V", "acq.v()V", "acq.a(Lacq;)V", "yr.b()I", "yr.j(Laan;)Z", "alb.e()Z",
             "yr.a(Laan;Lxd;Lyw;I)V", "dd.a(Lyw;I)Z", "acq.au()I", "acq.s()Lbk;", "yr.i(Laan;)Z",
-            "nn.Z()[Lnn;", "nn.a(Lnn;)Z", "acq.w_()V", "acq.c(Lnn;)Z", "nn.a(IIII)V", "fe.a(Lacq;FFFFFF)V"));
+            "nn.Z()[Lnn;", "nn.a(Lnn;)Z", "acq.w_()V", "acq.c(Lnn;)Z", "nn.a(IIII)V", "fe.a(Lacq;FFFFFF)V",
+            "dd.b(IIZLyw;)V", "gb.a(Lyu;IIZ)V"));
 
     private OverrideAdapters() {
     }

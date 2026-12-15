@@ -63,6 +63,8 @@ final class GamePatches {
         patch(context, "forge-fire-sites", fire.targets(), fire);
         MountSites mounts = new MountSites(m);
         patch(context, "forge-mount-sites", mounts.targets(), mounts);
+        MenuSites menus = new MenuSites(m);
+        patch(context, "forge-menu-sites", menus.targets(), menus);
     }
 
     private static void patch(AdapterContext context, String id, Set<String> targets, ClassTransform transform) {

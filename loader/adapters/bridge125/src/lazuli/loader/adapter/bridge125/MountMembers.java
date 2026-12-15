@@ -5,7 +5,8 @@ import java.util.Map;
 /**
  * The redirects of the 1.2.5 members Dragon Mounts and Extra Bees reach on shared game classes: a vector's dot
  * product, the world's nearest entity of a type in a box, a particle's sprite, a stack's use action, a mob's armor
- * value and move speed, and 1.2.5's model part tree. Keys and helpers as in {@link Era125Members}.
+ * value and move speed, 1.2.5's model part tree, a mob's parts, death, attack and steps, a mob renderer's model
+ * drawing, and a menu's retried click and its screen's click on a slot. Keys and helpers as in {@link Era125Members}.
  */
 final class MountMembers {
     private MountMembers() {
@@ -24,7 +25,9 @@ final class MountMembers {
             // a mod mob's parts, death, attack and steps, and its renderer's model drawing (api/era/Mounts)
             {"nn.Z()[Lnn;", "Mounts.parts"}, {"nn.a(Lnn;)Z", "Mounts.same"}, {"acq.w_()V", "Mounts.death"},
             {"acq.c(Lnn;)Z", "Mounts.attack"}, {"nn.a(IIII)V", "Mounts.stepped"},
-            {"fe.a(Lacq;FFFFFF)V", "Mounts.renderModel"}};
+            {"fe.a(Lacq;FFFFFF)V", "Mounts.renderModel"},
+            // a menu's retried shift-click and a menu screen's click on a slot (api/era/Menus)
+            {"dd.b(IIZLyw;)V", "Menus.retrySlotClick"}, {"gb.a(Lyu;IIZ)V", "Menus.handleMouseClick"}};
         for (String[] member : members) {
             redirects.put(member[0], member[1]);
         }

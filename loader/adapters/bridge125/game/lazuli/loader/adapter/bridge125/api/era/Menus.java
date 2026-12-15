@@ -185,4 +185,65 @@ public final class Menus {
             menu.updateListeners();
         }
     }
+
+    private static final Overrides RETRY = new Overrides("m_43475020", int.class, int.class, boolean.class,
+            PlayerEntity.class);
+    private static final Overrides HANDLE = new Overrides("m_70125770", InventorySlot.class, int.class, int.class,
+            boolean.class);
+
+    /**
+     * Beta's shift-click going round again while the moved stack's item is still in the slot: the menu's own 1.2.5
+     * {@code retrySlotClick(slot, button, shift, player)}, else Beta's click again.
+     */
+    public static ItemStack retry(InventoryMenu menu, int slot, int button, boolean shift, PlayerEntity player) {
+        java.lang.reflect.Method own = RETRY.of(menu);
+        if (own == null) {
+            return menu.onClickSlot(slot, button, shift, player);
+        }
+        Overrides.call(own, menu, slot, button, shift, player);
+        return null;
+    }
+
+    public static void retrySlotClick(InventoryMenu menu, int slot, int button, boolean shift, PlayerEntity player) {
+        retry(menu, slot, button, shift, player);
+    }
+
+    /** 1.2.5's {@code retrySlotClick}: the click again, as a shift-click. */
+    public static void retrySlotClickSuper(InventoryMenu menu, int slot, int button, boolean shift,
+            PlayerEntity player) {
+        menu.onClickSlot(slot, button, true, player);
+    }
+
+    /**
+     * Beta's menu screen sending a click on a slot: the screen's own 1.2.5 {@code handleMouseClick(slot, index,
+     * button, shift)}, else Beta's click through the interaction manager.
+     */
+    public static ItemStack screenClick(net.minecraft.client.ClientPlayerInteractionManager manager, int window,
+            int index, int button, boolean shift, PlayerEntity player,
+            net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen, InventorySlot slot) {
+        java.lang.reflect.Method own = HANDLE.of(screen);
+        if (own == null) {
+            return manager.clickSlot(window, index, button, shift, player);
+        }
+        Overrides.call(own, screen, slot, index, button, shift);
+        return null;
+    }
+
+    public static void handleMouseClick(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen,
+            InventorySlot slot, int index, int button, boolean shift) {
+        java.lang.reflect.Method own = HANDLE.of(screen);
+        if (own != null) {
+            Overrides.call(own, screen, slot, index, button, shift);
+        } else {
+            handleMouseClickSuper(screen, slot, index, button, shift);
+        }
+    }
+
+    /** 1.2.5's default: the slot's own index when there is a slot, clicked in the screen's menu. */
+    public static void handleMouseClickSuper(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen,
+            InventorySlot slot, int index, int button, boolean shift) {
+        net.minecraft.client.Minecraft game = lazuli.loader.adapter.bridge125.api.ModLoader.getMinecraftInstance();
+        game.interactionManager.clickSlot(screen.menu.networkId, slot != null ? slot.index : index, button, shift,
+                game.player);
+    }
 }
