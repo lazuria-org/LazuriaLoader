@@ -1011,6 +1011,26 @@ The live MangoPack world, copied with the duplicates added, settles all twelve
 to the classic copy in a dry run, and `[mods.prefer] ic2 = "1.2.5"` there is
 refused naming IC2's blocks in the world.
 
+Built since: the recipe plan's furnace and readers, the same-mod ports, the
+launch's findings and the owners known before the game (above). On a fresh full
+combo host with the fourteen mods settled to their classic copies (Elemental
+Arrows and Paxels now leave with their StationAPI copies) the plan settles 76
+recipe findings, and the list mods read gives the plan's recipe first on 63 of
+63 grids, 38 overruled recipes left out. A guest walking that list for four
+sugar in its grid finds Mo' Creatures' sugar lump (4032), not Haunted Sands'
+sugar cube registered before it, and crafts the lump. The furnace, the game's
+smelting table and StationAPI's furnace lookup run through the plan (its three
+sites patched); no input has recipes of two ecosystems there, and the choice
+across the three tables is checked on the game's own item stacks
+(`RecipePlanTests`). A guest's scripted furnace run did not open the furnace's
+menu (twice), and a third ran out of its 1 GB heap in Shineko's light thread,
+so no smelted item is shown by a guest yet. EnderStorage 1.2.5 starts from the
+bridge alone with Beta ModLoader's listing leaving 1.2.5 archives out; with
+`ic2 = "1.2.5"` and `buildcraft = "1.2.5"` the host then stops in MangoPack's
+Equivalent Exchange, whose classes read classic IC2's `mod_IC2` fields (not
+built: refusing a choice that a kept classic mod's classes need). Thaumcraft
+1.2.5 in the combo stops in its own static start.
+
 Better World Options stays parked: its slab texture hook runs inside the
 block table's static start (`Block` → `ItemSlab` → StationAPI's failsafe
 texture → `bwo_getOldTextureSlab`), builds its world properties and with them
