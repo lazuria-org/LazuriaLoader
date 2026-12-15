@@ -1240,10 +1240,20 @@ for 1.5 GB. A guest on the classic combo smelts coal ore into coal by a
 StationAPI stack recipe and an iron ingot into classic IC2's refined iron by
 its id recipe; on the `ic2 = "1.2.5"` combo it smelts an iron ingot into IC2
 1.2.5's refined iron by Forge's recipe by metadata, and cobblestone into stone.
-Not built: a guest's furnace menu has 57 slots where the host's has 39, and a
-scripted click outside the slots stopped the host's handling of that menu
-(`Index 56 out of bounds for length 39`); the proofs click the furnace's
-three slots and the inventory only.
+
+Built since: menus built as the guest builds them. A guest's furnace menu had
+57 slots where the host's had 39: Tam's Backpacks (a Pitstop mod, so the
+Pitstop Pack alone had it too) adds its 18 backpack slots to the menu of each
+menu screen as the screen is built, and to a server's menu as its player
+starts listening; the host built the furnace's menu with neither, and a click
+at slot 56 failed in the host's menu code (`Index 56 out of bounds for length
+39`). The host now builds the chest's, crafting table's, furnace's and
+dispenser's menus through their menu screens, as the guest's client does
+(`menus.screen-slots`), and a click at an index its menu lacks fails before
+the menu code runs, as the official server's packet error
+(`menus.click-range`). On a fresh full combo host (the fourteen mods classic)
+a guest's furnace menu has 57 slots on both sides: it clicks each index twice
+and outside the window with no host error, then smelts cobblestone into stone.
 
 Better World Options stays parked: its slab texture hook runs inside the
 block table's static start (`Block` → `ItemSlab` → StationAPI's failsafe

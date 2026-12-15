@@ -659,6 +659,21 @@ public final class HostTests {
                 wait.disconnecting("Outdated client!"));
     }
 
+    /**
+     * A guest whose furnace menu had 18 more slots than the host's clicked slot 56, and the host's handling threw
+     * (rule menus.click-range). A click the menu code would read past its slots is caught before it runs and fails
+     * with the list's index error; a click outside the window and a button that reads no slot still run.
+     */
+    public static void testAClickPastTheMenusSlotsFailsBeforeTheMenuRuns() {
+        check(ClickRange.outside(56, 0, 39) && ClickRange.outside(39, 1, 39), "past the last slot, either button");
+        check(ClickRange.outside(-1, 0, 39), "a negative index other than the window's outside");
+        check(!ClickRange.outside(38, 0, 39) && !ClickRange.outside(0, 1, 39), "a slot of the menu runs");
+        check(!ClickRange.outside(ClickRange.OUTSIDE_WINDOW, 0, 39), "a click outside the window drops the cursor");
+        check(!ClickRange.outside(56, 2, 39), "another button reads no slot");
+        check(ClickRange.error(56, 39).equals("java.lang.IndexOutOfBoundsException: Index 56 out of bounds for length 39"),
+                ClickRange.error(56, 39));
+    }
+
     /** A connection whose constructor starts its reader, then has its queue replaced, as a mod's constructor code does. */
     private static final class QueueSwap {
         volatile List<Integer> queue = java.util.Collections.synchronizedList(new ArrayList<Integer>());

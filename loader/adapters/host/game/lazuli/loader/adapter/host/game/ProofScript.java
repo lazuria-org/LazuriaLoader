@@ -15,7 +15,7 @@ import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
  * the air), {@code interact class} (the nearest entity whose class name contains it), {@code dig x y z face ticks},
  * {@code click slot button shift}, {@code close}, {@code drop}, {@code chat text}, {@code trace label},
  * {@code achievements} (the achievements screen, opened as the pause menu's button opens it), {@code screen} (prints
- * the open screen's class);
+ * the open screen's class), {@code slots} (prints the open menu's class and slot count);
  * by item rather than slot: {@code hold id} (the hotbar slot holding it), {@code clickitem id button shift
  * first|last} and {@code clickempty first|last} (the first or last such slot of the open menu).
  */
@@ -110,6 +110,9 @@ final class ProofScript {
             case "screen":
                 System.out.println("[proof] " + p.name + " screen " + (mc.screen == null ? "none"
                         : mc.screen.getClass().getName()));
+                break;
+            case "slots":
+                System.out.println("[proof] " + p.name + " slots " + p.menu.getClass().getName() + " " + p.menu.slots.size());
                 break;
             case "close":
                 p.closeMenu();

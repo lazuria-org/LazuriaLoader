@@ -8,11 +8,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.client.entity.mob.player.Input;
+import net.minecraft.client.gui.screen.inventory.menu.ChestScreen;
+import net.minecraft.client.gui.screen.inventory.menu.CraftingTableScreen;
+import net.minecraft.client.gui.screen.inventory.menu.DispenserScreen;
 import net.minecraft.entity.Entity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.menu.ChestMenu;
-import net.minecraft.inventory.menu.CraftingTableMenu;
-import net.minecraft.inventory.menu.DispenserMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
 import net.minecraft.inventory.slot.CraftingResultSlot;
@@ -237,12 +237,13 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void openChestMenu(Inventory inventory) {
-        open(new ChestMenu(this.inventory, inventory), 0, inventory.getInventoryName(), inventory.getSize());
+        open(GuestMenus.screenMenu(new ChestScreen(this.inventory, inventory)), 0, inventory.getInventoryName(),
+                inventory.getSize());
     }
 
     @Override
     public void openCraftingTableMenu(int x, int y, int z) {
-        open(new CraftingTableMenu(inventory, world, x, y, z), 1, "Crafting", 9);
+        open(GuestMenus.screenMenu(new CraftingTableScreen(inventory, world, x, y, z)), 1, "Crafting", 9);
     }
 
     @Override
@@ -252,7 +253,8 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void openDispenserMenu(DispenserBlockEntity dispenser) {
-        open(new DispenserMenu(inventory, dispenser), 3, dispenser.getInventoryName(), dispenser.getSize());
+        open(GuestMenus.screenMenu(new DispenserScreen(inventory, dispenser)), 3, dispenser.getInventoryName(),
+                dispenser.getSize());
     }
 
     @Override

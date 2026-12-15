@@ -178,7 +178,8 @@ final class Guest {
 
     /**
      * The guest's network work in the host's tick. A connection still logging in is dropped on the tick after
-     * its wait, which reads none of its packets (rule {@code login.wait}); a packet's error kicks this guest alone.
+     * its wait, which reads none of its packets; a packet's error ends this guest's connection alone, as the
+     * official server's network loop ends it (rules {@code login.wait} and {@code guests.packet-error}).
      */
     void tickConnection() {
         try {
@@ -195,7 +196,22 @@ final class Guest {
             }
         } catch (RuntimeException error) {
             host.settings.diagnostics.log(Severity.ERROR, "guest " + name + ": " + ServerLog.stack(error));
-            kick("Internal server error");
+            failPacket(error.toString());
+        }
+    }
+
+    /**
+     * A packet whose handling failed with {@code error} (an exception's text): the official server's network loop
+     * logs it and kicks with an internal error, a player after the line, a waiting login before it.
+     */
+    void failPacket(String error) {
+        String line = "Failed to handle packet: " + error;
+        if (player != null) {
+            host.log(Severity.WARNING, line);
+        }
+        kick("Internal server error");
+        if (player == null) {
+            host.log(Severity.WARNING, line);
         }
     }
 

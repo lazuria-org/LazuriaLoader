@@ -1,5 +1,6 @@
 package lazuli.loader.adapter.host.game;
 
+import lazuli.loader.adapter.host.ClickRange;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -35,6 +36,12 @@ final class GuestMenus {
             refuse(g, packet, window);
             return;
         }
+        if (ClickRange.outside(packet.slot, packet.clickData, menu.slots.size())) {
+            // the official menu fails at the index before it changes anything, and the error ends the guest's
+            // connection (rule menus.click-range)
+            g.failPacket(ClickRange.error(packet.slot, menu.slots.size()));
+            return;
+        }
         long before = g.host.conservation.count();
         boolean crafting = packet.slot >= 0 && packet.slot < menu.slots.size()
                 && menu.getSlot(packet.slot) instanceof CraftingResultSlot;
@@ -50,6 +57,15 @@ final class GuestMenus {
             refuse(g, packet, window);
         }
         g.host.conservation.moved(g.name + " click " + packet.slot, before, crafting);
+    }
+
+    /**
+     * The menu of a vanilla menu screen, built as the guest's client builds it when the host's open arrives: mods
+     * that add slots while a menu screen is built (Tam's Backpacks' 18 backpack slots) add them on both sides, so
+     * the guest's slot indexes are the host's (rule menus.screen-slots).
+     */
+    static InventoryMenu screenMenu(InventoryMenuScreen screen) {
+        return screen.menu;
     }
 
     /**
@@ -191,7 +207,8 @@ final class GuestMenus {
 
     /** A furnace's menu; the original server's sends its three bars to a new listener (rule menus.open-order). */
     static void openFurnace(GuestPlayer p, net.minecraft.block.entity.FurnaceBlockEntity furnace) {
-        InventoryMenu menu = new net.minecraft.inventory.menu.FurnaceMenu(p.inventory, furnace);
+        InventoryMenu menu = screenMenu(new net.minecraft.client.gui.screen.inventory.menu.FurnaceScreen(p.inventory,
+                furnace));
         open(p, menu, 2, furnace.getInventoryName(), furnace.getSize());
         p.onDataChanged(menu, 0, furnace.cookTime);
         p.onDataChanged(menu, 1, furnace.fuelTime);

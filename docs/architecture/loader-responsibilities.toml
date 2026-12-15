@@ -547,6 +547,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/CallSplit.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ChatCommandScan.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ChunkPacing.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/ClickRange.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/CommandRoutes.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ConsoleTerminal.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/DeathFaults.java",
@@ -1955,3 +1956,32 @@ callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
 ]
 
+[responsibility.guests.packet-error]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java"
+methods = [
+    "failPacket",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMenus.java",
+]
+
+[responsibility.menus.screen-slots]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMenus.java"
+methods = [
+    "screenMenu",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
+]
+
+[responsibility.menus.click-range]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/ClickRange.java"
+methods = [
+    "outside",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMenus.java",
+]

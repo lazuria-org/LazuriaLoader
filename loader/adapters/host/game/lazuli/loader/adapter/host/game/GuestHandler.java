@@ -190,6 +190,12 @@ final class GuestHandler extends PacketHandler {
             lazuli.loader.adapter.host.HostWire.Declare declare = new lazuli.loader.adapter.host.HostWire.Declare(in);
             guest.declaredMenu = declare.menuClass;
             guest.declaredSlots = declare.slots;
+            net.minecraft.inventory.menu.InventoryMenu menu = guest.player.menu;
+            if (menu.getClass().getName().equals(declare.menuClass) && declare.slots > menu.slots.size()) {
+                // its clicks past the host's slots would end its connection (rule menus.click-range)
+                guest.host.log(guest.name + "'s " + declare.menuClass + " has " + declare.slots + " slots, the host's "
+                        + menu.slots.size());
+            }
         } else if (kind == SyncPacket.PAYLOAD) {
             Payloads.fromGuest(guest, in);
         }

@@ -258,13 +258,18 @@ final class Host {
     }
 
     void log(String message) {
+        log(Severity.INFO, message);
+    }
+
+    /** A console line, in server.log at the official server's level ({@code INFO} or {@code WARNING}). */
+    void log(Severity level, String message) {
         if (capture != null) {
             capture.append(capture.length() == 0 ? "" : "\n").append(message);
         }
-        settings.diagnostics.log(Severity.INFO, message);
+        settings.diagnostics.log(level, message);
         System.out.println("[host] " + message);
         if (settings.dedicated()) {
-            ServerLog.write(settings.gameDir, message);
+            ServerLog.write(settings.gameDir, level, message);
         }
     }
 
