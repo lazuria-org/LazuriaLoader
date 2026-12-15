@@ -332,6 +332,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Overrides.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Packets.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Passes.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Paths.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Pieces.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Players.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Rails.java",

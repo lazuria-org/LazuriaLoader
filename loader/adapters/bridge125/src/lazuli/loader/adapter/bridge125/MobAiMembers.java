@@ -38,5 +38,14 @@ final class MobAiMembers {
         // the navigation's path asks, with flags Beta's path finder lacks
         redirects.put("xd.a(Lnn;Lnn;FZZZZ)Lvu;", "Skies.pathTo");
         redirects.put("xd.a(Lnn;IIIFZZZZ)Lvu;", "Skies.pathToPlace");
+        // the members of 1.2.5's path that Beta's lacks (api/era/Paths)
+        String[][] path = {{"a(I)Le;", "Paths.node"}, {"c()Le;", "Paths.last"}, {"d()I", "Paths.length"},
+            {"b(I)V", "Paths.length"}, {"e()I", "Paths.index"}, {"c(I)V", "Paths.index"},
+            {"a(Lnn;)Lbo;", "Paths.position"}, {"a(Lnn;I)Lbo;", "Paths.position"}, {"a(Lvu;)Z", "Paths.same"},
+            {"a(Lbo;)Z", "Paths.endsAt"}};
+        redirects.put("pb.b(Lali;III)Z", "Paths.walkThrough");
+        for (String[] member : path) {
+            redirects.put("vu." + member[0], member[1]);
+        }
     }
 }
