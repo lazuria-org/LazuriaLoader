@@ -82,6 +82,7 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
             saved("placed", 0);
             saved("beside", 1);
             carts();
+            mobs();
             dumpBlocks();
             probeBlocks();
             OUT.println("GUEST done " + inWorld);
@@ -246,16 +247,27 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
     private int[] placed;
 
     /**
-     * {@code accept.place=<id>:<meta>}: sets that block two blocks east of the player, which turns to look at
+     * {@code accept.place=<id>:<meta>}: sets that block two blocks east of the player ({@code accept.away} blocks
+     * when set, with {@code accept.clear} blocks around it emptied over a stone floor), which turns to look at
      * it, puts five cobblestone in its first slot when it is an inventory, and prints
      * {@code GUEST placed <id> <block entity>}.
      */
     private void place(String what) {
         String[] f = what.split(":");
-        placed = new int[] {(int) Math.floor(player.x) + 2, (int) Math.floor(player.y - player.eyeHeight),
+        placed = new int[] {(int) Math.floor(player.x) + Integer.getInteger("accept.away", 2),
+            (int) Math.floor(player.y - player.eyeHeight),
             (int) Math.floor(player.z)};
         player.yaw = -90.0F;
         player.pitch = 20.0F;
+        int clear = Integer.getInteger("accept.clear", 0);
+        for (int dx = -clear; dx <= clear; dx++) { // room around the place: air over a stone floor
+            for (int dz = -clear; dz <= clear; dz++) {
+                world.setBlock(placed[0] + dx, placed[1] - 1, placed[2] + dz, 1);
+                for (int dy = 0; dy < 5; dy++) {
+                    world.setBlock(placed[0] + dx, placed[1] + dy, placed[2] + dz, 0);
+                }
+            }
+        }
         world.setBlockWithMetadata(placed[0], placed[1], placed[2], Integer.parseInt(f[0]), Integer.parseInt(f[1]));
         net.minecraft.block.entity.BlockEntity entity = world.getBlockEntity(placed[0], placed[1], placed[2]);
         if (entity instanceof net.minecraft.inventory.Inventory) {
@@ -366,6 +378,31 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         }
         nearest.velocityX += 0.3;
         OUT.println("GUEST pushed " + nearest.getClass().getName() + " " + nearest.x + " " + nearest.y + " " + nearest.z);
+    }
+
+    /**
+     * {@code GUEST mob <class> <x> <y> <z> <health>} for each mod mob of the world (its class in a package of its
+     * own), then {@code GUEST drew <class>} once the entity renderer drew it a frame (null GL), or
+     * {@code GUEST draw failed <class>: <error>}.
+     */
+    private void mobs() {
+        for (Object entity : new java.util.ArrayList<Object>(world.entities)) {
+            String type = entity.getClass().getName();
+            if (!(entity instanceof net.minecraft.entity.mob.MobEntity) || type.indexOf('.') < 0
+                    || type.startsWith("net.minecraft.")) {
+                continue;
+            }
+            net.minecraft.entity.mob.MobEntity mob = (net.minecraft.entity.mob.MobEntity) entity;
+            OUT.println("GUEST mob " + mob.getClass().getName() + " " + mob.x + " " + mob.y + " " + mob.z + " "
+                    + mob.health);
+            try {
+                net.minecraft.client.render.entity.EntityRenderDispatcher.INSTANCE.render(mob, 1.0F);
+                OUT.println("GUEST drew " + mob.getClass().getName());
+            } catch (RuntimeException | LinkageError error) {
+                OUT.println("GUEST draw failed " + mob.getClass().getName() + ": " + error);
+                error.printStackTrace(OUT);
+            }
+        }
     }
 
     /** {@code GUEST cart <class> <x> <y> <z> <velocity x>} for each minecart of the world. */
