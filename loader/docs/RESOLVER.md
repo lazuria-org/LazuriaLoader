@@ -754,6 +754,20 @@ that still has the fields nothing is redirected, so MangoPack alone on Java 8
 is unchanged. The launch opens `java.lang` to the loader, as it does for
 jar-mods already.
 
+### MixinExtras
+
+Fabric Loader 0.19.3 carries MixinExtras 0.5.4, whose redirect wrapper reads
+a `@Redirect`'s `at` as one annotation. A class file may hold it as an array
+of one, which Mixin itself reads (Release Tweaks, Modern Sounds for Beta,
+MinecraftCapes, Beta Cubic Chunks); 0.5.4 then stops the game's start with a
+`ClassCastException` in `FactoryRedirectWrapperMixinTransformer`. The
+loader's archives nest MixinExtras 0.5.5 (`loader/deps.properties`), which
+reads `at` as a list, and Fabric runs the newest copy of a nested mod, so 0.5.5
+replaces 0.5.4 in each launch the loader is in. The two archives differ in
+that one class, the version class and `fabric.mod.json`, so a launch whose
+mods hold no array `at` (Gold, MangoPack, the 1.2.5 mods) runs the same
+injections as before. Moving to a later Fabric Loader is not needed for it.
+
 ### Rule authority
 
 When two owners both answer a rule, one answer wins per block. Today the

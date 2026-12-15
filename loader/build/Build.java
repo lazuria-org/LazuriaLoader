@@ -170,6 +170,8 @@ public final class Build {
                 entries.putAll(tree(dir));
             }
             entries.putAll(tree(root.resolve("loader/host-ornithe/resources")));
+            // MixinExtras newer than Fabric Loader's own: Fabric runs the newest copy (loader/docs/RESOLVER.md)
+            entries.put("META-INF/jars/" + deps.get("mixinextras")[0], Files.readAllBytes(dep("mixinextras")));
             String services = "lazuli.loader.adapter.jarmod.JarModAdapter\n"
                     + "lazuli.loader.adapter.jarmodagent.JarModAgentAdapter\n"
                     + "lazuli.loader.adapter.wideids.WideIdsAdapter\nlazuli.loader.adapter.bridge125.Bridge125Adapter\n"

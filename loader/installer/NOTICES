@@ -25,16 +25,22 @@ Upstream licenses checked: 2026-12-06 UTC.
    Upstream: https://github.com/FabricMC/Mixin
    License checked (2026-12-06): https://github.com/FabricMC/Mixin/blob/master/LICENSE.txt
 
-5. Ornithe Calamus gen2 & Feather gen2 mappings (b1.7.3)
+5. MixinExtras 0.5.5 (mixinextras-fabric, nested in the loader archives)
+   License: MIT
+   Copyright (c) 2022-present LlamaLad7
+   Upstream: https://github.com/LlamaLad7/MixinExtras
+   License checked (2026-12-15): https://github.com/LlamaLad7/MixinExtras/blob/master/LICENSE
+
+6. Ornithe Calamus gen2 & Feather gen2 mappings (b1.7.3)
    License: CC0-1.0 Universal
    Upstream: https://github.com/OrnitheMC/calamus | https://github.com/OrnitheMC/feather
    License checked (2026-12-06): https://github.com/OrnitheMC/calamus/blob/gen2/LICENSE
 
-6. Prism Launcher / MultiMC component format credit
+7. Prism Launcher / MultiMC component format credit
    Component JSON layout follows the published Ornithe Meta v3 / Prism Meta format
    (https://meta.ornithemc.net/v3/versions/gen2/fabric-loader/b1.7.3/0.19.3/profile/zip).
 
-7. User-Supplied Game Binaries
+8. User-Supplied Game Binaries
    Minecraft Beta 1.7.3 client and server JARs are proprietary software of Mojang AB / Microsoft
    and are never bundled or redistributed by Lazuli. Users supply their own official JARs, which
    are verified by SHA-256 before launch.
