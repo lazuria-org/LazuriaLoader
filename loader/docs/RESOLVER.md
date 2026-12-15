@@ -148,7 +148,9 @@ conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic cop
   Aether sheep and InfSprites' Aether patcher stay. Fabric mods name what they
   need in `depends`. A class a kept jar-mod also carries counts as the blocked
   copy's when the blocked copy's jar-mod comes after it in `jarmods.list`, so
-  its copy was the one the game loaded with that ecosystem alone: Moon Mod
+  its copy was the one the game loaded with that ecosystem alone, and the kept
+  copy declares under half its fields and methods (a stub; ModLoader's own
+  class, which classic mods carry whole, stays the kept jar-mod's): Moon Mod
   carries a stub of the Aether's `AetherItems` (one field), and with `aether =
   "stationapi"` the Aether axes and Equivalent Exchange, whose starts read the
   Aether's items, leave with the classic Aether (before, the host stopped in

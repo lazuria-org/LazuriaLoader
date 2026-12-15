@@ -104,8 +104,8 @@ final class ResolveExtenders {
         Set<String> kept = new HashSet<>();
         ResolveModFiles patched = null;
         List<ResolveModFiles> blocked = new java.util.ArrayList<>();
-        // jar-mods merge in jarmods.list order, the last copy of a class winning: a kept jar-mod's copy (a stub
-        // another mod compiled against) that a blocked jar-mod's replaced in the pack alone does not stand for it
+        // jar-mods merge in jarmods.list order, the last copy of a class winning: a kept jar-mod's stub (under half
+        // the members, a copy another mod compiled against) that a blocked jar-mod's replaced does not stand for it
         java.util.Map<String, ResolveModFiles> lastJar = new java.util.HashMap<>();
         mods.files.stream().filter(f -> !f.archive.startsWith("mods/")).forEach(f -> f.classes.forEach(c -> lastJar.put(c, f)));
         for (ResolveModFiles other : mods.files) {
@@ -114,9 +114,14 @@ final class ResolveExtenders {
             }
             if (mods.blocked.containsKey(other.archive)) {
                 blocked.add(other);
-            } else {
-                other.classes.stream().filter(c -> other.archive.startsWith("mods/")
-                        || !mods.blocked.containsKey(lastJar.get(c).archive)).forEach(kept::add);
+                continue;
+            }
+            for (String c : other.classes) {
+                ResolveModFiles last = lastJar.get(c);
+                if (other.archive.startsWith("mods/") || !mods.blocked.containsKey(last.archive)
+                        || 2 * ResolveRefs.members(gameDir, other.archive, c) >= ResolveRefs.members(gameDir, last.archive, c)) {
+                    kept.add(c);
+                }
             }
         }
         if (blocked.isEmpty()) {

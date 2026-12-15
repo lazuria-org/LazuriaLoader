@@ -76,6 +76,42 @@ final class ResolveRefs {
         return out;
     }
 
+    /** How many fields and methods the archive's class declares; 0 without it. */
+    static int members(Path gameDir, String archive, String type) throws IOException {
+        try (ZipFile zip = new ZipFile(gameDir.resolve(archive).toFile())) {
+            ZipEntry entry = zip.getEntry(type + ".class");
+            if (entry == null) {
+                return 0;
+            }
+            try (DataInputStream in = new DataInputStream(zip.getInputStream(entry))) {
+                in.skipBytes(8);
+                int pool = in.readUnsignedShort();
+                for (int i = 1; i < pool; i++) {
+                    int tag = in.readUnsignedByte();
+                    if (tag == 1) {
+                        in.skipBytes(in.readUnsignedShort());
+                    } else {
+                        in.skipBytes(tag == 7 || tag == 8 || tag == 16 || tag == 19 || tag == 20 ? 2 : tag == 15 ? 3
+                                : tag == 5 || tag == 6 ? 8 : 4);
+                        i += tag == 5 || tag == 6 ? 1 : 0;
+                    }
+                }
+                in.skipBytes(6);
+                in.skipBytes(2 * in.readUnsignedShort());
+                int fields = in.readUnsignedShort();
+                for (int f = 0; f < fields; f++) {
+                    in.skipBytes(6);
+                    for (int a = in.readUnsignedShort(); a > 0; a--) {
+                        in.skipBytes(2);
+                        in.skipBytes(in.readInt());
+                    }
+                }
+                return fields + in.readUnsignedShort();
+            }
+        } catch (java.io.EOFException | java.util.zip.ZipException cut) {
+            return 0;
+        }
+    }
 
     private static boolean game(String type) {
         return type.matches("[a-z]{1,3}(\\$.*)?") || type.startsWith("net/minecraft/");
