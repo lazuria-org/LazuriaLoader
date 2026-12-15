@@ -30,10 +30,8 @@ final class City {
     }
 
     /**
-     * Loads the layout's square so its decoration runs before the build; false when the world
-     * already holds a layout. The player moves to the centre first: a client world keeps only the
-     * chunks within 15 of the player's chunk, so a layout's radius plus its two-chunk ring must stay
-     * inside that window (radius 208 at most).
+     * Loads the layout's square and a two-chunk ring through the chunk cache, so its decoration runs
+     * before the build; false when the world already holds a layout. The player moves to the centre.
      */
     static boolean prepare(Minecraft mc, Path layoutFile, Consumer<String> say) throws IOException {
         File marker = mc.world.storage.getDataFile("worldkit-city");

@@ -20,7 +20,9 @@ data files.
 | `worldkit.keep=LOTS`, `worldkit.keep-every=N` | While the world runs, every `N` ticks (default 100), in loaded chunks: set back the age of each dropped item of the lots' `displays` (or drop it again when gone), and spawn again each living entity a pen showed when its pen holds none of its kind (and the last one seen there despawned inside its whole pen); every tick, set each spawner cage's delay back to 32767, so a cage never spawns; each pass, remove a monster of a kind a pen shows that stands outside every pen of its kind with no player within 128 blocks (the despawn single player gives it: a host with no guest near has no player, and a pen's Floob ship would fill the world with Floobs) |
 | `worldkit.shots=FILE`, `worldkit.open=WORLD`, `worldkit.shot-ticks=N` | Overview screenshots in a windowed client (below) |
 
-A typical generation run is a dedicated host (`Launch host`) with `worldkit.city`, `worldkit.out`
+A dedicated host answers a chunk no guest holds with the empty chunk, and terrain decoration reads
+the chunks around the one it decorates, so a generation run on one sets `host.load-any-chunk=on`
+(the host then loads any chunk asked for, as single player). A typical generation run is a dedicated host (`Launch host`) with `worldkit.city`, `worldkit.out`
 and `worldkit.exit=on`; the saved world is then served by any host.
 
 ## Registry export
@@ -58,10 +60,11 @@ static field.
 }
 ```
 
-- `center` defaults to the world spawn. A client world keeps only the chunks within 15 of the
-  player's chunk, and silently drops edits elsewhere, so the builder moves the player to the centre
-  and `radius` must stay at 208 or below (the square plus a two-chunk ring inside that window); a
-  district that reaches past the radius is listed in `build.log`. `floor_lights: N` sets a glowstone
+- `center` defaults to the world spawn. The builder moves the player to the centre and loads each
+  chunk it touches through the world's chunk cache, so the square is not bound to the player's
+  surroundings; every chunk of the square stays loaded until the world is saved, which bounds the
+  radius by the heap (Combo City's 300, on a 3 GB host with its mod packs, leaves the heap little
+  room). A district that reaches past the radius is listed in `build.log`. `floor_lights: N` sets a glowstone
   in the floor every `N` blocks each way, so open ground between lots spawns no hostile mobs at night
   (6 keeps every floor block at light 9 or more). The base is a flat square of `radius` at `floor` (grass, dirt,
   stone below; caves and water under the surface filled), with every chunk loaded first so terrain
