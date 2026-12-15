@@ -57,6 +57,10 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         if (++inWorld == 1) {
             OUT.println("GUEST joined as " + player.name + " at " + player.x + " " + player.y + " " + player.z);
         }
+        if (System.getProperty("accept.scenario") != null) {
+            scenario();
+            return;
+        }
         if (inWorld >= 40 && stand != null) {
             player.pitch = 90.0F; // looking down: what the host's give command drops lands at its feet
             if (step(stand[0], stand[1])) {
@@ -92,6 +96,37 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
             OUT.flush();
             pause(500);
             Runtime.getRuntime().halt(0);
+        }
+    }
+
+    /** The oracle case {@code accept.scenario} this client plays, once it has been in its world 40 ticks. */
+    private lazuli.loader.accept.guest.scenario.Scenario scenario;
+
+    /**
+     * One tick of the oracle case {@code accept.scenario}, trace to {@code accept.trace}: the same driver the
+     * original 1.2.5 client plays it with ({@code loader/tests/oracle125}); prints {@code GUEST done} and quits at
+     * its end.
+     */
+    private void scenario() {
+        if (inWorld < 40) {
+            return;
+        }
+        try {
+            if (scenario == null) {
+                scenario = new lazuli.loader.accept.guest.scenario.Scenario(
+                        new lazuli.loader.accept.guest.scenario.NamedGame(this), System.getProperty("accept.scenario"),
+                        System.getProperty("accept.trace"));
+            }
+            if (scenario.tick()) {
+                OUT.println("GUEST done " + inWorld);
+                OUT.flush();
+                Runtime.getRuntime().halt(0);
+            }
+        } catch (java.io.IOException | RuntimeException error) {
+            OUT.println("GUEST case failed: " + error);
+            error.printStackTrace(OUT);
+            OUT.flush();
+            Runtime.getRuntime().halt(7);
         }
     }
 

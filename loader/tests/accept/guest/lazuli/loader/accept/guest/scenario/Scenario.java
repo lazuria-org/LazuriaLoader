@@ -1,0 +1,229 @@
+package lazuli.loader.accept.guest.scenario;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * One oracle case played in a game ({@link Game}): the same text runs on the original 1.2.5 client and on Beta with
+ * the bridge, tick by tick, and each writes the same trace ({@link Recorder}). A case is lines of
+ *
+ * <pre>
+ * ticks 400                 how long the case plays, in game ticks from its start
+ * sample 20                 a trace every 20 ticks (and at the end)
+ * pad 6                     a stone floor of radius 6 at y 99 under the origin, air up to y 115
+ * box -3 -1 -3 3 3 3        the traced box, from the origin
+ * seed 125                  the world's random, reseeded at the start
+ * biome Forest              the origin stands in that biome, the nearest such column on a 16-block grid
+ * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
+ * tolerate REGEX # why      (read by the comparator only)
+ * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, hold, use, useitem, mine, put, give, cursor, click,
+ *                           close, push, seed, time
+ * </pre>
+ *
+ * The origin is the player's column at the start, at y 100; each place is counted from it. An item is
+ * {@code id[:damage][*count]}, {@code -} for none.
+ */
+public final class Scenario {
+    private final Game game;
+    private final List<String[]> steps = new ArrayList<>();
+    private final Recorder recorder;
+    private int ticks = 200;
+    private int sample = 20;
+    private int pad = 6;
+    private long seed = 125L;
+    private String biome;
+    private int[] box;
+    /** The case's tick: from -40, while the player goes to the origin and its chunks load, to {@link #ticks}. */
+    private int tick = -41;
+    private int[] origin;
+    private int[] mining;
+
+    public Scenario(Game game, String caseFile, String traceFile) throws IOException {
+        this.game = game;
+        box = new int[] {-3, -1, -3, 3, 3, 3};
+        for (String raw : Files.readAllLines(Paths.get(caseFile), StandardCharsets.UTF_8)) {
+            String line = raw.contains("#") && !raw.startsWith("tolerate") ? raw.substring(0, raw.indexOf('#')) : raw;
+            String[] f = line.trim().split("\\s+");
+            if (f[0].isEmpty() || f[0].equals("tolerate") || f[0].equals("mods") || f[0].equals("about")) {
+                continue;
+            }
+            switch (f[0]) {
+                case "ticks": ticks = Integer.parseInt(f[1]); break;
+                case "sample": sample = Integer.parseInt(f[1]); break;
+                case "pad": pad = Integer.parseInt(f[1]); break;
+                case "seed": seed = Long.parseLong(f[1]); break;
+                case "biome": biome = f[1]; break;
+                case "box":
+                    for (int i = 0; i < 6; i++) {
+                        box[i] = Integer.parseInt(f[i + 1]);
+                    }
+                    break;
+                default:
+                    if (!f[0].startsWith("@")) {
+                        throw new IllegalArgumentException("case line: " + raw);
+                    }
+                    steps.add(f);
+            }
+        }
+        recorder = new Recorder(game, box, traceFile);
+    }
+
+    /** One game tick of the case, after the game's own; true once it is done. */
+    public boolean tick() {
+        if (++tick == -40) {
+            locate();
+        }
+        if (tick < 0) {
+            game.teleport(origin[0] + 0.5, 100.0, origin[2] - 1.5, 0.0F, 30.0F);
+            return false;
+        }
+        if (tick == 0) {
+            start();
+        }
+        game.calm();
+        for (String[] step : steps) {
+            if (Integer.parseInt(step[0].substring(1)) == tick) {
+                try {
+                    run(step);
+                } catch (RuntimeException | LinkageError error) { // the trace records what the step threw, the game goes on
+                    game.print("SCENARIO @" + tick + " " + step[1] + " threw " + error);
+                    recorder.thrown(tick, String.join(" ", step), error);
+                }
+            }
+        }
+        if (mining != null && game.mining(mining[0], mining[1], mining[2], mining[3])) {
+            mining = null;
+        }
+        if (tick % sample == 0 || tick == ticks) {
+            recorder.sample(tick);
+        }
+        if (tick == ticks) {
+            recorder.close();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * The origin: the column nearest the world's centre, on a 16-block grid, whose traced box stands wholly in the
+     * case's biome (any biome when it names none); the player waits above it while its chunks load. Not the player's
+     * own column: Beta places a new player at random.
+     */
+    private void locate() {
+        origin = new int[] {0, 100, 0};
+        for (int r = 0; r < 160 && !fits(); r++) {
+            for (int i = 0; i < 8 * r && !fits(); i++) { // the square ring r
+                int side = i / (2 * r);
+                int step = i % (2 * r) - r;
+                int[] d = side == 0 ? new int[] {step, -r} : side == 1 ? new int[] {r, step} : side == 2
+                        ? new int[] {-step, r} : new int[] {-r, -step};
+                origin[0] = 16 * d[0];
+                origin[2] = 16 * d[1];
+            }
+        }
+        if (!fits()) {
+            throw new IllegalStateException("no " + biome + " within 2560 blocks of the world's centre");
+        }
+    }
+
+    private boolean fits() {
+        if (biome == null) {
+            return true;
+        }
+        for (int dx = box[0]; dx <= box[3]; dx++) {
+            for (int dz = box[2]; dz <= box[5]; dz++) {
+                if (!biome.equals(game.biome(origin[0] + dx, origin[2] + dz))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** The pad under the origin, the player on it, the time of day and the world's random. */
+    private void start() {
+        recorder.origin(origin);
+        for (int dx = -pad; dx <= pad; dx++) {
+            for (int dz = -pad; dz <= pad; dz++) {
+                for (int y = 99; y <= 115; y++) {
+                    game.setBlock(origin[0] + dx, y, origin[2] + dz, y == 99 ? 1 : 0, 0);
+                }
+            }
+        }
+        game.teleport(origin[0] + 0.5, 100.0, origin[2] - 1.5, 0.0F, 30.0F);
+        game.setTime(1000L);
+        game.seed(seed);
+        game.print("SCENARIO origin " + origin[0] + " " + origin[1] + " " + origin[2] + " in "
+                + game.biome(origin[0], origin[2]));
+    }
+
+    private void run(String[] f) {
+        String op = f[1];
+        StringBuilder said = new StringBuilder("SCENARIO @" + tick + " " + op);
+        switch (op) {
+            case "set": game.setBlock(x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5]), Integer.parseInt(f[6])); break;
+            case "tp":
+                game.teleport(origin[0] + Double.parseDouble(f[2]), origin[1] + Double.parseDouble(f[3]),
+                        origin[2] + Double.parseDouble(f[4]), Float.parseFloat(f[5]), Float.parseFloat(f[6]));
+                break;
+            case "hold": game.hold(stack(f[2])); break;
+            case "use":
+                if (f.length > 6) {
+                    game.hold(stack(f[6]));
+                }
+                said.append(' ').append(game.use(x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5])));
+                break;
+            case "useitem":
+                game.hold(stack(f[2]));
+                game.useItem();
+                break;
+            case "mine":
+                game.hold(stack(f[6]));
+                mining = new int[] {x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5])};
+                game.startMining(mining[0], mining[1], mining[2], mining[3]);
+                break;
+            case "put": said.append(' ').append(game.put(x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5]), stack(f[6])));
+                break;
+            case "give": game.give(Integer.parseInt(f[2]), stack(f[3])); break;
+            case "cursor": game.cursor(stack(f[2])); break;
+            case "click": game.click(Integer.parseInt(f[2]), Integer.parseInt(f[3]), f.length > 4 && f[4].equals("1")); break;
+            case "close": game.closeScreen(); break;
+            case "push":
+                said.append(' ').append(game.push(origin[0] + Double.parseDouble(f[2]), origin[1] + Double.parseDouble(f[3]),
+                        origin[2] + Double.parseDouble(f[4]), Double.parseDouble(f[5]), Double.parseDouble(f[6]),
+                        Double.parseDouble(f[7])));
+                break;
+            case "seed": game.seed(Long.parseLong(f[2])); break;
+            case "time": game.setTime(Long.parseLong(f[2])); break;
+            default: throw new IllegalArgumentException("case step: " + String.join(" ", f));
+        }
+        game.print(said.toString());
+    }
+
+    private int x(String[] f, int i) {
+        return origin[0] + Integer.parseInt(f[i]);
+    }
+
+    private int y(String[] f, int i) {
+        return origin[1] + Integer.parseInt(f[i]);
+    }
+
+    private int z(String[] f, int i) {
+        return origin[2] + Integer.parseInt(f[i]);
+    }
+
+    /** {@code id[:damage][*count]}, or {@code -} for none. */
+    static int[] stack(String spec) {
+        if (spec.equals("-")) {
+            return null;
+        }
+        int star = spec.indexOf('*');
+        int count = star < 0 ? 1 : Integer.parseInt(spec.substring(star + 1));
+        String[] item = (star < 0 ? spec : spec.substring(0, star)).split(":");
+        return new int[] {Integer.parseInt(item[0]), item.length > 1 ? Integer.parseInt(item[1]) : 0, count};
+    }
+}

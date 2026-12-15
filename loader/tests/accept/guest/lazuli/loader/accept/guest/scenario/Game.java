@@ -1,0 +1,85 @@
+package lazuli.loader.accept.guest.scenario;
+
+import java.util.List;
+
+/**
+ * What a scenario asks of the game it runs in: the original 1.2.5 client with ModLoader and Forge (the oracle), or
+ * Beta 1.7.3 with the 1.2.5 bridge. Each side writes this in its own game's names; {@link Scenario} holds the
+ * schedule and {@link Recorder} the trace, so both sides run the same steps and write the same trace format.
+ * Coordinates are absolute; a stack is {@code {id, damage, count}}, or null for none.
+ */
+public interface Game {
+    /** The name of the biome the world generates at the column ({@code Forest}, {@code Plains}, ...). */
+    String biome(int x, int z);
+
+    void setBlock(int x, int y, int z, int id, int meta);
+
+    int block(int x, int y, int z);
+
+    int meta(int x, int y, int z);
+
+    /** The block's translation key, or {@code #<id>} when the block table holds none. */
+    String blockName(int id);
+
+    /** The item's translation key for that damage, or {@code #<id>} when the item table holds none. */
+    String itemName(int id, int damage);
+
+    /** The block entity's save data as NBT bytes (an unnamed root compound), or null when there is none. */
+    byte[] blockEntity(int x, int y, int z);
+
+    void teleport(double x, double y, double z, float yaw, float pitch);
+
+    /** Puts the stack in the player's selected hotbar slot. */
+    void hold(int[] stack);
+
+    /** Right-clicks the block's face with the held stack, as single player's use does; the game's answer. */
+    boolean use(int x, int y, int z, int side);
+
+    /** Right-clicks the air with the held stack. */
+    void useItem();
+
+    void startMining(int x, int y, int z, int side);
+
+    /** One tick of mining; true once the block is gone. */
+    boolean mining(int x, int y, int z, int side);
+
+    /** Sets a slot of the block's inventory and marks it changed; false when the block holds no inventory. */
+    boolean put(int x, int y, int z, int slot, int[] stack);
+
+    /** Sets a slot of the player's inventory (0 to 35 main, 36 to 39 armor). */
+    void give(int slot, int[] stack);
+
+    void cursor(int[] stack);
+
+    /** Clicks a slot of the menu the player has open, as a click in its screen does. */
+    void click(int slot, int button, boolean shift);
+
+    void closeScreen();
+
+    /** The open screen's class, or null. */
+    String screen();
+
+    /** The stacks of the open menu's slots (the player's own menu when none is open). */
+    List<int[]> menu();
+
+    /** The player's inventory: 36 main slots, then 4 armor slots. */
+    List<int[]> inventory();
+
+    int[] cursorStack();
+
+    /** Each entity but the player within the box: its save data as NBT bytes (with its type id). */
+    List<byte[]> entities(int x0, int y0, int z0, int x1, int y1, int z1);
+
+    /** Pushes the entity nearest the place (within 3 blocks) by that velocity; false when none is there. */
+    boolean push(double x, double y, double z, double vx, double vy, double vz);
+
+    /** No rain or thunder, for the next ten minutes of game time. */
+    void calm();
+
+    /** Reseeds the world's random. */
+    void seed(long seed);
+
+    void setTime(long time);
+
+    void print(String line);
+}

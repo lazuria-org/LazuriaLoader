@@ -1,0 +1,122 @@
+package lazuli.loader.accept.guest.scenario;
+
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * The trace of a case: at each sample, one line per fact, {@code <tick> <what> <where> <path>=<value>}, the same
+ * on both games, so the comparator diffs the two traces sample by sample. What it records: each block of the box
+ * ({@code B}, by translation key and metadata), each block entity's save data ({@code T}), each entity in the box
+ * but the player ({@code E}, by type id and rank), the player's inventory ({@code I}), cursor ({@code C}), open
+ * menu ({@code M}) and screen ({@code G}: a mod's screen class, else {@code game}: the game's own classes have
+ * other names in each game).
+ */
+final class Recorder {
+    private final Game game;
+    private final int[] box;
+    private final PrintWriter out;
+    private int[] origin;
+    private Nbt nbt;
+
+    Recorder(Game game, int[] box, String file) throws IOException {
+        this.game = game;
+        this.box = box;
+        out = new PrintWriter(new OutputStreamWriter(Files.newOutputStream(Paths.get(file)), StandardCharsets.UTF_8));
+    }
+
+    void origin(int[] at) {
+        origin = at;
+        nbt = new Nbt(game, at);
+    }
+
+    void sample(int tick) {
+        String t = tick + " ";
+        for (int dx = box[0]; dx <= box[3]; dx++) {
+            for (int dy = box[1]; dy <= box[4]; dy++) {
+                for (int dz = box[2]; dz <= box[5]; dz++) {
+                    int x = origin[0] + dx;
+                    int y = origin[1] + dy;
+                    int z = origin[2] + dz;
+                    int id = game.block(x, y, z);
+                    String where = dx + "," + dy + "," + dz;
+                    if (id != 0) {
+                        out.println(t + "B " + where + " =" + game.blockName(id) + ":" + game.meta(x, y, z));
+                    }
+                    byte[] data = game.blockEntity(x, y, z);
+                    if (data != null) {
+                        for (Map.Entry<String, String> leaf : nbt.flatten(data).entrySet()) {
+                            out.println(t + "T " + where + " " + leaf.getKey() + "=" + leaf.getValue());
+                        }
+                    }
+                }
+            }
+        }
+        entities(t);
+        List<int[]> inventory = game.inventory();
+        for (int i = 0; i < inventory.size(); i++) {
+            if (inventory.get(i) != null) {
+                out.println(t + "I " + i + " =" + item(inventory.get(i)));
+            }
+        }
+        int[] cursor = game.cursorStack();
+        if (cursor != null) {
+            out.println(t + "C - =" + item(cursor));
+        }
+        String screen = game.screen();
+        out.println(t + "G - =" + (screen == null ? "none" : screen.indexOf('.') < 0 || screen.startsWith("net.minecraft.") ? "game" : screen));
+        if (screen != null) {
+            List<int[]> menu = game.menu();
+            for (int i = 0; i < menu.size(); i++) {
+                if (menu.get(i) != null) {
+                    out.println(t + "M " + i + " =" + item(menu.get(i)));
+                }
+            }
+        }
+        out.flush();
+    }
+
+    /** Entities by type id, ranked within a type by where they stand, so both games name the same one alike. */
+    private void entities(String t) {
+        Map<String, List<Map<String, String>>> byType = new TreeMap<>();
+        for (byte[] data : game.entities(origin[0] + box[0], origin[1] + box[1], origin[2] + box[2],
+                origin[0] + box[3] + 1, origin[1] + box[4] + 1, origin[2] + box[5] + 1)) {
+            Map<String, String> leaves = nbt.flatten(data);
+            byType.computeIfAbsent(leaves.getOrDefault("id", "?"), k -> new ArrayList<>()).add(leaves);
+        }
+        for (Map.Entry<String, List<Map<String, String>>> type : byType.entrySet()) {
+            List<Map<String, String>> list = type.getValue();
+            list.sort((a, b) -> (a.get("Pos/0") + a.get("Pos/1") + a.get("Pos/2"))
+                    .compareTo(b.get("Pos/0") + b.get("Pos/1") + b.get("Pos/2")));
+            for (int i = 0; i < list.size(); i++) {
+                for (Map.Entry<String, String> leaf : list.get(i).entrySet()) {
+                    out.println(t + "E " + type.getKey().replace("\"", "") + "#" + i + " " + leaf.getKey() + "="
+                            + leaf.getValue());
+                }
+            }
+        }
+    }
+
+    private String item(int[] stack) {
+        return game.itemName(stack[0], stack[1]) + ":" + stack[1] + "*" + stack[2];
+    }
+
+    /** {@code X}: a step that threw, by its text and the thrown class (the game's own classes by their kind). */
+    void thrown(int tick, String step, Throwable error) {
+        String type = error.getClass().getName();
+        out.println(tick + " X " + step.replace(' ', '_') + " =" + (type.indexOf('.') < 0
+                || type.startsWith("net.minecraft.") ? "game" : type));
+        out.flush();
+    }
+
+    void close() {
+        out.close();
+    }
+}
