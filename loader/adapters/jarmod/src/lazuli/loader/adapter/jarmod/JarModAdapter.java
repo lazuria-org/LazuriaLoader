@@ -107,7 +107,7 @@ public final class JarModAdapter implements Adapter {
         jarModClasses.addAll(classNames(added));
         context.transforms().register("code-source", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 jarModClasses, JarModSource::transform);
-        if (BlockedMods.any()) {
+        if (BlockedMods.any(context.environment().gameDir().resolve("mods").toFile())) {
             context.transforms().register("blocked-mods", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                     java.util.Collections.singleton("ModLoader"), BlockedMods::transform);
         }

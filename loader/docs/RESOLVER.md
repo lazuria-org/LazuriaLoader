@@ -140,7 +140,12 @@ classic copy: restart the game to follow it`), so host and guest always agree
 
 Blocked archives leave discovery (`Discovery`), the StationAPI bridge's
 Fabric folder (`PreDiscovery`) and Beta ModLoader's own listing of `mods/`
-(`BlockedMods`), so none of their classes is defined. The findings are
+(`BlockedMods`), so none of their classes is defined. **Beta ModLoader never
+lists a 1.2.5 archive** either: the 1.2.5 bridge starts it from its translated
+copy, and once no jar-mod class shares its `mod_` class's name, Beta's
+ModLoader loaded the archive's own untranslated class (BuildCraft 1.2.5's
+`mod_BuildCraftCore` with the classic BuildCraft blocked, Thaumcraft's
+`mod_ThaumCraft`) and stopped the start. The findings are
 conflicts of the plan, so host and guest agree on them (`ids.same-plan`); the
 1.2.5 mod set the agreement names leaves blocked archives out. A launch with
 one ecosystem matches nothing.
