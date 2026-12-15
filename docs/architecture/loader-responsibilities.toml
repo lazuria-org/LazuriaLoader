@@ -589,6 +589,7 @@ files = [
 summary = "Per-mod patches that plug in through the host's public hooks"
 files = [
     "loader/mod-patches/common/src/lazuli/loader/modpatch/GuestTickPatch.java",
+    "loader/mod-patches/idresolver/src/lazuli/loader/modpatch/idresolver/IdResolverHostPatch.java",
     "loader/mod-patches/mangotweaks/src/lazuli/loader/modpatch/mangotweaks/MangoTweaksGridPatch.java",
     "loader/mod-patches/redpower/src/lazuli/loader/modpatch/redpower/RedPowerItemIdsPatch.java",
 ]

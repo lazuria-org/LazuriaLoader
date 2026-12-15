@@ -162,6 +162,18 @@ Equivalent Exchange's blocks as well as IC2's, with the line that keeps it
 (`[mods.prefer] ic2 = "classic"`), and an unsettled mod's choice that would
 leave such an archive out is marked `refused` in its `choices`.
 
+Leaving classic mods out changes what the kept ones meet. Per-mod
+patches, each matched by its archive's SHA-256 and applied only with several
+ecosystems, keep the choices that do so starting:
+- ID Resolver's dialog on a dedicated host (`IdResolverHostPatch`): Millenaire
+  numbers its items with ModLoader's entity counter, which moves when the rule
+  leaves classic mods out, onto numbers StationAPI's items hold; ID Resolver
+  then asks the player, and a host has no window (the dialog's renderer stopped
+  on the null-GL LWJGL). On a dedicated host an item ask gets the highest free
+  item number, as the dialog's "automatic, from the top" button gives, saved in
+  ID Resolver's file, which guests are given. Block asks, a block's own item
+  and a client with a window keep the dialog.
+
 **A guest runs its host's copies.** A guest has no world of its own to settle
 with and never needs its own `[mods.prefer]`. A client that joins hosts
 (`[host] join = true`) and has a mod no choice settles asks its host before
