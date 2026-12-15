@@ -1,6 +1,7 @@
 package lazuli.loader.adapter.host.game;
 
 import lazuli.loader.adapter.host.LoginWorld;
+import lazuli.loader.adapter.host.QuitLine;
 import lazuli.loader.adapter.wideids.WideWire;
 import lazuli.loader.core.net.LoginFeatures;
 import net.minecraft.nbt.NbtCompound;
@@ -277,9 +278,12 @@ final class Logins {
         if (g.player == null || g.loggedOut) {
             return;
         }
-        // the official server logs it and tells every player, then logs the player out, which takes it off the
-        // players a broadcast reaches (rule guests.quit)
-        host.log(g.name + " lost connection: " + reason);
+        // the official server logs a quit or a lost connection but not a kick (rule guests.quit-line), tells every
+        // player, then logs the player out, which takes it off the players a broadcast reaches (rule guests.quit)
+        String line = QuitLine.of(g.name, reason, g.closed);
+        if (line != null) {
+            host.log(line);
+        }
         host.console.broadcast("§e" + g.name + " left the game.", false);
         g.loggedOut = true;
         Payloads.left(g, reason);

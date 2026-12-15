@@ -567,6 +567,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerHealth.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerTicks.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/QuitLine.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/RenderProbe.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/SendQueues.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/SpawnProtection.java",
@@ -1954,6 +1955,13 @@ methods = [
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
+]
+
+[responsibility.guests.quit-line]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/QuitLine.java"
+patterns = [
+    "\" lost connection: \"",
 ]
 
 [responsibility.guests.packet-error]

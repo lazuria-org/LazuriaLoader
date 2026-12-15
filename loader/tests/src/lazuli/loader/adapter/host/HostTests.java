@@ -674,6 +674,18 @@ public final class HostTests {
                 ClickRange.error(56, 39));
     }
 
+    /**
+     * A Gold host logged "Kicky lost connection: Kicked by admin" for a kicked player, where the official server logs
+     * nothing (rule guests.quit-line): its kick logs the player out with no line. A quit or a lost connection keeps
+     * its line, with the connection's reason.
+     */
+    public static void testAKickedPlayerLeavesWithNoConsoleLine() {
+        check(QuitLine.of("Kicky", "Kicked by admin", true) == null, "a console kick logs no line");
+        check(QuitLine.of("Twin", "You logged in from another location", true) == null, "nor a second login's kick");
+        check(QuitLine.of("Leaver", "disconnect.endOfStream", false).equals("Leaver lost connection: disconnect.endOfStream"),
+                QuitLine.of("Leaver", "disconnect.endOfStream", false));
+    }
+
     /** A connection whose constructor starts its reader, then has its queue replaced, as a mod's constructor code does. */
     private static final class QueueSwap {
         volatile List<Integer> queue = java.util.Collections.synchronizedList(new ArrayList<Integer>());
