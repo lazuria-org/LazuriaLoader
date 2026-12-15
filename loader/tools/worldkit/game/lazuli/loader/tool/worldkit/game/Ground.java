@@ -19,7 +19,7 @@ final class Ground {
     static void load(Site site, int cx, int cz, int radius) {
         for (int x = ((cx - radius) >> 4) - 2; x <= ((cx + radius) >> 4) + 2; x++) {
             for (int z = ((cz - radius) >> 4) - 2; z <= ((cz + radius) >> 4) + 2; z++) {
-                site.world.getChunk(x, z);
+                site.chunk(x, z);
             }
         }
     }
@@ -40,7 +40,7 @@ final class Ground {
     private static void flattenOnce(Site site, int cx, int cz, int radius, int floor, int top, int lights) {
         for (int chunkX = (cx - radius) >> 4; chunkX <= (cx + radius) >> 4; chunkX++) {
             for (int chunkZ = (cz - radius) >> 4; chunkZ <= (cz + radius) >> 4; chunkZ++) {
-                WorldChunk chunk = site.world.getChunk(chunkX, chunkZ);
+                WorldChunk chunk = site.chunk(chunkX, chunkZ);
                 for (int x = Math.max(cx - radius, chunkX * 16); x <= Math.min(cx + radius, chunkX * 16 + 15); x++) {
                     for (int z = Math.max(cz - radius, chunkZ * 16); z <= Math.min(cz + radius, chunkZ * 16 + 15); z++) {
                         column(site, x, z, floor, top);
@@ -78,7 +78,7 @@ final class Ground {
     static void relight(Site site, int cx, int cz, int radius) {
         for (int x = (cx - radius) >> 4; x <= (cx + radius) >> 4; x++) {
             for (int z = (cz - radius) >> 4; z <= (cz + radius) >> 4; z++) {
-                WorldChunk chunk = site.world.getChunk(x, z);
+                WorldChunk chunk = site.chunk(x, z);
                 chunk.populateHeightMap();
                 chunk.markDirty();
             }

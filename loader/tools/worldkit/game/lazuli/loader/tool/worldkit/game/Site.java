@@ -18,6 +18,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.WorldChunk;
 
 /**
  * The world edits a layout is made of. Every edit that runs mod code (placing a block, using an item,
@@ -53,11 +54,21 @@ final class Site {
     }
 
     /**
+     * The chunk at chunk coordinates, loaded through the world's chunk cache itself. A dedicated host
+     * answers a chunk no guest holds with its empty chunk, where every write is lost (rule
+     * {@code chunks.residency}); a chunk the cache loaded reads and writes as in single player, which
+     * loads any chunk asked for.
+     */
+    WorldChunk chunk(int chunkX, int chunkZ) {
+        return world.getChunkSource().loadChunk(chunkX, chunkZ);
+    }
+
+    /**
      * Sets a block; {@code quiet} skips neighbour updates. False (and a failure line) when it throws.
-     * The chunk is fetched first: the world ignores edits to a chunk its cache has dropped.
+     * The chunk is loaded first: the world ignores edits to a chunk its cache has dropped.
      */
     boolean set(int x, int y, int z, int id, int meta, boolean quiet, String what) {
-        world.getChunk(x >> 4, z >> 4);
+        chunk(x >> 4, z >> 4);
         try {
             if (quiet) {
                 world.setBlockWithMetadataQuietly(x, y, z, id, meta);
@@ -118,7 +129,7 @@ final class Site {
             failures.add(what + " at " + x + " " + y + " " + z + ": no item " + item);
             return false;
         }
-        world.getChunk(x >> 4, z >> 4);
+        chunk(x >> 4, z >> 4);
         int before = world.getBlock(x, y, z);
         try {
             mc.player.setPositionAndAngles(x + 0.5, y + 1.62, z - 2.5, yaw, 30F);
@@ -134,7 +145,7 @@ final class Site {
 
     /** Fills slots of the block entity at a spot; the number of stacks put. */
     int put(int x, int y, int z, int slot, int item, int damage, int count) {
-        world.getChunk(x >> 4, z >> 4);
+        chunk(x >> 4, z >> 4);
         BlockEntity be = world.getBlockEntity(x, y, z);
         if (!(be instanceof Inventory) || item <= 0 || item >= Item.BY_ID.length || Item.BY_ID[item] == null) {
             return 0;
