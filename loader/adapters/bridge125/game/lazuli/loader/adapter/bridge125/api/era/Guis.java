@@ -5,13 +5,28 @@ import lazuli.loader.adapter.bridge125.api.ModLoader;
 import lazuli.loader.adapter.bridge125.api.forge.IGuiHandler;
 import lazuli.loader.adapter.bridge125.api.forge.MinecraftForge;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
 
 /** Forge 1.2.5's GUI members of game classes. */
 public final class Guis {
+    /** Beta's GUI drawing, whose {@code fill} is an instance method where 1.2.5's is static. */
+    private static final Painter PAINTER = new Painter();
+
     private Guis() {
+    }
+
+    /** 1.2.5's static {@code Gui.drawRect}: Beta's {@code fill}, which draws the same rectangle. */
+    public static void fill(int x1, int y1, int x2, int y2, int color) {
+        PAINTER.paint(x1, y1, x2, y2, color);
+    }
+
+    private static final class Painter extends GuiElement {
+        void paint(int x1, int y1, int x2, int y2, int color) {
+            fill(x1, y1, x2, y2, color);
+        }
     }
 
     /**

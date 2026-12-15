@@ -157,6 +157,7 @@ Redirected game members (`Era125Members`):
 | --- | --- |
 | `Tesselator.end()` returning `int` (Beta's returns nothing) | Beta's `end()`, returning the drawn buffer size in bytes as 1.2.5 does |
 | Forge's `EntityPlayer.openGui(mod, id, world, x, y, z)` | the mod's `IGuiHandler` builds the screen for the client's player, and the client shows it |
+| `Gui.drawRect(x1, y1, x2, y2, color)`, static in 1.2.5 | Beta's `fill`, an instance method there, draws the rectangle (`Guis.fill`) |
 | Forge's `Block.addCreativeItems`, `Item.addCreativeItems` | the receiver's own override, else Forge's default; a `super` call gets the default |
 | `Container.mergeItemStack(stack, from, to, reverse)` | 1.2.5's merge over the menu's slots: same item, damage and tag first, then the first empty slot |
 | `IInventory.openChest()`, `closeChest()` | the inventory's own method when a mod class declares it; Beta's inventories have none |

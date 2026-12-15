@@ -39,6 +39,8 @@ final class Era125Members {
         REDIRECTS.put("adz.a()I", "Tesselators.end");
         // Forge's EntityPlayer.openGui: the mod's IGuiHandler builds the screen and the client shows it
         REDIRECTS.put("yw.openGui(LBaseMod;ILxd;III)V", "Guis.openGui");
+        // Gui.drawRect: static in 1.2.5, an instance method (fill) in Beta
+        REDIRECTS.put("oo.a(IIIII)V", "Guis.fill");
         // Container.mergeItemStack, and IInventory.openChest/closeChest Beta's interface lacks
         REDIRECTS.put("dd.a(Laan;IIZ)Z", "Menus.moveItem");
         REDIRECTS.put("io.e()V", "Inventories.onOpen");
