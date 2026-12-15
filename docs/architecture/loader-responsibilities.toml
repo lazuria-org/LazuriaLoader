@@ -2052,7 +2052,11 @@ methods = [
     "taken",
 ]
 callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockEntityFields.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Conservation.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Descriptions.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Host.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Realms.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/TickThread.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java",
 ]

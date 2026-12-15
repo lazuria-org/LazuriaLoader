@@ -104,7 +104,7 @@ final class BlockEntityFields {
             }
         }
         int budget = PER_TICK;
-        for (Object o : world.blockEntities) {
+        for (Object o : lazuli.loader.adapter.host.ListSnapshot.taken(world.blockEntities)) {
             BlockEntity be = (BlockEntity) o;
             if ((System.identityHashCode(be) & 0x7fffffff) % EVERY != phase || be.isRemoved() || every.contains(be)
                     || near(guests, be) == null || skipped(be.getClass()) || !ChunkView.placed(world, be)) {

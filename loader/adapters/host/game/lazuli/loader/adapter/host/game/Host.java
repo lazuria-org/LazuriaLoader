@@ -61,7 +61,7 @@ final class Host {
         this.realms = new Realms(this);
         this.changes = realms.home.changes;
         this.entities = realms.home.entities;
-        for (Object e : world.entities) {
+        for (Object e : lazuli.loader.adapter.host.ListSnapshot.taken(world.entities)) {
             entities.add((Entity) e);
         }
         Proof.ids(registry);

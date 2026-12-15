@@ -51,7 +51,7 @@ final class Descriptions {
         int[] box = changed.box;
         int minY = box[1] / 2 * 2;
         int maxY = minY + (box[4] / 2 + 1) * 2 - minY + 2;
-        for (Object o : world.blockEntities) {
+        for (Object o : lazuli.loader.adapter.host.ListSnapshot.taken(world.blockEntities)) {
             BlockEntity be = (BlockEntity) o;
             int x = be.x - cx * 16, z = be.z - cz * 16;
             if (x >= box[0] && x <= box[3] && z >= box[2] && z <= box[5] && be.y >= minY && be.y < maxY) {

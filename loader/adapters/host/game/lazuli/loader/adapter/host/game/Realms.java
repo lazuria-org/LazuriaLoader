@@ -114,7 +114,7 @@ final class Realms {
             }
             r = new Realm(host, w);
             w.addEventListener(r.changes);
-            for (Object e : w.entities) {
+            for (Object e : lazuli.loader.adapter.host.ListSnapshot.taken(w.entities)) {
                 r.entities.add((net.minecraft.entity.Entity) e);
             }
             others.put(dimension, r);
