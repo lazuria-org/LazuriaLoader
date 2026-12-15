@@ -20,6 +20,9 @@ import java.util.TreeMap;
  * other names in each game).
  */
 final class Recorder {
+    /** What moves or ages on its own: not part of an entity's rank. */
+    private static final java.util.regex.Pattern VOLATILE =
+            java.util.regex.Pattern.compile("^(Pos|Motion|Rotation|Age|OnGround|FallDistance|Fire|Air|PickupDelay)\\b");
     private final Game game;
     private final int[] box;
     private final PrintWriter out;
@@ -83,7 +86,10 @@ final class Recorder {
         out.flush();
     }
 
-    /** Entities by type id, ranked within a type by where they stand, so both games name the same one alike. */
+    /**
+     * Entities by type id, ranked within a type by what they hold, then where they stand, so both games
+     * name the same one alike even where the game throws them at random.
+     */
     private void entities(String t) {
         Map<String, List<Map<String, String>>> byType = new TreeMap<>();
         for (byte[] data : game.entities(origin[0] + box[0], origin[1] + box[1], origin[2] + box[2],
@@ -93,8 +99,7 @@ final class Recorder {
         }
         for (Map.Entry<String, List<Map<String, String>>> type : byType.entrySet()) {
             List<Map<String, String>> list = type.getValue();
-            list.sort((a, b) -> (a.get("Pos/0") + a.get("Pos/1") + a.get("Pos/2"))
-                    .compareTo(b.get("Pos/0") + b.get("Pos/1") + b.get("Pos/2")));
+            list.sort((a, b) -> rank(a).compareTo(rank(b)));
             for (int i = 0; i < list.size(); i++) {
                 for (Map.Entry<String, String> leaf : list.get(i).entrySet()) {
                     out.println(t + "E " + type.getKey().replace("\"", "") + "#" + i + " " + leaf.getKey() + "="
@@ -102,6 +107,16 @@ final class Recorder {
                 }
             }
         }
+    }
+
+    private static String rank(Map<String, String> leaves) {
+        StringBuilder held = new StringBuilder();
+        for (Map.Entry<String, String> leaf : leaves.entrySet()) {
+            if (!VOLATILE.matcher(leaf.getKey()).find()) {
+                held.append(leaf.getKey()).append('=').append(leaf.getValue()).append(';');
+            }
+        }
+        return held + "@" + leaves.get("Pos/0") + leaves.get("Pos/1") + leaves.get("Pos/2");
     }
 
     private String item(int[] stack) {
