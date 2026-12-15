@@ -928,6 +928,23 @@ three blocks, and both guests compute the host's recipe plan. A world from
 before the rule, holding blocked copies' blocks and entities, is refused by
 name. The StationAPI audit finds 0 failing parts (146 targets).
 
+Built since: no default copy (the same mod, above). The same fresh full combo
+host without `[mods.prefer]` is refused before any game class loads, with
+twelve `mods.same-mod-unsettled` findings, each naming both copies, what each
+choice leaves out and its `[mods.prefer]` line (allpacks pf0). With the twelve
+lines choosing the classic copies it hosts (pf1); a guest with no
+`[mods.prefer]` asks the host before its launch (`plan-query`), runs the
+host's twelve copies, places Colored Planks (Pitstop, 407), Twilight Forest
+stone brick (MangoPack, 1123) and an ender chest (1.2.5, 1179) and crafts four
+sugar into Mo' Creatures' sugar lump (4032); a second guest asks the same way
+and sees the three blocks, and both compute the host's recipe plan (80
+findings). Restarted with the lines removed, the host starts, each of the
+twelve settled by its world (the launch record, the loader's report, IC2's and
+Coral Reef's blocks, the sugar lump), and a guest joins with the same tables.
+The live MangoPack world, copied with the duplicates added, settles all twelve
+to the classic copy in a dry run, and `[mods.prefer] ic2 = "1.2.5"` there is
+refused naming IC2's blocks in the world.
+
 Better World Options stays parked: its slab texture hook runs inside the
 block table's static start (`Block` → `ItemSlab` → StationAPI's failsafe
 texture → `bwo_getOldTextureSlab`), builds its world properties and with them
