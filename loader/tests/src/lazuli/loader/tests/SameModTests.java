@@ -67,6 +67,26 @@ public final class SameModTests {
                 "1 unresolved\n"), report);
     }
 
+    /** Two archives of one ecosystem with one Fabric id: refused with a fix per version, then the chosen one runs. */
+    public static void testOneModTwiceInOneEcosystemIsChosenByVersion() throws Exception {
+        Path game = pack();
+        zip(game.resolve("mods/menu-a.jar"), "fabric.mod.json", "{\"id\":\"modmenu\",\"version\":\"1.1.1\"}");
+        zip(game.resolve("mods/menu-b.jar"), "fabric.mod.json", "{\"id\":\"modmenu\",\"version\":\"1.8.5\"}");
+        prefer(game, "ic2 = \"classic\"");
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("refused mods.same-mod-unsettled modmenu: one mod twice in stationapi")
+                && report.contains("fix mods.same-mod-unsettled modmenu: [mods.prefer] modmenu = \"1.8.5\""), report);
+        prefer(game, "ic2 = \"classic\"\nmodmenu = \"1.8.5\"");
+        Resolve plan = Resolve.plan(game, false);
+        report = plan.report("f");
+        check(report.contains("conflict mods.same-mod modmenu: one mod in stationapi twice: the 1.8.5 copy runs -> kept"
+                + " mods/menu-b.jar; not loaded: mods/menu-a.jar (settled by [mods.prefer])"), report);
+        check(plan.blocked(game).contains(game.resolve("mods/menu-a.jar").toAbsolutePath().normalize()), "a runs");
+        prefer(game, "ic2 = \"classic\"\nmodmenu = \"2.0\"");
+        report = Resolve.plan(game, false).report("f");
+        check(report.contains("refused mods.prefer modmenu: [mods.prefer] names modmenu 2.0"), report);
+    }
+
     /** A Fabric mod named by a curated alias, and the mod that requires it, leave with it; a choice names both. */
     public static void testAModThatRequiresABlockedCopyLeavesWithIt() throws Exception {
         Path game = pack();

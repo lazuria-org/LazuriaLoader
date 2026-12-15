@@ -27,6 +27,7 @@ final class ResolveModFiles {
     final TreeSet<String> modClasses = new TreeSet<>();
     String fabricId;
     String fabricName;
+    String fabricVersion;
     final TreeSet<String> depends = new TreeSet<>();
     /** Class name (slashed) to the classes it extends and implements; filled by {@link #readSupers}. */
     final Map<String, List<String>> supers = new LinkedHashMap<>();
@@ -171,6 +172,8 @@ final class ResolveModFiles {
                     fabricId = text;
                 } else if (!isKey && depth == 1 && "name".equals(key) && fabricName == null) {
                     fabricName = text;
+                } else if (!isKey && depth == 1 && "version".equals(key) && fabricVersion == null) {
+                    fabricVersion = text;
                 } else if (!isKey && depth > 1 && "entrypoints".equals(key) && text.indexOf('.') > 0) {
                     entryClasses.add(text.replaceAll("::.*$", "").replace('.', '/'));
                 }

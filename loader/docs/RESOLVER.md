@@ -150,6 +150,35 @@ other copies than its host leaves asking for a restart (`This host runs ic2's
 classic copy: restart the game to follow it`), so host and guest always agree
 (`ids.same-plan`).
 
+**One mod twice in one ecosystem runs once too.** Two archives that Fabric
+runs under one `fabric.mod.json` id are two copies Fabric would pick one of by
+its own order (ModMenu Beta 1.8.5-beta.11 and Mod Menu Babric 1.1.1, both
+`modmenu`, with two APIs). No copy wins by default here either:
+`[mods.prefer]` names the copy by its Fabric version (`modmenu =
+"1.8.5-beta.11"`), else a joining client's host runs its own (the plan-query
+line `one mod in stationapi twice: the 1.8.5-beta.11 copy runs`), else the
+launch is refused before any game class loads, one fix line per copy
+(`ResolveSameId`, rule `mods.same-id`):
+
+```
+refused mods.same-mod-unsettled modmenu: one mod twice in stationapi (mods/modmenu-1.1.1.jar (stationapi, fabric id modmenu, version 1.1.1); mods/modmenu-1.8.5-beta.11.jar (...)), and Fabric runs one copy of an id; choose it: ...
+fix mods.same-mod-unsettled modmenu: [mods.prefer] modmenu = "1.1.1"
+fix mods.same-mod-unsettled modmenu: [mods.prefer] modmenu = "1.8.5-beta.11"
+```
+
+No world settles it: a mod of one ecosystem saves the same names and numbers
+whichever copy ran. The other copy leaves as a blocked copy does (below), but
+the mods that only wrote an entrypoint for it stay: **an entrypoint written
+for a copy the plan does not load leaves with that copy.** Both menus read
+every mod's `modmenu` entrypoint as their own interface, so the one that runs
+would stop the start loading a screen written for the other (BetterF3's for
+Mod Menu Babric). Before Fabric hands out entrypoints, each whose class
+extends or implements a class only the archives the plan does not load define
+is taken out of Fabric's table, named (`mods.same-mod-entrypoints: entrypoint
+'modmenu' <class> needs <class> of <archive>, which the plan does not load;
+left out`; `ForeignEntrypoints`); the mod's other entrypoints run. A launch
+whose plan loads every archive is unchanged.
+
 Blocked archives leave discovery (`Discovery`), the StationAPI bridge's
 Fabric folder (`PreDiscovery`) and Beta ModLoader's own listing of `mods/`
 (`BlockedMods`), so none of their classes is defined. **Beta ModLoader never

@@ -99,6 +99,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolvePrefs.java",
     "loader/launch/src/lazuli/loader/launch/ResolveRecipes.java",
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveSameId.java",
     "loader/launch/src/lazuli/loader/launch/ResolveSettle.java",
     "loader/launch/src/lazuli/loader/launch/ResolveWorlds.java",
     "loader/spi/src/lazuli/loader/spi/Adapter.java",
@@ -137,6 +138,7 @@ files = [
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/AchievementsOwner.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/BridgePlugin.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/FabricStart.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/ForeignEntrypoints.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/MixinNodes.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/MixinStateFirst.java",
@@ -968,6 +970,21 @@ owner = "core"
 file = "loader/launch/src/lazuli/loader/launch/ResolveMods.java"
 methods = [
     "keepOneCopy",
+]
+
+[responsibility.mods.same-id]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/ResolveSameId.java"
+methods = [
+    "sameIdGroups",
+    "settleSameId",
+]
+
+[responsibility.mods.same-mod-entrypoints]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/ForeignEntrypoints.java"
+methods = [
+    "leaveOut",
 ]
 
 [responsibility.mods.same-mod-unsettled]
