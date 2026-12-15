@@ -81,12 +81,14 @@ final class PipelineExtension implements IExtension {
         JarModInjections.relax(context);
         RedirectOwners.before(context);
         OverwriteOwners.before(context);
+        PacketSides.before(context);
         MixinStateFirst.before(context.getClassNode());
     }
 
     @Override
     public void postApply(ITargetClassContext context) {
         ClassNode target = context.getClassNode();
+        PacketSides.after(target);
         OverwriteOwners.after(target);
         RedirectOwners.after(target);
         JarModInjections.finished(target);

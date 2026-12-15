@@ -887,6 +887,26 @@ archive by its SHA-256 (`plan bridge-1.2.5 <hash>`), alone or beside other
 ecosystems, so host and guest share the 1.2.5 mod set the host's custom
 payload channel exists for (HOST_CONTRACT.md, "Custom payloads").
 
+**A host and its guests speak the original packet format.** On the host
+wire both ends run the client's handlers of a packet: a host runs the client
+game, so Fabric keeps a mod's handlers limited to the client
+(`@Environment(CLIENT)`) and leaves out those limited to the server, as on a
+guest. A packet mixin whose client handlers on the packet's stream both write
+and read speaks one format at both ends (Glass Networking's handshake flag).
+One whose client handlers only read the stream, or only write it, pairs with
+the server's half the host does not run: Hardcore Mod's client reads a login
+flag only its server writes, and Frame Animation's client marks its login for
+a server check, so a host would wait for a byte no guest sends, or send its
+guests the mark. On a host (`host.mode` other than `off`) and on a client that
+joins hosts (`host.join`), those one-sided handlers are left out of the packet
+class, named (`packets.side-split: <class>: <mixin>.<handler> (<config>) reads
+the packet for one side only; left out on the host wire`; `PacketSides`,
+HOST_CONTRACT.md); the mods' other handlers apply. The server halves (Hardcore
+Mod's flag, Frame Animation's check) do not run on a host: they need the
+server's classes, which the client game does not have. A launch that neither
+hosts nor joins is unchanged, and a client that joins hosts speaks the host
+wire to any server.
+
 ## State
 
 Built: the plan, its JSON and report, and the dry run; the registration

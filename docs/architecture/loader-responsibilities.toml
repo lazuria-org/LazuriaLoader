@@ -144,6 +144,7 @@ files = [
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheEnvironment.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheHost.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OverwriteOwners.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/PacketSides.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/PipelineExtension.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/RedirectOwners.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/ReplaceFirst.java",
@@ -894,6 +895,14 @@ owner = "ornithe"
 file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/OverwriteOwners.java"
 methods = [
     "overwrites",
+]
+
+[responsibility.packets.side-split]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/PacketSides.java"
+methods = [
+    "speaksHostWire",
+    "sided",
 ]
 
 [responsibility.classes.mixin-state-first]
