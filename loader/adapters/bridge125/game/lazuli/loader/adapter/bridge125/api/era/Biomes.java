@@ -13,7 +13,9 @@ import net.minecraft.world.chunk.WorldChunk;
  * <p>A biome both versions have takes its 1.2.5 number (plains 1, desert 2, forest 4, taiga 5, swampland
  * 6, the nether 8, the sky 9), so a mod's test against 1.2.5's constants holds. A biome only Beta has
  * takes a number after 1.2.5's last (jungle hills, 22): rainforest 23, seasonal forest 24, savanna 25,
- * shrubland 26, ice desert 27, tundra 28. A number a mod sets on a biome is kept for it.
+ * shrubland 26, ice desert 27, tundra 28. A number a mod sets on a biome is kept for it. A biome another Beta
+ * mod adds (a classic or StationAPI mod's) stands as a biome 1.2.5 never knew, as a 1.2.5 mod's biome added after
+ * it: the next number from 29, in the order the 1.2.5 mods first ask for one.
  */
 public final class Biomes {
     private static final Map<Biome, Integer> IDS = new IdentityHashMap<>();
@@ -35,10 +37,22 @@ public final class Biomes {
     public static synchronized int id(Biome biome) {
         Integer id = IDS.get(biome);
         if (id == null) {
-            throw new IllegalStateException("1.2.5 bridge: the biome " + biome.name + " has no 1.2.5 number");
+            int next = FIRST_ADDED;
+            while (IDS.containsValue(next)) {
+                next++;
+            }
+            if (next > 255) {
+                throw new IllegalStateException("1.2.5 bridge: the biome " + biome.name + " has no 1.2.5 number:"
+                        + " 1.2.5's biome numbers end at 255");
+            }
+            IDS.put(biome, next);
+            id = next;
         }
         return id;
     }
+
+    /** The first number of a biome another Beta mod adds: after Beta's own (tundra, 28). */
+    private static final int FIRST_ADDED = 29;
 
     public static synchronized void id(Biome biome, int id) {
         IDS.put(biome, id);
