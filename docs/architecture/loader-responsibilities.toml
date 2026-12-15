@@ -622,6 +622,21 @@ files = [
     "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/WorldKitHooks.java",
 ]
 
+[owner.nullgl]
+summary = "The dedicated host's null-GL LWJGL: hand-written stand-ins and the generator that completes them"
+files = [
+    "loader/tools/nullgl/src/lazuli/loader/tool/nullgl/NullGl.java",
+    "loader/tools/nullgl/stubs/org/lwjgl/input/Controllers.java",
+    "loader/tools/nullgl/stubs/org/lwjgl/input/Cursor.java",
+    "loader/tools/nullgl/stubs/org/lwjgl/input/Keyboard.java",
+    "loader/tools/nullgl/stubs/org/lwjgl/input/Mouse.java",
+    "loader/tools/nullgl/stubs/org/lwjgl/opengl/ContextCapabilities.java",
+    "loader/tools/nullgl/stubs/org/lwjgl/opengl/Display.java",
+    "loader/tools/nullgl/stubs/org/lwjgl/opengl/GL11.java",
+    "loader/tools/nullgl/stubs/org/lwjgl/opengl/GLContext.java",
+    "loader/tools/nullgl/stubs/org/lwjgl/util/glu/GLU.java",
+]
+
 [owner.build]
 summary = "The loader build harness"
 files = [
@@ -660,7 +675,6 @@ files = [
     "loader/tests/accept/runner/lazuli/loader/accept/MixedHost.java",
     "loader/tests/accept/runner/lazuli/loader/accept/Peer.java",
     "loader/tests/accept/runner/lazuli/loader/accept/TraceRecord.java",
-    "loader/tests/accept/station/lazuli/loader/accept/HeadlessGl.java",
     "loader/tests/accept/station/lazuli/loader/accept/StationHost.java",
     "loader/tests/fixtures/mod125/mod/LazuliRubyBlock.java",
     "loader/tests/fixtures/mod125/mod/LazuliRubyItem.java",

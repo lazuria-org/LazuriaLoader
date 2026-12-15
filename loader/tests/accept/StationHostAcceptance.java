@@ -34,7 +34,9 @@ public final class StationHostAcceptance {
         }
         Path deps = Path.of(System.getenv().getOrDefault("LAZULI_LOADER_DEPS", root.resolve("local/loader-deps")
                 .toString()));
-        List<Path> asm = List.of(deps.resolve("asm-9.10.1.jar"), deps.resolve("asm-tree-9.10.1.jar"));
+        // the null-GL generator of Build.java check (target/loader/classes/nullgl) completes the stand-ins
+        List<Path> asm = List.of(deps.resolve("asm-9.10.1.jar"), deps.resolve("asm-tree-9.10.1.jar"),
+                root.resolve("target/loader/classes/nullgl"));
         Path classes = root.resolve("target/loader/accept/station");
         List<String> javac = new ArrayList<>(List.of("--release", "21", "-encoding", "UTF-8", "-Xlint:all",
                 "-Werror", "-proc:none", "-d", classes.toString(), "-cp", String.join(java.io.File.pathSeparator,

@@ -25,8 +25,9 @@ import javax.tools.ToolProvider;
 /**
  * Builds the Java lazuli-loader: {@code java loader/build/Build.java fetch|check}. {@code fetch}
  * downloads the pinned dependencies; {@code check} (offline) generates the hook code, compiles every
- * module to Java 8 bytecode with warnings as errors, runs the tests and writes the two loader
- * archives to {@code target/loader/dist/}. Missing inputs fail closed.
+ * module to Java 8 bytecode with warnings as errors, runs the tests and writes the loader
+ * archives, the dedicated host's null-GL LWJGL and the installer to {@code target/loader/dist/}.
+ * Missing inputs fail closed.
  */
 public final class Build {
     private static final String VERSION = "0.1.0";
@@ -50,13 +51,10 @@ public final class Build {
 
     public static void main(String[] args) throws Exception {
         Build build = new Build();
-        String command = args.length == 0 ? "check" : args[0];
-        if (command.equals("fetch")) {
-            build.fetch();
-        } else if (command.equals("check")) {
-            build.check();
-        } else {
-            throw new IllegalArgumentException("usage: java loader/build/Build.java fetch|check");
+        switch (args.length == 0 ? "check" : args[0]) {
+            case "fetch" -> build.fetch();
+            case "check" -> build.check();
+            default -> throw new IllegalArgumentException("usage: java loader/build/Build.java fetch|check");
         }
     }
 
@@ -211,6 +209,11 @@ public final class Build {
                 .getBytes(StandardCharsets.UTF_8));
         jar(launchJar, launchEntries);
         System.out.println(launchJar + " " + sha256(launchJar));
+        // the dedicated host's null-GL LWJGL (stand-ins completed from the real LWJGL), then the installer
+        run(cp(asm, compile("nullgl", cp(asm), "loader/tools/nullgl/src")), "lazuli.loader.tool.nullgl.NullGl",
+                dep("lwjgl").toString(), compile("nullgl-stubs", cp(dep("lwjgl")), "loader/tools/nullgl/stubs").toString(),
+                out.resolve("dist/lazuli-loader-nullgl-" + VERSION + ".jar").toString(), "loader/installer/NOTICES");
+        run(cp(compile("installer", cp(), "loader/installer/src")), "lazuli.loader.installer.InstallerBuilder");
     }
 
     /**
@@ -317,11 +320,7 @@ public final class Build {
     }
 
     private static String sha256(Path file) throws Exception {
-        StringBuilder hex = new StringBuilder();
-        for (byte b : MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file))) {
-            hex.append(String.format("%02x", b));
-        }
-        return hex.toString();
+        return java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
     }
 
     private static String env(String name, String fallback) {

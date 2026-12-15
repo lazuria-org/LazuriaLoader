@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import lazuli.loader.tool.nullgl.NullGl;
 
 /**
  * The mixed StationAPI acceptance scene: {@link MixedHost}'s scene with StationAPI and Stone Walls in place of
@@ -43,8 +44,8 @@ public final class StationHost {
                 "put Babric's mappings in " + station));
         Path run = root.resolve("target/loader/accept/station-run");
         MixedHost.delete(run);
-        List<Path> classPath = new ArrayList<>(List.of(HeadlessGl.complete(in.headless, AcceptInputs.require(
-                in.dep("lwjgl-2.9.3.jar"), "run: java loader/build/Build.java fetch"), run.resolve("nullgl"))));
+        List<Path> classPath = new ArrayList<>(List.of(NullGl.write(NullGl.complete(in.headless, AcceptInputs.require(
+                in.dep("lwjgl-2.9.3.jar"), "run: java loader/build/Build.java fetch")), run.resolve("nullgl"))));
         classPath.addAll(jars(AcceptInputs.require(station.resolve("libs"), "put Babric's libraries in "
                 + station.resolve("libs"))));
         Peer.Jvm jvm = new Peer.Jvm(Path.of(System.getProperty("java.home"), "bin", "java"), "-Xmx1536m",
