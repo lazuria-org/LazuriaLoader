@@ -1157,5 +1157,19 @@ redirect cuts BetaTweaks' custom main menu labels with an unchecked
 at its title screen; two fresh hosts with it start and host. The cut is the
 mod's own code, so the loader does not patch it.
 
+Built since: MixinExtras 0.5.5, the redirect and overwrite owners, one-sided
+packet handlers, chunk reads outside the height, one mod twice in one
+ecosystem and streamed archives (all above). Thirteen of the Pitstop Pack's
+twenty-three parked mods load: five fresh Pitstop-alone hosts with them start
+and host, and four of the five headless guests join for 1200 ticks with no
+error line the hosts and guests before the round did not have (the fifth
+connected and was never logged in, as guests of other runs before the round).
+A fresh full combo host with them (and ModMenu Beta chosen in `[mods.prefer]`)
+hosts and a guest joins for 1200 ticks. VanillaBlockEnhancements stays out of
+the combo: its hooks into the door, chest, trapdoor, fire and block renderer
+classes stand in MangoPack's jar-mod copies (`classes.jar-mod-code`), so it
+runs half applied, and the host's tick stopped when a villager walked into
+stairs without its `part` property. Pitstop alone runs it.
+
 Not built yet: moving a 1.2.5 number off a classic one (today a named
 conflict), and the rule table beyond mining.
