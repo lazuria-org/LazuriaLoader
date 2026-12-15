@@ -452,6 +452,13 @@ the running game instead, because they depend on a value: a configured block id 
   chests' loot themselves and do not hand a mod's item out.
 - **Minecarts**: Beta's minecart asks Forge's cart and rail hooks only while 1.2.5 mods are installed. A Forge
   cart's own speeds and drags apply; Beta's three carts keep Beta's numbers exactly.
+  **A jar-mod's copy of the minecart takes the cart hooks too.** The end of the tick tells the minecart
+  handlers the rail's place, which Beta's tick keeps in locals 1 to 3. A copy whose paths meet at its last
+  return with other values there (MangoPack's cart fix jumps there from its interpolating branch, which keeps
+  doubles in those locals) passes three new locals instead, which copy each int locals 1 to 3 take and start as
+  `CartEvents.UNSET`; a tick that read no place tells no handler. Before, the copy failed verification as the
+  first 1.2.5 mod touched the cart (Railcraft's ore handler, in the combo with MangoPack). Beta's own tick is
+  patched as before.
 - **Shears** shear a mod's `IShearable` block as Beta's shears in hand start its break; on a host the guest's
   dig runs in the guest's player context, so the guest's shears shear there too.
 - **Mob parts**: a 1.2.5 mob's body helper (`EntityBodyHelper`) is kept and read back, not run: Beta turns a

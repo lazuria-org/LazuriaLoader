@@ -3,6 +3,7 @@ package lazuli.loader.adapter.bridge125;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.IincInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
@@ -11,6 +12,11 @@ import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
+import org.objectweb.asm.tree.analysis.Analyzer;
+import org.objectweb.asm.tree.analysis.AnalyzerException;
+import org.objectweb.asm.tree.analysis.BasicInterpreter;
+import org.objectweb.asm.tree.analysis.BasicValue;
+import org.objectweb.asm.tree.analysis.Frame;
 
 /**
  * The sites of one method of Beta's minecart ({@link CartSites}): which ones depend on the method, the
@@ -164,19 +170,64 @@ final class CartMethods {
                     end = end.getPrevious();
                 }
                 if (end != null && end.getOpcode() == Opcodes.GOTO) {
-                    method.instructions.insertBefore(end, place(c, "passed"));
+                    method.instructions.insertBefore(end, place(c, "passed", 1));
                 }
             }
         }
         if (last != null) {
-            method.instructions.insertBefore(last, place(c, "updated"));
+            method.instructions.insertBefore(last, place(c, "updated", placeKept(last) ? 1 : copyPlace()));
         }
     }
 
-    private static InsnList place(String c, String helper) {
+    /** Whether the rail's place is in locals 1 to 3 on each path into {@code at}, as in Beta's own tick. */
+    private boolean placeKept(AbstractInsnNode at) {
+        method.maxStack += 8; // the sites added above; the writer computes the real size
+        try {
+            Frame<BasicValue> frame = new Analyzer<>(new BasicInterpreter()).analyze(cart, method)[
+                    method.instructions.indexOf(at)];
+            for (int local = 1; local <= 3; local++) {
+                if (frame == null || frame.getLocal(local) != BasicValue.INT_VALUE) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (AnalyzerException e) {
+            return false;
+        }
+    }
+
+    /**
+     * A jar-mod's tick whose paths meet at the last return with other values in locals 1 to 3 (MangoPack's
+     * cart fix jumps there from its interpolating branch, which keeps doubles in them): three new locals
+     * start as {@code CartEvents.UNSET}, which {@code updated} skips, and copy each int locals 1 to 3 take.
+     * Mixin computes the class's frames after the patch.
+     */
+    private int copyPlace() {
+        int base = method.maxLocals;
+        method.maxLocals += 3;
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            int local = insn.getOpcode() == Opcodes.ISTORE ? ((VarInsnNode) insn).var
+                    : insn instanceof IincInsnNode ? ((IincInsnNode) insn).var : 0;
+            if (local >= 1 && local <= 3) {
+                InsnList copy = new InsnList();
+                copy.add(new VarInsnNode(Opcodes.ILOAD, local));
+                copy.add(new VarInsnNode(Opcodes.ISTORE, base + local - 1));
+                method.instructions.insert(insn, copy);
+            }
+        }
+        InsnList head = new InsnList();
+        for (int local = 0; local < 3; local++) {
+            head.add(new LdcInsnNode(Integer.MIN_VALUE));
+            head.add(new VarInsnNode(Opcodes.ISTORE, base + local));
+        }
+        method.instructions.insert(head);
+        return base;
+    }
+
+    private static InsnList place(String c, String helper, int first) {
         InsnList place = new InsnList();
         place.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        for (int local = 1; local <= 3; local++) {
+        for (int local = first; local < first + 3; local++) {
             place.add(new VarInsnNode(Opcodes.ILOAD, local));
         }
         place.add(events(helper, "(" + c + "III)V"));

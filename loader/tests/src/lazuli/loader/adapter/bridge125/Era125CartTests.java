@@ -53,6 +53,64 @@ public final class Era125CartTests {
                 "Beta's minecart and rails ask the bridge's cart hooks: " + asked);
     }
 
+    /**
+     * A jar-mod's minecart tick whose interpolating branch jumps to the last return with doubles in locals 1
+     * to 3 (MangoPack's cart fix) still verifies: the end of the tick reads the rail's place from copies the
+     * patch keeps, while Beta's own tick reads locals 1 to 3.
+     */
+    public static void testAJarModTickThatMeetsAtItsReturnVerifies() throws Exception {
+        CartSites sites = new CartSites(Bridge125Tests.mappings("clientOfficial"));
+        String cart = sites.cart();
+        byte[] official = Bridge125Tests.game("clientOfficial").get(cart);
+        check(updatedReads(sites.transform(cart, official), cart) == 1, "Beta's tick passes locals 1 to 3");
+        ClassNode node = Bridge125Tests.fullNode(official);
+        MethodNode tick = null;
+        for (MethodNode m : node.methods) {
+            tick = m.name.equals("w_") && m.desc.equals("()V") ? m : tick;
+        }
+        AbstractInsnNode first = null;
+        AbstractInsnNode last = null;
+        for (AbstractInsnNode insn : tick.instructions) {
+            if (insn.getOpcode() == Opcodes.RETURN) {
+                first = first == null ? insn : first;
+                last = insn;
+            }
+        }
+        org.objectweb.asm.tree.LabelNode end = new org.objectweb.asm.tree.LabelNode();
+        tick.instructions.insertBefore(last, end);
+        tick.instructions.set(first, new org.objectweb.asm.tree.JumpInsnNode(Opcodes.GOTO, end));
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(new org.objectweb.asm.ClassVisitor(Opcodes.ASM9, writer) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] ex) {
+                return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, name, desc, sig, ex)) {
+                    @Override
+                    public void visitFrame(int type, int locals, Object[] local, int stack, Object[] onStack) {
+                    }
+                };
+            }
+        });
+        int read = updatedReads(sites.transform(cart, writer.toByteArray()), cart);
+        check(read > 3, "the jar-mod's tick passes the copies, from local " + read);
+    }
+
+    /** The first local the patched tick passes to {@code CartEvents.updated}, after verifying the class. */
+    private static int updatedReads(byte[] patched, String cart) throws Exception {
+        ClassNode node = Bridge125Tests.fullNode(patched);
+        int read = -1;
+        for (MethodNode m : node.methods) {
+            new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                    .analyze(cart, m);
+            for (AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("updated")) {
+                    AbstractInsnNode x = insn.getPrevious().getPrevious().getPrevious();
+                    read = ((org.objectweb.asm.tree.VarInsnNode) x).var;
+                }
+            }
+        }
+        return read;
+    }
+
     /** A mod cart's override of Forge's hooks is called, and its calls of Forge's cart members go to the bridge. */
     public static void testAModCartsForgeMembersGoToTheBridge() throws Exception {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);

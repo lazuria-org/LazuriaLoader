@@ -27,6 +27,8 @@ public final class CartEvents {
     public static final int INTERACT = 1;
     public static final int DAMAGE = 2;
     public static final int PUSH = 3;
+    /** The place a tick that read none passes to {@link #updated}. */
+    public static final int UNSET = Integer.MIN_VALUE;
     private static final List<IMinecartHandler> HANDLERS = new CopyOnWriteArrayList<>();
 
     private CartEvents() {
@@ -105,6 +107,9 @@ public final class CartEvents {
 
     /** The end of a cart's tick: a mod cart's own {@code updateFuel()}, then the minecart handlers. */
     public static void updated(MinecartEntity cart, int x, int y, int z) {
+        if (x == UNSET) { // a jar-mod tick that ended on a path where it read no rail's place
+            return;
+        }
         if (!Carts.beta(cart) && Carts.fuelsItself(cart)) {
             Carts.updateFuel(cart);
         }
