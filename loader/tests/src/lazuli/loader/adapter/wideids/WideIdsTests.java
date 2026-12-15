@@ -75,8 +75,11 @@ public final class WideIdsTests {
         String[] table = {m.mapClass("intermediary", Access.block_table_ref[0]), m.mapField("intermediary",
             Access.block_table_ref[0], Access.block_table_ref[1], Access.block_table_ref[2]),
             m.mapDescriptor("intermediary", Access.block_table_ref[2])};
+        String[] light = {runtime(m, Access.chunk_get_metadata_ref)[0], runtime(m, Access.chunk_get_metadata_ref)[1],
+            runtime(m, Access.chunk_light_ref)[0], runtime(m, Access.chunk_light_ref)[1], m.mapClass("intermediary", Access.light_type_default_ref[0]), m.mapField("intermediary",
+            Access.light_type_default_ref[0], Access.light_type_default_ref[1], Access.light_type_default_ref[2])};
         byte[] out = WideTransforms.chunk(serverJar().get(chunk + ".class"), get, runtime(m, Access.chunk_set_ref),
-                runtime(m, Access.chunk_set_plain_ref), runtime(m, Access.chunk_fill_ref), table);
+                runtime(m, Access.chunk_set_plain_ref), runtime(m, Access.chunk_fill_ref), light, table);
         ClassNode node = new ClassNode();
         new ClassReader(out).accept(node, 0);
         check(node.interfaces.contains(WideTransforms.CHUNK_API), "implements WideChunk");
@@ -84,19 +87,22 @@ public final class WideIdsTests {
         for (MethodNode method : node.methods) {
             found += Arrays.asList("lazuli$low", "lazuli$set", "lazuli$setPlain", "lazuli$fill").contains(method.name) ? 1 : 0;
             found += method.name.equals(get[0]) && method.desc.equals(get[1]) ? 1 : 0;
-            if (method.name.equals("lazuli$low") || method.name.equals(get[0]) && method.desc.equals(get[1])) {
+            boolean getter = method.name.equals("lazuli$low") || method.name.equals(get[0]) && method.desc.equals(get[1]);
+            boolean meta = method.name.equals(light[0]) && method.desc.equals(light[1]);
+            boolean lights = method.name.equals(light[2]) && method.desc.equals(light[3]);
+            if (getter || meta || lights) {
                 AbstractInsnNode first = method.instructions.getFirst();
                 while (first.getOpcode() < 0) {
                     first = first.getNext();
                 }
-                check(first.getOpcode() == Opcodes.ILOAD && ((VarInsnNode) first).var == 2
-                        && first.getNext().getOpcode() == Opcodes.IFLT, method.name + " reads a height outside as air");
+                check(first.getOpcode() == Opcodes.ILOAD && ((VarInsnNode) first).var == (lights ? 3 : 2)
+                        && first.getNext().getOpcode() == Opcodes.IFLT, method.name + " guards a height outside");
             }
             new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name, method);
         }
         check(found == 5, "renamed methods and the new getter: " + found);
         check(WideTransforms.chunk(out, get, runtime(m, Access.chunk_set_ref), runtime(m, Access.chunk_set_plain_ref),
-                runtime(m, Access.chunk_fill_ref), table) == null, "applies once");
+                runtime(m, Access.chunk_fill_ref), light, table) == null, "applies once");
     }
 
     public static void testPacketClassSubclassesTheGamePacket() throws Exception {

@@ -734,6 +734,16 @@ access play.disconnect server
 access chunk.fill both
   virtual net/minecraft/world/chunk/WorldChunk#fill()V
 
+# a height outside the chunk reads metadata 0 and its light type's default (wide-ids.height)
+access chunk.get-metadata both
+  virtual net/minecraft/world/chunk/WorldChunk#getBlockMetadataAt(III)I
+
+access chunk.light both
+  virtual net/minecraft/world/chunk/WorldChunk#getLightAt(Lnet/minecraft/world/LightType;III)I
+
+access light-type.default both
+  field net/minecraft/world/LightType#defaultValue
+
 access packet.delayed both
   field net/minecraft/network/packet/Packet#shouldDelay
 

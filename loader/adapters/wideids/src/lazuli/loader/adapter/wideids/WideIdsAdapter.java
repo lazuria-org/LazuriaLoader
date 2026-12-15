@@ -69,10 +69,13 @@ public final class WideIdsAdapter implements Adapter {
         String[] set = runtime(m, Access.chunk_set_ref);
         String[] plain = runtime(m, Access.chunk_set_plain_ref);
         String[] fill = runtime(m, Access.chunk_fill_ref);
+        String[] light = {runtime(m, Access.chunk_get_metadata_ref)[0], runtime(m, Access.chunk_get_metadata_ref)[1],
+            runtime(m, Access.chunk_light_ref)[0], runtime(m, Access.chunk_light_ref)[1], m.mapClass("intermediary", Access.light_type_default_ref[0]), m.mapField("intermediary",
+            Access.light_type_default_ref[0], Access.light_type_default_ref[1], Access.light_type_default_ref[2])};
         String[] table = {block, m.mapField("intermediary", Access.block_table_ref[0], Access.block_table_ref[1],
             Access.block_table_ref[2]), m.mapDescriptor("intermediary", Access.block_table_ref[2])};
         context.transforms().register("chunk", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
-                Collections.singleton(chunk), (name, bytes) -> WideTransforms.chunk(bytes, get, set, plain, fill, table));
+                Collections.singleton(chunk), (name, bytes) -> WideTransforms.chunk(bytes, get, set, plain, fill, light, table));
         TreeMap<String, byte[]> packet = new TreeMap<>();
         packet.put(WideTransforms.PACKET + ".class", WideTransforms.packet(m.mapClass("intermediary",
                 Access.packet_read_ref[0]), runtime(m, Access.packet_read_ref), runtime(m, Access.packet_write_ref),

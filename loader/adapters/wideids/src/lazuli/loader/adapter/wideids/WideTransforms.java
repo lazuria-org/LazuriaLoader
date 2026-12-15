@@ -49,9 +49,12 @@ final class WideTransforms {
      * @param set the setter with metadata ({@code (IIIII)Z})
      * @param plain the setter without metadata ({@code (IIII)Z})
      * @param fill the load-time cleanup ({@code ()V})
+     * @param light the metadata getter's and the light getter's names and descriptors, then the light type class
+     *     and its default level field
      * @param table the game's block table field: owner, name, descriptor
      */
-    static byte[] chunk(byte[] bytes, String[] get, String[] set, String[] plain, String[] fill, String[] table) {
+    static byte[] chunk(byte[] bytes, String[] get, String[] set, String[] plain, String[] fill, String[] light,
+            String[] table) {
         ClassNode node = read(bytes);
         if (node.interfaces.contains(CHUNK_API)) {
             return null;
@@ -60,6 +63,7 @@ final class WideTransforms {
         node.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "lazuli$wide", "[B", null, null));
         rename(node, get, "lazuli$low");
         guardLow(node);
+        heightsOutside(node, light);
         rename(node, set, "lazuli$set");
         rename(node, plain, "lazuli$setPlain");
         rename(node, fill, "lazuli$fill");
@@ -123,6 +127,40 @@ final class WideTransforms {
                 method.instructions.insert(guard.instructions);
                 method.maxStack = Math.max(method.maxStack, 2);
             }
+        }
+    }
+
+    /**
+     * A height outside the chunk reads metadata 0 in the game's metadata getter and its light type's default
+     * level (sky 15, block 0) in its light getter, where StationAPI's flattened chunks answer from no section: a
+     * guest's chunks are the game's, and NatosAtlas' map reads both at y -1.
+     */
+    private static void heightsOutside(ClassNode node, String[] light) {
+        for (MethodNode method : node.methods) {
+            boolean meta = method.name.equals(light[0]) && method.desc.equals(light[1]);
+            if (!meta && !(method.name.equals(light[2]) && method.desc.equals(light[3]))) {
+                continue;
+            }
+            MethodNode guard = new MethodNode();
+            org.objectweb.asm.Label inside = new org.objectweb.asm.Label();
+            org.objectweb.asm.Label outside = new org.objectweb.asm.Label();
+            int y = meta ? 2 : 3;
+            guard.visitVarInsn(Opcodes.ILOAD, y);
+            guard.visitJumpInsn(Opcodes.IFLT, outside);
+            guard.visitVarInsn(Opcodes.ILOAD, y);
+            guard.visitIntInsn(Opcodes.SIPUSH, 128);
+            guard.visitJumpInsn(Opcodes.IF_ICMPLT, inside);
+            guard.visitLabel(outside);
+            if (meta) {
+                guard.visitInsn(Opcodes.ICONST_0);
+            } else {
+                guard.visitVarInsn(Opcodes.ALOAD, 1);
+                guard.visitFieldInsn(Opcodes.GETFIELD, light[4], light[5], "I");
+            }
+            guard.visitInsn(Opcodes.IRETURN);
+            guard.visitLabel(inside);
+            method.instructions.insert(guard.instructions);
+            method.maxStack = Math.max(method.maxStack, 2);
         }
     }
 
