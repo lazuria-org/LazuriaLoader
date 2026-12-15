@@ -18,6 +18,8 @@ import java.util.TreeMap;
 final class Nbt {
     private final Game game;
     private final int[] origin;
+    /** Each item named so far, by {@code item <id>:<damage>}: the trace's names back to the game's numbers. */
+    final Map<String, String> names = new TreeMap<>();
 
     Nbt(Game game, int[] origin) {
         this.game = game;
@@ -99,9 +101,12 @@ final class Nbt {
                 String key = path.isEmpty() ? entry.getKey() : path + "/" + entry.getKey();
                 Object v = entry.getValue();
                 if (stack && entry.getKey().equals("id")) {
-                    v = "\"" + game.itemName(number(v), number(compound.get("Damage"))) + "\"";
-                } else if (v instanceof String && entry.getKey().length() == 1 && "xyz".contains(entry.getKey())) {
-                    v = place((String) v, "xyz".indexOf(entry.getKey()));
+                    String name = game.itemName(number(v), number(compound.get("Damage")));
+                    names.put("item " + number(v) + ":" + number(compound.get("Damage")), name);
+                    v = "\"" + name + "\"";
+                } else if (v instanceof String && axis(entry.getKey()) >= 0
+                        && (entry.getKey().length() == 1 || !v.equals("0i"))) { // a mod's 0: no place set
+                    v = place((String) v, axis(entry.getKey()));
                 } else if (top && entry.getKey().equals("Pos") && v instanceof List) {
                     v = relative((List<Object>) v);
                 }
@@ -121,6 +126,19 @@ final class Nbt {
     }
 
     /** A coordinate named {@code x}, {@code y} or {@code z} at any depth (a pipe's travelling items' places). */
+    /**
+     * The axis a key names a place on ({@code x}; a mod's {@code xMin}, {@code targetX}, {@code XPosition},
+     * {@code xCoord}), or -1: a place is written from the scenario's origin, which each game finds anew.
+     */
+    static int axis(String key) {
+        java.util.regex.Matcher m = PLACE.matcher(key);
+        return !m.matches() ? -1 : "xyz".indexOf(Character.toLowerCase((m.group(1) != null ? m.group(1)
+                : m.group(2) != null ? m.group(2) : m.group(3)).charAt(0)));
+    }
+
+    private static final java.util.regex.Pattern PLACE = java.util.regex.Pattern.compile(
+            "([xyz])(?:Min|Max|Coord)?|target([XYZ])|([XYZ])Position");
+
     private String place(String v, int axis) {
         if (v.endsWith("i")) {
             return "~" + (number(v) - origin[axis]) + "i";

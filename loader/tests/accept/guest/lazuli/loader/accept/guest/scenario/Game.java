@@ -82,6 +82,12 @@ public interface Game {
     /** Pushes the entity nearest the place (within 3 blocks) by that velocity; false when none is there. */
     boolean push(double x, double y, double z, double vx, double vy, double vz);
 
+    /** The player right-clicks the entity nearest the place (within 3 blocks); false when none is there. */
+    boolean interact(double x, double y, double z);
+
+    /** Holds the player's sneak key down, or lets it go, as the next use sees it. */
+    void sneak(boolean down);
+
     /** No rain or thunder, for the next ten minutes of game time. */
     void calm();
 

@@ -26,12 +26,14 @@ final class Recorder {
     private final Game game;
     private final int[] box;
     private final PrintWriter out;
+    private final String file;
     private int[] origin;
     private Nbt nbt;
 
     Recorder(Game game, int[] box, String file) throws IOException {
         this.game = game;
         this.box = box;
+        this.file = file;
         out = new PrintWriter(new OutputStreamWriter(Files.newOutputStream(Paths.get(file)), StandardCharsets.UTF_8));
     }
 
@@ -51,6 +53,7 @@ final class Recorder {
                     int id = game.block(x, y, z);
                     String where = dx + "," + dy + "," + dz;
                     if (id != 0) {
+                        nbt.names.put("block " + id, game.blockName(id));
                         out.println(t + "B " + where + " =" + game.blockName(id) + ":" + game.meta(x, y, z));
                     }
                     byte[] data = game.blockEntity(x, y, z);
@@ -120,6 +123,7 @@ final class Recorder {
     }
 
     private String item(int[] stack) {
+        nbt.names.put("item " + stack[0] + ":" + stack[1], game.itemName(stack[0], stack[1]));
         return game.itemName(stack[0], stack[1]) + ":" + stack[1] + "*" + stack[2];
     }
 
@@ -131,7 +135,16 @@ final class Recorder {
         out.flush();
     }
 
+    /** Closes the trace, and writes beside it ({@code .ids}) the numbers of the blocks and items it names. */
     void close() {
         out.close();
+        try (PrintWriter ids = new PrintWriter(new OutputStreamWriter(Files.newOutputStream(Paths.get(file + ".ids")),
+                StandardCharsets.UTF_8))) {
+            for (Map.Entry<String, String> name : nbt.names.entrySet()) {
+                ids.println(name.getKey() + " " + name.getValue());
+            }
+        } catch (IOException error) {
+            throw new IllegalStateException(error);
+        }
     }
 }

@@ -7,7 +7,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 
-/** The entities of a scene for {@link NamedGame}: traced, dropped, spawned and pushed, in Feather names. */
+/** The entities of a scene for {@link NamedGame}: traced, dropped, spawned, pushed and used, in Feather names. */
 final class NamedEntities {
     private NamedEntities() {
     }
@@ -46,6 +46,27 @@ final class NamedEntities {
     }
 
     static boolean push(Minecraft mc, double x, double y, double z, double vx, double vy, double vz) {
+        Entity nearest = nearest(mc, x, y, z);
+        if (nearest == null) {
+            return false;
+        }
+        nearest.velocityX += vx;
+        nearest.velocityY += vy;
+        nearest.velocityZ += vz;
+        return true;
+    }
+
+    /** The player right-clicks the entity nearest the place (within 3 blocks); false when none is there. */
+    static boolean interact(Minecraft mc, double x, double y, double z) {
+        Entity nearest = nearest(mc, x, y, z);
+        if (nearest == null) {
+            return false;
+        }
+        mc.interactionManager.interactEntity(mc.player, nearest);
+        return true;
+    }
+
+    private static Entity nearest(Minecraft mc, double x, double y, double z) {
         Entity nearest = null;
         for (Object o : mc.world.entities) {
             Entity e = (Entity) o;
@@ -55,12 +76,6 @@ final class NamedEntities {
                 nearest = e;
             }
         }
-        if (nearest == null) {
-            return false;
-        }
-        nearest.velocityX += vx;
-        nearest.velocityY += vy;
-        nearest.velocityZ += vz;
-        return true;
+        return nearest;
     }
 }

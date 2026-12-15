@@ -20,8 +20,8 @@ import java.util.List;
  * biome Forest              the origin stands in that biome, the nearest such column on a 16-block grid
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
- * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, hold, use, useitem, mine, put, give, cursor, click,
- *                           close, button, drop, spawn, push, seed, time
+ * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, hold, use, sneakuse, useitem, interact, mine, put, give,
+ *                           cursor, click, close, button, drop, spawn, push, seed, time
  * </pre>
  *
  * The origin is the player's column at the start, at y 100; each place is counted from it. An item is
@@ -177,6 +177,21 @@ public final class Scenario {
                     game.hold(stack(f[6]));
                 }
                 said.append(' ').append(game.use(x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5])));
+                break;
+            case "sneakuse": // a use with the sneak key held, as sneaking and right-clicking does
+                if (f.length > 6) {
+                    game.hold(stack(f[6]));
+                }
+                game.sneak(true);
+                said.append(' ').append(game.use(x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5])));
+                game.sneak(false);
+                break;
+            case "interact":
+                if (f.length > 5) {
+                    game.hold(stack(f[5]));
+                }
+                said.append(' ').append(game.interact(origin[0] + Double.parseDouble(f[2]), origin[1]
+                        + Double.parseDouble(f[3]), origin[2] + Double.parseDouble(f[4])));
                 break;
             case "useitem":
                 game.hold(stack(f[2]));

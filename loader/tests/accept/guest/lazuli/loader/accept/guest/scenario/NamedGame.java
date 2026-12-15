@@ -228,6 +228,16 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public boolean interact(double x, double y, double z) {
+        return NamedEntities.interact(mc, x, y, z);
+    }
+
+    @Override
+    public void sneak(boolean down) {
+        mc.player.input.sneaking = down;
+    }
+
+    @Override
     public void calm() {
         mc.world.getData().setRaining(false);
         mc.world.getData().setThundering(false);
