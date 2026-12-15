@@ -70,28 +70,29 @@ public final class ModsBridge {
         Set<String> kept = new HashSet<>();
         for (Path archive : archives) {
             String file = archive.getFileName().toString();
-            byte[] bytes = Files.readAllBytes(archive);
-            String input = sha256(bytes);
+            String input = sha256(archive);
             kept.add(file);
             Path target = output.resolve(file);
             String[] before = earlier.get(file);
             if (before != null && before[0].equals(input) && Files.isRegularFile(target)
-                    && sha256(Files.readAllBytes(target)).equals(before[1])) {
+                    && sha256(target).equals(before[1])) {
                 entries.add(new Entry(file, babric.contains(archive) ? "kept" : "as-is", input, before[1],
                         Integer.parseInt(before[2])));
                 continue;
             }
+            Path staging = target.resolveSibling(file + ".part");
             if (!babric.contains(archive)) {
-                write(target, bytes);
+                Files.copy(archive, staging, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(staging, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
                 entries.add(new Entry(file, "as-is", input, input, 0));
                 continue;
             }
             if (remapper == null) {
                 remapper = new ArchiveRemapper(mappings.get());
             }
-            ArchiveRemapper.Result result = remapper.remap(bytes, file);
-            write(target, result.bytes);
-            entries.add(new Entry(file, "bridged", input, sha256(result.bytes), result.rewritten.size()));
+            ArchiveRemapper.Result result = remapper.remap(archive, staging, file);
+            Files.move(staging, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            entries.add(new Entry(file, "bridged", input, sha256(target), result.rewritten.size()));
         }
         removeStale(output, kept);
         StringBuilder report = new StringBuilder(HEADER).append(mappingsId).append('\n');
@@ -149,15 +150,33 @@ public final class ModsBridge {
         Files.move(staging, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
-    public static String sha256(byte[] bytes) {
-        try {
-            StringBuilder hex = new StringBuilder();
-            for (byte b : MessageDigest.getInstance("SHA-256").digest(bytes)) {
-                hex.append(String.format("%02x", b & 0xff));
+    /** A file's SHA-256, read through a buffer: a large archive is never held whole. */
+    static String sha256(Path file) throws IOException {
+        try (java.io.InputStream in = new java.security.DigestInputStream(Files.newInputStream(file),
+                MessageDigest.getInstance("SHA-256"))) {
+            byte[] buffer = new byte[1 << 16];
+            while (in.read(buffer) >= 0) {
+                continue;
             }
-            return hex.toString();
+            return hex(((java.security.DigestInputStream) in).getMessageDigest().digest());
         } catch (NoSuchAlgorithmException error) {
             throw new IllegalStateException(error);
         }
+    }
+
+    public static String sha256(byte[] bytes) {
+        try {
+            return hex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    private static String hex(byte[] digest) {
+        StringBuilder hex = new StringBuilder();
+        for (byte b : digest) {
+            hex.append(String.format("%02x", b & 0xff));
+        }
+        return hex.toString();
     }
 }
