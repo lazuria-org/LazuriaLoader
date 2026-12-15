@@ -13,7 +13,8 @@ import org.objectweb.asm.Opcodes;
 /**
  * Forge 1.2.5's entity data ({@code getEntityData()}) saved with Beta's entities, as a {@code PATCH}
  * registered only while 1.2.5 mods are installed: the end of {@code Entity.writeNbtWithoutId} and of
- * {@code readNbt} call {@code api/era/EntityData.written} and {@code read}.
+ * {@code readNbt} call {@code api/era/EntityData.written} and {@code read}; and Forge's riding test, whose
+ * {@code isRiding()} answer {@code api/era/EntityData.sits} also asks the vehicle's {@code shouldRiderSit()}.
  */
 final class EntitySites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -22,6 +23,7 @@ final class EntitySites implements ClassTransform {
     private final String compound;
     private final String write;
     private final String read;
+    private final String riding;
 
     EntitySites(Mappings mappings) {
         entity = mappings.mapClass("intermediary", ENTITY);
@@ -31,6 +33,7 @@ final class EntitySites implements ClassTransform {
                 desc);
         read = mappings.mapMethod("intermediary", ENTITY, "m_74481061", desc) + mappings.mapDescriptor("intermediary",
                 desc);
+        riding = mappings.mapMethod("intermediary", ENTITY, "m_38054694", "()Z") + "()Z";
     }
 
     Set<String> targets() {
@@ -46,6 +49,19 @@ final class EntitySites implements ClassTransform {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
                 String key = n + d;
                 String helper = key.equals(write) ? "written" : key.equals(read) ? "read" : null;
+                if (key.equals(riding)) {
+                    return new MethodVisitor(Opcodes.ASM9, next) {
+                        @Override
+                        public void visitInsn(int opcode) {
+                            if (opcode == Opcodes.IRETURN) {
+                                super.visitVarInsn(Opcodes.ALOAD, 0);
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "EntityData", "sits",
+                                        "(ZL" + entity + ";)Z", false);
+                            }
+                            super.visitInsn(opcode);
+                        }
+                    };
+                }
                 return helper == null ? next : new MethodVisitor(Opcodes.ASM9, next) {
                     @Override
                     public void visitInsn(int opcode) {

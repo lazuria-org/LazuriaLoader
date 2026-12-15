@@ -70,6 +70,22 @@ public final class Grass {
         return -1;
     }
 
+    /** Forge's {@code onUseBonemeal}: whether a handler used the bonemeal on the block. */
+    public static boolean handled(World world, int block, int x, int y, int z) {
+        for (IBonemealHandler handler : HANDLERS) {
+            if (handler.onUseBonemeal(world, block, x, y, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Forge's {@code plantGrassPlant}: a plant of the list, Beta's flowers among them, picked by weight. */
+    public static synchronized void plant(World world, int x, int y, int z) {
+        int[] plant = pick(PLANTS, 2, world.random);
+        world.setBlockWithMetadata(x, y, z, plant[0], plant[1]);
+    }
+
     /**
      * Beta's flower pick ({@code random.nextInt(3)}: 0 a rose, else a dandelion) while bonemeal grows grass.
      * With mod plants, Forge's weighted pick: a mod plant is kept for {@link #flower} and answers a dandelion.

@@ -101,10 +101,18 @@ public final class Players {
         USING.put(player, stack);
     }
 
+    /** Forge's {@code Item.onUsingItemTick(stack, player, count)}, as an item overrides it. */
+    private static final Overrides USING_TICK = new Overrides("onUsingItemTick", ItemStack.class, PlayerEntity.class,
+            int.class);
+    /** 1.2.5's {@code Item.onPlayerStoppedUsing(stack, world, player, count)}, as an item overrides it. */
+    private static final Overrides STOP = new Overrides("m_20609920", ItemStack.class, World.class, PlayerEntity.class,
+            int.class);
+
     /**
-     * Each timed use begun since the last tick ends as 1.2.5 ends one: the item's
-     * {@code onFoodEaten} answers the stack the hand holds next, while the player still holds the
-     * stack it began with.
+     * Each timed use begun since the last tick ends as a use run its whole length ends in 1.2.5: Forge's
+     * {@code onUsingItemTick} is told of its one tick, then the item's {@code onFoodEaten} answers the stack the hand
+     * holds next; an item that only overrides {@code onPlayerStoppedUsing} (a bow) is told it was let go with no time
+     * left. The player must still hold the stack it began with.
      */
     public static void finishUses() {
         List<Map.Entry<PlayerEntity, ItemStack>> ending;
@@ -117,8 +125,16 @@ public final class Players {
             ItemStack stack = use.getValue();
             int slot = player.inventory.selectedSlot;
             Item item = stack.getItem();
-            Method own = item == null ? null : FINISH.of(item);
-            if (player.inventory.items[slot] != stack || own == null) {
+            if (item == null || player.inventory.items[slot] != stack) {
+                continue;
+            }
+            usingTick(item, stack, player, useDuration(item, stack));
+            Method own = FINISH.of(item);
+            Method stop = STOP.of(item);
+            if (own == null && stop != null) {
+                Overrides.call(stop, item, stack, player.world, player, 0);
+            }
+            if (own == null || player.inventory.items[slot] != stack) {
                 continue;
             }
             int count = stack.size;
@@ -127,6 +143,40 @@ public final class Players {
                 player.inventory.items[slot] = result == null || result.size == 0 ? null : result;
             }
         }
+    }
+
+    /** Forge's {@code onUsingItemTick}: the item's override, else nothing. */
+    public static void usingTick(Item item, ItemStack stack, PlayerEntity player, int count) {
+        Method own = USING_TICK.of(item);
+        if (own != null) {
+            Overrides.call(own, item, stack, player, count);
+        }
+    }
+
+    public static void usingTickSuper(Item item, ItemStack stack, PlayerEntity player, int count) {
+        // Forge's item does nothing here
+    }
+
+    /** 1.2.5's {@code Item.onPlayerStoppedUsing}: the item's override, else nothing. */
+    public static void stopUsing(Item item, ItemStack stack, World world, PlayerEntity player, int count) {
+        Method own = STOP.of(item);
+        if (own != null) {
+            Overrides.call(own, item, stack, world, player, count);
+        }
+    }
+
+    public static void stopUsingSuper(Item item, ItemStack stack, World world, PlayerEntity player, int count) {
+        // 1.2.5's item does nothing here
+    }
+
+    /** 1.2.5's {@code InventoryPlayer.hasItem(id)}: whether a main slot holds an item of that number. */
+    public static boolean contains(net.minecraft.entity.mob.player.PlayerInventory inventory, int id) {
+        for (ItemStack stack : inventory.items) {
+            if (stack != null && stack.id == id) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -190,5 +240,32 @@ public final class Players {
     public static void openEnchantingTable(PlayerEntity player, int x, int y, int z) {
         throw new IllegalStateException("1.2.5 bridge: Beta 1.7.3 has no enchanting: the table at " + x + " " + y
                 + " " + z + " opened by " + player);
+    }
+
+    /** {ground, air} per player, as 1.2.5 starts them, until a mod sets one. */
+    private static final Map<PlayerEntity, float[]> SPEEDS = new WeakHashMap<>();
+
+    private static float[] speeds(PlayerEntity player) {
+        return SPEEDS.computeIfAbsent(player, p -> new float[] {0.1F, 0.02F});
+    }
+
+    /**
+     * 1.2.5's {@code speedOnGround} and {@code speedInAir}: kept per player. Beta's movement takes its own 0.1 and 0.02,
+     * so a mod's change is kept and read back but moves no player.
+     */
+    public static synchronized float groundSpeed(PlayerEntity player) {
+        return speeds(player)[0];
+    }
+
+    public static synchronized void groundSpeed(PlayerEntity player, float speed) {
+        speeds(player)[0] = speed;
+    }
+
+    public static synchronized float airSpeed(PlayerEntity player) {
+        return speeds(player)[1];
+    }
+
+    public static synchronized void airSpeed(PlayerEntity player, float speed) {
+        speeds(player)[1] = speed;
     }
 }

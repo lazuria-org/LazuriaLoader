@@ -14,7 +14,8 @@ import net.minecraft.item.ItemStack;
  * The part of Forge 1.2.5's {@code ForgeHooks} the bridge carries out: harvest levels and tool
  * classes ({@link Harvest}), a stack's furnace burn time and the fuel handlers, the crafting handlers
  * told of a crafted stack, the pickup handlers asked before a pickup, the hoe handlers and the entity
- * interaction handlers. A member missing here refuses the mod that calls it.
+ * interaction handlers, the bonemeal handlers and grass plants ({@code api/era/Grass}) and the arrow loose
+ * handlers. A member missing here refuses the mod that calls it.
  */
 public class ForgeHooks {
     static final List<ICraftingHandler> CRAFTING_HANDLERS = new ArrayList<>();
@@ -25,6 +26,7 @@ public class ForgeHooks {
     static final List<IFuelHandler> FUEL_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
     static final List<IHoeHandler> HOE_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
     static final List<IEntityInteractHandler> INTERACT_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    static final List<IArrowLooseHandler> ARROW_LOOSE_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static boolean canHarvestBlock(Block block, PlayerEntity player, int metadata) {
         return Harvest.toolHarvests(block, player, metadata);
@@ -104,5 +106,26 @@ public class ForgeHooks {
     public static void onMinecartEntityCollision(net.minecraft.entity.vehicle.MinecartEntity cart,
             net.minecraft.entity.Entity other) {
         lazuli.loader.adapter.bridge125.api.era.CartEvents.touched(cart, other);
+    }
+
+    /** Asked by a mod's bonemeal: whether a bonemeal handler used it on the block ({@code api/era/Grass}). */
+    public static boolean onUseBonemeal(net.minecraft.world.World world, int block, int x, int y, int z) {
+        return lazuli.loader.adapter.bridge125.api.era.Grass.handled(world, block, x, y, z);
+    }
+
+    /** A plant of Forge's grass plant list, picked by weight, placed at the spot ({@code api/era/Grass}). */
+    public static void plantGrassPlant(net.minecraft.world.World world, int x, int y, int z) {
+        lazuli.loader.adapter.bridge125.api.era.Grass.plant(world, x, y, z);
+    }
+
+    /** Asked by a mod's bow as it shoots: whether a handler took the shot. */
+    public static boolean onArrowLoose(ItemStack stack, net.minecraft.world.World world, PlayerEntity player,
+            int heldTime) {
+        for (IArrowLooseHandler handler : ARROW_LOOSE_HANDLERS) {
+            if (handler.onArrowLoose(stack, world, player, heldTime)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

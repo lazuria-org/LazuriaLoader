@@ -46,9 +46,10 @@ final class Ctors {
         SHAPES.put("abn(I)V", new String[] {"()V", "Biomes.taking(I)V", "top"});
         SHAPES.put("ql(ILcg;II)V", new String[] {"(IIII)V", "Items.armorMaterial(Ljava/lang/Object;)I", "third"});
         SHAPES.put("abg(IILacn;)V", new String[] {"(II)V", "Materials.taking(Lacn;)V", "top"});
+        SHAPES.put("qk(IILacn;)V", new String[] {"(II)V", "Materials.taking(Lacn;)V", "top"});
         SHAPES.put("agu(Lnl;IIII)V", new String[] {"(Lvp;Lnl;IIIILjava/lang/String;)V",
             "Screens.fieldTaking(Lnl;IIII)V", "field"});
-        for (String tree : new String[] {"i", "rb", "sb", "zz"}) { // birch, spruce, oak and large oak trees
+        for (String tree : new String[] {"i", "rb", "sb", "zz", "li"}) { // birch, spruce, oak, large oak, any feature
             SHAPES.put(tree + "(Z)V", new String[] {"()V", "Worlds.treeUpdates(Z)V", "top"});
         }
         String[][] named = {{"ahl", "D", "wide"}, {"adb", "J", "wide"}, {"m", "F", "under"}, {"afn", "I", "under"},

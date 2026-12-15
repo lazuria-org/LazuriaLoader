@@ -177,8 +177,17 @@ public final class Era125HookTests {
         released.visitEnd();
         classes.clear();
         classes.put("ReleasedItem.class", released.toByteArray());
-        check(translate(classes).problems.toString().contains("overrides the 1.2.5 method a(Laan;Lxd;Lyw;I)V"),
-                "an item's 1.2.5 release of a timed use, which Beta never calls, is refused");
+        check(translate(classes).problems.isEmpty(), "an item's 1.2.5 release of a timed use is asked as the use ends");
+        ClassWriter brewed = writer("BrewedItem", "yr");
+        MethodVisitor ingredient = brewed.visitMethod(Opcodes.ACC_PUBLIC, "p", "()Z", null, null);
+        ingredient.visitCode();
+        ingredient.visitInsn(Opcodes.ICONST_1);
+        end(ingredient, Opcodes.IRETURN);
+        brewed.visitEnd();
+        classes.clear();
+        classes.put("BrewedItem.class", brewed.toByteArray());
+        check(translate(classes).problems.toString().contains("overrides the 1.2.5 method p()Z"),
+                "an item's 1.2.5 potion ingredient test, which Beta never calls, is refused");
     }
 
     /** {@code world instanceof WorldClient} asks the bridge, which a guest's menu replay answers no. */

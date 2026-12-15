@@ -117,4 +117,24 @@ public final class Menus {
             player.dropItem(container);
         }
     }
+
+    private static final Overrides BUTTON = new Overrides("m_69616359", PlayerEntity.class, int.class);
+
+    /**
+     * 1.2.5's {@code PlayerController.sendEnchantPacket(window, button)} ({@code clickMenuButton}): in a world of its
+     * own the player's open menu answers the click ({@code Container.enchantItem}). Beta's multiplayer has no packet
+     * for it, so on a guest the click goes nowhere.
+     */
+    public static void clickMenuButton(net.minecraft.client.ClientPlayerInteractionManager manager, int window,
+            int button) {
+        net.minecraft.client.Minecraft game = lazuli.loader.adapter.bridge125.api.ModLoader.getMinecraftInstance();
+        if (manager instanceof net.minecraft.client.MultiplayerInteractionManager || game.player == null) {
+            return;
+        }
+        InventoryMenu menu = game.player.menu;
+        java.lang.reflect.Method own = BUTTON.of(menu);
+        if (own != null && menu.networkId == window) {
+            Overrides.call(own, menu, game.player, button);
+        }
+    }
 }

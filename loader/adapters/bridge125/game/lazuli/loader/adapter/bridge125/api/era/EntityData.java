@@ -57,4 +57,19 @@ public final class EntityData {
             throw new IllegalStateException("1.2.5 bridge: synced data " + id, error);
         }
     }
+
+    private static final Overrides SIT = new Overrides("shouldRiderSit");
+
+    /**
+     * Forge's {@code Entity.isRiding()}, as Beta's patched one answers it ({@code EntitySites}): riding, and the
+     * vehicle's {@code shouldRiderSit()} (an override, else true) lets the rider sit.
+     */
+    public static boolean sits(boolean riding, Entity entity) {
+        Entity vehicle = entity.vehicle;
+        if (!riding || vehicle == null) {
+            return riding;
+        }
+        java.lang.reflect.Method own = SIT.of(vehicle);
+        return own == null || (Boolean) Overrides.call(own, vehicle);
+    }
 }

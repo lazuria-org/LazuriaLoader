@@ -101,6 +101,19 @@ public final class Items {
         return setNoRepair(item);
     }
 
+    /** Forge's {@code Item.canRepair} field: true until {@link #setNoRepair}, kept in the same set. */
+    public static synchronized boolean canRepair(Item item) {
+        return !NO_REPAIR.contains(item);
+    }
+
+    public static synchronized void canRepair(Item item, boolean repair) {
+        if (repair) {
+            NO_REPAIR.remove(item);
+        } else {
+            NO_REPAIR.add(item);
+        }
+    }
+
     private static final Overrides REPAIRABLE = new Overrides("isRepairable");
 
     /** Forge's {@code isRepairable()}, which a mod asks: the item's override, else damageable and not set to no repair. */

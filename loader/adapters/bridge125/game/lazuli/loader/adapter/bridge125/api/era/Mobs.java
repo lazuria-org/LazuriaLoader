@@ -289,4 +289,33 @@ public final class Mobs {
         }
         return !(Boolean) Overrides.call(own, block, world, x, y, z);
     }
+
+    private static final Overrides ARMOR = new Overrides("m_75145386");
+    private static final java.util.Map<MobEntity, Integer> SPILL = new java.util.WeakHashMap<>();
+
+    /**
+     * A mod mob's 1.2.5 armor ({@code getTotalArmorValue()}, its override) taken off the damage Beta applies to it
+     * ({@code OverrideAdapters} gives such a mob Beta's {@code applyDamage}, calling here first): out of 25, as Beta's
+     * player's armor, the remainder carried to the next hit. A damage source that bypasses armor is taken whole.
+     */
+    public static synchronized int armored(MobEntity mob, int amount) {
+        Method own = ARMOR.of(mob);
+        Object source = Armors.SOURCE.get();
+        if (own == null || source != null && bypasses(source)) {
+            return amount;
+        }
+        int armor = (Integer) Overrides.call(own, mob);
+        Integer spill = SPILL.get(mob);
+        int scaled = amount * (25 - armor) + (spill == null ? 0 : spill);
+        SPILL.put(mob, scaled % 25);
+        return scaled / 25;
+    }
+
+    private static boolean bypasses(Object source) {
+        try {
+            return (Boolean) source.getClass().getMethod("m_80167528").invoke(source);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("1.2.5 bridge: " + source, error);
+        }
+    }
 }

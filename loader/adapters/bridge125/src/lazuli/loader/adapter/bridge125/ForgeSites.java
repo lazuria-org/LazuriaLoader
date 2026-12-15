@@ -55,7 +55,12 @@ final class ForgeSites implements ClassTransform {
         {"getFlammability(Lali;IIIII)I", "pb"}, {"isFlammable(Lali;IIIII)Z", "pb"},
         {"getFireSpreadSpeed(Lxd;IIIII)I", "pb"}, {"hasTileEntity(I)Z", "pb"},
         // asked by Beta's climbing test (MobSites)
-        {"isLadder(Lxd;III)Z", "pb"}};
+        {"isLadder(Lxd;III)Z", "pb"},
+        // asked as a timed use ends (api/era/Players), by Beta's riding test (EntitySites) and by Beta's shears (Shears)
+        {"onUsingItemTick(Laan;Lyw;I)V", "yr"}, {"shouldRiderSit()Z", "nn"}, {"isShearable(Laan;Lxd;III)Z", "pb"},
+        {"onSheared(Laan;Lxd;IIII)Ljava/util/ArrayList;", "pb"},
+        // the sprite of an item in use: never asked, as nothing is in use on Beta (api/era/Players.usingItem)
+        {"getIconIndex(Laan;ILyw;Laan;I)I", "yr"}};
     private final String container;
     private final String interaction;
     private final String onAdded;

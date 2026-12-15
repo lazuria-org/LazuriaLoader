@@ -124,6 +124,7 @@ final class Era125Members {
         VanillaMembers.into(REDIRECTS);
         CartMembers.into(REDIRECTS);
         MobAiMembers.into(REDIRECTS);
+        ThaumcraftMembers.into(REDIRECTS);
 
     }
 

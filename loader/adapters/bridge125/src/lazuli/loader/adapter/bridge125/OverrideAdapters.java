@@ -21,6 +21,8 @@ import org.objectweb.asm.Type;
  *       position Beta's menu screen had when it began drawing ({@code api/era/Screens}), for
  *       {@code Block.idDropped(metadata, random, fortune)} a fortune of 0 (Beta has no fortune), for
  *       {@code ModelBase.render(entity, ...)} the entity being drawn ({@code api/era/EntityModels}).
+ *   <li>{@code RenderLiving.shouldRenderPass} and {@code inheritRenderPass}, whose Beta form answers whether to draw
+ *       the pass: the mod's pass number is above 0.
  *   <li>{@code TileEntity.receiveClientEvent(a, b)}: Beta's block with a block entity hands a block
  *       event to it ({@link ForgeSites}).
  *   <li>{@code Entity.attackEntityFrom(source, amount)}: Beta's damage by an attacker calls it with the
@@ -41,7 +43,9 @@ final class OverrideAdapters {
         {"yr", "b(II)I", U + "C_98888256", "m_73217034", "(I)I", "pass"},
         {"pb", "a(ILjava/util/Random;)I", U + "C_81592558", "m_23574716", "(Ljava/util/Random;)I", "zeroFirst"},
         {"ho", "a(Lnn;FFFFFF)V", U + "C_36076665", "m_61514729", "(FFFFFF)V", "entityFirst"},
-        {"acq", "a(ZI)V", U + "C_74425583", "m_88345579", "()V", "hitNoLooting"}};
+        {"acq", "a(ZI)V", U + "C_74425583", "m_88345579", "()V", "hitNoLooting"},
+        {"fe", "b(Lacq;IF)I", U + "C_71252617", "m_06181004", "(L" + U + "C_74425583;IF)Z", "positive"},
+        {"fe", "a(Lacq;IF)I", U + "C_71252617", "m_92745084", "(L" + U + "C_74425583;IF)Z", "positive"}};
 
     /** Forge hooks of a block's drops: a class declaring one gets Beta's {@code dropItems}, which asks them. */
     private static final String[] DROP_HOOKS = {"getBlockDropped(Lxd;IIIII)Ljava/util/ArrayList;",
@@ -50,7 +54,7 @@ final class OverrideAdapters {
     /**
      * 1.2.5 methods (declaring class, name, descriptor) whose override Beta never needs: 1.2.5 calls
      * them only for what Beta lacks: an inventory's item on closing (1.2.5 asks its own crafting
-     * grids only), an item's rarity colour, enchantment glint, enchantability and whether its tag
+     * grids only), an item's rarity colour, enchantment glint and whether its tag
      * goes to multiplayer clients, a block's colour (1.2.5 draws only a lily pad with it), a block's silk
      * touch drop (Beta has no enchanting), and the
      * length and animation of a timed item use (Beta uses an item at once: {@code api/era/Players}),
@@ -59,11 +63,14 @@ final class OverrideAdapters {
      * container leaves the grid for the player's inventory: Beta keeps each container in the grid, 1.2.5's answer
      * false (EE2's philosopher's stone answers false; an item answering true keeps its container in the grid too),
      * and whether a world view is empty, which 1.2.5's chunk renderer asks of its own chunk caches only, and an
-     * entity's light map coordinates ({@code getBrightnessForRender}): Beta has no light map.
+     * entity's light map coordinates ({@code getBrightnessForRender}): Beta has no light map; a mob's creature type,
+     * which 1.2.5 asks for its smite and bane enchantments and its healing and harming potions only, and an animal's
+     * child, as Beta's animals do not breed.
      */
     private static final Set<String> UNUSED = new HashSet<>(Arrays.asList("io.b(I)Laan;", "yr.f(Laan;)Lfo;",
-            "yr.e(Laan;)Z", "yr.b()I", "yr.k()Z", "pb.i()I", "yr.b(Laan;)I", "yr.c(Laan;)Laaq;", "yu.c(Laan;)V",
-            "yu.a(Laan;I)V", "pb.b(I)Laan;", "yr.i(Laan;)Z", "ali.a()Z", "nn.b(F)I"));
+            "yr.e(Laan;)Z", "yr.k()Z", "pb.i()I", "yr.b(Laan;)I", "yr.c(Laan;)Laaq;", "yu.c(Laan;)V",
+            "yu.a(Laan;I)V", "pb.b(I)Laan;", "yr.i(Laan;)Z", "ali.a()Z", "nn.b(F)I", "acq.s()Lbk;",
+            "bc.a(Lbc;)Lbc;"));
 
     /**
      * 1.2.5 methods whose override the bridge's helper calls by name: {@code IInventory.openChest},
@@ -76,13 +83,17 @@ final class OverrideAdapters {
      * and a mod's own world view's biome, light, height and air, which a 1.2.5 class asks through the bridge's
      * helpers ({@code api/era/Worlds}, {@code Lights}, {@code Blocks}), and a fence's {@code canConnectFenceTo},
      * which Beta's fence drawing asks ({@code api/era/Blocks.fenceNeighbor}), and a mob's AI members, which Beta's
-     * mob tick and the translated AI ask ({@code api/era/MobAi}, {@code MobTargets}).
+     * mob tick and the translated AI ask ({@code api/era/MobAi}, {@code MobTargets}), and an item's enchantability
+     * and whether it is a tool ({@code api/era/Enchants}), a dimension's {@code isSurfaceWorld} ({@code api/era/Skies}),
+     * the release of a timed use ({@code api/era/Players}), a menu's button click ({@code api/era/Menus}) and a mob's
+     * armor, which a mod mob declaring it is given Beta's {@code applyDamage} to ask ({@code api/era/Mobs.armored}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
             "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I",
             "yr.b(Laan;Lxd;Lyw;)Laan;", "pb.b(Lali;III)Z", "acq.d()I", "dd.a(Laan;IIZ)Z", "ali.a(II)Labn;",
             "ali.b(IIII)I", "ali.b()I", "ali.i(III)Z", "ajw.i()Ljava/lang/String;", "abg.g(Lali;III)Z",
-            "acq.b_()Z", "acq.s_()V", "acq.g()V", "acq.v()V", "acq.a(Lacq;)V"));
+            "acq.b_()Z", "acq.s_()V", "acq.g()V", "acq.v()V", "acq.a(Lacq;)V", "yr.b()I", "yr.j(Laan;)Z", "alb.e()Z",
+            "yr.a(Laan;Lxd;Lyw;I)V", "dd.a(Lyw;I)Z", "acq.au()I"));
 
     private OverrideAdapters() {
     }
@@ -124,6 +135,11 @@ final class OverrideAdapters {
     static ClassVisitor wrap(Era125Names names, byte[] bytes, ClassVisitor next) {
         String self = new ClassReader(bytes).getClassName();
         ClassVisitor out = DamageOverrides.wrap(names, bytes, next);
+        if (Era125Members.descends(names, self, Era125Members.MOB, 0) && RuntimeMembers.declares(bytes, "au", "()I", true)) {
+            String parent = names.runtimeClass(new ClassReader(bytes).getSuperName());
+            out = MobArmor.wrap(parent, names.runtime(new Era125Names.Member(U + "C_74425583", "m_38176589", "(I)V"),
+                    true), names.runtimeClass(Era125Members.MOB), out);
+        }
         for (String[] row : ADAPTED) {
             int paren = row[1].indexOf('(');
             String name = row[1].substring(0, paren);
@@ -225,6 +241,11 @@ final class OverrideAdapters {
                     m.visitInsn(Opcodes.ICONST_0);
                 }
                 m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, self, target[1], target[2], false);
+                if (fill.equals("positive")) { // a 1.2.5 render pass number: Beta draws the pass when it is above 0
+                    m.visitInsn(Opcodes.INEG);
+                    m.visitIntInsn(Opcodes.BIPUSH, 31);
+                    m.visitInsn(Opcodes.IUSHR);
+                }
                 m.visitInsn(Type.getReturnType(beta[2]).getOpcode(Opcodes.IRETURN));
                 m.visitMaxs(local + 2, local);
                 m.visitEnd();

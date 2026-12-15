@@ -26,7 +26,6 @@ public class MinecraftForge {
     private static final List<IBucketHandler> BUCKET_HANDLERS = new java.util.ArrayList<>();
     private static final List<IDestroyToolHandler> DESTROY_TOOL_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static final List<AchievementPage> ACHIEVEMENT_PAGES = new java.util.ArrayList<>();
-    private static final List<Object[]> DUNGEON_LOOT = new java.util.ArrayList<>();
     private static final List<ISaveEventHandler> SAVE_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static String getVersionString() {
@@ -202,17 +201,18 @@ public class MinecraftForge {
         lazuli.loader.adapter.bridge125.api.era.Grass.addSeed(id, metadata, quantity, probability);
     }
 
-    /**
-     * Forge's dungeon loot: kept, but Beta's dungeons pick their chests' loot themselves, so the item does
-     * not show up in them.
-     */
+    /** Forge's dungeon loot ({@code api/era/DungeonLoot}). */
     public static void addDungeonLoot(ItemStack item, float rarity) {
         addDungeonLoot(item, rarity, 1, 1);
     }
 
     public static synchronized float addDungeonLoot(ItemStack item, float rarity, int least, int most) {
-        DUNGEON_LOOT.add(new Object[] {item, rarity, least, most});
+        lazuli.loader.adapter.bridge125.api.era.DungeonLoot.add(item, rarity, least, most);
         return rarity;
+    }
+
+    public static ItemStack getRandomDungeonLoot(java.util.Random random) {
+        return lazuli.loader.adapter.bridge125.api.era.DungeonLoot.random(random);
     }
 
     /** Asked how long the furnace burns a stack, before the mods' {@code addFuel} ({@link IFuelHandler}). */
@@ -230,6 +230,11 @@ public class MinecraftForge {
     /** Asked when a mod's hoe calls {@link ForgeHooks#onUseHoe}. */
     public static void registerHoeHandler(IHoeHandler handler) {
         ForgeHooks.HOE_HANDLERS.add(handler);
+    }
+
+    /** Asked when a mod's bow shoots ({@link ForgeHooks#onArrowLoose}). */
+    public static void registerArrowLooseHandler(IArrowLooseHandler handler) {
+        ForgeHooks.ARROW_LOOSE_HANDLERS.add(handler);
     }
 
     /** Asked before a player attacks or right-clicks an entity ({@link ForgeHooks#onEntityInteract}). */

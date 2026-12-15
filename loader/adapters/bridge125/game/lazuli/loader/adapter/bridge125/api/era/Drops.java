@@ -78,7 +78,8 @@ public final class Drops {
     /**
      * Single player's removal of a mined block (Beta's {@code world.setBlock(x, y, z, 0)}). The held item's
      * Forge {@code onBlockStartBreak(stack, x, y, z, player)} is asked first: true keeps the block, as Forge
-     * stops the break there (Beta has played the break's particles and sound by then).
+     * stops the break there (Beta has played the break's particles and sound by then). Beta's shears shear a mod
+     * block that is shearable ({@link Shears}).
      */
     public static boolean removed(World world, int x, int y, int z, int id) {
         Block block = Block.BY_ID[world.getBlock(x, y, z)];
@@ -91,6 +92,7 @@ public final class Drops {
         if (start != null && (Boolean) Overrides.call(start, held.getItem(), held, x, y, z, player)) {
             return false;
         }
+        Shears.started(held, block, world, player, x, y, z);
         return removeByPlayer(block, world, player, x, y, z);
     }
 

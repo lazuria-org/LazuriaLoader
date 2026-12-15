@@ -97,12 +97,12 @@ public final class Game125 {
     }
 
     /**
-     * The 1.2.5 terrain and item sheets and the language file, as the translated blocks and items read
+     * The 1.2.5 terrain and item sheets, the language file and the enchanting font, as the bridge reads
      * them from the class path ({@code api/era/Vanilla}).
      */
     public java.util.SortedMap<String, byte[]> resources() {
         java.util.SortedMap<String, byte[]> out = new java.util.TreeMap<>();
-        for (String file : new String[] {"terrain.png", "gui/items.png", "lang/en_US.lang"}) {
+        for (String file : new String[] {"terrain.png", "gui/items.png", "lang/en_US.lang", "font/alternate.png"}) {
             byte[] bytes = resource(file);
             if (bytes != null) {
                 out.put(RESOURCES + file.substring(file.lastIndexOf('/') + 1), bytes);
