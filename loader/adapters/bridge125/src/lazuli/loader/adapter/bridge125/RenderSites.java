@@ -16,7 +16,8 @@ import org.objectweb.asm.Opcodes;
  * ends the pass where compiling returns), and {@code GameRenderer}'s drawing of the mining progress
  * and outline of the block looked at to {@code api/era/ForgeEvents}. {@code EntityRenderDispatcher}
  * records the entity it starts drawing ({@code api/era/EntityModels}), which a 1.2.5 model's
- * {@code render(entity, ...)} takes.
+ * {@code render(entity, ...)} takes. The end of {@code GameRenderer.render(partial)} ticks the mods' per-frame
+ * hooks ({@code api/Callbacks.frame}).
  */
 final class RenderSites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -34,6 +35,7 @@ final class RenderSites implements ClassTransform {
     private final String dispatcher;
     private final String dispatch;
     private final String dispatchDesc;
+    private final String frame;
 
     RenderSites(Mappings mappings) {
         chunk = mappings.mapClass("intermediary", U + "C_68333747");
@@ -41,6 +43,7 @@ final class RenderSites implements ClassTransform {
         block = mappings.mapClass("intermediary", U + "C_81592558");
         layer = mappings.mapMethod("intermediary", U + "C_81592558", "m_52943252", "()I");
         game = mappings.mapClass("intermediary", U + "C_03140863");
+        frame = mappings.mapMethod("intermediary", U + "C_03140863", "m_08357947", "(F)V");
         worldRenderer = mappings.mapClass("intermediary", U + "C_24384787");
         String draw = "(L" + U + "C_40996800;L" + U + "C_24654288;IL" + U + "C_88708284;F)V";
         progress = mappings.mapMethod("intermediary", U + "C_24384787", "m_55621942", draw);
@@ -74,7 +77,7 @@ final class RenderSites implements ClassTransform {
                 if (compiling) {
                     return n.equals(compile) && d.equals("()V") ? passes(next) : next;
                 }
-                return highlights(next);
+                return n.equals(frame) && d.equals("(F)V") ? frames(highlights(next)) : highlights(next);
             }
         }, 0);
         return writer.toByteArray();
@@ -100,6 +103,20 @@ final class RenderSites implements ClassTransform {
             }
         }, 0);
         return writer.toByteArray();
+    }
+
+    /** The end of a frame ticks the mods' per-frame hooks ({@code api/Callbacks.frame}). */
+    private static MethodVisitor frames(MethodVisitor next) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitInsn(int opcode) {
+                if (opcode == Opcodes.RETURN) {
+                    super.visitVarInsn(Opcodes.FLOAD, 1);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Api125.ROOT + "Callbacks", "frame", "(F)V", false);
+                }
+                super.visitInsn(opcode);
+            }
+        };
     }
 
     /** {@code block.getRenderLayer()} becomes {@code Passes.layer(block, pass)}; returns end the pass. */

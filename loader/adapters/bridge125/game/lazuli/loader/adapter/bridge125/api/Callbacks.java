@@ -1,8 +1,9 @@
 package lazuli.loader.adapter.bridge125.api;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lazuli.loader.hooks.b173.Access;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.TickTimer;
@@ -16,35 +17,30 @@ import net.minecraft.item.ItemStack;
  * as ModLoader 1.2.5 under Forge calls them. The adapter wires each to its site.
  */
 public final class Callbacks {
-    /** Mods whose in-game hook is on, ticked once per game tick (ModLoader's "clock" ticks). */
-    static final Set<BaseMod> IN_GAME = new LinkedHashSet<>();
-    /** Mods whose screen hook is on, ticked once per game tick while a screen is open. */
-    static final Set<BaseMod> IN_GUI = new LinkedHashSet<>();
+    /**
+     * Mods whose in-game hook is on, each with whether it ticks by the clock (once per game tick) or once per frame,
+     * as ModLoader's {@code useClock} chooses.
+     */
+    static final Map<BaseMod, Boolean> IN_GAME = new LinkedHashMap<>();
+    /** Mods whose screen hook is on, ticked while a screen is open, by the clock or per frame. */
+    static final Map<BaseMod, Boolean> IN_GUI = new LinkedHashMap<>();
 
     private Callbacks() {
     }
 
-    /** {@code ModLoader.setInGameHook}: per-frame ticks ({@code useClock} false) are not bridged yet. */
-    static void inGame(BaseMod mod, boolean enable, boolean useClock) {
-        if (enable && !useClock) {
-            throw new IllegalStateException("bridge125.unbridged: " + mod.getClass().getName()
-                    + " asks for an in-game hook every frame, which the 1.2.5 bridge does not run yet");
-        }
+    /** {@code ModLoader.setInGameHook}. */
+    static synchronized void inGame(BaseMod mod, boolean enable, boolean useClock) {
         if (enable) {
-            IN_GAME.add(mod);
+            IN_GAME.put(mod, useClock);
         } else {
             IN_GAME.remove(mod);
         }
     }
 
-    /** {@code ModLoader.setInGUIHook}: as the in-game hook, per-frame ticks are not bridged yet. */
-    static void inGui(BaseMod mod, boolean enable, boolean useClock) {
-        if (enable && !useClock) {
-            throw new IllegalStateException("bridge125.unbridged: " + mod.getClass().getName()
-                    + " asks for a screen hook every frame, which the 1.2.5 bridge does not run yet");
-        }
+    /** {@code ModLoader.setInGUIHook}. */
+    static synchronized void inGui(BaseMod mod, boolean enable, boolean useClock) {
         if (enable) {
-            IN_GUI.add(mod);
+            IN_GUI.put(mod, useClock);
         } else {
             IN_GUI.remove(mod);
         }
@@ -66,29 +62,56 @@ public final class Callbacks {
 
     /**
      * {@code client.tick}: while a world is open, FML's tick handlers, the mods' bound keys
-     * ({@link ModLoader#registerKey}), then each hooked mod's {@code onTickInGame}; then, while a screen is open, with
-     * a world or not, each screen hooked mod's {@code onTickInGUI}, as ModLoader 1.2.5 orders them.
+     * ({@link ModLoader#registerKey}), then the hooks that tick by the clock ({@link #hooks}).
      */
     public static void tick(Object client) {
         Minecraft game = (Minecraft) client;
-        float partialTick = ((TickTimer) Access.minecraft_timer(game)).partialTick;
         if (game.world != null) {
             lazuli.loader.adapter.bridge125.api.era.Players.finishUses();
             lazuli.loader.adapter.bridge125.api.fml.common.FMLCommonHandler.instance().gameTick(game.screen, game.world);
             Keys.tick();
-            for (BaseMod mod : new ArrayList<>(IN_GAME)) {
+        }
+        hooks(game, ((TickTimer) Access.minecraft_timer(game)).partialTick, true);
+    }
+
+    /** The end of a drawn frame (the bridge's patch of {@code GameRenderer.render}): the per-frame hooks. */
+    public static void frame(float partialTick) {
+        Minecraft game = ModLoader.getMinecraftInstance();
+        if (game != null) {
+            hooks(game, partialTick, false);
+        }
+    }
+
+    /**
+     * While a world is open each in-game hooked mod's {@code onTickInGame}, then while a screen is open, with a world
+     * or not, each screen hooked mod's {@code onTickInGUI}, as ModLoader 1.2.5 orders them; a false answer ends the
+     * hook.
+     */
+    private static void hooks(Minecraft game, float partialTick, boolean clock) {
+        if (game.world != null) {
+            for (BaseMod mod : hooked(IN_GAME, clock)) {
                 if (!mod.onTickInGame(partialTick, game)) {
-                    IN_GAME.remove(mod);
+                    inGame(mod, false, clock);
                 }
             }
         }
         if (game.screen != null) {
-            for (BaseMod mod : new ArrayList<>(IN_GUI)) {
+            for (BaseMod mod : hooked(IN_GUI, clock)) {
                 if (!mod.onTickInGUI(partialTick, game, game.screen)) {
-                    IN_GUI.remove(mod);
+                    inGui(mod, false, clock);
                 }
             }
         }
+    }
+
+    private static synchronized List<BaseMod> hooked(Map<BaseMod, Boolean> hooks, boolean clock) {
+        List<BaseMod> out = new ArrayList<>();
+        for (Map.Entry<BaseMod, Boolean> hook : hooks.entrySet()) {
+            if (hook.getValue() == clock) {
+                out.add(hook.getKey());
+            }
+        }
+        return out;
     }
 
     /**

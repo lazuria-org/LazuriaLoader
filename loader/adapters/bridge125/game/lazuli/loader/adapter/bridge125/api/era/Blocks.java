@@ -316,6 +316,13 @@ public final class Blocks {
         return blockEntity(block, world.getBlockMetadata(x, y, z));
     }
 
+    /** Beta's {@code onAdded} sets the block entity it made, if any ({@code ForgeSites}). */
+    public static void setPlaced(World world, int x, int y, int z, BlockEntity entity) {
+        if (entity != null) {
+            world.setBlockEntity(x, y, z, entity);
+        }
+    }
+
     /** Whether Beta's {@code onAdded} made a block entity since {@link #chunkAdded} asked. */
     private static final ThreadLocal<Boolean> MADE = new ThreadLocal<>();
 

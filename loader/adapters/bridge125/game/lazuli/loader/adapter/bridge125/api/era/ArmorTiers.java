@@ -56,4 +56,28 @@ public final class ArmorTiers {
             throw new IllegalStateException("1.2.5 bridge: the armor of " + material, error);
         }
     }
+
+    private static int[] durabilities;
+
+    /**
+     * 1.2.5's {@code ItemArmor.getMaxDamageArray()}, which a mod material's durability multiplies: Beta's armor keeps
+     * the same base durability per slot in a private array, the second it declares.
+     */
+    public static synchronized int[] baseDurability() {
+        if (durabilities == null) {
+            int seen = 0;
+            for (java.lang.reflect.Field field : ArmorItem.class.getDeclaredFields()) {
+                if (field.getType() == int[].class && java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                        && ++seen == 2) {
+                    try {
+                        field.setAccessible(true);
+                        durabilities = (int[]) field.get(null);
+                    } catch (IllegalAccessException error) {
+                        throw new IllegalStateException("1.2.5 bridge: Beta's armor durability", error);
+                    }
+                }
+            }
+        }
+        return durabilities.clone();
+    }
 }

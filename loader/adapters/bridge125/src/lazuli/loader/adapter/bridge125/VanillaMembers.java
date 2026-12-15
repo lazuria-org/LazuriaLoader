@@ -118,6 +118,7 @@ final class VanillaMembers {
         redirects.put("li.a(Lxd;IIII)V", "Worlds.featureBlock");
         redirects.put("li.a(Lxd;IIIII)V", "Worlds.featureBlock");
         redirects.put("forge/EnumHelper.addArmorMaterial(Ljava/lang/String;I[II)Lcg;", "ArmorTiers.addArmorMaterial");
+        redirects.put("ql.d()[I", "ArmorTiers.baseDurability");
         redirects.put("yr.b(Laan;)I", "Players.useDuration");
         redirects.put("aan.q()Ljava/util/List;", "Tooltips.lines");
         redirects.put("aan.s()Lfo;", "Tooltips.rarity");

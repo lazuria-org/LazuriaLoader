@@ -108,4 +108,32 @@ public final class Era125ThaumcraftTests {
         }
         check(adapted, "Beta's bindTexture asks the mod's render pass");
     }
+
+    /**
+     * Beta's block entity placement skips a mod block's missing block entity ({@link ForgeSites}), and the end of
+     * each drawn frame ticks the per-frame hooks ({@link RenderSites}).
+     */
+    public static void testBetaSetsOnlyAMadeBlockEntityAndTicksEachFrame() throws Exception {
+        lazuli.loader.spi.Mappings mappings = Bridge125Tests.mappings("clientOfficial");
+        Set<String> asked = new TreeSet<>();
+        lazuli.loader.spi.ClassTransform[] all = {new ForgeSites(mappings), new RenderSites(mappings)};
+        java.util.List<Set<String>> targets = Arrays.asList(new ForgeSites(mappings).targets(),
+                new RenderSites(mappings).targets());
+        for (int i = 0; i < all.length; i++) {
+            for (String target : targets.get(i)) {
+                org.objectweb.asm.tree.ClassNode node = Bridge125Tests.fullNode(all[i].transform(target,
+                        Bridge125Tests.game("clientOfficial").get(target)));
+                for (MethodNode m : node.methods) {
+                    for (AbstractInsnNode insn : m.instructions) {
+                        if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.contains("bridge125/api/")) {
+                            MethodInsnNode call = (MethodInsnNode) insn;
+                            asked.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+                        }
+                    }
+                }
+            }
+        }
+        check(asked.containsAll(Arrays.asList("Blocks.placed", "Blocks.setPlaced", "Callbacks.frame")),
+                "Beta asks the bridge: " + asked);
+    }
 }

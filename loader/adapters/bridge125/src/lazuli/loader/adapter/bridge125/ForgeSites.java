@@ -189,7 +189,11 @@ final class ForgeSites implements ClassTransform {
         m.visitEnd();
     }
 
-    /** {@code createBlockEntity()} becomes {@code Blocks.placed(this, world, x, y, z)}. */
+    /**
+     * {@code createBlockEntity()} becomes {@code Blocks.placed(this, world, x, y, z)}, and the world's
+     * {@code setBlockEntity} that takes it {@code Blocks.setPlaced}, which sets none for a mod block that makes none
+     * for its metadata, as Forge's world takes no {@code null} block entity.
+     */
     private MethodVisitor placed(MethodVisitor next) {
         return new MethodVisitor(Opcodes.ASM9, next) {
             @Override
@@ -201,6 +205,10 @@ final class ForgeSites implements ClassTransform {
                     super.visitVarInsn(Opcodes.ILOAD, 4);
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Blocks", "placed",
                             "(L" + container + ";L" + world + ";III)" + desc.substring(2), false);
+                } else if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals(world) && desc.startsWith("(IIIL")
+                        && desc.endsWith(";)V")) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Blocks", "setPlaced",
+                            "(L" + world + ";" + desc.substring(1), false);
                 } else {
                     super.visitMethodInsn(opcode, owner, member, desc, itf);
                 }
