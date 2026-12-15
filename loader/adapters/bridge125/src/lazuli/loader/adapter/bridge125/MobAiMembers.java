@@ -18,7 +18,7 @@ final class MobAiMembers {
             {"aM()Lrh;", "MobAi.navigation"}, {"ar Lrh;", "MobAi.navigation"}, {"aJ()Lvz;", "MobAi.look"},
             {"an Lvz;", "MobAi.look"}, {"aK()Lj;", "MobAi.movement"}, {"ao Lj;", "MobAi.movement"},
             {"aL()Laej;", "MobAi.jump"}, {"ap Laej;", "MobAi.jump"}, {"aN()Labk;", "MobAi.visibility"},
-            {"at Labk;", "MobAi.visibility"}, {"b_()Z", "MobAi.aiEnabled"}, {"s_()V", "MobAi.serverTickAi"},
+            {"at Labk;", "MobAi.visibility"}, {"aq Lvh;", "MobAi.body"}, {"b_()Z", "MobAi.aiEnabled"}, {"s_()V", "MobAi.serverTickAi"},
             {"g()V", "MobAi.mobAiTick"},
             {"aT()Lacq;", "MobTargets.getAttackTarget"}, {"c(Lacq;)V", "MobTargets.setAttackTarget"},
             {"as Lacq;", "MobTargets.attackTarget"}, {"aP()Lacq;", "MobTargets.getAttacker"},

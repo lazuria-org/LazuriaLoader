@@ -31,6 +31,10 @@ public final class PrivateFields {
     }
 
     public static Object getPrivateValue(Class<?> type, Object instance, int index) {
+        String[] kept = kept(type, index, null);
+        if (kept != null) {
+            return keeper(kept, 1).invoke(null, instance);
+        }
         try {
             return field(type, index, null).get(instance);
         } catch (IllegalAccessException error) {
@@ -39,6 +43,10 @@ public final class PrivateFields {
     }
 
     public static Object getPrivateValue(Class<?> type, Object instance, String name) {
+        String[] kept = kept(type, -1, name);
+        if (kept != null) {
+            return keeper(kept, 1).invoke(null, instance);
+        }
         try {
             return field(type, -1, name).get(instance);
         } catch (IllegalAccessException error) {
@@ -47,6 +55,11 @@ public final class PrivateFields {
     }
 
     public static void setPrivateValue(Class<?> type, Object instance, int index, Object value) {
+        String[] kept = kept(type, index, null);
+        if (kept != null) {
+            keeper(kept, 2).invoke(null, instance, value);
+            return;
+        }
         try {
             field(type, index, null).set(instance, value);
         } catch (IllegalAccessException error) {
@@ -55,10 +68,63 @@ public final class PrivateFields {
     }
 
     public static void setPrivateValue(Class<?> type, Object instance, String name, Object value) {
+        String[] kept = kept(type, -1, name);
+        if (kept != null) {
+            keeper(kept, 2).invoke(null, instance, value);
+            return;
+        }
         try {
             field(type, -1, name).set(instance, value);
         } catch (IllegalAccessException error) {
             throw new IllegalStateException(error);
+        }
+    }
+
+    /**
+     * The row of a 1.2.5 field the bridge keeps per object (a mob's 1.2.5 AI parts: {@code api/era/MobAi}), by
+     * index or name, or {@code null}: its target is {@code =<helper class>.<helper>}, the helper's getter taking
+     * the object and its setter the object and the value.
+     */
+    private static synchronized String[] kept(Class<?> type, int index, String name) {
+        List<String[]> fields = FIELDS.get(type.getName().replace('.', '/'));
+        String[] row = fields != null && name == null && index >= 0 && index < fields.size() ? fields.get(index)
+                : null;
+        for (String[] f : name == null || fields == null ? new ArrayList<String[]>() : fields) {
+            row = name.equals(f[0]) ? f : row;
+        }
+        return row != null && row[1] != null && row[1].startsWith("=") ? row : null;
+    }
+
+    private static Keeper keeper(String[] row, int arity) {
+        return new Keeper(row[1].substring(1).replace('/', '.'), row[2], arity);
+    }
+
+    /** A bridge helper standing for a kept 1.2.5 field. */
+    private static final class Keeper {
+        private final java.lang.reflect.Method method;
+
+        Keeper(String type, String name, int arity) {
+            java.lang.reflect.Method found = null;
+            try {
+                for (java.lang.reflect.Method m : Class.forName(type, true, PrivateFields.class.getClassLoader())
+                        .getMethods()) {
+                    found = m.getName().equals(name) && m.getParameterTypes().length == arity ? m : found;
+                }
+            } catch (ClassNotFoundException error) {
+                throw new IllegalStateException("1.2.5 bridge: " + type, error);
+            }
+            if (found == null) {
+                throw new IllegalStateException("1.2.5 bridge: " + type + "." + name + " with " + arity + " arguments");
+            }
+            method = found;
+        }
+
+        Object invoke(Object receiver, Object... args) {
+            try {
+                return method.invoke(receiver, args);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("1.2.5 bridge: " + method, error);
+            }
         }
     }
 
@@ -67,7 +133,8 @@ public final class PrivateFields {
 
     /**
      * A 1.2.5 mod's {@code type.getDeclaredFields()}: on a game class with a table, its 1.2.5 fields in
-     * 1.2.5's order, each the Beta field of the same meaning. Where Beta has none stands the bridge's
+     * 1.2.5's order, each the Beta field of the same meaning, or the holder of a 1.2.5-only constant a mod reaches
+     * (its built value, which a mod may set). Where Beta has none stands the bridge's
      * {@code ABSENT}, a static {@code Void} field that reads null, so a mod indexing the array (CodeChickenCore)
      * finds 1.2.5's positions and a mod walking it (IC2, for a {@code File}) matches nothing there.
      */
@@ -78,7 +145,8 @@ public final class PrivateFields {
         }
         Field[] out = new Field[fields.size()];
         for (int i = 0; i < out.length; i++) {
-            out[i] = fields.get(i)[1] == null ? absent() : field(type, i, null);
+            String[] row = fields.get(i);
+            out[i] = row[1] == null || row[1].startsWith("=") ? absent() : field(type, i, null);
         }
         return out;
     }
@@ -119,7 +187,12 @@ public final class PrivateFields {
                     throw new IllegalStateException("1.2.5 bridge: the 1.2.5 field " + (name == null ? "#" + index
                             : name) + " of " + type.getName() + " is not on Beta 1.7.3");
                 }
-                field = Class.forName(row[1].replace('/', '.'), false, type.getClassLoader()).getDeclaredField(row[2]);
+                try {
+                    field = Class.forName(row[1].replace('/', '.'), false, type.getClassLoader()).getDeclaredField(
+                            row[2]);
+                } catch (ClassNotFoundException unreached) {
+                    return absent(); // a 1.2.5-only constant no mod reached: its holder was not built
+                }
             }
             field.setAccessible(true);
             return field;

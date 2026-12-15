@@ -100,7 +100,13 @@ final class Fml {
                     Era125Names.Member m = names.resolve(type, name, desc, false);
                     String[] target = m == null ? null : names.runtime(m, false);
                     boolean there = target != null && (m.translated || declares(game.apply(target[0]), target[1]));
-                    out.add(runtime + "\t" + index++ + "\t" + name + "\t" + (there ? target[0] + "." + target[1] : "-"));
+                    String holder = there || (access & Opcodes.ACC_STATIC) == 0 ? null : names.holder(type, name, desc);
+                    String[] kept = there || holder != null ? null
+                            : Era125Members.redirect(names, Opcodes.GETFIELD, type, name, desc);
+                    String to = there ? target[0] + "." + target[1]
+                            : holder != null ? names.runtimeClass(holder) + "." + Content125.BUILT
+                            : kept != null ? "=" + kept[0] + "." + kept[1] : "-";
+                    out.add(runtime + "\t" + index++ + "\t" + name + "\t" + to);
                     return null;
                 }
             }, ClassReader.SKIP_CODE);

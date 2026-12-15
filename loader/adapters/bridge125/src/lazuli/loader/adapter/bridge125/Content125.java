@@ -28,6 +28,12 @@ final class Content125 {
     static final String PREFIX = "Lazuli125Content$";
     /** Told of each constant the first time it is built, in the game's runtime names. */
     static final String CREATED = Api125.ROOT + "era/Vanilla";
+    /**
+     * The holder's field that keeps the built constant, public as 1.2.5's constants are: a mod's reflection over the
+     * game class finds it at the constant's place ({@code api/fml/common/PrivateFields}), and a value it sets there
+     * is what reads of the constant answer from then on (Dragon Mounts swaps the dragon egg block so).
+     */
+    static final String BUILT = "built";
 
     private Content125() {
     }
@@ -85,14 +91,14 @@ final class Content125 {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         writer.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL | Opcodes.ACC_SUPER, name, null,
                 "java/lang/Object", null);
-        writer.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "built", desc, null, null).visitEnd();
+        writer.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, BUILT, desc, null, null).visitEnd();
         MethodVisitor get = writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "get", "()" + desc, null,
                 null);
         get.visitCode();
         Label build = new Label();
-        get.visitFieldInsn(Opcodes.GETSTATIC, name, "built", desc);
+        get.visitFieldInsn(Opcodes.GETSTATIC, name, BUILT, desc);
         get.visitJumpInsn(Opcodes.IFNULL, build);
-        get.visitFieldInsn(Opcodes.GETSTATIC, name, "built", desc);
+        get.visitFieldInsn(Opcodes.GETSTATIC, name, BUILT, desc);
         get.visitInsn(Opcodes.ARETURN);
         get.visitLabel(build);
         AbstractInsnNode first = run.get(0);
@@ -115,7 +121,7 @@ final class Content125 {
             }
         }
         get.visitInsn(Opcodes.DUP);
-        get.visitFieldInsn(Opcodes.PUTSTATIC, name, "built", desc);
+        get.visitFieldInsn(Opcodes.PUTSTATIC, name, BUILT, desc);
         get.visitInsn(Opcodes.DUP);
         get.visitMethodInsn(Opcodes.INVOKESTATIC, CREATED, "created", "(Ljava/lang/Object;)V", false);
         get.visitInsn(Opcodes.ARETURN);

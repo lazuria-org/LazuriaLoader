@@ -20,6 +20,7 @@ public final class MobAi {
     private static final String MOVEMENT = "C_35249531";
     private static final String JUMP = "C_14826546";
     private static final String VISIBILITY = "C_25519444";
+    private static final String BODY = "C_94866512";
     private static final Overrides ENABLED = new Overrides("m_97725632");
     private static final Overrides SERVER_TICK = new Overrides("m_86516838");
     private static final Overrides AI_TICK = new Overrides("m_60264081");
@@ -34,6 +35,7 @@ public final class MobAi {
         Object movement;
         Object jump;
         Object visibility;
+        Object body;
     }
 
     private static final Map<MobEntity, Parts> PARTS = new WeakHashMap<>();
@@ -104,6 +106,40 @@ public final class MobAi {
     public static synchronized Object visibility(MobEntity mob) {
         Parts p = of(mob);
         return p.visibility != null ? p.visibility : (p.visibility = make(VISIBILITY, mob));
+    }
+
+    /**
+     * 1.2.5's {@code bodyHelper}, kept for a mod that reads or replaces it; Beta's mob tick turns the body as
+     * Beta's does, so a body helper's own turning is not run.
+     */
+    public static synchronized Object body(MobEntity mob) {
+        Parts p = of(mob);
+        return p.body != null ? p.body : (p.body = make(BODY, mob));
+    }
+
+    /** A mod's own part in place of 1.2.5's (Dragon Mounts sets its move and body helpers by reflection). */
+    public static synchronized void navigation(MobEntity mob, Object part) {
+        of(mob).navigation = part;
+    }
+
+    public static synchronized void look(MobEntity mob, Object part) {
+        of(mob).look = part;
+    }
+
+    public static synchronized void movement(MobEntity mob, Object part) {
+        of(mob).movement = part;
+    }
+
+    public static synchronized void jump(MobEntity mob, Object part) {
+        of(mob).jump = part;
+    }
+
+    public static synchronized void visibility(MobEntity mob, Object part) {
+        of(mob).visibility = part;
+    }
+
+    public static synchronized void body(MobEntity mob, Object part) {
+        of(mob).body = part;
     }
 
     /** 1.2.5's {@code isAIEnabled()}: the mob's override, else false, as 1.2.5's own mobs before the AI. */
