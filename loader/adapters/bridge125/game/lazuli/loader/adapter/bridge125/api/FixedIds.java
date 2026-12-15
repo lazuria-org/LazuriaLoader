@@ -46,6 +46,38 @@ public final class FixedIds {
         }
     }
 
+    /**
+     * The number a 1.2.5 game block or item built over another ecosystem's takes (rule {@code ids.era125-vanilla},
+     * {@code era/Displaced}): the one this file gave its key at an earlier launch while that slot is empty, else
+     * {@code next}'s, saved in the file's block or item category, which the next plan reserves.
+     */
+    public static int moved(String key, boolean block, java.util.function.IntSupplier next) {
+        int offset = block ? 0 : 256;
+        synchronized (FixedIds.class) {
+            Configuration file = file();
+            Property given = (block ? file.blockProperties : file.itemProperties).get(key);
+            if (given != null && given.isIntValue() && empty(given.getInt() + offset, block)) {
+                if (block) {
+                    Ids.configuredBlock(key, given.getInt());
+                } else {
+                    Ids.configuredItem(given.getInt());
+                }
+                return given.getInt() + offset;
+            }
+            int number = next.getAsInt();
+            Property saved = file.getOrCreateProperty(key, block ? Configuration.CATEGORY_BLOCK
+                    : Configuration.CATEGORY_ITEM, Integer.toString(number - offset));
+            saved.value = Integer.toString(number - offset);
+            file.save();
+            return number;
+        }
+    }
+
+    private static boolean empty(int number, boolean block) {
+        return number > 0 && number < Item.BY_ID.length && Item.BY_ID[number] == null
+                && (!block || number < Block.BY_ID.length && Block.BY_ID[number] == null);
+    }
+
     private static Configuration file() {
         if (saved == null) {
             saved = new Configuration(new File(Worlds.gameDir(ModLoader.getMinecraftInstance()), FILE));

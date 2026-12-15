@@ -15,13 +15,16 @@ import net.minecraft.item.Item;
  * JAR by their holder classes (the loader's {@code Content125}). They are built before the first mod
  * loads, so their 1.2.5 ids are taken before a mod picks one. A block or item draws from the 1.2.5
  * terrain or item sheet and is named from the 1.2.5 language file, both read from the same JAR; it
- * is recorded in the registry facade, owned {@code bridge-1.2.5:minecraft-1.2.5}.
+ * is recorded in the registry facade, owned {@code bridge-1.2.5:minecraft-1.2.5}. With several ecosystems a
+ * constant built over another mod's block or item takes a free number instead ({@link Displaced}).
  */
 public final class Vanilla {
     public static final String OWNER = "bridge-1.2.5:minecraft-1.2.5";
     private static final String FILES = "/lazuli/bridge125/v125/";
     private static Registries registries;
     private static boolean named;
+    /** The tables before the holder building now, with several ecosystems ({@link Displaced}). */
+    private static Displaced building;
 
     private Vanilla() {
     }
@@ -37,6 +40,7 @@ public final class Vanilla {
         for (String holder : holders) {
             Class<?> type = Class.forName(holder.replace('/', '.'), true, Vanilla.class.getClassLoader());
             try {
+                building = Displaced.before(true);
                 type.getMethod("get").invoke(null);
             } catch (java.lang.reflect.InvocationTargetException error) {
                 if (!(error.getCause() instanceof Stop)) {
@@ -50,6 +54,8 @@ public final class Vanilla {
                     built.setAccessible(true);
                     built.set(null, Biomes.absent(holder.substring(holder.lastIndexOf('$') + 1)));
                 }
+            } finally {
+                building = null;
             }
         }
     }
@@ -139,6 +145,9 @@ public final class Vanilla {
     /** A holder's constant, the first time it is built. */
     public static void created(Object constant) {
         names();
+        if (building != null) {
+            building.move(constant);
+        }
         if (constant instanceof Block) {
             Block block = (Block) constant;
             Textures.setBlock(block, FILES + "terrain.png");

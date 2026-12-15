@@ -76,10 +76,12 @@ public final class Ids {
 
     /**
      * A new item id property with several ecosystems ({@code value} is the item's id less 256, as Forge's items
-     * take it): the default when its number is free, else the highest free number. Alone the default stands.
+     * take it): the default when its number is free or a game item holds it, else the highest free number. Alone the
+     * default stands. A default on a game item's number is no item's (Extra Bees keeps its first bee species,
+     * 65, among its item ids, on the painting's number); moved, it left Forestry's allele table.
      */
     public static int newItem(String key, int wanted) {
-        if (!shared() || freeItem(wanted + 256)) {
+        if (!shared() || freeItem(wanted + 256) || gameItem(wanted + 256)) {
             return wanted;
         }
         int number = highestItem(key);
@@ -88,8 +90,14 @@ public final class Ids {
         return number - 256;
     }
 
+    /** Whether the game's own item, not a mod's, holds the number. */
+    private static boolean gameItem(int number) {
+        Item held = number > 0 && number < Item.BY_ID.length ? Item.BY_ID[number] : null;
+        return held != null && held.getClass().getName().startsWith("net.minecraft.");
+    }
+
     /** The highest free item number, handed out. */
-    static int highestItem(String key) {
+    public static int highestItem(String key) {
         for (int number = Item.BY_ID.length - 1; number > 256; number--) {
             if (freeItem(number)) {
                 HANDED.set(number);

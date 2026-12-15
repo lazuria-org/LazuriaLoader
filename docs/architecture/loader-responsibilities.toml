@@ -299,6 +299,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Carts.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CodeSources.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Creative.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Displaced.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Drops.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/DungeonLoot.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/EnchantEffects.java",
@@ -978,6 +979,13 @@ owner = "bridge125"
 file = "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/FixedIds.java"
 methods = [
     "fixedItem",
+]
+
+[responsibility.ids.era125-vanilla]
+owner = "bridge125"
+file = "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Displaced.java"
+methods = [
+    "idField",
 ]
 
 [responsibility.mods.same-mod]

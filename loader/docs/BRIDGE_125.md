@@ -459,6 +459,10 @@ the running game instead, because they depend on a value: a configured block id 
   `CartEvents.UNSET`; a tick that read no place tells no handler. Before, the copy failed verification as the
   first 1.2.5 mod touched the cart (Railcraft's ore handler, in the combo with MangoPack). Beta's own tick is
   patched as before.
+- **1.2.5 game blocks beside other packs**: with several ecosystems, a 1.2.5-only block or item the bridge builds
+  (`Block.VINE`, the cauldron, `Item.BLAZE_ROD`) on a number a classic or StationAPI mod holds moves to a free
+  number, kept in `config/bridge-1.2.5.cfg`; the other mod keeps its own (rule `ids.era125-vanilla`, RESOLVER.md
+  "Ids"). Alone they keep 1.2.5's numbers.
 - **Shears** shear a mod's `IShearable` block as Beta's shears in hand start its break; on a host the guest's
   dig runs in the guest's player context, so the guest's shears shear there too.
 - **Mob parts**: a 1.2.5 mob's body helper (`EntityBodyHelper`) is kept and read back, not run: Beta turns a

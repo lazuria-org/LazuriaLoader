@@ -223,6 +223,17 @@ public final class ResolveTests {
         check(report.contains("ids block 1451 classic: reserved\n") && report.endsWith("0 unresolved\n"), report);
     }
 
+    /** A Forge-format {@code .conf} file (Forestry 1.2.5's) is read as a Forge config; another {@code .conf} is not. */
+    public static void testAForgeConfFilesIdsAreReserved() throws Exception {
+        Path game = pack(false);
+        config(game, "forestry/base.conf", "# Configuration file\n\nblock {\n   machine=31463\n}\n\nitem {\n"
+                + "   cratedApples=31070\n}\n");
+        config(game, "shaders.conf", "blockID=900\n");
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ids block 31463 classic: reserved\n") && report.contains("31326")
+                && !report.contains(" 900 ") && report.endsWith("0 unresolved\n"), report);
+    }
+
     /** Forge as a jar-mod (with ID Resolver when asked) and a StationAPI mod. */
     /**
      * What is known before the game is in the plan (the texture and recipe owners, the achievements screen's pages);
@@ -273,7 +284,7 @@ public final class ResolveTests {
     }
 
     private static void config(Path game, String name, String text) throws IOException {
-        Files.createDirectories(game.resolve("config"));
+        Files.createDirectories(game.resolve("config").resolve(name).getParent());
         Files.write(game.resolve("config").resolve(name), text.getBytes(StandardCharsets.UTF_8));
     }
 

@@ -101,6 +101,49 @@ public final class Era125IdTests {
         }
     }
 
+    /**
+     * Rule {@code ids.era125-vanilla}: a 1.2.5 game block built over another mod's block (MangoPack's ID Resolver hands a
+     * game-package class its asked number) gives the number back and takes a free one; alone nothing is copied.
+     */
+    public static void testA125GameBlockBuiltOverAnotherModsBlockMoves() throws Exception {
+        ClassLoader game = Bridge125Tests.client(Collections.<String, byte[]>emptyMap());
+        Class<?> block = game.loadClass("uu");
+        Class<?> material = game.loadClass("ln");
+        Class<?> displaced = game.loadClass("lazuli.loader.adapter.bridge125.api.era.Displaced");
+        java.lang.reflect.Method before = displaced.getDeclaredMethod("before", boolean.class);
+        java.lang.reflect.Method move = displaced.getDeclaredMethod("move", Object.class);
+        before.setAccessible(true);
+        move.setAccessible(true);
+        check(before.invoke(null, false) == null, "alone the tables are not copied");
+        Object[] table = (Object[]) block.getField("m").get(null);
+        Object held = table[1];
+        Object stone = null;
+        for (java.lang.reflect.Field f : material.getDeclaredFields()) {
+            stone = stone == null && f.getType() == material ? f.get(null) : stone;
+        }
+        String property = System.setProperty(SHARED, "resolver-ids.txt");
+        try {
+            table[200] = held;
+            Object tables = before.invoke(null, false);
+            table[200] = null;
+            java.lang.reflect.Constructor<?> make = block.getDeclaredConstructor(int.class, material);
+            make.setAccessible(true);
+            Object built = make.newInstance(200, stone);
+            move.invoke(tables, built);
+            int id = -1;
+            for (int i = 0; i < table.length; i++) {
+                id = table[i] == built ? i : id;
+            }
+            check(table[200] == held && id > 0 && id != 200, "the other mod keeps 200, the game block moves to " + id);
+            table[id] = null;
+        } catch (java.lang.reflect.InvocationTargetException error) {
+            throw new AssertionError("the move: " + error.getCause(), error.getCause());
+        } finally {
+            table[200] = null;
+            restore(property);
+        }
+    }
+
     /** {@code up(n)} searches n to 254, {@code down()} 255 to 20, {@code light()} answers 255 beside the table. */
     private static byte[] search() {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS | ClassWriter.COMPUTE_FRAMES);

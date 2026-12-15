@@ -149,12 +149,19 @@ final class ResolveClaims {
      * A config file: Forge's format (categories in braces) gives the numbers in its {@code block} and {@code item}
      * categories; a ModLoader {@code mod_*.cfg} the properties whose name says a block or item id
      * ({@code idBlockQuicksoil}, {@code ItemID}), never an entity's or a screen's; any other file, as a property
-     * file, each property whose name ends in {@code blockID} or {@code itemID} (EnderStorage's {@code block.id}).
+     * file, each property whose name ends in {@code blockID} or {@code itemID} (EnderStorage's {@code block.id}). A
+     * {@code .conf} file counts in Forge's format only (Forestry 1.2.5's {@code config/forestry/base.conf}, whose
+     * crates it numbers late in its start: unread, Extra Bees' new machines took two of their numbers).
      */
     private void config(String name, Path file, boolean idResolver) throws IOException {
         String simple = file.getFileName().toString();
         if (simple.endsWith(".cfg")) {
             config(name, simple, Files.readAllLines(file, StandardCharsets.ISO_8859_1), idResolver);
+        } else if (simple.endsWith(".conf")) {
+            List<String> lines = Files.readAllLines(file, StandardCharsets.ISO_8859_1);
+            if (lines.stream().anyMatch(l -> SECTION.matcher(l.trim()).matches())) {
+                config(name, simple, lines, idResolver);
+            }
         }
     }
 
@@ -226,7 +233,7 @@ final class ResolveClaims {
     /** A mod's name from a claim's owner: the file or class name, without folder, mod_ prefix and extension. */
     static String mod(String owner) {
         String name = owner.substring(owner.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
-        name = name.replaceFirst("\\.(cfg|properties|props|txt)$", "");
+        name = name.replaceFirst("\\.(cfg|conf|properties|props|txt)$", "");
         return name.startsWith("mod_") ? name.substring(4) : name;
     }
 

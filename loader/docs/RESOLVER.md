@@ -383,7 +383,7 @@ indexes it by: its config id plus 256.
 | Source | Read from | Gives | Owner named |
 | --- | --- | --- | --- |
 | ID Resolver | `config/IDResolverknownIDs.properties` | the number it gave each ask | the mod class (`mod_IC2`) |
-| Forge config | `config/**/*.cfg` with categories in braces | the `block` and `item` categories | the file (`config/IC2.cfg`) |
+| Forge config | `config/**/*.cfg`, and `config/**/*.conf`, with categories in braces | the `block` and `item` categories | the file (`config/IC2.cfg`) |
 | ModLoader properties | `config/**/mod_*.cfg` | each property named for a block or item id | the file (`config/mod_Aether.cfg`) |
 | Mod property files | `*.properties`, `*.props`, `*.txt` beside the game and in a mod's own folder under `mods/`; a `config/**/*.cfg` of neither shape above | each property whose name ends in `blockID` or `itemID` | the file (`MineColony.properties`) |
 | Last launch | `resolver-classic-ids.txt` | the numbers the classic mods registered | none |
@@ -523,7 +523,26 @@ crash later.** At registration:
   wires) gets the number `config/bridge-1.2.5.cfg` gave it, else the highest
   free one, saved there in Forge's item category as `<class>.<asked>`, which
   the next plan reserves as any Forge file's (`FixedIds`, rule
-  `ids.era125-fixed`). A guest given the host's configuration files takes
+  `ids.era125-fixed`). **A 1.2.5 game block or item never lands on another
+  ecosystem's.** The bridge builds the 1.2.5-only blocks and items a mod
+  reads (`Block.VINE`, `Item.BLAZE_ROD`) at 1.2.5's numbers, after the
+  classic mods registered; MangoPack's ID Resolver hands a game-package class
+  its asked number, so the 1.2.5 cauldron, vines and stone bricks took the
+  places of IC2's machines, RedPower's lamps, Equivalent Exchange's dark
+  matter and Better Than Wolves' items (48 entries in the combo with
+  Thaumcraft, Forestry and Railcraft): a world's IC2 machines read as
+  cauldrons. With several ecosystems the bridge copies the tables before each
+  such block or item is built; one built over another mod's gives the number
+  back and takes the number `config/bridge-1.2.5.cfg` gave it before, else
+  the highest free one, saved there as `minecraft-1.2.5.<kind>.<asked>`
+  (`Displaced`, rule `ids.era125-vanilla`). A new item property whose default
+  a game item holds keeps the default, as alone: the number is no item's
+  (Extra Bees keeps its first bee species, 65, among its item ids; moved to
+  the highest free item number, it ran past Forestry's allele table). A
+  Forge-format `.conf` file (Forestry's `config/forestry/base.conf`) is read
+  as a Forge `.cfg` (classic id sources, above): Forestry numbers its crates
+  late in its start, and Extra Bees' new machines took two of their numbers.
+  A guest given the host's configuration files takes
   the host's numbers on its own first launch, without the host's record. A
   guest whose files differ from the ones the host's first launch read (more
   claims, fewer) can number the new ids apart, and leaves naming the entries
