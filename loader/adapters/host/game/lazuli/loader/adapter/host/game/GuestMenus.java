@@ -77,16 +77,19 @@ final class GuestMenus {
 
     /**
      * A screen opening while a guest's action runs: a menu screen is that guest's menu, kept on the
-     * host and mirrored; any screen is kept off the host's own display. Closing a screen closes the
-     * guest's menu.
+     * host and mirrored, and so is the menu a mod's own container screen holds (a screen that is not a
+     * menu screen but keeps its menu in a field, as Forestry's do, and makes it the player's as it opens);
+     * any screen is kept off the host's own display. Closing a screen closes the guest's menu.
      */
     static boolean captured(Host host, Screen screen) {
         GuestPlayer p = host.context;
         if (p == null) {
             return false;
         }
-        if (screen instanceof InventoryMenuScreen) {
-            p.adopt(((InventoryMenuScreen) screen).menu);
+        InventoryMenu held = screen instanceof InventoryMenuScreen ? ((InventoryMenuScreen) screen).menu
+                : heldMenu(screen);
+        if (held != null) {
+            p.adopt(held);
         } else if (screen == null && p.menu != p.playerMenu) {
             int id = p.menu.networkId;
             p.closeMenu();
@@ -95,7 +98,28 @@ final class GuestMenus {
         return true;
     }
 
-    /** A whole window to the guest, then its cursor, as the original server sends a menu it opens. */
+    /** The menu a screen that is not a menu screen keeps in an instance field of its own classes, else null. */
+    private static InventoryMenu heldMenu(Screen screen) {
+        for (Class<?> type = screen == null ? Screen.class : screen.getClass(); type != Screen.class;
+                type = type.getSuperclass()) {
+            for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+                if (InventoryMenu.class.isAssignableFrom(field.getType())
+                        && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    try {
+                        field.setAccessible(true);
+                        Object menu = field.get(screen);
+                        if (menu != null) {
+                            return (InventoryMenu) menu;
+                        }
+                    } catch (IllegalAccessException | RuntimeException unreadable) {
+                        return null;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** Makes the guest a listener of the menu and sends its whole content, as the original server does. */
     static void listen(GuestPlayer p, InventoryMenu opened) {
         if (!opened.listeners.contains(p)) {
