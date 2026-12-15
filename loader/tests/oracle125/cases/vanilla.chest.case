@@ -1,0 +1,11 @@
+about a chest set on the pad, filled, opened, a stack moved to the player and back: the driver's own check
+ticks 60
+sample 10
+box -2 -1 -2 2 2 2
+tolerate ^B 0,0,0$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@1 put 0 0 0 0 4*5
+@10 use 0 0 0 1 -
+@20 click 0 0 0
+@25 click 30 0 0
+@30 close

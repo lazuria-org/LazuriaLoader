@@ -19,7 +19,8 @@ import javax.tools.ToolProvider;
  *
  * <p>{@code MixedHostAcceptance.java bridge125-solo [1.2.5 mods folder]} runs the 1.2.5 bridge's single-player
  * acceptance instead ({@code Bridge125Solo}); {@code bridge125-host <1.2.5 mods folder>} a host and a guest with
- * those 1.2.5 mods ({@code Bridge125Host}).
+ * those 1.2.5 mods ({@code Bridge125Host}); {@code oracle125 <cases>} plays oracle cases on the original 1.2.5 game
+ * and on the bridge and compares them ({@code Oracle125}).
  *
  * <p>This single-file JDK 21 entry compiles the runner ({@code runner/}) into {@code target/loader/accept}
  * and runs {@code lazuli.loader.accept.MixedHost} in this JVM. Inputs are listed in {@code AcceptInputs}.
@@ -48,9 +49,10 @@ public final class MixedHostAcceptance {
         try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()},
                 MixedHostAcceptance.class.getClassLoader())) {
             String mode = args.length > 0 ? args[0] : "";
-            boolean bridge = mode.equals("bridge125-solo") || mode.equals("bridge125-host");
+            boolean bridge = mode.equals("bridge125-solo") || mode.equals("bridge125-host") || mode.equals("oracle125");
             String main = mode.equals("bridge125-solo") ? "lazuli.loader.accept.Bridge125Solo"
-                    : mode.equals("bridge125-host") ? "lazuli.loader.accept.Bridge125Host" : "lazuli.loader.accept.MixedHost";
+                    : mode.equals("bridge125-host") ? "lazuli.loader.accept.Bridge125Host"
+                    : mode.equals("oracle125") ? "lazuli.loader.accept.Oracle125" : "lazuli.loader.accept.MixedHost";
             loader.loadClass(main).getMethod("main", Path.class, String[].class)
                     .invoke(null, root, bridge ? java.util.Arrays.copyOfRange(args, 1, args.length) : args);
         } catch (java.lang.reflect.InvocationTargetException error) {

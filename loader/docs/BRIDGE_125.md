@@ -563,6 +563,16 @@ traces its world six times after the scene, and the first view that has host rec
 ticks before it to the first record after it is compared with that record (`TraceRecord.settled`). A change
 still on its way to the guest shows as host records that differ, and moves the comparison to a later view.
 
+The oracle plays cases on the original game and on the bridge and compares them tick by tick:
+
+```text
+java loader/tests/accept/MixedHostAcceptance.java oracle125 loader/tests/oracle125/cases
+#   each case (loader/tests/oracle125/cases/*.case) runs twice on the player's own Minecraft 1.2.5 with ModLoader 1.2.5
+#   and Forge 3.3.8.152 jar-modded in (pinned in $ORACLE125_HOME/pins.properties, never committed), and on Beta with the
+#   bridge, with the original's configuration and wide block ids; a fact that differs between the original's own two
+#   runs is its chance and is not compared; the verdict of each case goes to $ORACLE125_HOME/ledger
+```
+
 It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`), and
 for mods that reach 1.2.5-only content, the player's 1.2.5 JAR in `LAZULI_CLIENT125`.
 
