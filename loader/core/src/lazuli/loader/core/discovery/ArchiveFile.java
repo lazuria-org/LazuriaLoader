@@ -12,8 +12,8 @@ import lazuli.loader.core.archive.Jars;
 import lazuli.loader.spi.Archive;
 
 /**
- * An archive read once into memory. Once the loader has started, the core releases the bytes
- * ({@link #release}): a later read takes the entry from the file again.
+ * An archive read once into memory, or only listed when Fabric runs it ({@link #listed}). Once the loader has
+ * started, the core releases the bytes ({@link #release}): a later read takes the entry from the file again.
  */
 public final class ArchiveFile implements Archive {
     private final String fileName;
@@ -60,6 +60,31 @@ public final class ArchiveFile implements Archive {
         TreeMap<String, byte[]> entries = Jars.read(new java.io.ByteArrayInputStream(bytes), path.toString(), stored);
         return new ArchiveFile(path.getFileName().toString(), path, Jars.sha256(bytes), origin, order, entries, null,
                 stored);
+    }
+
+    /**
+     * An archive Fabric runs, listed without holding its bytes: its names in stored order and its SHA-256, each
+     * entry read from the file when asked for. The core reads a few entries of such an archive, and a mod of hundreds
+     * of megabytes of models (bTARDIS) would otherwise sit whole in a guest's heap while the loader starts.
+     */
+    public static ArchiveFile listed(Path path, Origin origin, int order) throws IOException {
+        TreeMap<String, byte[]> names = new TreeMap<>();
+        List<String> stored = new ArrayList<>();
+        try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(
+                new java.io.BufferedInputStream(Files.newInputStream(path)))) {
+            for (java.util.zip.ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                if (!entry.isDirectory() && names.put(entry.getName(), new byte[0]) != null) {
+                    throw new IOException(path + ": duplicate entry " + entry.getName());
+                }
+                if (!entry.isDirectory()) {
+                    stored.add(entry.getName());
+                }
+            }
+        }
+        ArchiveFile out = new ArchiveFile(path.getFileName().toString(), path, Jars.sha256(path), origin, order, names,
+                null, stored);
+        out.entries = null;
+        return out;
     }
 
     @Override

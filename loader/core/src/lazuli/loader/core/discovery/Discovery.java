@@ -59,12 +59,21 @@ public final class Discovery {
         }
         Collections.sort(mods, (a, b) -> a.getFileName().toString().compareTo(b.getFileName().toString()));
         for (int i = 0; i < mods.size(); i++) {
-            ArchiveFile archive = ArchiveFile.open(mods.get(i), Archive.Origin.MODS, i);
-            boolean host = archive.has("fabric.mod.json") && !withheld(mods.get(i));
-            out.add(host ? new ArchiveFile(archive.fileName(), archive.path(), archive.sha256(),
-                    Archive.Origin.HOST, i, archive.entryMap()) : archive);
+            // an archive Fabric runs is listed, not read whole: the core reads a few of its entries
+            boolean host = fabric(mods.get(i)) && !withheld(mods.get(i));
+            out.add(host ? ArchiveFile.listed(mods.get(i), Archive.Origin.HOST, i)
+                    : ArchiveFile.open(mods.get(i), Archive.Origin.MODS, i));
         }
         return out;
+    }
+
+    /** Whether the archive carries a {@code fabric.mod.json}; one {@code java.util.zip} refuses is read whole. */
+    private static boolean fabric(Path path) throws IOException {
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(path.toFile())) {
+            return zip.getEntry("fabric.mod.json") != null;
+        } catch (java.util.zip.ZipException refused) {
+            return ArchiveFile.open(path, Archive.Origin.MODS, 0).has("fabric.mod.json");
+        }
     }
 
     /** An archive a pre-discovery step kept from Fabric: an adapter owns it, so it is offered to {@code classify}. */
