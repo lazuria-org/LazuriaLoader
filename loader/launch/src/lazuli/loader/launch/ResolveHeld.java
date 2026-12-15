@@ -176,50 +176,6 @@ final class ResolveHeld {
         return (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '_' || b == '-' || b == '.';
     }
 
-    /** The string constants of an archive's classes that are among the wanted ones. */
-    static Set<String> constants(Path archive, Set<String> wanted) throws IOException {
-        Set<String> out = new TreeSet<>();
-        if (wanted.isEmpty()) {
-            return out;
-        }
-        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(archive.toFile())) {
-            for (java.util.zip.ZipEntry entry : java.util.Collections.list(zip.entries())) {
-                if (entry.getName().endsWith(".class")) {
-                    try (InputStream in = zip.getInputStream(entry)) {
-                        utf8(new java.io.DataInputStream(in), wanted, out);
-                    } catch (java.io.EOFException cut) {
-                        // no class file: nothing it spells runs
-                    }
-                }
-            }
-        } catch (java.util.zip.ZipException unreadable) {
-            // the adapters report an archive they cannot read
-        }
-        return out;
-    }
-
-    private static void utf8(java.io.DataInputStream in, Set<String> wanted, Set<String> out) throws IOException {
-        if (in.readInt() != 0xCAFEBABE) {
-            return;
-        }
-        in.readInt();
-        int count = in.readUnsignedShort();
-        for (int i = 1; i < count; i++) {
-            int tag = in.readUnsignedByte();
-            if (tag == 1) {
-                String text = in.readUTF();
-                if (wanted.contains(text)) {
-                    out.add(text);
-                }
-            } else if (tag == 5 || tag == 6) {
-                in.readLong();
-                i++;
-            } else {
-                in.skipBytes(tag == 7 || tag == 8 || tag == 16 || tag == 19 || tag == 20 ? 2 : tag == 15 ? 3 : 4);
-            }
-        }
-    }
-
     /** Each chunk of a region file, inflated. */
     private static List<byte[]> chunks(byte[] region) throws IOException {
         List<byte[]> out = new ArrayList<>();

@@ -104,6 +104,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
     "loader/launch/src/lazuli/loader/launch/ResolveSameId.java",
     "loader/launch/src/lazuli/loader/launch/ResolveSettle.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveSpelled.java",
     "loader/launch/src/lazuli/loader/launch/ResolveWorlds.java",
     "loader/spi/src/lazuli/loader/spi/Adapter.java",
     "loader/spi/src/lazuli/loader/spi/AdapterContext.java",

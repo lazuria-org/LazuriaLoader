@@ -71,6 +71,29 @@ public final class SameModWorldTests {
                 + " saves/world: classic (id Macerator, item 30000 (claimed))"), report);
     }
 
+    /**
+     * An id that a copy spells only as a name, or that another archive spells too, is no evidence of that copy: a
+     * combined pack's world holds ids of many mods (MineColony's {@code Builder}, which StationAPI copies name as
+     * an inner class and BuildCraft's spells as a literal).
+     */
+    public static void testAnIdOfAnotherModIsNoEvidence() throws Exception {
+        Path game = pack();
+        zip(game.resolve("ic2.zip"), "mod_IC2.class", classWith("Macerator"));
+        Path world = Files.createDirectories(game.resolve("saves/world"));
+        level(world, "\u0001\u0000\u0004Size\u0001".getBytes(StandardCharsets.ISO_8859_1));
+        Files.createDirectories(world.resolve("players"));
+        gzip(world.resolve("players/a.dat"), "\u0008\u0000\u0002id\u0000\u0009Macerator".getBytes(StandardCharsets.ISO_8859_1));
+        zip(game.resolve("mods/machines.zip"), "mod_Machines.class", classWith("Macerator"));
+        String report = Resolve.plan(game, false).report("f");
+        check(!report.contains("id Macerator"), report);
+        zip(game.resolve("mods/machines.zip"), "mod_Machines.class", classNaming("Macerator"));
+        report = Resolve.plan(game, false).report("f");
+        check(report.contains("saves/world: classic (id Macerator)"), report);
+        zip(game.resolve("ic2.zip"), "mod_IC2.class", classNaming("Macerator"));
+        report = Resolve.plan(game, false).report("f");
+        check(!report.contains("id Macerator"), report);
+    }
+
     /** The launch record settles a world saved after the launch that ran a copy; an older world it does not. */
     public static void testALaunchRecordSettlesTheWorldsSavedAfterIt() throws Exception {
         Path game = pack();
@@ -137,15 +160,28 @@ public final class SameModWorldTests {
         }
     }
 
-    /** A class file holding one string constant. */
+    /** A class file holding one string literal. */
     private static byte[] classWith(String text) throws IOException {
+        return pool(text, true);
+    }
+
+    /** A class file whose constant pool holds the text as a name only (an inner class's, a method's). */
+    private static byte[] classNaming(String text) throws IOException {
+        return pool(text, false);
+    }
+
+    private static byte[] pool(String text, boolean literal) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
         out.writeInt(0xCAFEBABE);
         out.writeInt(50);
-        out.writeShort(2);
+        out.writeShort(literal ? 3 : 2);
         out.writeByte(1);
         out.writeUTF(text);
+        if (literal) {
+            out.writeByte(8);
+            out.writeShort(1);
+        }
         return bytes.toByteArray();
     }
 

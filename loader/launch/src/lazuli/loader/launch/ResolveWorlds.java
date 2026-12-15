@@ -18,7 +18,8 @@ import java.util.TreeSet;
  * numbers the last launch's record ({@code resolver-ids.txt}) gave its mod class; a classic copy's numbers, the
  * ones its mod class or its config file claims (ID Resolver, Forge and ModLoader files), as blocks and stacks of a
  * world StationAPI did not save or as {@code modloader:<kind>_<number>} of one it did; the entity and block entity
- * ids only one copy's classes spell ({@code Bunny}), a StationAPI copy's in a world StationAPI saved, a 1.2.5 copy's
+ * ids only one copy's classes spell as string literals, and no other archive of the game folder ({@code Bunny};
+ * {@link ResolveSpelled}), a StationAPI copy's in a world StationAPI saved, a 1.2.5 copy's
  * where the record shows the bridge ran it; and the copy the last launch before the world's save ran
  * ({@link ResolveSettle#LAUNCHES}) or loaded ({@value #REPORT}). A number both a classic claim and the record's 1.2.5 entry name is the 1.2.5 copy's.
  */
@@ -49,10 +50,11 @@ final class ResolveWorlds {
                 }
                 Map<String, Map<String, TreeSet<String>>> found = new TreeMap<>();
                 ResolveHeld held = ResolveHeld.read(world);
+                ResolveSpelled spelled = new ResolveSpelled(gameDir, held.ids);
                 numbers(held, recorded, found, "1.2.5 record");
                 numbers(held, claimed, found, "claimed");
                 for (Map.Entry<String, List<ResolveModFiles>> g : groups.entrySet()) {
-                    names(gameDir, held, g.getKey(), g.getValue(), found, recorded.containsValue(g.getKey()
+                    names(gameDir, held, spelled, g.getKey(), g.getValue(), found, recorded.containsValue(g.getKey()
                             + " bridge-1.2.5"));
                 }
                 long saved = Files.getLastModifiedTime(world.resolve("level.dat")).toMillis();
@@ -99,15 +101,20 @@ final class ResolveWorlds {
         return out;
     }
 
-    /** A copy's names in a StationAPI world, and the ids only its classes spell. */
-    private static void names(Path gameDir, ResolveHeld held, String mod, List<ResolveModFiles> copies,
-            Map<String, Map<String, TreeSet<String>>> found, boolean bridged) throws IOException {
+    /** A copy's names in a StationAPI world, and the ids only its classes spell, of every archive of the game folder. */
+    private static void names(Path gameDir, ResolveHeld held, ResolveSpelled literals, String mod,
+            List<ResolveModFiles> copies, Map<String, Map<String, TreeSet<String>>> found, boolean bridged)
+            throws IOException {
         // a StationAPI copy saves only in a world StationAPI saved; a 1.2.5 copy only where the bridge ran it
         Map<ResolveModFiles, Set<String>> spelled = new java.util.HashMap<>();
+        List<Path> archives = new ArrayList<>();
+        for (ResolveModFiles copy : copies) {
+            archives.add(gameDir.resolve(copy.archive).normalize());
+        }
         for (ResolveModFiles copy : copies) {
             String family = ResolveMods.family(copy.ecosystem);
             boolean ran = family.equals("classic") || held.station || (family.equals("bridge-1.2.5") && bridged);
-            spelled.put(copy, ran ? ResolveHeld.constants(gameDir.resolve(copy.archive), held.ids) : new TreeSet<>());
+            spelled.put(copy, ran ? literals.of(gameDir.resolve(copy.archive).normalize()) : new TreeSet<>());
             if (copy.fabricId != null && held.station) {
                 for (String name : held.names) {
                     if (name.startsWith(copy.fabricId + ":")) {
@@ -122,7 +129,7 @@ final class ResolveWorlds {
                 for (ResolveModFiles other : copies) {
                     only &= other == copy || !spelled.get(other).contains(id);
                 }
-                if (only) {
+                if (only && !literals.elsewhere(id, archives)) {
                     add(found, mod, ResolveMods.family(copy.ecosystem), "id " + id);
                 }
             }
