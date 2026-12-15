@@ -50,7 +50,7 @@ final class ResolveChoices {
             String fix = ResolveSettle.fix(mod, family);
             Map<String, Object> choice = Resolve.object();
             choice.put("copy", family);
-            choice.put("fix", fix);
+            choice.put("fix", ResolveSettle.toml(mod, family));
             choice.put("runs", runs);
             choice.put("evidence", evidence);
             choice.put("not_loaded", out);
@@ -65,12 +65,15 @@ final class ResolveChoices {
             }
             text.add(line.toString());
             choices.add(choice);
-            fixes.add(fix);
+            fixes.add(ResolveSettle.toml(mod, family));
         }
         String[] refusal = {CODE, mod, "one mod in " + String.join(" and ", families) + ", and no saved world holds"
                 + " content of any copy; choose the copy in lazuria.toml: " + String.join("; ", text)};
         mods.refusals.add(refusal);
         Map<String, Object> extra = Resolve.object();
+        List<String> archives = new ArrayList<>();
+        group.forEach(f -> archives.add(f.archive));
+        extra.put("claims", String.join(" ", archives));
         extra.put("fixes", fixes);
         extra.put("choices", choices);
         mods.extra.put(CODE + " " + mod, extra);

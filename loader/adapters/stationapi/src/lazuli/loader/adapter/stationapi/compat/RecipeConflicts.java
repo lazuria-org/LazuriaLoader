@@ -125,7 +125,9 @@ final class RecipeConflicts {
         lines.forEach(line -> text.append(line).append('\n'));
         if (record != null) {
             Path file = Paths.get(record).resolveSibling("resolver-recipes.txt");
-            Files.write(file, text.toString().getBytes(StandardCharsets.UTF_8));
+            // headed by the plan it was made under, so a dry run tells a stale file (RESOLVER.md, "Schema")
+            String plan = "# plan " + System.getProperty("lazuli.loader.resolve.fingerprint", "") + "\n";
+            Files.write(file, (plan + text).getBytes(StandardCharsets.UTF_8));
         }
         lines.forEach(line -> System.out.println("[lazuli-loader] " + line));
         String hash = sha256(text.toString());

@@ -57,6 +57,8 @@ public final class ResolveMods {
     final Map<String, ResolveSettle.Settled> settled = new TreeMap<>();
     /** More fields of a refusal's JSON row, by {@code <code> <subject>}: its fixes and choices. */
     final Map<String, Map<String, Object>> extra = new TreeMap<>();
+    /** More fields of a conflict's JSON row, by {@code <kind> <subject>}: what blocks it, how it was settled. */
+    final Map<String, Map<String, Object>> conflictExtra = new TreeMap<>();
 
     /** Hands the archives not loaded to discovery ({@link #isBlocked}) and to Beta's ModLoader's folder scan. */
     static void carry(List<Path> archives) {
@@ -107,7 +109,12 @@ public final class ResolveMods {
                 }
             });
             int refused = out.refusals.size();
+            List<String> archives = new ArrayList<>();
+            g.getValue().forEach(f -> archives.add(f.archive));
             ResolveSettle.Settled settled = ResolveSettle.settleCopy(mod, families, held, prefs, host, out.refusals, out.extra);
+            for (String[] r : out.refusals.subList(refused, out.refusals.size())) {
+                out.extra.computeIfAbsent(r[0] + " " + r[1], k -> Resolve.object()).put("claims", String.join(" ", archives));
+            }
             out.keepOneCopy(mod, g.getValue(), settled);
             if (settled == null && refused == out.refusals.size()) {
                 unsettled.put(mod, g.getValue());
@@ -231,6 +238,11 @@ public final class ResolveMods {
             }
         }
         families.remove(winner);
+        Map<String, Object> row = conflictExtra.computeIfAbsent(KIND + " " + mod, k -> Resolve.object());
+        row.put("copy", winner);
+        row.put("settled_by", settled.by);
+        row.put("kept", kept);
+        row.put("not_loaded", lost);
         String others = String.join(" and ", families);
         String runs = winner.isEmpty() ? "no copy runs until a host settles it" : "the " + winner + " copy runs";
         findings.add(new String[] {KIND, mod, (winner + " " + String.join(" ", families)).trim(),

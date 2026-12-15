@@ -703,12 +703,15 @@ Each launch writes two files into the game folder before Fabric starts:
 them without starting the game:
 
 ```sh
-java -cp lazuli-loader-launch-0.1.0.jar lazuli.loader.launch.Launch resolve --dry-run --gameDir <dir> [--server]
+java -cp lazuli-loader-launch-0.1.0.jar lazuli.loader.launch.Launch resolve --dry-run [--json] --gameDir <dir> [--server]
 ```
 
-It prints the report and exits 1 when anything is refused. Worldline's Doctor
-and Playtest read the JSON; **tools call this entry instead of computing a
-plan of their own.**
+It prints the report, or with `--json` the JSON plan, and exits 1 when
+anything is refused. `--dry-run` writes nothing into the game folder; without
+it, `resolve` writes both files as a launch does. Its log lines (the same-mod
+evidence) go to stderr, so `--json`'s stdout is the JSON alone. Worldline's
+Doctor and Playtest read the JSON; **tools call this entry instead of
+computing a plan of their own.**
 
 The report, one decision per line:
 
@@ -735,12 +738,20 @@ the goal is 0 with all three packs installed.**
 | `ids` | `planned` (true when the plan is not the identity) and `entries`: `kind`, `id` (a range), `owner` (space-separated ecosystems), `status` (`asked`, `planned`, `recorded`) |
 | `classes` | per class a jar-mod holds: `class` (official name) and `order`, the steps that change it, first to last |
 | `rules` | `rule` and `authority`, who decides it |
-| `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution`; classic id findings have `kind` `ids.claim` and `subject` `<kind> <number>` |
-| `refusals` | `code`, `subject`, `reason`; a classic id collision has `code` `ids.classic-collision` |
-| `same_mod` | only when the same-mod rule blocks an archive: `blocked`, each archive not loaded to its mod, and `evidence`, one line per match |
+| `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution`, and `category`: `arrangement` for a fixed arrangement between ecosystems (`class *`, `registry`, `ids`), `clash` for one between mods; classic id findings have `kind` `ids.claim` and `subject` `<kind> <number>`. A `mods.same-mod` row of a copy also has `copy` (the ecosystem that runs, empty for none), `settled_by`, `kept` and `not_loaded`; one of an archive left out with a copy has `blocked_by`, the blocked archives it requires or extends |
+| `refusals` | `code`, `subject`, `reason`, `claims` (the archives or mods involved, space-separated; empty when none), `fixes` (each set of `lazuria.toml` lines that settles it, as the file holds them, `"[mods.prefer]\nic2 = \"1.2.5\""`; empty when no line can) and `fix` when exactly one does. A classic id collision has `code` `ids.classic-collision`; `mods.same-mod-unsettled` also has `choices`, one per copy: `copy`, `fix`, `runs`, `evidence`, `not_loaded`, `also_not_loaded` (the archives that extend the copies left out) and `refused` when that choice is refused itself; `mods.same-mod-needs` also has `blocked_by` |
+| `same_mod` | when a mod has copies in several ecosystems: `blocked`, each archive not loaded to its mod; `evidence`, one line per match; `settled`, per mod its `copy`, `by` (`[mods.prefer]`, `the world <worlds>`, the host) and the world `evidence` |
+| `names` | a readable name per archive: a jar-mod's comment line above it in `jarmods.list` (MultiMC's component name), a Fabric mod's `name`, a `mod_` class, else the file name |
+| `last_launch` | in the written file and `--json` only, when a launch with several ecosystems left records: `plan` (the fingerprint `resolver-launch.txt` names) and `current` (it is this plan's); `recipes` (`resolver-recipes.txt`: `plan`, `current`, `lines`); `ids_record` (`resolver-ids.txt`: `plan`, `current`, `entries`, `dimensions`); `log_only`, the findings only the launch's log carries (`ids.conflict`, `ids.unreserved`, `textures.owner`, `classes.achievements-pages`) |
 
-The plan's fingerprint is the SHA-256 of the JSON file. The launch puts it in
-the system property `lazuli.loader.resolve.fingerprint`.
+Recipes, the id record and the dimensions are only known once the game runs:
+the dry run shows what the last launch left, each marked `current` when it
+was made under the dry run's plan. A launch writes the plan's fingerprint to
+`resolver-launch.txt` as it starts and heads `resolver-recipes.txt` with it
+(`# plan <fingerprint>`).
+
+The plan's fingerprint is the SHA-256 of the JSON without `last_launch`. The
+launch puts it in the system property `lazuli.loader.resolve.fingerprint`.
 
 ### Host and guest
 

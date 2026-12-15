@@ -19,7 +19,7 @@ public final class Launch {
 
     public static void main(String[] args) throws Throwable {
         if (args.length > 0 && args[0].equals("resolve")) {
-            Resolve.main(args);
+            ResolveLines.resolve(args);
             return;
         }
         if (args.length > 0 && args[0].equals("host")) {
@@ -80,7 +80,8 @@ public final class Launch {
      */
     public static NameMode.Choice prepare(Path gameDir, boolean server) throws IOException {
         Resolve plan = Resolve.plan(gameDir, server);
-        System.setProperty(Resolve.FINGERPRINT, plan.write(gameDir));
+        String fingerprint = plan.write(gameDir);
+        System.setProperty(Resolve.FINGERPRINT, fingerprint);
         System.setProperty(Resolve.AGREEMENT, plan.agreement());
         if (!plan.identity()) {
             Path record = gameDir.resolve(ResolveIds.RECORD_FILE);
@@ -88,6 +89,7 @@ public final class Launch {
             System.setProperty(ResolveIds.RECORD, record.toString());
             System.setProperty(ResolveClaims.RECORD, gameDir.resolve(ResolveClaims.RECORD_FILE).toString());
             plan.refuseIds();
+            ResolveLastLaunch.stamp(gameDir, fingerprint);
             System.setProperty(ResolveSettle.HOST_PLAN_PROPERTY, gameDir.resolve(ResolveSettle.HOST_PLAN).toString());
             ResolveMods.carry(plan.blocked(gameDir));
             ResolveRecipes.carry(gameDir, plan.ecosystems, plan.blocked);

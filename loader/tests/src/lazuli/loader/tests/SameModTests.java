@@ -29,9 +29,11 @@ public final class SameModTests {
         plan.write(game);
         String json = new String(Files.readAllBytes(game.resolve(Resolve.PLAN)), StandardCharsets.UTF_8);
         check(json.contains("\"code\":\"mods.same-mod-unsettled\",\"subject\":\"ic2\"") && json.contains(
-                "\"fixes\":[\"[mods.prefer] ic2 = \\\"1.2.5\\\"\",\"[mods.prefer] ic2 = \\\"classic\\\"\"]"), json);
-        check(json.contains("{\"copy\":\"classic\",\"fix\":\"[mods.prefer] ic2 = \\\"classic\\\"\",\"runs\":[\"ic2.zip\"]"),
+                "\"claims\":\"ic2.zip mods/ic2-125.zip\",\"fixes\":[\"[mods.prefer]\\nic2 = \\\"1.2.5\\\"\","
+                + "\"[mods.prefer]\\nic2 = \\\"classic\\\"\"]"), json);
+        check(json.contains("{\"copy\":\"classic\",\"fix\":\"[mods.prefer]\\nic2 = \\\"classic\\\"\",\"runs\":[\"ic2.zip\"]"),
                 json);
+        check(json.contains("\"names\":{\"ic2.zip\":\"ic2\",\"mods/ic2-125.zip\":\"IC2\",\"mods/walls.jar\":\"walls\"}"), json);
         try {
             plan.refuseIds();
             throw new AssertionError("an unsettled mod started");
@@ -85,6 +87,12 @@ public final class SameModTests {
         check(report.contains("conflict mods.same-mod aetherex: requires aether, which is not loaded -> not loaded:"
                 + " mods/aetherex.jar"), report);
         check(report.endsWith("0 unresolved\n"), report);
+        Resolve plan = Resolve.plan(game, false);
+        plan.write(game);
+        String json = new String(Files.readAllBytes(game.resolve(Resolve.PLAN)), StandardCharsets.UTF_8);
+        check(json.contains("\"resolution\":\"not loaded: mods/aetherex.jar\",\"category\":\"clash\",\"blocked_by\":"
+                + "[\"mods/aether-stapi.jar\"]}") && json.contains("\"category\":\"arrangement\""), json);
+        check(json.contains("\"copy\":\"classic\",\"settled_by\":\"[mods.prefer]\",\"kept\":[\"aether.zip\"]"), json);
     }
 
     /** A client that joins hosts runs the copy its last host ran, and none before it has joined one. */

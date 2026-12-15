@@ -9,7 +9,8 @@ final class ResolveJson {
     private ResolveJson() {
     }
 
-    static String plan(Resolve plan) {
+    /** The plan; with {@code lastLaunch}, its {@code last_launch} section ({@link ResolveLastLaunch}). */
+    static String plan(Resolve plan, Map<String, Object> lastLaunch) {
         Map<String, Object> root = Resolve.object();
         root.put("schema", Resolve.SCHEMA);
         root.put("identity", plan.identity());
@@ -37,14 +38,31 @@ final class ResolveJson {
         }
         root.put("classes", classes);
         root.put("rules", rows(plan.rules, "rule", "authority"));
-        root.put("conflicts", rows(plan.conflicts, "kind", "subject", "claims", "reason", "resolution"));
+        List<Object> conflicts = rows(plan.conflicts, "kind", "subject", "claims", "reason", "resolution");
+        for (int i = 0; i < conflicts.size(); i++) {
+            Map<String, Object> entry = fields(conflicts.get(i));
+            String[] c = plan.conflicts.get(i);
+            // a fixed arrangement between the ecosystems, or a clash between mods
+            boolean fixed = c[0].equals("registry") || c[0].equals("ids") || c[0].equals("class") && c[1].equals("*");
+            entry.put("category", fixed ? "arrangement" : "clash");
+            entry.putAll(plan.conflictFields.getOrDefault(c[0] + " " + c[1], Resolve.object()));
+            conflicts.set(i, entry);
+        }
+        root.put("conflicts", conflicts);
         List<Object> refusals = new ArrayList<>();
         for (String[] r : plan.refusals) {
             Map<String, Object> entry = Resolve.object();
             entry.put("code", r[0]);
             entry.put("subject", r[1]);
             entry.put("reason", r[2]);
+            entry.put("claims", r[0].equals(ResolveCollisions.REFUSAL) && r[2].startsWith("claimed by ")
+                    ? r[2].substring("claimed by ".length()) : "");
+            entry.put("fixes", new ArrayList<>());
             entry.putAll(plan.refusalFields.getOrDefault(r[0] + " " + r[1], Resolve.object()));
+            Object fixes = entry.get("fixes");
+            if (fixes instanceof List && ((List<?>) fixes).size() == 1) {
+                entry.put("fix", ((List<?>) fixes).get(0));
+            }
             refusals.add(entry);
         }
         root.put("refusals", refusals);
@@ -63,9 +81,19 @@ final class ResolveJson {
             sameMod.put("settled", settled);
             root.put("same_mod", sameMod);
         }
+        root.put("names", plan.names);
+        if (lastLaunch != null) {
+            root.put("last_launch", lastLaunch);
+        }
         StringBuilder out = new StringBuilder();
         write(root, out);
         return out.append('\n').toString();
+    }
+
+    private static Map<String, Object> fields(Object row) {
+        Map<String, Object> out = Resolve.object();
+        ((Map<?, ?>) row).forEach((k, v) -> out.put(String.valueOf(k), v));
+        return out;
     }
 
     private static List<Object> rows(List<String[]> rows, String... keys) {
@@ -101,7 +129,7 @@ final class ResolveJson {
                 write(item, out);
             }
             out.append(']');
-        } else if (value instanceof Boolean) {
+        } else if (value instanceof Boolean || value instanceof Number) {
             out.append(value);
         } else {
             string(String.valueOf(value), out);
@@ -113,6 +141,8 @@ final class ResolveJson {
         for (char c : s.toCharArray()) {
             if (c == '"' || c == '\\') {
                 out.append('\\').append(c);
+            } else if (c == '\n') {
+                out.append("\\n");
             } else if (c < 0x20) {
                 out.append(String.format("\\u%04x", (int) c));
             } else {

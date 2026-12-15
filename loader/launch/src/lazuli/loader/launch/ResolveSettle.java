@@ -67,6 +67,9 @@ final class ResolveSettle {
             if (!families.contains(family)) {
                 refusals.add(new String[] {"mods.prefer", mod, "[mods.prefer] names " + chosen + ", which has no copy of "
                         + mod + "; its copies are in " + String.join(" ", families)});
+                List<Object> fixes = new ArrayList<>();
+                families.forEach(f -> fixes.add(toml(mod, f)));
+                extra.computeIfAbsent("mods.prefer " + mod, k -> Resolve.object()).put("fixes", fixes);
                 return null;
             }
             List<Object> fixes = new ArrayList<>();
@@ -75,8 +78,8 @@ final class ResolveSettle {
                     refusals.add(new String[] {"mods.same-mod-world", mod, world + " holds " + mod + "'s " + other
                             + " copy's content (" + some(evidence) + "), which [mods.prefer] " + mod + " = \"" + chosen
                             + "\" does not load; keep that copy with " + fix(mod, other)});
-                    if (!fixes.contains(fix(mod, other))) {
-                        fixes.add(fix(mod, other));
+                    if (!fixes.contains(toml(mod, other))) {
+                        fixes.add(toml(mod, other));
                     }
                 }
             }));
@@ -112,7 +115,12 @@ final class ResolveSettle {
         return prefs.join ? new Settled("", "no copy until a host settles it", new ArrayList<>()) : null;
     }
 
-    /** The line of {@code lazuria.toml} that keeps the family's copy. */
+    /** The lines of {@code lazuria.toml} that keep the family's copy, as the file holds them. */
+    static String toml(String mod, String family) {
+        return fix(mod, family).replaceFirst("\\] ", "]\n");
+    }
+
+    /** The line of {@code lazuria.toml} that keeps the family's copy, with its table on one line. */
     static String fix(String mod, String family) {
         return "[mods.prefer] " + mod + " = \"" + (family.equals("bridge-1.2.5") ? "1.2.5" : family) + "\"";
     }

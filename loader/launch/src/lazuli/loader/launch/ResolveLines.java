@@ -4,9 +4,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
-/** The resolver's plan as lines: the agreement a guest shares with its host, and the human report. */
+/** The resolver's plan as lines: the {@code resolve} command, the agreement a guest shares with its host, and the human report. */
 final class ResolveLines {
     private ResolveLines() {
+    }
+
+    /**
+     * {@code Launch resolve [--dry-run] [--json] [--server] --gameDir DIR}: prints the report, or the JSON plan with
+     * {@code --json}; writes both into the game folder unless {@code --dry-run}. Exits 1 when anything is refused.
+     */
+    static void resolve(String[] args) throws java.io.IOException {
+        java.util.List<String> flags = java.util.Arrays.asList(args);
+        java.nio.file.Path dir = Launch.gameDir(args);
+        Resolve plan = Resolve.plan(dir, flags.contains("--server"));
+        String fingerprint = flags.contains("--dry-run") ? plan.fingerprint() : plan.write(dir);
+        System.out.print(flags.contains("--json") ? ResolveJson.plan(plan, ResolveLastLaunch.read(dir, fingerprint))
+                : plan.report(fingerprint));
+        System.exit(plan.refusals.isEmpty() ? 0 : 1);
     }
 
     /**
@@ -75,7 +89,7 @@ final class ResolveLines {
         for (String[] r : plan.refusals) {
             Object fixes = plan.refusalFields.getOrDefault(r[0] + " " + r[1], Resolve.object()).get("fixes");
             for (Object fix : fixes instanceof List ? (List<?>) fixes : java.util.Collections.emptyList()) {
-                out.append("fix ").append(r[0]).append(' ').append(r[1]).append(": ").append(fix).append('\n');
+                out.append("fix ").append(r[0]).append(' ').append(r[1]).append(": ").append(String.valueOf(fix).replace("\n", " ")).append('\n');
             }
         }
         out.append(plan.refusals.size()).append(" unresolved\n");

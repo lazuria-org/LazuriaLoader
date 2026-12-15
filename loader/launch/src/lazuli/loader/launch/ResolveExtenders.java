@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -27,11 +28,20 @@ final class ResolveExtenders {
                 }
                 String reason = file.fabricId != null ? requires(file, mods) : null;
                 reason = reason != null ? reason : extendsBlocked(gameDir, file, mods, read);
+                List<String> by = reason == null ? null : blockedBy(file, reason, mods);
                 if (reason != null && mods.kept.containsKey(file.archive)) {
                     // the copy the rule keeps needs a copy it blocks: fail closed, naming both
-                    mods.refusals.add(new String[] {"mods.same-mod-needs", mods.kept.get(file.archive), file.archive
-                            + " " + reason + ", whose copy here is not loaded; keep both mods' copies in one ecosystem"
-                            + " with [mods.prefer]"});
+                    String mod = mods.kept.get(file.archive);
+                    String needed = by.isEmpty() ? "" : mods.blocked.get(by.get(0));
+                    String fix = ResolveSettle.fix(mod, ResolveMods.family(file.ecosystem)) + "\n" + needed + " = \""
+                            + (file.ecosystem.equals("bridge-1.2.5") ? "1.2.5" : ResolveMods.family(file.ecosystem)) + "\"";
+                    mods.refusals.add(new String[] {"mods.same-mod-needs", mod, file.archive + " " + reason
+                            + ", whose copy here is not loaded; keep both mods' copies in one ecosystem: "
+                            + fix.replace("\n", " ")});
+                    Map<String, Object> extra = mods.extra.computeIfAbsent("mods.same-mod-needs " + mod,
+                            k -> Resolve.object());
+                    extra.put("fixes", java.util.Collections.singletonList(fix.replaceFirst("\\] ", "]\n")));
+                    extra.put("blocked_by", by);
                     mods.blocked.put(file.archive, mods.kept.remove(file.archive));
                     more = true;
                 } else if (reason != null) {
@@ -41,10 +51,30 @@ final class ResolveExtenders {
                     mods.findings.add(new String[] {ResolveMods.KIND, name, file.ecosystem,
                             reason + ", which is not loaded",
                             "not loaded: " + file.archive});
+                    mods.conflictExtra.computeIfAbsent(ResolveMods.KIND + " " + name, k -> Resolve.object())
+                            .put("blocked_by", by);
                     more = true;
                 }
             }
         }
+    }
+
+    /** The blocked archives the reason names: those with the required Fabric id, or holding the extended class. */
+    private static List<String> blockedBy(ResolveModFiles file, String reason, ResolveMods mods) {
+        List<String> out = new java.util.ArrayList<>();
+        String id = reason.startsWith("requires ") ? reason.substring(9) : null;
+        String type = reason.contains("extends ") ? reason.replaceAll("^.*extends (\\S+) of .*$", "$1")
+                .replace('.', '/') : null;
+        String patched = reason.startsWith("patches ") ? reason.substring(8) : null;
+        for (ResolveModFiles other : mods.files) {
+            boolean named = id != null ? id.equals(other.fabricId) : type != null ? other.classes.contains(type)
+                    : patched != null && patched.equals(mods.blocked.get(other.archive))
+                            && ResolveMods.family(other.ecosystem).equals(ResolveMods.family(file.ecosystem));
+            if (named && other != file && mods.blocked.containsKey(other.archive)) {
+                out.add(other.archive);
+            }
+        }
+        return out;
     }
 
     /** {@code requires <id>} when the Fabric mod requires the id of a blocked archive no loaded archive has. */

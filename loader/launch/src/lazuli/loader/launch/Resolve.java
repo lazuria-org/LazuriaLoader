@@ -47,6 +47,10 @@ public final class Resolve {
     final java.util.SortedSet<String> mods125 = new java.util.TreeSet<>();
     /** The archives the same-mod rule does not load, each with the mod or the finding that blocks it. */
     final Map<String, String> blocked = new TreeMap<>();
+    /** A readable name per archive ({@link ResolveNames}). */
+    final Map<String, String> names = new TreeMap<>();
+    /** More fields of a conflict's JSON row, by {@code <kind> <subject>}. */
+    final Map<String, Map<String, Object>> conflictFields = new TreeMap<>();
     /** The same-mod rule's evidence, one line per match. */
     final List<String> sameMod = new ArrayList<>();
     /** How each mod in several ecosystems was settled ({@link ResolveSettle}). */
@@ -55,17 +59,6 @@ public final class Resolve {
     final Map<String, Map<String, Object>> refusalFields = new TreeMap<>();
 
     private Resolve() {
-    }
-
-    /** {@code Launch resolve [--dry-run] [--server] --gameDir DIR}: writes and prints the plan. */
-    static void main(String[] args) throws IOException {
-        Path dir = Launch.gameDir(args);
-        Resolve plan = plan(dir, java.util.Arrays.asList(args).contains("--server"));
-        String fingerprint = plan.write(dir);
-        System.out.print(plan.report(fingerprint));
-        if (!plan.refusals.isEmpty()) {
-            System.exit(1);
-        }
     }
 
     /** The plan for the game folder on the given side. */
@@ -112,6 +105,7 @@ public final class Resolve {
             }
         }
         plan.decide(gameDir, server);
+        plan.names.putAll(ResolveNames.of(gameDir, plan.ecosystems));
         return plan;
     }
 
@@ -124,8 +118,10 @@ public final class Resolve {
         sameMod.addAll(mods.evidence);
         settled.putAll(mods.settled);
         refusalFields.putAll(mods.extra);
-        mods.evidence.forEach(line -> System.out.println("[lazuli-loader] " + ResolveMods.KIND + " " + line));
-        settled.forEach((mod, s) -> System.out.println("[lazuli-loader] " + ResolveMods.KIND + " " + mod + ": "
+        conflictFields.putAll(mods.conflictExtra);
+        // the log's lines; stderr keeps a dry run's JSON on stdout whole
+        mods.evidence.forEach(line -> System.err.println("[lazuli-loader] " + ResolveMods.KIND + " " + line));
+        settled.forEach((mod, s) -> System.err.println("[lazuli-loader] " + ResolveMods.KIND + " " + mod + ": "
                 + ResolveLines.settledOf(s)));
     }
 
@@ -263,11 +259,16 @@ public final class Resolve {
 
     /** Writes the JSON plan and the human report into the game folder; returns the fingerprint. */
     public String write(Path gameDir) throws IOException {
-        byte[] json = ResolveJson.plan(this).getBytes(StandardCharsets.UTF_8);
-        String fingerprint = sha256(json);
-        Files.write(gameDir.resolve(PLAN), json);
+        String fingerprint = fingerprint();
+        Files.write(gameDir.resolve(PLAN), ResolveJson.plan(this, ResolveLastLaunch.read(gameDir, fingerprint))
+                .getBytes(StandardCharsets.UTF_8));
         Files.write(gameDir.resolve(REPORT), report(fingerprint).getBytes(StandardCharsets.UTF_8));
         return fingerprint;
+    }
+
+    /** The plan's fingerprint: the SHA-256 of its JSON without what the last launch left ({@code last_launch}). */
+    String fingerprint() {
+        return sha256(ResolveJson.plan(this, null).getBytes(StandardCharsets.UTF_8));
     }
 
     /** The decisions a guest must share with its host ({@link ResolveLines#agreementOf}). */
