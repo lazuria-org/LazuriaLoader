@@ -19,19 +19,33 @@ public final class Smelting {
     private Smelting() {
     }
 
-    /** Forge's {@code addSmelting(id, metadata, result)}. */
+    /**
+     * Forge's {@code addSmelting(id, metadata, result)}. With StationAPI and ModLoader installed the recipe
+     * plan keeps it too, with its owner (loader/docs/RESOLVER.md, "Recipes"); alone nothing listens.
+     */
     public static synchronized void add(SmeltingManager manager, int id, int metadata, ItemStack result) {
         BY_METADATA.put(Arrays.asList(id, metadata), result);
+        if (lazuli.loader.core.Hooks.booted()) {
+            lazuli.loader.core.Hooks.fire("recipes.smelting-metadata", id, metadata, result);
+        }
     }
 
     public static void addSuper(SmeltingManager manager, int id, int metadata, ItemStack result) {
         add(manager, id, metadata, result);
     }
 
-    /** Forge's {@code getSmeltingResult(stack)}: the recipe of the stack's id and metadata, else of its id. */
+    /**
+     * Forge's {@code getSmeltingResult(stack)}: the recipe of the stack's id and metadata, else of its id; the
+     * recipe plan's choice when it answers (with StationAPI and ModLoader installed).
+     */
     public static synchronized ItemStack result(SmeltingManager manager, ItemStack stack) {
         if (stack == null) {
             return null;
+        }
+        Object planned = lazuli.loader.core.Hooks.booted()
+                ? lazuli.loader.core.Hooks.fire("recipes.smelting-result", stack).result() : null;
+        if (planned instanceof Object[]) {
+            return (ItemStack) ((Object[]) planned)[0];
         }
         ItemStack own = BY_METADATA.get(Arrays.asList(stack.id, stack.getMetadata()));
         return own != null ? own : manager.getResult(stack.id);

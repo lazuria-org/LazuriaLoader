@@ -16,6 +16,8 @@ public final class RecipeList extends ArrayList<Object> {
     final transient Map<Object, String> owners = new IdentityHashMap<>();
     /** Each recipe a mod took out: the recipe, its owner, who took it out. */
     final transient List<Object[]> removed = new ArrayList<>();
+    /** Counts the changes, so the list readers get ({@link RecipeView}) knows when to order itself again. */
+    transient int version;
 
     RecipeList(Collection<?> recipes) {
         super(recipes);
@@ -84,11 +86,25 @@ public final class RecipeList extends ArrayList<Object> {
         return owners.getOrDefault(recipe, RecipeOwners.GAME);
     }
 
+    @Override
+    public void clear() {
+        forEach(this::took);
+        super.clear();
+    }
+
+    @Override
+    public void sort(java.util.Comparator<? super Object> order) {
+        version++;
+        super.sort(order);
+    }
+
     private void own(Object recipe) {
+        version++;
         owners.putIfAbsent(recipe, RecipeOwners.current());
     }
 
     private void took(Object recipe) {
+        version++;
         if (recipe != null) {
             removed.add(new Object[] {recipe, owner(recipe), RecipeOwners.current()});
         }

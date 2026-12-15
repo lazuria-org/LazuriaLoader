@@ -25,6 +25,11 @@ public final class RecipePlan {
         return recipes instanceof RecipeList ? recipes : new RecipeList(recipes);
     }
 
+    /** What the crafting manager's getter gives a mod that reads the list: the plan's order ({@link RecipeView}). */
+    public static List<?> readers(List<?> recipes) {
+        return recipes instanceof RecipeList ? RecipeView.of((RecipeList) recipes) : recipes;
+    }
+
     /** Called at the head of the crafting lookup: the list the lookup walks for this grid. */
     public static void prepare(List<?> recipes, Object grid) {
         PREPARED.remove();
@@ -101,7 +106,9 @@ public final class RecipePlan {
         RecipeList list = (RecipeList) field.get(instance);
         RecipeGrids grids = new RecipeGrids(loader);
         List<String> lines = new ArrayList<>(RecipeConflicts.removals(list, grids));
-        lines.addAll(RecipeConflicts.find(list, grids));
+        RecipeReaders readers = new RecipeReaders();
+        lines.addAll(RecipeConflicts.find(list, grids, readers));
+        lines.addAll(readers.orderReaders(list, grids));
         lines.addAll(SmeltingPlan.lines(grids));
         Collections.sort(lines);
         RecipeConflicts.write(lines);

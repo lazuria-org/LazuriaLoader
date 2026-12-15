@@ -124,6 +124,9 @@ final class ProofScript {
             case "trace":
                 Proof.write(mc.world, HostCommands.rest(w, 2));
                 break;
+            case "readers":
+                System.out.println("[proof] readers " + firstRead(p));
+                break;
             default:
                 System.out.println("[proof] unknown action " + w[1]);
         }
@@ -142,6 +145,26 @@ final class ProofScript {
             throw new IllegalStateException("no slot with item " + id + " in " + p.menu.getClass().getName());
         }
         return found;
+    }
+
+    /**
+     * What a mod walking the recipe list finds for the player's crafting grid: the first recipe of the crafting
+     * manager's list that matches it, and its output (loader/docs/RESOLVER.md, "Recipes": rule recipes.readers).
+     */
+    private static String firstRead(ClientPlayerEntity p) {
+        if (!(p.menu instanceof net.minecraft.inventory.menu.PlayerMenu)) {
+            return "no grid";
+        }
+        net.minecraft.inventory.CraftingInventory grid = ((net.minecraft.inventory.menu.PlayerMenu) p.menu).craftingInventory;
+        for (Object o : net.minecraft.crafting.CraftingManager.getInstance().getRecipes()) {
+            net.minecraft.crafting.recipe.Recipe recipe = (net.minecraft.crafting.recipe.Recipe) o;
+            if (recipe.matches(grid)) {
+                net.minecraft.item.ItemStack out = recipe.getResult(grid);
+                return out == null ? "nothing" : out.id + ":" + out.getMetadata() + "x" + out.size + " "
+                        + recipe.getClass().getName();
+            }
+        }
+        return "none";
     }
 
     /** A coordinate, or with {@code ~} the player's own plus an offset ({@code ~}, {@code ~8}, {@code ~-2.5}). */

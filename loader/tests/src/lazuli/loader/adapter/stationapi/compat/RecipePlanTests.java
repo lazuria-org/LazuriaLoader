@@ -40,6 +40,79 @@ public final class RecipePlanTests {
         }
     }
 
+    /**
+     * Rule {@code recipes.readers}: a mod walking the list mods read finds the plan's recipe first. A recipe the plan
+     * overrules on its own grid and chooses on none is left out; one it chooses elsewhere goes behind the winner.
+     */
+    public static void testReadersFindThePlansRecipeFirst() {
+        RecipeList list = list("stationapi:hauntedsands", "classic:mod_mocreatures", "game");
+        List<Object> all = Arrays.asList(list.toArray());
+        RecipeReaders readers = new RecipeReaders();
+        List<Object> grid = Arrays.asList(all.get(0), all.get(1));
+        readers.grid(all.get(0), grid, all.get(1), true, false);
+        readers.grid(all.get(1), grid, all.get(1), true, false);
+        readers.orderReaders(list, null);
+        List<?> seen = RecipePlan.readers(list);
+        check(seen.equals(Arrays.asList(all.get(1), all.get(2))), "the overruled recipe is still read: " + seen);
+        RecipeList shared = list("stationapi:nfc", "classic:mod_zipline", "game");
+        List<Object> two = Arrays.asList(shared.toArray());
+        RecipeReaders again = new RecipeReaders();
+        again.grid(two.get(1), Arrays.asList(two.get(0), two.get(1)), two.get(1), true, false);
+        again.grid(two.get(0), Collections.singletonList(two.get(0)), two.get(0), false, true);
+        again.orderReaders(shared, null);
+        @SuppressWarnings("unchecked")
+        List<Object> moved = (List<Object>) RecipePlan.readers(shared);
+        check(moved.equals(Arrays.asList(two.get(1), two.get(0), two.get(2))), "the plan's recipe is not read first: "
+                + moved);
+        Object added = new Object();
+        moved.add(added);
+        check(shared.contains(added) && moved.get(moved.size() - 1) == added, "a reader's add misses the game's list");
+    }
+
+    /** Rule {@code recipes.smelting}: of the recipes a stack matches, the best-ranked mod's, else the first. */
+    public static void testSmeltingChoosesAsTheCraftingGrid() {
+        Object[] station = {"stationapi:nfc", "stack"};
+        Object[] classic = {"classic:mod_IC2", "id"};
+        Object[] game = {"game", "id"};
+        Object[] era = {"bridge-1.2.5:mod_IC2", "metadata"};
+        check(SmeltingPlan.choose(Arrays.asList(station, classic)) == classic, "StationAPI's stack beat a classic id");
+        check(SmeltingPlan.choose(Arrays.asList(station, game)) == station, "the game's id beat StationAPI's stack");
+        check(SmeltingPlan.choose(Arrays.asList(era, game)) == era, "the game's id beat Forge's metadata");
+        check(SmeltingPlan.choose(Arrays.asList(era, classic)) == classic, "Forge's metadata beat a classic id");
+        check(SmeltingPlan.choose(Arrays.asList(station, era)) == station, "Forge's metadata beat StationAPI's stack");
+        check(SmeltingPlan.outranks("classic:mod_IC2", "stationapi:nfc") && !SmeltingPlan.outranks("game", "stationapi:nfc")
+                && !SmeltingPlan.outranks("stationapi:a", "stationapi:b"), "the ranks are not the crafting grid's");
+    }
+
+    /**
+     * Rule {@code recipes.smelting} on the game's item stacks: StationAPI's stack over the game's id, a classic id
+     * over StationAPI's stack (which leaves the table), Forge 1.2.5's metadata under a classic id and over the game's.
+     */
+    public static void testSmeltingPlanAcrossTables() throws Exception {
+        java.net.URLClassLoader game = new java.net.URLClassLoader(new java.net.URL[] {
+            java.nio.file.Paths.get(lazuli.loader.tests.RunTests.inputs[1]).toUri().toURL()}, null);
+        java.lang.reflect.Constructor<?> make = game.loadClass(RecipeGrids.STACK).getConstructor(int.class, int.class, int.class);
+        SmeltingTable table = (SmeltingTable) SmeltingPlan.own(new java.util.HashMap<>());
+        Object ironOre = make.newInstance(15, 1, 0);
+        table.store(15, make.newInstance(265, 1, 0), "game");
+        table.store(make.newInstance(15, 1, 0), make.newInstance(266, 1, 0), "stationapi:nfc");
+        check(id(SmeltingPlan.result(ironOre)) == 266, "the game's id beat StationAPI's stack");
+        table.store(15, make.newInstance(264, 1, 0), "classic:mod_IC2");
+        check(id(SmeltingPlan.result(ironOre)) == 264 && table.keys().isEmpty(), "StationAPI's stack beat a classic id");
+        SmeltingPlan.metadata(15, 0, make.newInstance(263, 1, 1), "bridge-1.2.5:mod_IC2");
+        check(id(SmeltingPlan.result(ironOre)) == 264, "Forge's metadata beat a classic id");
+        table.store(4, make.newInstance(1, 1, 0), "game");
+        SmeltingPlan.metadata(4, 2, make.newInstance(98, 1, 0), "bridge-1.2.5:mod_Railcraft");
+        check(id(SmeltingPlan.result(make.newInstance(4, 1, 2))) == 98 && id(SmeltingPlan.result(make.newInstance(4, 1, 0))) == 1,
+                "Forge's metadata did not replace the game's id for its metadata alone");
+        table.store(15, make.newInstance(42, 1, 0), "stationapi:nfc");
+        check(id(table.get(15)) == 264, "StationAPI's id replaced a classic id");
+    }
+
+    private static int id(Object stack) throws ReflectiveOperationException {
+        return stack == null ? -1 : stack.getClass().getField("f_59294634").getInt(stack);
+    }
+
     /** A recipe list whose recipes are owned in order by the given owners. */
     private static RecipeList list(String... owners) {
         RecipeList list = new RecipeList(Collections.emptyList());

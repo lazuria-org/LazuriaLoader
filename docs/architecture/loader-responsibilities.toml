@@ -214,9 +214,13 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeList.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeOwners.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipePlan.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeReaders.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeSites.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeView.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ResourceNames.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SmeltingExamples.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SmeltingPlan.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SmeltingTable.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StartEnd.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StaticAccessors.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationBlocks.java",
@@ -978,6 +982,13 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipePlan.java"
 methods = [
     "planChoice",
+]
+
+[responsibility.recipes.readers]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeReaders.java"
+methods = [
+    "reorder",
 ]
 
 [responsibility.recipes.smelting]

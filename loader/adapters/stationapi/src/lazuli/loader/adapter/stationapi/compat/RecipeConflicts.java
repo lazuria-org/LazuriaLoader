@@ -54,8 +54,12 @@ final class RecipeConflicts {
         return lines;
     }
 
-    /** One line per set of recipes that one grid matches with different outputs, with the plan's choice. */
-    static List<String> find(RecipeList list, RecipeGrids grids) throws ReflectiveOperationException {
+    /**
+     * One line per set of recipes that one grid matches with different outputs, with the plan's choice; each
+     * example grid also goes to {@code readers}, which settles the list mods read.
+     */
+    static List<String> find(RecipeList list, RecipeGrids grids, RecipeReaders readers)
+            throws ReflectiveOperationException {
         List<Object> recipes = new ArrayList<>(list);
         Map<Object, Object> examples = new HashMap<>();
         // a recipe can match a grid only through an item it holds: the candidates of a grid share one, or have no
@@ -93,10 +97,14 @@ final class RecipeConflicts {
                     outputs.add(grids.output(other, grid));
                 }
             }
+            Object chosen = RecipePlan.planChoice(list, matching);
+            if (chosen != null) {
+                readers.grid(recipe, matching, chosen, outputs.size() > 1,
+                        grids.output(recipe, grid).equals(grids.output(chosen, grid)));
+            }
             if (outputs.size() < 2) {
                 continue;
             }
-            Object chosen = RecipePlan.planChoice(list, matching);
             List<String> parts = new ArrayList<>();
             for (Object other : matching) {
                 parts.add(list.owner(other) + " " + grids.output(other, grid));

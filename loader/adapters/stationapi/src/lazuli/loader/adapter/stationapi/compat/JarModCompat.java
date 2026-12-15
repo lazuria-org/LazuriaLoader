@@ -66,6 +66,14 @@ public final class JarModCompat {
                     java.util.Collections.singleton(RecipeSites.CRAFTING), (name, bytes) -> RecipeSites.crafting(bytes));
             context.transforms().register("smelting-plan", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
                     java.util.Collections.singleton(RecipeSites.SMELTING), (name, bytes) -> RecipeSites.smelting(bytes));
+            context.transforms().register("smelting-plan-furnace", ClassTransform.Phase.PATCH, 100,
+                    ClassTransform.Scope.GAME, java.util.Collections.singleton(RecipeSites.FURNACE),
+                    (name, bytes) -> RecipeSites.furnace(bytes));
+            // the 1.2.5 bridge's recipes by metadata, and Forge's getSmeltingResult, follow the plan too
+            context.events().on("recipes.smelting-metadata", 0,
+                    e -> SmeltingPlan.metadata((Integer) e.arg(0), (Integer) e.arg(1), e.arg(2)));
+            context.events().on("recipes.smelting-result", 0,
+                    e -> e.result(new Object[] {SmeltingPlan.result(e.arg(0))}));
         }
         if (replaced.isEmpty()) {
             return;

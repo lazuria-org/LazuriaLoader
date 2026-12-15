@@ -66,6 +66,15 @@ final class RecipeGrids {
         return grid;
     }
 
+    /** A stack of one of item {@code id} and {@code metadata}, made with the game's constructor; null if it cannot be. */
+    Object stack(int number, int damage) {
+        try {
+            return stack.getConstructor(int.class, int.class, int.class).newInstance(number, 1, damage);
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            return null;
+        }
+    }
+
     /** The item numbers a grid holds. */
     java.util.Set<Integer> ids(Object grid) throws IllegalAccessException {
         java.util.Set<Integer> out = new java.util.TreeSet<>();
