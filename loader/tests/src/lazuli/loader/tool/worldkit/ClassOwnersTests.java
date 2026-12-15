@@ -43,6 +43,32 @@ public final class ClassOwnersTests {
         check(carried.get("Api").equals("big.zip"), "a small mod's copy of a class stays with its mod: " + carried.get("Api"));
     }
 
+    public static void testFabricModClassesCountForTheirArchive() {
+        Archive jarmod = archive("mod.zip", Archive.Origin.JARMODS, 0, "Block");
+        Archive fabric = archive("fabric-mod.jar", Archive.Origin.HOST, 0, "net.x.Pipe", "net.x.Wrench");
+        Archive derived = archive("mod.zip@official>intermediary", Archive.Origin.DERIVED, 0, "Block", "Copy");
+        Map<String, String> owners = ClassOwners.of(Arrays.asList(derived, fabric, jarmod), n -> false);
+        check("fabric-mod.jar".equals(owners.get("net.x.Pipe")), "a Fabric mod's class: " + owners.get("net.x.Pipe"));
+        check("mod.zip".equals(owners.get("Block")), "a derived copy takes nothing: " + owners.get("Block"));
+        check(!owners.containsKey("Copy"), "a derived archive's own class is not listed");
+    }
+
+    public static void testNestedModuleClassesCountForTheOuterArchive() throws java.io.IOException {
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(bytes)) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("api/Template.class"));
+            zip.write(1);
+            zip.closeEntry();
+        }
+        TreeMap<String, byte[]> entries = new TreeMap<>();
+        entries.put("api/Root.class", new byte[] {1});
+        entries.put("META-INF/jars/module.jar", bytes.toByteArray());
+        Archive outer = new ArchiveFile("api.jar", Paths.get("api.jar"), "api.jar", Archive.Origin.HOST, 0, entries);
+        Map<String, String> owners = ClassOwners.of(Arrays.asList(outer), n -> false);
+        check("api.jar".equals(owners.get("api.Template")), "a nested module's class: " + owners.get("api.Template"));
+        check("api.jar".equals(owners.get("api.Root")), "the outer archive's class: " + owners.get("api.Root"));
+    }
+
     private static void check(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);
