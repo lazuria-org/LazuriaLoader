@@ -102,10 +102,15 @@ final class OverrideAdapters {
     private OverrideAdapters() {
     }
 
-    /** Whether Beta reaches a mod class's override of this 1.2.5 method, or does not need to. */
+    /**
+     * Whether Beta reaches a mod class's override of this 1.2.5 method, or does not need to. A mod's own player (a
+     * fake player that runs its machines, Tube Stuff's) is never a player of the world: what 1.2.5's world alone
+     * asks of a player (experience, hunger, a timed use, enchanting) is never asked of it on Beta, nor of any player.
+     */
     static boolean covered(Era125Names names, String type, String name, String desc) {
         String member = name + desc;
         return adapter(names, type, member) != null || DamageOverrides.covers(names, type, member)
+                || names.inArchive(type) && Era125Members.descends(names, type, "yw", 0)
                 || member.equals("b(II)V") && Era125Members.descends(names, type, Era125Members.TILE_ENTITY, 0)
                 || unused(names, type, member, 0);
     }

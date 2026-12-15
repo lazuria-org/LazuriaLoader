@@ -80,7 +80,13 @@ final class ReferenceCheck extends ClassVisitor {
         if ((access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) == 0 && !name.startsWith("<")) {
             deadOverride(name, desc);
         }
+        guards = new CatchGuards();
         return new MethodVisitor(Opcodes.ASM9) {
+            @Override
+            public void visitLabel(org.objectweb.asm.Label label) {
+                guards.reached(label);
+            }
+
             @Override
             public void visitTypeInsn(int opcode, String type) {
                 type(type);
@@ -114,6 +120,7 @@ final class ReferenceCheck extends ClassVisitor {
                 if (type != null) {
                     type(type);
                 }
+                guards.tried(start, end, type);
             }
 
             @Override
@@ -122,6 +129,9 @@ final class ReferenceCheck extends ClassVisitor {
             }
         };
     }
+
+    /** The code of the method being checked that catches a missing class. */
+    private CatchGuards guards = new CatchGuards();
 
     private void desc(String desc) {
         Era125Names.remapDesc(desc, n -> {
@@ -153,12 +163,14 @@ final class ReferenceCheck extends ClassVisitor {
         if (inter != null && game.apply(names.runtimeClass(element)) != null) {
             return true;
         }
-        problems.add(inter != null
-                ? "bridge125.missing-class\t" + self + "\tnames the 1.2.5 class " + element + " (" + inter
-                        + "), which Beta 1.7.3 does not have"
-                : "bridge125.library\t" + self + "\tnames " + element
-                        + ", which is not in the mod archive, the game, the bridge's API, the JDK or the game's"
-                        + " libraries");
+        if (inter != null || !guards.inside()) {
+            problems.add(inter != null
+                    ? "bridge125.missing-class\t" + self + "\tnames the 1.2.5 class " + element + " (" + inter
+                            + "), which Beta 1.7.3 does not have"
+                    : "bridge125.library\t" + self + "\tnames " + element
+                            + ", which is not in the mod archive, the game, the bridge's API, the JDK or the game's"
+                            + " libraries");
+        }
         return false;
     }
 

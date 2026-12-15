@@ -67,16 +67,33 @@ public final class Screens {
         return org.lwjgl.input.Keyboard.isCreated() && org.lwjgl.input.Keyboard.isKeyDown(binding.keyCode);
     }
 
+    /** Where a mod's menu screen set its background to start ({left, top}), kept per screen. */
+    private static final java.util.Map<Object, int[]> CORNERS = new java.util.WeakHashMap<>();
+
     /**
-     * 1.2.5's {@code GuiContainer.guiLeft} and {@code guiTop}: where a menu screen's background starts,
-     * centred as Beta draws it.
+     * 1.2.5's {@code GuiContainer.guiLeft} and {@code guiTop}: where a menu screen's background starts, as the screen
+     * last set it, else centred as Beta draws it.
      */
-    public static int left(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen) {
-        return (screen.width - (Integer) lazuli.loader.hooks.b173.Access.menu_screen_width(screen)) / 2;
+    public static synchronized int left(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen) {
+        int[] set = CORNERS.get(screen);
+        return set != null && set[0] != Integer.MIN_VALUE ? set[0]
+                : (screen.width - (Integer) lazuli.loader.hooks.b173.Access.menu_screen_width(screen)) / 2;
     }
 
-    public static int top(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen) {
-        return (screen.height - (Integer) lazuli.loader.hooks.b173.Access.menu_screen_height(screen)) / 2;
+    public static synchronized int top(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen) {
+        int[] set = CORNERS.get(screen);
+        return set != null && set[1] != Integer.MIN_VALUE ? set[1]
+                : (screen.height - (Integer) lazuli.loader.hooks.b173.Access.menu_screen_height(screen)) / 2;
+    }
+
+    public static synchronized void left(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen,
+            int left) {
+        CORNERS.computeIfAbsent(screen, s -> new int[] {Integer.MIN_VALUE, Integer.MIN_VALUE})[0] = left;
+    }
+
+    public static synchronized void top(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen,
+            int top) {
+        CORNERS.computeIfAbsent(screen, s -> new int[] {Integer.MIN_VALUE, Integer.MIN_VALUE})[1] = top;
     }
 
     /** 1.2.5's {@code GuiContainer.itemRenderer}, which a mod's menu screen reads; private on Beta. */
