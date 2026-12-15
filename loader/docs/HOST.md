@@ -212,9 +212,10 @@ RCON protocol later servers use: type 3 logs in, type 2 runs a console command, 
 every line the command logged or answered. Without a password it logs that RCON stays off.
 
 `online-mode=true` checks each name at `minecraft.net/game/checkserver.jsp`, as the official server
-does (the handshake answers a random key; a check that does not answer `YES` refuses the player with
-"Failed to verify username!"). That service no longer answers, so with online mode on every login
-fails; the host says so at start. A LAN host is offline unless `host.online_mode` is set.
+does (the handshake answers a random key; an outdated client is refused before any check; a check that
+does not answer `YES` refuses the player with "Failed to verify username!", and a check that fails
+adds its error, as in "Failed to verify username! [internal error java.lang.NullPointerException]").
+That service no longer answers, so with online mode on every login fails; the host says so at start. A LAN host is offline unless `host.online_mode` is set.
 
 ## Commands
 

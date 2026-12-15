@@ -6,14 +6,15 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Random;
+import lazuli.loader.adapter.host.NameCheck;
 import net.minecraft.network.packet.LoginPacket;
 
 /**
  * {@code online-mode} as the official server does it. The handshake answers a random key in hex
  * (with the mode off, {@code -}); the login is checked on its own thread against
- * {@code checkserver.jsp} for that key, and a guest whose check does not answer {@code YES} is
- * refused ({@code Failed to verify username!}, with the error when the check fails). A LAN host is
- * offline unless {@code online_mode} is set; a dedicated host reads {@code server.properties}.
+ * {@code checkserver.jsp} for that key, after the version check, and ends as the official verifier
+ * ends (rule {@code login.name-check}). A LAN host is offline unless {@code online_mode} is set; a
+ * dedicated host reads {@code server.properties}.
  */
 final class OnlineMode {
     private static final Random RANDOM = new Random();
@@ -58,10 +59,10 @@ final class OnlineMode {
             URL url = new URL("http://www.minecraft.net/game/checkserver.jsp?user="
                     + URLEncoder.encode(packet.username, "UTF-8") + "&serverId=" + URLEncoder.encode(key, "UTF-8"));
             try (BufferedReader in = new BufferedReader(new InputStreamReader(url.openStream(), StandardCharsets.UTF_8))) {
-                return "YES".equals(in.readLine()) ? packet : "Failed to verify username!";
+                return NameCheck.admits(in.readLine()) ? packet : NameCheck.REFUSAL;
             }
         } catch (Exception error) {
-            return "Failed to verify username! [internal error " + error + "]";
+            return NameCheck.failedCheck(error);
         }
     }
 

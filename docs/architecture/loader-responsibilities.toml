@@ -563,6 +563,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModPlayerY.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MoveChecks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MovedFields.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/NameCheck.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/NetworkWorldTest.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerHealth.java",
@@ -1955,6 +1956,17 @@ methods = [
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
+]
+
+[responsibility.login.name-check]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/NameCheck.java"
+methods = [
+    "admits",
+    "failedCheck",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/OnlineMode.java",
 ]
 
 [responsibility.guests.quit-line]

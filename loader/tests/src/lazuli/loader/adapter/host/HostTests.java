@@ -686,6 +686,21 @@ public final class HostTests {
                 QuitLine.of("Leaver", "disconnect.endOfStream", false));
     }
 
+    /**
+     * An online-mode check whose answer has no line refused with "Failed to verify username!" on a Gold host, where the
+     * official verifier's comparison of that line throws and the refusal carries the error (rule login.name-check).
+     */
+    public static void testANameCheckEndsAsTheOfficialVerifier() {
+        check(NameCheck.admits("YES") && !NameCheck.admits("NO") && !NameCheck.admits(""), "only YES admits");
+        try {
+            NameCheck.admits(null);
+            check(false, "an answer with no line fails the check");
+        } catch (NullPointerException error) {
+            check(NameCheck.failedCheck(error).equals("Failed to verify username! [internal error java.lang.NullPointerException]"),
+                    NameCheck.failedCheck(error));
+        }
+    }
+
     /** A connection whose constructor starts its reader, then has its queue replaced, as a mod's constructor code does. */
     private static final class QueueSwap {
         volatile List<Integer> queue = java.util.Collections.synchronizedList(new ArrayList<Integer>());
