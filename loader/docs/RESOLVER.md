@@ -146,7 +146,13 @@ conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic cop
   or inside a catch of a linkage error: Iron Chests' IC2 recipe, How Many
   Items' IC2 and BuildCraft tabs, BlockHelper's BuildCraft plugin, BetaTweaks'
   Aether sheep and InfSprites' Aether patcher stay. Fabric mods name what they
-  need in `depends`.
+  need in `depends`. A class a kept jar-mod also carries counts as the blocked
+  copy's when the blocked copy's jar-mod comes after it in `jarmods.list`, so
+  its copy was the one the game loaded with that ecosystem alone: Moon Mod
+  carries a stub of the Aether's `AetherItems` (one field), and with `aether =
+  "stationapi"` the Aether axes and Equivalent Exchange, whose starts read the
+  Aether's items, leave with the classic Aether (before, the host stopped in
+  the axes' `ModsLoaded` on the stub).
 
 A copy the rule keeps that would need a blocked copy (IC2 1.2.5 implements
 BuildCraft 1.2.5's interfaces, MangoPack's Paxels for Aether reads the classic

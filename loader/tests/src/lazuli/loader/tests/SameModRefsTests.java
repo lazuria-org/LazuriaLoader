@@ -58,6 +58,63 @@ public final class SameModRefsTests {
         check(report.contains("fix mods.same-mod-world mod_EE: [mods.prefer] ic2 = \"classic\""), report);
     }
 
+    /**
+     * A kept jar-mod's stub of a blocked copy's class (Moon Mod's {@code AetherItems}, which the Aether's own copy
+     * listed after it replaced in the pack alone) does not stand for it: a mod reading the class leaves with the copy.
+     */
+    public static void testAStubTheBlockedCopyReplacedDoesNotKeepItsReaders() throws Exception {
+        Path game = Files.createTempDirectory("samemodstub");
+        zips(game.resolve("stub.zip"), "mod_Moon", holder("mod_Moon", false), "IC2Items", holder("IC2Items", false));
+        zips(game.resolve("ic2.zip"), "mod_IC2", holder("mod_IC2", true), "IC2Items", holder("IC2Items", true));
+        zips(game.resolve("tools.zip"), "mod_Tools", reader("mod_Tools", "IC2Items"));
+        Files.write(game.resolve("jarmods.list"), "stub.zip\nic2.zip\ntools.zip\n".getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(game.resolve("mods"));
+        zip(game.resolve("mods/ic2-125.zip"), "mod_IC2.class", "getVersion load");
+        prefer(game, "ic2 = \"1.2.5\"");
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("conflict mods.same-mod mod_Tools: references IC2Items of ic2 from mod_Tools, which is not"
+                + " loaded -> not loaded: tools.zip"), report);
+        check(!report.contains("not loaded: stub.zip") && report.endsWith("0 unresolved\n"), report);
+    }
+
+    /** A class with a static field {@code ore}, or none. */
+    private static byte[] holder(String name, boolean field) {
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        writer.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+        if (field) {
+            writer.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "ore", "I", null, null).visitEnd();
+        }
+        writer.visitEnd();
+        return writer.toByteArray();
+    }
+
+    /** A mod class whose static start reads {@code owner.ore}. */
+    private static byte[] reader(String name, String owner) {
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        writer.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+        MethodVisitor start = writer.visitMethod(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
+        start.visitCode();
+        start.visitFieldInsn(Opcodes.GETSTATIC, owner, "ore", "I");
+        start.visitInsn(Opcodes.POP);
+        start.visitInsn(Opcodes.RETURN);
+        start.visitMaxs(0, 0);
+        start.visitEnd();
+        writer.visitEnd();
+        return writer.toByteArray();
+    }
+
+    /** An archive of classes: name, bytes, name, bytes. */
+    private static void zips(Path path, Object... classes) throws IOException {
+        try (OutputStream file = Files.newOutputStream(path);
+                java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(file)) {
+            for (int i = 0; i < classes.length; i += 2) {
+                zip.putNextEntry(new java.util.zip.ZipEntry(classes[i] + ".class"));
+                zip.write((byte[]) classes[i + 1]);
+                zip.closeEntry();
+            }
+        }
+    }
+
     /** Classic IC2, an EE that reads it, a chest mod that reads it under isModLoaded, and IC2 1.2.5 in mods/. */
     private static Path pack() throws IOException {
         Path game = Files.createTempDirectory("samemodrefs");

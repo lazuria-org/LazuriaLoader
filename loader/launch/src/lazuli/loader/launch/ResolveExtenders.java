@@ -104,6 +104,10 @@ final class ResolveExtenders {
         Set<String> kept = new HashSet<>();
         ResolveModFiles patched = null;
         List<ResolveModFiles> blocked = new java.util.ArrayList<>();
+        // jar-mods merge in jarmods.list order, the last copy of a class winning: a kept jar-mod's copy (a stub
+        // another mod compiled against) that a blocked jar-mod's replaced in the pack alone does not stand for it
+        java.util.Map<String, ResolveModFiles> lastJar = new java.util.HashMap<>();
+        mods.files.stream().filter(f -> !f.archive.startsWith("mods/")).forEach(f -> f.classes.forEach(c -> lastJar.put(c, f)));
         for (ResolveModFiles other : mods.files) {
             if (!ResolveMods.family(other.ecosystem).equals(family) || other == file) {
                 continue;
@@ -111,7 +115,8 @@ final class ResolveExtenders {
             if (mods.blocked.containsKey(other.archive)) {
                 blocked.add(other);
             } else {
-                kept.addAll(other.classes);
+                other.classes.stream().filter(c -> other.archive.startsWith("mods/")
+                        || !mods.blocked.containsKey(lastJar.get(c).archive)).forEach(kept::add);
             }
         }
         if (blocked.isEmpty()) {
