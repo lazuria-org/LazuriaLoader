@@ -77,7 +77,12 @@ final class Guest {
         this.host = host;
         this.address = socket.getInetAddress().getHostAddress();
         socket.setTcpNoDelay(true);
-        this.connection = new Connection(socket, "Guest connection", new GuestHandler(this));
+        try {
+            this.connection = new Connection(socket, "Guest connection", new GuestHandler(this));
+        } finally {
+            // its reader reads once the connection is built, mods' constructor code included (rule guests.built-before-read)
+            lazuli.loader.adapter.host.HeldSocket.markBuilt(socket);
+        }
         this.view = new ChunkView(this);
     }
 

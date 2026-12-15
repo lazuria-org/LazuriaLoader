@@ -26,7 +26,7 @@ final class HostNet {
 
     HostNet(Host host) throws IOException {
         this.host = host;
-        server = new ServerSocket();
+        server = lazuli.loader.adapter.host.HeldSocket.server();
         server.setReuseAddress(true);
         server.bind(new InetSocketAddress(InetAddress.getByName(host.settings.bind), host.settings.port));
         Thread accept = new Thread(this::accept, "Host listener");

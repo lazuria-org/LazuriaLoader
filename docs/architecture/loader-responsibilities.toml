@@ -546,6 +546,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/CommandRoutes.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ConsoleTerminal.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/DeathFaults.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/HeldSocket.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HookSurvey.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostHooks.java",
@@ -1539,6 +1540,16 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java"
 patterns = [
     "if (distanceSq(p, x + 0.5, y + 0.5, z + 0.5) < 256.0) {",
+]
+
+[responsibility.guests.built-before-read]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/HeldSocket.java"
+methods = [
+    "markBuilt",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
 ]
 
 [responsibility.guests.login-first]

@@ -607,6 +607,50 @@ public final class HostTests {
         }
     }
 
+    /**
+     * One Pitstop join in five stalled: Mini Multiplayer Patches replaces the connection's queues at the end of its
+     * constructor, after the reader thread started, and the host built the connection when the guest's handshake was
+     * already waiting, so the reader put it in the dropped queue and the host never answered. A held socket reads
+     * nothing until the connection is built: the first packet reaches the queue the connection keeps.
+     */
+    public static void testAGuestsFirstPacketWaitsUntilItsConnectionIsBuilt() throws Throwable {
+        java.net.InetAddress loopback = java.net.InetAddress.getLoopbackAddress();
+        try (java.net.ServerSocket server = HeldSocket.server()) {
+            server.bind(new java.net.InetSocketAddress(loopback, 0));
+            try (java.net.Socket guest = new java.net.Socket(loopback, server.getLocalPort())) {
+                guest.getOutputStream().write(2); // the handshake, waiting before the host builds the connection
+                guest.getOutputStream().flush();
+                try (java.net.Socket socket = server.accept()) {
+                    QueueSwap connection = new QueueSwap(socket);
+                    HeldSocket.markBuilt(socket);
+                    connection.reader.join(5000);
+                    check(connection.queue.contains(2), "the handshake reached the queue the connection kept: " + connection.queue);
+                }
+            }
+        }
+    }
+
+    /** A connection whose constructor starts its reader, then has its queue replaced, as a mod's constructor code does. */
+    private static final class QueueSwap {
+        volatile List<Integer> queue = java.util.Collections.synchronizedList(new ArrayList<Integer>());
+        final Thread reader;
+
+        QueueSwap(java.net.Socket socket) throws java.io.IOException, InterruptedException {
+            java.io.InputStream in = socket.getInputStream();
+            reader = new Thread(() -> {
+                try {
+                    int packet = in.read();
+                    queue.add(packet);
+                } catch (java.io.IOException error) {
+                    queue.add(-2);
+                }
+            });
+            reader.start();
+            Thread.sleep(200); // long enough for an unheld reader to take the waiting handshake
+            queue = java.util.Collections.synchronizedList(new ArrayList<Integer>());
+        }
+    }
+
     private static void type(LineEditor e, String text) {
         for (char c : text.toCharArray()) {
             e.insert(c);
