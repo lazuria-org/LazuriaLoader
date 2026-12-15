@@ -14,7 +14,7 @@ import java.util.stream.Stream;
  * the host's container, lays a wooden and a cobblestone pipe into a Forestry fermenter, and powers the wooden pipe
  * with a redstone engine lit by a torch, east of its spot. Checked against the original 1.2.5 game: the host's saved
  * fermenter and chest hold what the oracle case {@code integ.mp-chain} ends with in single player on the original
- * (its trace under {@code $ORACLE125_HOME/traces}), once the pipe has moved every sapling.
+ * (its trace under {@code $ORACLE125_HOME/traces}), once the pipe has moved the saplings.
  */
 record Bridge125Chain(int chest, int wood, int cobble, int fermenter, int engine) implements Bridge125Scenes {
     static Bridge125Chain of(String[] args) {
@@ -39,6 +39,18 @@ record Bridge125Chain(int chest, int wood, int cobble, int fermenter, int engine
     @Override
     public List<String> gives() {
         return List.of(chest + " 1", wood + " 1", cobble + " 1", fermenter + " 1", engine + " 1", "76 1", "6 16");
+    }
+
+    /** Long enough for the pipe to move the saplings, as the oracle case's 2400 ticks are. */
+    @Override
+    public int length() {
+        return 2700;
+    }
+
+    /** The pipes, the fermenter and the engine and torch south of them. */
+    @Override
+    public int[] footprint() {
+        return new int[] {-2, 4, 1};
     }
 
     /** The fermenter and the chest are the host's own state; compared with the original's below. */

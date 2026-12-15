@@ -22,6 +22,16 @@ interface Bridge125Scenes {
      * Whether the guest's block entities hold the host's data, as the scene's mods send it all; else only where
      * they stand is compared (IC2 sends its machines' facing and activity, not their energy, fuel or slots).
      */
+    /** The ground the scene needs flat: from {@code [0]} to {@code [1]} east of the spot, {@code [2]} south. */
+    default int[] footprint() {
+        return new int[] {-2, 2, 0};
+    }
+
+    /** The tick the guest's play ends at. */
+    default int length() {
+        return 600;
+    }
+
     default boolean clientCopies() {
         return true;
     }

@@ -73,7 +73,7 @@ public final class Bridge125Host {
             spot = null;
             for (int join = 1; spot == null; join++) {
                 try {
-                    spot = Spot.find(in, host.game.resolve("saves/world"), at);
+                    spot = Spot.find(in, host.game.resolve("saves/world"), at, play.footprint());
                 } catch (IllegalStateException none) {
                     if (join == 3) {
                         throw none;
@@ -151,7 +151,7 @@ public final class Bridge125Host {
         String box = (s.x - 4) + "," + g + "," + (s.z - 4) + "," + (s.x + 4) + "," + (g + 3) + "," + (s.z + 4);
         startHost(in, host, List.of("-Dlazuli.loader.host.trace=" + host.dir.resolve("trace.txt"),
                 "-Dlazuli.loader.host.trace-box=" + box, "-Dlazuli.loader.host.trace-every=10"));
-        startGuest(in, fixtures, guest, port, box, (s.x + 0.5) + "," + (s.z + 0.5), 600 + LATER,
+        startGuest(in, fixtures, guest, port, box, (s.x + 0.5) + "," + (s.z + 0.5), play.length() + LATER,
                 guest.game.resolve("script.txt"));
         guest.await("GUEST stands at", 300);
         // the host learns that the guest looks down a few ticks later; given before that, items fly off its feet
@@ -297,10 +297,10 @@ public final class Bridge125Host {
     /**
      * Where the scene plays, read from the host's save: the block {@code x z} nearest the guest along ground
      * level with the ground it stood on (so it walks there: {@link #REACH}), whose ground ({@code ground}) is
-     * flat with the blocks two east and two west, with room above each.
+     * flat with the scene's room ({@link Bridge125Scenes#footprint}), with room above each.
      */
     record Spot(int x, int ground, int z) {
-        static Spot find(AcceptInputs in, Path world, double[] at) throws Exception {
+        static Spot find(AcceptInputs in, Path world, double[] at, int[] room) throws Exception {
             try (URLClassLoader kit = kit(in)) {
                 Class<?> type = kit.loadClass("lazuli.loader.tool.worldkit.Region");
                 Object region = type.getConstructor(Path.class).newInstance(world);
@@ -318,8 +318,9 @@ public final class Bridge125Host {
                     int x = cell[0];
                     int z = cell[1];
                     boolean flat = ground(block, region, x, z, false) == level;
-                    for (int ox = -2; ox <= 2 && flat; ox++) {
-                        flat = ground(block, region, x + ox, z, false) == level;
+                    for (int o = 0; o < (room[1] - room[0] + 1) * (room[2] + 1) && flat; o++) {
+                        flat = ground(block, region, x + room[0] + o % (room[1] - room[0] + 1),
+                                z + o / (room[1] - room[0] + 1), false) == level;
                     }
                     if (flat) {
                         return new Spot(x, level, z);
