@@ -196,7 +196,7 @@ Redirected game members (`Era125Members`):
 | `Entity.attackEntityFrom(source, amount)` with a translated `DamageSource` | a mod entity's own override gets the source; else Beta's damage by the source's attacker (none for a fall, fire or a potion) (`Mobs`) |
 | `EntityLiving.getHealth()`, `getMaxHealth()`, `isEntityUndead()`, `setPositionAndUpdate(x, y, z)` | Beta's health field; a mod mob's own `getMaxHealth`, else 20, the most Beta heals its own mobs to; zombies, pigmen and skeletons; Beta's move keeping where the mob looks |
 | 1.2.5's `EntityLiving.getMaxHealth()` overridden by a mod mob | the mob's health once its game parent's constructor ran, as 1.2.5's `EntityLiving` starts it (the bridge's call after that constructor, `Mobs.startHealth`), and the most Beta's `heal` gives it (`MobSites`) |
-| `EntityLiving.addPotionEffect(effect)` | stops the game, naming the effect: Beta has no status effects |
+| `EntityLiving.addPotionEffect(effect)` | nothing: Beta has no status effects (Thaumcraft's crucible giving a wisp hunger stopped a Combo City host when this stopped the game) |
 | `EntityPlayer.addExhaustion(amount)` | nothing: Beta has no hunger |
 | `EntityPlayer.dropPlayerItem(stack)` | Beta's drop, answering the item entity it spawned |
 | `EntityPlayer.setItemInUse(stack, ticks)` | Beta uses an item at once: at the next game tick the item's 1.2.5 `onFoodEaten` answers the stack the hand holds next, while the player still holds the stack (`Players.finishUses`) |

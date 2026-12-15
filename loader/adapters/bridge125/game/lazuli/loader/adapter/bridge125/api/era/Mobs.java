@@ -245,10 +245,11 @@ public final class Mobs {
     public static void sprinting(Entity entity, boolean on) {
     }
 
-    /** 1.2.5's {@code addPotionEffect}: Beta has no status effects, so the game stops, naming it. */
+    /**
+     * 1.2.5's {@code addPotionEffect}: nothing, as Beta has no status effects (as {@code addExhaustion}: no
+     * hunger). A mod's effect on a mob (Thaumcraft's crucible gives a wisp hunger) no longer stops a host.
+     */
     public static void addEffect(MobEntity mob, Object effect) {
-        throw new IllegalStateException("1.2.5 bridge: Beta 1.7.3 has no status effects (potions): " + effect
-                + " on " + mob);
     }
 
     /** 1.2.5's {@code getActivePotionEffect(potion)}: none, as Beta has no status effects. */
