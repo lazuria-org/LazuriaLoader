@@ -68,18 +68,40 @@ public final class Vanilla {
         }
     }
 
-    /** An enum constant built by its own constructor through the JVM's accessor, as Forge's enum helper builds one. */
+    /**
+     * An enum constant built by its own constructor through the JVM's accessor, as Forge's enum helper builds one.
+     * Java 9 and later have no such accessor outside {@code java.base}; there the constructor runs as a method
+     * handle with the enum's private access, which builds enum constants as well.
+     */
     static Object newEnum(java.lang.reflect.Constructor<?> make, Object... args) {
         try {
             make.setAccessible(true);
+            java.lang.reflect.Method privateLookup = privateLookup();
+            if (privateLookup != null) {
+                java.lang.invoke.MethodHandles.Lookup lookup = (java.lang.invoke.MethodHandles.Lookup) privateLookup
+                        .invoke(null, make.getDeclaringClass(), java.lang.invoke.MethodHandles.lookup());
+                return lookup.unreflectConstructor(make).invokeWithArguments(args);
+            }
             Object factory = Class.forName("sun.reflect.ReflectionFactory").getMethod("getReflectionFactory")
                     .invoke(null);
             Object accessor = factory.getClass().getMethod("newConstructorAccessor", java.lang.reflect.Constructor.class)
                     .invoke(factory, make);
             return Class.forName("sun.reflect.ConstructorAccessor").getMethod("newInstance", Object[].class)
                     .invoke(accessor, (Object) args);
-        } catch (ReflectiveOperationException error) {
+        } catch (Error | RuntimeException error) {
+            throw error;
+        } catch (Throwable error) {
             throw new IllegalStateException("1.2.5 bridge: the enum constant " + args[0], error);
+        }
+    }
+
+    /** {@code MethodHandles.privateLookupIn}, on Java 9 and later; null on Java 8, whose accessor builds the constant. */
+    private static java.lang.reflect.Method privateLookup() {
+        try {
+            return java.lang.invoke.MethodHandles.class.getMethod("privateLookupIn", Class.class,
+                    java.lang.invoke.MethodHandles.Lookup.class);
+        } catch (NoSuchMethodException error) {
+            return null;
         }
     }
 

@@ -261,7 +261,7 @@ Redirected game members (`Era125Members`):
 | Forge's `EntityMinecart.getItemsDropped()` | the cart's item, then its contents for a chest cart (`Items.cartDrops`) |
 | Forge's `Block.isAirBlock(world, x, y, z)`, `isBlockNormalCube(world, x, y, z)` called by a mod | the block's override, else no block there; else Beta's solid test |
 | `Container.transferStackInSlot` merge override (`mergeItemStack` declared by a mod menu) | the menu's own, else 1.2.5's merge (`Menus.moveItem`) |
-| An enum constant a holder builds (`EnumStatus.NOT_SAFE`) | made through the JDK's reflection factory, as the enum is not the holder's (`Vanilla.enumConstant`) |
+| An enum constant a holder builds (`EnumStatus.NOT_SAFE`), a tool material Forge's `EnumHelper.addToolMaterial` adds | made through the JDK's reflection factory on Java 8, and on Java 9 and later (a combo host runs Java 21) through the enum's constructor as a method handle with the enum's private access, as the enum is not the holder's (`Vanilla.newEnum`); Thaumcraft's static start makes its thaumium material so |
 | `Item.setContainerItem(item)` | the item's container set through the loader's accessor (`Menus.containerItem`): 1.2.5 allows it on a stackable item, Beta's setter refuses that |
 | `Class.getProtectionDomain()` called by a mod class | the code source of the archive the player installed, not the loader's translated copy (`CodeSources`): Forestry reads its plugins out of its own archive and skips it when it scans the mods folder |
 | Forge's `ITextureProvider.getTextureFile()` on a block or item | Forge's blocks and items are texture providers and Beta's are not: the block's or item's file, as `getTextureFile()` answers (`Textures.provided`) |

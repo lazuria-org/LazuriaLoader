@@ -245,10 +245,11 @@ public final class Bridge125Adapter implements Adapter {
             while (cause instanceof java.lang.reflect.InvocationTargetException && cause.getCause() != null) {
                 cause = cause.getCause();
             }
-            StringBuilder where = new StringBuilder(cause.toString());
-            for (StackTraceElement frame : java.util.Arrays.copyOf(cause.getStackTrace(), Math.min(8,
-                    cause.getStackTrace().length))) {
-                where.append(" at ").append(frame);
+            StringBuilder where = new StringBuilder();
+            // a static start's error wraps the mod's own: each cause is named, with its first frames
+            for (int depth = 0; cause != null && depth < 4; cause = cause.getCause(), depth++) {
+                where.append(depth == 0 ? "" : " caused by ").append(cause);
+                java.util.Arrays.stream(cause.getStackTrace()).limit(8).forEach(f -> where.append(" at ").append(f));
             }
             throw context.diagnostics().fatal("bridge125.start", String.valueOf(mods), where.toString());
         }
