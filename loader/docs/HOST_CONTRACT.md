@@ -22,6 +22,7 @@ things for responsiveness and gives way when the host answers.
 | Its own player | health, inventory, menus, placement | movement, within the original server's checks | a placement (login, respawn, correction, teleport) the guest must echo |
 | Menus | contents and every click's result | the click's result | the host refuses the click and resends the menu |
 | Sounds | positional sounds of world code that does not run on guests | sounds of its own actions, block events and random display ticks | not applicable |
+| Mods that need a window | nothing: the host leaves them out (it has no window) | everything they do; they register no block, item, entity, recipe or packet (loader/docs/RESOLVER.md, "Mods that need a window") | not applicable |
 | Mod state | mod fields, per guest during a replay | nothing | not applicable |
 
 A guest's own code (single-player mods' block entities, neighbour updates, tick hooks) runs on its

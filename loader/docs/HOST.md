@@ -285,7 +285,9 @@ null-GL LWJGL with the real LWJGL's missing GL calls as no-ops; each run is in
   of the real LWJGL. `java loader/build/Build.java check` builds it from Lazuli's stand-ins
   (`loader/tools/nullgl`) and the pinned LWJGL: put `target/loader/dist/lazuli-loader-nullgl-0.1.0.jar`
   then `local/loader-deps/lwjgl-2.9.3.jar` first on the host's class path. The host has no OpenAL
-  either: keep sound and music at 0 in its `options.txt`.
+  either: keep sound and music at 0 in its `options.txt`. A mod that replaces or patches LWJGL's
+  `Display` cannot run on it: the pack leaves it out of the host and a player's windowed client keeps it
+  (loader/docs/RESOLVER.md, "Mods that need a window").
 - The side split is a static rule: player effects a hook makes inline, among its world work, or
   behind a branch or a game class, reach guests through the replay; a hook that also advances its
   mod's own simulation is not replayed, and its player effects stay the host's player's unless a

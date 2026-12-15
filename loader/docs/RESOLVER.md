@@ -829,6 +829,23 @@ that one class, the version class and `fabric.mod.json`, so a launch whose
 mods hold no array `at` (Gold, MangoPack, the 1.2.5 mods) runs the same
 injections as before. Moving to a later Fabric Loader is not needed for it.
 
+### Mods that need a window
+
+A dedicated host is a client with no window: its LWJGL is a null-GL one
+whose `Display` opens nothing. A mod that replaces or patches LWJGL's
+`Display` (LegacyFix patches it with javassist, Pylon swaps it for SDL through
+its own LWJGL 3, Starac ships its own `Display` over LWJGL 3) cannot run
+there, and it changes nothing the host owns: it registers no block, item,
+entity or recipe and adds no packet. **A mod that needs a window is a client
+mod: the host leaves it out and a player's windowed client keeps it.** The
+loader cannot tell such a mod from its archive, so its pack marks it (the
+Pitstop Pack's `pack.toml` key `window`, from a `# window:` line in
+`mods.list`) and the pack's host start leaves it out. A guest that runs it
+joins the host: the id tables and the plan lines a guest compares
+(`ids.same-tables`, `ids.same-plan`) name no archive by file, and such a mod
+adds no entry to them. The pack's headless test guest has no window either,
+so it runs the host's mods.
+
 ### Rule authority
 
 When two owners both answer a rule, one answer wins per block. Today the
