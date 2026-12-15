@@ -75,7 +75,7 @@ final class Logins {
         g.sendTime(world.getTime());
         player.listen(player.playerMenu);
         Payloads.joined(g);
-        host.log(g.name + " [/" + g.address + "] logged in with entity id " + player.networkId + " at ("
+        host.log(g.login.id() + " logged in with entity id " + player.networkId + " at ("
                 + player.x + ", " + EntityViews.feet(player) + ", " + player.z + ")");
     }
 
@@ -87,7 +87,7 @@ final class Logins {
         if (!LoginFeatures.asked(packet.seed, LoginFeatures.PLAN_QUERY)) {
             return false;
         }
-        g.kick(planAnswer());
+        g.end(planAnswer());
         return true;
     }
 
@@ -269,6 +269,11 @@ final class Logins {
     }
 
     void left(Guest g, String reason) {
+        if (g.player == null && !g.closed && !g.loggedOut) {
+            // the official login handler logs a connection that ended while it waited, without the reason (rule login.log)
+            host.log(g.login.lost());
+            g.loggedOut = true;
+        }
         if (g.player == null || g.loggedOut) {
             return;
         }

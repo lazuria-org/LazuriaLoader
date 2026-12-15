@@ -1,9 +1,11 @@
 package lazuli.loader.adapter.host.game;
 
 import java.net.Socket;
+import lazuli.loader.adapter.host.LoginWait;
 import lazuli.loader.adapter.host.Placement;
 import lazuli.loader.adapter.wideids.WideWire;
 import lazuli.loader.core.net.LoginFeatures;
+import lazuli.loader.spi.Severity;
 import net.minecraft.network.Connection;
 import net.minecraft.network.packet.DisconnectPacket;
 import net.minecraft.network.packet.Packet;
@@ -35,8 +37,8 @@ final class Guest {
     String leaveReason = "disconnect.quitting";
     /** Its player left the world (a kick, a lost connection): once. */
     boolean loggedOut;
-    /** Ticks the connection waited for its login; the original server kicks at 600. */
-    int loginTicks;
+    /** Its wait for a login: the ticks it waited and the name the log knows it by. */
+    final LoginWait login;
     /** online-mode: the handshake's key, and the check's answer (a login packet, or the refusal). */
     String key;
     volatile Object verdict;
@@ -76,6 +78,7 @@ final class Guest {
     Guest(Host host, Socket socket) throws java.io.IOException {
         this.host = host;
         this.address = socket.getInetAddress().getHostAddress();
+        this.login = new LoginWait(String.valueOf(socket.getRemoteSocketAddress()));
         socket.setTcpNoDelay(true);
         try {
             this.connection = new Connection(socket, "Guest connection", new GuestHandler(this));
@@ -173,7 +176,39 @@ final class Guest {
         send(packet);
     }
 
+    /**
+     * The guest's network work in the host's tick. A connection still logging in is dropped on the tick after
+     * its wait, which reads none of its packets (rule {@code login.wait}); a packet's error kicks this guest alone.
+     */
+    void tickConnection() {
+        try {
+            if (player == null && !closed && login.expired()) {
+                kick("Took too long to log in");
+            } else {
+                connection.tick();
+            }
+            host.logins.quit(this);
+            OnlineMode.poll(this);
+            if (closed && !gone && host.ticks >= closeAt) {
+                connection.close("disconnect.closed", new Object[0]);
+                connection.tick();
+            }
+        } catch (RuntimeException error) {
+            host.settings.diagnostics.log(Severity.ERROR, "guest " + name + ": " + ServerLog.stack(error));
+            kick("Internal server error");
+        }
+    }
+
+    /** Ends the connection with {@code reason}; a connection still logging in is logged as the official server logs it. */
     void kick(String reason) {
+        if (!closed && player == null) {
+            host.log(login.disconnecting(reason));
+        }
+        end(reason);
+    }
+
+    /** Ends the connection with {@code reason}, logging nothing (a launch's plan query, a Lazuli answer). */
+    void end(String reason) {
         if (closed) {
             return;
         }

@@ -555,6 +555,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostHooks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/LineEditor.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWait.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWorld.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModLocalPlayer.java",
@@ -1931,3 +1932,26 @@ file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java"
 patterns = [
     "host.logins.left(this, reason)",
 ]
+
+[responsibility.login.wait]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWait.java"
+methods = [
+    "expired",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
+]
+
+[responsibility.login.log]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWait.java"
+methods = [
+    "disconnecting",
+    "lost",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
+]
+

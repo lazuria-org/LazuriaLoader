@@ -40,7 +40,7 @@ final class GuestHandler extends PacketHandler {
             return false;
         }
         if (guest.player == null) {
-            guest.kick("Protocol error: play packet before login");
+            guest.kick("Protocol error"); // the official login handler's answer to any other packet
             return false;
         }
         return true;
@@ -56,6 +56,9 @@ final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleLogin(LoginPacket packet) {
+        if (guest.player == null && !guest.closed) {
+            guest.login.named(packet.username);
+        }
         if (guest.player == null && !guest.closed && !Logins.answeredPlan(guest, packet)
                 && OnlineMode.admit(guest, packet)) {
             guest.host.logins.login(guest, packet);
@@ -163,6 +166,10 @@ final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleDisconnect(DisconnectPacket packet) {
+        if (guest.player == null) {
+            playing(); // a quit before the login is one more packet the official login handler refuses
+            return;
+        }
         // as the official server: the packets already read this tick still run, then the leave (rule guests.quit)
         guest.quitting = true;
     }

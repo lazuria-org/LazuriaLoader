@@ -146,22 +146,9 @@ final class Host {
         }
     }
 
+    /** One guest's network work (the Gold lockstep's agent hooks this method by its name). */
     private void handle(Guest g) {
-        try {
-            g.connection.tick();
-            logins.quit(g);
-            OnlineMode.poll(g);
-            if (g.player == null && !g.closed && ++g.loginTicks >= 600) {
-                g.kick("Took too long to log in");
-            }
-            if (g.closed && !g.gone && ticks >= g.closeAt) {
-                g.connection.close("disconnect.closed", new Object[0]);
-                g.connection.tick();
-            }
-        } catch (RuntimeException error) {
-            settings.diagnostics.log(Severity.ERROR, "guest " + g.name + ": " + ServerLog.stack(error));
-            g.kick("Internal server error");
-        }
+        g.tickConnection();
     }
 
     List<Guest> playing() {

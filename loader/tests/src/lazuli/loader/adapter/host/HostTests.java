@@ -630,6 +630,35 @@ public final class HostTests {
         }
     }
 
+    /**
+     * The Gold host logged nothing for a connection that never logged in (rule login.wait). Now it is dropped on
+     * the tick after its 600 ticks, as the official login handler drops it, and both of its lines name it by the
+     * address of the socket the host accepted, with the login's name once its login packet came.
+     */
+    public static void testALoginWaitIsDroppedAndLoggedAsTheOfficialServer() throws Throwable {
+        java.net.InetAddress loopback = java.net.InetAddress.getByAddress(new byte[] {127, 0, 0, 1});
+        String address;
+        try (java.net.ServerSocket server = new java.net.ServerSocket(0, 1, loopback);
+                java.net.Socket guest = new java.net.Socket(loopback, server.getLocalPort());
+                java.net.Socket accepted = server.accept()) {
+            address = String.valueOf(accepted.getRemoteSocketAddress());
+            check(address.equals("/127.0.0.1:" + guest.getLocalPort()), "the accepted socket's address: " + address);
+        }
+        LoginWait wait = new LoginWait(address);
+        for (int tick = 1; tick <= LoginWait.TICKS; tick++) {
+            check(!wait.expired(), "tick " + tick + " still reads its packets");
+        }
+        check(wait.expired(), "the tick after its 600 drops it, reading nothing");
+        check(!wait.expired(), "it is dropped once");
+        check(wait.disconnecting("Took too long to log in").equals("Disconnecting " + address + ": Took too long to log in"),
+                wait.disconnecting("Took too long to log in"));
+        check(wait.lost().equals(address + " lost connection"), "a drop before the login packet: " + wait.lost());
+        wait.named("bob");
+        check(wait.lost().equals("bob [" + address + "] lost connection"), "after it: " + wait.lost());
+        check(wait.disconnecting("Outdated client!").equals("Disconnecting bob [" + address + "]: Outdated client!"),
+                wait.disconnecting("Outdated client!"));
+    }
+
     /** A connection whose constructor starts its reader, then has its queue replaced, as a mod's constructor code does. */
     private static final class QueueSwap {
         volatile List<Integer> queue = java.util.Collections.synchronizedList(new ArrayList<Integer>());
