@@ -150,7 +150,12 @@ final class Export {
                 try {
                     f.setAccessible(true);
                     Object v = f.get(recipe);
-                    if (Ingredients.holds(v)) {
+                    if (Ingredients.ore(v)) {
+                        for (Object cell : v instanceof Object[] ? java.util.Arrays.asList((Object[]) v) : (List<?>) v) {
+                            ItemStack st = Ingredients.oreCell(cell);
+                            out.append(st == null ? "_" : st == Ingredients.UNREAD ? "?" : stack(st)).append(' ');
+                        }
+                    } else if (Ingredients.holds(v)) {
                         for (ItemStack s : Ingredients.cells(v)) {
                             out.append(s == null ? "_" : s == Ingredients.UNREAD ? "?" : stack(s)).append(' ');
                         }

@@ -50,6 +50,37 @@ final class Ingredients {
         return out;
     }
 
+    /**
+     * Whether a field value holds Forge ore-dictionary cells (1.2.5's {@code ShapedOreRecipe} and
+     * {@code ShapelessOreRecipe}): an object array or list of stacks and stack lists (at least one cell), a list
+     * standing for any of its stacks.
+     */
+    static boolean ore(Object value) {
+        Iterable<?> cells = value instanceof Object[] && !(value instanceof ItemStack[])
+                ? java.util.Arrays.asList((Object[]) value) : value instanceof List ? (List<?>) value : null;
+        boolean any = false;
+        for (Object cell : cells == null ? java.util.Collections.emptyList() : cells) {
+            if (cell != null && !(cell instanceof ItemStack) && !(cell instanceof List)) {
+                return false;
+            }
+            any |= cell != null;
+        }
+        return any;
+    }
+
+    /** An ore-dictionary cell as a stack: the list's first stack ({@link #UNREAD} when it holds none). */
+    static ItemStack oreCell(Object cell) {
+        if (cell == null || cell instanceof ItemStack) {
+            return (ItemStack) cell;
+        }
+        for (Object o : (List<?>) cell) {
+            if (o instanceof ItemStack) {
+                return (ItemStack) o;
+            }
+        }
+        return UNREAD;
+    }
+
     private static boolean either(Object cell) {
         try {
             cell.getClass().getMethod("left");
