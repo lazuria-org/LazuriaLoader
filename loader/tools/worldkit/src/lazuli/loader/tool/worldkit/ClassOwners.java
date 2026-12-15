@@ -16,11 +16,17 @@ import lazuli.loader.spi.Archive;
  * or {@code game<FILE} when an archive replaces it. A class more than one archive ships maps to
  * {@code HOME<FILE}: its home is the largest of those archives (the first on a tie), so what the
  * class registers stays with the mod it belongs to, not with a small patch that replaces it or a
- * small mod that carries a copy of it, and the archive whose copy is loaded is named beside it. Derived archives (remapped copies, merged
+ * small mod that carries a copy of it, and the archive whose copy is loaded is named beside it. A {@code mods/}
+ * archive's class also answers under {@link #ERA125}, where the 1.2.5 bridge may have moved it. Derived archives (remapped copies, merged
  * overlays) stand for archives already counted, so they are skipped.
  */
 public final class ClassOwners {
     public static final String GAME = "game";
+    /**
+     * The package the 1.2.5 bridge moves a {@code mods/} archive's classes under when a classic mod has a class of
+     * the same name (rule {@code classes.era125-namespace}): such a class runs as {@code era125.<name>}.
+     */
+    static final String ERA125 = "era125.";
 
     private ClassOwners() {
     }
@@ -42,6 +48,9 @@ public final class ClassOwners {
             for (String entry : classes(archive)) {
                 String name = entry.substring(0, entry.length() - 6).replace('/', '.');
                 shipped.computeIfAbsent(name, k -> new ArrayList<>()).add(archive.fileName());
+                if (archive.origin() == Archive.Origin.MODS) {
+                    shipped.computeIfAbsent(ERA125 + name, k -> new ArrayList<>()).add(archive.fileName());
+                }
                 size.merge(archive.fileName(), 1, Integer::sum);
             }
         }

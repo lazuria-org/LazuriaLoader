@@ -53,6 +53,17 @@ public final class ClassOwnersTests {
         check(!owners.containsKey("Copy"), "a derived archive's own class is not listed");
     }
 
+    public static void testAMovedEra125ClassCountsForItsArchive() {
+        Archive classic = archive("buildcraft.zip", Archive.Origin.JARMODS, 0, "buildcraft.api.APIProxy", "Core");
+        Archive era = archive("forestry.jar", Archive.Origin.MODS, 0, "buildcraft.api.APIProxy", "forestry.Machine");
+        Map<String, String> owners = ClassOwners.of(Arrays.asList(classic, era), n -> false);
+        check("forestry.jar".equals(owners.get("era125.forestry.Machine")), "a moved class: "
+                + owners.get("era125.forestry.Machine"));
+        check("forestry.jar".equals(owners.get("era125.buildcraft.api.APIProxy")), "a moved copy of a classic class: "
+                + owners.get("era125.buildcraft.api.APIProxy"));
+        check(!owners.containsKey("era125.Core"), "a jar-mod's class is never moved");
+    }
+
     public static void testNestedModuleClassesCountForTheOuterArchive() throws java.io.IOException {
         java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
         try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(bytes)) {
