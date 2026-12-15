@@ -6,18 +6,19 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * One mod machine east of the spot, opened from the host's container with an empty hand, an item shift-clicked
- * into it from the guest's inventory, and the menu closed: {@code scene=forestry} (a Forestry fermenter, block
- * 205, wheat), {@code scene=deployer} (a RedPower deployer, block 150, cobblestone) or {@code scene=condenser}
- * (Thaumcraft's condenser, block 241, nothing put in), each block and item replaceable with {@code machine=} and
- * {@code put=} (0 puts nothing). Checked on the host's save: the machine stands with its block entity, and holds
- * the item put in.
+ * One mod machine east of the spot, opened from the host's container with an empty hand, an item shift-clicked into
+ * it from the guest's inventory, and the menu closed: {@code scene=forestry} (a Forestry fermenter, block 205,
+ * wheat), {@code scene=deployer} (a RedPower deployer, block 150, cobblestone), {@code scene=condenser}
+ * (Thaumcraft's condenser, block 241, nothing put in) or {@code scene=buffer} (Tube Stuff's buffer in a chest menu,
+ * block 194, cobblestone), each block and item replaceable with {@code machine=} and {@code put=} (0 puts nothing).
+ * Checked on the host's save: the machine stands with its block entity, and holds the item put in.
  */
 record Bridge125Machine(String menu, int machine, int put) implements Bridge125Scenes {
     static Bridge125Machine of(String scene, String[] args) {
-        String menu = scene.equals("forestry") ? "forestry." : scene.equals("deployer") ? "eloraam." : "thaumcraft.";
-        int machine = scene.equals("forestry") ? 205 : scene.equals("deployer") ? 150 : 241;
-        int put = scene.equals("forestry") ? 296 : scene.equals("deployer") ? 4 : 0;
+        String menu = scene.equals("forestry") ? "forestry." : scene.equals("deployer") ? "eloraam."
+                : scene.equals("buffer") ? "net.minecraft.unmapped.C_04419417" : "thaumcraft.";
+        int machine = scene.equals("forestry") ? 205 : scene.equals("deployer") ? 150 : scene.equals("buffer") ? 194 : 241;
+        int put = scene.equals("forestry") ? 296 : scene.equals("deployer") || scene.equals("buffer") ? 4 : 0;
         return new Bridge125Machine(menu, Bridge125Host.option(args, "machine", machine),
                 Bridge125Host.option(args, "put", put));
     }

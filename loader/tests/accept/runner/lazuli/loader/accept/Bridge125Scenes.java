@@ -11,7 +11,8 @@ import java.util.function.BiConsumer;
  * Chests and EnderStorage, the default), {@code machines} ({@code scene=machines}: BuildCraft and RedPower) or
  * {@code power} ({@code scene=power}: IndustrialCraft 2), {@code exchange} ({@code scene=exchange}: Equivalent
  * Exchange 2), {@code rails} ({@code scene=rails}: Railcraft), or one machine opened and used
- * ({@link Bridge125Machine}: {@code forestry}, {@code deployer}, {@code condenser}).
+ * ({@link Bridge125Machine}: {@code forestry}, {@code deployer}, {@code condenser},
+ * {@code buffer}).
  */
 interface Bridge125Scenes {
     /** The guest's script lines, at ticks from 200. */
@@ -34,7 +35,8 @@ interface Bridge125Scenes {
 
     static Bridge125Scenes of(String[] args) {
         String scene = Bridge125Host.text(args, "scene", "chests");
-        if (scene.equals("forestry") || scene.equals("deployer") || scene.equals("condenser")) {
+        if (scene.equals("forestry") || scene.equals("deployer") || scene.equals("condenser")
+                || scene.equals("buffer")) {
             return Bridge125Machine.of(scene, args);
         }
         if (scene.equals("exchange")) {
