@@ -148,21 +148,41 @@ public final class Menus {
 
     private static final Overrides BUTTON = new Overrides("m_69616359", PlayerEntity.class, int.class);
 
+    /** The channel a guest's menu button click rides to its host; no 1.2.5 mod names it. */
+    public static final String BUTTON_CHANNEL = "Lazuli125Button";
+
     /**
      * 1.2.5's {@code PlayerController.sendEnchantPacket(window, button)} ({@code clickMenuButton}): in a world of its
-     * own the player's open menu answers the click ({@code Container.enchantItem}). Beta's multiplayer has no packet
-     * for it, so on a guest the click goes nowhere.
+     * own the player's open menu answers the click ({@code Container.enchantItem}); on a guest of a Lazuli host the
+     * click goes to the host (Beta's multiplayer has no packet for it, so the host's side channel carries it), whose
+     * menu answers it for that guest and sends what changed ({@link #buttonFromGuest}).
      */
     public static void clickMenuButton(net.minecraft.client.ClientPlayerInteractionManager manager, int window,
             int button) {
         net.minecraft.client.Minecraft game = lazuli.loader.adapter.bridge125.api.ModLoader.getMinecraftInstance();
-        if (manager instanceof net.minecraft.client.MultiplayerInteractionManager || game.player == null) {
+        if (game.player == null) {
             return;
         }
-        InventoryMenu menu = game.player.menu;
+        if (manager instanceof net.minecraft.client.MultiplayerInteractionManager) {
+            lazuli.loader.adapter.bridge125.api.Channels.send(BUTTON_CHANNEL, new byte[] {(byte) window, (byte) button});
+            return;
+        }
+        press(game.player, window, button);
+    }
+
+    /** On the host: a guest's menu button click, as that guest's action; a click in another window is dropped. */
+    public static void buttonFromGuest(PlayerEntity player, byte[] data) {
+        if (data.length == 2) {
+            press(player, data[0], data[1]);
+        }
+    }
+
+    private static void press(PlayerEntity player, int window, int button) {
+        InventoryMenu menu = player.menu;
         java.lang.reflect.Method own = BUTTON.of(menu);
-        if (own != null && menu.networkId == window) {
-            Overrides.call(own, menu, game.player, button);
+        if (own != null && (byte) menu.networkId == (byte) window) {
+            Overrides.call(own, menu, player, button);
+            menu.updateListeners();
         }
     }
 }

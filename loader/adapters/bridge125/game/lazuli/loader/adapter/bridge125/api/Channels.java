@@ -37,12 +37,23 @@ public final class Channels {
     /** A mod's payload to the host; false when this client is in no Lazuli host's world. */
     public static boolean send(Packet packet) {
         Object[] payload = payload(packet);
-        Object sent = lazuli.loader.core.Hooks.fire(SEND, payload[0], payload[1]).result();
-        return Boolean.TRUE.equals(sent);
+        return send((String) payload[0], (byte[]) payload[1]);
+    }
+
+    /** A payload of the bridge's own to the host; false when this client is in no Lazuli host's world. */
+    public static boolean send(String channel, byte[] data) {
+        return Boolean.TRUE.equals(lazuli.loader.core.Hooks.fire(SEND, channel, data).result());
     }
 
     /** {@code hosting.payload}: on a guest ({@code player} null) from its host, on the host from a guest. */
     public static void received(Object connection, Object player, String channel, byte[] data) throws Exception {
+        if (channel.equals(lazuli.loader.adapter.bridge125.api.era.Menus.BUTTON_CHANNEL)) {
+            if (player instanceof net.minecraft.entity.mob.player.PlayerEntity) { // the bridge's own: a guest's click
+                lazuli.loader.adapter.bridge125.api.era.Menus.buttonFromGuest(
+                        (net.minecraft.entity.mob.player.PlayerEntity) player, data);
+            }
+            return;
+        }
         BaseMod mod = player == null ? ModLoader.channel(channel) : null;
         Method receive = mod == null ? null : receiver(mod.getClass());
         if (receive != null) {
