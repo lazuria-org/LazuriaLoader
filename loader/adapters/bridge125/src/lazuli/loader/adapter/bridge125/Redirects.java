@@ -12,6 +12,8 @@ import org.objectweb.asm.Opcodes;
 final class Redirects extends ClassVisitor {
     /** 1.2.5's network client world, {@code WorldClient}. */
     private static final String NETWORK_WORLD = "je";
+    /** Forge 1.2.5's {@code ITextureProvider}, which its {@code Block} and {@code Item} implement. */
+    private static final String TEXTURE_PROVIDER = "forge/ITextureProvider";
     private final Era125Names names;
 
     Redirects(Era125Names names, ClassVisitor next) {
@@ -79,6 +81,13 @@ final class Redirects extends ClassVisitor {
             public void visitTypeInsn(int opcode, String type) {
                 if (opcode == Opcodes.NEW) {
                     fresh.merge(type, 1, Integer::sum);
+                }
+                if ((opcode == Opcodes.INSTANCEOF || opcode == Opcodes.CHECKCAST) && type.equals(TEXTURE_PROVIDER)) {
+                    // Forge's blocks and items are texture providers, Beta's are not: a cast lets them through
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Textures", opcode
+                            == Opcodes.INSTANCEOF ? "isProvider" : "asProvider", opcode == Opcodes.INSTANCEOF
+                            ? "(Ljava/lang/Object;)Z" : "(Ljava/lang/Object;)Ljava/lang/Object;", false);
+                    return;
                 }
                 if (opcode == Opcodes.INSTANCEOF && type.equals(NETWORK_WORLD)) {
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Worlds", "networkCopy",

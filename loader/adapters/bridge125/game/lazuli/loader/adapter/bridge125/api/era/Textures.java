@@ -69,6 +69,23 @@ public final class Textures {
                 : provider.getTextureFile();
     }
 
+    /** {@code o instanceof ITextureProvider}: Forge's blocks and items are texture providers, so Beta's are too. */
+    public static boolean isProvider(Object o) {
+        return o instanceof Block || o instanceof Item
+                || o instanceof lazuli.loader.adapter.bridge125.api.forge.ITextureProvider;
+    }
+
+    /**
+     * {@code (ITextureProvider) o}: a block or item passes as one, as in Forge (Railcraft's tank cart draws its
+     * liquid's block from its file); anything else fails the cast as it would.
+     */
+    public static Object asProvider(Object o) {
+        if (o != null && !isProvider(o)) {
+            throw new ClassCastException(o.getClass().getName() + " cannot be cast to forge.ITextureProvider");
+        }
+        return o;
+    }
+
     public static String itemSuper(Item item) {
         if (item.id < Block.BY_ID.length && Block.BY_ID[item.id] != null) {
             return block(Block.BY_ID[item.id]);

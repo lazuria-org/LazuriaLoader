@@ -267,6 +267,7 @@ Redirected game members (`Era125Members`):
 | `Item.setContainerItem(item)` | the item's container set through the loader's accessor (`Menus.containerItem`): 1.2.5 allows it on a stackable item, Beta's setter refuses that |
 | `Class.getProtectionDomain()` called by a mod class | the code source of the archive the player installed, not the loader's translated copy (`CodeSources`): Forestry reads its plugins out of its own archive and skips it when it scans the mods folder |
 | Forge's `ITextureProvider.getTextureFile()` on a block or item | Forge's blocks and items are texture providers and Beta's are not: the block's or item's file, as `getTextureFile()` answers (`Textures.provided`) |
+| `o instanceof ITextureProvider`, `(ITextureProvider) o` | true for Beta's blocks and items as for Forge's, and the cast lets them through (Railcraft's tank cart draws its liquid's block from its file); anything else is no provider and fails the cast (`Textures.isProvider`, `asProvider`) |
 
 Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 
