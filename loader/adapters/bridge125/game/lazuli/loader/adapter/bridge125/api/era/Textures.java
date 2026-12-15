@@ -154,12 +154,17 @@ public final class Textures {
         }
     }
 
-    /** The receiver class's own public {@code getTextureFile()}, which only a mod class declares. */
+    /**
+     * The receiver class's own public {@code getTextureFile()}, which only a mod class declares; none when its class
+     * only names {@code ITextureProvider} and leaves the method to Forge's {@code Block} or {@code Item}.
+     */
     private static String own(Object receiver) {
         Method method = OWN.get(receiver.getClass());
         if (method == null) {
             try {
                 method = receiver.getClass().getMethod("getTextureFile");
+                // an ITextureProvider that leaves it to Forge's Block or Item, which Beta's lack: Forge's default
+                method = java.lang.reflect.Modifier.isAbstract(method.getModifiers()) ? NONE : method;
             } catch (NoSuchMethodException none) {
                 method = NONE;
             }

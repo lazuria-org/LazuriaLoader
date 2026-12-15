@@ -254,7 +254,10 @@ public final class ModLoader {
         }
     }
 
-    /** Names a block, an item or a stack in the game's language table: {@code <key>.name}. */
+    /**
+     * Names a block, an item or a stack in the game's language table: {@code <key>.name}; one without a key is
+     * {@code item.null} or {@code tile.null}, as 1.2.5 answers for it (an item that draws its own name, Extra Bees').
+     */
     public static void addName(Object instance, String name) {
         String key;
         if (instance instanceof Item) {
@@ -267,8 +270,8 @@ public final class ModLoader {
         } else {
             throw new IllegalArgumentException("1.2.5 bridge: cannot name " + instance);
         }
-        if (key == null) {
-            throw new IllegalArgumentException("1.2.5 bridge: " + instance + " has no translation key");
+        if (key == null) { // 1.2.5's unnamed item or block answers "item.null" or "tile.null", which takes the name
+            key = instance instanceof Block ? "tile.null" : "item.null";
         }
         translations().setProperty(key + ".name", name);
     }

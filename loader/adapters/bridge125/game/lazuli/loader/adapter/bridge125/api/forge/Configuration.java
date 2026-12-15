@@ -112,7 +112,9 @@ public class Configuration {
         boolean ids = Ids.shared() && (CATEGORY_ITEM.equalsIgnoreCase(category)
                 || CATEGORY_BLOCK.equalsIgnoreCase(category));
         Map<String, Property> source = categories.get(category.toLowerCase());
-        if (ids && CATEGORY_BLOCK.equalsIgnoreCase(category)) {
+        // a block category's number is a block id: shared ids, or a default past Beta's block table (Extra Bees'
+        // 4000 up), which a free Beta id takes as Forge's block id rule does
+        if (CATEGORY_BLOCK.equalsIgnoreCase(category) && (ids || fallback >= Block.BY_ID.length)) {
             return getOrCreateBlockIdProperty(key, fallback);
         }
         boolean fresh = ids && (source == null || !source.containsKey(key));
