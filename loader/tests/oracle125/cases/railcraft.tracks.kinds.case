@@ -1,0 +1,36 @@
+about each Railcraft track item (4093, damage 0 to 27) placed on the pad: the track it lays and its save data
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 60
+sample 30
+pad 16
+box 0 0 0 13 0 2
+@2 tp 7.5 0 -3.5 0 30
+@4 use 0 -1 0 1 4093:0
+@5 use 1 -1 0 1 4093:1
+@6 use 2 -1 0 1 4093:2
+@7 use 3 -1 0 1 4093:3
+@8 use 4 -1 0 1 4093:4
+@9 use 5 -1 0 1 4093:5
+@10 use 6 -1 0 1 4093:6
+@11 use 7 -1 0 1 4093:7
+@12 use 8 -1 0 1 4093:8
+@13 use 9 -1 0 1 4093:9
+@14 use 10 -1 0 1 4093:10
+@15 use 11 -1 0 1 4093:11
+@16 use 12 -1 0 1 4093:12
+@17 use 13 -1 0 1 4093:13
+@18 use 0 -1 2 1 4093:14
+@19 use 1 -1 2 1 4093:15
+@20 use 2 -1 2 1 4093:16
+@21 use 3 -1 2 1 4093:17
+@22 use 4 -1 2 1 4093:18
+@23 use 5 -1 2 1 4093:19
+@24 use 6 -1 2 1 4093:20
+@25 use 7 -1 2 1 4093:21
+@26 use 8 -1 2 1 4093:22
+@27 use 9 -1 2 1 4093:23
+@28 use 10 -1 2 1 4093:24
+@29 use 11 -1 2 1 4093:25
+@30 use 12 -1 2 1 4093:26
+@31 use 13 -1 2 1 4093:27

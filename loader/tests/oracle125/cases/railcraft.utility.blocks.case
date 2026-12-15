@@ -1,0 +1,21 @@
+about each Railcraft utility block (4094) by metadata but the energy loader and unloader (9, 10: the original crashes without IndustrialCraft 2): item and liquid loaders and unloaders, cart dispenser, coke oven and blast furnace bricks, rolling machine, feed station, water tank, rock crusher; block entity and save data over 200 ticks
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 200
+sample 50
+pad 16
+box 0 0 0 15 0 0
+@1 set 0 0 0 4094 0
+@1 set 1 0 0 4094 1
+@1 set 2 0 0 4094 2
+@1 set 3 0 0 4094 3
+@1 set 4 0 0 4094 4
+@1 set 5 0 0 4094 5
+@1 set 6 0 0 4094 6
+@1 set 7 0 0 4094 7
+@1 set 8 0 0 4094 8
+@1 set 11 0 0 4094 11
+@1 set 12 0 0 4094 12
+@1 set 13 0 0 4094 13
+@1 set 14 0 0 4094 14
+@1 set 15 0 0 4094 15

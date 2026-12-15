@@ -1,0 +1,11 @@
+about Thaumcraft's mobs spawned on the pad (wisp, smart zombie, tainted chicken, travelling trunk): what each is when it starts and lives
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 200
+sample 20
+pad 10
+box -8 0 -8 8 4 8
+@4 spawn Wisp 0.5 2 3.5
+@4 spawn SmartZombie 3.5 0 3.5
+@4 spawn TaintChicken -3.5 0 3.5
+@4 spawn TravelingTrunk 0.5 0 6.5

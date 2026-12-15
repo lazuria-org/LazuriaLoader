@@ -1,0 +1,13 @@
+about a Railcraft chest cart (the chest cart item) loaded by an item loader with cobblestone: the loader's and the cart's inventories
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 600
+sample 20
+box -1 0 -1 3 1 2
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 2 0 0 66 1
+@1 set 1 0 1 4094 0
+@2 tp 0.5 0 -2.5 0 30
+@4 use 1 0 0 1 342
+@6 put 1 0 1 0 4*64

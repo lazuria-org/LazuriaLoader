@@ -1,0 +1,39 @@
+about each Thaumcraft apparatus block (wood 241, metal 242, stone 244, fragile 243) by metadata: its block entity and save data over 200 ticks
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 200
+sample 50
+pad 16
+box 0 0 0 11 0 6
+@1 set 0 0 0 241 0
+@1 set 1 0 0 241 1
+@1 set 2 0 0 241 2
+@1 set 0 0 2 242 0
+@1 set 1 0 2 242 1
+@1 set 2 0 2 242 2
+@1 set 3 0 2 242 3
+@1 set 4 0 2 242 4
+@1 set 5 0 2 242 5
+@1 set 6 0 2 242 6
+@1 set 7 0 2 242 7
+@1 set 8 0 2 242 8
+@1 set 9 0 2 242 9
+@1 set 10 0 2 242 10
+@1 set 11 0 2 242 11
+@1 set 0 0 4 244 0
+@1 set 1 0 4 244 1
+@1 set 2 0 4 244 2
+@1 set 3 0 4 244 3
+@1 set 4 0 4 244 4
+@1 set 6 0 4 244 6
+@1 set 7 0 4 244 7
+@1 set 8 0 4 244 8
+@1 set 0 0 6 243 0
+@1 set 1 0 6 243 1
+@1 set 2 0 6 243 2
+@1 set 3 0 6 243 3
+@1 set 4 0 6 243 4
+@1 set 5 0 6 243 5
+@1 set 6 0 6 243 6
+@1 set 8 0 6 243 8
+@1 set 9 0 6 243 9
