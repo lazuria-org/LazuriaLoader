@@ -59,6 +59,8 @@ final class ForgeSites implements ClassTransform {
         // asked as a timed use ends (api/era/Players), by Beta's riding test (EntitySites) and by Beta's shears (Shears)
         {"onUsingItemTick(Laan;Lyw;I)V", "yr"}, {"shouldRiderSit()Z", "nn"}, {"isShearable(Laan;Lxd;III)Z", "pb"},
         {"onSheared(Laan;Lxd;IIII)Ljava/util/ArrayList;", "pb"},
+        // asked on a guest as its host sends a block entity's update packet (api/TileUpdates)
+        {"onDataPacket(Llg;Lait;)V", "kw"},
         // the sprite of an item in use: never asked, as nothing is in use on Beta (api/era/Players.usingItem)
         {"getIconIndex(Laan;ILyw;Laan;I)I", "yr"}};
     private final String container;

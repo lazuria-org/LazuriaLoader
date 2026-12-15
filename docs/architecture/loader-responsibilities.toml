@@ -268,6 +268,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModTextureStatic.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Mods.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/SidedProxy.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/TileUpdates.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ArmorTiers.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Armors.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Arrows.java",

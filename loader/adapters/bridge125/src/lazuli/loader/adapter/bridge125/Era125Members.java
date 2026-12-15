@@ -57,6 +57,7 @@ final class Era125Members {
         REDIRECTS.put("yr.getTextureFile()Ljava/lang/String;", "Textures.item");
         REDIRECTS.put("pb.setTextureFile(Ljava/lang/String;)V", "Textures.setBlock");
         REDIRECTS.put("yr.setTextureFile(Ljava/lang/String;)V", "Textures.setItem");
+        REDIRECTS.put("pb.isDefaultTexture Z", "Textures.defaultTexture");
         // Forge's creative inventory lists: Beta has no creative inventory, so an override is never
         // missed; a mod's own call gets Forge's defaults
         REDIRECTS.put("pb.addCreativeItems(Ljava/util/ArrayList;)V", "Creative.block");

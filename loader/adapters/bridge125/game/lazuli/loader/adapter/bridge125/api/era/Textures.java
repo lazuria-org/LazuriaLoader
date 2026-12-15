@@ -85,6 +85,22 @@ public final class Textures {
         SET.put(block, file);
     }
 
+    /** What blocks set as Forge's {@code Block.isDefaultTexture} themselves. */
+    private static final Map<Object, Boolean> DEFAULTS = new IdentityHashMap<>();
+
+    /**
+     * Forge's {@code Block.isDefaultTexture}: whether the block draws from Beta's terrain sheet, as it does until
+     * it names a file of its own, unless it set the field itself (Immibis Core's blocks).
+     */
+    public static synchronized boolean defaultTexture(Block block) {
+        Boolean set = DEFAULTS.get(block);
+        return set != null ? set : !SET.containsKey(block);
+    }
+
+    public static synchronized void defaultTexture(Block block, boolean value) {
+        DEFAULTS.put(block, value);
+    }
+
     public static void setItem(Item item, String file) {
         SET.put(item, file);
     }
