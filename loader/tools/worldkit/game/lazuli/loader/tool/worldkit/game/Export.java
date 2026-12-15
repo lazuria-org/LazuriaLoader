@@ -35,7 +35,7 @@ final class Export {
             for (int meta : k.metas) {
                 count(mods, k.owner, 1, 1);
                 rows.add(k.id + "\t" + meta + "\t" + Catalog.mod(k.owner) + "\t" + k.owner + "\t" + k.block.getClass().getName()
-                        + "\t" + k.key + "\t" + Survey.itemName(k.id, meta) + "\t" + k.material + "\t" + be + "\t"
+                        + "\t" + k.key + "\t" + (k.item < 0 ? "" : Survey.itemName(k.item, meta)) + "\t" + k.material + "\t" + be + "\t"
                         + (k.blockEntity == null ? "-" : k.blockEntity.getName()));
             }
         }

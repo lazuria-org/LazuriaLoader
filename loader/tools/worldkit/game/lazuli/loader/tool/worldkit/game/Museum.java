@@ -133,7 +133,8 @@ final class Museum {
                 v += 2;
                 at = 0;
             }
-            site.sign(lot.x(2 * at++), lot.y(1), lot.z(v), lot.signToStreet(), "id " + k.id, k.key,
+            site.sign(lot.x(2 * at++), lot.y(1), lot.z(v), lot.signToStreet(), "id " + k.id + (hasItem(k) && k.item != k.id
+                    ? " i" + k.item : ""), k.key,
                     values.size() + (hasItem(k) ? " by item" : " metas"));
             for (int value : values) {
                 if (at >= spots) {
@@ -220,7 +221,7 @@ final class Museum {
      * entity there). True when that left the block at the spot.
      */
     private boolean placedByItem(Catalog.BlockKind k, int meta, int x, int y, int z) {
-        if (site.use(x, y, z, k.id, meta, 0F, "item-place " + k.id + ":" + meta) && site.world.getBlock(x, y, z) == k.id) {
+        if (site.use(x, y, z, k.item, meta, 0F, "item-place " + k.item + ":" + meta) && site.world.getBlock(x, y, z) == k.id) {
             return true;
         }
         site.clear(x, y, z);
@@ -229,8 +230,7 @@ final class Museum {
 
     /** Whether a block is placed through its own item: it has one, and is neither liquid nor fire. */
     private static boolean hasItem(Catalog.BlockKind k) {
-        return !k.material.equals("liquid") && !k.material.equals("fire") && k.id < net.minecraft.item.Item.BY_ID.length
-                && net.minecraft.item.Item.BY_ID[k.id] != null;
+        return !k.material.equals("liquid") && !k.material.equals("fire") && k.item >= 0;
     }
 
     /**
@@ -238,7 +238,7 @@ final class Museum {
      * game can make), else the block's distinct metadata values.
      */
     private static List<Integer> variants(Catalog.BlockKind k) {
-        return hasItem(k) ? Survey.damages(net.minecraft.item.Item.BY_ID[k.id]) : k.metas;
+        return hasItem(k) ? Survey.damages(net.minecraft.item.Item.BY_ID[k.item]) : k.metas;
     }
 
     /** The layout's power source for this archive, under the machine, with its fuel. */

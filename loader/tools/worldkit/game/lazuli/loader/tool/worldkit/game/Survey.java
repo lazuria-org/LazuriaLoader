@@ -22,7 +22,8 @@ final class Survey {
     private Survey() {
     }
 
-    static List<Integer> metas(Block block) {
+    /** @param item the item that places the block, or -1 */
+    static List<Integer> metas(Block block, int item) {
         List<Integer> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (int meta = 0; meta < 16; meta++) {
@@ -32,7 +33,7 @@ final class Survey {
                 for (int side = 0; side < 6; side++) {
                     s.append(block.getSprite(side, meta)).append(',');
                 }
-                s.append(block.getDropItemMetadata(meta)).append(',').append(itemName(block.id, meta));
+                s.append(block.getDropItemMetadata(meta)).append(',').append(item < 0 ? "" : itemName(item, meta));
                 signature = s.toString();
             } catch (RuntimeException | LinkageError error) {
                 continue;

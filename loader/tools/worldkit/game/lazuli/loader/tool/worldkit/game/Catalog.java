@@ -18,6 +18,8 @@ final class Catalog {
     static final class BlockKind {
         int id;
         Block block;
+        /** The item that places the block (its own id on the game's numbering), or -1. */
+        int item = -1;
         List<Integer> metas;
         String owner;
         String material;
@@ -60,6 +62,7 @@ final class Catalog {
 
     Catalog(Attribution attribution) {
         this.attribution = attribution;
+        Map<Integer, Integer> placers = placers();
         for (int id = 1; id < Block.BY_ID.length; id++) {
             Block block = Block.BY_ID[id];
             if (block == null) {
@@ -68,7 +71,8 @@ final class Catalog {
             BlockKind k = new BlockKind();
             k.id = id;
             k.block = block;
-            k.metas = Survey.metas(block);
+            k.item = placers.getOrDefault(id, -1);
+            k.metas = Survey.metas(block, k.item);
             k.owner = attribution.ofBlock(id, block);
             k.material = Survey.material(block);
             k.blockEntity = Survey.blockEntity(block);
@@ -83,9 +87,10 @@ final class Catalog {
             ItemKind k = new ItemKind();
             k.id = id;
             k.item = item;
-            k.ofBlock = id < Block.BY_ID.length && Block.BY_ID[id] != null && (id < 256 || item instanceof BlockItem);
+            int placed = placed(id, item);
+            k.ofBlock = placed > 0;
             k.damages = Survey.damages(item);
-            k.owner = k.ofBlock ? attribution.ofBlock(id, Block.BY_ID[id]) : attribution.ofItem(id, item);
+            k.owner = k.ofBlock ? attribution.ofBlock(placed, Block.BY_ID[placed]) : attribution.ofItem(id, item);
             k.key = safeKey(item);
             items.add(k);
         }
@@ -115,6 +120,48 @@ final class Catalog {
             k.inventory = Inventory.class.isAssignableFrom(k.type);
             blockEntities.add(k);
         }
+    }
+
+    /**
+     * The block an item places: the block of its number below 256, else a block item's own block. A block item
+     * is on its block's number under the game's numbering, and on a number of its own under StationAPI's.
+     * 0 when it places none.
+     */
+    private static int placed(int id, Item item) {
+        if (id < 256) {
+            return id < Block.BY_ID.length && Block.BY_ID[id] != null ? id : 0;
+        }
+        if (!(item instanceof BlockItem)) {
+            return 0;
+        }
+        int block;
+        try {
+            block = ((Number) Access.block_item_block(item)).intValue();
+        } catch (RuntimeException | LinkageError error) {
+            block = id;
+        }
+        return block > 0 && block < Block.BY_ID.length && Block.BY_ID[block] != null ? block : 0;
+    }
+
+    /**
+     * Each block's item: the one on the block's own number when it places that block, else the first that does,
+     * else an item on the block's number that is no block item.
+     */
+    private static Map<Integer, Integer> placers() {
+        Map<Integer, Integer> out = new java.util.HashMap<>();
+        for (int id = 0; id < Item.BY_ID.length; id++) {
+            Item item = Item.BY_ID[id];
+            int block = item == null ? 0 : placed(id, item);
+            if (block > 0 && (block == id || !out.containsKey(block))) {
+                out.put(block, id);
+            }
+        }
+        for (int id = 1; id < Math.min(Block.BY_ID.length, Item.BY_ID.length); id++) {
+            if (Block.BY_ID[id] != null && Item.BY_ID[id] != null && !out.containsKey(id) && placed(id, Item.BY_ID[id]) == 0) {
+                out.put(id, id); // a mod's own item class on its block's number, which places the block in its own code
+            }
+        }
+        return out;
     }
 
     static String mod(String owner) {
