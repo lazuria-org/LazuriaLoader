@@ -23,25 +23,38 @@ final class ResolveReserved {
     private ResolveReserved() {
     }
 
-    /** Entries {@code kind, ranges, classic, reserved} for blocks and items; empty without claims. */
-    static List<String[]> entries(ResolveClaims claims) {
-        return entries(claims, true);
+    /**
+     * 1.2.5's music discs Beta lacks (chirp to 11, the items after Beta's last, cat): the 1.2.5 bridge builds them at
+     * these numbers when a 1.2.5 mod reads them, and StationAPI numbers its own items from right there.
+     */
+    static final int ERA125_DISCS_FROM = 2258;
+    static final int ERA125_DISCS_TO = 2266;
+
+    /**
+     * Entries {@code kind, ranges, classic, reserved} for blocks and items; empty without claims ({@code claims} may
+     * be null). With {@code era125} (StationAPI and the 1.2.5 bridge both installed) 1.2.5's discs are reserved too.
+     */
+    static List<String[]> entries(ResolveClaims claims, boolean era125) {
+        return entries(claims, true, era125);
     }
 
     /** The numbers a file claims, the last launch's record left out, as kind to ranges. */
     static java.util.Map<String, String> claimed(ResolveClaims claims) {
         java.util.Map<String, String> out = new java.util.TreeMap<>();
-        for (String[] e : entries(claims, false)) {
+        for (String[] e : entries(claims, false, false)) {
             out.put(e[0], e[1]);
         }
         return out;
     }
 
-    private static List<String[]> entries(ResolveClaims claims, boolean record) {
+    private static List<String[]> entries(ResolveClaims claims, boolean record, boolean era125) {
         List<String[]> out = new ArrayList<>();
         TreeSet<Integer> blocks = new TreeSet<>();
         TreeSet<Integer> items = new TreeSet<>();
-        for (ResolveClaims.Claim c : claims.claims) {
+        for (int disc = ERA125_DISCS_FROM; era125 && disc <= ERA125_DISCS_TO; disc++) {
+            items.add(disc);
+        }
+        for (ResolveClaims.Claim c : claims == null ? new ArrayList<ResolveClaims.Claim>() : claims.claims) {
             if (!record && c.source.equals(ResolveClaims.RECORD_SOURCE)) {
                 continue;
             }

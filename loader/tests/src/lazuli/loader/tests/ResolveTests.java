@@ -174,7 +174,10 @@ public final class ResolveTests {
         check(report.contains("ids item 1256 31566 31570 classic: reserved\n"), report);
     }
 
-    /** The id file a 1.2.5 archive carries as its defaults is reserved before the mod writes its own. */
+    /**
+     * The id file a 1.2.5 archive carries as its defaults is reserved before the mod writes its own, and with StationAPI
+     * installed 1.2.5's discs Beta lacks are too.
+     */
     public static void testA125ArchivesDefaultIdsAreReserved() throws Exception {
         Path game = pack(false);
         Files.createDirectories(game.resolve("mods"));
@@ -186,7 +189,7 @@ public final class ResolveTests {
             zip.write("items {\n\tbase {\n\t\tlumar.id=1000\n\t}\n}\n".getBytes(StandardCharsets.UTF_8));
         }
         String report = Resolve.plan(game, false).report("f");
-        check(report.contains("ids item 1256 classic: reserved\n") && report.endsWith("0 unresolved\n"), report);
+        check(report.contains("ids item 1256 2258-2266 classic: reserved\n") && report.endsWith("0 unresolved\n"), report);
     }
 
     /** Rule {@code ids.era125-search}: a mod's own search reads a file's numbers as taken, the record's as free. */

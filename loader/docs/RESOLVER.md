@@ -414,7 +414,11 @@ block's among the blocks and the items (a block's item has its number), an
 item's among the items, and among the numbers StationAPI gives its own blocks,
 whose block items take them (`StationReserved`, rule
 `ids.station-around-reserved`; StationAPI's fluids took RedPower 1.2.5's item
-defaults before). The block and item constructors' head (sites
+defaults before). With the 1.2.5 bridge installed too, 1.2.5's discs Beta
+lacks (items 2258 to 2266) are reserved: the bridge builds them at 1.2.5's
+numbers when a 1.2.5 mod reads them (Thaumcraft does), and StationAPI numbers
+its own items from 2258, so a first launch stopped on Better Than Modern's
+carrots and discs there (`ids.conflict item 2259`). The block and item constructors' head (sites
 `registry.block-id`, `registry.item-id`) gives a block or item StationAPI
 numbers itself the next number its registry has not handed out and the plan
 does not reserve. A reserved classic block above 255 is no conflict. Each

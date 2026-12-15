@@ -157,6 +157,7 @@ public final class Resolve {
     private void decide(Path gameDir, boolean server) throws IOException {
         ids.addAll(ResolveIds.plan(ecosystems.keySet()));
         boolean station = ecosystems.containsKey("stationapi");
+        boolean era125 = station && ecosystems.containsKey("bridge-1.2.5");
         if (!identity() && ecosystems.containsKey("classic")) {
             boolean idResolver = classOwners.containsKey("IDResolver");
             Map<String, List<String>> loaded = new TreeMap<>();
@@ -164,10 +165,12 @@ public final class Resolve {
                     .forEach(a -> loaded.computeIfAbsent(k, x -> new ArrayList<>()).add(a)));
             ResolveClaims claims = ResolveClaims.read(gameDir, idResolver, loaded);
             if (station) {
-                ids.addAll(ResolveReserved.entries(claims));
+                ids.addAll(ResolveReserved.entries(claims, era125));
                 claimed.putAll(ResolveReserved.claimed(claims));
             }
             ResolveCollisions.find(claims, idResolver, conflicts, refusals);
+        } else if (era125) {
+            ids.addAll(ResolveReserved.entries(null, true));
         }
         for (Map.Entry<String, List<String>> owned : classOwners.entrySet()) {
             List<String> owners = owned.getValue();
