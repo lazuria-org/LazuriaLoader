@@ -35,7 +35,8 @@ java -jar lazuli-loader-installer-0.1.0.jar prism --out friend.zip \
 
 The instance asks for Java 21 (Prism picks or downloads it; in MultiMC choose it under Edit, Settings, Java), keeps
 the Java options a combined pack needs in its settings, and runs on Legacy Fabric's LWJGL 2.9.4 build, whose natives
-load on Java 21 on Linux too. Players pass no options of their own. A pack with 1.2.5 mods also needs each player's
+load on Java 21 on Linux too. Its heap is 512 MB to 1.5 GB: a full-combo guest walking into new chunks keeps
+under 500 MB live. Players pass no options of their own. A pack with 1.2.5 mods also needs each player's
 own Minecraft 1.2.5 client JAR at `.minecraft/versions/1.2.5/1.2.5.jar` inside the instance.
 
 ## 2. Official Minecraft Launcher (Client)

@@ -134,7 +134,11 @@ final class PackInstance {
         return "{\"sha1\": \"" + sha1 + "\", \"size\": " + size + ", \"url\": \"" + url + "\"}";
     }
 
-    /** The instance settings: Java 21's options in the instance (MultiMC 0.7 reads no options from a patch). */
+    /**
+     * The instance settings: Java 21's options in the instance (MultiMC 0.7 reads no options from a patch), and the
+     * heap. A full-combo guest walking new chunks for twelve minutes kept 430 to 470 MB live after each full
+     * collection, with no growth in the loader's classes; 1.5 GB leaves the collector three times that.
+     */
     String instanceCfg() {
         return "[General]\n"
                 + "ConfigVersion=1.2\n"
@@ -142,7 +146,7 @@ final class PackInstance {
                 + "AutomaticJava=true\n"
                 + "OverrideMemory=true\n"
                 + "MinMemAlloc=512\n"
-                + "MaxMemAlloc=2048\n"
+                + "MaxMemAlloc=1536\n"
                 + "OverrideJavaArgs=true\n"
                 + "JvmArgs=-Dfabric.fixPackageAccess=true -Dfabric.gameVersion=b1.7.3 " + JVM_OPTIONS + "\n"
                 + "name=" + name + "\n"
