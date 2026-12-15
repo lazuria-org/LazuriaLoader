@@ -16,7 +16,8 @@ import java.util.List;
  * sample 20                 a trace every 20 ticks (and at the end)
  * pad 6                     a stone floor of radius 6 at y 99 under the origin, air up to y 115
  * box -3 -1 -3 3 3 3        the traced box, from the origin
- * seed 125                  the world's random, reseeded at the start
+ * seed 125                  the world's random, reseeded at the start and from it at the end of each tick and
+ *                           before the block entities tick
  * biome Forest              the origin stands in that biome, the nearest such column on a 16-block grid
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
@@ -106,6 +107,10 @@ public final class Scenario {
             recorder.close();
             return true;
         }
+        // the world's random starts each tick alike in both games: each draws from it its own way in between (the
+        // ground around differs, so its random block ticks do), and a mod's chance (a squeezer's mulch) would else
+        // be the games' difference, not the mod's
+        game.seed(seed ^ (tick + 1) * 0x9E3779B97F4A7C15L);
         return false;
     }
 
@@ -158,6 +163,12 @@ public final class Scenario {
         game.teleport(origin[0] + 0.5, 100.0, origin[2] - 1.5, 0.0F, 30.0F);
         game.setTime(1000L);
         game.seed(seed);
+        // and again before the block entities tick: what the game draws first in its tick (its entities, its
+        // client's effects drawn at frame rate) differs between the games and from run to run, and a machine's
+        // chance (a bee's comb, a research theory) would else be that difference, not the mod's
+        long[] tileTicks = {0L};
+        game.seedBlockEntities(origin[0], origin[1], origin[2],
+                () -> (seed + ++tileTicks[0]) * 0xC2B2AE3D27D4EB4FL);
         game.print("SCENARIO origin " + origin[0] + " " + origin[1] + " " + origin[2] + " in "
                 + game.biome(origin[0], origin[2]));
     }
@@ -222,7 +233,7 @@ public final class Scenario {
                 said.append(' ').append(game.spawn(f[2], origin[0] + Double.parseDouble(f[3]), origin[1]
                         + Double.parseDouble(f[4]), origin[2] + Double.parseDouble(f[5])));
                 break;
-            case "seed": game.seed(Long.parseLong(f[2])); break;
+            case "seed": seed = Long.parseLong(f[2]); game.seed(seed); break;
             case "time": game.setTime(Long.parseLong(f[2])); break;
             default: throw new IllegalArgumentException("case step: " + String.join(" ", f));
         }

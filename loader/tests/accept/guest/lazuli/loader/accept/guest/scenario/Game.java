@@ -94,6 +94,12 @@ public interface Game {
     /** Reseeds the world's random. */
     void seed(long seed);
 
+    /**
+     * Reseeds the world's random from {@code seeds} at each tick, first of the ticking block entities: a block
+     * entity standing at the place, ticked before any other.
+     */
+    void seedBlockEntities(int x, int y, int z, java.util.function.LongSupplier seeds);
+
     void setTime(long time);
 
     /** Plays the game's ticks this many times as fast as real time: a tick does the same, only sooner. */

@@ -251,6 +251,31 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
+    public void seedBlockEntities(int x, int y, int z, java.util.function.LongSupplier seeds) {
+        Seeder seeder = new Seeder(seeds);
+        seeder.world = mc.world;
+        seeder.x = x;
+        seeder.y = y;
+        seeder.z = z;
+        mc.world.blockEntities.add(0, seeder);
+    }
+
+    /** No block's entity: it only reseeds the world's random when the block entities tick, first of them. */
+    private static final class Seeder extends BlockEntity {
+        private final java.util.function.LongSupplier seeds;
+
+        Seeder(java.util.function.LongSupplier seeds) {
+            this.seeds = seeds;
+        }
+
+        @Override
+        public void tick() {
+            world.random.setSeed(seeds.getAsLong());
+        }
+    }
+
+    @Override
     public void setTime(long time) {
         mc.world.setTime(time);
     }
