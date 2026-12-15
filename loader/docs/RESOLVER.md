@@ -833,12 +833,11 @@ Clumps start and host. With RedPower 1.2.5 (Core and Lighting) and IC2 1.2.5
 too, a fresh host saves distinct RedPower item numbers, and a second guest sees
 the RedPower lamp a first guest placed beside the other ecosystems' blocks.
 
-Parked in the Pitstop Pack, each the same mod as one of MangoPack's or tied to
-one: Aether and Aether Expansion (both Aethers register one achievement id),
-Better World Options (it makes the game's biomes inside the block table's
-start, and MangoPack's NetherCraft Hell biome needs ModLoader started) and
-Translated Legacy (its button label code cuts BetaTweaks' title screen
-buttons). Good Clumps no longer needs parking (class ownership, above).
+Parked in the Pitstop Pack for the combo: Better World Options and Translated
+Legacy (both below). Good Clumps no longer needs parking (class ownership,
+above), and Aether and Aether Expansion no longer need it either (the same mod,
+above): in the combo the classic Aether wins and both StationAPI copies stay
+out.
 
 Built since: the Mango Tweaks grid read and a flat config file's claim, the
 read queue's lock for early stacks, the achievements screen's owner and the
@@ -858,6 +857,37 @@ alone: it never makes its `portal_hepKill` achievement, and the pack ships it
 off. The classic binders past index 255 are added with atlas sprites of their
 own numbers (no `textures.owner` line on a host or a guest); a headless guest
 does not check their pixels.
+
+Built since: the same mod and the recipe plan (both above). On a fresh full
+combo host (the default Pitstop Pack with its two Aethers, MangoPack, Iron
+Chests, EnderStorage, BuildCraft, IC2 and RedPower 1.2.5) the plan blocks
+twelve mods' extra copies (Aether, Battle Towers, Better Than Wolves,
+BuildCraft, Coral Reef, Elemental Creepers, IC2, Iron Chests, Mineshaft, Mo'
+Creatures, Nether Storage, RedPower; the classic copy wins each) and four
+mods that extend a blocked copy (Aether Expansion, Logistics Pipes, Brick
+Forgery, Harder Than Wolves), and the host logs no `classes.era125-namespace`
+line. The recipe plan settles 80 findings (19 game recipes a StationAPI mod
+replaced, the rest between mods; no furnace conflict). A guest places Colored
+Planks (Pitstop), Twilight Forest stone brick (MangoPack, 1123) and an ender
+chest (1.2.5), and crafts four sugar into Mo' Creatures' sugar lump (4032),
+the plan's choice over Haunted Sands' sugar cube; a second guest sees the
+three blocks, and both guests compute the host's recipe plan. A world from
+before the rule, holding blocked copies' blocks and entities, is refused by
+name. The StationAPI audit finds 0 failing parts (146 targets).
+
+Better World Options stays parked: its slab texture hook runs inside the
+block table's static start (`Block` → `ItemSlab` → StationAPI's failsafe
+texture → `bwo_getOldTextureSlab`), builds its world properties and with them
+the game's biomes; MangoPack's biome table makes NetherCraft's Hell biome,
+whose `mod_Nether` calls `ModLoader.AddArmor` before ModLoader has started,
+and the game stops (as it would without Lazuli). Starting ModLoader that early
+would move the game's own start for every MangoPack launch.
+
+Translated Legacy stays parked: on a combo guest its `ButtonWidget` render
+redirect cuts BetaTweaks' custom main menu labels with an unchecked
+`substring` (`Range [0, 14) out of bounds for length 10`) and the guest stops
+at its title screen; two fresh hosts with it start and host. The cut is the
+mod's own code, so the loader does not patch it.
 
 Not built yet: moving a 1.2.5 number off a classic one (today a named
 conflict), and the rule table beyond mining.
