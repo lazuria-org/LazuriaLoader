@@ -17,6 +17,27 @@ Lazuli never redistributes Mojang game binaries. You must supply your own offici
    pinned Ornithe Calamus gen2 / Fabric Loader `0.19.3` / ASM `9.10.1` libraries.
 4. Launch the instance. Notices are included in `NOTICES` and `LICENSE`.
 
+### A combined mod pack (joining a host)
+
+To join a host that runs several mod packs together (MangoPack's jar-mods, StationAPI mods, 1.2.5 mods), pack the
+host's game folder, without its world, as an instance:
+
+```sh
+java -jar lazuli-loader-installer-0.1.0.jar prism --out friend.zip \
+  --pack <game folder> --libs <folder of extra JARs> --name "<instance name>"
+```
+
+| Option | What it does |
+| --- | --- |
+| `--pack` | ships the folder as the instance's `.minecraft` (mods, jar-mods, configuration files) |
+| `--libs` | puts each JAR of the folder on the class path, shipped inside the instance |
+| `--name` | the instance's name in the launcher |
+
+The instance asks for Java 21 (Prism picks or downloads it; in MultiMC choose it under Edit, Settings, Java), keeps
+the Java options a combined pack needs in its settings, and runs on Legacy Fabric's LWJGL 2.9.4 build, whose natives
+load on Java 21 on Linux too. Players pass no options of their own. A pack with 1.2.5 mods also needs each player's
+own Minecraft 1.2.5 client JAR at `.minecraft/versions/1.2.5/1.2.5.jar` inside the instance.
+
 ## 2. Official Minecraft Launcher (Client)
 
 1. Ensure vanilla `b1.7.3` has been launched once (Historical versions enabled in Launcher settings)
