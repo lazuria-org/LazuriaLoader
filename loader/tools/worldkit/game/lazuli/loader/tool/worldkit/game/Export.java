@@ -100,13 +100,34 @@ final class Export {
         write(dir.resolve("recipes.tsv"), rows);
         rows = new ArrayList<>();
         rows.add("mod\tinput\tresult");
-        for (Map.Entry<?, ?> e : new TreeMap<Object, Object>(SmeltingManager.getInstance().getRecipes()).entrySet()) {
+        for (Map.Entry<?, ?> e : smelting()) {
+            if (!(e.getValue() instanceof ItemStack)) {
+                continue;
+            }
             ItemStack out = (ItemStack) e.getValue();
             String owner = ownerOfItem(c, out.id);
             count(mods, owner, 5, 1);
-            rows.add(Catalog.mod(owner) + "\t" + e.getKey() + "\t" + stack(out));
+            Object in = e.getKey();
+            rows.add(Catalog.mod(owner) + "\t" + (in instanceof ItemStack ? stack((ItemStack) in) : in) + "\t" + stack(out));
         }
         write(dir.resolve("smelting.tsv"), rows);
+    }
+
+    /**
+     * The smelting table's entries, number keys in order, then any other key (a mod that keys the table
+     * by stack or tag) by its text, so a key that is not comparable to a number is still listed.
+     */
+    private static List<Map.Entry<?, ?>> smelting() {
+        List<Map.Entry<?, ?>> out = new ArrayList<>(((Map<?, ?>) SmeltingManager.getInstance().getRecipes()).entrySet());
+        out.sort((a, b) -> {
+            boolean an = a.getKey() instanceof Integer;
+            boolean bn = b.getKey() instanceof Integer;
+            if (an && bn) {
+                return Integer.compare((Integer) a.getKey(), (Integer) b.getKey());
+            }
+            return an != bn ? (an ? -1 : 1) : String.valueOf(a.getKey()).compareTo(String.valueOf(b.getKey()));
+        });
+        return out;
     }
 
     static String ownerOfItem(Catalog c, int id) {
