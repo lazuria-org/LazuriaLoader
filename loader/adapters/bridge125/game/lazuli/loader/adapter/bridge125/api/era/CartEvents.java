@@ -89,7 +89,8 @@ public final class CartEvents {
 
     /**
      * Beta's speed limit (0.4): on a rail the lower of the rail's {@code getRailMaxSpeed} and the cart's
-     * {@code getMaxSpeedRail()}, else its ground or sideways air limit. Beta's 0.4 stays Beta's number.
+     * {@code getMaxSpeedRail()}, else its ground or sideways air limit. Beta's 0.4 stays Beta's number for
+     * Beta's own carts; a mod cart's limit is Forge's float (0.4F widens to 0.4000000059604645).
      */
     public static double maxSpeed(MinecartEntity cart) {
         World world = cart.world;
@@ -108,7 +109,7 @@ public final class CartEvents {
             Carts.State state = Carts.of(cart);
             limit = cart.onGround ? state.ground : state.airLateral;
         }
-        return limit == 0.4F ? 0.4 : limit;
+        return limit == 0.4F && Carts.beta(cart) ? 0.4 : limit;
     }
 
     /** Beta's rail drag: a cart's own {@code getDrag()} where it declares one, else Beta's number. */
