@@ -22,7 +22,8 @@ import java.util.stream.Stream;
  *
  * The mods a case names ({@code mods <archive file name>...}) are looked up under {@code $ORACLE125_MODS} (folders,
  * colon separated, one level of subfolders). Inputs as {@link AcceptInputs} and {@link OracleInputs} list them. With
- * {@code $ORACLE125_ORIGINAL_ONLY} set, each case plays once on the original only, for writing a case.
+ * {@code $ORACLE125_ORIGINAL_ONLY} set, each case plays once on the original only, for writing a case; with
+ * {@code $ORACLE125_RECOMPARE} set, a case whose bridge play is kept for the same build is compared again only.
  */
 public final class Oracle125 {
     /** How many times real time both games play a case: ticks do the same, sooner ({@code $ORACLE125_SPEED}). */
@@ -94,7 +95,10 @@ public final class Oracle125 {
                 original(in, oracle, caseFile, mods, traces, run);
             }
         }
-        Path bridgeTrace = bridge(in, fixtures, oracle, caseFile, mods, traces, name);
+        Path kept = oracle.home.resolve("runs/" + name + "/bridge/trace.txt");
+        boolean reuse = System.getenv("ORACLE125_RECOMPARE") != null && bridgeKey.equals(ledger.entry.getProperty(
+                "bridgeKey")) && Files.exists(kept); // the comparison changed, not what played: compare the kept trace
+        Path bridgeTrace = reuse ? kept : bridge(in, fixtures, oracle, caseFile, mods, traces, name);
         TraceCompare compare = new TraceCompare(traces.resolve("a.txt"), traces.resolve("b.txt"), bridgeTrace, caseFile);
         String verdict = compare.matches() ? "MATCH" : "DIVERGED";
         if (!compare.matches()) {

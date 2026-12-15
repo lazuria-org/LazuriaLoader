@@ -53,7 +53,8 @@ final class TraceCompare {
             Map<String, String> a = this.oracle.getOrDefault(tick, Map.of());
             Map<String, String> c = this.bridge.getOrDefault(tick, Map.of());
             for (String key : union(a.keySet(), c.keySet())) {
-                if (random.contains(key) || tolerated(key) || String.valueOf(a.get(key)).equals(String.valueOf(c.get(key)))) {
+                if (random.contains(key) || tolerated(key) || DROPPED.matcher(key).find() || era(a.get(key), c.get(key))
+                        || String.valueOf(a.get(key)).equals(String.valueOf(c.get(key)))) {
                     continue;
                 }
                 firstTick = firstTick < 0 ? tick : firstTick;
@@ -66,6 +67,20 @@ final class TraceCompare {
 
     boolean matches() {
         return differences.isEmpty() && !oracle.isEmpty() && !bridge.isEmpty();
+    }
+
+    /**
+     * Where a dropped item flies: both games throw a block's drop and a machine's spill with the world's random, which
+     * they do not share; the item and its count are compared.
+     */
+    private static final Pattern DROPPED = Pattern.compile("^E Item#\\d+ (Pos|Motion|Rotation|Age|OnGround|FallDistance)");
+
+    /**
+     * A vanilla difference between the eras themselves, not the bridge's: 1.2.5's chest keeps its facing in its
+     * metadata, Beta's keeps none, so a chest compares by its block alone.
+     */
+    private static boolean era(String original, String bridge) {
+        return original != null && bridge != null && original.startsWith("tile.chest:") && bridge.startsWith("tile.chest:");
     }
 
     private boolean tolerated(String key) {

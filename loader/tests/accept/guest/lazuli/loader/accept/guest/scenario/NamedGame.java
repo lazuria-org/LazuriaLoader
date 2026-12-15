@@ -8,7 +8,6 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.Entity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -79,7 +78,7 @@ public final class NamedGame implements Game {
         return bytes(data);
     }
 
-    private static byte[] bytes(NbtCompound data) {
+    static byte[] bytes(NbtCompound data) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try {
             NbtElement.serialize(data, new DataOutputStream(out));
@@ -174,39 +173,7 @@ public final class NamedGame implements Game {
 
     @Override
     public boolean button(int id) {
-        if (mc.screen == null) {
-            return false;
-        }
-        try {
-            for (java.lang.reflect.Field field : net.minecraft.client.gui.screen.Screen.class.getDeclaredFields()) {
-                if (field.getType() == List.class) {
-                    field.setAccessible(true);
-                    for (Object o : (List<?>) field.get(mc.screen)) {
-                        if (o instanceof ButtonWidget && ((ButtonWidget) o).id == id) {
-                            return press((ButtonWidget) o);
-                        }
-                    }
-                }
-            }
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException(error);
-        }
-        return false;
-    }
-
-    /** The screen's own button handler, which 1.2.5 keeps protected: the nearest class of the screen that has one. */
-    private boolean press(ButtonWidget button) throws ReflectiveOperationException {
-        for (Class<?> type = mc.screen.getClass(); type != null; type = type.getSuperclass()) {
-            for (java.lang.reflect.Method method : type.getDeclaredMethods()) {
-                if (method.getParameterTypes().length == 1 && method.getParameterTypes()[0] == ButtonWidget.class
-                        && method.getReturnType() == void.class) {
-                    method.setAccessible(true);
-                    method.invoke(mc.screen, button);
-                    return true;
-                }
-            }
-        }
-        return false;
+        return NamedScreens.button(mc, id);
     }
 
     @Override
@@ -242,39 +209,22 @@ public final class NamedGame implements Game {
 
     @Override
     public List<byte[]> entities(int x0, int y0, int z0, int x1, int y1, int z1) {
-        List<byte[]> out = new ArrayList<byte[]>();
-        for (Object o : mc.world.entities) {
-            Entity e = (Entity) o;
-            if (e != mc.player && e.x >= x0 && e.x < x1 && e.y >= y0 && e.y < y1 && e.z >= z0 && e.z < z1) {
-                NbtCompound data = new NbtCompound();
-                if (!e.writeNbt(data)) {
-                    data.putString("id", e.getClass().getName());
-                    e.writeNbtWithoutId(data);
-                }
-                out.add(bytes(data));
-            }
-        }
-        return out;
+        return NamedEntities.within(mc, x0, y0, z0, x1, y1, z1);
+    }
+
+    @Override
+    public void drop(double x, double y, double z, int[] stack) {
+        NamedEntities.drop(mc, x, y, z, stack(stack));
+    }
+
+    @Override
+    public boolean spawn(String id, double x, double y, double z) {
+        return NamedEntities.spawn(mc, id, x, y, z);
     }
 
     @Override
     public boolean push(double x, double y, double z, double vx, double vy, double vz) {
-        Entity nearest = null;
-        for (Object o : mc.world.entities) {
-            Entity e = (Entity) o;
-            double d = (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y) + (e.z - z) * (e.z - z);
-            if (e != mc.player && d < 9.0 && (nearest == null || d < (nearest.x - x) * (nearest.x - x)
-                    + (nearest.y - y) * (nearest.y - y) + (nearest.z - z) * (nearest.z - z))) {
-                nearest = e;
-            }
-        }
-        if (nearest == null) {
-            return false;
-        }
-        nearest.velocityX += vx;
-        nearest.velocityY += vy;
-        nearest.velocityZ += vz;
-        return true;
+        return NamedEntities.push(mc, x, y, z, vx, vy, vz);
     }
 
     @Override

@@ -21,7 +21,7 @@ import java.util.List;
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
  * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, hold, use, useitem, mine, put, give, cursor, click,
- *                           close, button, push, seed, time
+ *                           close, button, drop, spawn, push, seed, time
  * </pre>
  *
  * The origin is the player's column at the start, at y 100; each place is counted from it. An item is
@@ -198,6 +198,14 @@ public final class Scenario {
                 said.append(' ').append(game.push(origin[0] + Double.parseDouble(f[2]), origin[1] + Double.parseDouble(f[3]),
                         origin[2] + Double.parseDouble(f[4]), Double.parseDouble(f[5]), Double.parseDouble(f[6]),
                         Double.parseDouble(f[7])));
+                break;
+            case "drop":
+                game.drop(origin[0] + Double.parseDouble(f[2]), origin[1] + Double.parseDouble(f[3]),
+                        origin[2] + Double.parseDouble(f[4]), stack(f[5]));
+                break;
+            case "spawn":
+                said.append(' ').append(game.spawn(f[2], origin[0] + Double.parseDouble(f[3]), origin[1]
+                        + Double.parseDouble(f[4]), origin[2] + Double.parseDouble(f[5])));
                 break;
             case "seed": game.seed(Long.parseLong(f[2])); break;
             case "time": game.setTime(Long.parseLong(f[2])); break;

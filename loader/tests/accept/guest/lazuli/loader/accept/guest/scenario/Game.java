@@ -73,6 +73,12 @@ public interface Game {
     /** Each entity but the player within the box: its save data as NBT bytes (with its type id). */
     List<byte[]> entities(int x0, int y0, int z0, int x1, int y1, int z1);
 
+    /** Drops the stack as an item entity at the place, standing still (an item thrown into a crucible). */
+    void drop(double x, double y, double z, int[] stack);
+
+    /** Spawns the entity of that save id at the place; false when the game has no such entity. */
+    boolean spawn(String id, double x, double y, double z);
+
     /** Pushes the entity nearest the place (within 3 blocks) by that velocity; false when none is there. */
     boolean push(double x, double y, double z, double vx, double vy, double vz);
 
