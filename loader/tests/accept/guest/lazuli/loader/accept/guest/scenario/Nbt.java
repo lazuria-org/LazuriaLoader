@@ -11,8 +11,8 @@ import java.util.TreeMap;
 /**
  * Save data as the trace writes it: NBT bytes (the format both games share; 1.2.5 adds the int array) flattened to
  * one {@code path=value} line per leaf, keys sorted, values typed ({@code 8b}, {@code 3s}, {@code 1.5f}, ...). What
- * differs between the two games only by where the scene stands is made relative: a block entity's {@code x}, {@code y},
- * {@code z} and an entity's {@code Pos} count from the scenario's origin, and an item stack's id (a compound with
+ * differs between the two games only by where the scene stands is made relative: an integer or double named {@code x},
+ * {@code y} or {@code z} at any depth and an entity's {@code Pos} count from the scenario's origin, and an item stack's id (a compound with
  * {@code id}, {@code Count} and {@code Damage}) is written as the item's translation key.
  */
 final class Nbt {
@@ -100,9 +100,8 @@ final class Nbt {
                 Object v = entry.getValue();
                 if (stack && entry.getKey().equals("id")) {
                     v = "\"" + game.itemName(number(v), number(compound.get("Damage"))) + "\"";
-                } else if (top && v instanceof String && ((String) v).endsWith("i")) {
-                    int axis = "xyz".indexOf(entry.getKey());
-                    v = axis >= 0 && entry.getKey().length() == 1 ? "~" + (number(v) - origin[axis]) + "i" : v;
+                } else if (v instanceof String && entry.getKey().length() == 1 && "xyz".contains(entry.getKey())) {
+                    v = place((String) v, "xyz".indexOf(entry.getKey()));
                 } else if (top && entry.getKey().equals("Pos") && v instanceof List) {
                     v = relative((List<Object>) v);
                 }
@@ -119,6 +118,18 @@ final class Nbt {
         } else {
             out.put(path, String.valueOf(value));
         }
+    }
+
+    /** A coordinate named {@code x}, {@code y} or {@code z} at any depth (a pipe's travelling items' places). */
+    private String place(String v, int axis) {
+        if (v.endsWith("i")) {
+            return "~" + (number(v) - origin[axis]) + "i";
+        }
+        if (v.endsWith("d")) {
+            return String.format(java.util.Locale.ROOT, "~%.4fd", Double.parseDouble(v.substring(0, v.length() - 1))
+                    - origin[axis]);
+        }
+        return v;
     }
 
     private List<Object> relative(List<Object> pos) {

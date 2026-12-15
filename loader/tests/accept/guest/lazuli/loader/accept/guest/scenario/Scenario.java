@@ -21,7 +21,7 @@ import java.util.List;
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
  * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, hold, use, useitem, mine, put, give, cursor, click,
- *                           close, push, seed, time
+ *                           close, button, push, seed, time
  * </pre>
  *
  * The origin is the player's column at the start, at y 100; each place is counted from it. An item is
@@ -76,6 +76,7 @@ public final class Scenario {
     public boolean tick() {
         if (++tick == -40) {
             locate();
+            game.speed(Float.parseFloat(System.getProperty("scenario.speed", "1")));
         }
         if (tick < 0) {
             game.teleport(origin[0] + 0.5, 100.0, origin[2] - 1.5, 0.0F, 30.0F);
@@ -192,6 +193,7 @@ public final class Scenario {
             case "cursor": game.cursor(stack(f[2])); break;
             case "click": game.click(Integer.parseInt(f[2]), Integer.parseInt(f[3]), f.length > 4 && f[4].equals("1")); break;
             case "close": game.closeScreen(); break;
+            case "button": said.append(' ').append(game.button(Integer.parseInt(f[2]))); break;
             case "push":
                 said.append(' ').append(game.push(origin[0] + Double.parseDouble(f[2]), origin[1] + Double.parseDouble(f[3]),
                         origin[2] + Double.parseDouble(f[4]), Double.parseDouble(f[5]), Double.parseDouble(f[6]),

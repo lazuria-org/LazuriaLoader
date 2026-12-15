@@ -32,6 +32,8 @@ final class OracleInputs {
     final Path home;
     final Path game;
     final Path driver;
+    /** The hash of the driver's sources as this run built them ({@link CaseLedger#sources}). */
+    final String sources;
     final Properties pins = new Properties();
 
     OracleInputs(AcceptInputs in) throws Exception {
@@ -59,6 +61,7 @@ final class OracleInputs {
             remap(in, "clientOfficial", "named", game, named, game);
         }
         driver = home.resolve("driver/driver.jar");
+        sources = CaseLedger.sources(in.root);
         Path classes = home.resolve("driver/classes");
         MixedHost.delete(home.resolve("driver"));
         Files.createDirectories(classes);
@@ -128,7 +131,7 @@ final class OracleInputs {
         List<String> command = new ArrayList<>(List.of(in.java8.toString(), "-Xmx1g", "-Djava.awt.headless=true",
                 "-Duser.home=" + dir, "-Dhttp.proxyHost=127.0.0.1", "-Dhttp.proxyPort=9",
                 "-Djava.library.path=" + home.resolve(pins.getProperty("natives.dir")),
-                "-Doracle.case=" + caseFile, "-Doracle.trace=" + trace, "-cp",
+                "-Dscenario.speed=" + Oracle125.SPEED, "-Doracle.case=" + caseFile, "-Doracle.trace=" + trace, "-cp",
                 classPath.stream().map(Path::toString).collect(Collectors.joining(java.io.File.pathSeparator)),
                 "lazuli.loader.oracle125.OracleClient"));
         ProcessBuilder builder = new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true)

@@ -50,10 +50,21 @@ final class CaseLedger {
         }
     }
 
-    /** The oracle's key: the case, the driver's sources, the mods and the descriptor. */
-    static String oracleKey(Path root, Path caseFile, List<Path> mods, Path pins) throws IOException {
+    /** The oracle's key: the case, the driver's sources (as built, {@link #sources}), the mods and the descriptor. */
+    static String oracleKey(String sources, Path caseFile, List<Path> mods, Path pins) throws IOException {
         MessageDigest digest = digest();
         digest.update(Files.readAllBytes(caseFile));
+        digest.update(sources.getBytes());
+        for (Path mod : mods) {
+            digest.update(AcceptInputs.sha256(mod).getBytes());
+        }
+        digest.update(Files.readAllBytes(pins));
+        return HexFormat.of().formatHex(digest.digest());
+    }
+
+    /** The hash of the driver's sources, taken once as the run builds the driver: a later edit is the next run's. */
+    static String sources(Path root) throws IOException {
+        MessageDigest digest = digest();
         for (String dir : List.of("loader/tests/accept/guest/lazuli/loader/accept/guest/scenario",
                 "loader/tests/oracle125/driver")) {
             try (Stream<Path> walk = Files.walk(root.resolve(dir))) {
@@ -62,19 +73,15 @@ final class CaseLedger {
                 }
             }
         }
-        for (Path mod : mods) {
-            digest.update(AcceptInputs.sha256(mod).getBytes());
-        }
-        digest.update(Files.readAllBytes(pins));
         return HexFormat.of().formatHex(digest.digest());
     }
 
-    /** The bridge's key: the oracle's, the loader build and the guest driver's sources. */
-    static String bridgeKey(String oracleKey, Path root, Path loaderJar) throws IOException {
+    /** The bridge's key: the oracle's, the loader build and the guest driver as built. */
+    static String bridgeKey(String oracleKey, Path loaderJar, Path guestDriver) throws IOException {
         MessageDigest digest = digest();
         digest.update(oracleKey.getBytes());
         digest.update(AcceptInputs.sha256(loaderJar).getBytes());
-        digest.update(Files.readAllBytes(root.resolve("loader/tests/accept/guest/lazuli/loader/accept/guest/AcceptGuest.java")));
+        digest.update(AcceptInputs.sha256(guestDriver).getBytes());
         return HexFormat.of().formatHex(digest.digest());
     }
 

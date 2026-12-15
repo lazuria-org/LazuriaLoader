@@ -56,6 +56,9 @@ public interface Game {
 
     void closeScreen();
 
+    /** Presses the open screen's button of that id, as a click on it does; false when it has none. */
+    boolean button(int id);
+
     /** The open screen's class, or null. */
     String screen();
 
@@ -80,6 +83,9 @@ public interface Game {
     void seed(long seed);
 
     void setTime(long time);
+
+    /** Plays the game's ticks this many times as fast as real time: a tick does the same, only sooner. */
+    void speed(float times);
 
     void print(String line);
 }

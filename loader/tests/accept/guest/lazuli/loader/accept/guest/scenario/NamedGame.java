@@ -8,6 +8,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.Entity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -172,6 +173,43 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public boolean button(int id) {
+        if (mc.screen == null) {
+            return false;
+        }
+        try {
+            for (java.lang.reflect.Field field : net.minecraft.client.gui.screen.Screen.class.getDeclaredFields()) {
+                if (field.getType() == List.class) {
+                    field.setAccessible(true);
+                    for (Object o : (List<?>) field.get(mc.screen)) {
+                        if (o instanceof ButtonWidget && ((ButtonWidget) o).id == id) {
+                            return press((ButtonWidget) o);
+                        }
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+        return false;
+    }
+
+    /** The screen's own button handler, which 1.2.5 keeps protected: the nearest class of the screen that has one. */
+    private boolean press(ButtonWidget button) throws ReflectiveOperationException {
+        for (Class<?> type = mc.screen.getClass(); type != null; type = type.getSuperclass()) {
+            for (java.lang.reflect.Method method : type.getDeclaredMethods()) {
+                if (method.getParameterTypes().length == 1 && method.getParameterTypes()[0] == ButtonWidget.class
+                        && method.getReturnType() == void.class) {
+                    method.setAccessible(true);
+                    method.invoke(mc.screen, button);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
     public String screen() {
         return mc.screen == null ? null : mc.screen.getClass().getName();
     }
@@ -255,6 +293,20 @@ public final class NamedGame implements Game {
     @Override
     public void setTime(long time) {
         mc.world.setTime(time);
+    }
+
+    @Override
+    public void speed(float times) {
+        for (java.lang.reflect.Field field : Minecraft.class.getDeclaredFields()) {
+            if (field.getType() == net.minecraft.client.TickTimer.class) {
+                field.setAccessible(true);
+                try {
+                    ((net.minecraft.client.TickTimer) field.get(mc)).tpsScale = times;
+                } catch (IllegalAccessException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+        }
     }
 
     @Override

@@ -21,14 +21,20 @@ import java.util.stream.Stream;
  * </pre>
  *
  * The mods a case names ({@code mods <archive file name>...}) are looked up under {@code $ORACLE125_MODS} (folders,
- * colon separated, one level of subfolders). Inputs as {@link AcceptInputs} and {@link OracleInputs} list them.
+ * colon separated, one level of subfolders). Inputs as {@link AcceptInputs} and {@link OracleInputs} list them. With
+ * {@code $ORACLE125_ORIGINAL_ONLY} set, each case plays once on the original only, for writing a case.
  */
 public final class Oracle125 {
+    /** How many times real time both games play a case: ticks do the same, sooner ({@code $ORACLE125_SPEED}). */
+    static final String SPEED = AcceptInputs.env("ORACLE125_SPEED", "5");
+
     private Oracle125() {
     }
 
     public static void main(Path root, String[] args) throws Exception {
         AcceptInputs in = new AcceptInputs(root);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> ProcessHandle.current().descendants() // a stopped run
+                .forEach(ProcessHandle::destroyForcibly))); // leaves no game of its own behind
         OracleInputs oracle = new OracleInputs(in);
         FixtureBuild fixtures = new FixtureBuild(in, oracle.home.resolve("fixtures"));
         boolean force = List.of(args).contains("--force");
@@ -49,7 +55,13 @@ public final class Oracle125 {
         int matched = 0;
         List<String> summary = new ArrayList<>();
         for (Path caseFile : cases) {
-            String verdict = play(in, oracle, fixtures, caseFile, force);
+            String verdict;
+            try {
+                verdict = play(in, oracle, fixtures, caseFile, force);
+            } catch (IllegalStateException failed) { // the case could not play to its end: named, the next one plays
+                verdict = "FAILED";
+                System.out.println("oracle125: " + caseFile.getFileName() + " FAILED: " + failed.getMessage());
+            }
             matched += verdict.equals("MATCH") ? 1 : 0;
             summary.add(verdict + " " + caseFile.getFileName());
         }
@@ -61,15 +73,22 @@ public final class Oracle125 {
             boolean force) throws Exception {
         String name = caseFile.getFileName().toString().replace(".case", "");
         List<Path> mods = mods(caseFile);
-        String oracleKey = CaseLedger.oracleKey(in.root, caseFile, mods, oracle.home.resolve("pins.properties"));
-        String bridgeKey = CaseLedger.bridgeKey(oracleKey, in.root, in.loader.resolve(
-                "dist/lazuli-loader-b1.7.3-client-0.1.0.jar"));
+        String oracleKey = CaseLedger.oracleKey(oracle.sources, caseFile, mods, oracle.home.resolve("pins.properties"));
+        String bridgeKey = CaseLedger.bridgeKey(oracleKey, in.loader.resolve("dist/lazuli-loader-b1.7.3-client-0.1.0.jar"),
+                fixtures.guestDriver);
         CaseLedger ledger = new CaseLedger(oracle.home, name);
         if (!force && ledger.holds(bridgeKey)) {
             System.out.println("oracle125: " + name + " still matches (ledger)");
             return "MATCH";
         }
         Path traces = oracle.home.resolve("traces/" + name + "/" + oracleKey.substring(0, 16));
+        if (System.getenv("ORACLE125_ORIGINAL_ONLY") != null) { // writing a case: the original's trace alone, once
+            if (!Files.exists(traces.resolve("a.txt"))) {
+                original(in, oracle, caseFile, mods, traces, "a");
+            }
+            System.out.println("oracle125: " + name + " original trace " + traces.resolve("a.txt"));
+            return "ORIGINAL";
+        }
         for (String run : List.of("a", "b")) {
             if (!Files.exists(traces.resolve(run + ".txt"))) {
                 original(in, oracle, caseFile, mods, traces, run);
@@ -141,7 +160,8 @@ public final class Oracle125 {
         client.writeFile("options.txt", "music:0.0\nsound:0.0\ndifficulty:0\n");
         Path trace = dir.resolve("trace.txt");
         List<String> properties = List.of("-Daccept.world=oracle", "-Daccept.seed=125", "-Daccept.ticks=1000000",
-                "-Daccept.player=Solo", "-Daccept.scenario=" + caseFile, "-Daccept.trace=" + trace,
+                "-Daccept.player=Solo", "-Dscenario.speed=" + SPEED, "-Daccept.scenario=" + caseFile,
+                "-Daccept.trace=" + trace,
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary,
                 "-Dlazuli.loader.bridge125.client-jar=" + oracle.home.resolve(oracle.pins.getProperty("minecraft.file")),
