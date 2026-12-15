@@ -534,7 +534,7 @@ crash later.** At registration:
   cauldrons. With several ecosystems the bridge copies the tables before each
   such block or item is built; one built over another mod's gives the number
   back and takes the number `config/bridge-1.2.5.cfg` gave it before, else
-  the highest free one, saved there as `minecraft-1.2.5.<kind>.<asked>`
+  the highest free one, saved there as `minecraft125.<kind>.<asked>` (Forge keys are letters, digits and dots)
   (`Displaced`, rule `ids.era125-vanilla`). A new item property whose default
   a game item holds keeps the default, as alone: the number is no item's
   (Extra Bees keeps its first bee species, 65, among its item ids; moved to
