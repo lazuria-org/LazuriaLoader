@@ -107,7 +107,8 @@ final class Nbt {
                 } else if (v instanceof String && axis(entry.getKey()) >= 0
                         && (entry.getKey().length() == 1 || !v.equals("0i"))) { // a mod's 0: no place set
                     v = place((String) v, axis(entry.getKey()));
-                } else if (top && entry.getKey().equals("Pos") && v instanceof List) {
+                } else if (entry.getKey().equals("Pos") && v instanceof List && ((List<Object>) v).size() == 3
+                        && String.valueOf(((List<Object>) v).get(0)).endsWith("d")) { // an entity's, or a mod's part's
                     v = relative((List<Object>) v);
                 }
                 walk(key, v, out, false);
@@ -125,19 +126,23 @@ final class Nbt {
         }
     }
 
-    /** A coordinate named {@code x}, {@code y} or {@code z} at any depth (a pipe's travelling items' places). */
     /**
      * The axis a key names a place on ({@code x}; a mod's {@code xMin}, {@code targetX}, {@code XPosition},
-     * {@code xCoord}), or -1: a place is written from the scenario's origin, which each game finds anew.
+     * {@code xCoord}, {@code headPosX}), or -1, at any depth: a place is written from the scenario's origin, which
+     * each game finds anew.
      */
     static int axis(String key) {
         java.util.regex.Matcher m = PLACE.matcher(key);
-        return !m.matches() ? -1 : "xyz".indexOf(Character.toLowerCase((m.group(1) != null ? m.group(1)
-                : m.group(2) != null ? m.group(2) : m.group(3)).charAt(0)));
+        if (!m.matches()) {
+            return -1;
+        }
+        String letter = m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3) != null
+                ? m.group(3) : m.group(4);
+        return "xyz".indexOf(Character.toLowerCase(letter.charAt(0)));
     }
 
     private static final java.util.regex.Pattern PLACE = java.util.regex.Pattern.compile(
-            "([xyz])(?:Min|Max|Coord)?|target([XYZ])|([XYZ])Position");
+            "([xyz])(?:Min|Max|Coord)?|target([XYZ])|([XYZ])Position|(?:head)?Pos([XYZ])");
 
     private String place(String v, int axis) {
         if (v.endsWith("i")) {
