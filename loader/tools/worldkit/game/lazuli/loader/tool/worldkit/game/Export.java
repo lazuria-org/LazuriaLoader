@@ -152,7 +152,7 @@ final class Export {
                     Object v = f.get(recipe);
                     if (Ingredients.holds(v)) {
                         for (ItemStack s : Ingredients.cells(v)) {
-                            out.append(s == null ? "_" : stack(s)).append(' ');
+                            out.append(s == null ? "_" : s == Ingredients.UNREAD ? "?" : stack(s)).append(' ');
                         }
                     } else if (v instanceof ItemStack[]) {
                         for (ItemStack s : (ItemStack[]) v) {

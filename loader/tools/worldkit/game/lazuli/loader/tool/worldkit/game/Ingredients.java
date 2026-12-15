@@ -13,11 +13,14 @@ import net.minecraft.item.ItemStack;
  * A recipe's ingredient cells when they are not plain stacks. StationAPI's recipes keep each cell as an
  * either-a-tag-or-a-stack value: the stack side reads as that stack, the tag side as the first item (lowest
  * number) whose registry entry is in the tag. Read through reflection, by method name: the kit does not
- * link against StationAPI. A value of any other kind reads as {@code null}, an empty cell.
+ * link against StationAPI. A value of any other kind reads as {@code null}, an empty cell; a tag no item is
+ * found in reads as {@link #UNREAD}, so a reader never takes the cell for an empty one.
  */
 final class Ingredients {
     private static final Map<Object, ItemStack> TAGS = new HashMap<>();
     private static final Map<Class<?>, Method> IS_IN = new HashMap<>();
+    /** A tag cell whose items were not found. */
+    static final ItemStack UNREAD = new ItemStack(0, 0, 0);
 
     private Ingredients() {
     }
@@ -66,7 +69,7 @@ final class Ingredients {
             Object tag = side(cell, "left");
             return tag == null ? null : TAGS.computeIfAbsent(tag, Ingredients::first);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
-            return null;
+            return UNREAD;
         }
     }
 
@@ -86,7 +89,7 @@ final class Ingredients {
         return null;
     }
 
-    /** The lowest-numbered item whose registry entry is in the tag, or {@code null}. */
+    /** The lowest-numbered item whose registry entry is in the tag, or {@link #UNREAD}; an item without one is passed. */
     private static ItemStack first(Object tag) {
         for (Item item : Item.BY_ID) {
             if (item == null) {
@@ -99,9 +102,9 @@ final class Ingredients {
                     return new ItemStack(item.id, 1, 0);
                 }
             } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
-                return null; // no registry entries: not a tag this kit can read
+                // an item outside the registry (a mod's, by id): not in any tag
             }
         }
-        return null;
+        return UNREAD;
     }
 }
