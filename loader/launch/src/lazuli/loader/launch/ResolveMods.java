@@ -80,6 +80,7 @@ public final class ResolveMods {
     /** The rule's outcome for the installed archives. */
     static ResolveMods find(Path gameDir, List<String> jarMods, ResolvePrefs prefs) throws IOException {
         ResolveMods out = new ResolveMods();
+        ResolveHeld.forget();
         for (String archive : jarMods) {
             out.files.add(ResolveModFiles.read(gameDir, archive, "classic"));
         }
@@ -127,6 +128,9 @@ public final class ResolveMods {
             }
         }
         ResolveExtenders.blockExtenders(gameDir, out);
+        List<String> copies = new ArrayList<>();
+        groups.values().forEach(g -> g.forEach(f -> copies.add(f.archive)));
+        ResolveDependents.refuseHeldDependents(gameDir, out, copies);
         for (Map.Entry<String, List<ResolveModFiles>> g : unsettled.entrySet()) {
             ResolveChoices.refuseUnsettled(gameDir, out, g.getKey(), g.getValue());
         }

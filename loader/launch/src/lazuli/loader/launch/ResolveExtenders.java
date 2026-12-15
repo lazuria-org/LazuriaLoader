@@ -12,7 +12,9 @@ import java.util.Set;
  * each by its evidence: a Fabric mod that requires a blocked mod's id ({@code depends}), or with a class that
  * extends or implements a class only the blocked archives define; a classic or 1.2.5 archive whose mod class, or a
  * tenth of its classes, does; a classic archive with no mod class of its own whose named classes all
- * belong to the blocked copy (a patch of it). Repeated until nothing more is blocked.
+ * belong to the blocked copy (a patch of it); a classic or 1.2.5 archive whose started code names a class only the
+ * blocked archives define out of an {@code isModLoaded} guard or a linkage catch ({@link ResolveRefs}). Repeated
+ * until nothing more is blocked.
  */
 final class ResolveExtenders {
     private ResolveExtenders() {
@@ -63,8 +65,8 @@ final class ResolveExtenders {
     private static List<String> blockedBy(ResolveModFiles file, String reason, ResolveMods mods) {
         List<String> out = new java.util.ArrayList<>();
         String id = reason.startsWith("requires ") ? reason.substring(9) : null;
-        String type = reason.contains("extends ") ? reason.replaceAll("^.*extends (\\S+) of .*$", "$1")
-                .replace('.', '/') : null;
+        String type = reason.contains("extends ") || reason.startsWith("references ")
+                ? reason.replaceAll("^.*(?:extends|references) (\\S+) of .*$", "$1").replace('.', '/') : null;
         String patched = reason.startsWith("patches ") ? reason.substring(8) : null;
         for (ResolveModFiles other : mods.files) {
             boolean named = id != null ? id.equals(other.fabricId) : type != null ? other.classes.contains(type)
@@ -142,7 +144,7 @@ final class ResolveExtenders {
             }
         }
         if (example == null) {
-            return null;
+            return references(gameDir, file, only, blocked, mods);
         }
         String owner = null;
         for (ResolveModFiles other : blocked) {
@@ -159,9 +161,41 @@ final class ResolveExtenders {
             if (mods.findings.stream().noneMatch(f -> f[4].equals(soft[4]))) {
                 mods.findings.add(soft);
             }
-            return null;
+            return references(gameDir, file, only, blocked, mods);
         }
         return reason;
+    }
+
+    /**
+     * {@code references <class> of <mod> from <class>} when a class the archive's start reaches names a class only
+     * the blocked archives define out of any guard ({@link ResolveRefs}); the guarded ones are logged, and kept.
+     */
+    private static String references(Path gameDir, ResolveModFiles file, Set<String> only, List<ResolveModFiles> blocked,
+            ResolveMods mods) throws IOException {
+        if (ResolveMods.family(file.ecosystem).equals("stationapi")) {
+            return null; // a Fabric mod names what it needs in its depends
+        }
+        ResolveRefs.Found found = file.references.get(only);
+        if (found == null) {
+            found = ResolveRefs.hardReference(gameDir, file, only);
+            file.references.put(new HashSet<>(only), found);
+        }
+        String[] hard = found.hard;
+        String to = hard != null ? hard[1] : found.soft.isEmpty() ? null : found.soft.first().split(" ")[0];
+        String owner = null;
+        for (ResolveModFiles other : blocked) {
+            owner = owner == null && to != null && other.classes.contains(to.replace('.', '/'))
+                    ? mods.blocked.get(other.archive) : owner;
+        }
+        if (hard != null) {
+            return "references " + hard[1].replace('/', '.') + " of " + owner + " from " + hard[0].replace('/', '.');
+        }
+        String line = name(file) + ": " + file.archive + " references " + String.join("; ", found.soft) + " of " + owner
+                + ": kept";
+        if (to != null && !mods.evidence.contains(line)) {
+            mods.evidence.add(line);
+        }
+        return null;
     }
 
     /** The blocked class a class's super chain in the archive reaches, else null. */

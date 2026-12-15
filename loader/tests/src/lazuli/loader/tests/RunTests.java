@@ -18,7 +18,7 @@ public final class RunTests {
 
     public static void main(String[] args) throws Exception {
         inputs = args;
-        Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class, ConfigTests.class, CommandTests.class, StandInTests.class, ResolveTests.class, SameModTests.class, SameModWorldTests.class,
+        Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class, ConfigTests.class, CommandTests.class, StandInTests.class, ResolveTests.class, SameModTests.class, SameModRefsTests.class, SameModWorldTests.class,
             Class.forName("lazuli.loader.adapter.jarmod.PrecedenceTests"),
             Class.forName("lazuli.loader.adapter.jarmodagent.RefmapTests"),
             Class.forName("lazuli.loader.adapter.wideids.WideIdsTests"),

@@ -128,11 +128,39 @@ conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic cop
   is a compatibility shim of another mod: it runs, and a conflict names the
   classes that fail if used (InfSprites' Aether parachute renderer);
 - a classic jar-mod with no mod class of its own whose named classes all
-  belong to the blocked copy: a patch of it.
+  belong to the blocked copy: a patch of it;
+- a classic or 1.2.5 archive whose code, as its start reaches it, names a class
+  only the blocked archives of its ecosystem define (a field read, a call, a
+  `new`, a cast) out of any guard (`ResolveRefs`, rule
+  `mods.same-mod-references`): MangoPack's Equivalent Exchange reads classic
+  IC2's `mod_IC2` fields in its items' static start, so `ic2 = "1.2.5"` leaves
+  it out with classic IC2 (before, the host stopped in EE: IC2 1.2.5's own
+  `mod_IC2` has none of those fields). The start reaches the mod classes and
+  the game classes an archive replaces, then each class their code names out
+  of a guard. A reference is soft, and the archive stays with an `evidence`
+  line naming the guard, when the code reaches it only under a check that the
+  class is there (`ModLoader.isModLoaded("mod_IC2")` and its branch, a flag
+  stored from such a check, the rest of a method that returns when it answers
+  false, a helper given the class's name, a class whose boolean method answers
+  such a check before its other code runs: a compat patcher's `shouldApply`),
+  or inside a catch of a linkage error: Iron Chests' IC2 recipe, How Many
+  Items' IC2 and BuildCraft tabs, BlockHelper's BuildCraft plugin, BetaTweaks'
+  Aether sheep and InfSprites' Aether patcher stay. Fabric mods name what they
+  need in `depends`.
 
 A copy the rule keeps that would need a blocked copy (IC2 1.2.5 implements
-BuildCraft 1.2.5's interfaces) refuses the launch, naming both
-(`mods.same-mod-needs`): keep both mods in one ecosystem.
+BuildCraft 1.2.5's interfaces, MangoPack's Paxels for Aether reads the classic
+Aether's classes) refuses the launch, naming both (`mods.same-mod-needs`):
+keep both mods in one ecosystem.
+
+**A choice that leaves out an archive a saved world holds content of is
+refused**, as one that leaves out a copy the world holds (`ResolveDependents`,
+rule `mods.same-mod-dependents-world`). Each archive that leaves with a copy is
+asked as the worlds ask a copy (its numbers, the ids only it spells, the
+launch that loaded it): the live MangoPack world refuses `ic2 = "1.2.5"` naming
+Equivalent Exchange's blocks as well as IC2's, with the line that keeps it
+(`[mods.prefer] ic2 = "classic"`), and an unsettled mod's choice that would
+leave such an archive out is marked `refused` in its `choices`.
 
 **A guest runs its host's copies.** A guest has no world of its own to settle
 with and never needs its own `[mods.prefer]`. A client that joins hosts

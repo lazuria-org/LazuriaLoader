@@ -59,6 +59,9 @@ final class ResolveChoices {
             if (!also.isEmpty()) {
                 line.append(" and with it ").append(join(also));
             }
+            for (String held : ResolveDependents.held(gameDir, trial, also).values()) {
+                trial.refusals.add(new String[] {"mods.same-mod-world", mod, held + ", which this choice leaves out"});
+            }
             for (String[] r : trial.refusals) {
                 line.append(" (refused: ").append(r[1]).append(' ').append(r[2]).append(')');
                 choice.put("refused", r[1] + ": " + r[2]);

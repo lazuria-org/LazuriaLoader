@@ -33,6 +33,8 @@ final class ResolveModFiles {
     final Map<String, List<String>> supers = new LinkedHashMap<>();
     /** The classes the archive's ecosystem starts it from: its mod classes, its Fabric entrypoints. */
     final TreeSet<String> entryClasses = new TreeSet<>();
+    /** Its references into the classes only blocked archives define, by those classes ({@link ResolveRefs}). */
+    final Map<java.util.Set<String>, ResolveRefs.Found> references = new java.util.HashMap<>();
     /** Every class name the archive holds. */
     final TreeSet<String> classes = new TreeSet<>();
 

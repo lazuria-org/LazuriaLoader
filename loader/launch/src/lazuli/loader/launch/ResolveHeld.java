@@ -45,7 +45,19 @@ final class ResolveHeld {
         this.station = station;
     }
 
+    /** The worlds read by this plan: the same-mod choices ask a world once per choice. */
+    private static final java.util.Map<Path, ResolveHeld> READ = new java.util.HashMap<>();
+
+    /** A new plan reads the worlds again. */
+    static void forget() {
+        READ.clear();
+    }
+
     static ResolveHeld read(Path world) throws IOException {
+        ResolveHeld known = READ.get(world.toAbsolutePath().normalize());
+        if (known != null) {
+            return known;
+        }
         ResolveHeld out = new ResolveHeld(new String(bytes(world.resolve("level.dat")), StandardCharsets.ISO_8859_1)
                 .contains("stationapi:"));
         List<Path> files;
@@ -65,6 +77,7 @@ final class ResolveHeld {
         }
         out.ids.removeAll(GAME);
         out.ids.removeIf(id -> id.length() < 3); // a letter or two is any class's constant
+        READ.put(world.toAbsolutePath().normalize(), out);
         return out;
     }
 

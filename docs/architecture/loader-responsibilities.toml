@@ -85,7 +85,9 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolveAsk.java",
     "loader/launch/src/lazuli/loader/launch/ResolveChoices.java",
     "loader/launch/src/lazuli/loader/launch/ResolveClaims.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveCode.java",
     "loader/launch/src/lazuli/loader/launch/ResolveCollisions.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveDependents.java",
     "loader/launch/src/lazuli/loader/launch/ResolveExtenders.java",
     "loader/launch/src/lazuli/loader/launch/ResolveHeld.java",
     "loader/launch/src/lazuli/loader/launch/ResolveIds.java",
@@ -98,6 +100,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolveOwners.java",
     "loader/launch/src/lazuli/loader/launch/ResolvePrefs.java",
     "loader/launch/src/lazuli/loader/launch/ResolveRecipes.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveRefs.java",
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
     "loader/launch/src/lazuli/loader/launch/ResolveSameId.java",
     "loader/launch/src/lazuli/loader/launch/ResolveSettle.java",
@@ -746,6 +749,7 @@ files = [
     "loader/tests/src/lazuli/loader/tests/PassThroughTests.java",
     "loader/tests/src/lazuli/loader/tests/ResolveTests.java",
     "loader/tests/src/lazuli/loader/tests/RunTests.java",
+    "loader/tests/src/lazuli/loader/tests/SameModRefsTests.java",
     "loader/tests/src/lazuli/loader/tests/SameModTests.java",
     "loader/tests/src/lazuli/loader/tests/SameModWorldTests.java",
     "loader/tests/src/lazuli/loader/tests/StandInTests.java",
@@ -993,6 +997,20 @@ owner = "core"
 file = "loader/launch/src/lazuli/loader/launch/ResolveChoices.java"
 methods = [
     "refuseUnsettled",
+]
+
+[responsibility.mods.same-mod-references]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/ResolveRefs.java"
+methods = [
+    "hardReference",
+]
+
+[responsibility.mods.same-mod-dependents-world]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/ResolveDependents.java"
+methods = [
+    "refuseHeldDependents",
 ]
 
 [responsibility.mods.same-mod-world]
