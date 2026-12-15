@@ -238,10 +238,17 @@ final class Museum {
 
     /**
      * The values to show: the item's distinct damage values when the block has an item (states the
-     * game can make), else the block's distinct metadata values.
+     * game can make), else the block's distinct metadata values. An item with subtypes whose name is the
+     * same at every damage (Thaumcraft's apparatus, which names it by the block) places the block's
+     * distinct metadata values as its damage values.
      */
     private static List<Integer> variants(Catalog.BlockKind k) {
-        return hasItem(k) ? Survey.damages(net.minecraft.item.Item.BY_ID[k.item]) : k.metas;
+        if (!hasItem(k)) {
+            return k.metas;
+        }
+        net.minecraft.item.Item item = net.minecraft.item.Item.BY_ID[k.item];
+        List<Integer> damages = Survey.damages(item);
+        return damages.size() == 1 && item.hasCustomData && k.metas.size() > 1 ? k.metas : damages;
     }
 
     /** The layout's power source for this archive, under the machine, with its fuel. */

@@ -607,6 +607,7 @@ files = [
 summary = "The world-building tool (worldkit)"
 files = [
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Attribution.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/BlockEntityMetas.java",
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Board.java",
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Catalog.java",
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/City.java",

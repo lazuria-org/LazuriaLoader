@@ -194,7 +194,7 @@ final class Site {
                 failures.add("spawn " + key + ": a stand-in, drawn at the camera, not where it stands");
                 return "stand-in";
             }
-            e.setPositionAndAngles(x, y, z, yaw, 0F);
+            e.setPositionAndAngles(x, y + e.eyeHeight, z, yaw, 0F); // its box's foot on the spot, as a minecart's item sets it
             world.addEntity(e);
             spawned = e;
         } catch (RuntimeException | LinkageError error) {
@@ -282,7 +282,7 @@ final class Site {
             return false;
         }
         if (be == null) {
-            if (needs) {
+            if (needs && BlockEntityMetas.makes(Block.BY_ID[id], world.getBlockMetadata(x, y, z))) {
                 failures.add(what + " at " + x + " " + y + " " + z + ": no block entity after placement; removed");
                 clear(x, y, z);
                 return false;
