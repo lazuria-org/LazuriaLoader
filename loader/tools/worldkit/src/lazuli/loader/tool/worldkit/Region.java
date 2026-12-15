@@ -34,6 +34,7 @@ public final class Region {
         byte[] upper;
         byte[] data;
         final Map<Long, Object> tiles = new HashMap<>();
+        List<Object> entities = new java.util.ArrayList<>();
     }
 
     public int block(int x, int y, int z) {
@@ -57,6 +58,11 @@ public final class Region {
     /** The block entity saved at a spot (its NBT compound), or null. */
     public Object tile(int x, int y, int z) {
         return chunk(x, z).tiles.get(key(x, y, z));
+    }
+
+    /** The entities saved in the chunk holding a column (their NBT compounds), in saved order. */
+    public List<Object> entities(int x, int z) {
+        return chunk(x, z).entities;
     }
 
     private static int index(int x, int y, int z) {
@@ -121,6 +127,9 @@ public final class Region {
         c.blocks = bytes(level.get("Blocks"));
         c.upper = bytes(level.get("UpperBlocks"));
         c.data = bytes(level.get("Data"));
+        if (level.get("Entities") instanceof List) {
+            c.entities = (List<Object>) level.get("Entities");
+        }
         Object tiles = level.get("TileEntities");
         if (tiles instanceof List) {
             for (Object t : (List<Object>) tiles) {
