@@ -178,4 +178,15 @@ public final class MobTargets {
     public static void stuckArrows(MobEntity mob, int arrows) {
         // Beta draws no arrows stuck in a mob
     }
+
+    /** 1.2.5's {@code EntityLiving.getAge()}: the ticks the mob has gone without a player near, Beta's despawn count. */
+    public static int age(MobEntity mob) {
+        return mob.farFromPlayerTicks;
+    }
+
+    /** 1.2.5's {@code EntityLiving.canAttackClass}: any kind but creepers and ghasts, as 1.2.5 answers. */
+    public static boolean canAttackClass(MobEntity mob, Class<?> kind) {
+        return kind != net.minecraft.entity.mob.monster.CreeperEntity.class
+                && kind != net.minecraft.entity.mob.monster.GhastEntity.class;
+    }
 }

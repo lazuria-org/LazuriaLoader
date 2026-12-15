@@ -30,7 +30,8 @@ final class MobAiMembers {
             {"bI I", "MobTargets.xpDrop"}, {"bQ I", "MobTargets.stuckArrows"}, {"aU()Z", "MobTargets.canReachHouse"},
             {"f(III)Z", "MobTargets.canReachHouse"}, {"aY()Z", "MobTargets.hasHouse"},
             {"aW()F", "MobTargets.getMaxHouseDistance"}, {"b(IIII)V", "MobTargets.setVillagerHousePos"},
-            {"aX()V", "MobTargets.removeHouse"}, {"v()V", "MobTargets.eatGrass"}};
+            {"aX()V", "MobTargets.removeHouse"}, {"v()V", "MobTargets.eatGrass"}, {"aR()I", "MobTargets.age"},
+            {"a(Ljava/lang/Class;)Z", "MobTargets.canAttackClass"}};
         for (String[] member : members) {
             redirects.put("acq." + member[0], member[1]);
         }
