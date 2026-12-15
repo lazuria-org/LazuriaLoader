@@ -80,6 +80,13 @@ public final class ModLoader {
         lazuli.loader.adapter.bridge125.api.era.Biomes.addSpawn(type, weight, least, most, group);
     }
 
+    private static int entityIds = 3000;
+
+    /** ModLoader 1.2.5's {@code getUniqueEntityId()}: the next of its own numbers, from 3000. */
+    public static synchronized int getUniqueEntityId() {
+        return entityIds++;
+    }
+
     public static void setInGUIHook(BaseMod mod, boolean enable, boolean useClock) {
         Callbacks.inGui(mod, enable, useClock);
     }

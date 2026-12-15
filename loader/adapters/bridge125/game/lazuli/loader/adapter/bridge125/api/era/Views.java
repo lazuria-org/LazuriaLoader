@@ -88,4 +88,13 @@ public final class Views {
         }
         return colour;
     }
+
+    /** 1.2.5's {@code EntityFX.getParticleTextureIndex()}: Beta keeps the sprite protected. */
+    public static int sprite(Particle particle) {
+        return (Integer) lazuli.loader.hooks.b173.Access.particle_sprite(particle);
+    }
+
+    public static int spriteSuper(Particle particle) {
+        return sprite(particle);
+    }
 }

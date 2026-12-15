@@ -31,6 +31,11 @@ public final class Mods {
             Block[] blocks = Block.BY_ID.clone();
             Item[] items = Item.BY_ID.clone();
             Class<?> type = Class.forName(name.replace('/', '.'), true, Mods.class.getClassLoader());
+            try {
+                ModProps.setup(type);
+            } catch (java.io.IOException error) {
+                throw new IllegalStateException("1.2.5 bridge: the settings of " + name, error);
+            }
             BaseMod mod = (BaseMod) type.getConstructor().newInstance();
             for (java.lang.reflect.Field field : type.getDeclaredFields()) {
                 SidedProxy proxy = field.getAnnotation(SidedProxy.class);

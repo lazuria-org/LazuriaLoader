@@ -136,4 +136,28 @@ public final class Era125ThaumcraftTests {
         check(asked.containsAll(Arrays.asList("Blocks.placed", "Blocks.setPlaced", "Callbacks.frame")),
                 "Beta asks the bridge: " + asked);
     }
+
+    /** Dragon Mounts' vector, nearest entity, armor value and move speed members reach the bridge ({@link MountMembers}). */
+    public static void testAModMountsMembersGoToTheBridge() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "Flight", null, "java/lang/Object", null);
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "steer", "(Lbo;Lacq;)V", null, null);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "bo", "b", "(Lbo;)D", false);
+        m.visitInsn(Opcodes.POP2);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "acq", "au", "()I", false);
+        m.visitInsn(Opcodes.POP);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitFieldInsn(Opcodes.GETFIELD, "acq", "bt", "F");
+        m.visitInsn(Opcodes.POP);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        w.visitEnd();
+        ModTranslation.Result result = translate("Flight", w.toByteArray());
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        check(calls(result, "Flight").containsAll(Arrays.asList("Maths.dot", "Mobs.armorProtection", "Mobs.moveSpeed")),
+                "the members go to the bridge: " + calls(result, "Flight"));
+    }
 }

@@ -89,4 +89,22 @@ public final class Skies {
         return !(dimension instanceof net.minecraft.world.dimension.NetherDimension)
                 && !(dimension instanceof net.minecraft.world.dimension.SkyDimension);
     }
+
+    /**
+     * 1.2.5's {@code findNearestEntityWithinAABB(type, box, entity)}: of the entities of that type within the box, the
+     * nearest to the entity, other than it.
+     */
+    public static Entity nearestEntity(World world, Class<?> type, net.minecraft.util.math.Box box, Entity entity) {
+        Entity nearest = null;
+        double best = Double.MAX_VALUE;
+        for (Object each : world.getEntitiesOfType(type, box)) {
+            Entity other = (Entity) each;
+            double squared = entity.squaredDistanceTo(other);
+            if (other != entity && squared <= best) {
+                best = squared;
+                nearest = other;
+            }
+        }
+        return nearest;
+    }
 }

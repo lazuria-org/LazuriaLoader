@@ -268,4 +268,16 @@ public final class Players {
     public static synchronized void airSpeed(PlayerEntity player, float speed) {
         speeds(player)[1] = speed;
     }
+
+    private static final Overrides ACTION = new Overrides("m_23494551", ItemStack.class);
+
+    /** 1.2.5's {@code ItemStack.getItemUseAction()}: the item's override, else none (1.2.5's first action). */
+    public static Enum<?> useAction(ItemStack stack) {
+        Item item = stack.getItem();
+        Method own = ACTION.of(item);
+        if (own != null) {
+            return (Enum<?>) Overrides.call(own, item, stack);
+        }
+        return (Enum<?>) Vanilla.type("C_51467731").getEnumConstants()[0];
+    }
 }

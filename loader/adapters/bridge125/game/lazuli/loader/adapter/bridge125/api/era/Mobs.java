@@ -318,4 +318,30 @@ public final class Mobs {
             throw new IllegalStateException("1.2.5 bridge: " + source, error);
         }
     }
+
+    /** 1.2.5's {@code getTotalArmorValue()}: a mob's override, a player's worn armor, else none. */
+    public static int armorProtection(MobEntity mob) {
+        Method own = ARMOR.of(mob);
+        if (own != null) {
+            return (Integer) Overrides.call(own, mob);
+        }
+        return armorProtectionSuper(mob);
+    }
+
+    public static int armorProtectionSuper(MobEntity mob) {
+        return mob instanceof net.minecraft.entity.mob.player.PlayerEntity
+                ? ((net.minecraft.entity.mob.player.PlayerEntity) mob).inventory.getArmorProtection() : 0;
+    }
+
+    private static final java.util.Map<MobEntity, Float> MOVE_SPEED = new java.util.WeakHashMap<>();
+
+    /** 1.2.5's {@code moveSpeed}: 0.7 until a mod sets it, kept per mob; Beta's mobs move by their own. */
+    public static synchronized float moveSpeed(MobEntity mob) {
+        Float speed = MOVE_SPEED.get(mob);
+        return speed == null ? 0.7F : speed;
+    }
+
+    public static synchronized void moveSpeed(MobEntity mob, float speed) {
+        MOVE_SPEED.put(mob, speed);
+    }
 }

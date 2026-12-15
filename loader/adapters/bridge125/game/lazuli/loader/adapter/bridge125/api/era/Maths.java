@@ -22,4 +22,9 @@ public final class Maths {
     public static int fastFloor(double value) {
         return (int) (value >= -1024.0 ? Math.floor(value) : Math.ceil(value));
     }
+
+    /** 1.2.5's {@code Vec3D.dotProduct(other)}. */
+    public static double dot(net.minecraft.util.math.Vec3d a, net.minecraft.util.math.Vec3d b) {
+        return a.x * b.x + a.y * b.y + a.z * b.z;
+    }
 }
