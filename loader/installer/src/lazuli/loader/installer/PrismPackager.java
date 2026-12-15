@@ -11,15 +11,23 @@ final class PrismPackager {
     }
 
     static Path packageInstance(DepsManifest deps, Path outputZip) throws IOException {
+        return packageInstance(deps, outputZip, null);
+    }
+
+    /** The loader instance; with {@code pack}, a combined pack's instance ({@link PackInstance}). */
+    static Path packageInstance(DepsManifest deps, Path outputZip, PackInstance pack) throws IOException {
         byte[] launchJar = deps.readPackagedLoaderJar(
                 "lazuli-loader-launch-" + DepsManifest.LOADER_VERSION + ".jar");
         byte[] clientModJar = deps.readPackagedLoaderJar(
                 "lazuli-loader-b1.7.3-client-" + DepsManifest.LOADER_VERSION + ".jar");
 
         Map<String, byte[]> files = new LinkedHashMap<String, byte[]>();
-        files.put("instance.cfg", ArchiveWriter.utf8(instanceCfg()));
-        files.put("mmc-pack.json", ArchiveWriter.utf8(mmcPackJson()));
-        files.put("patches/org.lazuria.lazuli-loader.json", ArchiveWriter.utf8(loaderPatchJson(deps)));
+        files.put("instance.cfg", ArchiveWriter.utf8(pack != null ? pack.instanceCfg() : instanceCfg()));
+        files.put("mmc-pack.json", ArchiveWriter.utf8(mmcPackJson(pack != null ? PackInstance.LWJGL : "2.9.4-nightly-20150209")));
+        files.put("patches/org.lazuria.lazuli-loader.json", ArchiveWriter.utf8(loaderPatchJson(deps, pack)));
+        if (pack != null) {
+            files.put("patches/org.lwjgl.json", ArchiveWriter.utf8(PackInstance.lwjglPatch()));
+        }
         files.put("libraries/lazuli-loader-launch-" + DepsManifest.LOADER_VERSION + ".jar", launchJar);
         // MultiMC reads only ".minecraft"; Prism reads either name
         files.put(".minecraft/mods/lazuli-loader-b1.7.3-client-" + DepsManifest.LOADER_VERSION + ".jar",
@@ -27,7 +35,7 @@ final class PrismPackager {
         files.put("NOTICES", deps.readNotices());
         files.put("LICENSE", deps.readLicense());
 
-        ArchiveWriter.writeZip(outputZip, files);
+        ArchiveWriter.writeZip(outputZip, files, pack != null ? pack.files() : new java.util.TreeMap<String, Path>());
         return outputZip;
     }
 
@@ -42,20 +50,20 @@ final class PrismPackager {
                 + "supply your own official Minecraft b1.7.3 via Prism/Mojang.\n";
     }
 
-    private static String mmcPackJson() {
+    private static String mmcPackJson(String lwjgl) {
         return "{\n"
                 + "  \"components\": [\n"
                 + "    {\n"
                 + "      \"cachedName\": \"LWJGL 2\",\n"
-                + "      \"cachedVersion\": \"2.9.4-nightly-20150209\",\n"
+                + "      \"cachedVersion\": \"" + lwjgl + "\",\n"
                 + "      \"cachedVolatile\": true,\n"
                 + "      \"dependencyOnly\": true,\n"
                 + "      \"uid\": \"org.lwjgl\",\n"
-                + "      \"version\": \"2.9.4-nightly-20150209\"\n"
+                + "      \"version\": \"" + lwjgl + "\"\n"
                 + "    },\n"
                 + "    {\n"
                 + "      \"cachedName\": \"Minecraft\",\n"
-                + "      \"cachedRequires\": [{\"suggests\": \"2.9.4-nightly-20150209\", \"uid\": \"org.lwjgl\"}],\n"
+                + "      \"cachedRequires\": [{\"suggests\": \"" + lwjgl + "\", \"uid\": \"org.lwjgl\"}],\n"
                 + "      \"cachedVersion\": \"b1.7.3\",\n"
                 + "      \"important\": true,\n"
                 + "      \"uid\": \"net.minecraft\",\n"
@@ -73,13 +81,16 @@ final class PrismPackager {
                 + "}\n";
     }
 
-    private static String loaderPatchJson(DepsManifest deps) throws IOException {
+    private static String loaderPatchJson(DepsManifest deps, PackInstance pack) throws IOException {
         return "{\n"
                 + "  \"formatVersion\": 1,\n"
                 + "  \"uid\": \"org.lazuria.lazuli-loader\",\n"
                 + "  \"name\": \"Lazuli Loader\",\n"
                 + "  \"version\": \"" + DepsManifest.LOADER_VERSION + "\",\n"
                 + "  \"order\": 10,\n"
+                // Prism picks (or downloads, java-runtime-delta) a Java the pack runs on
+                + (pack == null ? "" : "  \"compatibleJavaMajors\": [" + PackInstance.JAVA_MAJOR + "],\n"
+                        + "  \"compatibleJavaName\": \"java-runtime-delta\",\n")
                 + "  \"requires\": [{\"equals\": \"b1.7.3\", \"uid\": \"net.minecraft\"}],\n"
                 + "  \"+jvmArgs\": [\"-Dfabric.fixPackageAccess=true\", \"-Dfabric.gameVersion=b1.7.3\"],\n"
                 // Beta runs in the launcher's applet frame, which ignores mainClass, unless noapplet is set
@@ -88,6 +99,7 @@ final class PrismPackager {
                 + "  \"minecraftArguments\": \"client ${auth_player_name} ${auth_session} "
                 + "--gameDir ${game_directory} --assetsDir ${game_assets}\",\n"
                 + "  \"libraries\": [\n"
+                + (pack == null ? "" : pack.libraryEntries())
                 + "    {\"name\": \"org.ow2.asm:asm:9.10.1\", \"url\": \""
                 + mavenBase(deps.get("asm").url) + "\"},\n"
                 + "    {\"name\": \"org.ow2.asm:asm-analysis:9.10.1\", \"url\": \""

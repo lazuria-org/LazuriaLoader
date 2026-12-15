@@ -32,7 +32,13 @@ public final class InstallerCli {
 
         if ("prism".equals(mode)) {
             Path outZip = optionPath(arguments, "--out", Paths.get("lazuli-loader-b1.7.3-prism-0.1.0.zip"));
-            PrismPackager.packageInstance(deps, outZip.toAbsolutePath().normalize());
+            Path packDir = optionalPath(arguments, "--pack");
+            Path libs = optionalPath(arguments, "--libs");
+            String name = optionalString(arguments, "--name");
+            PackInstance pack = packDir == null ? null : new PackInstance(packDir.toAbsolutePath().normalize(),
+                    libs != null ? libs.toAbsolutePath().normalize() : null,
+                    name != null ? name : "Lazuli Loader pack (Beta 1.7.3)");
+            PrismPackager.packageInstance(deps, outZip.toAbsolutePath().normalize(), pack);
             System.out.println("Wrote Prism/MultiMC instance zip: " + outZip.toAbsolutePath().normalize());
             return;
         }
@@ -90,9 +96,14 @@ public final class InstallerCli {
     }
 
     private static Path optionalPath(String[] args, String flag) {
+        String value = optionalString(args, flag);
+        return value != null ? Paths.get(value) : null;
+    }
+
+    private static String optionalString(String[] args, String flag) {
         for (int i = 1; i + 1 < args.length; i++) {
             if (flag.equals(args[i])) {
-                return Paths.get(args[i + 1]);
+                return args[i + 1];
             }
         }
         return null;
@@ -110,7 +121,7 @@ public final class InstallerCli {
     private static void printUsage() {
         System.out.println("Lazuli Loader Installer " + DepsManifest.LOADER_VERSION + " (Beta 1.7.3)");
         System.out.println("Usage:");
-        System.out.println("  prism  --out <file.zip>");
+        System.out.println("  prism  --out <file.zip> [--pack <gameDir> [--libs <dir>] [--name <name>]]");
         System.out.println("  client --mc-dir <minecraftDir>");
         System.out.println("  server --dir <serverDir> [--server-jar <minecraft_server.jar>] "
                 + "[--deps-dir <dir>] [--fetch]");

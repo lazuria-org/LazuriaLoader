@@ -95,13 +95,21 @@ final class ArchiveWriter {
     }
 
     static void writeZip(Path target, Map<String, byte[]> entries) throws IOException {
-        TreeMap<String, byte[]> sorted = new TreeMap<String, byte[]>(entries);
+        writeZip(target, entries, new TreeMap<String, Path>());
+    }
+
+    /** The zip of {@code entries} and of {@code files}, read one at a time; an entry wins over a file of its name. */
+    static void writeZip(Path target, Map<String, byte[]> entries, Map<String, Path> files) throws IOException {
+        TreeMap<String, Object> sorted = new TreeMap<String, Object>(files);
+        sorted.putAll(entries);
         if (target.getParent() != null) {
             Files.createDirectories(target.getParent());
         }
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(target))) {
-            for (Map.Entry<String, byte[]> e : sorted.entrySet()) {
-                writeEntry(zip, new ZipEntry(e.getKey()), e.getValue());
+            for (Map.Entry<String, Object> e : sorted.entrySet()) {
+                Object value = e.getValue();
+                writeEntry(zip, new ZipEntry(e.getKey()), value instanceof Path ? Files.readAllBytes((Path) value)
+                        : (byte[]) value);
             }
         }
     }

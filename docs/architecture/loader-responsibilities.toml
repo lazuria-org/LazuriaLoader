@@ -154,6 +154,7 @@ files = [
     "loader/installer/src/lazuli/loader/installer/DepsManifest.java",
     "loader/installer/src/lazuli/loader/installer/InstallerBuilder.java",
     "loader/installer/src/lazuli/loader/installer/InstallerCli.java",
+    "loader/installer/src/lazuli/loader/installer/PackInstance.java",
     "loader/installer/src/lazuli/loader/installer/PrismPackager.java",
     "loader/installer/src/lazuli/loader/installer/ServerInstaller.java",
     "loader/installer/src/lazuli/loader/installer/VanillaClientInstaller.java",
