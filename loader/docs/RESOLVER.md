@@ -173,6 +173,10 @@ ecosystems, keep the choices that do so starting:
   item number, as the dialog's "automatic, from the top" button gives, saved in
   ID Resolver's file, which guests are given. Block asks, a block's own item
   and a client with a window keep the dialog.
+- Millenaire's building block check (`MillenaireBlockCheckPatch`): it reads the
+  block at its configured number, where MangoPack's ID Resolver put IC2's
+  rubber leaves, and stopped on the empty slot with classic IC2 left out; an
+  empty slot now reads as the clash it logs with IC2 there.
 
 **A guest runs its host's copies.** A guest has no world of its own to settle
 with and never needs its own `[mods.prefer]`. A client that joins hosts
