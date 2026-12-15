@@ -2054,6 +2054,7 @@ methods = [
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Conservation.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/TickThread.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java",
 ]
 
 [responsibility.entities.tracker-pass]

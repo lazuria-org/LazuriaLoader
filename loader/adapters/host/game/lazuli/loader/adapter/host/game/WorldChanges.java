@@ -209,7 +209,8 @@ final class WorldChanges implements WorldEventListener {
         }
         blocks.clear();
         if (host.ticks % 10 == 0) {
-            for (Object be : world.blockEntities) {
+            // a copy: a mod's own thread can add a block entity as the list is read (rule host.count-snapshot)
+            for (Object be : lazuli.loader.adapter.host.ListSnapshot.taken(world.blockEntities)) {
                 touched.add((BlockEntity) be);
             }
         }
