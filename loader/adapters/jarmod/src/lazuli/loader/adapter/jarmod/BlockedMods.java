@@ -14,70 +14,56 @@ import org.objectweb.asm.Opcodes;
  * Beta's ModLoader lists its {@code mods/} folder itself, adds each archive to the class path and loads the
  * {@code mod_} classes it finds there. An archive the resolver's plan does not load (the same mod in another
  * ecosystem, loader/docs/RESOLVER.md) is left out of that listing, as discovery leaves it out: its classes are
- * never defined, and ModLoader never asks for them. So is a 1.2.5 archive, which the 1.2.5 bridge starts from its
- * translated copy: listed, Beta's ModLoader loaded the archive's own untranslated {@code mod_} class when no
+ * never defined, and ModLoader never asks for them. So is each archive the 1.2.5 bridge claims, which it starts
+ * from its translated copy: listed, Beta's ModLoader loaded the archive's own untranslated {@code mod_} class when no
  * jar-mod class has its name (Thaumcraft's {@code mod_ThaumCraft} named Forge 1.2.5's interfaces and stopped the
- * start).
+ * start). The listing is filtered after ModLoader reads it, so a mod that redirects that read (ModLoaderFix's
+ * sorted listing) keeps its redirect; with neither set the listing is left alone.
  */
 public final class BlockedMods {
     static final String PROPERTY = "lazuli.loader.resolve.blocked";
+    /** The archives the 1.2.5 bridge claims, absolute paths separated by the path separator. */
+    static final String BRIDGE125 = "lazuli.loader.jarmod.bridge125-archives";
+    private static final String LISTING = "(Ljava/io/File;)[Ljava/io/File;";
 
     private BlockedMods() {
     }
 
-    /** Whether the plan blocks any archive, or a 1.2.5 archive is in {@code mods/}: only then is the listing changed. */
-    static boolean any(File mods) {
-        File[] all = mods.listFiles();
-        boolean era125 = false;
-        for (File file : all == null ? new File[0] : all) {
-            era125 |= era125(file);
+    /**
+     * Keeps the archives the 1.2.5 bridge claims for {@link #listLoaded}; whether the plan blocks an archive or the
+     * bridge claims one: only then is the listing changed.
+     */
+    static boolean carry(java.util.Collection<java.nio.file.Path> bridge125) {
+        StringBuilder value = new StringBuilder();
+        for (java.nio.file.Path path : bridge125) {
+            value.append(value.length() == 0 ? "" : File.pathSeparator).append(path.toAbsolutePath().normalize());
         }
-        return era125 || !System.getProperty(PROPERTY, "").isEmpty();
+        if (value.length() > 0) {
+            System.setProperty(BRIDGE125, value.toString());
+        }
+        return value.length() > 0 || !System.getProperty(PROPERTY, "").isEmpty();
     }
 
-    /** {@code folder.listFiles()} without the archives the plan does not load. */
-    public static File[] listLoaded(File folder) {
-        File[] all = folder.listFiles();
+    /** ModLoader's listing of {@code mods/} without the archives the plan does not load or the 1.2.5 bridge claims. */
+    public static File[] listLoaded(File[] all) {
         if (all == null) {
             return null;
         }
-        List<String> blocked = Arrays.asList(System.getProperty(PROPERTY, "").split(File.pathSeparator));
+        List<String> left = new ArrayList<>(Arrays.asList(System.getProperty(PROPERTY, "").split(File.pathSeparator)));
+        left.addAll(Arrays.asList(System.getProperty(BRIDGE125, "").split(File.pathSeparator)));
         List<File> out = new ArrayList<>();
         for (File file : all) {
-            if (!blocked.contains(file.toPath().toAbsolutePath().normalize().toString()) && !era125(file)) {
+            if (!left.contains(file.toPath().toAbsolutePath().normalize().toString())) {
                 out.add(file);
             }
         }
         return out.toArray(new File[0]);
     }
 
-    /** Whether an archive is a 1.2.5 mod: a root {@code mod_} class of the 1.2.5 shape, which declares getVersion(). */
-    static boolean era125(File file) {
-        if (!file.isFile() || !(file.getName().endsWith(".zip") || file.getName().endsWith(".jar"))) {
-            return false;
-        }
-        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(file)) {
-            for (java.util.Enumeration<? extends java.util.zip.ZipEntry> e = zip.entries(); e.hasMoreElements();) {
-                java.util.zip.ZipEntry entry = e.nextElement();
-                String name = entry.getName();
-                if (name.startsWith("mod_") && name.endsWith(".class") && name.indexOf('/') < 0 && name.indexOf('$') < 0) {
-                    java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-                    try (java.io.InputStream in = zip.getInputStream(entry)) {
-                        byte[] buffer = new byte[8192];
-                        for (int n = in.read(buffer); n >= 0; n = in.read(buffer)) {
-                            bytes.write(buffer, 0, n);
-                        }
-                    }
-                    return new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.ISO_8859_1).contains("getVersion");
-                }
-            }
-        } catch (java.io.IOException unreadable) {
-            return false;
-        }
-        return false;
-    }
-
-    /** Sends ModLoader's {@code File.listFiles()} calls here; {@code null} when it has none. */
+    /**
+     * Filters each listing ModLoader reads, {@code File.listFiles()} or a mod's redirect of it (a static
+     * {@code (File)File[]}, ModLoaderFix's {@code sortMods}), through {@link #listLoaded}; {@code null} when it has none.
+     */
     static byte[] transform(String name, byte[] bytes) {
         boolean[] changed = {false};
         ClassWriter writer = new ClassWriter(0);
@@ -87,14 +73,16 @@ public final class BlockedMods {
                 return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, n, d, s, e)) {
                     @Override
                     public void visitMethodInsn(int op, String owner, String method, String desc, boolean itf) {
-                        if (op == Opcodes.INVOKEVIRTUAL && owner.equals("java/io/File") && method.equals("listFiles")
-                                && desc.equals("()[Ljava/io/File;")) {
+                        super.visitMethodInsn(op, owner, method, desc, itf);
+                        boolean listing = op == Opcodes.INVOKEVIRTUAL && owner.equals("java/io/File")
+                                && method.equals("listFiles") && desc.equals("()[Ljava/io/File;");
+                        boolean redirect = op == Opcodes.INVOKESTATIC && desc.equals(LISTING)
+                                && !owner.equals("lazuli/loader/adapter/jarmod/BlockedMods");
+                        if (listing || redirect) {
                             changed[0] = true;
                             super.visitMethodInsn(Opcodes.INVOKESTATIC, "lazuli/loader/adapter/jarmod/BlockedMods",
-                                    "listLoaded", "(Ljava/io/File;)[Ljava/io/File;", false);
-                            return;
+                                    "listLoaded", "([Ljava/io/File;)[Ljava/io/File;", false);
                         }
-                        super.visitMethodInsn(op, owner, method, desc, itf);
                     }
                 };
             }

@@ -107,7 +107,13 @@ public final class JarModAdapter implements Adapter {
         jarModClasses.addAll(classNames(added));
         context.transforms().register("code-source", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 jarModClasses, JarModSource::transform);
-        if (BlockedMods.any(context.environment().gameDir().resolve("mods").toFile())) {
+        java.util.List<java.nio.file.Path> bridge125 = new java.util.ArrayList<>();
+        for (Archive archive : context.archives()) {
+            if (archive.origin() == Archive.Origin.MODS && "bridge-1.2.5".equals(context.ownerOf(archive))) {
+                bridge125.add(archive.path());
+            }
+        }
+        if (BlockedMods.carry(bridge125)) {
             context.transforms().register("blocked-mods", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                     java.util.Collections.singleton("ModLoader"), BlockedMods::transform);
         }
