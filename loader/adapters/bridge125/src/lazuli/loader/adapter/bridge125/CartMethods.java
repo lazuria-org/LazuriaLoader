@@ -45,6 +45,9 @@ final class CartMethods {
             site = 2;
         } else if (key.equals(names.entityMethod("m_43697435", "(" + entity + ")V"))) {
             site = 3;
+        } else if (key.equals(names.entityMethod("m_61937125", "(L" + U + "C_74087615;)V"))
+                || key.equals(names.entityMethod("m_30953923", "(L" + U + "C_74087615;)V"))) {
+            site = 6;
         } else {
             site = key.equals(names.entityMethod("m_43890209", "(" + entity + ")L" + U + "C_82690114;")) ? 4
                     : key.equals(names.entityMethod("m_23077971", "()L" + U + "C_82690114;")) ? 5 : -1;
@@ -85,7 +88,7 @@ final class CartMethods {
                 box2.add(site == 4 ? events("box", "(" + box + c + "L" + names.runtime("C_42232651") + ";)" + box)
                         : events("bounds", "(" + box + c + ")" + box));
                 method.instructions.insertBefore(insn, box2);
-            } else if (insn instanceof FieldInsnNode && site >= 0 && site <= 3) {
+            } else if (insn instanceof FieldInsnNode && site >= 0 && site != 4 && site != 5) {
                 kind((FieldInsnNode) insn);
             } else if (insn instanceof MethodInsnNode) {
                 call((MethodInsnNode) insn, c, box);
@@ -98,14 +101,21 @@ final class CartMethods {
         }
     }
 
-    /** A test of {@code type} in the tick, click, damage or push: {@code CartEvents.kind} at that site. */
+    /** A test of {@code type} in the tick, click, damage, push or save: {@code CartEvents.kind} at that site. */
     private void kind(FieldInsnNode field) {
-        if (field.getOpcode() != Opcodes.GETFIELD || !field.owner.equals(cart) || !field.name.equals(names.typeField())) {
+        if (field.getOpcode() != Opcodes.GETFIELD || !field.owner.equals(cart) || !field.name.equals(names.typeField())
+                || site == 6 && field.getNext() instanceof MethodInsnNode) { // the save writes the field itself
             return;
         }
         InsnList asked = new InsnList();
-        asked.add(new LdcInsnNode(site));
-        asked.add(events("kind", "(L" + cart + ";I)I"));
+        if (site == 6) { // a save or load: Forge's inventory size, by the runtime name of Beta's getSize
+            String size = names.member("C_43616774", "m_54518913", "()I");
+            asked.add(new LdcInsnNode(size.substring(0, size.indexOf('('))));
+            asked.add(events("saved", "(L" + cart + ";Ljava/lang/String;)I"));
+        } else {
+            asked.add(new LdcInsnNode(site));
+            asked.add(events("kind", "(L" + cart + ";I)I"));
+        }
         method.instructions.insert(field, asked);
         method.instructions.remove(field);
     }

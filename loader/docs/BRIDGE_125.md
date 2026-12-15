@@ -355,7 +355,7 @@ game without 1.2.5 mods loads none of them.
 | `CraftingResultSlot` | `forge-call-sites` (`CallSites`) | a used up ingredient's container item goes back through `Menus.remainder`: into the grid when its slot emptied, else to the player's inventory or dropped |
 | `FireBlock` | `forge-call-sites` (`CallSites`) | the block below fire is read through `Blocks.fireBase` |
 | `ToastGui`, `AchievementsScreen` | `forge-call-sites` (`CallSites`) | an achievement's description is read through `Tooltips.achievement` |
-| `MinecartEntity` | `forge-cart-sites` (`CartSites`, `CartMethods`) | the cart's type, rail test, rail shape, speed limit, drags, drops, collision box and push ask `Carts` and `CartEvents`, which call a Forge cart's overrides and the minecart handlers; Beta's three carts answer as Beta |
+| `MinecartEntity` | `forge-cart-sites` (`CartSites`, `CartMethods`) | the cart's type, rail test, rail shape, speed limit, drags, drops, collision box, push, save and load ask `Carts` and `CartEvents`, which call a Forge cart's overrides and the minecart handlers; Beta's three carts answer as Beta |
 | `RailBlock`, `RailNode` | `forge-cart-sites` (`CartSites`) | a rail test, a rail's shape and slopes ask `Rails`: a Forge rail's `isFlexibleRail`, `getBasicRailMetadata` and `canMakeSlopes` |
 | `Entity` | `forge-entity-data` (`EntitySites`) | Forge's `getEntityData()` is saved and read with the entity (`ForgeData`); `isRiding` also asks the vehicle's `shouldRiderSit` (`EntityData.sits`) |
 | `WorldChunk` | `forge-block-entity-sites` (`BlockEntitySites`) | a null block entity is not set, and a block holds one when Forge's `hasTileEntity(metadata)` says so (`BlockEntities`) |
@@ -453,7 +453,9 @@ the running game instead, because they depend on a value: a configured block id 
   Forge's weights, then the mods') is what `getRandomDungeonLoot` draws from; Beta's dungeons pick their
   chests' loot themselves and do not hand a mod's item out.
 - **Minecarts**: Beta's minecart asks Forge's cart and rail hooks only while 1.2.5 mods are installed. A Forge
-  cart's own speeds and drags apply; Beta's three carts keep Beta's numbers exactly.
+  cart's own speeds and drags apply; Beta's three carts keep Beta's numbers exactly. A Forge cart saves and loads
+  its push and fuel when it is powered and its items when its own class gives it an inventory, as Forge's cart
+  does; Beta's own inventory size (27 for any cart) does not count for it.
   **A jar-mod's copy of the minecart takes the cart hooks too.** The end of the tick tells the minecart
   handlers the rail's place, which Beta's tick keeps in locals 1 to 3. A copy whose paths meet at its last
   return with other values there (MangoPack's cart fix jumps there from its interpolating branch, which keeps

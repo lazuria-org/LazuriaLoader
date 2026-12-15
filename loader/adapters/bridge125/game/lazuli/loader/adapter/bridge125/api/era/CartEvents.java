@@ -30,6 +30,8 @@ public final class CartEvents {
     /** The place a tick that read none passes to {@link #updated}. */
     public static final int UNSET = Integer.MIN_VALUE;
     private static final List<IMinecartHandler> HANDLERS = new CopyOnWriteArrayList<>();
+    /** Per cart class, whether a class below Beta's minecart declares Beta's {@code getSize()}. */
+    private static final java.util.Map<Class<?>, Boolean> OWN_SIZE = new java.util.concurrent.ConcurrentHashMap<>();
 
     private CartEvents() {
     }
@@ -55,6 +57,29 @@ public final class CartEvents {
             return Carts.canBeRidden(cart) ? 0 : Carts.isPoweredCart(cart) ? 2 : -1;
         }
         return -1;
+    }
+
+    /**
+     * The kind Beta's minecart tests when it saves or loads: Beta's own carts their field; a mod cart
+     * powered (its push and fuel), else a storage cart when it has an inventory (its items). Forge's size
+     * of a mod cart is its own override's, else none: Beta's minecart answers 27 for any cart.
+     * {@code size} is the runtime name of Beta's {@code getSize()}.
+     */
+    public static int saved(MinecartEntity cart, String size) {
+        if (Carts.beta(cart)) {
+            return cart.type;
+        }
+        boolean own = OWN_SIZE.computeIfAbsent(cart.getClass(), type -> {
+            for (Class<?> at = type; at != MinecartEntity.class; at = at.getSuperclass()) {
+                for (java.lang.reflect.Method m : at.getDeclaredMethods()) { // an obfuscated name has overloads
+                    if (m.getName().equals(size) && m.getParameterCount() == 0 && m.getReturnType() == int.class) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        });
+        return Carts.isPoweredCart(cart) ? 2 : own && cart.getSize() > 0 ? 1 : 0;
     }
 
     /** Beta's on-rail test, with Forge's {@code canUseRail()}. */
