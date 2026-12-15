@@ -350,7 +350,9 @@ the fourteen mods settled to their classic copies) no furnace input has
 recipes of two ecosystems: StationAPI's stack recipes there smelt items no
 other mod smelts (coal, redstone and lapis ore, glass), and the 1.2.5 mods
 with recipes by metadata (IC2's iron ingot into refined iron, Thaumcraft's
-greatwood) are blocked copies or stop in their own start in the combo.
+greatwood) are blocked copies with the classic copies chosen. With `ic2 =
+"1.2.5"` IC2 1.2.5's recipe by metadata is the furnace's: a guest smelts an iron
+ingot into its refined iron there.
 
 ### Ids
 
@@ -1214,6 +1216,34 @@ bridge alone with Beta ModLoader's listing leaving 1.2.5 archives out; with
 Equivalent Exchange, whose classes read classic IC2's `mod_IC2` fields (not
 built: refusing a choice that a kept classic mod's classes need). Thaumcraft
 1.2.5 in the combo stops in its own static start.
+
+Built since: the mods that need a blocked copy leave with it, and a world
+holding them refuses the choice (The same mod, above); the 1.2.5 bridge's claim
+as Beta ModLoader's listing filter; per-mod patches for ID Resolver's dialog,
+Millenaire's block check and How Many Items' damage count; a Forge-form
+furnace's output count; Forge's enum constants on Java 21, other Beta mods'
+biomes and 1.2.5's discs reserved for Thaumcraft. A dry run of each copy of the
+fourteen duplicates, the others classic, accepts all but two: `aether =
+"stationapi"` (the classic Paxels for the Aether build its gravitite paxel from
+the classic Aether's floating block) and `better-than-wolves = "stationapi"`
+(the classic Arrows' dispenser reads Better Than Wolves' broadhead arrow) are
+refused at launch with `mods.same-mod-needs`, naming the mod to settle with it.
+Fresh full combo hosts host with `ic2` and `buildcraft` 1.2.5 (Equivalent
+Exchange and the other mods whose classes read classic IC2 or BuildCraft left
+out with them), with `buildcraft = "1.2.5"` alone, with `iron-chests = "stationapi"`,
+with `aether` and `paxels` both `"stationapi"` (the Aether's classic add-ons,
+patches and readers left out with it), with the classic copies, and with
+Thaumcraft 1.2.5 added on its first launch. A full-combo guest walking into
+new chunks for twelve minutes keeps 430 to 470 MB live after each full
+collection, with no growth in the loader's classes; a packed instance asks
+for 1.5 GB. A guest on the classic combo smelts coal ore into coal by a
+StationAPI stack recipe and an iron ingot into classic IC2's refined iron by
+its id recipe; on the `ic2 = "1.2.5"` combo it smelts an iron ingot into IC2
+1.2.5's refined iron by Forge's recipe by metadata, and cobblestone into stone.
+Not built: a guest's furnace menu has 57 slots where the host's has 39, and a
+scripted click outside the slots stopped the host's handling of that menu
+(`Index 56 out of bounds for length 39`); the proofs click the furnace's
+three slots and the inventory only.
 
 Better World Options stays parked: its slab texture hook runs inside the
 block table's static start (`Block` → `ItemSlab` → StationAPI's failsafe
