@@ -157,18 +157,34 @@ public final class Callbacks {
 
     /**
      * {@code item.crafted}: each mod's {@code takenFromCrafting}, then Forge's crafting handlers, with
-     * the grid of the player's open crafting table or of its own inventory, as Forge 1.2.5's crafting
-     * slot tells them.
+     * the grid of the open menu's crafting result slot, as Forge 1.2.5's crafting slot tells them its own
+     * grid: a crafting table's, the player's inventory's, or a mod menu's (Railcraft's work cart).
      */
     public static void crafted(Object player, Object stack) {
         PlayerEntity crafter = (PlayerEntity) player;
-        net.minecraft.inventory.menu.InventoryMenu menu = crafter.menu;
-        net.minecraft.inventory.Inventory grid = menu instanceof net.minecraft.inventory.menu.CraftingTableMenu
-                ? ((net.minecraft.inventory.menu.CraftingTableMenu) menu).inventory
-                : menu instanceof net.minecraft.inventory.menu.PlayerMenu
-                        ? ((net.minecraft.inventory.menu.PlayerMenu) menu).craftingInventory : null;
+        net.minecraft.inventory.Inventory grid = grid(crafter.menu);
         ModLoader.takenFromCrafting(crafter, (ItemStack) stack, grid);
         lazuli.loader.adapter.bridge125.api.forge.ForgeHooks.onTakenFromCrafting(crafter, (ItemStack) stack, grid);
+    }
+
+    /** The grid of the menu's crafting result slot (Beta keeps it private to the slot), or null when it has none. */
+    static net.minecraft.inventory.Inventory grid(net.minecraft.inventory.menu.InventoryMenu menu) {
+        for (Object slot : menu.slots) {
+            if (slot instanceof net.minecraft.inventory.slot.CraftingResultSlot) {
+                for (java.lang.reflect.Field field : net.minecraft.inventory.slot.CraftingResultSlot.class
+                        .getDeclaredFields()) {
+                    if (field.getType() == net.minecraft.inventory.Inventory.class) {
+                        try {
+                            field.setAccessible(true);
+                            return (net.minecraft.inventory.Inventory) field.get(slot);
+                        } catch (IllegalAccessException error) {
+                            throw new IllegalStateException(error);
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /**
