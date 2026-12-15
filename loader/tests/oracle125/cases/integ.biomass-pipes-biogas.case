@@ -1,0 +1,20 @@
+about an integration chain: a powered Forestry fermenter makes biomass, a redstone-engine-driven wooden liquid pipe pulls it through a cobblestone liquid pipe into a Forestry biogas engine
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 2400
+sample 100
+box -1 0 -1 4 1 1
+tolerate ^T [12],0,0 (center|side\[[0-5]\])/ # BuildCraft's liquid pipes share a tick's flow out by the world's random (PipeTransportLiquids), which the original's own plays disagree on
+@0 set 0 0 0 205 0
+@2 tp 2.5 0 -2.5 0 30
+@4 use -1 -1 0 1 161:1
+@5 put -1 0 0 0 263*16
+@6 set -1 0 1 76 5
+@7 use 1 -1 0 1 4313
+@8 use 2 -1 0 1 4314
+@9 use 1 -1 1 1 161:0
+@10 set 2 0 1 76 5
+@11 use 3 -1 0 1 204:2
+@12 put 0 0 0 0 6*64
+@12 put 0 0 0 1 5257*8
+@12 put 0 0 0 4 326

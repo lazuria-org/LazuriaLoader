@@ -1,0 +1,17 @@
+about the multiplayer chain in single player: a player places a chest, puts 16 saplings in it through its menu, lays a BuildCraft wooden and cobblestone pipe into a Forestry fermenter, and powers the wooden pipe with a redstone engine lit by a torch; the end state the host's must equal
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1200
+sample 100
+box -1 0 -1 5 1 2
+@2 tp 0.5 0 -1.5 0 30
+@4 use 1 -1 0 1 54
+@6 use 2 -1 0 1 4306
+@8 use 3 -1 0 1 4307
+@10 use 4 -1 0 1 205
+@12 give 9 6*16
+@14 use 1 0 0 1 -
+@16 click 27 0 1
+@18 close
+@20 use 2 -1 1 1 161
+@22 use 3 -1 1 1 76

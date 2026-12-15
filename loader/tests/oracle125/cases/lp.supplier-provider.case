@@ -1,0 +1,19 @@
+about a Logistics Pipes network: a supplier pipe set (with BuildCraft's wrench) to keep 16 cobblestone in its chest orders them from a provider pipe's chest over a basic logistics pipe
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1500
+sample 50
+box -1 0 -1 5 1 1
+tolerate ^B (0|4),0,0$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 set 4 0 0 54 0
+@1 put 0 0 0 0 4*64
+@2 tp 2.5 0 -2.5 0 30
+@4 use 1 -1 0 1 7132
+@5 use 2 -1 0 1 7130
+@6 use 3 -1 0 1 7135
+@60 use 3 0 0 1 4062
+@70 cursor 4*16
+@72 click 36 0 0
+@74 cursor -
+@76 close

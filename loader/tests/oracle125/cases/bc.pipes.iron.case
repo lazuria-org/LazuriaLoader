@@ -1,0 +1,18 @@
+about a BuildCraft iron pipe sending items to one of two chests, then turned with the wrench to the other
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1200
+sample 25
+box -1 0 -2 4 1 2
+tolerate ^B (0,0,0|3,0,-1|3,0,1)$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 set 3 0 -1 54 0
+@0 set 3 0 1 54 0
+@1 put 0 0 0 0 4*64
+@2 tp 2.5 0 -2.5 0 30
+@4 use 1 -1 0 1 4306
+@5 use 2 -1 0 1 4307
+@6 use 3 -1 0 1 4309
+@8 use 1 -1 1 1 161:0
+@10 set 0 0 1 76 5
+@600 use 3 0 0 1 4062
