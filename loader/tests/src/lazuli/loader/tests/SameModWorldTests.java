@@ -1,0 +1,111 @@
+package lazuli.loader.tests;
+
+import static lazuli.loader.tests.SameModTests.check;
+import static lazuli.loader.tests.SameModTests.pack;
+import static lazuli.loader.tests.SameModTests.prefer;
+import static lazuli.loader.tests.SameModTests.zip;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.zip.GZIPOutputStream;
+import lazuli.loader.launch.Resolve;
+
+/** The world decides which copy of a mod runs when it holds content of exactly one (RESOLVER.md, "The same mod"). */
+public final class SameModWorldTests {
+    private SameModWorldTests() {
+    }
+
+    /** A StationAPI world holding one copy's names settles it; a choice of the other copy is refused, with its fix. */
+    public static void testAStationWorldSettlesTheCopyItHolds() throws Exception {
+        Path game = pack();
+        zip(game.resolve("mods/aether-stapi.jar"), "fabric.mod.json", "{\"id\":\"aether\",\"depends\":{\"stationapi\":\"*\"}}");
+        zip(game.resolve("aether.zip"), "mod_Aether.class", "");
+        Files.write(game.resolve("jarmods.list"), "ic2.zip\naether.zip\n".getBytes(StandardCharsets.UTF_8));
+        Path world = Files.createDirectories(game.resolve("saves/world"));
+        String name = "aether:holystone";
+        level(world, ("\u0008\u0000\u0002idstationapi:x\u0000" + (char) name.length() + name).getBytes(
+                StandardCharsets.ISO_8859_1));
+        prefer(game, "ic2 = \"classic\"");
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("conflict mods.same-mod aether: one mod in stationapi and classic: the stationapi copy runs"
+                + " -> kept mods/aether-stapi.jar; not loaded: aether.zip (settled by the world saves/world)"), report);
+        check(report.contains("settled mods.same-mod aether: the stationapi copy, settled by the world saves/world:"
+                + " saves/world: stationapi (name aether:holystone)") && report.endsWith("0 unresolved\n"), report);
+        prefer(game, "ic2 = \"classic\"\naether = \"classic\"");
+        report = Resolve.plan(game, false).report("f");
+        check(report.contains("refused mods.same-mod-world aether: saves/world holds aether's stationapi copy's content"
+                + " (name aether:holystone), which [mods.prefer] aether = \"classic\" does not load; keep that copy with"
+                + " [mods.prefer] aether = \"stationapi\""), report);
+        check(report.contains("fix mods.same-mod-world aether: [mods.prefer] aether = \"stationapi\""), report);
+    }
+
+    /**
+     * A world StationAPI did not save: a classic copy's number (its mod class's ID Resolver line) and an entity id only
+     * its classes spell settle it; a number the record gave the 1.2.5 copy too is content of both, refused naming both.
+     */
+    public static void testAClassicWorldSettlesByNumbersAndIds() throws Exception {
+        Path game = pack();
+        zip(game.resolve("ic2.zip"), "mod_IC2.class", classWith("Macerator"));
+        Files.createDirectories(game.resolve("config"));
+        Files.write(game.resolve("config/IDResolverknownIDs.properties"), "ItemID.ic2.ItemIC2|mod_IC2|30000=30000\n"
+                .getBytes(StandardCharsets.ISO_8859_1));
+        Path world = Files.createDirectories(game.resolve("saves/world"));
+        level(world, "\u0001\u0000\u0004Size\u0001".getBytes(StandardCharsets.ISO_8859_1));
+        Files.createDirectories(world.resolve("players"));
+        gzip(world.resolve("players/a.dat"), ("\u0002\u0000\u0002id" + (char) (30000 >> 8) + (char) (30000 & 255)
+                + "\u0008\u0000\u0002id\u0000\u0009Macerator\u0002\u0000\u0002id" + (char) (30001 >> 8)
+                + (char) (30001 & 255)).getBytes(StandardCharsets.ISO_8859_1));
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("settled mods.same-mod ic2: the classic copy, settled by the world saves/world:"
+                + " saves/world: classic (id Macerator, item 30000 (claimed))") && report.endsWith("0 unresolved\n"),
+                report);
+        Files.write(game.resolve("resolver-ids.txt"), "item 30001 bridge-1.2.5:mod_IC2\n".getBytes(StandardCharsets.UTF_8));
+        report = Resolve.plan(game, false).report("f");
+        check(report.contains("refused mods.same-mod-world ic2: the saved worlds hold content of bridge-1.2.5 and"
+                + " classic copies of ic2, and only one can run: saves/world: bridge-1.2.5 (item 30001 (1.2.5 record));"
+                + " saves/world: classic (id Macerator, item 30000 (claimed))"), report);
+    }
+
+    /** The launch record settles a world saved after the launch that ran a copy; an older world it does not. */
+    public static void testALaunchRecordSettlesTheWorldsSavedAfterIt() throws Exception {
+        Path game = pack();
+        Path world = Files.createDirectories(game.resolve("saves/world"));
+        level(world, "\u0001\u0000\u0004Size\u0001".getBytes(StandardCharsets.ISO_8859_1));
+        Files.write(game.resolve("resolver-same-mod.txt"), "launch 1000\nic2 bridge-1.2.5\n".getBytes(
+                StandardCharsets.UTF_8));
+        Files.setLastModifiedTime(world.resolve("level.dat"), FileTime.fromMillis(5000));
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("the bridge-1.2.5 copy runs -> kept mods/ic2-125.zip; not loaded: ic2.zip (settled by the"
+                + " world saves/world)") && report.contains("saved after the launch of 1970-01-01T00:00:01Z that ran"
+                + " this copy (resolver-same-mod.txt)"), report);
+        Files.setLastModifiedTime(world.resolve("level.dat"), FileTime.fromMillis(500));
+        check(Resolve.plan(game, false).report("f").contains("refused mods.same-mod-unsettled ic2"), "an older world");
+    }
+
+    /** A class file holding one string constant. */
+    private static byte[] classWith(String text) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
+        out.writeInt(0xCAFEBABE);
+        out.writeInt(50);
+        out.writeShort(2);
+        out.writeByte(1);
+        out.writeUTF(text);
+        return bytes.toByteArray();
+    }
+
+    private static void level(Path world, byte[] nbt) throws IOException {
+        gzip(world.resolve("level.dat"), nbt);
+    }
+
+    private static void gzip(Path file, byte[] nbt) throws IOException {
+        try (OutputStream out = new GZIPOutputStream(Files.newOutputStream(file))) {
+            out.write(nbt);
+        }
+    }
+}

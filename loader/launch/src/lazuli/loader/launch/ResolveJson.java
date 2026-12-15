@@ -38,11 +38,29 @@ final class ResolveJson {
         root.put("classes", classes);
         root.put("rules", rows(plan.rules, "rule", "authority"));
         root.put("conflicts", rows(plan.conflicts, "kind", "subject", "claims", "reason", "resolution"));
-        root.put("refusals", rows(plan.refusals, "code", "subject", "reason"));
-        if (!plan.blocked.isEmpty()) {
+        List<Object> refusals = new ArrayList<>();
+        for (String[] r : plan.refusals) {
+            Map<String, Object> entry = Resolve.object();
+            entry.put("code", r[0]);
+            entry.put("subject", r[1]);
+            entry.put("reason", r[2]);
+            entry.putAll(plan.refusalFields.getOrDefault(r[0] + " " + r[1], Resolve.object()));
+            refusals.add(entry);
+        }
+        root.put("refusals", refusals);
+        if (!plan.sameMod.isEmpty()) {
             Map<String, Object> sameMod = Resolve.object();
             sameMod.put("blocked", plan.blocked);
             sameMod.put("evidence", plan.sameMod);
+            Map<String, Object> settled = Resolve.object();
+            plan.settled.forEach((mod, s) -> {
+                Map<String, Object> entry = Resolve.object();
+                entry.put("copy", s.family);
+                entry.put("by", s.by);
+                entry.put("evidence", s.evidence);
+                settled.put(mod, entry);
+            });
+            sameMod.put("settled", settled);
             root.put("same_mod", sameMod);
         }
         StringBuilder out = new StringBuilder();

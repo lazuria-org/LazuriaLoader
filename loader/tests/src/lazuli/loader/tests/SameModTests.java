@@ -5,34 +5,67 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.zip.GZIPOutputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import lazuli.loader.launch.Resolve;
 
-/** The same mod in two ecosystems runs once (loader/docs/RESOLVER.md, "The same mod"). */
+/** The same mod in two ecosystems runs once, the copy someone settled (loader/docs/RESOLVER.md, "The same mod"). */
 public final class SameModTests {
     private SameModTests() {
     }
 
-    /** A classic jar-mod and a 1.2.5 archive with one mod class: the classic copy runs, the other is named. */
-    public static void testTheClassicCopyOfAModRunsAndTheOtherIsNamed() throws Exception {
+    /** A classic jar-mod and a 1.2.5 archive with one mod class, no choice and no world: the launch is refused. */
+    public static void testNoCopyOfAModWinsByDefault() throws Exception {
         Path game = pack();
         Resolve plan = Resolve.plan(game, false);
         String report = plan.report("f");
-        check(report.contains("conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic copy runs"
-                + " -> kept ic2.zip; not loaded: mods/ic2-125.zip"), report);
+        check(report.contains("refused mods.same-mod-unsettled ic2: one mod in bridge-1.2.5 and classic, and no saved"
+                + " world holds content of any copy; choose the copy in lazuria.toml: [mods.prefer] ic2 = \"1.2.5\" runs"
+                + " mods/ic2-125.zip (bridge-1.2.5, mod class mod_IC2), leaves out ic2.zip; [mods.prefer] ic2 ="
+                + " \"classic\" runs ic2.zip (classic, mod class mod_IC2), leaves out mods/ic2-125.zip\n"), report);
+        check(report.contains("fix mods.same-mod-unsettled ic2: [mods.prefer] ic2 = \"classic\"\n"), report);
         check(report.contains("evidence mods.same-mod ic2: ic2.zip (classic, mod class mod_IC2)"), report);
+        check(report.endsWith("1 unresolved\n") && plan.blocked(game).isEmpty(), report);
+        plan.write(game);
+        String json = new String(Files.readAllBytes(game.resolve(Resolve.PLAN)), StandardCharsets.UTF_8);
+        check(json.contains("\"code\":\"mods.same-mod-unsettled\",\"subject\":\"ic2\"") && json.contains(
+                "\"fixes\":[\"[mods.prefer] ic2 = \\\"1.2.5\\\"\",\"[mods.prefer] ic2 = \\\"classic\\\"\"]"), json);
+        check(json.contains("{\"copy\":\"classic\",\"fix\":\"[mods.prefer] ic2 = \\\"classic\\\"\",\"runs\":[\"ic2.zip\"]"),
+                json);
+        try {
+            plan.refuseIds();
+            throw new AssertionError("an unsettled mod started");
+        } catch (IllegalStateException refused) {
+            check(refused.getMessage().startsWith("mods.same-mod-unsettled ic2: one mod in"), refused.getMessage());
+        }
+    }
+
+    /** {@code [mods.prefer]} keeps the copy the player names; a name with no copy there is refused. */
+    public static void testThePlayerChoosesTheCopy() throws Exception {
+        Path game = pack();
+        prefer(game, "ic2 = \"classic\"");
+        Resolve plan = Resolve.plan(game, false);
+        String report = plan.report("f");
+        check(report.contains("conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic copy runs"
+                + " -> kept ic2.zip; not loaded: mods/ic2-125.zip (settled by [mods.prefer])"), report);
         check(plan.blocked(game).contains(game.resolve("mods/ic2-125.zip").toAbsolutePath().normalize()),
                 "the 1.2.5 copy is loaded");
         check(plan.agreement().contains("plan conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the"
                 + " classic copy runs\n"), plan.agreement());
+        check(plan.copies().equals(java.util.Collections.singletonMap("ic2", "classic")), plan.copies().toString());
         plan.write(game);
         String json = new String(Files.readAllBytes(game.resolve(Resolve.PLAN)), StandardCharsets.UTF_8);
         check(json.contains("\"same_mod\":{\"blocked\":{\"mods/ic2-125.zip\":\"ic2\"}"), json);
+        prefer(game, "ic2 = \"1.2.5\"");
+        report = Resolve.plan(game, false).report("f");
+        check(report.contains("the bridge-1.2.5 copy runs -> kept mods/ic2-125.zip; not loaded: ic2.zip"), report);
+        prefer(game, "ic2 = \"stationapi\"");
+        report = Resolve.plan(game, false).report("f");
+        check(report.contains("refused mods.prefer ic2: [mods.prefer] names stationapi") && report.endsWith(
+                "1 unresolved\n"), report);
     }
 
-    /** A Fabric mod named by a curated alias, and the mod that requires it, leave with it. */
+    /** A Fabric mod named by a curated alias, and the mod that requires it, leave with it; a choice names both. */
     public static void testAModThatRequiresABlockedCopyLeavesWithIt() throws Exception {
         Path game = pack();
         zip(game.resolve("aether.zip"), "mod_Aether.class", "");
@@ -41,47 +74,42 @@ public final class SameModTests {
                 "{\"id\":\"aether\",\"name\":\"Aether\",\"depends\":{\"stationapi\":\"*\"}}");
         zip(game.resolve("mods/aetherex.jar"), "fabric.mod.json",
                 "{\"id\":\"aetherex\",\"depends\":{\"stationapi\":\"*\",\"aether\":\"*\"}}");
+        prefer(game, "ic2 = \"classic\"");
         String report = Resolve.plan(game, false).report("f");
+        check(report.contains("[mods.prefer] aether = \"classic\" runs aether.zip (classic, mod class mod_Aether),"
+                + " leaves out mods/aether-stapi.jar and with it mods/aetherex.jar; [mods.prefer] aether ="
+                + " \"stationapi\" runs mods/aether-stapi.jar"), report);
+        prefer(game, "ic2 = \"classic\"\naether = \"classic\"");
+        report = Resolve.plan(game, false).report("f");
         check(report.contains("not loaded: mods/aether-stapi.jar"), report);
         check(report.contains("conflict mods.same-mod aetherex: requires aether, which is not loaded -> not loaded:"
                 + " mods/aetherex.jar"), report);
+        check(report.endsWith("0 unresolved\n"), report);
     }
 
-    /** {@code [mods.prefer]} keeps the copy the player names; a name with no copy there is refused. */
-    public static void testThePlayerChoosesTheCopy() throws Exception {
+    /** A client that joins hosts runs the copy its last host ran, and none before it has joined one. */
+    public static void testAJoiningClientFollowsItsHost() throws Exception {
         Path game = pack();
-        Files.write(game.resolve("lazuria.toml"), "[mods.prefer]\nic2 = \"1.2.5\"\n".getBytes(StandardCharsets.UTF_8));
-        String report = Resolve.plan(game, false).report("f");
-        check(report.contains("the bridge-1.2.5 copy runs -> kept mods/ic2-125.zip; not loaded: ic2.zip"), report);
-        Files.write(game.resolve("lazuria.toml"), "[mods.prefer]\nic2 = \"stationapi\"\n".getBytes(StandardCharsets.UTF_8));
-        report = Resolve.plan(game, false).report("f");
-        check(report.contains("refused mods.prefer ic2: [mods.prefer] names stationapi") && report.endsWith(
-                "1 unresolved\n"), report);
+        Files.write(game.resolve("lazuria.toml"), "[host]\njoin = true\n".getBytes(StandardCharsets.UTF_8));
+        Resolve plan = Resolve.plan(game, false);
+        String report = plan.report("f");
+        check(report.contains("conflict mods.same-mod ic2: one mod in bridge-1.2.5 and classic: no copy runs until a"
+                + " host settles it -> not loaded: ic2.zip mods/ic2-125.zip") && report.endsWith("0 unresolved\n"),
+                report);
+        Files.write(game.resolve("resolver-host-plan.txt"), "ic2 classic\n".getBytes(StandardCharsets.UTF_8));
+        plan = Resolve.plan(game, false);
+        check(plan.agreement().contains("plan conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the"
+                + " classic copy runs\n"), plan.agreement());
+        check(plan.report("f").contains("settled mods.same-mod ic2: the classic copy, settled by the host"),
+                plan.report("f"));
     }
 
-    /** A StationAPI world holding a blocked copy's blocks refuses the launch, naming them. */
-    public static void testAWorldHoldingTheBlockedCopysBlocksIsRefused() throws Exception {
-        Path game = pack();
-        zip(game.resolve("mods/aether-stapi.jar"), "fabric.mod.json", "{\"id\":\"aether\",\"depends\":{\"stationapi\":\"*\"}}");
-        zip(game.resolve("aether.zip"), "mod_Aether.class", "");
-        Files.write(game.resolve("jarmods.list"), "ic2.zip\naether.zip\n".getBytes(StandardCharsets.UTF_8));
-        Path world = Files.createDirectories(game.resolve("saves/world"));
-        String name = "aether:holystone";
-        byte[] nbt = ("\u0008\u0000\u0002idstationapi:x\u0000" + (char) name.length() + name).getBytes(
-                StandardCharsets.ISO_8859_1);
-        try (OutputStream out = new GZIPOutputStream(Files.newOutputStream(world.resolve("level.dat")))) {
-            out.write(nbt);
-        }
-        String report = Resolve.plan(game, false).report("f");
-        check(report.contains("refused mods.same-mod-world saves/world: holds aether's blocks, items or entities"
-                + " (aether:holystone) from mods/aether-stapi.jar"), report);
-        zip(game.resolve("mods/other.jar"), "fabric.mod.json", "{\"id\":\"harderthanaether\"}");
-        Files.delete(world.resolve("level.dat"));
-        check(Resolve.plan(game, false).report("f").endsWith("0 unresolved\n"), "a world without the blocks refused");
+    static void prefer(Path game, String lines) throws IOException {
+        Files.write(game.resolve("lazuria.toml"), ("[mods.prefer]\n" + lines + "\n").getBytes(StandardCharsets.UTF_8));
     }
 
     /** IC2 as a jar-mod, IC2 1.2.5 in mods/ and a StationAPI mod. */
-    private static Path pack() throws IOException {
+    static Path pack() throws IOException {
         Path game = Files.createTempDirectory("samemod");
         zip(game.resolve("ic2.zip"), "mod_IC2.class", "");
         Files.write(game.resolve("jarmods.list"), "ic2.zip\n".getBytes(StandardCharsets.UTF_8));
@@ -91,15 +119,19 @@ public final class SameModTests {
         return game;
     }
 
-    private static void zip(Path path, String entry, String body) throws IOException {
+    static void zip(Path path, String entry, String body) throws IOException {
+        zip(path, entry, body.getBytes(StandardCharsets.ISO_8859_1));
+    }
+
+    static void zip(Path path, String entry, byte[] body) throws IOException {
         try (OutputStream file = Files.newOutputStream(path); ZipOutputStream zip = new ZipOutputStream(file)) {
             zip.putNextEntry(new ZipEntry(entry));
-            zip.write(body.getBytes(StandardCharsets.UTF_8));
+            zip.write(body);
             zip.closeEntry();
         }
     }
 
-    private static void check(boolean condition, String message) {
+    static void check(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);
         }

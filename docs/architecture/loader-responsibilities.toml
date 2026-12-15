@@ -82,9 +82,11 @@ files = [
     "loader/launch/src/lazuli/loader/launch/NameMode.java",
     "loader/launch/src/lazuli/loader/launch/PreDiscovery.java",
     "loader/launch/src/lazuli/loader/launch/Resolve.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveChoices.java",
     "loader/launch/src/lazuli/loader/launch/ResolveClaims.java",
     "loader/launch/src/lazuli/loader/launch/ResolveCollisions.java",
     "loader/launch/src/lazuli/loader/launch/ResolveExtenders.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveHeld.java",
     "loader/launch/src/lazuli/loader/launch/ResolveIds.java",
     "loader/launch/src/lazuli/loader/launch/ResolveJson.java",
     "loader/launch/src/lazuli/loader/launch/ResolveLines.java",
@@ -93,6 +95,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolvePrefs.java",
     "loader/launch/src/lazuli/loader/launch/ResolveRecipes.java",
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveSettle.java",
     "loader/launch/src/lazuli/loader/launch/ResolveWorlds.java",
     "loader/spi/src/lazuli/loader/spi/Adapter.java",
     "loader/spi/src/lazuli/loader/spi/AdapterContext.java",
@@ -546,6 +549,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestDeath.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestSync.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostPlans.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/LanDiscovery.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/RemotePlayer.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/KeptBlockEntity.java",
@@ -701,6 +705,7 @@ files = [
     "loader/tests/src/lazuli/loader/tests/ResolveTests.java",
     "loader/tests/src/lazuli/loader/tests/RunTests.java",
     "loader/tests/src/lazuli/loader/tests/SameModTests.java",
+    "loader/tests/src/lazuli/loader/tests/SameModWorldTests.java",
     "loader/tests/src/lazuli/loader/tests/StandInTests.java",
     "loader/tests/src/lazuli/loader/tool/worldkit/ClassOwnersTests.java",
     "loader/tests/src/lazuli/loader/tool/worldkit/StorageTests.java",
@@ -904,11 +909,25 @@ methods = [
     "keepOneCopy",
 ]
 
+[responsibility.mods.same-mod-unsettled]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/ResolveChoices.java"
+methods = [
+    "refuseUnsettled",
+]
+
 [responsibility.mods.same-mod-world]
 owner = "core"
-file = "loader/launch/src/lazuli/loader/launch/ResolveWorlds.java"
+file = "loader/launch/src/lazuli/loader/launch/ResolveSettle.java"
 methods = [
-    "refuseHeld",
+    "settleCopy",
+]
+
+[responsibility.mods.same-mod-host]
+owner = "guest"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostPlans.java"
+methods = [
+    "keepHostCopies",
 ]
 
 [responsibility.mods.blocked-listing]

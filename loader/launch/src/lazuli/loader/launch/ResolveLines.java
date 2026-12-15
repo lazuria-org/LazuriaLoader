@@ -39,6 +39,12 @@ final class ResolveLines {
         return "plan fingerprint " + Resolve.sha256(lines.toString().getBytes(StandardCharsets.UTF_8)) + "\n" + lines;
     }
 
+    /** How a mod's copy was settled: its family, by whom, with the evidence. */
+    static String settledOf(ResolveSettle.Settled s) {
+        return (s.family.isEmpty() ? "no copy" : "the " + s.family + " copy") + ", settled by " + s.by
+                + (s.evidence.isEmpty() ? "" : ": " + String.join("; ", s.evidence));
+    }
+
     /** The human report: one line per decision. */
     static String reportOf(Resolve plan, String fingerprint) {
         StringBuilder out = new StringBuilder();
@@ -54,6 +60,8 @@ final class ResolveLines {
         for (String line : plan.sameMod) {
             out.append("evidence ").append(ResolveMods.KIND).append(' ').append(line).append('\n');
         }
+        plan.settled.forEach((mod, s) -> out.append("settled ").append(ResolveMods.KIND).append(' ').append(mod)
+                .append(": ").append(settledOf(s)).append('\n'));
         for (String[] i : plan.ids) {
             out.append("ids ").append(i[0]).append(' ').append(i[1]).append(' ').append(i[2]).append(": ").append(i[3])
                     .append('\n');
@@ -63,6 +71,12 @@ final class ResolveLines {
         }
         for (String[] r : plan.refusals) {
             out.append("refused ").append(r[0]).append(' ').append(r[1]).append(": ").append(r[2]).append('\n');
+        }
+        for (String[] r : plan.refusals) {
+            Object fixes = plan.refusalFields.getOrDefault(r[0] + " " + r[1], Resolve.object()).get("fixes");
+            for (Object fix : fixes instanceof List ? (List<?>) fixes : java.util.Collections.emptyList()) {
+                out.append("fix ").append(r[0]).append(' ').append(r[1]).append(": ").append(fix).append('\n');
+            }
         }
         out.append(plan.refusals.size()).append(" unresolved\n");
         return out.toString();

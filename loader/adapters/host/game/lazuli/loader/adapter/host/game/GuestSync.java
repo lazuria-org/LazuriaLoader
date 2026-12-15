@@ -74,8 +74,7 @@ final class GuestSync {
         // an adapter that numbers entries itself takes the host's numbers first (StationAPI's registries)
         Object refused = EarlyStacks.kept(client, () -> lazuli.loader.core.Hooks.fire(Registry.HOST_IDS, host,
                 GuestSync.class.getClassLoader()).result());
-        List<String> differences = refused instanceof String ? java.util.Collections.singletonList((String) refused)
-                : Registry.differences(host, Registry.snapshot(), 8);
+        List<String> differences = HostPlans.leaveReasons(host, refused);
         if (differences.isEmpty()) {
             joined = true;
             declared = null;

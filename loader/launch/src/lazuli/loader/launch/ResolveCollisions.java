@@ -106,7 +106,7 @@ final class ResolveCollisions {
     }
 
     /** Whether a {@code kind number} is one of the game's: blocks 1-96, items 256-359 and the records 2256-2257. */
-    private static boolean game(String key) {
+    static boolean game(String key) {
         String[] f = key.split(" ");
         int n = Integer.parseInt(f[1]);
         return f[0].equals("block") ? n >= 1 && n <= 96 : n >= 256 && n <= 359 || n == 2256 || n == 2257;

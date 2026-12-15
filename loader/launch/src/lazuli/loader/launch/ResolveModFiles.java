@@ -98,14 +98,19 @@ final class ResolveModFiles {
         return out;
     }
 
-    /** Fills {@link #supers} for each class of the archive. */
+    /** Fills {@link #supers} for each class of the archive, once. */
     void readSupers(Path gameDir) throws IOException {
+        if (!supers.isEmpty() || classes.isEmpty()) {
+            return;
+        }
         try (ZipFile zip = new ZipFile(gameDir.resolve(archive).toFile())) {
             for (String type : classes) {
                 ZipEntry entry = zip.getEntry(type + ".class");
                 if (entry != null) {
                     try (InputStream in = zip.getInputStream(entry)) {
                         supers.put(type, supers(new DataInputStream(in)));
+                    } catch (java.io.EOFException cut) {
+                        supers.put(type, new ArrayList<>()); // no class file: the game could not load it either
                     }
                 }
             }

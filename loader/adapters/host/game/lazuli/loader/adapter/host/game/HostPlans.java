@@ -1,0 +1,62 @@
+package lazuli.loader.adapter.host.game;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * A joining client keeps the copy of each mod in several ecosystems its host runs (loader/docs/RESOLVER.md, "The
+ * same mod"): at login it writes the host's same-mod lines to the record the launch names
+ * ({@code lazuli.loader.resolve.host-plan}), so its next launch runs the host's copies with no choice of its own.
+ */
+final class HostPlans {
+    private static final Pattern LINE = Pattern.compile(
+            "plan conflict mods\\.same-mod (\\S+): one mod in [^:]*: the (\\S+) copy runs");
+
+    private HostPlans() {
+    }
+
+    /**
+     * Why this guest leaves the host, or nothing: it runs other copies of a mod (after keeping the host's), an adapter
+     * refused the host's numbers, or the id tables and plan lines differ.
+     */
+    static java.util.List<String> leaveReasons(String host, Object refused) {
+        String follow = keepHostCopies(host, System.getProperty("lazuli.loader.resolve.agreement", ""));
+        return follow != null ? java.util.Collections.singletonList(follow)
+                : refused instanceof String ? java.util.Collections.singletonList((String) refused)
+                : Registry.differences(host, Registry.snapshot(), 8);
+    }
+
+    /** Records the host's copies; returns a note when this client runs others, else null. */
+    static String keepHostCopies(String host, String mine) {
+        Map<String, String> copies = new TreeMap<>();
+        StringBuilder differ = new StringBuilder();
+        for (String line : host.split("\n")) {
+            Matcher m = LINE.matcher(line);
+            if (m.matches()) {
+                copies.put(m.group(1), m.group(2));
+                if (!(mine + "\n").contains(line + "\n")) {
+                    differ.append(differ.length() == 0 ? "" : ", ").append(m.group(1)).append("'s ").append(m.group(2));
+                }
+            }
+        }
+        String record = System.getProperty("lazuli.loader.resolve.host-plan");
+        if (record == null || copies.isEmpty()) {
+            return null;
+        }
+        StringBuilder out = new StringBuilder("# the copies of the mods in several ecosystems the last host ran\n");
+        copies.forEach((mod, family) -> out.append(mod).append(' ').append(family).append('\n'));
+        try {
+            Files.write(Paths.get(record), out.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException error) {
+            return "This host runs other copies of mods (" + differ + ") and " + record + " could not be written: " + error;
+        }
+        return differ.length() == 0 ? null
+                : "This host runs " + differ + " copy: restart the game to follow it (resolver-host-plan.txt)";
+    }
+}

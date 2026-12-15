@@ -88,11 +88,13 @@ public final class Launch {
             System.setProperty(ResolveIds.RECORD, record.toString());
             System.setProperty(ResolveClaims.RECORD, gameDir.resolve(ResolveClaims.RECORD_FILE).toString());
             plan.refuseIds();
+            System.setProperty(ResolveSettle.HOST_PLAN_PROPERTY, gameDir.resolve(ResolveSettle.HOST_PLAN).toString());
             ResolveMods.carry(plan.blocked(gameDir));
             ResolveRecipes.carry(gameDir, plan.ecosystems, plan.blocked);
             ResolveIds.carry(plan.ids);
             plan.claimed.forEach((kind, ranges) -> System.setProperty(ResolveReserved.CLAIMED + kind, ranges));
         }
+        ResolveSettle.record(gameDir, plan.copies());
         PreDiscovery.run(gameDir, server);
         NameMode.Choice choice = NameMode.choose(gameDir, server);
         String namespace = choice.namespace(server);

@@ -49,6 +49,10 @@ public final class Resolve {
     final Map<String, String> blocked = new TreeMap<>();
     /** The same-mod rule's evidence, one line per match. */
     final List<String> sameMod = new ArrayList<>();
+    /** How each mod in several ecosystems was settled ({@link ResolveSettle}). */
+    final Map<String, ResolveSettle.Settled> settled = new TreeMap<>();
+    /** More fields of a refusal's JSON row, by {@code <code> <subject>}: its fixes and choices. */
+    final Map<String, Map<String, Object>> refusalFields = new TreeMap<>();
 
     private Resolve() {
     }
@@ -113,13 +117,27 @@ public final class Resolve {
 
     /** The same mod in several ecosystems runs once ({@link ResolveMods}); a world's saved copy is kept. */
     private void sameMod(Path gameDir, List<String> jarMods) throws IOException {
-        ResolveMods mods = ResolveMods.find(gameDir, jarMods, ResolvePrefs.read(gameDir).prefer);
-        ResolveWorlds.refuseHeld(gameDir, mods);
+        ResolveMods mods = ResolveMods.find(gameDir, jarMods, ResolvePrefs.read(gameDir));
         blocked.putAll(mods.blocked);
         conflicts.addAll(mods.findings);
         refusals.addAll(mods.refusals);
         sameMod.addAll(mods.evidence);
+        settled.putAll(mods.settled);
+        refusalFields.putAll(mods.extra);
         mods.evidence.forEach(line -> System.out.println("[lazuli-loader] " + ResolveMods.KIND + " " + line));
+        settled.forEach((mod, s) -> System.out.println("[lazuli-loader] " + ResolveMods.KIND + " " + mod + ": "
+                + ResolveLines.settledOf(s)));
+    }
+
+    /** The copy of each mod in several ecosystems this plan runs, by family: what the launch records. */
+    public Map<String, String> copies() {
+        Map<String, String> out = new TreeMap<>();
+        settled.forEach((mod, s) -> {
+            if (!s.family.isEmpty()) {
+                out.put(mod, s.family);
+            }
+        });
+        return out;
     }
 
     /** The archives the same-mod rule does not load, as absolute paths ({@link ResolveMods#BLOCKED}). */
@@ -238,7 +256,7 @@ public final class Resolve {
         }
     }
 
-    /** Stops the launch on a refused id (two classic mods claim one number), naming each, before any game class. */
+    /** Stops the launch on a refused id or copy of a mod, naming each, before any game class. */
     public void refuseIds() {
         ResolveCollisions.refuse(refusals);
     }

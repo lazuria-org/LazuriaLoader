@@ -12,12 +12,15 @@ import java.util.TreeMap;
 /**
  * The player's choices the resolver reads from {@code lazuria.toml} before the loader's own configuration is
  * read: {@code [mods.prefer]}, the ecosystem whose copy of a mod runs ({@code ic2 = "1.2.5"}), and
- * {@code [recipes] first}, the mods whose recipe wins a clash ({@code first = ["ic2", "buildcraft"]}). A key of
+ * {@code [recipes] first}, the mods whose recipe wins a clash ({@code first = ["ic2", "buildcraft"]}), and
+ * {@code [host] join}, whether this client joins hosts. A key of
  * another table is left to the loader's configuration.
  */
 final class ResolvePrefs {
     final Map<String, String> prefer = new TreeMap<>();
     final List<String> recipesFirst = new ArrayList<>();
+    /** A client that joins hosts ({@code [host] join}, {@code lazuli.loader.host.join}): its host settles a copy. */
+    boolean join = "on".equals(System.getProperty("lazuli.loader.host.join"));
 
     private ResolvePrefs() {
     }
@@ -41,7 +44,9 @@ final class ResolvePrefs {
             }
             String key = unquote(line.substring(0, eq).trim());
             String value = line.substring(eq + 1).trim();
-            if (table.equals("mods.prefer")) {
+            if (table.equals("host") && key.equals("join")) {
+                out.join |= unquote(value).equals("true") || unquote(value).equals("on");
+            } else if (table.equals("mods.prefer")) {
                 out.prefer.put(key, unquote(value));
             } else if (table.equals("recipes") && key.equals("first")) {
                 for (String item : value.replaceAll("^\\[|\\]$", "").split(",")) {

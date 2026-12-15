@@ -17,7 +17,7 @@ produces one plan. It answers eight questions:
 
 | Table | Question it answers | Today |
 | --- | --- | --- |
-| The same mod | Which copy runs when one mod is installed in two ecosystems | `ResolveMods`, `[mods.prefer]` |
+| The same mod | Which copy runs when one mod is installed in two ecosystems: the one the player, the world or the host settles | `ResolveMods`, `ResolveSettle`, `[mods.prefer]` |
 | Recipes | Which recipe a crafting grid or a furnace gives when mods of several ecosystems claim it | `RecipePlan`, `SmeltingPlan`, `[recipes]` |
 | Ids | Which numeric block, item and entity id each mod gets, across ecosystems | ranges, and a record checked at registration |
 | Class ownership | Who changes each game class, and in which order | fixed order, below |
@@ -52,21 +52,58 @@ A name that two unrelated mods share across ecosystems is listed there as
 `distinct` and never matched by name alone: ModLoader's Mod Menu
 and Prospector's Fabric Mod Menu.
 
-**The copy the world already uses wins:** the classic copy (MangoPack's
-jar-mod), then StationAPI's (Fabric's), then 1.2.5's. A player keeps another
-copy per mod in `lazuria.toml`:
+**No copy wins by default: a duplicate is a conflict someone settles.** In
+this order:
 
-```toml
-[mods.prefer]
-ic2 = "1.2.5"          # classic, stationapi, fabric or 1.2.5
+1. **The player.** `[mods.prefer]` in `lazuria.toml` names the copy:
+
+   ```toml
+   [mods.prefer]
+   ic2 = "1.2.5"          # classic, stationapi, fabric or 1.2.5
+   ```
+
+   A choice naming an ecosystem the mod has no copy in is refused
+   (`mods.prefer`). A choice is refused too when a saved world holds the
+   other copy's content (`mods.same-mod-world`): no saved content may vanish.
+2. **The world.** When the worlds under `saves/` hold content of exactly one
+   copy, that copy runs, and the plan logs that the world settled it, with the
+   evidence (`settled mods.same-mod <mod>: the classic copy, settled by the
+   world saves/world: ...`). Content of two copies refuses the launch, naming
+   both (`mods.same-mod-world`).
+3. **The host.** A client that joins hosts (`[host] join = true`) runs the copy
+   its last host ran (below).
+4. **Nobody.** A fresh world, or worlds holding content of no copy: the launch
+   is refused before any game class loads, one finding per mod
+   (`mods.same-mod-unsettled`). It names each copy (archives, ecosystem,
+   evidence), what choosing it leaves out (the other copies and the archives
+   that extend them) and the line that chooses it:
+
+```
+refused mods.same-mod-unsettled ic2: one mod in bridge-1.2.5 and classic, and no saved world holds content of any copy; choose the copy in lazuria.toml: [mods.prefer] ic2 = "1.2.5" runs mods/industrialcraft-2-client_1.103.jar (bridge-1.2.5, mod class mod_IC2), leaves out jarmods/bc19bcdb-....jar and with it jarmods/...; [mods.prefer] ic2 = "classic" runs jarmods/bc19bcdb-....jar (classic, mod class mod_IC2), leaves out mods/industrialcraft-2-client_1.103.jar
+fix mods.same-mod-unsettled ic2: [mods.prefer] ic2 = "1.2.5"
+fix mods.same-mod-unsettled ic2: [mods.prefer] ic2 = "classic"
 ```
 
-A choice naming an ecosystem the mod has no copy in is refused
-(`mods.prefer`). Each blocked copy is a conflict of the plan, with both
-archives named:
+A world holds a copy's content when (`ResolveWorlds`, `ResolveHeld`, each match
+named):
+
+| Evidence | Read from | Example |
+| --- | --- | --- |
+| names | a StationAPI world's saved names in a StationAPI copy's namespace | `name coralreef:coral_brown` |
+| 1.2.5 numbers | the numbers the last launch's record (`resolver-ids.txt`) gave a 1.2.5 copy's mod class, as `modloader:<kind>_<number>` in a StationAPI world, as blocks and stacks in another | `modloader:item_31743 (1.2.5 record)` |
+| classic numbers | the numbers a classic copy's mod class (ID Resolver's lines) or its config file claims, as `modloader:<kind>_<number>` in a StationAPI world; in another, chunk blocks (with MangoPack's `UpperBlocks` or the wide-ids sidecar for the high byte) and stack ids | `block 250 (claimed)`, `item 30216 (claimed)` |
+| ids | entity, block entity and spawner ids that only one copy's classes spell, besides the game's own; a StationAPI copy's only in a world StationAPI saved, a 1.2.5 copy's only where the record shows the bridge ran it | `id Macerator`, `id FireCreeper` |
+| the launch that saved it | a world saved after the launch whose record names the copy: `resolver-same-mod.txt` (the copies each launch ran, written as it starts) or the loader's report `lazuli-loader-report.tsv` (the archives the last launch loaded, by SHA-256) | `saved after the launch that loaded jarmods/0c733148-....jar (lazuli-loader-report.tsv)` |
+
+A number both a classic claim and the 1.2.5 record name is the 1.2.5 copy's.
+The live MangoPack world, copied with the Pitstop Pack's and the 1.2.5 copies
+added, settles all twelve mods to the classic copy by itself (Mineshaft, which
+saves only game blocks, by the loader's report).
+
+Each blocked copy is a conflict of the plan, with both archives named:
 
 ```
-conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic copy runs -> kept jarmods/bc19bcdb-....jar; not loaded: mods/industrialcraft-2-client_1.103.jar
+conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic copy runs -> kept jarmods/bc19bcdb-....jar; not loaded: mods/industrialcraft-2-client_1.103.jar (settled by the world saves/world)
 ```
 
 **An archive that only extends a blocked copy leaves with it** (`ResolveExtenders`):
@@ -85,16 +122,15 @@ A copy the rule keeps that would need a blocked copy (IC2 1.2.5 implements
 BuildCraft 1.2.5's interfaces) refuses the launch, naming both
 (`mods.same-mod-needs`): keep both mods in one ecosystem.
 
-**Saved content is never dropped silently.** Each world under `saves/` that
-holds a blocked copy's blocks, items or entities refuses the launch and names
-them (`ResolveWorlds`, `mods.same-mod-world`). A StationAPI world names each
-one: a StationAPI mod's under its id (`coralreef:coral_brown`), a 1.2.5 mod's
-as `modloader:<kind>_<number>` by the numbers the last launch's record
-(`resolver-ids.txt`) gave it. A world StationAPI did not save keeps numbers
-only, and a classic copy's numbers name no owner: such a world may hold them
-and is refused too. A combo world saved before this rule holds Pitstop's
-Coral Reef, BuildCraft oil and Mo' Creatures entities, and refuses the launch
-until `[mods.prefer]` keeps those copies.
+**A guest runs its host's copies.** A guest has no world of its own to settle
+with and never needs its own `[mods.prefer]`. At login it writes the copies
+the host's plan lines name (`plan conflict mods.same-mod <mod>: ...: the
+<ecosystem> copy runs`) to `resolver-host-plan.txt` (`HostPlans`); its launch
+runs those copies. Before its first join it runs no copy of an unsettled mod
+(`no copy runs until a host settles it`), joins, keeps the host's choice and
+leaves, asking for a restart (`This host runs ic2's classic copy: restart the
+game to follow it`). A guest that runs other copies than its host leaves, so
+host and guest always agree (`ids.same-plan`).
 
 Blocked archives leave discovery (`Discovery`), the StationAPI bridge's
 Fabric folder (`PreDiscovery`) and Beta ModLoader's own listing of `mods/`
@@ -120,8 +156,7 @@ grid and a furnace give the recipe the plan chooses** (`RecipePlan`,
   `game` for the game's own classes (`RecipeOwners`, `RecipeList`). The
   StationAPI bridge's and plain Fabric mods are one family, `stationapi`.
 - Of the recipes a grid matches, a mod's whose ecosystem ranks below another
-  matching mod's leaves the choice: classic, then StationAPI, then 1.2.5, the
-  order of the same-mod rule. The first left in the list wins, as the game's
+  matching mod's leaves the choice: classic, then StationAPI, then 1.2.5. The first left in the list wins, as the game's
   lookup chooses. So two mods of one ecosystem keep their order, and a game
   recipe no mod removed keeps its place, as in each ecosystem alone.
 - A mod that removes a game recipe replaces it: allowed, and named
@@ -836,7 +871,7 @@ the RedPower lamp a first guest placed beside the other ecosystems' blocks.
 Parked in the Pitstop Pack for the combo: Better World Options and Translated
 Legacy (both below). Good Clumps no longer needs parking (class ownership,
 above), and Aether and Aether Expansion no longer need it either (the same mod,
-above): in the combo the classic Aether wins and both StationAPI copies stay
+above): in the combo the classic Aether runs and both StationAPI copies stay
 out.
 
 Built since: the Mango Tweaks grid read and a flat config file's claim, the
@@ -863,7 +898,8 @@ combo host (the default Pitstop Pack with its two Aethers, MangoPack, Iron
 Chests, EnderStorage, BuildCraft, IC2 and RedPower 1.2.5) the plan blocks
 twelve mods' extra copies (Aether, Battle Towers, Better Than Wolves,
 BuildCraft, Coral Reef, Elemental Creepers, IC2, Iron Chests, Mineshaft, Mo'
-Creatures, Nether Storage, RedPower; the classic copy wins each) and four
+Creatures, Nether Storage, RedPower; the classic copy won each, the default
+then) and four
 mods that extend a blocked copy (Aether Expansion, Logistics Pipes, Brick
 Forgery, Harder Than Wolves), and the host logs no `classes.era125-namespace`
 line. The recipe plan settles 80 findings (19 game recipes a StationAPI mod

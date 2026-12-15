@@ -1,8 +1,6 @@
 package lazuli.loader.launch;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -10,202 +8,211 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.stream.Stream;
-import java.util.zip.GZIPInputStream;
 
 /**
- * Saved content is never dropped silently by the same-mod rule ({@link ResolveMods}): a world under
- * {@code saves/} that holds a blocked archive's blocks or items refuses the launch, naming them. A StationAPI
- * world names each block and item: a StationAPI mod's under its id ({@code aether:...}), a classic or 1.2.5
- * mod's as {@code modloader:<kind>_<number>}, by the numbers the last launch's record gave that mod. A world
- * StationAPI did not save keeps numbers only: it is refused when the record gave the blocked mod any.
+ * Which copy of a mod each world under {@code saves/} holds content of (loader/docs/RESOLVER.md, "The same mod"),
+ * each match named: a StationAPI copy's names ({@code coralreef:coral_brown}); a 1.2.5 copy's numbers, by the
+ * numbers the last launch's record ({@code resolver-ids.txt}) gave its mod class; a classic copy's numbers, the
+ * ones its mod class or its config file claims (ID Resolver, Forge and ModLoader files), as blocks and stacks of a
+ * world StationAPI did not save or as {@code modloader:<kind>_<number>} of one it did; the entity and block entity
+ * ids only one copy's classes spell ({@code Bunny}), a StationAPI copy's in a world StationAPI saved, a 1.2.5 copy's
+ * where the record shows the bridge ran it; and the copy the last launch before the world's save ran
+ * ({@link ResolveSettle#LAUNCHES}) or loaded ({@value #REPORT}). A number both a classic claim and the record's 1.2.5 entry name is the 1.2.5 copy's.
  */
 final class ResolveWorlds {
+    /** The loader's report of the last launch: the archives it loaded, by SHA-256. */
+    static final String REPORT = "lazuli-loader-report.tsv";
     private ResolveWorlds() {
     }
 
-    static void refuseHeld(Path gameDir, ResolveMods mods) throws IOException {
-        Map<String, String> numbered = numbered(gameDir, mods);
-        Map<String, String> namespaces = new TreeMap<>();
-        for (ResolveModFiles file : mods.files) {
-            if (file.fabricId != null && mods.blocked.containsKey(file.archive)) {
-                namespaces.put(file.fabricId, file.archive);
-            } else if (file.ecosystem.equals("classic") && mods.blocked.containsKey(file.archive)) {
-                // a classic mod's numbers name no owner in the world or the record: a world it may have run in
-                numbered.put("its numbers", file.archive);
-            }
-        }
+    /** World (relative to the game folder) to mod to family to the evidence of that family's copy. */
+    static Map<String, Map<String, Map<String, TreeSet<String>>>> held(Path gameDir, ResolveMods mods,
+            Map<String, List<ResolveModFiles>> groups) throws IOException {
+        Map<String, Map<String, Map<String, TreeSet<String>>>> out = new TreeMap<>();
         Path saves = gameDir.resolve("saves");
-        if ((namespaces.isEmpty() && numbered.isEmpty()) || !Files.isDirectory(saves)) {
-            return;
+        if (groups.isEmpty() || !Files.isDirectory(saves)) {
+            return out;
         }
+        Map<String, String> recorded = recorded125(gameDir, groups);
+        Map<String, String> claimed = claimedClassic(gameDir, mods, groups, recorded);
+        List<ResolveSettle.Launch> launches = ResolveSettle.launches(gameDir);
+        Path report = gameDir.resolve(REPORT);
+        Map<String, String> loaded = Files.isRegularFile(report) ? loaded(report, groups, gameDir) : null;
+        long loadedAt = loaded == null ? 0 : Files.getLastModifiedTime(report).toMillis();
         try (DirectoryStream<Path> worlds = Files.newDirectoryStream(saves)) {
             for (Path world : worlds) {
-                if (Files.isRegularFile(world.resolve("level.dat"))) {
-                    check(gameDir, world, namespaces, numbered, mods);
+                if (!Files.isRegularFile(world.resolve("level.dat"))) {
+                    continue;
+                }
+                Map<String, Map<String, TreeSet<String>>> found = new TreeMap<>();
+                ResolveHeld held = ResolveHeld.read(world);
+                numbers(held, recorded, found, "1.2.5 record");
+                numbers(held, claimed, found, "claimed");
+                for (Map.Entry<String, List<ResolveModFiles>> g : groups.entrySet()) {
+                    names(gameDir, held, g.getKey(), g.getValue(), found, recorded.containsValue(g.getKey()
+                            + " bridge-1.2.5"));
+                }
+                long saved = Files.getLastModifiedTime(world.resolve("level.dat")).toMillis();
+                if (loaded != null && saved >= loadedAt) {
+                    loaded.forEach((archive, mod) -> {
+                        String family = groups.get(mod).stream().filter(f -> f.archive.equals(archive))
+                                .map(f -> ResolveMods.family(f.ecosystem)).findFirst().orElse("");
+                        add(found, mod, family, "saved after the launch that loaded " + archive + " (" + REPORT + ")");
+                    });
+                }
+                ResolveSettle.Launch last = ResolveSettle.before(launches, saved);
+                if (last != null) {
+                    last.copies.forEach((mod, family) -> add(found, mod, family, "saved after the launch of "
+                            + last.when + " that ran this copy (" + ResolveSettle.LAUNCHES + ")"));
+                }
+                if (!found.isEmpty()) {
+                    out.put(gameDir.relativize(world).toString().replace('\\', '/'), found);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The copies' archives (each to its mod) the last launch loaded, by SHA-256 in the loader's report. */
+    private static Map<String, String> loaded(Path report, Map<String, List<ResolveModFiles>> groups, Path gameDir)
+            throws IOException {
+        Set<String> hashes = new java.util.HashSet<>();
+        boolean archives = false;
+        for (String line : Files.readAllLines(report, StandardCharsets.UTF_8)) {
+            archives = line.startsWith("# ") ? line.equals("# archives") : archives;
+            String[] f = line.split(" ");
+            if (archives && f.length >= 3 && f[1].matches("[0-9a-f]{64}")) {
+                hashes.add(f[1]);
+            }
+        }
+        Map<String, String> out = new TreeMap<>();
+        for (Map.Entry<String, List<ResolveModFiles>> g : groups.entrySet()) {
+            for (ResolveModFiles copy : g.getValue()) {
+                if (hashes.contains(Resolve.sha256(Files.readAllBytes(gameDir.resolve(copy.archive))))) {
+                    out.put(copy.archive, g.getKey());
+                }
+            }
+        }
+        return out;
+    }
+
+    /** A copy's names in a StationAPI world, and the ids only its classes spell. */
+    private static void names(Path gameDir, ResolveHeld held, String mod, List<ResolveModFiles> copies,
+            Map<String, Map<String, TreeSet<String>>> found, boolean bridged) throws IOException {
+        // a StationAPI copy saves only in a world StationAPI saved; a 1.2.5 copy only where the bridge ran it
+        Map<ResolveModFiles, Set<String>> spelled = new java.util.HashMap<>();
+        for (ResolveModFiles copy : copies) {
+            String family = ResolveMods.family(copy.ecosystem);
+            boolean ran = family.equals("classic") || held.station || (family.equals("bridge-1.2.5") && bridged);
+            spelled.put(copy, ran ? ResolveHeld.constants(gameDir.resolve(copy.archive), held.ids) : new TreeSet<>());
+            if (copy.fabricId != null && held.station) {
+                for (String name : held.names) {
+                    if (name.startsWith(copy.fabricId + ":")) {
+                        add(found, mod, ResolveMods.family(copy.ecosystem), "name " + name);
+                    }
+                }
+            }
+        }
+        for (ResolveModFiles copy : copies) {
+            for (String id : spelled.get(copy)) {
+                boolean only = true;
+                for (ResolveModFiles other : copies) {
+                    only &= other == copy || !spelled.get(other).contains(id);
+                }
+                if (only) {
+                    add(found, mod, ResolveMods.family(copy.ecosystem), "id " + id);
                 }
             }
         }
     }
 
-    private static void check(Path gameDir, Path world, Map<String, String> namespaces, Map<String, String> numbered,
-            ResolveMods mods) throws IOException {
-        TreeMap<String, String> held = new TreeMap<>();
-        boolean station = contains(read(world.resolve("level.dat"), true), "stationapi:");
-        numbered.forEach((name, archive) -> {
-            if (!station || !name.startsWith("modloader:")) {
-                held.put(name, archive);
+    /** The held numbers each owner ({@code mod family}) has, as {@code <kind> <number>} keys. */
+    private static void numbers(ResolveHeld held, Map<String, String> owners, Map<String, Map<String, TreeSet<String>>> found,
+            String source) {
+        owners.forEach((key, owner) -> {
+            String[] k = key.split(" ");
+            int n = Integer.parseInt(k[1]);
+            String name = "modloader:" + k[0] + "_" + n;
+            boolean hit = held.station ? held.names.contains(name)
+                    : k[0].equals("block") ? held.blocks.get(n) : held.items.get(n);
+            if (hit) {
+                String[] o = owner.split(" ");
+                add(found, o[0], o[1], (held.station ? name : k[0] + " " + n) + " (" + source + ")");
             }
         });
-        if (station) {
-            List<Path> files;
-            try (Stream<Path> walk = Files.walk(world)) {
-                files = walk.filter(Files::isRegularFile).sorted().collect(java.util.stream.Collectors.toList());
-            }
-            for (Path file : files) {
-                String name = file.getFileName().toString();
-                if (name.endsWith(".mcr") || name.endsWith(".mca")) {
-                    for (byte[] chunk : chunks(Files.readAllBytes(file))) {
-                        names(chunk, namespaces, numbered, held);
-                    }
-                } else if (name.endsWith(".dat")) {
-                    names(read(file, true), namespaces, numbered, held);
-                }
-            }
-        }
-        Map<String, TreeSet<String>> byArchive = new TreeMap<>();
-        held.forEach((name, archive) -> byArchive.computeIfAbsent(archive, k -> new TreeSet<>()).add(name));
-        for (Map.Entry<String, TreeSet<String>> e : byArchive.entrySet()) {
-            String mod = mods.blocked.get(e.getKey());
-            String verb = station && !e.getValue().contains("its numbers") ? "holds " : "may hold ";
-            List<String> some = new ArrayList<>(e.getValue()).subList(0, Math.min(4, e.getValue().size()));
-            mods.refusals.add(new String[] {"mods.same-mod-world", gameDir.relativize(world).toString(),
-                    verb + mod + "'s blocks, items or entities (" + String.join(" ", some)
-                    + (e.getValue().size() > some.size() ? " ..." : "") + ") from " + e.getKey()
-                    + ", which this launch does not load; keep that copy with [mods.prefer] in lazuria.toml"});
-        }
     }
 
-    /** {@code modloader:<kind>_<number>} of each number the last launch's record gave a blocked 1.2.5 mod. */
-    private static Map<String, String> numbered(Path gameDir, ResolveMods mods) throws IOException {
-        Map<String, String> out = new TreeMap<>();
+    /** {@code <kind> <number>} to {@code <mod> bridge-1.2.5} of each number the last launch's record gave a 1.2.5 copy. */
+    private static Map<String, String> recorded125(Path gameDir, Map<String, List<ResolveModFiles>> groups)
+            throws IOException {
         Map<String, String> owners = new TreeMap<>();
-        for (ResolveModFiles file : mods.files) {
-            if (mods.blocked.containsKey(file.archive)) {
-                file.modClasses.forEach(c -> owners.put(c, file.archive));
-            }
-        }
+        groups.forEach((mod, copies) -> copies.stream().filter(c -> c.ecosystem.equals("bridge-1.2.5"))
+                .forEach(c -> c.modClasses.forEach(type -> owners.put(type, mod))));
+        Map<String, String> out = new TreeMap<>();
         Path record = gameDir.resolve(ResolveIds.RECORD_FILE);
         if (owners.isEmpty() || !Files.isRegularFile(record)) {
             return out;
         }
         for (String line : Files.readAllLines(record, StandardCharsets.UTF_8)) {
             String[] part = line.split(" ");
-            if (part.length == 3 && part[2].startsWith("bridge-1.2.5:")) {
+            if (part.length == 3 && part[2].startsWith("bridge-1.2.5:") && part[1].matches("\\d+")) {
                 String owner = part[2].substring("bridge-1.2.5:".length());
                 owner = owner.substring(owner.lastIndexOf('.') + 1);
                 if (owners.containsKey(owner)) {
-                    out.put("modloader:" + part[0] + "_" + part[1], owners.get(owner));
+                    out.put(part[0] + " " + part[1], owners.get(owner) + " bridge-1.2.5");
                 }
             }
         }
         return out;
     }
 
-    /** The names in an NBT byte array that a blocked archive owns, each with that archive. */
-    static void names(byte[] nbt, Map<String, String> namespaces, Map<String, String> numbered,
-            Map<String, String> held) {
-        for (int colon = 0; colon < nbt.length; colon++) {
-            if (nbt[colon] != ':') {
-                continue;
-            }
-            int start = colon;
-            while (start > 0 && identifier(nbt[start - 1])) {
-                start--;
-            }
-            // the string's two length bytes precede it; a low length byte can look like a name's character
-            int length = -1;
-            for (int s = start; s <= start + 1 && s < colon && length < 0; s++) {
-                int n = s >= 2 && nbt[s - 2] == 0 ? nbt[s - 1] & 255 : -1; // names are shorter than 256
-                if (n > colon - s && s + n <= nbt.length) {
-                    start = s;
-                    length = n;
-                }
-            }
-            if (length < 0) {
-                continue;
-            }
-            String namespace = new String(nbt, start, colon - start, StandardCharsets.ISO_8859_1);
-            String name = new String(nbt, start, length, StandardCharsets.ISO_8859_1);
-            if (namespaces.containsKey(namespace)) {
-                held.put(name, namespaces.get(namespace));
-            } else if (numbered.containsKey(name)) {
-                held.put(name, numbered.get(name));
-            }
+    /** {@code <kind> <number>} to {@code <mod> classic} of each number a classic copy's mod class or config claims. */
+    private static Map<String, String> claimedClassic(Path gameDir, ResolveMods mods,
+            Map<String, List<ResolveModFiles>> groups, Map<String, String> recorded) throws IOException {
+        Map<String, String> names = new TreeMap<>();
+        groups.forEach((mod, copies) -> copies.stream().filter(c -> c.ecosystem.equals("classic"))
+                .forEach(c -> c.modClasses.forEach(type -> names.put(type, mod))));
+        Map<String, String> out = new TreeMap<>();
+        if (names.isEmpty()) {
+            return out;
         }
-    }
-
-    private static boolean identifier(byte b) {
-        return (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '_' || b == '-' || b == '.';
-    }
-
-    /** Each chunk of a region file, inflated. */
-    private static List<byte[]> chunks(byte[] region) throws IOException {
-        List<byte[]> out = new ArrayList<>();
-        for (int i = 0; i + 4 <= Math.min(4096, region.length); i += 4) {
-            int offset = (((region[i] & 255) << 16) | ((region[i + 1] & 255) << 8) | (region[i + 2] & 255)) * 4096;
-            if (offset == 0 || offset + 5 > region.length) {
-                continue;
-            }
-            int length = ((region[offset] & 255) << 24) | ((region[offset + 1] & 255) << 16)
-                    | ((region[offset + 2] & 255) << 8) | (region[offset + 3] & 255);
-            if (length < 1 || offset + 4 + length > region.length) {
-                continue;
-            }
-            try {
-                out.add(region[offset + 4] == 1
-                        ? all(new GZIPInputStream(new java.io.ByteArrayInputStream(region, offset + 5, length - 1)))
-                        : zlib(region, offset + 5, length - 1));
-            } catch (IOException | java.util.zip.DataFormatException damaged) {
-                // a chunk the game could not read either
+        boolean idResolver = mods.files.stream().anyMatch(f -> f.classes.contains("IDResolver"));
+        Map<String, List<String>> classic = new TreeMap<>();
+        mods.files.stream().filter(f -> f.ecosystem.equals("classic"))
+                .forEach(f -> classic.computeIfAbsent("classic", k -> new ArrayList<>()).add(f.archive));
+        for (ResolveClaims.Claim c : ResolveClaims.read(gameDir, idResolver, classic).claims) {
+            String mod = owner(c.owner, names);
+            String key = c.kind + " " + c.number;
+            if (mod != null && !recorded.containsKey(key) && !ResolveCollisions.game(key)) {
+                out.put(key, mod + " classic");
             }
         }
         return out;
     }
 
-    /** A region chunk's zlib stream, inflated. */
-    private static byte[] zlib(byte[] bytes, int offset, int length) throws java.util.zip.DataFormatException {
-        java.util.zip.Inflater inflater = new java.util.zip.Inflater();
-        inflater.setInput(bytes, offset, length);
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buffer = new byte[65536];
-        while (!inflater.finished() && !inflater.needsInput()) {
-            out.write(buffer, 0, inflater.inflate(buffer));
+    /** The duplicated mod a claim's owner names: its mod class, or a config file named for it outside era125/. */
+    private static String owner(String owner, Map<String, String> names) {
+        if (names.containsKey(owner)) {
+            return names.get(owner);
         }
-        inflater.end();
-        return out.toByteArray();
+        if (owner.startsWith("era125/") || owner.contains("!") || owner.equals(ResolveClaims.RECORD_SOURCE)
+                || owner.startsWith("mod_")) { // another mod class (mod_Nether is not mod_NetherStorage)
+            return null;
+        }
+        String file = ResolveClaims.mod(owner);
+        for (Map.Entry<String, String> e : names.entrySet()) {
+            String type = e.getKey().substring(4).toLowerCase(java.util.Locale.ROOT);
+            if (file.length() >= 3 && type.length() >= 3 && ResolveClaims.sameMod(file, type)) {
+                return e.getValue();
+            }
+        }
+        return null;
     }
 
-    private static byte[] read(Path file, boolean gzip) throws IOException {
-        try (InputStream in = gzip ? new GZIPInputStream(Files.newInputStream(file)) : Files.newInputStream(file)) {
-            return all(in);
-        } catch (java.util.zip.ZipException notGzip) {
-            return Files.readAllBytes(file);
-        }
-    }
-
-    private static byte[] all(InputStream in) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buffer = new byte[65536];
-        for (int n = in.read(buffer); n >= 0; n = in.read(buffer)) {
-            out.write(buffer, 0, n);
-        }
-        return out.toByteArray();
-    }
-
-    private static boolean contains(byte[] bytes, String text) {
-        return new String(bytes, StandardCharsets.ISO_8859_1).contains(text);
+    private static void add(Map<String, Map<String, TreeSet<String>>> found, String mod, String family, String what) {
+        found.computeIfAbsent(mod, k -> new TreeMap<>()).computeIfAbsent(family, k -> new TreeSet<>()).add(what);
     }
 }
