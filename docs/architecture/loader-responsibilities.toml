@@ -91,6 +91,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolveModFiles.java",
     "loader/launch/src/lazuli/loader/launch/ResolveMods.java",
     "loader/launch/src/lazuli/loader/launch/ResolvePrefs.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveRecipes.java",
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
     "loader/launch/src/lazuli/loader/launch/ResolveWorlds.java",
     "loader/spi/src/lazuli/loader/spi/Adapter.java",
@@ -201,7 +202,14 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Members.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderTiming.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeConflicts.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeGrids.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeList.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeOwners.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipePlan.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeSites.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ResourceNames.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SmeltingPlan.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StartEnd.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StaticAccessors.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/StationBlocks.java",
@@ -636,6 +644,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/CompatTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/GameShapeTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/OwnerTests.java",
+    "loader/tests/src/lazuli/loader/adapter/stationapi/compat/RecipePlanTests.java",
     "loader/tests/src/lazuli/loader/adapter/wideids/WideIdsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/ArrayCastsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/FinalFieldsTests.java",
@@ -869,6 +878,20 @@ owner = "jarmod"
 file = "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/BlockedMods.java"
 methods = [
     "listLoaded",
+]
+
+[responsibility.recipes.plan]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipePlan.java"
+methods = [
+    "planChoice",
+]
+
+[responsibility.recipes.smelting]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SmeltingPlan.java"
+methods = [
+    "keepSmelting",
 ]
 
 [responsibility.classes.era125-namespace]

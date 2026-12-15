@@ -61,6 +61,11 @@ public final class JarModCompat {
                     (name, bytes) -> ClassicTextures.patchManager(bytes));
             context.transforms().register("classic-resource-names", ClassTransform.Phase.PATCH, 100,
                     ClassTransform.Scope.GAME, ResourceNames.PACKS, (name, bytes) -> ResourceNames.patch(bytes));
+            // the recipe plan: who added each recipe, and the lookups that follow the plan (RESOLVER.md, "Recipes")
+            context.transforms().register("recipe-plan", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
+                    java.util.Collections.singleton(RecipeSites.CRAFTING), (name, bytes) -> RecipeSites.crafting(bytes));
+            context.transforms().register("smelting-plan", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
+                    java.util.Collections.singleton(RecipeSites.SMELTING), (name, bytes) -> RecipeSites.smelting(bytes));
         }
         if (replaced.isEmpty()) {
             return;

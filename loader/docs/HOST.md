@@ -43,6 +43,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.online_mode`, `host.allow_flight` | `false`, `false` | LAN host only (a dedicated host reads `online-mode` and `allow-flight` from `server.properties`) |
 | `[command_owners]` `<cmd> = "minecraft" \| "mod:<id>" \| "plugin:<id>"` | | pins the owner an unqualified command goes to |
 | `[mods.prefer]` `<mod> = "classic" \| "stationapi" \| "fabric" \| "1.2.5"` | the classic copy, then StationAPI's, then 1.2.5's | the copy that runs of a mod installed in several ecosystems; read by the resolver at launch (RESOLVER.md, "The same mod") |
+| `[recipes]` `first = ["<mod>", ...]` | ecosystem order | the mods whose recipe wins a clash with another ecosystem's: Fabric ids and mod classes (RESOLVER.md, "Recipes") |
 
 Proof hooks (`host.script`, `host.trace`, `host.trace-box`, `host.trace-every`, `host.ids`) and the render probe
 (`host.render-probe=on`: a tesselator begun while drawing logs both callers, the first four times)

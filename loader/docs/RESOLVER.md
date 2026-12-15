@@ -13,11 +13,12 @@ This page is the design and its state. Rules a change must keep are in bold.
 
 The resolver runs at launch, before Fabric starts and
 before the first game class loads. It reads every installed archive and
-produces one plan. It answers seven questions:
+produces one plan. It answers eight questions:
 
 | Table | Question it answers | Today |
 | --- | --- | --- |
 | The same mod | Which copy runs when one mod is installed in two ecosystems | `ResolveMods`, `[mods.prefer]` |
+| Recipes | Which recipe a crafting grid or a furnace gives when mods of several ecosystems claim it | `RecipePlan`, `SmeltingPlan`, `[recipes]` |
 | Ids | Which numeric block, item and entity id each mod gets, across ecosystems | ranges, and a record checked at registration |
 | Class ownership | Who changes each game class, and in which order | fixed order, below |
 | Rule authority | Who decides a contested rule for a block (hardness, harvest) | `StationBlocks` |
@@ -101,6 +102,65 @@ Fabric folder (`PreDiscovery`) and Beta ModLoader's own listing of `mods/`
 conflicts of the plan, so host and guest agree on them (`ids.same-plan`); the
 1.2.5 mod set the agreement names leaves blocked archives out. A launch with
 one ecosystem matches nothing.
+
+### Recipes
+
+The game finds a crafting grid's recipe by walking one list and taking the
+first that matches, and keeps one smelting recipe per input item, the last
+stored. With several ecosystems that order is only the order their mods
+happened to register in. **With ModLoader and StationAPI installed, a crafting
+grid and a furnace give the recipe the plan chooses** (`RecipePlan`,
+`SmeltingPlan`, rules `recipes.plan` and `recipes.smelting`):
+
+- Each recipe has an owner, taken when it is added to the game's list: the
+  first class on the stack that is no platform's (Java, the loader,
+  StationAPI's registries and event bus, ModLoader, Forge, Mixin's merged
+  code), named `<ecosystem>:<mod>` by the archive the plan loaded it from
+  (`classic:mod_IC2`, `stationapi:nfc`, `bridge-1.2.5:mod_EnderStorage`), or
+  `game` for the game's own classes (`RecipeOwners`, `RecipeList`). The
+  StationAPI bridge's and plain Fabric mods are one family, `stationapi`.
+- Of the recipes a grid matches, a mod's whose ecosystem ranks below another
+  matching mod's leaves the choice: classic, then StationAPI, then 1.2.5, the
+  order of the same-mod rule. The first left in the list wins, as the game's
+  lookup chooses. So two mods of one ecosystem keep their order, and a game
+  recipe no mod removed keeps its place, as in each ecosystem alone.
+- A mod that removes a game recipe replaces it: allowed, and named
+  (`recipes.replaced-game`). A mod that removes the recipe of a mod of
+  another, higher-ranked ecosystem has the removal undone (`recipes.removed`).
+- A smelting recipe stored over another mod's of a higher-ranked ecosystem is
+  not stored; over the game's, or another of its own ecosystem, it replaces
+  it, as alone.
+- A player puts mods ahead of the order in `lazuria.toml`:
+
+```toml
+[recipes]
+first = ["nfc", "mod_IC2"]   # Fabric ids and mod classes, the first wins
+```
+
+- Recipes of a mod the same-mod rule blocks never exist.
+
+Where the game's start ends, the plan reads each recipe's example grid (its
+ingredients in place; a shapeless recipe's in a row; an ingredient of any
+metadata as metadata 0, an ore name's first item), asks every recipe that
+shares an item with it, and writes one line per grid that recipes with
+different outputs match, with each owner, output and the plan's choice, to
+`resolver-recipes.txt` beside the id record and to the log; a recipe whose
+ingredient is a StationAPI tag has no example grid, and is asked by the
+others' grids. Items are named by StationAPI's registry, so a host and a guest
+name them alike. The lines' SHA-256 joins the host's plan lines
+(`plan recipes <hash> <count>`): a guest whose recipe plan differs leaves, so
+its crafting preview is the host's.
+
+```
+recipes.conflict stationapi:paxels paxels:iron_paxel:0x1 | classic:mod_PaxelAetherCompt modloader:item_7939:0x1 -> classic:mod_PaxelAetherCompt modloader:item_7939:0x1 (a mod of classic ranks first)
+recipes.replaced-game minecraft:piston:0x1: stationapi:nfc removed the game's recipe -> allowed
+```
+
+The plan is the lookup's own order whenever one ecosystem's mods match: a
+launch with one ecosystem changes nothing. Not covered: Forge 1.2.5's
+smelting by metadata and StationAPI's smelting by stack or tag, kept in their
+own tables, and mods that walk the recipe list themselves (Crafting Table II,
+recipe viewers).
 
 ### Ids
 

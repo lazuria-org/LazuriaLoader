@@ -39,12 +39,17 @@ public final class StartEnd {
     private StartEnd() {
     }
 
-    /** Records the mod dimensions once the start's end work has run. Called from the game's start. */
+    /** Records the mod dimensions and settles the recipe plan once the start's end work has run. */
     public static void ended(Object minecraft) {
         try {
             StationIds.dimensions(minecraft.getClass().getClassLoader());
         } catch (ReflectiveOperationException | java.io.IOException error) {
             throw new IllegalStateException("resolver-ids dimensions: " + error, error);
+        }
+        try {
+            RecipePlan.settleRecipes(minecraft.getClass().getClassLoader());
+        } catch (ReflectiveOperationException | java.io.IOException error) {
+            throw new IllegalStateException("recipe plan: " + error, error);
         }
     }
 
