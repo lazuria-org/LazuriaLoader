@@ -82,6 +82,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/NameMode.java",
     "loader/launch/src/lazuli/loader/launch/PreDiscovery.java",
     "loader/launch/src/lazuli/loader/launch/Resolve.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveAsk.java",
     "loader/launch/src/lazuli/loader/launch/ResolveChoices.java",
     "loader/launch/src/lazuli/loader/launch/ResolveClaims.java",
     "loader/launch/src/lazuli/loader/launch/ResolveCollisions.java",
@@ -125,8 +126,8 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/SyncPacket.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/FieldValues.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostWire.java",
-    "loader/core/src/lazuli/loader/core/net/LoginFeatures.java",
     "loader/core/src/lazuli/loader/core/net/SideFrame.java",
+    "loader/launch/src/lazuli/loader/core/net/LoginFeatures.java",
 ]
 
 [owner.ornithe]
@@ -715,7 +716,7 @@ files = [
 
 [responsibility.login.features]
 owner = "wire"
-file = "loader/core/src/lazuli/loader/core/net/LoginFeatures.java"
+file = "loader/launch/src/lazuli/loader/core/net/LoginFeatures.java"
 methods = [
     "request",
     "asked",
@@ -923,6 +924,13 @@ owner = "core"
 file = "loader/launch/src/lazuli/loader/launch/ResolveSettle.java"
 methods = [
     "settleCopy",
+]
+
+[responsibility.login.plan-query]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java"
+methods = [
+    "answeredPlan",
 ]
 
 [responsibility.mods.same-mod-host]

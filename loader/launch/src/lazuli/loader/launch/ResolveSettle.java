@@ -14,7 +14,7 @@ import java.util.TreeSet;
  * Which copy of a mod installed in several ecosystems runs: no copy wins by default (loader/docs/RESOLVER.md, "The
  * same mod"). {@code [mods.prefer]} in {@code lazuria.toml} names it; else the worlds under {@code saves/} do when
  * they hold content of exactly one copy ({@link ResolveWorlds}); else, on a client that joins hosts, the copy its
- * last host ran ({@value #HOST_PLAN}), or none until it has joined one. Otherwise the launch is refused, naming the
+ * host runs ({@link ResolveAsk}, kept in {@value #HOST_PLAN}). Otherwise the launch is refused, naming the
  * line that settles it ({@link ResolveChoices}). Each launch that starts records the copies it ran
  * ({@value #LAUNCHES}): a world saved after it holds them.
  */
@@ -112,7 +112,7 @@ final class ResolveSettle {
                     + " copy, which is not installed here; its copies here are in " + String.join(" ", families)});
             return null;
         }
-        return prefs.join ? new Settled("", "no copy until a host settles it", new ArrayList<>()) : null;
+        return null;
     }
 
     /** The lines of {@code lazuria.toml} that keep the family's copy, as the file holds them. */

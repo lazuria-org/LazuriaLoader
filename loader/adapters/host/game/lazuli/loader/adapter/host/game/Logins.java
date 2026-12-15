@@ -79,6 +79,28 @@ final class Logins {
                 + player.x + ", " + EntityViews.feet(player) + ", " + player.z + ")");
     }
 
+    /**
+     * The answer to a launch's plan query (loader/docs/RESOLVER.md, "The same mod"): the plan's lines naming the copy
+     * of each mod in several ecosystems this host runs, under {@code lazuli-plan}, before any online check.
+     */
+    static boolean answeredPlan(Guest g, LoginPacket packet) {
+        if (!LoginFeatures.asked(packet.seed, LoginFeatures.PLAN_QUERY)) {
+            return false;
+        }
+        g.kick(planAnswer());
+        return true;
+    }
+
+    private static String planAnswer() {
+        StringBuilder out = new StringBuilder("lazuli-plan");
+        for (String line : System.getProperty("lazuli.loader.resolve.agreement", "").split("\n")) {
+            if (line.startsWith("plan conflict mods.same-mod ")) {
+                out.append('\n').append(line);
+            }
+        }
+        return out.toString();
+    }
+
     private String refusal(Guest g) {
         if (!g.name.matches("[A-Za-z0-9_]{1,16}")) {
             return "Invalid username!";

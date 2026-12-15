@@ -56,7 +56,8 @@ final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleLogin(LoginPacket packet) {
-        if (guest.player == null && !guest.closed && OnlineMode.admit(guest, packet)) {
+        if (guest.player == null && !guest.closed && !Logins.answeredPlan(guest, packet)
+                && OnlineMode.admit(guest, packet)) {
             guest.host.logins.login(guest, packet);
         }
     }

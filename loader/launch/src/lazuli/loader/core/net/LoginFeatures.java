@@ -3,7 +3,8 @@ package lazuli.loader.core.net;
 /**
  * Loader features a client asks for at login. The original login request carries a seed field the
  * server ignores; a lazuli-loader client writes {@link #PREFIX} ("Lazuli") into its high 48 bits and
- * one bit per feature into the low 16. A server grants a feature only to a connection that asked.
+ * one bit per feature into the low 16. A server grants a feature only to a connection that asked. It is built with
+ * the launch, whose plan query ({@code lazuli.loader.launch.ResolveAsk}) logs in before the loader core exists.
  */
 public final class LoginFeatures {
     /** "Lazuli" in the high 48 bits. */
@@ -13,6 +14,11 @@ public final class LoginFeatures {
     public static final int WIDE_IDS = 1;
     /** Guest of a hosted world: registry check, block entity and entity state, menus. */
     public static final int HOST_SYNC = 2;
+    /**
+     * A launch asking, before its game starts, which copy of each mod in several ecosystems the host runs: the host
+     * answers with its plan's same-mod lines as the disconnect reason and plays nothing.
+     */
+    public static final int PLAN_QUERY = 4;
 
     private LoginFeatures() {
     }

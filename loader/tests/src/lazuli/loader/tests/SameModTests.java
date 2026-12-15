@@ -95,15 +95,12 @@ public final class SameModTests {
         check(json.contains("\"copy\":\"classic\",\"settled_by\":\"[mods.prefer]\",\"kept\":[\"aether.zip\"]"), json);
     }
 
-    /** A client that joins hosts runs the copy its last host ran, and none before it has joined one. */
+    /** A client that joins hosts runs the copy its host runs; with no host to ask, it is refused as any other. */
     public static void testAJoiningClientFollowsItsHost() throws Exception {
         Path game = pack();
         Files.write(game.resolve("lazuria.toml"), "[host]\njoin = true\n".getBytes(StandardCharsets.UTF_8));
         Resolve plan = Resolve.plan(game, false);
-        String report = plan.report("f");
-        check(report.contains("conflict mods.same-mod ic2: one mod in bridge-1.2.5 and classic: no copy runs until a"
-                + " host settles it -> not loaded: ic2.zip mods/ic2-125.zip") && report.endsWith("0 unresolved\n"),
-                report);
+        check(plan.report("f").contains("refused mods.same-mod-unsettled ic2"), plan.report("f"));
         Files.write(game.resolve("resolver-host-plan.txt"), "ic2 classic\n".getBytes(StandardCharsets.UTF_8));
         plan = Resolve.plan(game, false);
         check(plan.agreement().contains("plan conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the"

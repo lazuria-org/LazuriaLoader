@@ -97,6 +97,9 @@ public final class ResolveMods {
         Map<String, List<ResolveModFiles>> groups = out.group();
         Map<String, Map<String, Map<String, TreeSet<String>>>> worlds = ResolveWorlds.held(gameDir, out, groups);
         Map<String, String> host = ResolveSettle.hostPlan(gameDir);
+        if (prefs.join && groups.keySet().stream().anyMatch(m -> !prefs.prefer.containsKey(m) && !host.containsKey(m))) {
+            host.putAll(ResolveAsk.host(gameDir)); // a joining client asks its host before any game class loads
+        }
         Map<String, List<ResolveModFiles>> unsettled = new TreeMap<>();
         for (Map.Entry<String, List<ResolveModFiles>> g : groups.entrySet()) {
             String mod = g.getKey();

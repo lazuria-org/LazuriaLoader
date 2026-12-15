@@ -71,7 +71,7 @@ this order:
    world saves/world: ...`). Content of two copies refuses the launch, naming
    both (`mods.same-mod-world`).
 3. **The host.** A client that joins hosts (`[host] join = true`) runs the copy
-   its last host ran (below).
+   its host runs, asked before the game starts (below).
 4. **Nobody.** A fresh world, or worlds holding content of no copy: the launch
    is refused before any game class loads, one finding per mod
    (`mods.same-mod-unsettled`). It names each copy (archives, ecosystem,
@@ -123,14 +123,20 @@ BuildCraft 1.2.5's interfaces) refuses the launch, naming both
 (`mods.same-mod-needs`): keep both mods in one ecosystem.
 
 **A guest runs its host's copies.** A guest has no world of its own to settle
-with and never needs its own `[mods.prefer]`. At login it writes the copies
-the host's plan lines name (`plan conflict mods.same-mod <mod>: ...: the
-<ecosystem> copy runs`) to `resolver-host-plan.txt` (`HostPlans`); its launch
-runs those copies. Before its first join it runs no copy of an unsettled mod
-(`no copy runs until a host settles it`), joins, keeps the host's choice and
-leaves, asking for a restart (`This host runs ic2's classic copy: restart the
-game to follow it`). A guest that runs other copies than its host leaves, so
-host and guest always agree (`ids.same-plan`).
+with and never needs its own `[mods.prefer]`. A client that joins hosts
+(`[host] join = true`) and has a mod no choice settles asks its host before
+any game class loads (`ResolveAsk`): the original handshake, then a login
+asking for the `plan-query` feature (HOST_CONTRACT.md, "Login negotiation"),
+which the host answers with its plan's same-mod lines (`plan conflict
+mods.same-mod <mod>: ...: the <ecosystem> copy runs`) as the disconnect
+reason, and plays nothing. The host is `lazuli.loader.host.server`
+(`host:port`), else `options.txt`'s last server. The answer is kept in
+`resolver-host-plan.txt`, which later launches read first; no host named or
+none answering leaves the mod unsettled, refused as above. At each login the
+guest keeps the host's lines there again (`HostPlans`), and a guest that runs
+other copies than its host leaves asking for a restart (`This host runs ic2's
+classic copy: restart the game to follow it`), so host and guest always agree
+(`ids.same-plan`).
 
 Blocked archives leave discovery (`Discovery`), the StationAPI bridge's
 Fabric folder (`PreDiscovery`) and Beta ModLoader's own listing of `mods/`

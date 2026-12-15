@@ -87,6 +87,56 @@ public final class SameModWorldTests {
         check(Resolve.plan(game, false).report("f").contains("refused mods.same-mod-unsettled ic2"), "an older world");
     }
 
+    /** A joining client asks its host for its copies before launch, with the plan-query login, and keeps them. */
+    public static void testAJoiningClientAsksItsHostBeforeLaunch() throws Exception {
+        Path game = pack();
+        Files.write(game.resolve("lazuria.toml"), "[host]\njoin = true\n".getBytes(StandardCharsets.UTF_8));
+        try (java.net.ServerSocket server = new java.net.ServerSocket(0)) {
+            Thread host = new Thread(() -> answer(server));
+            host.start();
+            String before = System.setProperty("lazuli.loader.host.server", "127.0.0.1:" + server.getLocalPort());
+            try {
+                Resolve plan = Resolve.plan(game, false);
+                check(plan.report("f").contains("settled mods.same-mod ic2: the bridge-1.2.5 copy, settled by the host")
+                        && plan.report("f").endsWith("0 unresolved\n"), plan.report("f"));
+            } finally {
+                System.clearProperty("lazuli.loader.host.server");
+                if (before != null) {
+                    System.setProperty("lazuli.loader.host.server", before);
+                }
+            }
+            host.join(5000);
+        }
+        check(new String(Files.readAllBytes(game.resolve("resolver-host-plan.txt")), StandardCharsets.UTF_8)
+                .endsWith("ic2 bridge-1.2.5\n"), "the host's copies are not kept");
+    }
+
+    /** One plan query: the handshake back, the login's seed checked, the plan lines as the disconnect reason. */
+    private static void answer(java.net.ServerSocket server) {
+        try (java.net.Socket socket = server.accept()) {
+            java.io.DataInputStream in = new java.io.DataInputStream(socket.getInputStream());
+            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
+            check(in.readUnsignedByte() == 2, "handshake");
+            in.skipBytes(in.readUnsignedShort() * 2);
+            out.writeByte(2);
+            out.writeShort(1);
+            out.writeChars("-");
+            check(in.readUnsignedByte() == 1 && in.readInt() == 14, "login");
+            in.skipBytes(in.readUnsignedShort() * 2);
+            long seed = in.readLong();
+            check(lazuli.loader.core.net.LoginFeatures.asked(seed, lazuli.loader.core.net.LoginFeatures.PLAN_QUERY),
+                    "the plan-query bit");
+            String reason = "lazuli-plan\nplan conflict mods.same-mod ic2: one mod in bridge-1.2.5 and classic: the"
+                    + " bridge-1.2.5 copy runs";
+            out.writeByte(0xFF);
+            out.writeShort(reason.length());
+            out.writeChars(reason);
+            out.flush();
+        } catch (IOException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
     /** A class file holding one string constant. */
     private static byte[] classWith(String text) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
