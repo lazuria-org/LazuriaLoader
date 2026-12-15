@@ -94,17 +94,32 @@ public final class Biomes {
         return source.getBiomes(chunk.chunkX * 16 + x, chunk.chunkZ * 16 + z, 1, 1)[0];
     }
 
+    /** Each 1.2.5 biome's temperature ({@code 2 * id}) and rainfall, read out of the player's 1.2.5 JAR. */
+    private static float[] climates = new float[0];
+
+    public static void climates(float[] table) {
+        climates = table;
+    }
+
     /**
-     * 1.2.5's {@code BiomeGenBase.temperature} and {@code rainfall}: Beta keeps them per place, not per biome,
-     * so a biome looked up at a place answers that place's ({@code getBiomeGenForCoords}, as foliage colours);
-     * a biome read with no place stops the game, naming it.
+     * 1.2.5's {@code BiomeGenBase.temperature} and {@code rainfall}: a biome 1.2.5 also has answers 1.2.5's own,
+     * which 1.2.5 keeps per biome (a forest is 0.7 and 0.8 wherever it stands); Beta keeps them per place, so a
+     * biome only Beta has answers the place it was looked up at ({@code getBiomeGenForCoords}, as foliage colours),
+     * and one read with no place stops the game, naming it.
      */
     public static float temperature(Biome biome) {
-        return (float) place(biome, "temperature")[0];
+        float own = own(biome, 0);
+        return Float.isNaN(own) ? (float) place(biome, "temperature")[0] : own;
     }
 
     public static float downfall(Biome biome) {
-        return (float) place(biome, "downfall")[1];
+        float own = own(biome, 1);
+        return Float.isNaN(own) ? (float) place(biome, "downfall")[1] : own;
+    }
+
+    private static synchronized float own(Biome biome, int which) {
+        Integer id = IDS.get(biome);
+        return id == null || id > 22 || 2 * id + which >= climates.length ? Float.NaN : climates[2 * id + which];
     }
 
     private static double[] place(Biome biome, String what) {

@@ -422,6 +422,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/CartMethods.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/CartSites.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/CatchGuards.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Climates125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Content125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Ctors.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/DamageOverrides.java",

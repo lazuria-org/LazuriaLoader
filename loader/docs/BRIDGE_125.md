@@ -225,7 +225,7 @@ Redirected game members (`Era125Members`):
 | `EntityLiving.getActivePotionEffect(potion)`, `removePotionEffect(id)` | none; nothing (Beta has no status effects) |
 | `ChunkCoordIntPair.getCenterXPos()`, `getCenterZPosition()`, `WorldProvider.getAverageGroundLevel()` | the chunk's middle block; 64 |
 | `BiomeGenBase.biomeID`, `Chunk.getBiomeGenForWorldCoords(x, z, manager)`, `Chunk.getBiomeArray()` | 1.2.5's id of Beta's biome where it has one (plains 1, desert 2, forest 4, taiga 5, swampland 6, hell 8, sky 9), 23 to 28 for Beta's own (rainforest, seasonal forest, savanna, shrubland, ice desert, tundra), the next number from 29 for a biome another Beta mod adds (in the order 1.2.5 mods first ask); Beta's biome at the place; the chunk's biomes by 1.2.5's index. `setBiomeArray` stops (`Biomes`) |
-| `BiomeGenBase.temperature`, `rainfall` | Beta keeps them per place: a biome looked up at a place answers that place's (as its foliage colour); read with no place, the game stops |
+| `BiomeGenBase.temperature`, `rainfall` | a biome 1.2.5 also has answers 1.2.5's own, which 1.2.5 keeps per biome (a forest is 0.7 and 0.8 anywhere), read out of the player's 1.2.5 JAR (`Climates125`); a biome only Beta has answers the place it was looked up at (as its foliage colour), and read with no place, the game stops |
 | A 1.2.5-only biome constant (`BiomeGenBase.jungle`) | a biome of its 1.2.5 number that Beta's worlds never hold, so a mod's comparison with the biome at a place is false (`Biomes.absent`) |
 | `new BiomeGenBase(id)`, a mod biome's `super(id)` | Beta's `Biome()` constructor, then the number is kept for the biome (`Ctors`, `Biomes`) |
 | `Item.getRarity(stack)`, `getShareTag()`, `ItemFood.setAlwaysEdible()`, `ItemFood.setPotionEffect(...)` | the item's override, else the common rarity; the override, else false; nothing (Beta eats any food at any time); nothing (`Items`) |
@@ -448,8 +448,8 @@ the running game instead, because they depend on a value: a configured block id 
   mod handled clicks as an empty one. FML's render and menu ticks never run, and its world ticks run
   once per game tick after Beta's.
 - **Biomes**: a 1.2.5 mod sees Beta's biomes under 1.2.5's ids where 1.2.5 has the biome, else
-  under 23 to 28, and another Beta mod's biome from 29; writing a chunk's biome array stops the game. A biome's temperature and rainfall
-  are the place's where it was looked up last. Forge's dungeon loot (Beta's own dungeon items with
+  under 23 to 28, and another Beta mod's biome from 29; writing a chunk's biome array stops the game. A biome 1.2.5 has
+  answers 1.2.5's temperature and rainfall; one only Beta has, the place's where it was looked up last. Forge's dungeon loot (Beta's own dungeon items with
   Forge's weights, then the mods') is what `getRandomDungeonLoot` draws from; Beta's dungeons pick their
   chests' loot themselves and do not hand a mod's item out.
 - **Minecarts**: Beta's minecart asks Forge's cart and rail hooks only while 1.2.5 mods are installed. A Forge

@@ -1,0 +1,45 @@
+about each Forestry machine (205), engine (204), mill (208), planter (201) and harvester (203) package set by metadata: its block entity and save data over 40 ticks
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 40
+sample 20
+pad 16
+box 0 0 0 11 0 8
+@1 set 0 0 0 205 0
+@1 set 1 0 0 205 1
+@1 set 2 0 0 205 2
+@1 set 3 0 0 205 3
+@1 set 4 0 0 205 4
+@1 set 5 0 0 205 5
+@1 set 6 0 0 205 6
+@1 set 7 0 0 205 7
+@1 set 8 0 0 205 8
+@1 set 9 0 0 205 9
+@1 set 11 0 0 205 11
+@1 set 0 0 2 204 0
+@1 set 1 0 2 204 1
+@1 set 2 0 2 204 2
+@1 set 0 0 4 208 0
+@1 set 1 0 4 208 1
+@1 set 2 0 4 208 2
+@1 set 3 0 4 208 3
+@1 set 4 0 4 208 4
+@1 set 5 0 4 208 5
+@1 set 6 0 4 208 6
+@1 set 7 0 4 208 7
+@1 set 0 0 6 201 0
+@1 set 1 0 6 201 1
+@1 set 2 0 6 201 2
+@1 set 3 0 6 201 3
+@1 set 4 0 6 201 4
+@1 set 5 0 6 201 5
+@1 set 6 0 6 201 6
+@1 set 0 0 8 203 0
+@1 set 1 0 8 203 1
+@1 set 2 0 8 203 2
+@1 set 3 0 8 203 3
+@1 set 4 0 8 203 4
+@1 set 5 0 8 203 5
+@1 set 6 0 8 203 6
+@1 set 7 0 8 203 7
+@1 set 8 0 8 203 8

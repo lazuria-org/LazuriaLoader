@@ -143,6 +143,8 @@ public final class Bridge125Adapter implements Adapter {
                 new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.ForgeMethods").call("table",
                         new ArrayList<>(methods));
                 new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.CodeSources").call("table", copies);
+                new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.Biomes").call("climates",
+                        (Object) Climates125.read(game125));
                 start(context, "content", holders);
                 start(context, "load", mods);
             }
