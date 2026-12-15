@@ -42,6 +42,11 @@ static field.
 | `items.tsv` | item id and distinct damage value (by name, for items with subtypes) |
 | `entities.tsv`, `block-entities.tsv` | registered key |
 | `recipes.tsv`, `smelting.tsv` | recipe; attributed to the result's owner, plus the recipe class's owner |
+
+A recipe row's `inputs` are its cells as `id:damage xcount`, `_` for an empty cell. A StationAPI cell holds a
+tag or a stack: a tag reads as the lowest-numbered item in it. A Forge ore-dictionary cell (1.2.5's
+`ShapedOreRecipe` and `ShapelessOreRecipe`) holds a stack or a list of stacks: a list reads as its first stack.
+A tag with no item found and an empty list read as `?`, never as an empty cell; `-` means no cells were read.
 | `mods.tsv` | archive, with its counts |
 
 ## Layout file
