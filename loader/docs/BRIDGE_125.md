@@ -411,7 +411,9 @@ the running game instead, because they depend on a value: a configured block id 
   same item with different tags can merge there (1.2.5 keeps them apart).
 - **1.2.5-only content** translates only as far as Beta has what it uses. 1.2.5's mob AI (goal
   selectors, path navigation, look, movement and jump controls, translated from the player's JAR) runs for a
-  mod mob whose `isAIEnabled()` answers true; Beta's own mobs keep Beta's AI. Potions, brewing stands and
+  mod mob whose `isAIEnabled()` answers true; Beta's own mobs keep Beta's AI. The navigation's path asks go to
+  Beta's path finder without 1.2.5's door and water flags, its path members work on Beta's path (`Paths`), a
+  mob's age is Beta's despawn count and `canAttackClass` answers as 1.2.5's (`MobTargets`). Potions, brewing stands and
   enchanting tables load (a mod's blueprints and recipes name them) but stop the game when one is drunk,
   thrown or opened. A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once:
   Forge's `onUsingItemTick` is told of that one tick, and an item that only overrides
