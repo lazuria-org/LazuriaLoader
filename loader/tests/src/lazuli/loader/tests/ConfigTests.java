@@ -73,6 +73,15 @@ public final class ConfigTests {
         check(message(() -> TomlFile.parse("t.toml", "a.b = 1\n")).contains("dotted"), "dotted key");
     }
 
+    /** The resolver's {@code [mods.prefer]} is a dotted table the loader's configuration reads past. */
+    public static void testTheResolversDottedTableIsRead() throws Exception {
+        Path game = Files.createTempDirectory("cfg");
+        Environment env = ConfiguredEnvironment.of(client(game, "lan"), "[host]\nmotd = \"m\"\n\n[mods.prefer]\n"
+                + "better-than-wolves = \"classic\"\nic2 = \"1.2.5\"\n");
+        check(env.property("host.motd", "").equals("m"), "the host table after a dotted one");
+        check(message(() -> TomlFile.parse("t.toml", "[mods.]\n")).contains("dotted"), "an empty part");
+    }
+
     public static void testUnknownKeysNameTheNearest() throws Exception {
         Path game = Files.createTempDirectory("cfg");
         String text = message(() -> ConfiguredEnvironment.of(client(game, "lan"), "[host]\nmotdd = \"x\"\n"));

@@ -55,8 +55,9 @@ public final class TomlFile {
                     throw toml.error(number, "a table header is [name]");
                 }
                 table = line.substring(1, line.length() - 1).trim();
-                if (!table.matches("[A-Za-z0-9_]+")) {
-                    throw toml.error(number, "table names are letters, digits and underscores: [" + table + "]");
+                // a dotted name is a table inside another: the resolver's [mods.prefer]
+                if (!table.matches("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*")) {
+                    throw toml.error(number, "table names are letters, digits and underscores, dotted: [" + table + "]");
                 }
                 continue;
             }
