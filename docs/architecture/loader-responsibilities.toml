@@ -95,6 +95,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolveModFiles.java",
     "loader/launch/src/lazuli/loader/launch/ResolveMods.java",
     "loader/launch/src/lazuli/loader/launch/ResolveNames.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveOwners.java",
     "loader/launch/src/lazuli/loader/launch/ResolvePrefs.java",
     "loader/launch/src/lazuli/loader/launch/ResolveRecipes.java",
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
@@ -205,6 +206,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GameCalls.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/IntLocals.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/JarModCompat.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/LaunchFindings.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/LocalLayout.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/Members.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java",
@@ -989,6 +991,20 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/RecipeReaders.java"
 methods = [
     "reorder",
+]
+
+[responsibility.resolve.launch-findings]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/LaunchFindings.java"
+methods = [
+    "recordFinding",
+]
+
+[responsibility.resolve.owners-before-game]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/ResolveOwners.java"
+methods = [
+    "ownersBeforeGame",
 ]
 
 [responsibility.recipes.smelting]

@@ -77,8 +77,15 @@ public final class Mods {
             if (java.nio.file.Files.exists(record)) {
                 for (String line : java.nio.file.Files.readAllLines(record, java.nio.charset.StandardCharsets.UTF_8)) {
                     if (line.startsWith(number + " ")) {
-                        throw new IllegalStateException("ids.conflict " + number + ": " + owner + " asks for the number "
-                                + line.substring(number.length() + 1) + " holds");
+                        String conflict = "ids.conflict " + number + ": " + owner + " asks for the number "
+                                + line.substring(number.length() + 1) + " holds";
+                        // the launch's findings record (RESOLVER.md, "Schema"), when the launch started one
+                        java.nio.file.Path findings = record.resolveSibling("resolver-findings.txt");
+                        if (java.nio.file.Files.isRegularFile(findings)) {
+                            java.nio.file.Files.write(findings, (conflict + "\n").getBytes(
+                                    java.nio.charset.StandardCharsets.UTF_8), java.nio.file.StandardOpenOption.APPEND);
+                        }
+                        throw new IllegalStateException(conflict);
                     }
                 }
             }

@@ -43,7 +43,8 @@ final class ResolveJson {
             Map<String, Object> entry = fields(conflicts.get(i));
             String[] c = plan.conflicts.get(i);
             // a fixed arrangement between the ecosystems, or a clash between mods
-            boolean fixed = c[0].equals("registry") || c[0].equals("ids") || c[0].equals("class") && c[1].equals("*");
+            boolean fixed = c[0].equals("registry") || c[0].equals("ids") || c[0].equals("class") && c[1].equals("*")
+                    || c[0].startsWith("classes.");
             entry.put("category", fixed ? "arrangement" : "clash");
             entry.putAll(plan.conflictFields.getOrDefault(c[0] + " " + c[1], Resolve.object()));
             conflicts.set(i, entry);

@@ -99,7 +99,7 @@ public final class ClassicSprites {
                 Method add = atlas.getClass().getMethod("addTexture", identifier);
                 Field size = field(atlas.getClass(), "size");
                 if (size.getInt(atlas) != GAME_SPRITES) {
-                    System.err.println("[lazuli-loader] textures.classic-sprites: StationAPI's " + kinds[image]
+                    LaunchFindings.recordFinding("textures.classic-sprites: StationAPI's " + kinds[image]
                             + " atlas holds " + size.getInt(atlas) + " sprites before its mods' textures; the classic"
                             + " indices past " + GAME_SPRITES + " get none");
                     continue;
@@ -107,7 +107,7 @@ public final class ClassicSprites {
                 for (int index = GAME_SPRITES; index < classic; index++) {
                     add.invoke(atlas, of.invoke(null, "lazuli:classic/" + kinds[image] + "_" + index));
                 }
-                System.err.println("[lazuli-loader] textures.classic-sprites: StationAPI's " + kinds[image] + " atlas "
+                LaunchFindings.recordFinding("textures.classic-sprites: StationAPI's " + kinds[image] + " atlas "
                         + "holds the classic indices " + GAME_SPRITES + " to " + (classic - 1));
             }
         } catch (ReflectiveOperationException error) {

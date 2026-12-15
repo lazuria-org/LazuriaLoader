@@ -43,8 +43,7 @@ public final class StationIds {
         if (unreserved.length() > 0) {
             // StationAPI numbered nothing there this start (a name on it is refused at registration), but a
             // world StationAPI saved earlier may number one of its blocks there: ids.unreserved, not refused
-            System.err.println("[lazuli-loader] ids.unreserved classic blocks in StationAPI's range 256-: "
-                    + unreserved);
+            LaunchFindings.recordFinding("ids.unreserved classic blocks in StationAPI's range 256-: " + unreserved);
         }
     }
 
@@ -110,6 +109,7 @@ public final class StationIds {
         DimensionOwners.record(loader, lines, conflicts);
         write(file, lines);
         if (!conflicts.isEmpty()) {
+            conflicts.forEach(LaunchFindings::recordFinding);
             throw new IllegalStateException("ids.conflict " + String.join("; ", conflicts));
         }
     }

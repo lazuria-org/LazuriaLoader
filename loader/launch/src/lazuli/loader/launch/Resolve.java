@@ -198,6 +198,7 @@ public final class Resolve {
         if (station && forge) {
             rules.add(new String[] {"mining", "StationAPI for the blocks its mods define, Forge for the others"});
         }
+        ResolveOwners.ownersBeforeGame(gameDir, this);
         if (server && ecosystems.containsKey("bridge-1.2.5")) {
             for (String archive : ecosystems.get("bridge-1.2.5")) {
                 refusals.add(new String[] {"bridge125.side", archive, "1.2.5 mods run on the client only"});

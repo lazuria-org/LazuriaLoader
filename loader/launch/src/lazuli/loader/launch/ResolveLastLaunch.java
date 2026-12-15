@@ -5,15 +5,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 /**
  * What only a launch knows, as the dry run's {@code last_launch} (loader/docs/RESOLVER.md, "Schema"): the recipe
- * plan ({@code resolver-recipes.txt}, headed by the plan fingerprint it was made under) and the id record
- * ({@code resolver-ids.txt}, made by the launch {@value #STAMP} names), each marked current when its plan is the
- * dry run's. Texture, achievement and late id findings go to the launch's log only.
+ * plan ({@code resolver-recipes.txt}, headed by the plan fingerprint it was made under), the id record
+ * ({@code resolver-ids.txt}, made by the launch {@value #STAMP} names) and the findings made as the game ran
+ * ({@value #FINDINGS}: id conflicts, unreserved classic numbers, texture binders left undrawn, achievement pages
+ * joined), each marked current when its plan is the dry run's.
  */
 final class ResolveLastLaunch {
     /** The plan fingerprint of the last launch with several ecosystems, written as it starts. */
@@ -21,14 +21,16 @@ final class ResolveLastLaunch {
     static final String RECIPES = "resolver-recipes.txt";
     /** The header line of a record made under a plan. */
     static final String PLAN = "# plan ";
-    static final List<String> LOG_ONLY = Arrays.asList("ids.conflict", "ids.unreserved", "textures.owner",
-            "classes.achievements-pages");
+    /** Rule {@code resolve.launch-findings}: the findings a launch makes as the game runs, headed by its plan. */
+    static final String FINDINGS = "resolver-findings.txt";
 
     private ResolveLastLaunch() {
     }
 
+    /** Names the launch's plan, and starts its findings record empty under it. */
     static void stamp(Path gameDir, String fingerprint) throws IOException {
         Files.write(gameDir.resolve(STAMP), (PLAN + fingerprint + "\n").getBytes(StandardCharsets.UTF_8));
+        Files.write(gameDir.resolve(FINDINGS), (PLAN + fingerprint + "\n").getBytes(StandardCharsets.UTF_8));
     }
 
     /** The section, or null when no launch with several ecosystems left records. */
@@ -58,7 +60,15 @@ final class ResolveLastLaunch {
             section.put("dimensions", lines(ids, "dimension "));
             out.put("ids_record", section);
         }
-        out.put("log_only", LOG_ONLY);
+        Path findings = gameDir.resolve(FINDINGS);
+        if (Files.isRegularFile(findings)) {
+            Map<String, Object> section = Resolve.object();
+            String made = plan(findings);
+            section.put("plan", String.valueOf(made));
+            section.put("current", fingerprint.equals(made));
+            section.put("lines", lines(findings, ""));
+            out.put("findings", section);
+        }
         return out;
     }
 

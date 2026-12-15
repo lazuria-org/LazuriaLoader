@@ -221,6 +221,40 @@ public final class ResolveTests {
     }
 
     /** Forge as a jar-mod (with ID Resolver when asked) and a StationAPI mod. */
+    /**
+     * What is known before the game is in the plan (the texture and recipe owners, the achievements screen's pages);
+     * what only the running game finds is the last launch's findings record, marked by its plan.
+     */
+    public static void testOwnersBeforeTheGameAndFindingsOfTheLastLaunch() throws Exception {
+        Path game = Files.createTempDirectory("resolve");
+        archive(game.resolve("modloader.zip"), "ModLoader.class", "BaseMod.class", "xm.class", "ACPage.class");
+        Files.write(game.resolve("jarmods.list"), "modloader.zip\n".getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(game.resolve("mods"));
+        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(
+                Files.newOutputStream(game.resolve("mods/pages.jar")))) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("fabric.mod.json"));
+            zip.write("{\"id\":\"pages\",\"depends\":{\"stationapi\":\"*\"}}".getBytes(StandardCharsets.UTF_8));
+            zip.putNextEntry(new java.util.zip.ZipEntry("pages/Pages.class"));
+            zip.write("net/modificationstation/stationapi/api/client/gui/screen/achievement/AchievementPage"
+                    .getBytes(StandardCharsets.UTF_8));
+        }
+        Resolve plan = Resolve.plan(game, false);
+        String report = plan.report("f");
+        check(report.contains("rule textures: StationAPI's atlas") && report.contains("rule recipes: the recipe plan"),
+                report);
+        check(report.contains("conflict classes.achievements-owner xm:") && report.contains("joins its list: mods/pages.jar"),
+                report);
+        check(plan.agreement().contains("plan conflict classes.achievements-owner xm: a jar-mod's achievements screen"),
+                plan.agreement());
+        Files.write(game.resolve("resolver-launch.txt"), "# plan old\n".getBytes(StandardCharsets.UTF_8));
+        Files.write(game.resolve("resolver-findings.txt"), "# plan old\nids.unreserved classic blocks: 850\n"
+                .getBytes(StandardCharsets.UTF_8));
+        plan.write(game);
+        String json = new String(Files.readAllBytes(game.resolve(Resolve.PLAN)), StandardCharsets.UTF_8);
+        check(json.contains("\"findings\":{\"plan\":\"old\",\"current\":false,\"lines\":"
+                + "[\"ids.unreserved classic blocks: 850\"]}") && !json.contains("log_only"), json);
+    }
+
     private static Path pack(boolean idResolver) throws IOException {
         Path game = Files.createTempDirectory("resolve");
         archive(game.resolve("forge.zip"), "uu.class");

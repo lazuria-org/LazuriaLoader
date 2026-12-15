@@ -145,7 +145,7 @@ public final class ClassicTextures {
             if (index >= 0 && index < ClassicSprites.classicIndices(binder.getClass().getClassLoader(), image)) {
                 return true;
             }
-            System.err.println("[lazuli-loader] textures.owner " + binder.getClass().getName() + " left undrawn: "
+            LaunchFindings.recordFinding("textures.owner " + binder.getClass().getName() + " left undrawn: "
                     + (image == 1 ? "items" : "terrain") + " index " + index + " has no sprite in StationAPI's atlas");
             return false;
         } catch (ReflectiveOperationException error) {

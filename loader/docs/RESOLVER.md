@@ -802,18 +802,25 @@ the goal is 0 with all three packs installed.**
 | `ecosystems` | ecosystem (`classic`, `stationapi`, `bridge-1.2.5`, `fabric`) to its archives, relative to the game folder |
 | `ids` | `planned` (true when the plan is not the identity) and `entries`: `kind`, `id` (a range), `owner` (space-separated ecosystems), `status` (`asked`, `planned`, `recorded`) |
 | `classes` | per class a jar-mod holds: `class` (official name) and `order`, the steps that change it, first to last |
-| `rules` | `rule` and `authority`, who decides it |
-| `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution`, and `category`: `arrangement` for a fixed arrangement between ecosystems (`class *`, `registry`, `ids`), `clash` for one between mods; classic id findings have `kind` `ids.claim` and `subject` `<kind> <number>`. A `mods.same-mod` row of a copy also has `copy` (the ecosystem that runs, empty for none), `settled_by`, `kept` and `not_loaded`; one of an archive left out with a copy has `blocked_by`, the blocked archives it requires or extends |
+| `rules` | `rule` and `authority`, who decides it: `mining` (StationAPI and Forge), and with ModLoader and StationAPI `textures` (StationAPI's atlas, the classic binders drawn into their indices' sprites) and `recipes` (the recipe plan's order) |
+| `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution`, and `category`: `arrangement` for a fixed arrangement between ecosystems (`class *`, `registry`, `ids`), `clash` for one between mods; classic id findings have `kind` `ids.claim` and `subject` `<kind> <number>`; `classes.achievements-owner` (an arrangement) names the jar-mod's achievements screen that keeps its pages and, in `resolution`, the StationAPI mods whose pages join it, read from their classes. A `mods.same-mod` row of a copy also has `copy` (the ecosystem that runs, empty for none), `settled_by`, `kept` and `not_loaded`; one of an archive left out with a copy has `blocked_by`, the blocked archives it requires or extends |
 | `refusals` | `code`, `subject`, `reason`, `claims` (the archives or mods involved, space-separated; empty when none), `fixes` (each set of `lazuria.toml` lines that settles it, as the file holds them, `"[mods.prefer]\nic2 = \"1.2.5\""`; empty when no line can) and `fix` when exactly one does. A classic id collision has `code` `ids.classic-collision`; `mods.same-mod-unsettled` also has `choices`, one per copy: `copy`, `fix`, `runs`, `evidence`, `not_loaded`, `also_not_loaded` (the archives that extend the copies left out) and `refused` when that choice is refused itself; `mods.same-mod-needs` also has `blocked_by` |
 | `same_mod` | when a mod has copies in several ecosystems: `blocked`, each archive not loaded to its mod; `evidence`, one line per match; `settled`, per mod its `copy`, `by` (`[mods.prefer]`, `the world <worlds>`, the host) and the world `evidence` |
 | `names` | a readable name per archive: a jar-mod's comment line above it in `jarmods.list` (MultiMC's component name), a Fabric mod's `name`, a `mod_` class, else the file name |
-| `last_launch` | in the written file and `--json` only, when a launch with several ecosystems left records: `plan` (the fingerprint `resolver-launch.txt` names) and `current` (it is this plan's); `recipes` (`resolver-recipes.txt`: `plan`, `current`, `lines`); `ids_record` (`resolver-ids.txt`: `plan`, `current`, `entries`, `dimensions`); `log_only`, the findings only the launch's log carries (`ids.conflict`, `ids.unreserved`, `textures.owner`, `classes.achievements-pages`) |
+| `last_launch` | in the written file and `--json` only, when a launch with several ecosystems left records: `plan` (the fingerprint `resolver-launch.txt` names) and `current` (it is this plan's); `recipes` (`resolver-recipes.txt`: `plan`, `current`, `lines`); `ids_record` (`resolver-ids.txt`: `plan`, `current`, `entries`, `dimensions`); `findings` (`resolver-findings.txt`: `plan`, `current`, `lines`, the findings the running game made: `ids.conflict`, `ids.unreserved`, `textures.owner`, `textures.classic-sprites`, `classes.achievements-pages`) |
 
-Recipes, the id record and the dimensions are only known once the game runs:
-the dry run shows what the last launch left, each marked `current` when it
-was made under the dry run's plan. A launch writes the plan's fingerprint to
-`resolver-launch.txt` as it starts and heads `resolver-recipes.txt` with it
-(`# plan <fingerprint>`).
+Recipes, the id record, the dimensions and the findings of the running game
+are only known once the game runs: the dry run shows what the last launch
+left, each marked `current` when it was made under the dry run's plan. **No
+finding is the log's alone** (rule `resolve.launch-findings`): a launch writes
+the plan's fingerprint to `resolver-launch.txt` as it starts, starts
+`resolver-findings.txt` under it and heads `resolver-recipes.txt` with it
+(`# plan <fingerprint>`); each finding the game makes goes to the log and to
+`resolver-findings.txt` (`LaunchFindings`, and the 1.2.5 bridge's own id
+conflict), before the game stops on it when it is a conflict. What is known
+before a game class loads is the plan's own (rule `resolve.owners-before-game`,
+`ResolveOwners`): the `textures` and `recipes` rules and the achievements
+screen's arrangement with the StationAPI pages that join it.
 
 The plan's fingerprint is the SHA-256 of the JSON without `last_launch`. The
 launch puts it in the system property `lazuli.loader.resolve.fingerprint`.

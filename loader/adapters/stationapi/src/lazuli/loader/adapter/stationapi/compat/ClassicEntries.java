@@ -91,6 +91,7 @@ final class ClassicEntries {
         }
         StationIds.classic(record);
         if (!conflicts.isEmpty()) {
+            conflicts.forEach(LaunchFindings::recordFinding);
             throw new IllegalStateException(String.join("; ", conflicts));
         }
         return named;

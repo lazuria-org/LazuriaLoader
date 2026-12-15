@@ -101,7 +101,7 @@ public final class AchievementPages {
                 }
                 Object title = translate.invoke(null, "gui.stationapi.achievementPage." + name);
                 add.invoke(page.getConstructor(String.class).newInstance(title), array);
-                System.err.println("[lazuli-loader] classes.achievements-owner: StationAPI's achievement page " + name
+                LaunchFindings.recordFinding("classes.achievements-pages: StationAPI's achievement page " + name
                         + " joins the jar-mod's pages with " + achievements.size() + " achievements");
             }
         } catch (ReflectiveOperationException | RuntimeException error) {
