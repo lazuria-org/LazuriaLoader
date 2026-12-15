@@ -218,13 +218,16 @@ final class Museum {
     /**
      * Places a variant the way a player would, with the block's own item at that damage, so the block
      * entity and orientation come from the mod's placement code (some blocks only make their block
-     * entity there). True when that left the block at the spot.
+     * entity there), from the street side, and when that places nothing, from above the spot. True when
+     * that left the block at the spot.
      */
     private boolean placedByItem(Catalog.BlockKind k, int meta, int x, int y, int z) {
-        if (site.use(x, y, z, k.item, meta, 0F, "item-place " + k.item + ":" + meta) && site.world.getBlock(x, y, z) == k.id) {
-            return true;
+        for (boolean above : new boolean[] {false, true}) {
+            if (site.use(x, y, z, k.item, meta, 0F, above, "item-place " + k.item + ":" + meta) && site.world.getBlock(x, y, z) == k.id) {
+                return true;
+            }
+            site.clear(x, y, z);
         }
-        site.clear(x, y, z);
         return false;
     }
 

@@ -125,6 +125,16 @@ final class Site {
      * {@code yaw}; true when that changed the spot.
      */
     boolean use(int x, int y, int z, int item, int damage, float yaw, String what) {
+        return use(x, y, z, item, damage, yaw, false, what);
+    }
+
+    /**
+     * Uses an item on the block below a spot; {@code above}: from a player standing over the spot, a block
+     * and a half up, looking straight down, so a ray from its eyes meets that top face whether a mod counts
+     * the eyes at the player's position or eye height above it (a placement that reads the player's own
+     * ray, as StationAPI slabs do, finds no face from the street side).
+     */
+    boolean use(int x, int y, int z, int item, int damage, float yaw, boolean above, String what) {
         if (item <= 0 || item >= Item.BY_ID.length || Item.BY_ID[item] == null) {
             failures.add(what + " at " + x + " " + y + " " + z + ": no item " + item);
             return false;
@@ -132,7 +142,11 @@ final class Site {
         chunk(x >> 4, z >> 4);
         int before = world.getBlock(x, y, z);
         try {
-            mc.player.setPositionAndAngles(x + 0.5, y + 1.62, z - 2.5, yaw, 30F);
+            if (above) {
+                mc.player.setPositionAndAngles(x + 0.5, y + 1.5 + 1.62, z + 0.5, yaw, 90F);
+            } else {
+                mc.player.setPositionAndAngles(x + 0.5, y + 1.62, z - 2.5, yaw, 30F);
+            }
             ItemStack stack = new ItemStack(item, 1, damage);
             stack.useOn(mc.player, world, x, y - 1, z, 1);
         } catch (RuntimeException | LinkageError error) {
