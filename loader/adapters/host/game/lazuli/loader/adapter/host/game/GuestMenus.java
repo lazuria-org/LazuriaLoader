@@ -86,9 +86,10 @@ final class GuestMenus {
 
     static void close(Guest g) {
         GuestPlayer p = g.player;
-        long before = g.host.conservation.count();
+        java.util.Map<String, Long> before = g.host.conservation.totals();
+        String menu = p.menu.getClass().getName();
         g.host.as(p, p::closeMenu);
-        g.host.conservation.moved(g.name + " close", before, false);
+        g.host.conservation.closed(g.name + " close of " + menu, before);
     }
 
     /**

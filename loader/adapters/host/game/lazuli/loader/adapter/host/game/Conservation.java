@@ -157,6 +157,20 @@ final class Conservation {
         }
     }
 
+    /** A guest's close: as {@link #moved}, naming each id:metadata whose count changed. */
+    void closed(String what, Map<String, Long> before) {
+        moves++;
+        Map<String, Long> after = totals();
+        Map<String, Long> changed = new TreeMap<>();
+        before.forEach((key, n) -> changed.merge(key, -n, Long::sum));
+        after.forEach((key, n) -> changed.merge(key, n, Long::sum));
+        changed.values().removeIf(n -> n == 0);
+        if (!changed.isEmpty()) {
+            violations++;
+            host.log("CONSERVATION violation: " + what + " changed the item count by " + changed);
+        }
+    }
+
     String summary() {
         return "conservation moves=" + moves + " violations=" + violations + " crafts=" + crafts + " items=" + count();
     }
