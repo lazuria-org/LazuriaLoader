@@ -77,10 +77,18 @@ final class TraceCompare {
 
     /**
      * A vanilla difference between the eras themselves, not the bridge's: 1.2.5's chest keeps its facing in its
-     * metadata, Beta's keeps none, so a chest compares by its block alone.
+     * metadata, Beta's keeps none, so a chest compares by its block alone. And a liquid's two blocks, flowing and
+     * still, at the same level: a random block tick settles a flowing liquid that no longer spreads, and the games do
+     * not share their random block ticks. Vanilla's water and lava name both blocks alike, so a mod's liquid that
+     * names them {@code ...Moving} and {@code ...Still} compares as they do.
      */
     private static boolean era(String original, String bridge) {
-        return original != null && bridge != null && original.startsWith("tile.chest:") && bridge.startsWith("tile.chest:");
+        return original != null && bridge != null && (original.startsWith("tile.chest:") && bridge.startsWith(
+                "tile.chest:") || still(original).equals(still(bridge)));
+    }
+
+    private static String still(String block) {
+        return block.replaceFirst("^(tile\\.\\w+)Moving:", "$1Still:");
     }
 
     private boolean tolerated(String key) {
