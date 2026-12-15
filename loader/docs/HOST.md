@@ -28,6 +28,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.chunks_per_move` (`host.chunks-per-move`) | `1` | chunks' data sent to a guest on each of its moves (the official server sends one) |
 | `host.name` | `"Host"` | dedicated host: the client player's name |
 | `host.unload_chunks` | `true` | unload chunks single player would keep frozen (below) |
+| `host.load_any_chunk` (`host.load-any-chunk`) | `false` | a dedicated host loads any chunk the game asks for, as single player, where it answers a chunk no guest holds with the empty chunk (rule `chunks.residency`); for a world-building run ([world kit](WORLDKIT.md)), whose terrain decoration reads chunks around the one it decorates |
 | `host.stats_every` | `1200` | ticks between load lines in the log; `0` for none |
 | `host.spawn_protection` (`host.spawn-protection`) | `16` | dedicated host: spawn protection radius in blocks (below); `0` for none. Beta's `server.properties` has no key for it, so a dedicated host refuses `spawn-protection` there. A LAN host ignores it |
 | `ids.extend`, `ids.extend_packet`, `ids.remap` | | wide block ids, below |

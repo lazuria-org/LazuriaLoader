@@ -45,6 +45,12 @@ final class HostSettings {
     /** The built-in commands in a single-player world that is not hosted. */
     final boolean commands;
     final boolean unloadChunks;
+    /**
+     * {@code host.load_any_chunk}: a dedicated host loads any chunk the game asks for, as single player, instead
+     * of answering a chunk no guest holds with the empty chunk; for a world-building run (the world kit), whose
+     * terrain decoration reads chunks around the one it decorates.
+     */
+    final boolean loadAnyChunk;
     /** Block entities' changing fields reach guests ({@link BlockEntityFields}). */
     final boolean mirrorFields;
     /** Block entity classes (names, or a prefix ending in {@code *}) whose fields are not mirrored. */
@@ -102,6 +108,7 @@ final class HostSettings {
         guestCommands = env.property("commands.guests", "off").equals("on");
         commands = env.property("commands.singleplayer", "off").equals("on");
         unloadChunks = env.property("host.unload-chunks", "on").equals("on");
+        loadAnyChunk = env.property("host.load-any-chunk", "off").equals("on");
         mirrorFields = env.property("host.mirror-fields", "on").equals("on");
         showRiders = env.property("host.show-riders", "off").equals("on");
         mirrorSkip = env.property("host.mirror-skip", "");

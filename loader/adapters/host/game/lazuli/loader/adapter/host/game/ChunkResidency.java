@@ -15,7 +15,8 @@ import net.minecraft.world.chunk.ChunkCache;
  * do (rule {@code chunks.residency}). A chunk a guest's square takes in is loaded; when the last
  * guest's square lets it go it is queued for unloading, unless it lies within 128 blocks of the spawn,
  * and the world's tick unloads up to 100 queued chunks. A chunk nobody loaded reads as the empty chunk
- * (air, every write lost) instead of loading, as there; the start region stays.
+ * (air, every write lost) instead of loading, as there; the start region stays. With
+ * {@code host.load-any-chunk} on (a world-building run) any chunk asked for loads, as in single player.
  */
 final class ChunkResidency {
     private static final int SPAWN = 128;
@@ -102,7 +103,7 @@ final class ChunkResidency {
      */
     static Object get(Object cache, int x, int z) {
         ChunkCache c = (ChunkCache) cache;
-        if (loading || c.hasChunk(x, z) || Host.running == null) {
+        if (loading || c.hasChunk(x, z) || Host.running == null || Host.running.settings.loadAnyChunk) {
             return null;
         }
         return Access.chunk_cache_empty(c);
