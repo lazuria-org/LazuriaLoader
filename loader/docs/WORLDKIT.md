@@ -115,12 +115,14 @@ mod only draws through (a block entity renderer moves to its block and draws it 
 the world renderer would draw it at the camera, on every nearby player's head. It gets no pen, is
 listed in its lot's `stand_ins`, and a fixture's `entity` op records it as `stand-in`.
 
-A plot that shows nothing is cleared and its archive goes on the board: the museum district with a
+A plot that shows nothing is cleared and its archive goes on the board: a museum district with a
 `board` title (`"board": "Patches and tweaks"`) gets one more plot, built after every district, with
 rows of plank walls holding a wall sign per archive that has classes but no plot (a patch, a tweak, a
 library), in title order: its name and what it does (`patches` and the mod whose classes it replaces
 most, `changes game` and how many game classes it replaces, or `own code`), then a sign per stand-in
-entity naming the plot it belongs to.
+entity naming the plot it belongs to. A board leaves out the archives its district's `skip` names, so
+several museum districts that each skip the others' archives (one per mod pack) get a board each,
+and each board names the stand-ins of its own district's plots.
 
 The square is levelled twice: fetching a chunk while levelling can still set off decoration (a mod's
 trees) that lands in columns already levelled.

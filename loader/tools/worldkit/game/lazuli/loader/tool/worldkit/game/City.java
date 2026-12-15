@@ -18,9 +18,9 @@ import net.minecraft.util.math.Vec3i;
 /**
  * Builds a layout file into the open world once: the flat base, the hub and its avenue, then each
  * district's lots in rows (a {@code museum} district gets one plot per archive, a {@code fixtures}
- * district the fixture files it lists, relative to the layout; the museum district with a
- * {@code board} title also gets that plot of signs for every archive without a plot, {@link Board},
- * after all districts are built), streets last so they cut through
+ * district the fixture files it lists, relative to the layout; each museum district with a
+ * {@code board} title also gets that plot of signs for every archive without a plot that its
+ * {@code skip} keeps, {@link Board}, after all districts are built), streets last so they cut through
  * nothing; a layout that names a {@code scenery} file is then dressed ({@link Scenery}). Writes
  * {@code lots.json} (the lot metadata) and {@code build.log} to the output directory
  * and a marker into the world's data folder; a world that has the marker is left alone.
@@ -76,8 +76,10 @@ final class City {
         Map<String, String> titles = titles(layout, layoutFile);
         List<String> plotted = new ArrayList<>();
         List<String> emptied = new ArrayList<>();
-        int board = -1;
+        List<Integer> boards = new ArrayList<>();
+        List<Integer> firsts = new ArrayList<>();
         for (Node d : layout.list("districts")) {
+            firsts.add(lots.size());
             int[] x = d.ints("x");
             Plan plan = new Plan(cx, cz, floor, x[0], x[1], d.num("start", 12), d.num("dir", 1), avenue);
             int before = lots.size();
@@ -100,7 +102,9 @@ final class City {
                         say.accept("museum " + title + " shows nothing; it goes on the board");
                     }
                 }
-                board = d.has("board") ? plans.size() : board;
+                if (d.has("board")) {
+                    boards.add(plans.size());
+                }
             } else {
                 Fixtures fixtures = new Fixtures(site, refs);
                 for (Node f : d.list("fixtures")) {
@@ -115,7 +119,8 @@ final class City {
             plans.add(plan);
             counts.add(lots.size() - before);
         }
-        if (board >= 0) {
+        List<Lot> built = new ArrayList<>(lots);
+        for (int board : boards) {
             Node d = layout.list("districts").get(board);
             List<String> skip = new ArrayList<>();
             for (Node n : d.list("skip")) {
@@ -124,8 +129,10 @@ final class City {
             Lot lot = new Lot("museum/" + d.str("board", "Patches and tweaks"), "museum", "board", d.num("plot_width", 34), 4);
             lot.title = d.str("board", "Patches and tweaks");
             plans.get(board).place(lot);
+            // with one board, it names every plot's stand-ins; with several, each its own district's
+            List<Lot> from = boards.size() == 1 ? built : built.subList(firsts.get(board), firsts.get(board) + counts.get(board));
             List<String[]> standIns = new ArrayList<>();
-            for (Lot l : lots) {
+            for (Lot l : from) {
                 for (String key : l.standIns) {
                     standIns.add(new String[] {key, l.title});
                 }
@@ -136,7 +143,8 @@ final class City {
             plans.get(board).grow(lot);
             lots.add(lot);
             counts.set(board, counts.get(board) + 1);
-            say.accept("board: " + lot.facts.get("board_signs") + " archives with nothing to place");
+            say.accept("board: " + lot.facts.get("board_signs") + " archives with nothing to place"
+                    + (boards.size() == 1 ? "" : " (" + lot.title + ")"));
         }
         for (int i = 0; i < plans.size(); i++) {
             Node d = layout.list("districts").get(i);
