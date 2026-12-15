@@ -102,18 +102,46 @@ public final class Menus {
         return containerItem(item, container);
     }
 
+    private static final Overrides LEAVES = new Overrides("m_04214921", ItemStack.class);
+    /** The items there were before 1.2.5 content was built: Beta's own, which keep Beta's crafting grid. */
+    private static Item[] beta;
+
+    /** At {@code mod.init}, before the 1.2.5 constants and mods add items. */
+    public static synchronized void betaItems() {
+        beta = Item.BY_ID.clone();
+    }
+
     /**
-     * Beta's crafting result slot putting a used up ingredient's container item in the grid: there when the
-     * ingredient's slot emptied, as Beta does, else (a stack of a stackable 1.2.5 item) dropped by the player,
-     * as 1.2.5 does, instead of taking the place of the rest of the stack.
+     * 1.2.5's {@code Item.doesContainerItemLeaveCraftingGrid(stack)}: the item's override; else true for a 1.2.5
+     * item, as 1.2.5 answers, and false for Beta's own, whose containers Beta keeps in the grid.
      */
-    public static void remainder(Inventory grid, int slot, ItemStack container, CraftingResultSlot result) {
-        if (grid.getItem(slot) == null) {
-            grid.setItem(slot, container);
+    public static boolean leavesGrid(Item item, ItemStack stack) {
+        java.lang.reflect.Method own = LEAVES.of(item);
+        if (own != null) {
+            return (Boolean) Overrides.call(own, item, stack);
+        }
+        return leavesGridSuper(item, stack);
+    }
+
+    public static synchronized boolean leavesGridSuper(Item item, ItemStack stack) {
+        return beta != null && (item.id >= beta.length || beta[item.id] != item);
+    }
+
+    /**
+     * Beta's crafting result slot putting a used up ingredient's container item back, as 1.2.5's does: a container
+     * that leaves the grid ({@link #leavesGrid}, asked of the used ingredient) goes to the player's inventory; one
+     * that does not, or finds no room, goes into the grid when the ingredient's slot emptied (as Beta always puts
+     * it), else the player drops it.
+     */
+    public static void remainder(Inventory grid, int slot, ItemStack container, CraftingResultSlot result,
+            ItemStack used) {
+        PlayerEntity player = (PlayerEntity) Access.crafting_result_slot_player(result);
+        if (used != null && leavesGrid(used.getItem(), used) && player.inventory.addItem(container)) {
             return;
         }
-        PlayerEntity player = (PlayerEntity) Access.crafting_result_slot_player(result);
-        if (!player.inventory.addItem(container)) {
+        if (grid.getItem(slot) == null) {
+            grid.setItem(slot, container);
+        } else if (!player.inventory.addItem(container)) {
             player.dropItem(container);
         }
     }

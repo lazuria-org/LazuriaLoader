@@ -33,6 +33,7 @@ public final class Vanilla {
     public static void build(List<String> holders, Registries registries) throws ReflectiveOperationException {
         Vanilla.registries = registries;
         Harvest.betaBlocks();
+        Menus.betaItems();
         for (String holder : holders) {
             Class<?> type = Class.forName(holder.replace('/', '.'), true, Vanilla.class.getClassLoader());
             try {

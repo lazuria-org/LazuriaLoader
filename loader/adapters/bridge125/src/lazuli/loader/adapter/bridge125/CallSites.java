@@ -40,7 +40,7 @@ import org.objectweb.asm.Opcodes;
  *   <li>the achievement toast and the achievements screen read an achievement's name through
  *       {@code api/era/Tooltips.achievement}, which asks a 1.2.5 achievement's own {@code getName()};
  *   <li>a crafting result slot puts a used up ingredient's container item back through
- *       {@code api/era/Menus.remainder}, which drops it when the rest of a stackable 1.2.5 item is still there;
+ *       {@code api/era/Menus.remainder} with the used ingredient, which asks whether the container leaves the grid;
  *   <li>fire's tick reads the block under it through {@code api/era/Blocks.fireBase}, which asks a 1.2.5 block's
  *       Forge {@code isFireSource} whether the fire burns on for ever, as on netherrack.
  * </ul>
@@ -109,7 +109,8 @@ final class CallSites implements ClassTransform {
         String stack = "L" + U + "C_88708284;";
         String grid = U + "C_43616774";
         site(U + "C_53724168", U + "C_12356698", "m_04379969", "(" + stack + ")V", grid, "m_33431716",
-                "(I" + stack + ")V", "Menus", "remainder", "(L" + grid + ";I" + stack + "L" + U + "C_53724168;)V", "a0");
+                "(I" + stack + ")V", "Menus", "remainder", "(L" + grid + ";I" + stack + "L" + U + "C_53724168;" + stack + ")V",
+                "a0 a3");
         site(U + "C_84615110", U + "C_84615110", "m_23040289", "(L" + U + "C_06774341;DDDFF)V", U + "C_88708284",
                 "m_98662398", "()I", "Layers", "sprite", "(" + stack + ")I", "");
         site(U + "C_35412243", U + "C_35412243", "m_36303312", "(L" + U + "C_74425583;" + stack + ")V",
