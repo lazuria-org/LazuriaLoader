@@ -675,6 +675,20 @@ public final class HostTests {
     }
 
     /**
+     * A combo host kicked a bot with "Internal server error" when its item count after a click walked the world's
+     * block entities and an inventory read there added one (rule host.count-snapshot): the walk goes over a copy.
+     */
+    public static void testTheHostsItemCountWalksACopyOfTheWorldsLists() {
+        List<Object> blockEntities = new ArrayList<>(java.util.Arrays.asList((Object) "chest", "furnace"));
+        int walked = 0;
+        for (Object be : ListSnapshot.taken(blockEntities)) {
+            blockEntities.add("made by " + be);
+            walked++;
+        }
+        check(walked == 2 && blockEntities.size() == 4, "the copy is walked whole; the list keeps what was added");
+    }
+
+    /**
      * A Gold host logged "Kicky lost connection: Kicked by admin" for a kicked player, where the official server logs
      * nothing (rule guests.quit-line): its kick logs the player out with no line. A quit or a lost connection keeps
      * its line, with the connection's reason.

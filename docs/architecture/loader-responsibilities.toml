@@ -560,6 +560,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostHooks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/LineEditor.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/ListSnapshot.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWait.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWorld.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java",
@@ -2041,4 +2042,14 @@ methods = [
 ]
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMenus.java",
+]
+
+[responsibility.host.count-snapshot]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/ListSnapshot.java"
+methods = [
+    "taken",
+]
+callers = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/Conservation.java",
 ]

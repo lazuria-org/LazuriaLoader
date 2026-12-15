@@ -5,6 +5,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import lazuli.loader.adapter.host.ListSnapshot;
 import lazuli.loader.hooks.b173.Access;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -19,7 +20,8 @@ import net.minecraft.world.World;
  * Item conservation on the host: every item in the loaded world (players, their cursors and
  * crafting grids, block entities and entities that are inventories, dropped items), counted by id
  * and metadata. A guest's move (a click, closing a menu) must leave the count unchanged; each one
- * that does not is a violation. Crafting results are reported apart, since crafting changes items.
+ * that does not is a violation. Crafting results are reported apart, since crafting changes items. The walks go over
+ * copies of the world's lists (rule host.count-snapshot).
  */
 final class Conservation {
     private final Host host;
@@ -46,7 +48,7 @@ final class Conservation {
         World world = host.world;
         Map<String, Long> out = new TreeMap<>();
         Set<Inventory> seen = Collections.newSetFromMap(new IdentityHashMap<Inventory, Boolean>());
-        for (Object o : world.players) {
+        for (Object o : ListSnapshot.taken(world.players)) {
             PlayerEntity p = (PlayerEntity) o;
             add(out, seen, p.inventory);
             add(out, p.inventory.getCursorItem());
@@ -57,12 +59,12 @@ final class Conservation {
                 }
             }
         }
-        for (Object be : world.blockEntities) {
+        for (Object be : ListSnapshot.taken(world.blockEntities)) {
             if (be instanceof Inventory && !((BlockEntity) be).isRemoved()) {
                 add(out, seen, (Inventory) be);
             }
         }
-        for (Object o : world.entities) {
+        for (Object o : ListSnapshot.taken(world.entities)) {
             Entity e = (Entity) o;
             if (e.removed) {
                 continue;
@@ -84,18 +86,18 @@ final class Conservation {
         World world = host.world;
         Map<String, Long> items = new TreeMap<>();
         Set<Inventory> seen = Collections.newSetFromMap(new IdentityHashMap<Inventory, Boolean>());
-        for (Object o : world.players) {
+        for (Object o : ListSnapshot.taken(world.players)) {
             PlayerEntity p = (PlayerEntity) o;
             add(items, seen, p.inventory);
             add(items, p.inventory.getCursorItem());
         }
-        for (Object be : world.blockEntities) {
+        for (Object be : ListSnapshot.taken(world.blockEntities)) {
             BlockEntity b = (BlockEntity) be;
             if (be instanceof Inventory && !b.isRemoved() && in(box, b.x, b.y, b.z)) {
                 add(items, seen, (Inventory) be);
             }
         }
-        for (Object o : world.entities) {
+        for (Object o : ListSnapshot.taken(world.entities)) {
             Entity e = (Entity) o;
             if (e instanceof ItemEntity && !e.removed && in(box, (int) Math.floor(e.x), (int) Math.floor(e.y),
                     (int) Math.floor(e.z))) {
