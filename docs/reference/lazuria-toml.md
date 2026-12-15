@@ -41,7 +41,7 @@ ecosystem.
 | --- | --- |
 | Key | the mod's name as the plan prints it: `ic2`, `buildcraft`, `redpower`, `iron-chests`, `aether`, `better-than-wolves`, `coral-reef`, `mocreatures` |
 | Value | `"classic"`, `"stationapi"` (`"fabric"` means the same) or `"1.2.5"` |
-| Default | none. A mod with no line runs the copy whose content your saved worlds hold, when they hold exactly one; otherwise the launch is refused |
+| Default | none. A mod with no line runs the copy whose content your saved worlds hold, when they hold exactly one; in a game that joins a host, the host's copy; otherwise the launch is refused |
 | Read | at each launch, before the game starts |
 
 ```toml title="lazuria.toml"
@@ -50,10 +50,8 @@ ic2 = "1.2.5"
 buildcraft = "classic"
 ```
 
-The copies left out do not load, and neither do mods that only extend them. A guest takes the host's choice and
-needs no line of its own.
-
-<!-- TODO(same-mod rule): confirm the default row and the guest sentence once the no-default rule lands. -->
+The copies left out do not load, and neither do mods that only extend them. A guest needs no line of its own: before
+its game starts it asks the host which copy runs, and keeps the answer in `resolver-host-plan.txt`.
 
 Refusals this key causes or fixes:
 
@@ -63,8 +61,6 @@ Refusals this key causes or fixes:
 | `mods.prefer` | the line names an ecosystem the mod has no copy in | use an ecosystem the refusal lists |
 | `mods.same-mod-world` | a world under `saves/` holds content of the copy left out | choose the copy the world holds, or move the world out of `saves/` |
 | `mods.same-mod-needs` | the copy kept needs another mod whose copy in its ecosystem is left out | choose the same ecosystem for both mods |
-
-<!-- TODO(same-mod rule): align the refusal code mods.same-mod-unsettled with the landed code. -->
 
 ## `[recipes]` `first`
 
@@ -81,15 +77,14 @@ Puts mods ahead when recipes of several ecosystems match one crafting grid. The 
 first = ["nfc", "mod_IC2"]
 ```
 
-<!-- TODO(same-mod rule): confirm the recipe order (classic, StationAPI, 1.2.5) stays as the default once the
-     same-mod rule has no default winner. -->
-
 The names to use are in `resolver-recipes.txt`, which each start writes to the game folder: one line per crafting
 grid that several mods' recipes match, with the plan's choice. A name no installed mod has changes nothing.
 
 ```text title="resolver-recipes.txt"
-recipes.conflict fabric:nfc nfc:hard_wall:0x6 | stationapi:stonewall stonewall:cobblestone_wall:0x6 -> stationapi:stonewall stonewall:cobblestone_wall:0x6 (a mod of stationapi ranks first)
+recipes.conflict stationapi:nfc nfc:wool_slabs:0x6 | classic:mod_zipline modloader:item_31202:0x9 -> classic:mod_zipline modloader:item_31202:0x9 (a mod of classic ranks first)
 ```
+
+Here the classic mod `mod_zipline` wins the grid; with `first = ["nfc"]` the `nfc` wool slabs win it.
 
 ## `[ids]` `extend`
 
@@ -102,13 +97,8 @@ its blocks from 256.
 | Default | the plan turns it on when StationAPI mods add blocks |
 | Set on | the host and each guest |
 
-A host with wide block ids turns away a guest without them:
-
-```text
-This server uses block ids above 255: join with the lazuli-loader and ids.extend=on
-```
-
-Add `extend = true` under `[ids]` in the guest's `lazuria.toml`.
+A host with wide block ids turns away a guest without them, with `This host uses block ids above 255: join with
+the lazuli-loader and ids.extend=on`. Add `extend = true` under `[ids]` in the guest's `lazuria.toml`.
 
 ## `[ids]` `extend_storage`
 

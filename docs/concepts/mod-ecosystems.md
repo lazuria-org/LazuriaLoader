@@ -45,7 +45,7 @@ game folder (mods/, jarmods/, config/, saves/, lazuria.toml)
 
 Each launch writes the plan to two files in the game folder: `resolver-report.txt` for people and
 `resolver-plan.json` for tools. You can make the plan without starting the game; the
-[guide](../guides/host-several-mod-ecosystems.md#2-build-the-folder-and-check-the-plan) shows how.
+[guide](../guides/host-several-mod-ecosystems.md#2-build-the-hosts-folder-and-check-the-plan) shows how.
 
 ## One mod, one copy
 
@@ -54,12 +54,13 @@ packs carry their own builds of some of these. Two copies of one mod register th
 twice, so only one copy runs. The loader recognises a mod across ecosystems by its `mod_` class, its Fabric id or
 name, or a list of known renames.
 
-No ecosystem wins by default. A wrong guess would leave out the copy whose blocks your world holds. The copy is
-chosen this way:
+No ecosystem wins by default: a wrong guess would leave out the copy whose blocks your world holds. The first of
+these that applies chooses the copy:
 
-1. If your saved worlds hold blocks, items or entities of exactly one copy, that copy runs.
-2. Otherwise the launch is refused, and the refusal names the line that chooses each copy, for example
-   `[mods.prefer] ic2 = "classic"`.
+1. A `[mods.prefer]` line in `lazuria.toml` names the copy, for example `[mods.prefer] ic2 = "classic"`.
+2. Otherwise, if your saved worlds hold blocks, items or entities of exactly one copy, that copy runs.
+3. Otherwise a game that joins a host runs the host's copy (below).
+4. Otherwise the launch is refused, and the refusal names the line that chooses each copy.
 
 A mod that only extends the copy left out leaves with it: with the classic Aether chosen, the StationAPI add-on
 Aether Expansion does not load either.
@@ -72,12 +73,14 @@ world uses, or move that world out of `saves/`.
 
 ## Guests play the host's plan
 
-A friend who joins needs the same mods as the host. The host sends its plan when a guest joins, and the guest
-plays it: a guest needs no `[mods.prefer]` of its own. A guest whose mods differ from the host's leaves at once
-and names the first difference, so a mismatch never shows up later as a missing block.
+A friend who joins needs the same mods as the host, and never chooses a copy. Before the friend's game starts, it
+asks the host which copy of each shared mod runs. The host's address comes from the Java option
+`-Dlazuli.loader.host.server=host:port`, else from the last server in `options.txt`. The game keeps the answer in
+`resolver-host-plan.txt` and plays it, so the first join needs no restart.
 
-<!-- TODO(same-mod rule): confirm, once the no-default rule lands, that a guest takes the host's
-     [mods.prefer] choices without lines of its own, and whether its first join needs a restart. -->
+If the host later runs another copy, the friend leaves at login with a request to restart, and the next start
+follows the host. A friend whose mods differ from the host's leaves at once and names the first difference, so a
+mismatch never shows up later as a missing block.
 
 ## Limits
 
