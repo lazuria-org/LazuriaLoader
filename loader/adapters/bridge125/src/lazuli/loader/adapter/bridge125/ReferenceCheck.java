@@ -143,10 +143,8 @@ final class ReferenceCheck extends ClassVisitor {
     /** Whether a class (or an array's element class) is reachable; reports it when not. */
     private boolean type(String name) {
         String element = name.startsWith("[") ? Type.getType(name).getElementType().getInternalName() : name;
-        if (name.startsWith("[") && Type.getType(name).getElementType().getSort() != Type.OBJECT) {
-            return true;
-        }
-        if (names.inArchive(element) || runtime.platform(element) != null
+        if (name.startsWith("[") && Type.getType(name).getElementType().getSort() != Type.OBJECT
+                || names.inArchive(element) || runtime.platform(element) != null
                 || element.startsWith(Api125.ROOT) && api.apply(element) != null) {
             return true;
         }
@@ -239,15 +237,18 @@ final class ReferenceCheck extends ClassVisitor {
             }
             return;
         }
-        if (opcode == Opcodes.GETSTATIC && names.holder(owner, name, desc) != null) {
-            return; // a 1.2.5-only constant built by its holder (Content125)
+        Era125Names.Member m = names.resolve(owner, name, desc, method);
+        if (opcode == Opcodes.GETSTATIC && names.holder(owner, name, desc) != null
+                || m == null && names.intermediary(owner) == null && names.inArchive(owner)) {
+            return; // a 1.2.5-only constant built by its holder (Content125), or a member a 1.2.5 archive's own class
+            // lacks (the copy of a shared API another archive brings, which ModLoader 1.2.5's class loader picks as the
+            // bridge does): the JVM fails the call only if it runs, there too
         }
         if (Api125.of(owner) != null) {
             problems.add("bridge125.unbridged\t" + self + "\tcalls the 1.2.5 API " + shown
                     + ", which the 1.2.5 bridge does not provide yet");
             return;
         }
-        Era125Names.Member m = names.resolve(owner, name, desc, method);
         problems.add("bridge125.missing-member\t" + self + "\tuses the 1.2.5 member " + shown
                 + (m == null ? "" : " (" + m.owner + "." + m.name + ")") + ", which Beta 1.7.3 does not have");
     }
