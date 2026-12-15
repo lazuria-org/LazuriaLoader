@@ -281,7 +281,9 @@ Policy, smallest change first:
    method with a game counterpart takes the game's local slots: instructions are aligned with the
    original, each local takes the slot its counterpart uses, and the renaming is kept only if every
    load still reads the same stores. A double local the decompiler folded from an int is unfolded
-   when that brings the copy closer to the original. The code computes the same values.
+   when that brings the copy closer to the original. The code computes the same values. A Forge-form
+   furnace that adds the result's count to the output adds the game's one, which StationAPI's furnace
+   makes the result's count (`FurnaceCounts`).
 2. **Give back a member the jar-mod removed**, when StationAPI reaches it: Forge's tessellator gets
    the game's buffer size field (Forge's growing buffer, under the game's name) and the constructor
    taking a size; its buffer is allocated where Forge drops it.

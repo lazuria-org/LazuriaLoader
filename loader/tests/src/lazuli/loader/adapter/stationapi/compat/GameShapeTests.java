@@ -19,8 +19,9 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * A jar-mod copy's members, calls and tests given back in the game's shape: a renamed and narrowed
- * private field, an enum constructor that repeats the name and ordinal, ItemNBT's stack constructor, and
- * ID Resolver's block item tests in the two methods StationAPI redirects.
+ * private field, an enum constructor that repeats the name and ordinal, ItemNBT's stack constructor,
+ * ID Resolver's block item tests in the two methods StationAPI redirects, and a Forge-form furnace's output
+ * count.
  */
 public final class GameShapeTests {
     private static final String STACK = "net/minecraft/unmapped/C_88708284";
@@ -108,6 +109,40 @@ public final class GameShapeTests {
         check(ops(held).equals(Arrays.asList("NEW", "DUP", "ICONST_1", "ICONST_2", "ICONST_3", "ACONST_NULL", "ASTORE",
                 "INVOKESPECIAL <init>", "DUP", "ALOAD", "PUTFIELD itemData", "GETFIELD f_59294634", "SIPUSH",
                 "IF_ICMPGE", "RETURN")), "code " + ops(held));
+    }
+
+    public static void testAForgeFurnacesOutputCountAddsTheGamesOne() {
+        ClassNode game = node(FurnaceCounts.FURNACE, 0);
+        game.methods.add(smelt(false));
+        ClassNode copy = node(FurnaceCounts.FURNACE, 0);
+        MethodNode smelt = smelt(true);
+        copy.methods.add(smelt);
+        check(FurnaceCounts.patch(copy, game) == 1, "the output count was not rewritten");
+        check(ops(smelt).equals(Arrays.asList("INVOKEVIRTUAL m_22042144", "ASTORE", "ALOAD", "DUP",
+                "GETFIELD f_60602012", "ICONST_1", "IADD", "PUTFIELD f_60602012", "RETURN")), "code " + ops(smelt));
+        check(FurnaceCounts.patch(copy, game) == 0, "the game's form was rewritten again");
+    }
+
+    /** A smelt that stores the result in local 1 and adds one, or the result's count, to the output. */
+    private static MethodNode smelt(boolean forge) {
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "m_33368128", "()V", null, null);
+        String count = "f_60602012";
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/unmapped/C_13858042",
+                "m_22042144", "(I)L" + STACK + ";", false));
+        method.instructions.add(new VarInsnNode(Opcodes.ASTORE, 1));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        method.instructions.add(new InsnNode(Opcodes.DUP));
+        method.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, STACK, count, "I"));
+        if (forge) {
+            method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            method.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, STACK, count, "I"));
+        } else {
+            method.instructions.add(new InsnNode(Opcodes.ICONST_1));
+        }
+        method.instructions.add(new InsnNode(Opcodes.IADD));
+        method.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, STACK, count, "I"));
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        return method;
     }
 
     public static void testAClassicTextureBinderNamesItsAtlasSpriteAndMeasuresIt() {

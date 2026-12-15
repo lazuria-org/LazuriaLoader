@@ -17,7 +17,7 @@ import org.objectweb.asm.tree.ClassNode;
  * the game classes jar-mods replace, run after the jar-mod's copy is in place and before Mixin applies
  * StationAPI's mixins to it. Each copy takes the game class's shape ({@link ClassShape}); Forge's
  * tessellator ({@link ForgeTessellator}) and interaction managers ({@link ForgeMining}) get the members
- * and calls StationAPI's mixins look for; a World's dimension choice ({@link DimensionChoice}) and wide
+ * and calls StationAPI's mixins look for, a Forge-form furnace its output count ({@link FurnaceCounts}); a World's dimension choice ({@link DimensionChoice}) and wide
  * block id reads ({@link ChunkReads}) take the game's shape back for the owners' rules. Nothing changes when no jar-mod replaces a game class.
  */
 public final class JarModCompat {
@@ -123,6 +123,10 @@ public final class JarModCompat {
         if (members + calls > 0) {
             diagnostics.report(Severity.INFO, "stationapi.compat", name, members + " members and " + calls
                     + " calls or tests in the game's shape, where StationAPI's mixins look for them");
+        }
+        if (FurnaceCounts.patch(copy, original) > 0) {
+            diagnostics.report(Severity.INFO, "stationapi.compat", name, "the output count adds one in the game's form,"
+                    + " which StationAPI's furnace makes the result's count");
         }
         if (ForgeTessellator.applies(copy)) {
             ForgeTessellator.patch(copy);

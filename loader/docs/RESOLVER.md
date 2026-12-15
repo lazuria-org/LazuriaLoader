@@ -839,7 +839,14 @@ field (ItemNBT's tag map), an enum constructor that repeats the name and
 ordinal (the Aether paxels' tool materials), ItemNBT's four-argument item stack
 (the game's constructor, then its tag), ID Resolver's `instanceof ItemBlock`
 in the two methods where StationAPI redirects the game's id test, and a table
-length where the game has 256 (`Members`, `GameCalls`, `WidthSites`). A copy's
+length where the game has 256 (`Members`, `GameCalls`, `WidthSites`). Block ID
+Expansion's furnace, in Forge's form, adds the result's count to the output
+where the game adds one; StationAPI's furnace mixin turns the first constant one
+of that method into the result's count it read at the first count read, so on
+the copy it turned the input's decrement and stopped the host's tick on a null
+result the first time an item cooked into an empty slot. The copy adds the
+game's one and StationAPI makes it the result's count, the same sum
+(`FurnaceCounts`). A copy's
 method loses its local variable names where the game's method has none: Mixin
 then names each local by its slot (`var3`), as in the game's method, where a
 mod's mixin looks for that name (Entity Render Distance; `ClassShape`).
