@@ -138,11 +138,14 @@ files = [
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/BridgePlugin.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/FabricStart.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/MixinNodes.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/MixinStateFirst.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/NodeCopy.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheEnvironment.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/OrnitheHost.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/OverwriteOwners.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/PipelineExtension.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/RedirectOwners.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/ReplaceFirst.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/ReplacedClassInfo.java",
     "loader/host-ornithe/tools/lazuli/loader/host/ornithe/tools/MixinTargets.java",
@@ -877,6 +880,20 @@ owner = "guest"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EarlyStacks.java"
 methods = [
     "readNotHandled",
+]
+
+[responsibility.classes.redirect-owner]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/RedirectOwners.java"
+methods = [
+    "withoutOwner",
+]
+
+[responsibility.classes.overwrite-owner]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/OverwriteOwners.java"
+methods = [
+    "overwrites",
 ]
 
 [responsibility.classes.mixin-state-first]

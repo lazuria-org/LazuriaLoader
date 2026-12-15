@@ -79,12 +79,16 @@ final class PipelineExtension implements IExtension {
         }
         AchievementsOwner.keepOut(context);
         JarModInjections.relax(context);
+        RedirectOwners.before(context);
+        OverwriteOwners.before(context);
         MixinStateFirst.before(context.getClassNode());
     }
 
     @Override
     public void postApply(ITargetClassContext context) {
         ClassNode target = context.getClassNode();
+        OverwriteOwners.after(target);
+        RedirectOwners.after(target);
         JarModInjections.finished(target);
         MixinStateFirst.after(target);
         if (!core.gameTargets().contains(target.name)) {

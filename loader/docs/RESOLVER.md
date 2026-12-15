@@ -651,6 +651,38 @@ logged by its library and skipped, where the library would end the process
 (UniTweaks' front view over FrontViewMod's: `AgentLibrary`, rule
 `classes.agent-after-mixins`).
 
+**A call two mods redirect belongs to the redirect Mixin applies first.**
+Mixin replaces a call once: a later `@Redirect` of the same call finds
+nothing and, when required, ends the game's start. Before Mixin applies a
+class's mixins, a redirect whose call (its target method, its point's kind and
+the member it redirects, read through its mixin's refmap) an earlier mixin of
+another mod also redirects is applied as optional; once the class is done, one
+that redirected nothing is named (`classes.redirect-owner: <class>: <mixin>.<handler>
+(<config>) redirects a call <mixin>.<handler> (<config>) redirected first; the
+first redirect stands`; `RedirectOwners`). Customizable Player Models
+redirects the cape texture call MinecraftCapes redirects; Accessory API
+redirects the inventory screen's title text Animated Menu redirects (each
+the first, by Mixin's order). The losing mod's other handlers apply.
+
+**A method a mod's mixin overwrites belongs to that mixin.** Mixin refuses
+another mixin's injection into a method a mixin merged over the class's own
+(an `@Overwrite`, or a concrete method of the same name and descriptor),
+unless the injecting mixin's priority is above the overwriting one's or the
+point is a plain `HEAD`, `RETURN` or `TAIL`; the refusal ends the game's
+start. Before Mixin applies a class's mixins, such an injection is left out of
+that class, named (`classes.overwrite-owner: <class>: <mixin>.<handler>
+(<config>) injects into <method>, which <mixin> (<config>) overwrites; the
+overwrite stands`; `OverwriteOwners`): New Frontier Craft's ice block replaces
+the break that melts ice into water, and Midas Touch's hook in that melt
+stays out. The overwrite is the mod's own rewrite of the method, as a jar-mod's
+copy is (above).
+
+Both rules hold in any launch, one ecosystem too, and act only where Mixin
+would end the game's start: a launch that starts without them applies the same
+injections with them, and only gains the named lines of redirects that lost a
+call (Pitstop alone: FOV Slider's FOV read, which RetroSprint redirects first
+and which FOV Slider leaves optional).
+
 **A mixin's own state is made before the jar-mod's constructor body.** With
 several ecosystems, in a game class a jar-mod replaced, a Fabric mod's handler
 at a constructor's tail whose only work is putting new objects, made with no

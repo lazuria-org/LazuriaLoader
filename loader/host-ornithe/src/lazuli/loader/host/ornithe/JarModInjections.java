@@ -1,16 +1,12 @@
 package lazuli.loader.host.ornithe;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
-import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 
@@ -26,8 +22,6 @@ import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
  */
 final class JarModInjections {
     private static final String RECORD = "lazuli.loader.resolve.ids";
-    private static final String[] INJECTORS = {"Lorg/spongepowered/asm/mixin/injection/",
-        "Lcom/llamalad7/mixinextras/injector/"};
     /** Per class being transformed: each relaxed injector's annotation and its values before. */
     private static final Map<String, List<Relaxed>> OPEN = new ConcurrentHashMap<>();
 
@@ -58,15 +52,8 @@ final class JarModInjections {
         }
         List<Relaxed> relaxed = new ArrayList<>();
         try {
-            Field field = context.getClass().getDeclaredField("mixins");
-            field.setAccessible(true);
-            for (Object mixin : (Collection<?>) field.get(context)) {
-                Method state = mixin.getClass().getDeclaredMethod("getState");
-                state.setAccessible(true);
-                Object held = state.invoke(mixin);
-                Field node = held.getClass().getDeclaredField("classNode");
-                node.setAccessible(true);
-                relax((ClassNode) node.get(held), defaultRequire(mixin), relaxed);
+            for (Object mixin : MixinNodes.mixins(context)) {
+                relax(MixinNodes.stateNode(mixin), defaultRequire(mixin), relaxed);
             }
         } catch (ReflectiveOperationException | RuntimeException error) {
             restore(relaxed);
@@ -90,23 +77,15 @@ final class JarModInjections {
                 continue;
             }
             for (AnnotationNode annotation : method.visibleAnnotations) {
-                AnnotationNode injector = injector(annotation);
+                AnnotationNode injector = MixinNodes.injector(annotation);
                 if (injector == null) {
                     continue;
                 }
-                Object require = value(injector, "require");
+                Object require = MixinNodes.value(injector, "require");
                 boolean required = require instanceof Integer && (Integer) require > -1 ? (Integer) require > 0
                         : defaultRequire > 0;
                 relaxed.add(new Relaxed(mixin.name, method.name, injector, required));
-                List<Object> values = injector.values == null ? new ArrayList<>() : new ArrayList<>(injector.values);
-                int at = values.indexOf("require");
-                if (at >= 0 && at % 2 == 0) {
-                    values.set(at + 1, 0);
-                } else {
-                    values.add("require");
-                    values.add(0);
-                }
-                injector.values = values;
+                MixinNodes.optional(injector);
             }
         }
     }
@@ -119,7 +98,7 @@ final class JarModInjections {
         }
         restore(relaxed);
         for (Relaxed injector : relaxed) {
-            if (injector.required && !called(target, injector.handler)) {
+            if (injector.required && !MixinNodes.called(target, "", injector.handler)) {
                 System.err.println("lazuli-loader: classes.jar-mod-code: " + target.name + ": " + injector.mixin + "."
                         + injector.handler + " found no injection point in the jar-mod's copy; the copy's code stands");
             }
@@ -130,49 +109,5 @@ final class JarModInjections {
         for (Relaxed injector : relaxed) {
             injector.annotation.values = injector.values;
         }
-    }
-
-    /** Whether the class calls the handler: Mixin merges it under its own name or a prefixed one. */
-    private static boolean called(ClassNode target, String handler) {
-        for (MethodNode method : target.methods) {
-            for (AbstractInsnNode insn : method.instructions) {
-                if (insn instanceof MethodInsnNode && (((MethodInsnNode) insn).name.equals(handler)
-                        || ((MethodInsnNode) insn).name.endsWith("$" + handler))) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /**
-     * The injector annotation of a handler: the annotation itself, or the one MixinExtras' wrapper (a handler
-     * with sugar parameters) holds as its {@code original}; null for any other annotation.
-     */
-    private static AnnotationNode injector(AnnotationNode annotation) {
-        Object original = value(annotation, "original");
-        if (annotation.desc.startsWith("Lcom/llamalad7/mixinextras/") && original instanceof AnnotationNode) {
-            return injector((AnnotationNode) original);
-        }
-        String desc = annotation.desc;
-        for (String prefix : INJECTORS) {
-            if (desc.startsWith(prefix) && !desc.endsWith("/At;") && !desc.endsWith("/Slice;")
-                    && !desc.endsWith("/Desc;") && !desc.endsWith("/Coerce;") && !desc.endsWith("/Group;")) {
-                return annotation;
-            }
-        }
-        return null;
-    }
-
-    private static Object value(AnnotationNode annotation, String key) {
-        if (annotation.values == null) {
-            return null;
-        }
-        for (int i = 0; i + 1 < annotation.values.size(); i += 2) {
-            if (key.equals(annotation.values.get(i))) {
-                return annotation.values.get(i + 1);
-            }
-        }
-        return null;
     }
 }
