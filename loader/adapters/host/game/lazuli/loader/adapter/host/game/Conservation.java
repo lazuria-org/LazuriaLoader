@@ -47,7 +47,7 @@ final class Conservation {
     Map<String, Long> totals() {
         World world = host.world;
         Map<String, Long> out = new TreeMap<>();
-        Set<Inventory> seen = Collections.newSetFromMap(new IdentityHashMap<Inventory, Boolean>());
+        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
         for (Object o : ListSnapshot.taken(world.players)) {
             PlayerEntity p = (PlayerEntity) o;
             add(out, seen, p.inventory);
@@ -85,7 +85,7 @@ final class Conservation {
     Map<String, Long> scoped(int[] box) {
         World world = host.world;
         Map<String, Long> items = new TreeMap<>();
-        Set<Inventory> seen = Collections.newSetFromMap(new IdentityHashMap<Inventory, Boolean>());
+        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
         for (Object o : ListSnapshot.taken(world.players)) {
             PlayerEntity p = (PlayerEntity) o;
             add(items, seen, p.inventory);
@@ -129,10 +129,17 @@ final class Conservation {
         return x >= box[0] && y >= box[1] && z >= box[2] && x <= box[3] && y <= box[4] && z <= box[5];
     }
 
-    private static void add(Map<String, Long> out, Set<Inventory> seen, Inventory inventory) {
+    /**
+     * An inventory's stacks, each counted once: a multiblock's blocks (a Railcraft coke oven's 26) can each
+     * show the one inventory of their master, the same stacks every time.
+     */
+    private static void add(Map<String, Long> out, Set<Object> seen, Inventory inventory) {
         if (seen.add(inventory)) {
             for (int i = 0; i < inventory.getSize(); i++) {
-                add(out, inventory.getItem(i));
+                ItemStack stack = inventory.getItem(i);
+                if (stack != null && seen.add(stack)) {
+                    add(out, stack);
+                }
             }
         }
     }
