@@ -232,14 +232,19 @@ Redirected game members (`Era125Members`):
 | `Item.onFoodEaten(stack, world, player)` called by a mod | a food item's heal and one item used up, else the stack |
 | `ItemDoor.placeDoorBlock(world, x, y, z, facing, door)` | the two halves as Beta's door item places them: Beta keeps a hinge on the other side as a turned facing with the open bit |
 | `BlockMushroom.fertilizeMushroom(...)` | stops: Beta has no huge mushrooms |
-| `GuiContainer.guiLeft`, `guiTop` | the screen's corner from Beta's menu size (`Screens`) |
+| `GuiContainer.guiLeft`, `guiTop` | what the screen set, else the screen's corner from Beta's menu size (`Screens`) |
 | Forge's `Block.setBurnProperties(id, encouragement, flammability)` | Beta's fire table, through the loader's accessor (`Materials`) |
 | Forge's `TileEntity.onChunkUnload()`, `Block.isGenMineableReplaceable(world, x, y, z)` called by a mod | the block entity's override, else nothing; stone answers true |
 | `Class.getMethod(name, types)` naming a Forge hook | the game method the bridge gives that hook (`ForgeMethods`), so a mod's check that Forge is installed finds it |
-| `EntityPlayer.experienceLevel`, `experience`, `experienceTotal`, `addExperience(points)`, `removeExperience(levels)`, `xpBarCap()` | kept per player by the bridge while the game runs, with 1.2.5's level sizes (7, then 3.5 more per level); the points also count toward Beta's score (`Experience`). Beta drops no experience and draws no bar, so only a mod's calls change it; it is not saved |
+| `EntityPlayer.experienceLevel`, `experience`, `experienceTotal`, `addExperience(points)`, `removeExperience(levels)`, `xpBarCap()` | kept per player by the bridge while the game runs, with 1.2.5's level sizes (7, then 3.5 more per level); the points also count toward Beta's score (`Experience`). Beta drops no experience and draws no bar, so only a mod's calls change it; saved with the player |
 | `EntityLiving.isPotionActive(potion)`, `onFinishedPotionEffect(effect)` | false; nothing (Beta has no status effects) |
 | `EntityLiving.jumpMovementFactor` | kept per mob, 0.02 until a mod sets it; Beta's movement in the air takes its own 0.02 (`Mobs.airSpeed`) |
 | `EntityPlayer.foodStats` read as a field | the player's food stats, as `getFoodStats()` |
+| `Container.retrySlotClick`, `GuiContainer.handleMouseClick` | the menu's or screen's override, asked by Beta's shift-click that goes round again and by a click on a slot (`Menus`, `MenuSites`) |
+| `ModelRenderer.addBox(name, ...)`, `childModels`, `cubeList`, `boxName`, `ModelBase.setTextureOffset`, `RenderLiving.renderModel` | 1.2.5's part tree beside Beta's part: named boxes take the model's texture offsets, the box list holds 1.2.5's translated `ModelBox` (`ModelPiece`, `Pieces`, `EntityModels`); a mob renderer's override draws the model (`Mounts`) |
+| `Entity.getParts()`, `isEntityEqual(entity)`, `EntityLiving.onDeathUpdate()`, `attackEntityAsMob(entity)`, `Entity.playStepSound(...)` | the mob's override, asked by Beta's chunk box search, its dead mob tick, its move's steps (`Mounts`, `MountSites`); Beta's own mobs answer as Beta |
+| `FMLClientHandler.instance().onItemCrafted(player, stack, grid)` | each mod's `takenFromCrafting`, then Forge's crafting handlers |
+| Forge's `Block.isDefaultTexture` | what the block set, else whether it named no texture file of its own (`Textures`) |
 | `KeyBinding.pressed` | whether the binding's key, or mouse button, is down now (`Screens.keyPressed`) |
 | `PlayerController.isInCreativeMode()` | the creative flag of Beta's interaction manager |
 | `ItemStack.areItemStackTagsEqual(a, b)` | both stacks' tags compared, as `isItemStackEqual` compares them (`ItemStacks.tagsEqual`) |
@@ -359,6 +364,14 @@ game without 1.2.5 mods loads none of them.
 | `BlockRenderer` | `forge-call-sites` (`CallSites`) | a fence's neighbour test asks Forge's `canConnectFenceTo` (`Blocks.fenceNeighbor`) |
 | `GameRenderer` | `forge-render-sites` (`RenderSites`) | the end of `render(partial)` ticks the mods' per-frame ModLoader hooks (`Callbacks.frame`) |
 | `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` sets the block entity only when the block made one (`Blocks.setPlaced`) |
+| `PlayerEntity` | `forge-enchant-sites` (`EnchantSites`) | `attack` adds the held stack's damage enchantments and acts its knockback and fire aspect on a hit; `applyDamage` takes the armor's protection off first (`EnchantEffects`) |
+| `ItemStack` | `forge-enchant-sites` (`EnchantSites`) | `takeDamageAndBreak` asks `EnchantEffects.spared` first: unbreaking spares the wear |
+| `WorldChunk` | `forge-mount-sites` (`MountSites`) | an entity found in a box adds its parts there too (`Mounts.added`, 1.2.5's `getParts`) |
+| `Entity` | `forge-mount-sites` (`MountSites`) | a move's step sound goes through `Mounts.step`, which calls a mob's own `playStepSound` |
+| `MobRenderer` | `forge-mount-sites` (`MountSites`) | the model's draw goes through `Mounts.rendered`, which calls a renderer's own `renderModel` |
+| `MobEntity` | `forge-mount-sites` (`MountSites`) | a dead mob's tick asks `Mounts.dying` first, which runs a mob's own `onDeathUpdate` |
+| `InventoryMenu` | `forge-menu-sites` (`MenuSites`) | a shift-click that goes round again asks the menu's own `retrySlotClick` (`Menus.retry`) |
+| `InventoryMenuScreen` | `forge-menu-sites` (`MenuSites`) | a click on a slot asks the screen's own `handleMouseClick` with the slot (`Menus.screenClick`) |
 
 ## Refusals
 
@@ -403,20 +416,26 @@ the running game instead, because they depend on a value: a configured block id 
   thrown or opened. A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once:
   Forge's `onUsingItemTick` is told of that one tick, and an item that only overrides
   `onPlayerStoppedUsing` (a bow) is let go with no time left, a full draw.
-- **Enchantments** a mod puts on a stack are kept in its tag (`ench`, as 1.2.5 keeps them) and read back by
-  mods; Beta's combat, mining and armor never apply them. A mod's enchanting button (`clickMenuButton`) acts
-  in single player only: Beta's multiplayer has no packet for it.
+- **Enchantments** a mod puts on a stack are kept in its tag (`ench`, as 1.2.5 keeps them) and act through
+  1.2.5's own `EnchantmentHelper` (translated from the player's JAR, `EnchantEffects`): sharpness, smite and
+  bane of arthropods add to the player's attack, knockback and fire aspect act on a hit, efficiency adds to the
+  mining speed of a block the tool harvests, unbreaking spares the wear and armor protection takes its share of
+  an attacker's damage (capped as 1.2.5 caps it, the remainder carried per player). Looting, fortune, silk
+  touch, feather falling, fire, blast and projectile protection and respiration do nothing: Beta's damage
+  carries no source, and its drops and air ask no enchantment. A mod's enchanting button (`clickMenuButton`)
+  acts in single player, and on a host it rides the bridge's own channel (`Lazuli125Button`) and is pressed in
+  the guest's menu on the host.
 - **Kept, not applied**: a player's ground and air speed, a mob's move speed, an arrow's damage and knockback,
   and the field of view a mod sets are kept and read back; Beta's movement, arrows and camera use their own.
   `World.villageCollectionObj` is an empty collection: Beta has no villages. `ModLoader.addSpawn` keeps the
   weight; Beta's spawner picks its own pack sizes. A mob's armor (`getTotalArmorValue`) is taken off the
   damage Beta applies to that mod mob.
-- **Experience** a mod gives or takes (EE2's Mind Stone) is kept while the game runs and not saved; Beta has
-  no experience of its own. A mob's air speed a mod sets moves nothing.
-- **Crafting containers**: an item's `doesContainerItemLeaveCraftingGrid` is not asked; a used up
-  ingredient's container goes back into the grid as Beta puts it, 1.2.5's answer false (EE2's philosopher's
-  stone answers false). Only when the rest of a stackable ingredient is still in its slot does the container
-  go to the player, as in 1.2.5.
+- **Experience** a mod gives or takes (EE2's Mind Stone) is saved with the player (`XpP`, `XpLevel`, `XpTotal`,
+  as 1.2.5 saves it) and read back; Beta shows none of it. A mob's air speed a mod sets moves nothing.
+- **Crafting containers**: a used up ingredient's container asks the item's
+  `doesContainerItemLeaveCraftingGrid` (`Menus.remainder`); one that leaves goes to the player's inventory, else
+  dropped, one that stays goes back into the grid when its slot emptied. Beta's own items stay in the grid as
+  Beta puts them.
 - **Reflection by name** (`Class.forName("pb")`) is not translated. FML's `ReflectionHelper` is, and so is a mod's own `Class.getDeclaredFields()` and `getDeclaredField(name)`, for the game classes the archive names as class constants (the array keeps 1.2.5's positions; a field Beta lacks is a static `Void` field of the bridge that reads null); a game object's class reached only through `getClass()` is read with its Beta fields.
 - **Multiplayer is a Lazuli host's.** Beta's own server does not load 1.2.5 mods, and a 1.2.5
   mod on a client that joins Beta's server is told of no connection and receives no packets.
@@ -433,7 +452,12 @@ the running game instead, because they depend on a value: a configured block id 
   chests' loot themselves and do not hand a mod's item out.
 - **Minecarts**: Beta's minecart asks Forge's cart and rail hooks only while 1.2.5 mods are installed. A Forge
   cart's own speeds and drags apply; Beta's three carts keep Beta's numbers exactly.
-- **Shears** shear a mod's `IShearable` block in single player only (Beta's shears in hand as the block breaks).
+- **Shears** shear a mod's `IShearable` block as Beta's shears in hand start its break; on a host the guest's
+  dig runs in the guest's player context, so the guest's shears shear there too.
+- **Mob parts**: a 1.2.5 mob's body helper (`EntityBodyHelper`) is kept and read back, not run: Beta turns a
+  mob's body itself. `ItemTree(id, block)` builds Beta's log item, whose sprite is the log's.
+- **Block entity update packets** (packet 132) a block entity describes itself with reach a guest on the
+  bridge's channel (`Lazuli125Tile`) behind the block entity's save data and are handed to its `onDataPacket`.
 - **The player's own Beta ModLoader** also scans `mods/` for `mod_*` classes; a pack with both is
   not tested yet.
 
@@ -450,7 +474,7 @@ payloads](HOST_CONTRACT.md#custom-payloads)):
 | Question | Answer |
 | --- | --- |
 | When? | Only when host and guest have the same 1.2.5 mod set: the resolver's agreement names each 1.2.5 archive by its SHA-256, and a guest whose agreement differs leaves (`ids.same-plan`). Without 1.2.5 mods nothing is carried, and a vanilla Beta client cannot join a Lazuli host anyway (`login.refusal`) |
-| Host to guest | Each block entity's Forge `getDescriptionPacket()`, when it is a custom payload, right behind the block entity's save data: Iron Chests' facing and top stacks, an ender chest's frequency |
+| Host to guest | Each block entity's Forge `getDescriptionPacket()`, when it is a custom payload or a block entity update packet (132, on the bridge's `Lazuli125Tile` channel), right behind the block entity's save data: Iron Chests' facing and top stacks, an ender chest's frequency, Tube Stuff's retrievulator face |
 | Guest to host | What a mod's client code sends: `NetClientHandler.addToSendQueue`, `ModLoader.sendPacket` |
 | Received on a guest | the channel's ModLoader mod (`receiveCustomPacket`, with a translated custom payload packet), then the channel's Forge handlers on the connection to the host |
 | Received on the host | the channel's Forge handlers on that guest's connection, run as that guest's action |
@@ -503,6 +527,19 @@ java loader/tests/accept/MixedHostAcceptance.java bridge125-host <Railcraft> sce
 #   an item loader from the host's container; the host saves the track and the cart
 java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <Thaumcraft> plays place=241:0 use=hand
 #   Thaumcraft makes a world (its monoliths and trees among it), and its condenser opens its menu and saves
+java loader/tests/accept/MixedHostAcceptance.java bridge125-host <Forestry> scene=forestry
+#   the guest places a fermenter, opens it from the host's container and shift-clicks wheat in; scene=deployer
+#   (RedPower Core, World, Wiring and Machine) does so with a deployer and cobblestone, scene=condenser
+#   (Thaumcraft) opens a condenser, scene=buffer (Immibis Core and Tube Stuff) puts cobblestone in a buffer
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <Dragon Mounts> plays place=122:0 away=6 clear=3 use=hand ticks=400
+#   the dragon egg is set six blocks east in an emptied box and right-clicked: it hatches, and the run reports
+#   the dragon (GUEST mob) and draws it once through Beta's entity renderer (GUEST drew)
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <Forestry and Extra Bees> plays place=249:1 use=,,hand ticks=400
+#   Extra Bees' acclimatiser opens its menu and saves
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <Immibis Core and Tube Stuff> plays place=194:1 use=hand ticks=300
+#   Tube Stuff's auto crafting table opens its menu and saves; place=194:5 does so with a retrievulator
+java loader/tests/accept/MixedHostAcceptance.java bridge125-solo <RedPower Core, World, Wiring, Machine and Control> plays place=149:1 use=hand ticks=300
+#   RedPower Control's CPU opens its menu and saves; place=149:0 does so with a display
 ```
 
 A host run compares the guest's view with the host's trace once the host held still around it: the guest
