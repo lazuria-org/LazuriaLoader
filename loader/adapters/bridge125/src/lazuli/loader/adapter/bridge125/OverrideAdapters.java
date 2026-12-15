@@ -63,13 +63,12 @@ final class OverrideAdapters {
      * container leaves the grid for the player's inventory: Beta keeps each container in the grid, 1.2.5's answer
      * false (EE2's philosopher's stone answers false; an item answering true keeps its container in the grid too),
      * and whether a world view is empty, which 1.2.5's chunk renderer asks of its own chunk caches only, and an
-     * entity's light map coordinates ({@code getBrightnessForRender}): Beta has no light map; a mob's creature type,
-     * which 1.2.5 asks for its smite and bane enchantments and its healing and harming potions only, and an animal's
+     * entity's light map coordinates ({@code getBrightnessForRender}): Beta has no light map; and an animal's
      * child, as Beta's animals do not breed.
      */
     private static final Set<String> UNUSED = new HashSet<>(Arrays.asList("io.b(I)Laan;", "yr.f(Laan;)Lfo;",
             "yr.e(Laan;)Z", "yr.k()Z", "pb.i()I", "yr.b(Laan;)I", "yr.c(Laan;)Laaq;", "yu.c(Laan;)V",
-            "yu.a(Laan;I)V", "pb.b(I)Laan;", "yr.i(Laan;)Z", "ali.a()Z", "nn.b(F)I", "acq.s()Lbk;",
+            "yu.a(Laan;I)V", "pb.b(I)Laan;", "yr.i(Laan;)Z", "ali.a()Z", "nn.b(F)I",
             "bc.a(Lbc;)Lbc;"));
 
     /**
@@ -86,14 +85,15 @@ final class OverrideAdapters {
      * mob tick and the translated AI ask ({@code api/era/MobAi}, {@code MobTargets}), and an item's enchantability
      * and whether it is a tool ({@code api/era/Enchants}), a dimension's {@code isSurfaceWorld} ({@code api/era/Skies}),
      * the release of a timed use ({@code api/era/Players}), a menu's button click ({@code api/era/Menus}) and a mob's
-     * armor, which a mod mob declaring it is given Beta's {@code applyDamage} to ask ({@code api/era/Mobs.armored}).
+     * armor, which a mod mob declaring it is given Beta's {@code applyDamage} to ask ({@code api/era/Mobs.armored}), and
+     * a mob's creature type, which 1.2.5's smite and bane of arthropods ask ({@code api/era/Mobs.mobType}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
             "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I",
             "yr.b(Laan;Lxd;Lyw;)Laan;", "pb.b(Lali;III)Z", "acq.d()I", "dd.a(Laan;IIZ)Z", "ali.a(II)Labn;",
             "ali.b(IIII)I", "ali.b()I", "ali.i(III)Z", "ajw.i()Ljava/lang/String;", "abg.g(Lali;III)Z",
             "acq.b_()Z", "acq.s_()V", "acq.g()V", "acq.v()V", "acq.a(Lacq;)V", "yr.b()I", "yr.j(Laan;)Z", "alb.e()Z",
-            "yr.a(Laan;Lxd;Lyw;I)V", "dd.a(Lyw;I)Z", "acq.au()I"));
+            "yr.a(Laan;Lxd;Lyw;I)V", "dd.a(Lyw;I)Z", "acq.au()I", "acq.s()Lbk;"));
 
     private OverrideAdapters() {
     }

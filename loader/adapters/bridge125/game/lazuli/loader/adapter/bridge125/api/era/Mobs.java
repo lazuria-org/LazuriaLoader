@@ -171,6 +171,27 @@ public final class Mobs {
         return undead(mob);
     }
 
+    private static final Overrides MOB_TYPE = new Overrides("m_21719049");
+
+    /**
+     * 1.2.5's {@code getCreatureAttribute()}, which its smite and bane of arthropods ask: a mod mob's own answer, else
+     * undead for Beta's undead, arthropod for its spiders, else undefined (1.2.5's {@code EnumCreatureAttribute}).
+     */
+    public static Object mobType(MobEntity mob) {
+        Method own = MOB_TYPE.of(mob);
+        return own != null ? Overrides.call(own, mob) : mobTypeSuper(mob);
+    }
+
+    public static Object mobTypeSuper(MobEntity mob) {
+        String kind = undead(mob) ? "f_29987592" : mob instanceof net.minecraft.entity.mob.monster.SpiderEntity
+                ? "f_76500927" : "f_05998101";
+        try {
+            return Vanilla.type("C_23060071").getField(kind).get(null);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("1.2.5 bridge: EnumCreatureAttribute." + kind, error);
+        }
+    }
+
     private static final Overrides LADDER = new Overrides("isLadder", World.class, int.class, int.class, int.class);
 
     /** The block a mob climbs at: Beta's ladder where a mod block's Forge {@code isLadder} says so, else the block. */

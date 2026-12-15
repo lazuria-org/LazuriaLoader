@@ -18,6 +18,12 @@ import org.objectweb.asm.commons.Remapper;
  * follows every class a class file names and every 1.2.5-only constant it reads.
  */
 final class Reach125 {
+    /**
+     * A reached class whose effects the bridge applies with another 1.2.5 class: enchantments ({@code jt}) with
+     * 1.2.5's {@code EnchantmentHelper} ({@code ais}, asked by {@code api/era/EnchantEffects}).
+     */
+    private static final java.util.Map<String, String> COMPANIONS = java.util.Collections.singletonMap("jt", "ais");
+
     private Reach125() {
     }
 
@@ -32,6 +38,10 @@ final class Reach125 {
             String name = queue.poll();
             if (reached.add(name)) {
                 scan(names, names.archiveBytes(name), queue);
+                String companion = COMPANIONS.get(name);
+                if (companion != null && names.isTranslated(companion)) {
+                    queue.add(companion);
+                }
             }
         }
         return reached;

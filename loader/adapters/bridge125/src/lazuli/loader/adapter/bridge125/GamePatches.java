@@ -49,6 +49,8 @@ final class GamePatches {
         patch(context, "mob-health-sites", mobs.targets(), mobs);
         PlayerSites players = new PlayerSites(m);
         patch(context, "forge-player-sites", players.targets(), players);
+        EnchantSites enchants = new EnchantSites(m);
+        patch(context, "forge-enchant-sites", enchants.targets(), enchants);
         BonemealSites bonemeal = new BonemealSites(m);
         patch(context, "forge-bonemeal-sites", bonemeal.targets(), bonemeal);
         CartSites carts = new CartSites(m);

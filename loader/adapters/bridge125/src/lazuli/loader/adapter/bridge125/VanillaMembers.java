@@ -20,6 +20,7 @@ final class VanillaMembers {
         redirects.put("acq.bb()I", "Mobs.health");
         redirects.put("acq.d()I", "Mobs.maxHealth");
         redirects.put("acq.bh()Z", "Mobs.undead");
+        redirects.put("acq.s()Lbk;", "Mobs.mobType");
         redirects.put("acq.b(Lalg;)V", "Mobs.addEffect");
         redirects.put("acq.j(DDD)V", "Mobs.teleport");
         redirects.put("acq.l(I)V", "Mobs.setHealth");

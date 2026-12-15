@@ -146,7 +146,8 @@ public final class Harvest {
 
     /**
      * Forge's {@code getCurrentPlayerStrVsBlock(block, metadata)}: Beta's player speed (water, air)
-     * with the held item's share of it taken from {@link #itemSpeed}.
+     * with the held item's share of it taken from {@link #itemSpeed} and its efficiency enchantment
+     * ({@link EnchantEffects#efficiency}).
      */
     public static float playerSpeed(PlayerEntity player, Block block, int metadata) {
         ItemStack stack = player.inventory.getSelectedItem();
@@ -155,7 +156,9 @@ public final class Harvest {
             return speed;
         }
         float beta = player.inventory.getMiningSpeed(block);
-        return beta == 0 ? speed : speed / beta * itemSpeed(stack.getItem(), stack, block, metadata);
+        float held = itemSpeed(stack.getItem(), stack, block, metadata) + EnchantEffects.efficiency(player, block,
+                metadata);
+        return beta == 0 ? speed : speed / beta * held;
     }
 
     /** Forge's {@code ForgeHooks.blockStrength}: the share of the block one tick of mining breaks. */
