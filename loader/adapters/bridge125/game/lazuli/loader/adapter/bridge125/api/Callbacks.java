@@ -18,6 +18,8 @@ import net.minecraft.item.ItemStack;
 public final class Callbacks {
     /** Mods whose in-game hook is on, ticked once per game tick (ModLoader's "clock" ticks). */
     static final Set<BaseMod> IN_GAME = new LinkedHashSet<>();
+    /** Mods whose screen hook is on, ticked once per game tick while a screen is open. */
+    static final Set<BaseMod> IN_GUI = new LinkedHashSet<>();
 
     private Callbacks() {
     }
@@ -32,6 +34,19 @@ public final class Callbacks {
             IN_GAME.add(mod);
         } else {
             IN_GAME.remove(mod);
+        }
+    }
+
+    /** {@code ModLoader.setInGUIHook}: as the in-game hook, per-frame ticks are not bridged yet. */
+    static void inGui(BaseMod mod, boolean enable, boolean useClock) {
+        if (enable && !useClock) {
+            throw new IllegalStateException("bridge125.unbridged: " + mod.getClass().getName()
+                    + " asks for a screen hook every frame, which the 1.2.5 bridge does not run yet");
+        }
+        if (enable) {
+            IN_GUI.add(mod);
+        } else {
+            IN_GUI.remove(mod);
         }
     }
 
@@ -50,21 +65,28 @@ public final class Callbacks {
     }
 
     /**
-     * {@code client.tick}, while a world is open: FML's tick handlers, the mods' bound keys
-     * ({@link ModLoader#registerKey}), then each hooked mod's {@code onTickInGame}.
+     * {@code client.tick}: while a world is open, FML's tick handlers, the mods' bound keys
+     * ({@link ModLoader#registerKey}), then each hooked mod's {@code onTickInGame}; then, while a screen is open, with
+     * a world or not, each screen hooked mod's {@code onTickInGUI}, as ModLoader 1.2.5 orders them.
      */
     public static void tick(Object client) {
         Minecraft game = (Minecraft) client;
-        if (game.world == null) {
-            return;
-        }
-        lazuli.loader.adapter.bridge125.api.era.Players.finishUses();
-        lazuli.loader.adapter.bridge125.api.fml.common.FMLCommonHandler.instance().gameTick(game.screen, game.world);
-        Keys.tick();
         float partialTick = ((TickTimer) Access.minecraft_timer(game)).partialTick;
-        for (BaseMod mod : new ArrayList<>(IN_GAME)) {
-            if (!mod.onTickInGame(partialTick, game)) {
-                IN_GAME.remove(mod);
+        if (game.world != null) {
+            lazuli.loader.adapter.bridge125.api.era.Players.finishUses();
+            lazuli.loader.adapter.bridge125.api.fml.common.FMLCommonHandler.instance().gameTick(game.screen, game.world);
+            Keys.tick();
+            for (BaseMod mod : new ArrayList<>(IN_GAME)) {
+                if (!mod.onTickInGame(partialTick, game)) {
+                    IN_GAME.remove(mod);
+                }
+            }
+        }
+        if (game.screen != null) {
+            for (BaseMod mod : new ArrayList<>(IN_GUI)) {
+                if (!mod.onTickInGUI(partialTick, game, game.screen)) {
+                    IN_GUI.remove(mod);
+                }
             }
         }
     }

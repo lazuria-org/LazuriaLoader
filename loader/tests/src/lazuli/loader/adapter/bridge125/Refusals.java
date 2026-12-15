@@ -24,7 +24,7 @@ final class Refusals {
 
     /**
      * A Forge-style mod in a package: {@code pkg/core_Base extends BaseMod} declares {@code load()}
-     * (and {@code onTickInGUI} when {@code tick}), {@code pkg/mod_Packaged extends pkg/core_Base}
+     * (and {@code receiveChatPacket} when {@code tick}), {@code pkg/mod_Packaged extends pkg/core_Base}
      * declares {@code getVersion()} and clones an array of itself, as an enum's {@code values()} does.
      */
     static TreeMap<String, byte[]> packaged(boolean tick) {
@@ -34,11 +34,10 @@ final class Refusals {
         method(base, "<init>", "()V", Opcodes.ALOAD, "BaseMod");
         method(base, "load", "()V", Opcodes.RETURN, null);
         if (tick) {
-            MethodVisitor m = base.visitMethod(Opcodes.ACC_PUBLIC, "onTickInGUI",
-                    "(FLnet/minecraft/client/Minecraft;)Z", null, null);
+            MethodVisitor m = base.visitMethod(Opcodes.ACC_PUBLIC, "receiveChatPacket", "(Ljava/lang/String;)V",
+                    null, null);
             m.visitCode();
-            m.visitInsn(Opcodes.ICONST_1);
-            m.visitInsn(Opcodes.IRETURN);
+            m.visitInsn(Opcodes.RETURN);
             m.visitMaxs(0, 0);
             m.visitEnd();
         }
@@ -89,7 +88,7 @@ final class Refusals {
      * {@code mod_Broken extends BaseMod}, in the 1.2.5 client's names: it reads a 1.2.5-only item
      * ({@code yr.bx}), builds a 1.2.5-only class ({@code aic}), calls a ModLoader method the bridge
      * lacks, calls a Forge class and a Forge member the bridge lacks and one it has, names another mod's
-     * class, and overrides {@code onTickInGUI}.
+     * class, and overrides {@code receiveChatPacket}.
      */
     static byte[] broken() {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
@@ -100,11 +99,10 @@ final class Refusals {
         version.visitInsn(Opcodes.ARETURN);
         version.visitMaxs(0, 0);
         version.visitEnd();
-        MethodVisitor tick = w.visitMethod(Opcodes.ACC_PUBLIC, "onTickInGUI", "(FLnet/minecraft/client/Minecraft;Lvp;)Z",
-                null, null);
+        MethodVisitor tick = w.visitMethod(Opcodes.ACC_PUBLIC, "receiveChatPacket", "(Ljava/lang/String;)V", null,
+                null);
         tick.visitCode();
-        tick.visitInsn(Opcodes.ICONST_1);
-        tick.visitInsn(Opcodes.IRETURN);
+        tick.visitInsn(Opcodes.RETURN);
         tick.visitMaxs(0, 0);
         tick.visitEnd();
         MethodVisitor load = w.visitMethod(Opcodes.ACC_PUBLIC, "load", "()V", null, null);

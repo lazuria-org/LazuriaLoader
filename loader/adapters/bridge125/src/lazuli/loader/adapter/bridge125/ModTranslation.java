@@ -33,10 +33,11 @@ public final class ModTranslation {
     /**
      * The 1.2.5 {@code BaseMod} callbacks the bridge does not call yet. A mod class that overrides
      * one is refused: its behaviour would silently be missing. ({@code receiveCustomPacket},
-     * {@code serverConnect} and {@code serverDisconnect} are called on a guest of a Lazuli host.)
+     * {@code serverConnect} and {@code serverDisconnect} are called on a guest of a Lazuli host; Lazuli's chat is
+     * Beta's, so a mod's chat packet is never received.)
      */
     static final Set<String> UNBRIDGED_CALLBACKS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "onTickInGUI")));
+            "receiveChatPacket")));
 
     /** The translated entries, the archive's 1.2.5 mod classes, and the problems that refuse it. */
     public static final class Result {

@@ -29,6 +29,12 @@ public abstract class BaseMod implements lazuli.loader.adapter.bridge125.api.fml
         return false;
     }
 
+    /** Called each game tick while a screen is open and {@code setInGUIHook} holds; {@code false} ends the hook. */
+    public boolean onTickInGUI(float partialTick, net.minecraft.client.Minecraft game,
+            net.minecraft.client.gui.screen.Screen screen) {
+        return false;
+    }
+
     /** Told when this client joined a Lazuli host's world ({@link Channels}); single player connects nowhere. */
     public void serverConnect(net.minecraft.client.network.handler.ClientNetworkHandler handler) {
     }

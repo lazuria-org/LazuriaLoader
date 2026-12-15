@@ -119,4 +119,23 @@ public final class Biomes {
         throw new IllegalStateException("1.2.5 bridge: Beta 1.7.3 keeps no biome per column, so the biomes of the"
                 + " chunk at " + chunk.chunkX + " " + chunk.chunkZ + " cannot change");
     }
+
+    /**
+     * ModLoader 1.2.5's {@code addSpawn(type, weight, least, most, category)}: the mob spawns by that weight in each of
+     * Beta's overworld biomes, in place of an entry it had. Beta's spawner picks its own pack sizes, so the least and
+     * most a pack holds are not kept.
+     */
+    @SuppressWarnings("unchecked")
+    public static void addSpawn(Class<?> type, int weight, int least, int most, net.minecraft.entity.mob.MobCategory group) {
+        Biome[] overworld = {Biome.RAINFOREST, Biome.SWAMPLAND, Biome.SEASONAL_FOREST, Biome.FOREST, Biome.SAVANNA,
+            Biome.SHRUBLAND, Biome.TAIGA, Biome.DESERT, Biome.PLAINS, Biome.ICE_DESERT, Biome.TUNDRA};
+        for (Biome biome : overworld) {
+            java.util.List<net.minecraft.world.biome.Biome__SpawnEntry> entries = biome.getSpawnEntries(group);
+            if (entries == null) {
+                continue;
+            }
+            entries.removeIf(entry -> entry.type == type);
+            entries.add(new net.minecraft.world.biome.Biome__SpawnEntry(type, weight));
+        }
+    }
 }

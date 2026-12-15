@@ -77,7 +77,7 @@ public final class Bridge125Tests {
         ModTranslation.Result tick = ModTranslation.translate(Refusals.packaged(true),
                 Collections.singletonList("pkg/mod_Packaged"), tiny(), "clientOfficial", mappings("intermediary"),
                 game("intermediary")::get, api("intermediary")::get);
-        check(String.join("\n", tick.problems).contains("pkg/mod_Packaged\toverrides the BaseMod callback onTickInGUI"),
+        check(String.join("\n", tick.problems).contains("pkg/mod_Packaged\toverrides the BaseMod callback receiveChatPacket"),
                 "a callback a parent class overrides is seen: " + tick.problems);
     }
 
@@ -315,7 +315,7 @@ public final class Bridge125Tests {
                 + "unmapped/C_98888256.f_01382254)"), "a 1.2.5-only field of a shared class: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API ModLoader.addOverride"),
                 "a ModLoader method the bridge lacks: " + all);
-        check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback onTickInGUI"),
+        check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback receiveChatPacket"),
                 "a callback the bridge does not call: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\tnames the 1.2.5 API class forge/ITextureLoadHandler"),
                 "a Forge class the bridge lacks: " + all);

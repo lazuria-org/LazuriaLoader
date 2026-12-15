@@ -75,6 +75,15 @@ public final class ModLoader {
         Callbacks.inGame(mod, enable, useClock);
     }
 
+    public static void addSpawn(Class<?> type, int weight, int least, int most,
+            net.minecraft.entity.mob.MobCategory group) {
+        lazuli.loader.adapter.bridge125.api.era.Biomes.addSpawn(type, weight, least, most, group);
+    }
+
+    public static void setInGUIHook(BaseMod mod, boolean enable, boolean useClock) {
+        Callbacks.inGui(mod, enable, useClock);
+    }
+
     public static Minecraft getMinecraftInstance() {
         return (Minecraft) Access.minecraft_instance(null);
     }
