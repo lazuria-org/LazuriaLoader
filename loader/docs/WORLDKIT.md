@@ -113,7 +113,12 @@ A `power` entry whose `mod` is part of the archive name puts its block under eac
 fuel. Every placed block entity must save and tick once, and every entity must tick three times and
 save, or it is removed and recorded: one broken object never stops the build or breaks a later save.
 A block of a block-entity class left without one (placed in a way its mod never places it) is removed
-as well. An entity whose renderer draws without reading the place it is given is a stand-in that its
+as well, unless the block's own factory makes none at that metadata (a Forge 1.2.5 block's
+`getBlockEntity(metadata)`: Thaumcraft's plain wood and leaves have none). A block whose item has subtypes
+but names every damage alike (Thaumcraft's apparatus) shows the block's distinct metadata values as its
+damage values. An entity is spawned with its box's foot on the spot (a minecart's position is half its
+height above its foot) and must stay where it was put. A clear that throws in a block's removal (a broken
+block entity) drops the block entity and clears again. An entity whose renderer draws without reading the place it is given is a stand-in that its
 mod only draws through (a block entity renderer moves to its block and draws it there); in a world,
 the world renderer would draw it at the camera, on every nearby player's head. It gets no pen, is
 listed in its lot's `stand_ins`, and a fixture's `entity` op records it as `stand-in`.
