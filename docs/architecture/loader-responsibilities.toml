@@ -2053,3 +2053,10 @@ methods = [
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Conservation.java",
 ]
+
+[responsibility.entities.tracker-pass]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java"
+patterns = [
+    "List<TrackedEntity> pass = new ArrayList<>(tracked);",
+]

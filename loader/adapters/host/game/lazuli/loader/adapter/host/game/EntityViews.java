@@ -124,7 +124,10 @@ final class EntityViews {
             }
         }
         List<Guest> moved = new ArrayList<>();
-        for (TrackedEntity t : tracked) {
+        // a copy, in the set's order: an entity that joins during this pass (a mod's code run by a spawn or a move)
+        // is tracked from its join and updated from the next tick (rule entities.tracker-pass)
+        List<TrackedEntity> pass = new ArrayList<>(tracked);
+        for (TrackedEntity t : pass) {
             if (t.rescan()) {
                 for (Guest g : guests()) {
                     watch(t, g);
@@ -140,7 +143,7 @@ final class EntityViews {
             }
         }
         for (Guest g : moved) {
-            for (TrackedEntity t : tracked) {
+            for (TrackedEntity t : pass) {
                 watch(t, g);
             }
         }
