@@ -35,5 +35,8 @@ final class MobAiMembers {
         for (String[] member : members) {
             redirects.put("acq." + member[0], member[1]);
         }
+        // the navigation's path asks, with flags Beta's path finder lacks
+        redirects.put("xd.a(Lnn;Lnn;FZZZZ)Lvu;", "Skies.pathTo");
+        redirects.put("xd.a(Lnn;IIIFZZZZ)Lvu;", "Skies.pathToPlace");
     }
 }

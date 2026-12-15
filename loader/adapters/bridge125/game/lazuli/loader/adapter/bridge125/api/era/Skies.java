@@ -107,4 +107,19 @@ public final class Skies {
         }
         return nearest;
     }
+
+    /**
+     * 1.2.5's {@code World.getPathEntityToEntity} with its door, wood-door, water and drop flags (a mob's path
+     * navigation asks it): Beta's path to the entity within the range; Beta's path finder has no such flags.
+     */
+    public static net.minecraft.entity.ai.pathing.Path pathTo(World world, Entity from, Entity to, float range,
+            boolean doors, boolean closedDoors, boolean water, boolean swim) {
+        return world.findPath(from, to, range);
+    }
+
+    /** 1.2.5's {@code World.getEntityPathToXYZ} with the same flags: Beta's path to the place. */
+    public static net.minecraft.entity.ai.pathing.Path pathToPlace(World world, Entity from, int x, int y, int z,
+            float range, boolean doors, boolean closedDoors, boolean water, boolean swim) {
+        return world.findPath(from, x, y, z, range);
+    }
 }
