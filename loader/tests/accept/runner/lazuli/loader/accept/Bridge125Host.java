@@ -27,7 +27,7 @@ import java.util.stream.Stream;
  *       around one: {@link TraceRecord#settled}), and the scene's own checks.
  * </ol>
  *
- * <p>Options: {@code scene=chests|machines|power|exchange|rails|forestry|deployer|condenser|buffer};
+ * <p>Options: {@code scene=chests|machines|power|exchange|rails|forestry|deployer|condenser|buffer|chain};
  * {@code track=<block id>} (205),
  * {@code loader=<block id>} (204); {@code iron=<block id>} (181), {@code ender=<block id>}
  * (241), {@code machine=<block id>} (152), {@code lamp=<block id>} (147), {@code generator=<block id>} (246),

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -77,9 +78,10 @@ public final class Oracle125 {
         String oracleKey = CaseLedger.oracleKey(oracle.sources, caseFile, mods, oracle.home.resolve("pins.properties"));
         String bridgeKey = CaseLedger.bridgeKey(oracleKey, in.loader.resolve("dist/lazuli-loader-b1.7.3-client-0.1.0.jar"),
                 fixtures.guestDriver);
-        CaseLedger ledger = new CaseLedger(oracle.home, name);
+        OracleBase pack = OracleBase.fromEnvironment();
+        CaseLedger ledger = new CaseLedger(oracle.home, pack.name(name));
         if (!force && ledger.holds(bridgeKey)) {
-            System.out.println("oracle125: " + name + " still matches (ledger)");
+            System.out.println("oracle125: " + pack.name(name) + " still matches (ledger)");
             return "MATCH";
         }
         Path traces = oracle.home.resolve("traces/" + name + "/" + oracleKey.substring(0, 16));
@@ -95,19 +97,19 @@ public final class Oracle125 {
                 original(in, oracle, caseFile, mods, traces, run);
             }
         }
-        Path kept = oracle.home.resolve("runs/" + name + "/bridge/trace.txt");
+        Path kept = oracle.home.resolve("runs/" + pack.name(name) + "/bridge/trace.txt");
         boolean reuse = System.getenv("ORACLE125_RECOMPARE") != null && bridgeKey.equals(ledger.entry.getProperty(
                 "bridgeKey")) && Files.exists(kept); // the comparison changed, not what played: compare the kept trace
-        Path bridgeTrace = reuse ? kept : bridge(in, fixtures, oracle, caseFile, mods, traces, name);
+        Path bridgeTrace = reuse ? kept : bridge(in, fixtures, oracle, caseFile, mods, traces, pack);
         TraceCompare compare = new TraceCompare(traces.resolve("a.txt"), traces.resolve("b.txt"), bridgeTrace, caseFile);
         String verdict = compare.matches() ? "MATCH" : "DIVERGED";
         if (!compare.matches()) {
-            Path again = bridge(in, fixtures, oracle, caseFile, mods, traces, name);
+            Path again = bridge(in, fixtures, oracle, caseFile, mods, traces, pack);
             TraceCompare second = new TraceCompare(traces.resolve("a.txt"), traces.resolve("b.txt"), again, caseFile);
             verdict = second.matches() ? "FLAKY" : verdict;
         }
         ledger.record(oracleKey, bridgeKey, verdict, compare);
-        System.out.println("oracle125: " + name + " " + verdict + (compare.random.isEmpty() ? ""
+        System.out.println("oracle125: " + pack.name(name) + " " + verdict + (compare.random.isEmpty() ? ""
                 : " (" + compare.random.size() + " facts random in the original)"));
         compare.differences.forEach(d -> System.out.println("  " + d));
         return verdict;
@@ -146,19 +148,19 @@ public final class Oracle125 {
     }
 
     /**
-     * Plays the case on Beta with the bridge, with the original's configuration (so the same ids) and wide block ids,
-     * as Forge 1.2.5 numbers blocks up to 4095; returns its trace.
+     * Plays the case on Beta with the bridge, in the pack {@link OracleBase} names, with the original's configuration
+     * (so the same ids) and wide block ids, as Forge 1.2.5 numbers blocks up to 4095; returns its trace.
      */
     private static Path bridge(AcceptInputs in, FixtureBuild fixtures, OracleInputs oracle, Path caseFile,
-            List<Path> mods, Path traces, String name) throws Exception {
-        Path dir = oracle.home.resolve("runs/" + name + "/bridge");
+            List<Path> mods, Path traces, OracleBase pack) throws Exception {
+        Path dir = oracle.home.resolve("runs/" + pack.name(traces.getParent().getFileName().toString()) + "/bridge");
         MixedHost.delete(dir);
         Peer client = new Peer("bridge", dir);
-        Files.createDirectories(client.game.resolve("mods"));
+        pack.lay(client);
         Files.copy(in.loader.resolve("dist/lazuli-loader-b1.7.3-client-0.1.0.jar"),
-                client.game.resolve("mods/lazuli-loader-b1.7.3-client-0.1.0.jar"));
+                client.game.resolve("mods/lazuli-loader-b1.7.3-client-0.1.0.jar"), StandardCopyOption.REPLACE_EXISTING);
         for (Path mod : mods) {
-            Files.copy(mod, client.game.resolve("mods").resolve(mod.getFileName()));
+            Files.copy(mod, client.game.resolve("mods").resolve(mod.getFileName()), StandardCopyOption.REPLACE_EXISTING);
         }
         OracleInputs.copyTree(traces.resolve("config"), client.game);
         client.writeFile("options.txt", "music:0.0\nsound:0.0\ndifficulty:0\n");
@@ -172,7 +174,7 @@ public final class Oracle125 {
                 "-Dlazuli.loader.ids.extend=on");
         awaitMemory();
         try {
-            client.start(in, in.java8(), List.of(fixtures.guestBoot), properties, "lazuli.loader.accept.guest.GuestBoot",
+            client.start(in, pack.jvm(in), List.of(fixtures.guestBoot), properties, "lazuli.loader.accept.guest.GuestBoot",
                     client.game.toString());
             client.await("GUEST done", 900);
         } finally {

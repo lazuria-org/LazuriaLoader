@@ -571,6 +571,13 @@ java loader/tests/accept/MixedHostAcceptance.java oracle125 loader/tests/oracle1
 #   and Forge 3.3.8.152 jar-modded in (pinned in $ORACLE125_HOME/pins.properties, never committed), and on Beta with the
 #   bridge, with the original's configuration and wide block ids; a fact that differs between the original's own two
 #   runs is its chance and is not compared; the verdict of each case goes to $ORACLE125_HOME/ledger
+ORACLE125_TAG=combo ORACLE125_BASE=<instance> ORACLE125_TOML='[mods.prefer]\nbuildcraft = "1.2.5"' ... oracle125 <cases>
+#   the same cases with the bridge beside another pack (OracleBase: its game directory, mods, lazuria.toml lines,
+#   libraries and Java), compared with the same original traces; verdicts go to the ledger as <case>@<tag>
+java loader/tests/accept/MixedHostAcceptance.java bridge125-host <BuildCraft and Forestry> scene=chain
+#   a host and one guest: the guest lays a chest of saplings, BuildCraft pipes powered by a redstone engine and a
+#   Forestry fermenter; the host's saved chest and fermenter must hold what the oracle case integ.mp-chain ends with
+#   on the original 1.2.5 game
 ```
 
 It needs the inputs `MixedHostAcceptance` lists (`LAZULI_JAVA8`, `LAZULI_HEADLESS_LWJGL`, `LAZULI_JARMODS`), and

@@ -12,7 +12,7 @@ import java.util.function.BiConsumer;
  * {@code power} ({@code scene=power}: IndustrialCraft 2), {@code exchange} ({@code scene=exchange}: Equivalent
  * Exchange 2), {@code rails} ({@code scene=rails}: Railcraft), or one machine opened and used
  * ({@link Bridge125Machine}: {@code forestry}, {@code deployer}, {@code condenser},
- * {@code buffer}).
+ * {@code buffer}), or BuildCraft pipes feeding a Forestry fermenter ({@link Bridge125Chain}: {@code chain}).
  */
 interface Bridge125Scenes {
     /** The guest's script lines, at ticks from 200. */
@@ -38,6 +38,9 @@ interface Bridge125Scenes {
         if (scene.equals("forestry") || scene.equals("deployer") || scene.equals("condenser")
                 || scene.equals("buffer")) {
             return Bridge125Machine.of(scene, args);
+        }
+        if (scene.equals("chain")) {
+            return Bridge125Chain.of(args);
         }
         if (scene.equals("exchange")) {
             return new Exchange(Bridge125Host.option(args, "collector", 175), Bridge125Host.option(args, "tablet", 179));
