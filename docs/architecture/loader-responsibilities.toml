@@ -614,6 +614,7 @@ files = [
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Greens.java",
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Ground.java",
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Guard.java",
+    "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Ingredients.java",
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Keep.java",
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Landscape.java",
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Lighting.java",

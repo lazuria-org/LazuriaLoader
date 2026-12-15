@@ -150,7 +150,11 @@ final class Export {
                 try {
                     f.setAccessible(true);
                     Object v = f.get(recipe);
-                    if (v instanceof ItemStack[]) {
+                    if (Ingredients.holds(v)) {
+                        for (ItemStack s : Ingredients.cells(v)) {
+                            out.append(s == null ? "_" : stack(s)).append(' ');
+                        }
+                    } else if (v instanceof ItemStack[]) {
                         for (ItemStack s : (ItemStack[]) v) {
                             out.append(s == null ? "_" : stack(s)).append(' ');
                         }

@@ -11,7 +11,8 @@ import net.minecraft.item.ItemStack;
 /**
  * The crafting recipes as 3x3 grids, read by field type since recipe classes differ per mod: a shaped
  * recipe's ingredients sit in its own width and height (its first two int fields that multiply to the
- * ingredient count), any other recipe's stacks fill the grid in order. A recipe whose stacks cannot be
+ * ingredient count; a recipe of tag-or-stack cells ({@link Ingredients}): its first two final int fields), any
+ * other recipe's stacks fill the grid in order. A recipe whose stacks cannot be
  * read, or that needs more than nine, is left out.
  */
 final class Recipes {
@@ -50,6 +51,8 @@ final class Recipes {
         }
         List<ItemStack> stacks = new ArrayList<>();
         List<Integer> ints = new ArrayList<>();
+        List<Integer> fixed = new ArrayList<>();
+        boolean either = false;
         for (Class<?> type = recipe.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             for (Field f : type.getDeclaredFields()) {
                 if (Modifier.isStatic(f.getModifiers())) {
@@ -58,7 +61,10 @@ final class Recipes {
                 try {
                     f.setAccessible(true);
                     Object v = f.get(recipe);
-                    if (v instanceof ItemStack[] && stacks.isEmpty()) {
+                    if (Ingredients.holds(v) && stacks.isEmpty()) {
+                        stacks.addAll(Ingredients.cells(v));
+                        either = true;
+                    } else if (v instanceof ItemStack[] && stacks.isEmpty()) {
                         for (ItemStack s : (ItemStack[]) v) {
                             stacks.add(s);
                         }
@@ -66,8 +72,8 @@ final class Recipes {
                         for (Object s : (List<?>) v) {
                             stacks.add(s instanceof ItemStack ? (ItemStack) s : null);
                         }
-                    } else if (f.getType() == int.class && !Modifier.isFinal(f.getModifiers())) {
-                        ints.add(f.getInt(recipe));
+                    } else if (f.getType() == int.class) {
+                        (Modifier.isFinal(f.getModifiers()) ? fixed : ints).add(f.getInt(recipe));
                     }
                 } catch (ReflectiveOperationException | RuntimeException error) {
                     // a field we cannot read adds nothing
@@ -77,10 +83,11 @@ final class Recipes {
         if (stacks.isEmpty() || stacks.size() > 9 || stacks.stream().allMatch(s -> s == null)) {
             return null;
         }
+        List<Integer> shape = recipe instanceof ShapedRecipe ? ints : either ? fixed : null;
         int width = 3;
-        if (recipe instanceof ShapedRecipe && ints.size() >= 2 && ints.get(0) * ints.get(1) == stacks.size()
-                && ints.get(0) <= 3 && ints.get(1) <= 3) {
-            width = ints.get(0);
+        if (shape != null && shape.size() >= 2 && shape.get(0) * shape.get(1) == stacks.size()
+                && shape.get(0) <= 3 && shape.get(1) <= 3) {
+            width = shape.get(0);
         }
         Grid g = new Grid(result);
         for (int i = 0; i < stacks.size(); i++) {
