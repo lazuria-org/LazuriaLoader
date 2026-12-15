@@ -109,6 +109,21 @@ public final class SameModTests {
                 plan.report("f"));
     }
 
+    /** The curated renames: a StationAPI port named apart from its classic mod is the same mod. */
+    public static void testACuratedPortIsTheSameMod() throws Exception {
+        Path game = Files.createTempDirectory("samemod");
+        zip(game.resolve("arrows.zip"), "mod_Arrows.class", "");
+        Files.write(game.resolve("jarmods.list"), "arrows.zip\n".getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(game.resolve("mods"));
+        zip(game.resolve("mods/elementalarrows.jar"), "fabric.mod.json",
+                "{\"id\":\"elementalarrows\",\"name\":\"Elemental Arrows\",\"depends\":{\"stationapi\":\"*\"}}");
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("refused mods.same-mod-unsettled arrows"), report);
+        prefer(game, "arrows = \"classic\"");
+        report = Resolve.plan(game, false).report("f");
+        check(report.contains("conflict mods.same-mod arrows") && report.contains("0 unresolved"), report);
+    }
+
     static void prefer(Path game, String lines) throws IOException {
         Files.write(game.resolve("lazuria.toml"), ("[mods.prefer]\n" + lines + "\n").getBytes(StandardCharsets.UTF_8));
     }

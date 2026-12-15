@@ -46,11 +46,23 @@ and an `evidence` line of the report):
 | --- | --- | --- |
 | mod class | a `mod_` class (not an inner one): Beta's at an archive's root, 1.2.5's in any package | `mod_IC2` in MangoPack's IC2 and in IC2 1.2.5 |
 | Fabric id and name | `fabric.mod.json`'s top-level `id` and `name`, lower case, letters and digits only | `mocreatures`; Battle Towers' name `Battle Towers` and `mod_BattleTowers` |
-| curated rename | `loader/mod-patches/samemod/same-mod.txt`, for names that differ | `aether-stapi`'s id `aether` and `mod_Aether`; BuildCraft's module classes and Pitstop's `buildcraft`; `mod_coral` and `coralreef`; `mod_FCBetterThanWolves` and `wolves` |
+| curated rename | `loader/mod-patches/samemod/same-mod.txt`, for names that differ | `aether-stapi`'s id `aether` and `mod_Aether`; BuildCraft's module classes and Pitstop's `buildcraft`; `mod_coral` and `coralreef`; `mod_FCBetterThanWolves` and `wolves`; `mod_Arrows` and `elementalarrows`; `mod_PaxelAetherCompt` and `paxels`; `mod_HowManyItems` and `hmifabric` |
 
 A name that two unrelated mods share across ecosystems is listed there as
 `distinct` and never matched by name alone: ModLoader's Mod Menu
 and Prospector's Fabric Mod Menu.
+
+**A curated rename needs evidence that the archives are one mod, not similar
+content.** A port is one mod: Elemental Arrows carries the Arrows Mod's five
+arrows with its textures pixel for pixel, Paxels (StationAPI) the nine paxels
+of MangoPack's Paxels for Aether with their textures and recipes, and HMI
+Fabric Port names How Many Items' own repository. Two mods that only add
+similar things are two mods, and the recipe plan settles their clashes:
+MangoPack's Snowmen and the Pitstop Pack's Snow Golem both draw the release
+snow golem's texture; More Creeps and Weirdos shares five mobs' textures with
+the StationAPI Mo' Creatures port, which also ports the Mo' Creatures copy
+MangoPack runs; UniTweaks carries BetaTweaks' panoramas among many other
+tweaks; Apron carries GuiAPI's theme images as a library.
 
 **No copy wins by default: a duplicate is a conflict someone settles.** In
 this order:

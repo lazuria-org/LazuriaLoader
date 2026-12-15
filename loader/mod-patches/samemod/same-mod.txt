@@ -10,3 +10,10 @@ alias better-than-wolves mod_FCBetterThanWolves fabric:wolves
 alias coral-reef mod_coral fabric:coralreef
 # ModLoader's Mod Menu and Prospector's Fabric Mod Menu are two mods
 distinct modmenu
+# Elemental Arrows (StationAPI) is the Arrows Mod: its egg, explosive, fire, ice and lightning arrows' textures are
+# the classic mod's, pixel for pixel
+alias arrows mod_Arrows fabric:elementalarrows
+# HMI Fabric Port is How Many Items (commit 27) by its own author: its fabric.mod.json names rekadoodle's repository
+alias howmanyitems mod_HowManyItems fabric:hmifabric
+# Paxels (StationAPI) carries the nine paxels of Paxels for Aether, their recipes and textures pixel for pixel
+alias paxels mod_PaxelAetherCompt fabric:paxels
