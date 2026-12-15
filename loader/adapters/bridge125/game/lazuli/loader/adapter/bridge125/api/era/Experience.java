@@ -8,7 +8,8 @@ import net.minecraft.entity.mob.player.PlayerEntity;
  * 1.2.5's player experience, which Beta has none of: a level, the share of the next level filled, and
  * the points gained in all, kept per player by the bridge while the game runs. Beta drops no experience
  * and draws no experience bar, so only a mod's own calls change it (EE2's Mind Stone stores and gives
- * it back); a player's experience is not saved with the world.
+ * it back). A player that has any is saved with it under 1.2.5's keys ({@code XpP}, {@code XpLevel},
+ * {@code XpTotal}) and read back when the player loads ({@link EntityData}); a player without any saves as before.
  */
 public final class Experience {
     private static final Map<PlayerEntity, Kept> KEPT = new WeakHashMap<>();
@@ -25,6 +26,29 @@ public final class Experience {
 
     private static synchronized Kept of(PlayerEntity player) {
         return KEPT.computeIfAbsent(player, p -> new Kept());
+    }
+
+    /** Beta wrote the player's compound: its experience goes in beside, when it has any. */
+    public static void written(PlayerEntity player, net.minecraft.nbt.NbtCompound nbt) {
+        Kept kept;
+        synchronized (Experience.class) {
+            kept = KEPT.get(player);
+        }
+        if (kept != null && (kept.level != 0 || kept.filled != 0 || kept.total != 0)) {
+            nbt.putFloat("XpP", kept.filled);
+            nbt.putInt("XpLevel", kept.level);
+            nbt.putInt("XpTotal", kept.total);
+        }
+    }
+
+    /** Beta read the player's compound: its experience comes back with it. */
+    public static void read(PlayerEntity player, net.minecraft.nbt.NbtCompound nbt) {
+        if (nbt.contains("XpLevel")) {
+            Kept kept = of(player);
+            kept.filled = nbt.getFloat("XpP");
+            kept.level = nbt.getInt("XpLevel");
+            kept.total = nbt.getInt("XpTotal");
+        }
     }
 
     /** 1.2.5's {@code experienceLevel}. */

@@ -8,8 +8,8 @@ import net.minecraft.nbt.NbtCompound;
 /**
  * Forge 1.2.5's {@code Entity.getEntityData()}: a compound a mod keeps on any entity (Railcraft's cart
  * links), saved with the entity as {@code ForgeData} and read back with it. Beta's entity saving calls
- * {@link #written} and {@link #read} while 1.2.5 mods are installed ({@code forge-entity-data}); an
- * entity no mod gave data saves as before.
+ * {@link #written} and {@link #read} while 1.2.5 mods are installed ({@code forge-entity-data}), and a
+ * player's 1.2.5 experience with it ({@link Experience}); an entity no mod gave data saves as before.
  */
 public final class EntityData {
     private static final String KEY = "ForgeData";
@@ -28,12 +28,18 @@ public final class EntityData {
         if (data != null && !data.getValues().isEmpty()) {
             nbt.putCompound(KEY, data);
         }
+        if (entity instanceof net.minecraft.entity.mob.player.PlayerEntity) {
+            Experience.written((net.minecraft.entity.mob.player.PlayerEntity) entity, nbt);
+        }
     }
 
     /** Beta read the entity's compound: its Forge data comes back with it. */
     public static synchronized void read(Entity entity, NbtCompound nbt) {
         if (nbt.contains(KEY)) {
             DATA.put(entity, nbt.getCompound(KEY));
+        }
+        if (entity instanceof net.minecraft.entity.mob.player.PlayerEntity) {
+            Experience.read((net.minecraft.entity.mob.player.PlayerEntity) entity, nbt);
         }
     }
 
