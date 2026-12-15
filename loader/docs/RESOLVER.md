@@ -852,12 +852,17 @@ name (`JarModAdapter`). Each moved archive is logged
 (`classes.era125-namespace: <archive> moves its classes under era125/`), and a
 1.2.5 mod's registry owner carries the moved name
 (`bridge-1.2.5:era125.mod_BuildCraftCore`). Without a collision nothing moves
-(`Namespace125`). A moved class that asks for the game's folder
-(`Minecraft.getMinecraftDir()`) gets `era125/` in it, so its files are not its
-classic namesake's: both BuildCraft builds keep
-`buildcraft/config/buildcraft.cfg`, both RedPowers `config/redpower.cfg`. The
-resolver reads the Forge configuration files under `era125/` as it reads
-`config/` (classic id sources, above).
+(`Namespace125`). **A moved class gets the game's own folder.** The move is
+for class names; the one 1.2.5 archive whose files a classic mod also keeps
+is a build of that mod (both BuildCraft builds keep
+`buildcraft/config/buildcraft.cfg`, both RedPowers `config/redpower.cfg`),
+which the same-mod rule never runs beside it. Forestry, Thaumcraft, Railcraft
+and Extra Bees move for the BuildCraft API classes they carry, and Forestry
+finds Extra Bees by scanning the game's `mods/` (before, a moved class got
+`era125/` in the game's folder, and the combo's Forestry scanned an empty
+`era125/mods`: Extra Bees never started). The resolver still reads the Forge
+configuration files under `era125/` as it reads `config/` (classic id
+sources, above), for game folders a launch from before wrote.
 
 A JarModAgent mod's own classes look the game up as a jar-mod does, in
 official names and through `Thread.target` (FrontViewMod's `getMC`). When the

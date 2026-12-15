@@ -147,19 +147,13 @@ public final class Worlds {
     }
 
     /**
-     * 1.2.5's static {@code Minecraft.getMinecraftDir()}: the game's folder. A class the bridge moved under
-     * {@code era125/}, as it shares a classic mod's class names, gets the folder {@code era125} in it, so its
-     * own files are not the classic namesake's (BuildCraft 1.2.5 and MangoPack's BuildCraft both keep
-     * {@code buildcraft/config/buildcraft.cfg}, both RedPowers {@code config/redpower.cfg}).
+     * 1.2.5's static {@code Minecraft.getMinecraftDir()}: the game's folder, for a class the bridge moved under
+     * {@code era125/} too. A 1.2.5 build of a classic mod, whose files would be its namesake's, never runs beside
+     * it (rule {@code mods.same-mod}); a moved mod reads the game's {@code mods/} and keeps its files beside the
+     * other mods' (Forestry finds Extra Bees by scanning {@code mods/}).
      */
     public static java.io.File runDirectory() {
-        java.io.File dir = gameDir(lazuli.loader.adapter.bridge125.api.ModLoader.getMinecraftInstance());
-        if (!new Throwable().getStackTrace()[1].getClassName().startsWith("era125.")) {
-            return dir;
-        }
-        java.io.File own = new java.io.File(dir, "era125");
-        own.mkdirs();
-        return own;
+        return gameDir(lazuli.loader.adapter.bridge125.api.ModLoader.getMinecraftInstance());
     }
 
     public static int centerX(net.minecraft.util.math.ChunkPos chunk) {

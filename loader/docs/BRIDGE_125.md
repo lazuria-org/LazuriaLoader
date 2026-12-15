@@ -463,6 +463,9 @@ the running game instead, because they depend on a value: a configured block id 
   (`Block.VINE`, the cauldron, `Item.BLAZE_ROD`) on a number a classic or StationAPI mod holds moves to a free
   number, kept in `config/bridge-1.2.5.cfg`; the other mod keeps its own (rule `ids.era125-vanilla`, RESOLVER.md
   "Ids"). Alone they keep 1.2.5's numbers.
+- **Moved archives keep the game's folder**: a class moved under `era125/` (Forestry, Thaumcraft, Railcraft and
+  Extra Bees carry BuildCraft's API, which MangoPack's BuildCraft also has) asks `getMinecraftDir()` and gets the
+  game's folder, so Forestry's scan of `mods/` finds Extra Bees (RESOLVER.md, "Class ownership").
 - **Shears** shear a mod's `IShearable` block as Beta's shears in hand start its break; on a host the guest's
   dig runs in the guest's player context, so the guest's shears shear there too.
 - **Mob parts**: a 1.2.5 mob's body helper (`EntityBodyHelper`) is kept and read back, not run: Beta turns a
