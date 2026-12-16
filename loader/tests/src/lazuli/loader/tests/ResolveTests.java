@@ -238,6 +238,32 @@ public final class ResolveTests {
                 + "reserved\n") && report.endsWith("0 unresolved\n"), report);
     }
 
+    /**
+     * A pack alone keeps its ids: the files of a mod's own folder and era125/ reserve numbers only with classic mods
+     * beside StationAPI. A Pitstop Pack alone (StationAPI) and a MangoPack alone (classic, the identity plan) get
+     * the same plan with BuildCraft's files as without them, so StationAPI numbers their content as before.
+     */
+    public static void testAPackAloneKeepsItsPlanWithOwnFolderConfig() throws Exception {
+        for (boolean station : new boolean[] {true, false}) {
+            Path game = Files.createTempDirectory("resolve");
+            Files.createDirectories(game.resolve("mods"));
+            if (station) {
+                archive(game.resolve("mods/walls.jar"), "fabric.mod.json");
+            } else {
+                archive(game.resolve("forge.zip"), "uu.class");
+                Files.write(game.resolve("jarmods.list"), "forge.zip\n".getBytes(StandardCharsets.UTF_8));
+            }
+            String before = Resolve.plan(game, false).report("f");
+            for (String folder : new String[] {"buildcraft/config", "era125/buildcraft/config"}) {
+                Files.createDirectories(game.resolve(folder));
+                Files.write(game.resolve(folder + "/buildcraft.cfg"), "block {\n   oilStill.id=217\n}\n"
+                        .getBytes(StandardCharsets.UTF_8));
+            }
+            String after = Resolve.plan(game, false).report("f");
+            check(before.equals(after) && !after.contains("reserved"), before + "\n---\n" + after);
+        }
+    }
+
     /** A Forge-format {@code .conf} file (Forestry 1.2.5's) is read as a Forge config; another {@code .conf} is not. */
     public static void testAForgeConfFilesIdsAreReserved() throws Exception {
         Path game = pack(false);
