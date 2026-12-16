@@ -36,6 +36,15 @@ record Bridge125Chain(int chest, int wood, int cobble, int fermenter, int engine
                 Bridge125Host.use(282, x + 3, g, z + 1));
     }
 
+    /**
+     * The guest's saved inventory emptied before the scene: a pack's first join fills the hotbar with its own kit
+     * (the combo's), and the host's gives then land outside the hotbar, where no hold reaches them.
+     */
+    @Override
+    public void prepare(Path world) throws java.io.IOException {
+        PlayerFile.inventory(world.resolve("players/" + Bridge125Host.GUEST + ".dat"), List.of());
+    }
+
     @Override
     public List<String> gives() {
         return List.of(chest + " 1", wood + " 1", cobble + " 1", fermenter + " 1", engine + " 1", "76 1", "6 16");
@@ -80,7 +89,11 @@ record Bridge125Chain(int chest, int wood, int cobble, int fermenter, int engine
         int total = 0;
         for (Object o : items instanceof List ? (List<?>) items : List.of()) {
             Map<?, ?> stack = (Map<?, ?>) o;
-            total += ((Number) stack.get("id")).intValue() == id ? ((Number) stack.get("Count")).intValue() : 0;
+            // a StationAPI world names a game item (stationapi:id=minecraft:sapling) where Beta saves its number
+            Object own = stack.get("id");
+            boolean is = own instanceof Number ? ((Number) own).intValue() == id
+                    : id == 6 && "minecraft:sapling".equals(stack.get("stationapi:id"));
+            total += is ? ((Number) stack.get("Count")).intValue() : 0;
         }
         return total;
     }
