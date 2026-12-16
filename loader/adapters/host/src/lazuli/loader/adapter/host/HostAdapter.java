@@ -91,8 +91,7 @@ public final class HostAdapter implements Adapter {
         }
         // a joined guest's replay of a menu's action: mods' "network world?" test answers as in single player
         String world = context.mappings().mapClass("intermediary", "net/minecraft/unmapped/C_34399650");
-        context.transforms().register("network-world-test", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
-                NetworkWorldTest.targets(context, world), (name, bytes) -> NetworkWorldTest.rewrite(bytes, world));
+        NetworkWorldTest.register(context, "network-world-test", world, (name, bytes) -> NetworkWorldTest.rewrite(bytes, world));
         ModLocalPlayer.register(context); // a mod entity's "the player" is the real player nearest it
         ModPlayerY.register(context); // a mod reads a guest's y at its eyes, as single player's player
         if (!mode.equals("off")) {

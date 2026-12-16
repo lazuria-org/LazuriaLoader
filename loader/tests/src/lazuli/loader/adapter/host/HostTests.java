@@ -456,6 +456,39 @@ public final class HostTests {
     }
 
     /**
+     * BuildCraft 2.1.1's menus never opened on a Combo City guest: its {@code isClient(world)} tests
+     * {@code instanceof} the network world, and the rewrite looked for that class in the archive on disk,
+     * where a jar-mod keeps its official names. The class is now found as it loads, in runtime names.
+     */
+    public static void testAModsNetworkWorldTestIsFoundInTheClassAsItLoads() throws Exception {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "buildcraft/api/APIProxy", null,
+                "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor m = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC
+                | org.objectweb.asm.Opcodes.ACC_STATIC, "isClient", "(Ljava/lang/Object;)Z", null, null);
+        m.visitCode();
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        m.visitTypeInsn(org.objectweb.asm.Opcodes.INSTANCEOF, "t/NetworkWorld");
+        m.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        byte[] bytes = w.toByteArray();
+        lazuli.loader.spi.ClassTransform test = NetworkWorldTest.naming("t/NetworkWorld",
+                (name, b) -> NetworkWorldTest.rewrite(b, "t/NetworkWorld"));
+        byte[] out = test.transform("buildcraft/api/APIProxy", bytes);
+        check(out != null, "a mod class testing for the network world is rewritten");
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(out).accept(node, 0);
+        for (org.objectweb.asm.tree.AbstractInsnNode i : node.methods.get(0).instructions.toArray()) {
+            check(i.getOpcode() != org.objectweb.asm.Opcodes.INSTANCEOF, "its instanceof asks NetworkWorldTest.is");
+        }
+        check(test.transform("net/minecraft/unmapped/C_1", bytes) == null
+                && test.transform("lazuli/loader/X", bytes) == null, "the game's and the loader's classes keep theirs");
+        check(NetworkWorldTest.naming("t/Other", (name, b) -> b).transform("buildcraft/api/APIProxy", bytes) == null,
+                "a class that names no such class is left as it is");
+    }
+
+    /**
      * The portal gun fires from {@code y + 1.88 - height}, single player's eye y; a guest's player keeps the
      * official server's feet y, so its shot left 1.62 lower and hit the floor (coverage, portal gun Moment).
      */

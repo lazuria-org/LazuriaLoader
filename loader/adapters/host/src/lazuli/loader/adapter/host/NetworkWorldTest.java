@@ -1,11 +1,8 @@
 package lazuli.loader.adapter.host;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Set;
-import java.util.TreeSet;
 import lazuli.loader.spi.AdapterContext;
-import lazuli.loader.spi.Archive;
+import lazuli.loader.spi.ClassTransform;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -40,31 +37,22 @@ public final class NetworkWorldTest {
     }
 
     /**
-     * The mods' classes, jar-mods included, whose constant pool names {@code world}: the classes the
-     * rewrite may change. The game's own classes keep their test.
+     * Registers {@code rewrite} over each mod class (jar-mods, ModLoader, Forge 1.2.5 and Fabric mods
+     * alike) whose class file, in runtime names, names {@code name} in its constant pool: the classes
+     * the rewrite may change. The game's and the loader's own classes keep theirs. A mod archive on disk
+     * keeps its own names (a jar-mod's official ones, a 1.2.5 mod's), so the test reads the class as it
+     * loads, not the archive.
      */
-    static Set<String> targets(AdapterContext context, String world) {
-        byte[] entry = pool(world);
-        Set<String> out = new TreeSet<>();
-        for (Archive archive : context.archives()) {
-            for (String name : archive.entries()) {
-                if (!name.endsWith(".class") || name.startsWith("net/minecraft/") || name.startsWith("lazuli/")) {
-                    continue;
-                }
-                String type = name.substring(0, name.length() - 6);
-                if (!context.mappings().unmapClass("intermediary", type).equals(type)) {
-                    continue;
-                }
-                try {
-                    if (contains(archive.read(name), entry)) {
-                        out.add(type);
-                    }
-                } catch (IOException e) {
-                    // an unreadable entry is no target
-                }
-            }
-        }
-        return out;
+    static void register(AdapterContext context, String id, String name, ClassTransform rewrite) {
+        context.transforms().register(id, ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, null,
+                naming(name, rewrite));
+    }
+
+    /** {@code rewrite} over a mod class that names {@code name}; any other class is left unchanged. */
+    static ClassTransform naming(String name, ClassTransform rewrite) {
+        byte[] entry = pool(name);
+        return (type, bytes) -> type.startsWith("net/minecraft/") || type.startsWith("lazuli/")
+                || !contains(bytes, entry) ? null : rewrite.transform(type, bytes);
     }
 
     /** The UTF-8 constant pool entry of a class name: tag 1, its length, then its bytes. */

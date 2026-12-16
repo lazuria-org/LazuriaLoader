@@ -1,7 +1,6 @@
 package lazuli.loader.adapter.host;
 
 import lazuli.loader.spi.AdapterContext;
-import lazuli.loader.spi.ClassTransform;
 import lazuli.loader.spi.Mappings;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -74,8 +73,8 @@ public final class ModPlayerY {
         setters.add(names.mapMethod("official", "sn", "e", "(DDD)V") + "(DDD)V");
         setters.add(names.mapMethod("official", "sn", "b", "(DDDFF)V") + "(DDDFF)V");
         setters.add(names.mapMethod("official", "sn", "c", "(DDDFF)V") + "(DDDFF)V");
-        context.transforms().register("mod-player-eye-y", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
-                NetworkWorldTest.targets(context, entity), (name, bytes) -> rewrite(bytes, field, offset, eyes, setters));
+        NetworkWorldTest.register(context, "mod-player-eye-y", entity,
+                (name, bytes) -> rewrite(bytes, field, offset, eyes, setters));
     }
 
     /**

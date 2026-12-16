@@ -2,7 +2,6 @@ package lazuli.loader.adapter.host;
 
 import java.util.function.BinaryOperator;
 import lazuli.loader.spi.AdapterContext;
-import lazuli.loader.spi.ClassTransform;
 import lazuli.loader.spi.Mappings;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -45,8 +44,7 @@ public final class ModLocalPlayer {
         String game = names.mapClass("official", "net/minecraft/client/Minecraft");
         String field = names.mapField("official", "net/minecraft/client/Minecraft", "h", "Ldc;");
         String type = names.mapDescriptor("official", "Ldc;");
-        context.transforms().register("mod-local-player", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
-                NetworkWorldTest.targets(context, game), (name, bytes) -> rewrite(bytes, game, field, type));
+        NetworkWorldTest.register(context, "mod-local-player", game, (name, bytes) -> rewrite(bytes, game, field, type));
     }
 
     /** A mod class with each read of the game's player in its instance methods rewritten, else null. */

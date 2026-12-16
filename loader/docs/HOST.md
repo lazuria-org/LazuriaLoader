@@ -127,7 +127,9 @@ The wire formats, the rules each part follows and the guard that proves each are
   action is kept off the host's screen, mirrored to the guest, and its window id sent on the side
   channel with what the action used (a block, the held item, an entity); a guest whose client did
   not open it (a mod that opens menus only outside network worlds) replays that action as in single
-  player. A guest declares which menu class it has open; clicks in a menu the host does not have
+  player, and the mod's `instanceof` test of the network world answers no during it: each mod class
+  (jar-mod, ModLoader, Forge 1.2.5 or Fabric) naming that class as it loads, in runtime names, gets
+  the test. A guest declares which menu class it has open; clicks in a menu the host does not have
   open are refused and the guest resynchronised. While a guest has a menu open on a block, that
   block entity is sent every tick it changes, so a mod screen's progress moves as in single player.
 - **Player ticks (side split).** A guest's own tick runs with the player context on that guest.
