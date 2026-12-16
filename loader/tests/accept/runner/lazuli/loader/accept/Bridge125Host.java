@@ -125,7 +125,7 @@ public final class Bridge125Host {
             Files.copy(mod, peer.game.resolve("mods/" + mod.getFileName()), StandardCopyOption.REPLACE_EXISTING);
         }
         if (play instanceof Bridge125Case kase) {
-            OracleInputs.copyTree(Bridge125CaseCheck.originalRun(kase).resolve("config"), peer.game);
+            pack.layConfig(Bridge125CaseCheck.originalRun(kase).resolve("config"), peer.game);
         }
         peer.writeFile("options.txt", "music:0.0\nsound:0.0\n");
     }

@@ -4,8 +4,10 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.function.UnaryOperator;
@@ -137,6 +139,47 @@ final class OracleBase {
         if (!toml.isEmpty()) {
             client.writeFile("lazuria.toml", toml.replace("\\n", "\n") + "\n");
         }
+    }
+
+    /**
+     * The original's configuration ({@code from}: its {@code config} and {@code buildcraft} folders) laid over the
+     * game, so the 1.2.5 mods take the original's ids; but a file of a mod the pack plays another copy of
+     * ({@code [mods.prefer] buildcraft = "classic"}): that copy reads the same file, and the original's ids clash
+     * with the pack's (BuildCraft's oil at 162, JBDynamo's block). A file is a mod's when its name, or a folder's
+     * name under the top one, starts with the mod's id (letters and digits alone, any case).
+     */
+    void layConfig(Path from, Path game) throws IOException {
+        List<String> others = new ArrayList<>();
+        boolean prefer = false;
+        for (String line : toml.split("\\\\n")) {
+            String t = line.trim();
+            prefer = t.startsWith("[") ? t.equals("[mods.prefer]") : prefer;
+            if (prefer && t.contains("=") && !t.substring(t.indexOf('=') + 1).trim().equals("\"1.2.5\"")) {
+                others.add(plain(t.substring(0, t.indexOf('='))));
+            }
+        }
+        if (!Files.isDirectory(from)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(from)) {
+            for (Path p : walk.filter(Files::isRegularFile).toList()) {
+                Path rel = from.relativize(p);
+                boolean other = false;
+                for (int i = 1; i < rel.getNameCount(); i++) {
+                    String name = plain(rel.getName(i).toString());
+                    other |= others.stream().anyMatch(mod -> !mod.isEmpty() && name.startsWith(mod));
+                }
+                if (!other) {
+                    Path to = game.resolve(rel.toString());
+                    Files.createDirectories(to.getParent());
+                    Files.copy(p, to, StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        }
+    }
+
+    private static String plain(String name) {
+        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
     /**

@@ -185,7 +185,7 @@ public final class Oracle125 {
         for (Path mod : mods) {
             Files.copy(mod, client.game.resolve("mods").resolve(mod.getFileName()), StandardCopyOption.REPLACE_EXISTING);
         }
-        OracleInputs.copyTree(traces.resolve("config"), client.game);
+        pack.layConfig(traces.resolve("config"), client.game);
         client.writeFile("options.txt", "music:0.0\nsound:0.0\ndifficulty:0\n");
         Path trace = dir.resolve("trace.txt");
         Path origin = traces.resolve("origin");
