@@ -3,6 +3,7 @@ mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip bui
 biome Forest
 ticks 60
 sample 2
+tolerate ^E Item#0 # the stick left on the cursor is thrown when the menu closes, in a direction the player's own unseeded random picks: whether it is in the box at a sample is random in the original
 box -1 0 -1 2 1 1
 @0 set 0 0 0 66 1
 @0 set 1 0 0 66 1

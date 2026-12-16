@@ -5,6 +5,7 @@ ticks 2400
 sample 100
 pad 8
 tolerate ^T [-0-9,]+ cookTime$ # Railcraft's ovens step their cooking when their own tick count, started at an unseeded random number (GeneralTools), is a multiple of 50: the step's phase is random in the original
+tolerate ^B 0,[12],0$ # the furnace lights its core with lava blocks, and vanilla's flowing lava skips 3 of 4 steps by the world's random in its scheduled ticks, after the random block ticks the games do not share have drawn from it
 box -2 0 -2 2 4 2
 @0 set -1 0 -1 4094 12
 @0 set -1 0 0 4094 12
