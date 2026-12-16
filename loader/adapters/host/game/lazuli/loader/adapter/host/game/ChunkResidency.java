@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
+import lazuli.loader.adapter.host.OwnLoads;
 import lazuli.loader.hooks.b173.Access;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
@@ -21,8 +22,8 @@ import net.minecraft.world.chunk.ChunkCache;
 final class ChunkResidency {
     private static final int SPAWN = 128;
     private static final Map<World, Map<Long, Integer>> HOLDERS = new IdentityHashMap<>();
-    /** True while the host loads a chunk itself: the load goes through. */
-    private static boolean loading;
+    /** The host's own loads, per thread: only the loading thread's reads load (a mod thread's get the empty chunk). */
+    private static final OwnLoads LOADS = new OwnLoads();
 
     private ChunkResidency() {
     }
@@ -67,34 +68,27 @@ final class ChunkResidency {
      * never ends and the host hung.
      */
     static void loadingWhile(Runnable trip) {
-        boolean was = loading;
-        loading = true;
+        LOADS.beginKeeping();
         try {
             trip.run();
         } finally {
-            loading = was;
+            LOADS.end();
         }
     }
 
     /** Loads a chunk on the host's own behalf (a square, a login's place). */
     static void load(World world, int x, int z) {
-        boolean was = loading;
-        long before = loadingKey;
-        loading = true;
-        loadingKey = ChunkView.key(x, z);
+        LOADS.begin(ChunkView.key(x, z));
         try {
             world.getChunkSource().loadChunk(x, z);
         } finally {
-            loading = was;
-            loadingKey = before;
+            LOADS.end();
         }
     }
 
-    /** The chunk the host is loading for a guest's square, or {@link Long#MIN_VALUE}: its load's changes are its data. */
-    private static long loadingKey = Long.MIN_VALUE;
-
+    /** Whether this thread is loading the chunk for a guest's square: its load's changes are its data. */
     static boolean loadingChunk(long key) {
-        return loadingKey == key;
+        return LOADS.loadingChunk(key);
     }
 
     /**
@@ -103,7 +97,7 @@ final class ChunkResidency {
      */
     static Object get(Object cache, int x, int z) {
         ChunkCache c = (ChunkCache) cache;
-        if (loading || c.hasChunk(x, z) || Host.running == null || Host.running.settings.loadAnyChunk) {
+        if (c.hasChunk(x, z) || LOADS.loading() || Host.running == null || Host.running.settings.loadAnyChunk) {
             return null;
         }
         return Access.chunk_cache_empty(c);

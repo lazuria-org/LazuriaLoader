@@ -46,6 +46,33 @@ public final class HostTests {
                 "a save that works again syncs again");
     }
 
+    /**
+     * Entity Culling's CullThread read a block while the tick loaded a guest's square: the one static loading
+     * flag let it through, and chunks loaded off the game thread. The host's loads are per thread now: another
+     * thread reading during a load still gets the empty chunk.
+     */
+    public static void testAnotherThreadsReadDuringTheHostsLoadDoesNotLoad() throws InterruptedException {
+        OwnLoads loads = new OwnLoads();
+        loads.begin(42L);
+        boolean[] seen = new boolean[2];
+        Thread cull = new Thread(() -> {
+            seen[0] = loads.loading();
+            seen[1] = loads.loadingChunk(42L);
+        }, "CullThread");
+        cull.start();
+        cull.join();
+        check(loads.loading() && loads.loadingChunk(42L), "the loading thread loads its chunk");
+        check(!seen[0] && !seen[1], "another thread does not load during the host's load");
+        loads.beginKeeping();
+        check(loads.loadingChunk(42L), "a trip inside a load keeps its chunk");
+        loads.end();
+        loads.end();
+        check(!loads.loading() && !loads.loadingChunk(42L), "after the load nothing loads");
+        loads.beginKeeping();
+        check(loads.loading() && !loads.loadingChunk(OwnLoads.NONE), "a trip loads, for no square");
+        loads.end();
+    }
+
     /** A dedicated host draws no world (its renderers would run on the null GL); a LAN host and a guest do. */
     /** The time goes out every 20 ticks, as the official server sends it; a jump waits for the next. */
     public static void testTimeGoesOutEvery20Ticks() {

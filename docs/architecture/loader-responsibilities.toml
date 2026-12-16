@@ -581,6 +581,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/MovedFields.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/NameCheck.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/NetworkWorldTest.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/OwnLoads.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerHealth.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerTicks.java",
