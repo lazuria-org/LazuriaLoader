@@ -223,7 +223,8 @@ final class ReferenceCheck extends ClassVisitor {
         String shown = owner + "." + name + (method ? desc : " " + desc);
         String[] helper = Era125Members.redirect(names, opcode, owner, name, desc);
         if (!known || exists(owner, name, desc, method)) {
-            if (known && helper == null && privateOnBeta(owner, name, desc, method)) {
+            // a member private on Beta is opened in its game class (PrivateReach), but for a direct call
+            if (known && helper == null && opcode == Opcodes.INVOKESPECIAL && privateOnBeta(owner, name, desc, method)) {
                 problems.add("bridge125.missing-member\t" + self + "\tuses the 1.2.5 member " + shown
                         + ", which is private on Beta 1.7.3");
             }

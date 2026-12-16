@@ -92,6 +92,7 @@ public final class Bridge125Adapter implements Adapter {
             }
         }
         Map<String, String> copies = new HashMap<>(); // the translated copy to the installed archive (CodeSources)
+        List<Map<String, byte[]>> reached = new ArrayList<>(); // the translated classes (PrivateReach)
         Namespace125 space = namespace(context);
         together = space.classes(together);
         for (Archive archive : context.claimed()) {
@@ -106,6 +107,7 @@ public final class Bridge125Adapter implements Adapter {
                 Archive copy = context.derive(archive.fileName() + "@1.2.5>" + runtime, result.entries, archive);
                 context.classPath().add(copy);
                 copies.put(copy.sha256(), archive.path().toUri().toString());
+                reached.add(result.entries);
                 mods.addAll(result.modClasses);
                 era.putAll(result.game125);
                 content.addAll(result.content);
@@ -124,6 +126,8 @@ public final class Bridge125Adapter implements Adapter {
                     "1.2.5 mods use what Beta 1.7.3 or the bridge does not have; see the bridge125.* findings");
         }
         context.classPath().add(context.derive("bridge-1.2.5-api-" + runtime + ".jar", api));
+        reached.add(era);
+        PrivateReach.register(context, reached);
         if (!era.isEmpty()) {
             era.putAll(game125.resources());
             context.classPath().add(context.derive("minecraft-1.2.5@translated>" + runtime, era));
