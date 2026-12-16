@@ -28,6 +28,11 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
 
     @Override
     public void tick() {
+        if (scenario != null && world == null) { // a mod left the world on a thrown tick: the case cannot go on
+            OUT.println("GUEST case failed: the world closed while the case played");
+            OUT.flush();
+            Runtime.getRuntime().halt(7);
+        }
         if (scenario != null) {
             scenario.beforeTick();
         }
