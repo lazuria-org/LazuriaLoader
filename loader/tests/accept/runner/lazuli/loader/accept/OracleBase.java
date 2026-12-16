@@ -23,7 +23,9 @@ import java.util.stream.Stream;
  *   <li>{@code $ORACLE125_EXTRA_MODS}: more archives for {@code mods/}, space separated;
  *   <li>{@code $ORACLE125_TOML}: lines of {@code lazuria.toml} (a {@code \n} in it ends a line);
  *   <li>{@code $ORACLE125_CLASSPATH}: class path entries the pack's libraries need (StationAPI's);
- *   <li>{@code $ORACLE125_JAVA}: the home of the Java the pack needs (17 or later for StationAPI), else Java 8.
+ *   <li>{@code $ORACLE125_JAVA}: the home of the Java the pack needs (17 or later for StationAPI), else Java 8;
+ *   <li>{@code $ORACLE125_SKIP}: the base's {@code mods/} archives left out, space separated (a client mod whose own
+ *       bug would stop a case the 1.2.5 mods do not cause; the pack folder says why).
  * </ul>
  *
  * <p>Or {@code $ORACLE125_PACK}: a pack folder holding all of these ({@link #folder}). The host scenes
@@ -36,6 +38,7 @@ final class OracleBase {
     private final String toml;
     private final String classPath;
     private final String java;
+    private final String skip;
 
     private OracleBase(UnaryOperator<String> value) {
         tag = value.apply("ORACLE125_TAG");
@@ -44,6 +47,7 @@ final class OracleBase {
         toml = value.apply("ORACLE125_TOML");
         classPath = value.apply("ORACLE125_CLASSPATH");
         java = value.apply("ORACLE125_JAVA");
+        skip = value.apply("ORACLE125_SKIP");
     }
 
     /**
@@ -58,9 +62,9 @@ final class OracleBase {
     /**
      * A pack kept as a folder, so a combined run is played again the same way: {@code .minecraft} (the base),
      * {@code lazuria.toml}, and {@code pack.properties} with {@code tag}, {@code java} (a Java home),
-     * {@code mods} (archives, space separated) and {@code classpath} (entries, colon separated; an entry ending in
-     * {@code /*.jar} is each archive of that folder, in name order, but those whose name holds
-     * {@code classpath.skip}). A relative path is the folder's.
+     * {@code mods} (archives, space separated), {@code skip} (the base's {@code mods/} archives left out) and
+     * {@code classpath} (entries, colon separated; an entry ending in {@code /*.jar} is each archive of that folder,
+     * in name order, but those whose name holds {@code classpath.skip}). A relative path is the folder's.
      */
     static OracleBase folder(Path dir) throws IOException {
         Properties pack = new Properties();
@@ -88,7 +92,8 @@ final class OracleBase {
         Map<String, String> values = Map.of("ORACLE125_TAG", pack.getProperty("tag",
                 dir.getFileName().toString()), "ORACLE125_BASE", dir.resolve(".minecraft").toString(),
                 "ORACLE125_EXTRA_MODS", mods.toString().trim(), "ORACLE125_TOML", lines,
-                "ORACLE125_CLASSPATH", String.join(":", entries), "ORACLE125_JAVA", pack.getProperty("java", ""));
+                "ORACLE125_CLASSPATH", String.join(":", entries), "ORACLE125_JAVA", pack.getProperty("java", ""),
+                "ORACLE125_SKIP", pack.getProperty("skip", ""));
         return new OracleBase(values::get);
     }
 
@@ -122,6 +127,9 @@ final class OracleBase {
             }
         }
         Files.createDirectories(client.game.resolve("mods"));
+        for (String left : skip.trim().isEmpty() ? new String[0] : skip.trim().split("\\s+")) {
+            Files.deleteIfExists(client.game.resolve("mods").resolve(left));
+        }
         for (String mod : extraMods.trim().isEmpty() ? new String[0] : extraMods.trim().split("\\s+")) {
             Path from = Path.of(mod);
             Files.copy(from, client.game.resolve("mods").resolve(from.getFileName()));
