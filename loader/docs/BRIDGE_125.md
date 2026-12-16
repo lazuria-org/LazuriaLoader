@@ -418,7 +418,14 @@ the running game instead, because they depend on a value: a configured block id 
   same item with different tags can merge there (1.2.5 keeps them apart).
 - **1.2.5-only content** translates only as far as Beta has what it uses. 1.2.5's mob AI (goal
   selectors, path navigation, look, movement and jump controls, translated from the player's JAR) runs for a
-  mod mob whose `isAIEnabled()` answers true; Beta's own mobs keep Beta's AI. The navigation's path asks go to
+  mod mob whose `isAIEnabled()` answers true; Beta's own mobs keep Beta's AI. A mod mob built on a game mob whose
+  1.2.5 `isAIEnabled()` answers true (Thaumcraft's Brainy Zombie on the zombie, its tainted creeper on the creeper)
+  gets that mob's 1.2.5 AI as in 1.2.5: the 1.2.5 constructor's code after its parent's call, out of the player's
+  JAR, is translated as a static `start(mob, world)` (`VanillaAi`), run right after the mod mob's game parent is
+  built (`MobAi.start`), and the mob answers `isAIEnabled()` true unless it overrides it. Before, the Brainy
+  Zombie ran Beta's zombie AI and turned to the player where 1.2.5's stays still in its cell. A parent whose
+  constructor the bridge cannot translate is named in the log (`mobs.era125-ai: ... left out`), and its mod mobs
+  keep Beta's AI. The navigation's path asks go to
   Beta's path finder without 1.2.5's door and water flags, its path members work on Beta's path (`Paths`), a
   mob's age is Beta's despawn count and `canAttackClass` answers as 1.2.5's (`MobTargets`). Potions, brewing stands and
   enchanting tables load (a mod's blueprints and recipes name them) but stop the game when one is drunk,

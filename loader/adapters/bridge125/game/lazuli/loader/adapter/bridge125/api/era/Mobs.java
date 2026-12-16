@@ -156,6 +156,7 @@ public final class Mobs {
         if (own != null) {
             mob.health = (Integer) Overrides.call(own, mob);
         }
+        MobAi.start(mob); // the rest of the 1.2.5 parent's constructor: its AI tasks
     }
 
     public static int maxHealthSuper(MobEntity mob) {

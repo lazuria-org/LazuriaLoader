@@ -142,14 +142,56 @@ public final class MobAi {
         of(mob).body = part;
     }
 
-    /** 1.2.5's {@code isAIEnabled()}: the mob's override, else false, as 1.2.5's own mobs before the AI. */
+    /** The Beta mob a mod mob is built on (runtime name) to the starter of its 1.2.5 AI tasks (adapter's VanillaAi). */
+    private static final Map<String, Method> STARTERS = new java.util.HashMap<>();
+    /** The mod mobs built on a game mob whose 1.2.5 {@code isAIEnabled()} answers true. */
+    private static final Map<MobEntity, Boolean> STARTED = new WeakHashMap<>();
+
+    /** {@code mod.init}: each starter by the Beta mob it starts. */
+    public static synchronized void starters(Map<String, String> table) throws ReflectiveOperationException {
+        for (Map.Entry<String, String> e : table.entrySet()) {
+            Class<?> type = Class.forName(e.getValue(), true, MobAi.class.getClassLoader());
+            for (Method m : type.getMethods()) {
+                if (m.getName().equals("start")) {
+                    STARTERS.put(e.getKey(), m);
+                }
+            }
+        }
+    }
+
+    /**
+     * A mod mob's game parent was built ({@code Mobs.startHealth}): the rest of the 1.2.5 parent's constructor runs,
+     * its AI tasks (Thaumcraft's Brainy Zombie gets the 1.2.5 zombie's), and the mob runs 1.2.5's AI as 1.2.5 does.
+     */
+    public static void start(MobEntity mob) {
+        Method starter = null;
+        synchronized (MobAi.class) {
+            for (Class<?> c = mob.getClass(); c != null && starter == null; c = c.getSuperclass()) {
+                starter = STARTERS.get(c.getName());
+            }
+            if (starter == null) {
+                return;
+            }
+            STARTED.put(mob, Boolean.TRUE);
+        }
+        Overrides.call(starter, null, mob, mob.world);
+    }
+
+    private static synchronized boolean started(MobEntity mob) {
+        return STARTED.containsKey(mob);
+    }
+
+    /**
+     * 1.2.5's {@code isAIEnabled()}: the mob's override, else true for a mod mob built on a game mob whose 1.2.5
+     * answer is true ({@link #start}), else false, as 1.2.5's own mobs before the AI.
+     */
     public static boolean aiEnabled(MobEntity mob) {
         Method own = ENABLED.of(mob);
-        return own != null && (Boolean) Overrides.call(own, mob);
+        return own != null ? (Boolean) Overrides.call(own, mob) : started(mob);
     }
 
     public static boolean aiEnabledSuper(MobEntity mob) {
-        return false;
+        return started(mob);
     }
 
     /** Beta's mob tick asks for the AI tick: 1.2.5's for a mob with the AI enabled, else Beta's {@code aiTick}. */
