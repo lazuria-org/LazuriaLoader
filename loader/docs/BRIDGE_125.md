@@ -375,6 +375,7 @@ game without 1.2.5 mods loads none of them.
 | `MobEntity` | `forge-mount-sites` (`MountSites`) | a dead mob's tick asks `Mounts.dying` first, which runs a mob's own `onDeathUpdate` |
 | `InventoryMenu` | `forge-menu-sites` (`MenuSites`) | a shift-click that goes round again asks the menu's own `retrySlotClick` (`Menus.retry`) |
 | `InventoryMenuScreen` | `forge-menu-sites` (`MenuSites`) | a click on a slot asks the screen's own `handleMouseClick` with the slot (`Menus.screenClick`) |
+| `Item`, `ItemStack` | `era125-item-probes` (`ItemProbeSites`) | `getSprite(stack)`'s sprite by damage and `ItemStack.getTranslationKey()`'s name by stack go through `ItemProbes`: a 1.2.5 item that refuses a damage it does not know (Railcraft's tracks) throws an `IndexOutOfBoundsException`, as Beta's items do, which Beta-era item lists (HowManyItems) stop at |
 | `World` | `era125-random-ticks` (`RandomTickSites`) | the block tick `tickChunks` gives a random place goes through `RandomTicks.tick`: a 1.2.5 block takes 3 in 10 of them, as 1.2.5 ticks 3 places of a 16-block section where Beta ticks 80 of a 128-high chunk; Beta's blocks take all |
 
 ## Refusals

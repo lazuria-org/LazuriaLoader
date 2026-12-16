@@ -54,6 +54,11 @@ public final class Mods {
                     record("block " + id, owner);
                 }
             }
+            for (int id = 0; id < Item.BY_ID.length; id++) { // the mod's items, its blocks' own too
+                if (Item.BY_ID[id] != null && Item.BY_ID[id] != items[id]) {
+                    lazuli.loader.adapter.bridge125.api.era.ItemProbes.era125(Item.BY_ID[id]);
+                }
+            }
             for (int id = Block.BY_ID.length; id < Item.BY_ID.length; id++) {
                 if (Item.BY_ID[id] != null && items[id] == null) {
                     registries.register(Registries.Kind.ITEM, owner, Item.BY_ID[id].getClass().getName(), id,
