@@ -67,7 +67,11 @@ final class StandIn125 {
      * {@code updateEntity()} ({@code n_}) counts its ticks in {@code ticks}.
      */
     static SortedMap<String, byte[]> quietTile() {
-        String name = "TileQuiet";
+        return quietTile("TileQuiet", false);
+    }
+
+    /** A tile entity like {@link #quietTile()} whose {@code updateEntity()} is empty (no stack at all) when idle. */
+    static SortedMap<String, byte[]> quietTile(String name, boolean idle) {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cw.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, name, null, "kw", null);
         cw.visitField(Opcodes.ACC_PUBLIC, "on", "Z", null, null).visitEnd();
@@ -88,12 +92,14 @@ final class StandIn125 {
         can.visitEnd();
         MethodVisitor tick = cw.visitMethod(Opcodes.ACC_PUBLIC, "n_", "()V", null, null);
         tick.visitCode();
-        tick.visitVarInsn(Opcodes.ALOAD, 0);
-        tick.visitInsn(Opcodes.DUP);
-        tick.visitFieldInsn(Opcodes.GETFIELD, name, "ticks", "I");
-        tick.visitInsn(Opcodes.ICONST_1);
-        tick.visitInsn(Opcodes.IADD);
-        tick.visitFieldInsn(Opcodes.PUTFIELD, name, "ticks", "I");
+        if (!idle) {
+            tick.visitVarInsn(Opcodes.ALOAD, 0);
+            tick.visitInsn(Opcodes.DUP);
+            tick.visitFieldInsn(Opcodes.GETFIELD, name, "ticks", "I");
+            tick.visitInsn(Opcodes.ICONST_1);
+            tick.visitInsn(Opcodes.IADD);
+            tick.visitFieldInsn(Opcodes.PUTFIELD, name, "ticks", "I");
+        }
         tick.visitInsn(Opcodes.RETURN);
         tick.visitMaxs(0, 0);
         tick.visitEnd();

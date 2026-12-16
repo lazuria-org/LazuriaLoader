@@ -282,6 +282,13 @@ public final class Bridge125Tests {
                 Collections.<String>emptyList(), tiny(), "clientOfficial", mappings("intermediary"),
                 game("intermediary")::get, api("intermediary")::get);
         check(inter.problems.isEmpty(), "in intermediary names too: " + inter.problems);
+        ModTranslation.Result idle = ModTranslation.translate(StandIn125.quietTile("TileIdle", true),
+                Collections.emptyMap(), Collections.<String>emptyList(), tiny(), "clientOfficial",
+                mappings("clientOfficial"), game("clientOfficial")::get, api("clientOfficial")::get);
+        ClassLoader quiet = client(idle.entries);
+        Object still = quiet.loadClass("TileIdle").getConstructor().newInstance();
+        // an empty updateEntity() kept no stack: the guard's own load must fit (Railcraft's TileStructureSignal)
+        new Game(mappings("clientOfficial"), quiet).method("C_40735137", "m_60917416", "()V").invoke(still);
     }
 
     public static void testRefusesWhatThe125JarCannotGive() throws Exception {

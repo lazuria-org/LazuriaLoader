@@ -49,7 +49,9 @@ final class Redirects extends ClassVisitor {
 
             @Override
             public void visitMaxs(int maxStack, int maxLocals) {
-                super.visitMaxs((shaped ? maxStack + 2 : maxStack) + (builds ? 1 : 0), maxLocals);
+                // the tick guard loads the tile entity: one slot even over an empty updateEntity()
+                super.visitMaxs(Math.max((shaped ? maxStack + 2 : maxStack) + (builds ? 1 : 0), guard ? 1 : 0),
+                        maxLocals);
             }
 
             /** Forge's tick rule: {@code updateEntity()} does nothing while {@code canUpdate()} is false. */
