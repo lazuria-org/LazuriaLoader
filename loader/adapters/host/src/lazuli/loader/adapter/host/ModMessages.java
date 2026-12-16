@@ -49,19 +49,42 @@ public final class ModMessages {
     /** The rewritten head of a library's {@code sendTo(player, message)}: true when the host sent it. */
     public static boolean sendTo(Object player, Object message) {
         Route r = route;
-        return r != null && r.toPlayer(player, message);
+        return r != null && modsOwn(message) && r.toPlayer(player, message);
     }
 
     /** The rewritten head of StationAPI's {@code sendToAllTracking(entity, message)}. */
     public static boolean sendToWatchers(Object entity, Object message) {
         Route r = route;
-        return r != null && r.toWatchers(entity, message);
+        return r != null && modsOwn(message) && r.toWatchers(entity, message);
     }
 
     /** The rewritten head of a message's {@code apply(handler)}: true when it was a guest's, handled. */
     public static boolean handled(Object message, Object handler) {
         Route r = route;
-        return r != null && handler != null && r.received(message, handler);
+        return r != null && handler != null && modsOwn(message) && r.received(message, handler);
+    }
+
+    /**
+     * Whether the host carries {@code message}: a mod's own message (a Glass Networking packet, or StationAPI's
+     * plain message outside StationAPI's own namespace). StationAPI's own messages (its menu opening, which on the
+     * client side carries the inventory object and no window id) stay as single player has them: the host's menu
+     * rules carry those menus.
+     */
+    static boolean modsOwn(Object message) {
+        String type = message.getClass().getName().replace('.', '/');
+        if (type.equals(GLASS_PACKET)) {
+            return true;
+        }
+        if (!type.equals(STATION_MESSAGE)) {
+            return false;
+        }
+        try {
+            java.lang.reflect.Field id = message.getClass().getDeclaredField("identifier");
+            id.setAccessible(true);
+            return !String.valueOf(id.get(message)).startsWith("stationapi:");
+        } catch (ReflectiveOperationException | RuntimeException unreadable) {
+            return false;
+        }
     }
 
     static void register(AdapterContext context) {

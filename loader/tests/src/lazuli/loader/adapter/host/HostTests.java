@@ -148,11 +148,32 @@ public final class HostTests {
         w.visitEnd();
         byte[] rewritten = ModMessages.rewrite(w.toByteArray(), ModMessages.guards("a", "(Lx;)V").get(helper));
         check(rewritten != null, "the library's sendTo is rewritten");
-        Class<?> type = new ClassLoader(HostTests.class.getClassLoader()) {
-            Class<?> define() {
-                return defineClass(helper.replace('/', '.'), rewritten, 0, rewritten.length);
+        // the library's message type, a list here so the single-player path can mark it
+        org.objectweb.asm.ClassWriter m = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        m.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC, ModMessages.GLASS_PACKET, null,
+                "java/util/ArrayList", null);
+        org.objectweb.asm.MethodVisitor mi = m.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        mi.visitCode();
+        mi.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        mi.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/util/ArrayList", "<init>", "()V", false);
+        mi.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mi.visitMaxs(0, 0);
+        mi.visitEnd();
+        m.visitEnd();
+        byte[] message = m.toByteArray();
+        ClassLoader loader = new ClassLoader(HostTests.class.getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                byte[] b = name.equals(helper.replace('/', '.')) ? rewritten
+                        : name.equals(ModMessages.GLASS_PACKET.replace('/', '.')) ? message : null;
+                if (b == null) {
+                    throw new ClassNotFoundException(name);
+                }
+                return defineClass(name, b, 0, b.length);
             }
-        }.define();
+        };
+        Class<?> type = loader.loadClass(helper.replace('/', '.'));
+        Class<?> packet = loader.loadClass(ModMessages.GLASS_PACKET.replace('/', '.'));
         Object lib = type.getConstructor().newInstance();
         java.lang.reflect.Method sendTo = type.getMethod("sendTo", Object.class, List.class);
         List<String> sent = new ArrayList<>();
@@ -174,12 +195,17 @@ public final class HostTests {
                     return false;
                 }
             };
-            List<String> guestMessage = new ArrayList<>();
+            @SuppressWarnings("unchecked")
+            List<String> guestMessage = (List<String>) packet.getConstructor().newInstance();
             sendTo.invoke(lib, "guest", guestMessage);
             check(guestMessage.isEmpty() && sent.contains("to guest"), "a guest's message goes to the route only");
-            List<String> ownMessage = new ArrayList<>();
+            @SuppressWarnings("unchecked")
+            List<String> ownMessage = (List<String>) packet.getConstructor().newInstance();
             sendTo.invoke(lib, "host", ownMessage);
             check(ownMessage.contains("handled here"), "the host's own player's message is handled as in single player");
+            List<String> notAMessage = new ArrayList<>();
+            sendTo.invoke(lib, "guest", notAMessage);
+            check(notAMessage.contains("handled here"), "anything but a mod's message stays as in single player");
         } finally {
             ModMessages.route = null;
         }

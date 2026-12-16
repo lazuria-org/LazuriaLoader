@@ -183,7 +183,7 @@ directions.
 | Host to guest | A mod's `sendTo(player, message)` (both libraries) for a guest's player goes on that guest's connection; StationAPI's `sendToAllTracking(entity, message)` on each guest watching the entity, the entity too when it is a guest's player. A message to the host's own player (a LAN host) is handled on the spot, as in single player |
 | Guest to host | A guest's message is handled on the host as single player handles its own (no network handler), as that guest's action: the game's player is the guest's. A handler that throws fails only that message ([mod faults](#mod-faults)) |
 | On the guest | The libraries' own client handling, as from StationAPI's server |
-| Not carried | `dispatchLocallyAndSendTo` sends to the guest but does not also run the message on the host (StationAPI's client side has no separate local run); gap |
+| Not carried | StationAPI's own messages (its namespace, and its menu message, whose client side carries the inventory object and no window id): the host's menu rules carry those menus. `dispatchLocallyAndSendTo` sends to the guest but does not also run the message on the host (StationAPI's client side has no separate local run); gap |
 | Code | `ModMessages` (the libraries' `sendTo`, `sendToAllTracking` and the messages' `apply` start with the host's route), `MessageRoute` |
 | Evidence | `testAModMessageToAGuestGoesToTheHostsRoute`; Combo City coverage probe flag (Good Flags' paint screen opens on the guest) |
 
