@@ -22,6 +22,8 @@ final class Peer {
     final Path dir;
     final Path game;
     final Path log;
+    /** The process's working directory: {@code DIR}, or the game directory when a pack plays as MultiMC runs it. */
+    Path workDir;
     private Process process;
 
     /**
@@ -36,6 +38,7 @@ final class Peer {
         this.dir = dir;
         this.game = dir.resolve(".minecraft");
         this.log = dir.resolve(name + ".log");
+        this.workDir = dir;
     }
 
     /**
@@ -91,7 +94,7 @@ final class Peer {
         command.addAll(properties);
         command.addAll(List.of("-cp", String.join(java.io.File.pathSeparator, classPath), main));
         command.addAll(List.of(args));
-        ProcessBuilder builder = new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true)
+        ProcessBuilder builder = new ProcessBuilder(command).directory(workDir.toFile()).redirectErrorStream(true)
                 .redirectOutput(log.toFile());
         builder.environment().put("ALSOFT_DRIVERS", "null");
         builder.environment().remove("DISPLAY");

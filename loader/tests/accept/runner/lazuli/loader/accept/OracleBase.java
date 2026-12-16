@@ -97,9 +97,14 @@ final class OracleBase {
         return tag.isEmpty() ? name : name + "@" + tag;
     }
 
-    /** The pack laid out under the bridge's game directory, before the 1.2.5 mods and the original's config. */
+    /**
+     * The pack laid out under the bridge's game directory, before the 1.2.5 mods and the original's config. A pack
+     * with a base plays in its game directory, as MultiMC starts an instance: mods that read a file by a relative
+     * name (mod_PortalGun.properties) find the pack's own.
+     */
     void lay(Peer client) throws IOException {
         if (!base.isEmpty()) { // the pack's game directory but what one play makes: worlds, logs, settings
+            client.workDir = client.game;
             try (Stream<Path> top = Files.list(Path.of(base))) {
                 for (Path from : top.toList()) {
                     String file = from.getFileName().toString();
@@ -126,15 +131,21 @@ final class OracleBase {
         }
     }
 
-    /** The bridge's JVM: Java 8 with the null GL, or the pack's Java with its libraries and the opens jar-mods need. */
+    /**
+     * The bridge's JVM: Java 8 with the null GL, or the pack's Java with its libraries and the opens jar-mods need.
+     * A pack's client mods use more of LWJGL than Beta does (Better Weather reads a texture back, Distant Horizons
+     * makes double buffers), so the loader's whole null GL comes first, then the pack's libraries (its own LWJGL),
+     * then the headless LWJGL's sound stand-ins.
+     */
     Peer.Jvm jvm(AcceptInputs in) {
         if (java.isEmpty() && classPath.isEmpty()) {
             return in.java8();
         }
-        List<Path> path = new ArrayList<>(in.java8().classPath());
+        List<Path> path = new ArrayList<>(List.of(in.loader.resolve("dist/lazuli-loader-nullgl-0.1.0.jar")));
         for (String entry : classPath.isEmpty() ? new String[0] : classPath.split(":")) {
             path.add(Path.of(entry));
         }
+        path.addAll(in.java8().classPath());
         List<String> flags = java.isEmpty() ? List.of() : List.of("--add-opens", "java.base/java.net=ALL-UNNAMED",
                 "--add-opens", "java.base/java.lang=ALL-UNNAMED", "--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED",
                 "--add-opens", "java.base/java.util=ALL-UNNAMED", "--add-exports",
