@@ -1,0 +1,68 @@
+about Railcraft's tunnel bore on a short track facing a stone wall: given an iron bore head, coal, gravel for ballast and rails through its menu, it bores into the wall, lays ballast and track behind its head and moves on: the blocks, the bore and its inventory
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1200
+sample 20
+pad 12
+box -2 0 -1 2 3 11
+@0 set 0 0 1 66 0
+@0 set 0 0 2 66 0
+@0 set 0 0 3 66 0
+@0 set 0 0 4 66 0
+@1 set -1 0 6 1 0
+@1 set -1 1 6 1 0
+@1 set -1 2 6 1 0
+@1 set 0 0 6 1 0
+@1 set 0 1 6 1 0
+@1 set 0 2 6 1 0
+@1 set 1 0 6 1 0
+@1 set 1 1 6 1 0
+@1 set 1 2 6 1 0
+@1 set -1 0 7 1 0
+@1 set -1 1 7 1 0
+@1 set -1 2 7 1 0
+@1 set 0 0 7 1 0
+@1 set 0 1 7 1 0
+@1 set 0 2 7 1 0
+@1 set 1 0 7 1 0
+@1 set 1 1 7 1 0
+@1 set 1 2 7 1 0
+@1 set -1 0 8 1 0
+@1 set -1 1 8 1 0
+@1 set -1 2 8 1 0
+@1 set 0 0 8 1 0
+@1 set 0 1 8 1 0
+@1 set 0 2 8 1 0
+@1 set 1 0 8 1 0
+@1 set 1 1 8 1 0
+@1 set 1 2 8 1 0
+@1 set -1 0 9 1 0
+@1 set -1 1 9 1 0
+@1 set -1 2 9 1 0
+@1 set 0 0 9 1 0
+@1 set 0 1 9 1 0
+@1 set 0 2 9 1 0
+@1 set 1 0 9 1 0
+@1 set 1 1 9 1 0
+@1 set 1 2 9 1 0
+@1 set -1 0 10 1 0
+@1 set -1 1 10 1 0
+@1 set -1 2 10 1 0
+@1 set 0 0 10 1 0
+@1 set 0 1 10 1 0
+@1 set 0 2 10 1 0
+@1 set 1 0 10 1 0
+@1 set 1 1 10 1 0
+@1 set 1 2 10 1 0
+@2 tp 0.5 0 -0.5 0 30
+@4 use 0 0 2 1 7261
+@10 interact 0.5 0.4 2.5 -
+@14 cursor 7257
+@15 click 0 0 0
+@16 cursor 263*16
+@17 click 1 0 0
+@18 cursor 13*32
+@19 click 7 0 0
+@20 cursor 66*32
+@21 click 16 0 0
+@24 close

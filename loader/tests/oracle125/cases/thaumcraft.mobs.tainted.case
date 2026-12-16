@@ -1,0 +1,113 @@
+about Thaumcraft's tainted mobs spawned by their registered names, each in a glass cell on the pad at night on easy (tainted creeper, pig, sheep and cow; the creeper is built on 1.2.5's creeper, whose AI tasks run): what each is when it starts and how it lives
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 400
+sample 20
+pad 10
+box -8 0 -8 8 4 10
+@1 time 14000
+@2 difficulty 1
+@3 set -1 0 3 20 0
+@3 set -1 0 4 20 0
+@3 set -1 0 5 20 0
+@3 set 0 0 3 20 0
+@3 set 0 0 5 20 0
+@3 set 1 0 3 20 0
+@3 set 1 0 4 20 0
+@3 set 1 0 5 20 0
+@3 set -1 1 3 20 0
+@3 set -1 1 4 20 0
+@3 set -1 1 5 20 0
+@3 set 0 1 3 20 0
+@3 set 0 1 5 20 0
+@3 set 1 1 3 20 0
+@3 set 1 1 4 20 0
+@3 set 1 1 5 20 0
+@3 set -1 2 3 20 0
+@3 set -1 2 4 20 0
+@3 set -1 2 5 20 0
+@3 set 0 2 3 20 0
+@3 set 0 2 4 20 0
+@3 set 0 2 5 20 0
+@3 set 1 2 3 20 0
+@3 set 1 2 4 20 0
+@3 set 1 2 5 20 0
+@3 set 3 0 3 20 0
+@3 set 3 0 4 20 0
+@3 set 3 0 5 20 0
+@3 set 4 0 3 20 0
+@3 set 4 0 5 20 0
+@3 set 5 0 3 20 0
+@3 set 5 0 4 20 0
+@3 set 5 0 5 20 0
+@3 set 3 1 3 20 0
+@3 set 3 1 4 20 0
+@3 set 3 1 5 20 0
+@3 set 4 1 3 20 0
+@3 set 4 1 5 20 0
+@3 set 5 1 3 20 0
+@3 set 5 1 4 20 0
+@3 set 5 1 5 20 0
+@3 set 3 2 3 20 0
+@3 set 3 2 4 20 0
+@3 set 3 2 5 20 0
+@3 set 4 2 3 20 0
+@3 set 4 2 4 20 0
+@3 set 4 2 5 20 0
+@3 set 5 2 3 20 0
+@3 set 5 2 4 20 0
+@3 set 5 2 5 20 0
+@3 set -5 0 3 20 0
+@3 set -5 0 4 20 0
+@3 set -5 0 5 20 0
+@3 set -4 0 3 20 0
+@3 set -4 0 5 20 0
+@3 set -3 0 3 20 0
+@3 set -3 0 4 20 0
+@3 set -3 0 5 20 0
+@3 set -5 1 3 20 0
+@3 set -5 1 4 20 0
+@3 set -5 1 5 20 0
+@3 set -4 1 3 20 0
+@3 set -4 1 5 20 0
+@3 set -3 1 3 20 0
+@3 set -3 1 4 20 0
+@3 set -3 1 5 20 0
+@3 set -5 2 3 20 0
+@3 set -5 2 4 20 0
+@3 set -5 2 5 20 0
+@3 set -4 2 3 20 0
+@3 set -4 2 4 20 0
+@3 set -4 2 5 20 0
+@3 set -3 2 3 20 0
+@3 set -3 2 4 20 0
+@3 set -3 2 5 20 0
+@3 set -1 0 7 20 0
+@3 set -1 0 8 20 0
+@3 set -1 0 9 20 0
+@3 set 0 0 7 20 0
+@3 set 0 0 9 20 0
+@3 set 1 0 7 20 0
+@3 set 1 0 8 20 0
+@3 set 1 0 9 20 0
+@3 set -1 1 7 20 0
+@3 set -1 1 8 20 0
+@3 set -1 1 9 20 0
+@3 set 0 1 7 20 0
+@3 set 0 1 9 20 0
+@3 set 1 1 7 20 0
+@3 set 1 1 8 20 0
+@3 set 1 1 9 20 0
+@3 set -1 2 7 20 0
+@3 set -1 2 8 20 0
+@3 set -1 2 9 20 0
+@3 set 0 2 7 20 0
+@3 set 0 2 8 20 0
+@3 set 0 2 9 20 0
+@3 set 1 2 7 20 0
+@3 set 1 2 8 20 0
+@3 set 1 2 9 20 0
+@4 spawn Tainted%20Creeper 0.5 0 4.5
+@4 spawn Tainted%20Pig 4.5 0 4.5
+@4 spawn Tainted%20Sheep -3.5 0 4.5
+@4 spawn Tainted%20Cow 0.5 0 8.5

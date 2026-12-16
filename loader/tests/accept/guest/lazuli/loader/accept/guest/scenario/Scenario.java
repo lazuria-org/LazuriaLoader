@@ -244,8 +244,10 @@ public final class Scenario {
                 said.append(' ').append(game.interact(origin[0] + Double.parseDouble(f[2]), origin[1]
                         + Double.parseDouble(f[3]), origin[2] + Double.parseDouble(f[4])));
                 break;
-            case "useitem":
-                game.hold(stack(f[2]));
+            case "useitem": // = uses the stack in hand as it is (a backpack keeps what it holds)
+                if (!f[2].equals("=")) {
+                    game.hold(stack(f[2]));
+                }
                 game.useItem();
                 break;
             case "mine":

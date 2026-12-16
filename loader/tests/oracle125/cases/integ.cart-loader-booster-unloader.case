@@ -1,0 +1,31 @@
+about a Railcraft cart line: an item loader fills a chest cart with cobblestone, the cart pushed east runs over a powered reinforced booster and past a detector feeding redstone dust, to the line's end where an item unloader empties it into a chest: the cart's run, both machines and the chest
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1400
+sample 20
+pad 16
+box -1 0 -1 14 1 2
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 2 0 0 66 1
+@0 set 3 0 0 66 1
+@0 set 5 0 0 66 1
+@0 set 6 0 0 66 1
+@0 set 7 0 0 66 1
+@0 set 8 0 0 66 1
+@0 set 9 0 0 66 1
+@0 set 10 0 0 66 1
+@0 set 11 0 0 66 1
+@0 set 12 0 0 66 1
+@0 set 13 0 0 1 0
+@1 set 1 0 1 4094 0
+@1 set 4 0 1 76 5
+@1 set 8 0 1 4095 1
+@1 set 8 0 2 55 0
+@1 set 12 0 1 4094 1
+@1 set 12 0 2 54 0
+@2 tp 0.5 0 -3.5 0 30
+@3 use 4 -1 0 1 4093:25
+@5 use 1 0 0 1 342
+@8 put 1 0 1 0 4*64
+@400 push 1.5 0 0.5 0.3 0 0

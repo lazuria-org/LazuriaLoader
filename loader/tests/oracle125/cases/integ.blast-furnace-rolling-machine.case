@@ -1,0 +1,53 @@
+about an integration chain inside Railcraft: a blast furnace (34 blast furnace bricks around a two-block air core) cooks iron ingots with coke into steel ingots, and a rolling machine beside it holding a rail pattern of steel ingots rolls standard rails and refills the pattern with the furnace's steel: both inventories over time
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 6000
+sample 200
+pad 8
+tolerate ^T [-0-9,]+ cookTime$ # Railcraft's ovens step their cooking when their own tick count, started at an unseeded random number (GeneralTools), is a multiple of 50: the step's phase is random in the original
+tolerate ^B 0,[12],0$ # the furnace lights its core with lava blocks, and vanilla's flowing lava skips 3 of 4 steps by the world's random in its scheduled ticks, after the random block ticks the games do not share have drawn from it
+box -2 0 -2 3 4 2
+@0 set -1 0 -1 4094 12
+@0 set -1 0 0 4094 12
+@0 set -1 0 1 4094 12
+@0 set 0 0 -1 4094 12
+@0 set 0 0 0 4094 12
+@0 set 0 0 1 4094 12
+@0 set 1 0 -1 4094 12
+@0 set 1 0 0 4094 12
+@0 set 1 0 1 4094 12
+@0 set -1 1 -1 4094 12
+@0 set -1 1 0 4094 12
+@0 set -1 1 1 4094 12
+@0 set 0 1 -1 4094 12
+@0 set 0 1 1 4094 12
+@0 set 1 1 -1 4094 12
+@0 set 1 1 0 4094 12
+@0 set 1 1 1 4094 12
+@0 set -1 2 -1 4094 12
+@0 set -1 2 0 4094 12
+@0 set -1 2 1 4094 12
+@0 set 0 2 -1 4094 12
+@0 set 0 2 1 4094 12
+@0 set 1 2 -1 4094 12
+@0 set 1 2 0 4094 12
+@0 set 1 2 1 4094 12
+@0 set -1 3 -1 4094 12
+@0 set -1 3 0 4094 12
+@0 set -1 3 1 4094 12
+@0 set 0 3 -1 4094 12
+@0 set 0 3 0 4094 12
+@0 set 0 3 1 4094 12
+@0 set 1 3 -1 4094 12
+@0 set 1 3 0 4094 12
+@0 set 1 3 1 4094 12
+@1 set 2 0 0 4094 8
+@2 put 2 0 0 0 7284
+@2 put 2 0 0 2 7284
+@2 put 2 0 0 3 7284
+@2 put 2 0 0 5 7284
+@2 put 2 0 0 6 7284
+@2 put 2 0 0 8 7284
+@3 tp 0.5 0 -3.5 0 20
+@20 put 0 1 -1 0 265*16
+@20 put 0 1 -1 1 7271*16

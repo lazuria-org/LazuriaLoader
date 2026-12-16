@@ -1,0 +1,13 @@
+about Forestry's miner's backpack in hand: cobblestone and coal the player picks up go into it, dirt (not a miner's) into the inventory; the backpack opened shows what it holds: the inventory and the backpack's menu
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 120
+sample 5
+box -2 0 -2 2 2 2
+@2 tp 0.5 0 0.5 0 30
+@3 give 0 13305
+@6 drop 0.5 0.3 0.5 4*12
+@7 drop 0.5 0.3 0.5 263*5
+@8 drop 0.5 0.3 0.5 3*7
+@60 useitem =
+@100 close
