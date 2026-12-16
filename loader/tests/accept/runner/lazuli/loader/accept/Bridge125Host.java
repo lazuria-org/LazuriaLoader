@@ -24,8 +24,8 @@ import java.util.List;
  *       {@code scene=forestry}, {@code deployer}, {@code condenser} or {@code buffer}), or an oracle case played
  *       by the guest ({@link Bridge125Case}: {@code scene=case case=<file>}, its own mods, any folder argument).
  *   <li>Checked: the guest played to its end with the host's plan, the guest's blocks and block entities are the
- *       host's (its last views from the scene's tick 430 on, against the host's record once the host held still
- *       around one: {@link TraceRecord#settled}), and the scene's own checks.
+ *       host's (its last views from 170 ticks before the scene's end on, against the host's record once the host
+ *       held still around one: {@link TraceRecord#settled}), and the scene's own checks.
  * </ol>
  *
  * <p>Options: {@code scene=chests|machines|power|exchange|rails|forestry|deployer|condenser|buffer|chain|case};
@@ -161,7 +161,7 @@ public final class Bridge125Host {
             int space = line.indexOf(' ');
             script.add((Integer.parseInt(line.substring(0, space)) + LATER) + line.substring(space));
         }
-        for (int tick = 430 + LATER; tick <= 530 + LATER; tick += 20) {
+        for (int tick = play.length() - 170 + LATER; tick <= play.length() - 70 + LATER; tick += 20) {
             script.add(tick + " trace final"); // compared with the first host record settled around one of them
         }
         script.add("");
