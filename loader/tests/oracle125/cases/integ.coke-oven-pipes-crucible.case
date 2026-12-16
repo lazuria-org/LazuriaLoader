@@ -1,0 +1,53 @@
+about an integration chain across Railcraft, Forestry, BuildCraft and Thaumcraft: Railcraft's coke oven bakes coal into coal coke, a BuildCraft wooden pipe driven by a Forestry peat engine pulls it out through cobblestone pipes that climb over a Thaumcraft crucible and end a block above it, pointing down, so the coke drops out into it; the crucible stands on an arcane furnace burning coal, which heats it, and melts the coke into vis: the oven, the pipes, the engine, the furnace and the crucible over time. On the original the crucible throws each coke out as it lands (it comes to rest on the ground beside the furnace) and melts none: the vis stays 0
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 7200
+sample 1500
+pad 10
+tolerate ^T [-0-9,]+ cookTime$ # Railcraft's ovens step their cooking when their own tick count, started at an unseeded random number (GeneralTools), is a multiple of 50: the step's phase is random in the original
+box -2 0 -5 1 4 1
+@0 set -1 0 -1 4094 7
+@0 set -1 0 0 4094 7
+@0 set -1 0 1 4094 7
+@0 set 0 0 -1 4094 7
+@0 set 0 0 0 4094 7
+@0 set 0 0 1 4094 7
+@0 set 1 0 -1 4094 7
+@0 set 1 0 0 4094 7
+@0 set 1 0 1 4094 7
+@0 set -1 1 -1 4094 7
+@0 set -1 1 0 4094 7
+@0 set -1 1 1 4094 7
+@0 set 0 1 -1 4094 7
+@0 set 0 1 1 4094 7
+@0 set 1 1 -1 4094 7
+@0 set 1 1 0 4094 7
+@0 set 1 1 1 4094 7
+@0 set -1 2 -1 4094 7
+@0 set -1 2 0 4094 7
+@0 set -1 2 1 4094 7
+@0 set 0 2 -1 4094 7
+@0 set 0 2 0 4094 7
+@0 set 0 2 1 4094 7
+@0 set 1 2 -1 4094 7
+@0 set 1 2 0 4094 7
+@0 set 1 2 1 4094 7
+@1 set 0 0 -5 242 4
+@1 set 0 1 -5 242 0
+@2 tp 2.5 0 -6.5 0 20
+@3 put 0 0 -5 18 263*8
+@4 use 0 -1 -2 1 4306
+@5 use 0 -1 -3 1 4307
+@6 use 0 0 -3 1 4307
+@7 use 0 1 -3 1 4307
+@8 use 0 2 -3 1 4307
+@9 use 0 3 -3 1 4307
+@10 use 0 4 -3 2 4307
+@11 use 0 4 -4 2 4307
+@12 use 0 4 -5 0 4307
+@13 use -1 -1 -2 1 204:1
+@14 set -2 0 -2 76 5
+@15 put -1 0 -2 0 5273*8
+# the coal goes in at 120: each coke is done in the 50 ticks the oven's random phase leaves open (from 3070, 6070),
+# and is through the pipes (about 900 ticks at a cobblestone pipe's speed) and in the crucible before the next sample
+@120 put 0 1 -1 0 263*3

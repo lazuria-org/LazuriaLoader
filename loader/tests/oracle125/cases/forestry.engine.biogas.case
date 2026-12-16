@@ -1,4 +1,4 @@
-about Forestry's biogas engine running on a biomass bucket next to a fermenter
+about Forestry's biogas engine (engine item 204:0, the bronze engine; 204:2 is the electrical engine) running on a biomass can next to a fermenter, heated by a lava bucket put in after it: its heat and the fermenter's energy
 mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
 biome Forest
 ticks 1200
@@ -6,6 +6,7 @@ sample 50
 box -1 0 -1 3 1 1
 @0 set 0 0 0 205 0
 @2 tp 2.5 0 -1.5 0 30
-@4 use 1 -1 0 1 204:2
+@4 use 1 -1 0 1 204:0
 @6 set 2 0 0 76 5
 @7 put 1 0 0 0 5265
+@9 put 1 0 0 0 327

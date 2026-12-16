@@ -1,0 +1,54 @@
+about an integration chain across Railcraft, Forestry, BuildCraft and Thaumcraft: Railcraft's coke oven bakes coal into coke and creosote oil, a redstone-engine-driven BuildCraft wooden liquid pipe pulls the creosote through a cobblestone liquid pipe into a Forestry biogas engine (engine item 204:0), heated by a lava bucket put in it, which burns it (Railcraft gives creosote to Forestry's engines as fuel) and powers a BuildCraft mining well digging a column of Thaumcraft cinnabar ore and greatwood logs down to bedrock into a chest: the oven, the pipes, the engine, the well's column and the chest over time
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 7200
+sample 300
+pad 10
+tolerate ^T [-0-9,]+ cookTime$ # Railcraft's ovens step their cooking when their own tick count, started at an unseeded random number (GeneralTools), is a multiple of 50: the step's phase is random in the original
+box -2 -5 -5 1 2 1
+tolerate ^T 0,0,-[23] (center|side\[[0-5]\])/ # BuildCraft's liquid pipes share a tick's flow out by the world's random (PipeTransportLiquids), which the original's own plays disagree on
+tolerate ^B 1,0,-5$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set -1 0 -1 4094 7
+@0 set -1 0 0 4094 7
+@0 set -1 0 1 4094 7
+@0 set 0 0 -1 4094 7
+@0 set 0 0 0 4094 7
+@0 set 0 0 1 4094 7
+@0 set 1 0 -1 4094 7
+@0 set 1 0 0 4094 7
+@0 set 1 0 1 4094 7
+@0 set -1 1 -1 4094 7
+@0 set -1 1 0 4094 7
+@0 set -1 1 1 4094 7
+@0 set 0 1 -1 4094 7
+@0 set 0 1 1 4094 7
+@0 set 1 1 -1 4094 7
+@0 set 1 1 0 4094 7
+@0 set 1 1 1 4094 7
+@0 set -1 2 -1 4094 7
+@0 set -1 2 0 4094 7
+@0 set -1 2 1 4094 7
+@0 set 0 2 -1 4094 7
+@0 set 0 2 0 4094 7
+@0 set 0 2 1 4094 7
+@0 set 1 2 -1 4094 7
+@0 set 1 2 0 4094 7
+@0 set 1 2 1 4094 7
+@0 set 0 -1 -5 246 0
+@0 set 0 -2 -5 247 0
+@0 set 0 -3 -5 246 0
+@0 set 0 -4 -5 247 0
+@0 set 0 -5 -5 7 0
+@1 set 0 0 -5 150 0
+@1 set 1 0 -5 54 0
+@2 tp 1.5 0 -7.5 0 20
+@4 use 0 -1 -2 1 4313
+@5 use 0 -1 -3 1 4314
+@6 use 0 -1 -4 1 204:0
+@7 set 1 0 -4 76 5
+@10 put 0 0 -4 0 327
+@8 use -1 -1 -2 1 161:0
+@9 set -2 0 -2 76 5
+# the coal goes in at 100: each coke is done in the 50 ticks the oven's random phase leaves open (from 3050, 6050),
+# and its creosote reaches the engine before the next sample
+@100 put 0 1 -1 0 263*2
