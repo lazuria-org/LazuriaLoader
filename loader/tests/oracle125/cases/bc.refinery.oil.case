@@ -1,0 +1,37 @@
+about an integration chain in BuildCraft: a pump on a pool of oil, powered by a stirling engine on top, pushes the oil through a stone liquid pipe into a refinery, which a second stirling engine powers to refine it into fuel
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 3000
+sample 100
+box -2 -2 -2 4 1 2
+tolerate ^T 1,0,0 (center|side\[[0-5]\])/ # BuildCraft's liquid pipes share a tick's flow out by the world's random (PipeTransportLiquids), which the original's own plays disagree on
+@0 set -1 -2 -1 1 0
+@0 set -1 -2 0 1 0
+@0 set -1 -2 1 1 0
+@0 set 0 -2 -1 1 0
+@0 set 0 -2 0 1 0
+@0 set 0 -2 1 1 0
+@0 set 1 -2 -1 1 0
+@0 set 1 -2 0 1 0
+@0 set 1 -2 1 1 0
+@1 set -1 -1 -1 163 0
+@1 set -1 -1 0 163 0
+@1 set -1 -1 1 163 0
+@1 set 0 -1 -1 163 0
+@1 set 0 -1 0 163 0
+@1 set 0 -1 1 163 0
+@1 set 1 -1 -1 163 0
+@1 set 1 -1 0 163 0
+@1 set 1 -1 1 163 0
+@2 tp 2.5 0 -2.5 0 30
+@4 set 0 0 0 164 0
+@5 set 2 0 0 167 0
+@6 use 0 0 0 1 161:1
+@7 put 0 1 0 0 263*16
+@8 use 3 -1 0 1 161:1
+@9 put 3 0 0 0 263*16
+@10 set 3 0 1 76 5
+@10 set -1 0 0 4 0
+@11 set -1 1 0 76 5
+@11 set 1 -1 0 1 0
+@12 use 1 -1 0 1 4315

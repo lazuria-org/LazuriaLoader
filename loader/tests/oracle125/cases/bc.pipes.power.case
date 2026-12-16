@@ -1,0 +1,30 @@
+about BuildCraft's power pipes: a stirling engine feeds a wooden, a stone and a golden conductive pipe into a mining well that digs a column of known blocks into a chest beside it
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1500
+sample 50
+box -1 -6 -1 5 0 1
+@0 set 4 -1 0 3 0
+@0 set 4 -2 0 1 0
+@0 set 4 -3 0 13 0
+@0 set 4 -4 0 4 0
+@0 set 4 -5 0 7 0
+@0 set 3 -1 0 3 0
+@0 set 3 -2 0 3 0
+@0 set 3 -3 0 3 0
+@0 set 3 -4 0 3 0
+@0 set 3 -5 0 3 0
+@0 set 5 -1 0 3 0
+@0 set 5 -2 0 3 0
+@0 set 5 -3 0 3 0
+@0 set 5 -4 0 3 0
+@0 set 5 -5 0 3 0
+@1 set 4 0 0 150 0
+@1 set 4 0 1 54 0
+@2 tp 2.5 0 -2.5 0 30
+@4 use 1 -1 0 1 4320
+@5 use 2 -1 0 1 4322
+@6 use 3 -1 0 1 4324
+@8 use 0 -1 0 1 161:1
+@9 put 0 0 0 0 263*16
+@10 set -1 0 0 76 5

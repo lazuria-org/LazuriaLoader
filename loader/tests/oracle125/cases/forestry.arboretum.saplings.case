@@ -1,0 +1,14 @@
+about Forestry's arboretum powered by BuildCraft's stirling engine lays humus around it and plants saplings in it: the farm's blocks and inventory
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 3000
+sample 100
+pad 10
+box -7 0 -7 7 1 7
+@0 set 0 0 0 201 0
+@2 tp 0.5 0 -9.5 0 30
+@4 use 0 -1 -1 1 161:1
+@6 set -1 0 -1 76 5
+@7 put 0 0 -1 0 263*16
+@8 put 0 0 0 0 197*32
+@8 put 0 0 0 4 6*16

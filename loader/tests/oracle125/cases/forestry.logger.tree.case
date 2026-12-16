@@ -1,0 +1,17 @@
+about Forestry's logger powered by BuildCraft's stirling engine fells a column of logs laid by hand into a chest beside it: the logger's blocks and the chest. No leaves: leaves decay at random block ticks, which the two games do not share, and the logger gathers the saplings they drop
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 3000
+sample 100
+pad 12
+box -1 0 -1 5 6 3
+@0 set 0 0 0 203 0
+@0 set 0 0 1 54 0
+@0 set 3 0 2 17 0
+@0 set 3 1 2 17 0
+@0 set 3 2 2 17 0
+@0 set 3 3 2 17 0
+@2 tp 0.5 0 -3.5 0 30
+@4 use -1 -1 0 1 161:1
+@6 set -2 0 0 76 5
+@7 put -1 0 0 0 263*16

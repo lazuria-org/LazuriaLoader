@@ -1,4 +1,4 @@
-about a BuildCraft pump powered by a stirling engine on top drains a pool of still water below it into a tank beside it
+about a BuildCraft pump powered by a stirling engine on top (lit by a redstone torch beside it) drains a pool of still water below it into a tank beside it
 mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
 biome Forest
 ticks 1600
@@ -27,3 +27,5 @@ box -2 -2 -2 2 1 2
 @5 set 1 0 0 165 0
 @6 use 0 0 0 1 161:1
 @7 put 0 1 0 0 263*16
+@8 set -1 0 0 4 0
+@9 set -1 1 0 76 5
