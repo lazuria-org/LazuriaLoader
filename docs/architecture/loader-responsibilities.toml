@@ -1791,6 +1791,13 @@ methods = [
     "later",
 ]
 
+[responsibility.commands.mod-move]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostCommands.java"
+patterns = [
+    "source.guest.place()",
+]
+
 [responsibility.blocks.changes]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChangedBlocks.java"
