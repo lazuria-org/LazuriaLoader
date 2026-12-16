@@ -74,8 +74,9 @@ final class ResolveClaims {
             out.defaults(gameDir, archives, idResolver);
         }
         out.idResolver(gameDir.resolve(ID_RESOLVER));
-        // config/, and era125/: the folder of the 1.2.5 archives moved off a classic mod's class names
-        for (Path config : new Path[] {gameDir.resolve("config"), gameDir.resolve("era125")}) {
+        // config/, and era125/: a 1.2.5 copy's own game folder beside another copy (ResolveFolders), whose numbers
+        // only reserve as BuildCraft's own folder's do (ownFolders): the copy's content, no classic mod's claim
+        for (Path config : new Path[] {gameDir.resolve("config"), gameDir.resolve(ResolveFolders.ERA125)}) {
             if (!Files.isDirectory(config)) {
                 continue;
             }
@@ -83,8 +84,9 @@ final class ResolveClaims {
             try (Stream<Path> walk = Files.walk(config, java.nio.file.FileVisitOption.FOLLOW_LINKS)) {
                 files = walk.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
             }
+            String source = config.endsWith(ResolveFolders.ERA125) ? ASKED_SOURCE : CONFIG_SOURCE;
             for (Path file : files) {
-                out.config(gameDir.relativize(file).toString().replace('\\', '/'), file, idResolver);
+                out.config(gameDir.relativize(file).toString().replace('\\', '/'), file, idResolver, source);
             }
         }
         out.ownFolders(gameDir, idResolver);
@@ -179,14 +181,14 @@ final class ResolveClaims {
      * {@code .conf} file counts in Forge's format only (Forestry 1.2.5's {@code config/forestry/base.conf}, whose
      * crates it numbers late in its start: unread, Extra Bees' new machines took two of their numbers).
      */
-    private void config(String name, Path file, boolean idResolver) throws IOException {
+    private void config(String name, Path file, boolean idResolver, String source) throws IOException {
         String simple = file.getFileName().toString();
         if (simple.endsWith(".cfg")) {
-            config(name, simple, Files.readAllLines(file, StandardCharsets.ISO_8859_1), idResolver);
+            config(name, simple, Files.readAllLines(file, StandardCharsets.ISO_8859_1), idResolver, source);
         } else if (simple.endsWith(".conf")) {
             List<String> lines = Files.readAllLines(file, StandardCharsets.ISO_8859_1);
             if (lines.stream().anyMatch(l -> SECTION.matcher(l.trim()).matches())) {
-                config(name, simple, lines, idResolver);
+                config(name, simple, lines, idResolver, source);
             }
         }
     }

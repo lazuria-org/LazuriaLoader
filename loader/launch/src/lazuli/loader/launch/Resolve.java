@@ -57,6 +57,8 @@ public final class Resolve {
     final Map<String, ResolveSettle.Settled> settled = new TreeMap<>();
     /** More fields of a refusal's JSON row, by {@code <code> <subject>}: its fixes and choices. */
     final Map<String, Map<String, Object>> refusalFields = new TreeMap<>();
+    /** Where each copy of a mod in several ecosystems keeps its files ({@link ResolveFolders}). */
+    final Map<String, List<ResolveFolders.Copy>> folders = new TreeMap<>();
 
     private Resolve() {
     }
@@ -92,7 +94,7 @@ public final class Resolve {
             plan.sameMod(gameDir, jarMods);
         }
         for (String entry : jarMods) {
-            for (String name : plan.blocked.containsKey(entry) ? new ArrayList<String>() : entries(gameDir.resolve(entry))) {
+            for (String name : plan.blocked.containsKey(entry) ? new ArrayList<String>() : ResolveModFiles.entries(gameDir.resolve(entry))) {
                 if (name.endsWith(".class") && !name.startsWith("META-INF/")) {
                     plan.classOwners.computeIfAbsent(name.substring(0, name.length() - 6), k -> new ArrayList<>())
                             .add(entry);
@@ -119,6 +121,7 @@ public final class Resolve {
         settled.putAll(mods.settled);
         refusalFields.putAll(mods.extra);
         conflictFields.putAll(mods.conflictExtra);
+        folders.putAll(mods.folders);
         // the log's lines; stderr keeps a dry run's JSON on stdout whole
         mods.evidence.forEach(line -> System.err.println("[lazuli-loader] " + ResolveMods.KIND + " " + line));
         settled.forEach((mod, s) -> System.err.println("[lazuli-loader] " + ResolveMods.KIND + " " + mod + ": "
@@ -231,18 +234,6 @@ public final class Resolve {
             return null;
         }
         return null;
-    }
-
-    private static List<String> entries(Path archive) throws IOException {
-        List<String> names = new ArrayList<>();
-        try (ZipFile zip = new ZipFile(archive.toFile())) {
-            for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
-                names.add(e.nextElement().getName());
-            }
-        } catch (java.util.zip.ZipException unreadable) {
-            // the jar-mod adapter reports an archive it cannot read
-        }
-        return names;
     }
 
     static String text(ZipFile zip, ZipEntry entry) throws IOException {

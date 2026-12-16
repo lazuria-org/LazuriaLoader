@@ -76,6 +76,8 @@ final class ResolveLines {
         }
         plan.settled.forEach((mod, s) -> out.append("settled ").append(ResolveMods.KIND).append(' ').append(mod)
                 .append(": ").append(settledOf(s)).append('\n'));
+        plan.folders.forEach((mod, copies) -> copies.forEach(f -> out.append("files ")
+                .append(ResolveFolders.line(mod, f)).append('\n')));
         for (String[] i : plan.ids) {
             out.append("ids ").append(i[0]).append(' ').append(i[1]).append(' ').append(i[2]).append(": ").append(i[3])
                     .append('\n');

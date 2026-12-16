@@ -148,6 +148,34 @@ public final class SameModTests {
         Files.write(game.resolve("lazuria.toml"), ("[mods.prefer]\n" + lines + "\n").getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * Rule {@code mods.copy-files}: each copy keeps its own files as alone. The report and the JSON name each copy's
+     * folder, the 1.2.5 copy's is era125/ and the launch hands its archive to the bridge; a pack alone has none.
+     */
+    public static void testEachCopyKeepsItsFilesAsAlone() throws Exception {
+        Path game = pack();
+        prefer(game, "ic2 = \"1.2.5\"");
+        Resolve plan = Resolve.plan(game, false);
+        String report = plan.report("f");
+        check(report.contains("files mods.copy-files ic2 ic2.zip (classic): the game folder, as alone\n")
+                && report.contains("files mods.copy-files ic2 mods/ic2-125.zip (bridge-1.2.5): era125/ (as alone, its"
+                + " game folder)\n"), report);
+        plan.write(game);
+        String json = new String(Files.readAllBytes(game.resolve(Resolve.PLAN)), StandardCharsets.UTF_8);
+        check(json.contains("\"files\":{\"ic2\":[{\"archive\":\"ic2.zip\",\"copy\":\"classic\",\"folder\":\".\"},"
+                + "{\"archive\":\"mods/ic2-125.zip\",\"copy\":\"bridge-1.2.5\",\"folder\":\"era125\"}]}"), json);
+        lazuli.loader.launch.ResolveFolders.carry(game, plan);
+        String own = System.getProperty("lazuli.loader.resolve.own-folders");
+        check(game.resolve("mods/ic2-125.zip").toAbsolutePath().normalize().toString().equals(own), own);
+        Path alone = Files.createTempDirectory("samemod");
+        Files.createDirectories(alone.resolve("mods"));
+        zip(alone.resolve("mods/ic2-125.zip"), "mod_IC2.class", "getVersion load");
+        Resolve single = Resolve.plan(alone, false);
+        check(!single.report("f").contains("files ") && single.identity(), single.report("f"));
+        lazuli.loader.launch.ResolveFolders.carry(alone, single);
+        check(System.getProperty("lazuli.loader.resolve.own-folders") == null, "a pack alone keeps the game folder");
+    }
+
     /** IC2 as a jar-mod, IC2 1.2.5 in mods/ and a StationAPI mod. */
     static Path pack() throws IOException {
         Path game = Files.createTempDirectory("samemod");

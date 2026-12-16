@@ -80,6 +80,19 @@ final class ResolveJson {
                 settled.put(mod, entry);
             });
             sameMod.put("settled", settled);
+            Map<String, Object> files = Resolve.object();
+            plan.folders.forEach((mod, copies) -> {
+                List<Object> rows = new ArrayList<>();
+                for (ResolveFolders.Copy f : copies) {
+                    Map<String, Object> row = Resolve.object();
+                    row.put("archive", f.archive);
+                    row.put("copy", f.family);
+                    row.put("folder", f.folder.isEmpty() ? "." : f.folder);
+                    rows.add(row);
+                }
+                files.put(mod, rows);
+            });
+            sameMod.put("files", files);
             root.put("same_mod", sameMod);
         }
         root.put("names", plan.names);

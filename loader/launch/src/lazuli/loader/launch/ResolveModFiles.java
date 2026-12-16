@@ -201,4 +201,17 @@ final class ResolveModFiles {
         }
         return Math.min(i, json.length() - 1);
     }
+
+    /** Every entry name of an archive; none for one that is no zip (the jar-mod adapter reports it). */
+    static List<String> entries(Path archive) throws IOException {
+        List<String> names = new ArrayList<>();
+        try (ZipFile zip = new ZipFile(archive.toFile())) {
+            for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
+                names.add(e.nextElement().getName());
+            }
+        } catch (java.util.zip.ZipException unreadable) {
+            // the jar-mod adapter reports an archive it cannot read
+        }
+        return names;
+    }
 }

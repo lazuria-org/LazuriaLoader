@@ -156,6 +156,27 @@ public final class Worlds {
         return gameDir(lazuli.loader.adapter.bridge125.api.ModLoader.getMinecraftInstance());
     }
 
+    /**
+     * The game's folder for a 1.2.5 copy of a mod another ecosystem has too: {@code era125/} in it, where the copy
+     * keeps its files as if it were alone (rule {@code mods.copy-files}; the adapter's {@code OwnFolders} sends the
+     * copy's {@link #runDirectory} and {@link #gameDir} here). Both BuildCraft builds keep
+     * {@code buildcraft/config/buildcraft.cfg}; read by the 1.2.5 build, the classic one's oil stopped its start.
+     */
+    public static java.io.File ownDirectory() {
+        return own(runDirectory());
+    }
+
+    /** {@link #ownDirectory}, for a copy's read of {@code Minecraft.mcDataDir}. */
+    public static java.io.File ownGameDir(net.minecraft.client.Minecraft game) {
+        return own(gameDir(game));
+    }
+
+    private static java.io.File own(java.io.File game) {
+        java.io.File own = new java.io.File(game, "era125");
+        own.mkdirs();
+        return own;
+    }
+
     public static int centerX(net.minecraft.util.math.ChunkPos chunk) {
         return (chunk.x << 4) + 8;
     }

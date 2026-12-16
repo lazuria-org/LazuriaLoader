@@ -59,6 +59,8 @@ public final class ResolveMods {
     final Map<String, Map<String, Object>> extra = new TreeMap<>();
     /** More fields of a conflict's JSON row, by {@code <kind> <subject>}: what blocks it, how it was settled. */
     final Map<String, Map<String, Object>> conflictExtra = new TreeMap<>();
+    /** Where each copy keeps its files ({@link ResolveFolders}), by mod. */
+    Map<String, List<ResolveFolders.Copy>> folders = new TreeMap<>();
 
     /** Hands the archives not loaded to discovery ({@link #isBlocked}) and to Beta's ModLoader's folder scan. */
     static void carry(List<Path> archives) {
@@ -96,6 +98,7 @@ public final class ResolveMods {
             }
         }
         Map<String, List<ResolveModFiles>> groups = out.group();
+        out.folders = ResolveFolders.copyFolders(groups);
         Map<String, List<ResolveModFiles>> sameId = ResolveSameId.sameIdGroups(out.files);
         Map<String, Map<String, Map<String, TreeSet<String>>>> worlds = ResolveWorlds.held(gameDir, out, groups);
         Map<String, String> host = ResolveSettle.hostPlan(gameDir);

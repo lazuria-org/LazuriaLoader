@@ -252,6 +252,37 @@ read keeps applying; with nothing blocked or claimed it is left alone. The
 1.2.5 mod set the agreement names leaves blocked archives out. A launch with
 one ecosystem matches nothing.
 
+**Each copy of a mod keeps its own files, as if it were alone** (rule
+`mods.copy-files`, `ResolveFolders`). Only one copy runs, but the game folder
+keeps the files of every copy that ever ran there, and a 1.2.5 build of a
+classic mod names the same paths as its namesake: both BuildCraft builds keep
+`buildcraft/config/buildcraft.cfg` (Logistics Pipes keeps its file beside it),
+both RedPowers `config/redpower.cfg`, both IC2s `config/IC2.cfg`. Read by the
+other copy, the file hands it numbers it never chose: BuildCraft 1.2.5 read
+MangoPack's oil (still 217, moving 218, the classic order) and stopped the
+combo host's start ("Oil Still id must be Oil Moving id + 1"). So beside
+another copy, a 1.2.5 copy's game folder is `era125/` in the game folder: the
+bridge hands its classes that folder for `Minecraft.getMinecraftDir()` and
+`mcDataDir` (`OwnFolders`, `Worlds.ownDirectory`), so BuildCraft 1.2.5 keeps
+`era125/buildcraft/config/buildcraft.cfg` and writes its own defaults there on
+its first launch. A classic, StationAPI or Fabric copy keeps its files where it
+names them in the game folder, as alone (the Pitstop Pack's BuildCraft keeps
+`config/buildcraft/`, apart from both). Only the copy's own archive moves: an
+archive that carries a copy's API (Forestry, Railcraft and Thaumcraft carry
+BuildCraft's) keeps the game's folder, and Forestry still finds Extra Bees in
+the game's `mods/`; a mod that reads the copy's folder through the copy's own
+code (Logistics Pipes asks BuildCraft's `getBuildCraftBase()`) follows the
+copy. **A mod in one ecosystem keeps its paths**: a MangoPack, a Pitstop Pack
+or a Cross Era Pack alone has no copy and reads exactly the files it read
+before. The report names each copy's folder (`files mods.copy-files
+buildcraft mods/buildcraft-client-A-core-3.1.5.zip (bridge-1.2.5): era125/ (as alone, its
+game folder)`, `files mods.copy-files buildcraft mods/Buildcraft-1.8.0.jar
+(classic): the game folder, as alone`), and the JSON plan's
+`same_mod.files` gives per mod each copy's `archive`, `copy` and `folder`
+(`.` for the game folder). The numbers in `era125/` only reserve, as an
+archive's own folder's do (classic id sources, below): they are the 1.2.5
+copy's, never a classic copy's content in a world.
+
 ### Recipes
 
 The game finds a crafting grid's recipe by walking one list and taking the
@@ -856,13 +887,16 @@ name (`JarModAdapter`). Each moved archive is logged
 for class names; the one 1.2.5 archive whose files a classic mod also keeps
 is a build of that mod (both BuildCraft builds keep
 `buildcraft/config/buildcraft.cfg`, both RedPowers `config/redpower.cfg`),
-which the same-mod rule never runs beside it. Forestry, Thaumcraft, Railcraft
+which the same-mod rule never runs beside it and which keeps its files in
+`era125/` beside its namesake (`mods.copy-files`). Forestry, Thaumcraft, Railcraft
 and Extra Bees move for the BuildCraft API classes they carry, and Forestry
 finds Extra Bees by scanning the game's `mods/` (before, a moved class got
 `era125/` in the game's folder, and the combo's Forestry scanned an empty
-`era125/mods`: Extra Bees never started). The resolver still reads the Forge
-configuration files under `era125/` as it reads `config/` (classic id
-sources, above), for game folders a launch from before wrote.
+`era125/mods`: Extra Bees never started). The copy of a mod another
+ecosystem also has keeps its files in `era125/` by its own rule, not by the
+move (`mods.copy-files`, "The same mod"); the resolver reads the Forge
+configuration files under `era125/` as reservations (classic id sources,
+above).
 
 A JarModAgent mod's own classes look the game up as a jar-mod does, in
 official names and through `Thread.target` (FrontViewMod's `getMC`). When the
@@ -995,7 +1029,7 @@ the goal is 0 with all three packs installed.**
 | `rules` | `rule` and `authority`, who decides it: `mining` (StationAPI and Forge), and with ModLoader and StationAPI `textures` (StationAPI's atlas, the classic binders drawn into their indices' sprites) and `recipes` (the recipe plan's order) |
 | `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution`, and `category`: `arrangement` for a fixed arrangement between ecosystems (`class *`, `registry`, `ids`), `clash` for one between mods; classic id findings have `kind` `ids.claim` and `subject` `<kind> <number>`; `classes.achievements-owner` (an arrangement) names the jar-mod's achievements screen that keeps its pages and, in `resolution`, the StationAPI mods whose pages join it, read from their classes. A `mods.same-mod` row of a copy also has `copy` (the ecosystem that runs, empty for none), `settled_by`, `kept` and `not_loaded`; one of an archive left out with a copy has `blocked_by`, the blocked archives it requires or extends |
 | `refusals` | `code`, `subject`, `reason`, `claims` (the archives or mods involved, space-separated; empty when none), `fixes` (each set of `lazuria.toml` lines that settles it, as the file holds them, `"[mods.prefer]\nic2 = \"1.2.5\""`; empty when no line can) and `fix` when exactly one does. A classic id collision has `code` `ids.classic-collision`; `mods.same-mod-unsettled` also has `choices`, one per copy: `copy`, `fix`, `runs`, `evidence`, `not_loaded`, `also_not_loaded` (the archives that extend the copies left out) and `refused` when that choice is refused itself; `mods.same-mod-needs` also has `blocked_by` |
-| `same_mod` | when a mod has copies in several ecosystems: `blocked`, each archive not loaded to its mod; `evidence`, one line per match; `settled`, per mod its `copy`, `by` (`[mods.prefer]`, `the world <worlds>`, the host) and the world `evidence` |
+| `same_mod` | when a mod has copies in several ecosystems: `blocked`, each archive not loaded to its mod; `evidence`, one line per match; `settled`, per mod its `copy`, `by` (`[mods.prefer]`, `the world <worlds>`, the host) and the world `evidence`; `files`, per mod each copy's `archive`, `copy` (its family) and `folder`, where it keeps its files (`.` the game folder, `era125` a 1.2.5 copy's own; rule `mods.copy-files`) |
 | `names` | a readable name per archive: a jar-mod's comment line above it in `jarmods.list` (MultiMC's component name), a Fabric mod's `name`, a `mod_` class, else the file name |
 | `last_launch` | in the written file and `--json` only, when a launch with several ecosystems left records: `plan` (the fingerprint `resolver-launch.txt` names) and `current` (it is this plan's); `recipes` (`resolver-recipes.txt`: `plan`, `current`, `lines`); `ids_record` (`resolver-ids.txt`: `plan`, `current`, `entries`, `dimensions`); `findings` (`resolver-findings.txt`: `plan`, `current`, `lines`, the findings the running game made: `ids.conflict`, `ids.unreserved`, `textures.owner`, `textures.classic-sprites`, `classes.achievements-pages`) |
 

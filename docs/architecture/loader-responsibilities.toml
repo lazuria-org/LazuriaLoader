@@ -104,6 +104,7 @@ files = [
     "loader/launch/src/lazuli/loader/launch/ResolveReserved.java",
     "loader/launch/src/lazuli/loader/launch/ResolveSameId.java",
     "loader/launch/src/lazuli/loader/launch/ResolveSettle.java",
+    "loader/launch/src/lazuli/loader/launch/ResolveFolders.java",
     "loader/launch/src/lazuli/loader/launch/ResolveSpelled.java",
     "loader/launch/src/lazuli/loader/launch/ResolveWorlds.java",
     "loader/spi/src/lazuli/loader/spi/Adapter.java",
@@ -283,6 +284,8 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/MLProp.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModLoader.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModOrder.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/OwnFolders.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Bundled125.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModProps.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/ModTextureStatic.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/Mods.java",
@@ -760,6 +763,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125HookTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125IdTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125OrderTests.java",
+    "loader/tests/src/lazuli/loader/adapter/bridge125/Era125FolderTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/ForgeFixture.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Refusals.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/StandIn125.java",
@@ -1082,6 +1086,13 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java"
 methods = [
     "answeredPlan",
+]
+
+[responsibility.mods.copy-files]
+owner = "core"
+file = "loader/launch/src/lazuli/loader/launch/ResolveFolders.java"
+methods = [
+    "copyFolders",
 ]
 
 [responsibility.mods.same-mod-host]

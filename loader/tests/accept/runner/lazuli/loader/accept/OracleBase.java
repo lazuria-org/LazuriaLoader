@@ -143,19 +143,23 @@ final class OracleBase {
 
     /**
      * The original's configuration ({@code from}: its {@code config} and {@code buildcraft} folders) laid over the
-     * game, so the 1.2.5 mods take the original's ids; but a file of a mod the pack plays another copy of
-     * ({@code [mods.prefer] buildcraft = "classic"}): that copy reads the same file, and the original's ids clash
-     * with the pack's (BuildCraft's oil at 162, JBDynamo's block). A file is a mod's when its name, or a folder's
-     * name under the top one, starts with the mod's id (letters and digits alone, any case).
+     * game, so the 1.2.5 mods take the original's ids. A file of a mod the pack holds another copy of is the 1.2.5
+     * copy's when the pack's {@code [mods.prefer]} plays that copy, and goes to {@code era125/}, the copy's own folder
+     * beside another copy (rule {@code mods.copy-files}); it is left out when the pack plays another copy
+     * ({@code buildcraft = "classic"}): the original's ids would clash with the pack's (BuildCraft's oil at 162,
+     * JBDynamo's block). A file is a mod's when its name, or a folder's name (under {@code config/}, or the top one
+     * otherwise), starts with the mod's id (letters and digits alone, any case).
      */
     void layConfig(Path from, Path game) throws IOException {
         List<String> others = new ArrayList<>();
+        List<String> copies = new ArrayList<>();
         boolean prefer = false;
         for (String line : toml.split("\\\\n")) {
             String t = line.trim();
             prefer = t.startsWith("[") ? t.equals("[mods.prefer]") : prefer;
-            if (prefer && t.contains("=") && !t.substring(t.indexOf('=') + 1).trim().equals("\"1.2.5\"")) {
-                others.add(plain(t.substring(0, t.indexOf('='))));
+            if (prefer && t.contains("=")) {
+                boolean era = t.substring(t.indexOf('=') + 1).trim().equals("\"1.2.5\"");
+                (era ? copies : others).add(plain(t.substring(0, t.indexOf('='))));
             }
         }
         if (!Files.isDirectory(from)) {
@@ -164,18 +168,22 @@ final class OracleBase {
         try (Stream<Path> walk = Files.walk(from)) {
             for (Path p : walk.filter(Files::isRegularFile).toList()) {
                 Path rel = from.relativize(p);
-                boolean other = false;
-                for (int i = 1; i < rel.getNameCount(); i++) {
-                    String name = plain(rel.getName(i).toString());
-                    other |= others.stream().anyMatch(mod -> !mod.isEmpty() && name.startsWith(mod));
-                }
-                if (!other) {
-                    Path to = game.resolve(rel.toString());
+                if (!ofAny(rel, others)) {
+                    Path to = game.resolve((ofAny(rel, copies) ? "era125/" : "") + rel);
                     Files.createDirectories(to.getParent());
                     Files.copy(p, to, StandardCopyOption.REPLACE_EXISTING);
                 }
             }
         }
+    }
+
+    private static boolean ofAny(Path rel, List<String> mods) {
+        boolean of = false;
+        for (int i = rel.getName(0).toString().equals("config") ? 1 : 0; i < rel.getNameCount(); i++) {
+            String name = plain(rel.getName(i).toString());
+            of |= mods.stream().anyMatch(mod -> !mod.isEmpty() && name.startsWith(mod));
+        }
+        return of;
     }
 
     private static String plain(String name) {

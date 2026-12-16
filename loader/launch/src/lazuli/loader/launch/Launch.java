@@ -92,6 +92,7 @@ public final class Launch {
             ResolveLastLaunch.stamp(gameDir, fingerprint);
             System.setProperty(ResolveSettle.HOST_PLAN_PROPERTY, gameDir.resolve(ResolveSettle.HOST_PLAN).toString());
             ResolveMods.carry(plan.blocked(gameDir));
+            ResolveFolders.carry(gameDir, plan);
             ResolveRecipes.carry(gameDir, plan.ecosystems, plan.blocked);
             ResolveIds.carry(plan.ids);
             plan.claimed.forEach((kind, ranges) -> System.setProperty(ResolveReserved.CLAIMED + kind, ranges));

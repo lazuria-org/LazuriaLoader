@@ -478,6 +478,10 @@ the running game instead, because they depend on a value: a configured block id 
 - **Moved archives keep the game's folder**: a class moved under `era125/` (Forestry, Thaumcraft, Railcraft and
   Extra Bees carry BuildCraft's API, which MangoPack's BuildCraft also has) asks `getMinecraftDir()` and gets the
   game's folder, so Forestry's scan of `mods/` finds Extra Bees (RESOLVER.md, "Class ownership").
+- **A copy keeps its own files**: a 1.2.5 copy of a mod another ecosystem also has (BuildCraft and Logistics
+  Pipes 1.2.5 beside MangoPack's and the Pitstop Pack's copies) gets `era125/` in the game's folder from
+  `getMinecraftDir()` and `mcDataDir`, so it never reads its namesake's `buildcraft/config/buildcraft.cfg` (rule
+  `mods.copy-files`, RESOLVER.md "The same mod"). Alone, a 1.2.5 mod keeps the game's folder.
 - **Shears** shear a mod's `IShearable` block as Beta's shears in hand start its break; on a host the guest's
   dig runs in the guest's player context, so the guest's shears shear there too.
 - **Mob parts**: a 1.2.5 mob's body helper (`EntityBodyHelper`) is kept and read back, not run: Beta turns a

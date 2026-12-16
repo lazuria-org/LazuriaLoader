@@ -1,6 +1,5 @@
 package lazuli.loader.adapter.bridge125;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -9,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 import lazuli.loader.adapter.modloader.ModArchives;
 import lazuli.loader.spi.Adapter;
 import lazuli.loader.spi.AdapterContext;
@@ -18,7 +15,6 @@ import lazuli.loader.spi.Archive;
 import lazuli.loader.spi.Claim;
 import lazuli.loader.spi.Environment;
 import lazuli.loader.spi.Lifecycle;
-import lazuli.loader.spi.LoaderException;
 import lazuli.loader.spi.Severity;
 import lazuli.loader.spi.Side;
 
@@ -79,7 +75,7 @@ public final class Bridge125Adapter implements Adapter {
                     "1.2.5 mods run in single player only for now; a server cannot load them yet");
         }
         String runtime = context.mappings().runtimeNamespace();
-        SortedMap<String, byte[]> api = nested("lazuli/bridge125/game-" + runtime + ".jar");
+        SortedMap<String, byte[]> api = Bundled125.nested("lazuli/bridge125/game-" + runtime + ".jar");
         List<String> mods = new ArrayList<>();
         Game125 game125 = Game125.locate(context.environment());
         SortedMap<String, byte[]> era = new TreeMap<>();
@@ -106,6 +102,7 @@ public final class Bridge125Adapter implements Adapter {
             }
             refused += result.problems.isEmpty() ? 0 : 1;
             if (result.problems.isEmpty()) {
+                OwnFolders.keepApart(context, archive, result.entries); // a copy of a mod another ecosystem has too
                 Archive copy = context.derive(archive.fileName() + "@1.2.5>" + runtime, result.entries, archive);
                 context.classPath().add(copy);
                 copies.put(copy.sha256(), archive.path().toUri().toString());
@@ -201,21 +198,28 @@ public final class Bridge125Adapter implements Adapter {
     private static ModTranslation.Result translate(AdapterContext context, Archive archive,
             SortedMap<String, byte[]> api, java.util.Map<String, byte[]> together, Game125 game125,
             Namespace125 space) {
-        try (InputStream tiny = resource(TINY)) {
-            SortedMap<String, byte[]> entries = new TreeMap<>();
-            for (String entry : archive.entries()) {
-                entries.put(entry, archive.read(entry));
-            }
-            return ModTranslation.translate(space.entries(entries), together, space.names(modClasses(archive)), tiny,
-                    side(context), context.mappings(), context::gameClassBytes, n -> api.get(n + ".class"), game125);
+        SortedMap<String, byte[]> entries = new TreeMap<>();
+        for (String entry : archive.entries()) {
+            entries.put(entry, read(context, archive, entry));
+        }
+        return translate(context, space.entries(entries), space.names(modClasses(archive)), api, together, game125);
+    }
+
+    /** Entries in 1.2.5 names (after the namespace's moves), with the 1.2.5 archives' classes beside them. */
+    static ModTranslation.Result translate(AdapterContext context, SortedMap<String, byte[]> entries,
+            List<String> modClasses, SortedMap<String, byte[]> api, java.util.Map<String, byte[]> together,
+            Game125 game125) {
+        try (InputStream tiny = Bundled125.resource(TINY)) {
+            return ModTranslation.translate(entries, together, modClasses, tiny, side(context), context.mappings(),
+                    context::gameClassBytes, n -> api.get(n + ".class"), game125);
         } catch (IOException error) {
-            throw context.diagnostics().fatal("bridge125.read", archive.fileName(), error.toString());
+            throw context.diagnostics().fatal("bridge125.read", TINY, error.toString());
         }
     }
 
     /** The 1.2.5 archives' namespace beside the classic mods' classes ({@link Namespace125}). */
     private static Namespace125 namespace(AdapterContext context) {
-        try (InputStream tiny = resource(TINY)) {
+        try (InputStream tiny = Bundled125.resource(TINY)) {
             Era125Names names = new Era125Names(tiny, side(context), context.mappings(), n -> null, n -> null,
                     Game125.absent("<none>"));
             return Namespace125.of(context, n -> names.intermediary(n) != null);
@@ -255,31 +259,5 @@ public final class Bridge125Adapter implements Adapter {
             }
             throw context.diagnostics().fatal("bridge125.start", String.valueOf(mods), where.toString());
         }
-    }
-
-    private static InputStream resource(String name) throws IOException {
-        InputStream in = Bridge125Adapter.class.getClassLoader().getResourceAsStream(name);
-        if (in == null) {
-            throw new IOException("the loader archive has no " + name);
-        }
-        return in;
-    }
-
-    /** The entries of an archive nested in the loader archive. */
-    private static SortedMap<String, byte[]> nested(String name) {
-        SortedMap<String, byte[]> entries = new TreeMap<>();
-        try (ZipInputStream zip = new ZipInputStream(resource(name))) {
-            for (ZipEntry entry; (entry = zip.getNextEntry()) != null;) {
-                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-                byte[] buffer = new byte[8192];
-                for (int n; (n = zip.read(buffer)) > 0;) {
-                    bytes.write(buffer, 0, n);
-                }
-                entries.put(entry.getName(), bytes.toByteArray());
-            }
-        } catch (IOException error) {
-            throw new LoaderException("bridge125.archive", error.toString(), error);
-        }
-        return entries;
     }
 }
