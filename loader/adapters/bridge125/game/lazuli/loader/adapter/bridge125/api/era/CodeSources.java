@@ -30,6 +30,24 @@ public final class CodeSources {
         }
     }
 
+    /** Whether the class is a 1.2.5 mod's, run from a translated copy. */
+    public static boolean translated(Class<?> type) {
+        ProtectionDomain own = type.getProtectionDomain();
+        CodeSource source = own == null ? null : own.getCodeSource();
+        return source != null && source.getLocation() != null && installed(source) != null;
+    }
+
+    /** The installed archive whose translated copy the code source is, or null. */
+    private static synchronized URL installed(CodeSource source) {
+        String path = source.getLocation().getPath();
+        String name = path.substring(path.lastIndexOf('/') + 1); // <order>-<sha256>.jar
+        URL found = null;
+        for (Map.Entry<String, URL> copy : INSTALLED.entrySet()) {
+            found = name.contains(copy.getKey()) ? copy.getValue() : found;
+        }
+        return found;
+    }
+
     /** {@code type.getProtectionDomain()}, with the installed archive as the code source of a translated class. */
     public static ProtectionDomain getProtectionDomain(Class<?> type) {
         ProtectionDomain own = type.getProtectionDomain();
@@ -37,15 +55,7 @@ public final class CodeSources {
         if (source == null || source.getLocation() == null) {
             return own;
         }
-        String path = source.getLocation().getPath();
-        String name = path.substring(path.lastIndexOf('/') + 1); // <order>-<sha256>.jar
-        URL found = null;
-        synchronized (CodeSources.class) {
-            for (Map.Entry<String, URL> copy : INSTALLED.entrySet()) {
-                found = name.contains(copy.getKey()) ? copy.getValue() : found;
-            }
-        }
-        URL installed = found;
+        URL installed = installed(source);
         return installed == null ? own : DOMAINS.computeIfAbsent(type, t -> new ProtectionDomain(
                 new CodeSource(installed, (Certificate[]) null), own.getPermissions(), t.getClassLoader(),
                 own.getPrincipals()));
