@@ -332,14 +332,22 @@ public final class Blocks {
      * through {@code getBlockEntity(metadata)}.
      */
     public static void chunkAdded(BlockWithBlockEntity block, World world, int x, int y, int z) {
+        Boolean outer = MADE.get(); // a block's onAdded may add another block, whose chunk asks in turn
         MADE.set(Boolean.FALSE);
-        block.onAdded(world, x, y, z);
-        if (!MADE.get() && BLOCK_ENTITY.of(block) != null) {
-            BlockEntity entity = placed(block, world, x, y, z);
-            if (entity != null) {
-                world.setBlockEntity(x, y, z, entity);
+        try {
+            block.onAdded(world, x, y, z);
+            if (!Boolean.TRUE.equals(MADE.get()) && BLOCK_ENTITY.of(block) != null) {
+                BlockEntity entity = placed(block, world, x, y, z);
+                if (entity != null) {
+                    world.setBlockEntity(x, y, z, entity);
+                }
+            }
+        } finally {
+            if (outer == null) {
+                MADE.remove();
+            } else {
+                MADE.set(outer);
             }
         }
-        MADE.remove();
     }
 }
