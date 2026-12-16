@@ -3,6 +3,7 @@ package lazuli.loader.adapter.host.game;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import lazuli.loader.adapter.host.UnchangedSave;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FallingBlockEntity;
@@ -105,14 +106,20 @@ final class SpawnPackets {
             return vehicle;
         }
         NbtCompound nbt = new NbtCompound();
+        // the save runs for the host's sync alone: what a mod's save code changes in its entity is put back
+        // (rule entities.save-unchanged)
         if (key == null) {
             // a mod's entity it never registered (a projectile, a ray): its class and its save data, so a
             // guest builds it as single player has it (rule entities.unregistered)
-            e.writeNbtWithoutId(nbt);
+            UnchangedSave.call(e, SideSplit::modClass, () -> {
+                e.writeNbtWithoutId(nbt);
+                return null;
+            });
             nbt.putString(CLASS, e.getClass().getName());
             return SyncPacket.spawn(e.networkId, SyncPacket.nbt(nbt));
         }
-        return e.writeNbt(nbt) ? SyncPacket.spawn(e.networkId, SyncPacket.nbt(nbt)) : null;
+        boolean saved = UnchangedSave.call(e, SideSplit::modClass, () -> e.writeNbt(nbt));
+        return saved ? SyncPacket.spawn(e.networkId, SyncPacket.nbt(nbt)) : null;
     }
 
     /** The original server's vehicle and projectile spawns, by type and data. */

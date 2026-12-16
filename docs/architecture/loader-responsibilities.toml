@@ -590,6 +590,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/SendQueues.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/SpawnProtection.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/TimeSync.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/UnchangedSave.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/WorldDraw.java",
 ]
 
@@ -1371,6 +1372,13 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/SpawnPackets.java"
 patterns = [
     "SyncPacket.spawn(",
+]
+
+[responsibility.entities.save-unchanged]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/SpawnPackets.java"
+patterns = [
+    "UnchangedSave.call(",
 ]
 
 [responsibility.guest.world-owned]

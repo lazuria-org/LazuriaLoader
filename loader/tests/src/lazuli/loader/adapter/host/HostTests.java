@@ -96,6 +96,28 @@ public final class HostTests {
         loads.end();
     }
 
+    /** A mod entity whose save code reads its fuse from the tag it writes, as Thaumcraft's singularity does. */
+    static final class Singularity {
+        int fuse = 60;
+        double motionX = -0.75;
+
+        boolean save(java.util.Map<String, Integer> tag) {
+            fuse = tag.getOrDefault("Fuse", 0);
+            return true;
+        }
+    }
+
+    /**
+     * Thaumcraft's singularity burst at the guest that threw it: the host saved it for the guest's spawn data and
+     * its swapped save read a fuse of 0 from the empty tag. The host's save leaves the entity's fields as they were.
+     */
+    public static void testTheHostsSaveForASpawnLeavesTheEntityAsItWas() {
+        Singularity s = new Singularity();
+        boolean saved = UnchangedSave.call(s, c -> c == Singularity.class, () -> s.save(new java.util.HashMap<>()));
+        check(saved, "the save's own result");
+        check(s.fuse == 60 && s.motionX == -0.75, "the fuse is as before the save: " + s.fuse);
+    }
+
     /** A dedicated host draws no world (its renderers would run on the null GL); a LAN host and a guest do. */
     /** The time goes out every 20 ticks, as the official server sends it; a jump waits for the next. */
     public static void testTimeGoesOutEvery20Ticks() {
