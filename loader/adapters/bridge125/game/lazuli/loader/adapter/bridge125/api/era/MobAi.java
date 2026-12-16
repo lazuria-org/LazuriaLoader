@@ -13,7 +13,10 @@ import net.minecraft.entity.mob.MobEntity;
  * any other mob, Beta's own included, runs Beta's.
  */
 public final class MobAi {
-    /** Calamus gen2 names of the 1.2.5 classes, their ticks, and the mob methods a 1.2.5 mob overrides. */
+    /**
+     * Calamus gen2 names of the 1.2.5 classes, their ticks, and the mob methods a 1.2.5 mob overrides: 1.2.5
+     * declares the three mob methods protected, and an override may stay so (Thaumcraft's tainted sheep).
+     */
     private static final String GOALS = "C_21462634";
     private static final String NAVIGATION = "C_60686841";
     private static final String LOOK = "C_86243658";
@@ -186,7 +189,7 @@ public final class MobAi {
      * answer is true ({@link #start}), else false, as 1.2.5's own mobs before the AI.
      */
     public static boolean aiEnabled(MobEntity mob) {
-        Method own = ENABLED.of(mob);
+        Method own = ENABLED.declared(mob);
         return own != null ? (Boolean) Overrides.call(own, mob) : started(mob);
     }
 
@@ -200,7 +203,7 @@ public final class MobAi {
             mob.aiTick();
             return;
         }
-        Method own = SERVER_TICK.of(mob);
+        Method own = SERVER_TICK.declared(mob);
         if (own != null) {
             Overrides.call(own, mob);
         } else {
@@ -230,7 +233,7 @@ public final class MobAi {
 
     /** 1.2.5's {@code updateAITick()}: the mob's override, else nothing. */
     public static void mobAiTick(MobEntity mob) {
-        Method own = AI_TICK.of(mob);
+        Method own = AI_TICK.declared(mob);
         if (own != null) {
             Overrides.call(own, mob);
         }
