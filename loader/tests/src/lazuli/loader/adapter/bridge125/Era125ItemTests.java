@@ -1,0 +1,86 @@
+package lazuli.loader.adapter.bridge125;
+
+import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.analysis.Analyzer;
+import org.objectweb.asm.tree.analysis.BasicVerifier;
+
+/** 1.2.5 items as Beta's code that lists items asks them. */
+public final class Era125ItemTests {
+    private Era125ItemTests() {
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    /**
+     * A 1.2.5 item whose sprite and name throw a plain runtime error for a damage it has no subtype for (Railcraft's
+     * track: {@code Unknown Track Spec}) fails it with an index error, as Beta's dye does: How Many Items' damage walk
+     * catches that and stops, where the plain error stopped the game on the first menu it opened.
+     */
+    public static void testAModItemFailsAnUnknownDamageAsBetasItemsDo() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "SpecItem", null, "yr", null);
+        MethodVisitor init = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(I)V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitVarInsn(Opcodes.ILOAD, 1);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "yr", "<init>", "(I)V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        for (String[] m : new String[][] {{"b", "(I)I"}, {"a", "(Laan;)Ljava/lang/String;"}}) {
+            MethodVisitor own = w.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+            own.visitCode();
+            own.visitTypeInsn(Opcodes.NEW, "java/lang/RuntimeException");
+            own.visitInsn(Opcodes.DUP);
+            own.visitLdcInsn("Unknown Track Spec = 28");
+            own.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/RuntimeException", "<init>", "(Ljava/lang/String;)V", false);
+            own.visitInsn(Opcodes.ATHROW);
+            own.visitMaxs(0, 0);
+            own.visitEnd();
+        }
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("SpecItem.class", w.toByteArray());
+        ModTranslation.Result result = ModTranslation.translate(classes, Collections.emptyMap(),
+                Collections.singletonList("SpecItem"), Bridge125Tests.tiny(), "clientOfficial",
+                Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get, Game125.of(StandIn125.jar()));
+        check(result.problems.isEmpty(), "the item translates: " + result.problems);
+        ClassNode node = Bridge125Tests.fullNode(result.entries.get("SpecItem.class"));
+        int guarded = 0;
+        for (MethodNode m : node.methods) {
+            if (m.name.endsWith(SubtypeOverrides.SUFFIX) || !m.desc.equals("(I)I") && !m.desc.endsWith(")Ljava/lang/String;")) {
+                continue;
+            }
+            guarded++;
+            check(m.tryCatchBlocks.size() == 1 && "java/lang/RuntimeException".equals(m.tryCatchBlocks.get(0).type),
+                    m.name + " catches the override's runtime errors");
+            check(Era125EntityTests.calls(result, "SpecItem", m.name, m.desc).contains("Subtypes.asIndexError"),
+                    m.name + " sends them through Subtypes.asIndexError");
+            new Analyzer<>(new BasicVerifier()).analyze(node.name, m);
+            check(node.methods.stream().anyMatch(o -> o.name.equals(m.name + SubtypeOverrides.SUFFIX) && o.desc.equals(m.desc)),
+                    "the override moved to " + m.name + SubtypeOverrides.SUFFIX);
+        }
+        Class<?> subtypes = Bridge125Tests.client(Collections.emptyMap())
+                .loadClass("lazuli.loader.adapter.bridge125.api.era.Subtypes");
+        Method asIndex = subtypes.getMethod("asIndexError", Object.class, RuntimeException.class);
+        RuntimeException plain = new RuntimeException("Unknown Track Spec = 28");
+        RuntimeException error = (RuntimeException) asIndex.invoke(null, "track", plain);
+        check(error instanceof IndexOutOfBoundsException && error.getCause() == plain, "fails as Beta's dye: " + error);
+        NullPointerException none = new NullPointerException();
+        check(asIndex.invoke(null, "track", none) == none, "a null-pointer error stays one");
+        check(guarded == 2, "the sprite and the name are guarded: " + guarded);
+    }
+}
