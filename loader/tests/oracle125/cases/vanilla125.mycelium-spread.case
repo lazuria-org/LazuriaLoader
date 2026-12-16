@@ -1,0 +1,57 @@
+about the random tick rate of a 1.2.5 block: mycelium and dirt laid as a 7 by 7 checkerboard in daylight; each mycelium's random block tick spreads it to a dirt beside it, and the games share no random block tick, so each block is random in the original and the case is read by how many are mycelium at each sample across the original's two plays and the bridge's (1.2.5 ticks 3 places of a 16-block section a tick, Beta 80 of a chunk)
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 3000
+sample 250
+box -3 0 -3 3 0 3
+tolerate ^B # random block ticks: read by count
+@0 set -3 0 -3 110 0
+@0 set -3 0 -2 3 0
+@0 set -3 0 -1 110 0
+@0 set -3 0 0 3 0
+@0 set -3 0 1 110 0
+@0 set -3 0 2 3 0
+@0 set -3 0 3 110 0
+@0 set -2 0 -3 3 0
+@0 set -2 0 -2 110 0
+@0 set -2 0 -1 3 0
+@0 set -2 0 0 110 0
+@0 set -2 0 1 3 0
+@0 set -2 0 2 110 0
+@0 set -2 0 3 3 0
+@0 set -1 0 -3 110 0
+@0 set -1 0 -2 3 0
+@0 set -1 0 -1 110 0
+@0 set -1 0 0 3 0
+@0 set -1 0 1 110 0
+@0 set -1 0 2 3 0
+@0 set -1 0 3 110 0
+@0 set 0 0 -3 3 0
+@0 set 0 0 -2 110 0
+@0 set 0 0 -1 3 0
+@0 set 0 0 0 110 0
+@0 set 0 0 1 3 0
+@0 set 0 0 2 110 0
+@0 set 0 0 3 3 0
+@0 set 1 0 -3 110 0
+@0 set 1 0 -2 3 0
+@0 set 1 0 -1 110 0
+@0 set 1 0 0 3 0
+@0 set 1 0 1 110 0
+@0 set 1 0 2 3 0
+@0 set 1 0 3 110 0
+@0 set 2 0 -3 3 0
+@0 set 2 0 -2 110 0
+@0 set 2 0 -1 3 0
+@0 set 2 0 0 110 0
+@0 set 2 0 1 3 0
+@0 set 2 0 2 110 0
+@0 set 2 0 3 3 0
+@0 set 3 0 -3 110 0
+@0 set 3 0 -2 3 0
+@0 set 3 0 -1 110 0
+@0 set 3 0 0 3 0
+@0 set 3 0 1 110 0
+@0 set 3 0 2 3 0
+@0 set 3 0 3 110 0
+@2 tp 0.5 0 -5.5 0 30

@@ -155,6 +155,7 @@ public final class Vanilla {
                 Item.BY_ID[block.id] = new BlockItem(block.id - 256);
             }
             record(Registries.Kind.BLOCK, block.id, block);
+            RandomTicks.era125(block);
         } else if (constant instanceof Item) {
             Item item = (Item) constant;
             Textures.setItem(item, FILES + "items.png");

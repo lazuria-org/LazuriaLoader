@@ -50,6 +50,7 @@ public final class Mods {
                 if (Block.BY_ID[id] != null && blocks[id] == null) {
                     registries.register(Registries.Kind.BLOCK, owner, Block.BY_ID[id].getClass().getName(), id,
                             Block.BY_ID[id]);
+                    lazuli.loader.adapter.bridge125.api.era.RandomTicks.era125(Block.BY_ID[id]);
                     record("block " + id, owner);
                 }
             }

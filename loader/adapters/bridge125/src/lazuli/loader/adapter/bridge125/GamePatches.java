@@ -67,6 +67,8 @@ final class GamePatches {
         patch(context, "forge-mount-sites", mounts.targets(), mounts);
         MenuSites menus = new MenuSites(m);
         patch(context, "forge-menu-sites", menus.targets(), menus);
+        RandomTickSites randomTicks = new RandomTickSites(m);
+        patch(context, "era125-random-ticks", randomTicks.targets(), randomTicks);
     }
 
     private static void patch(AdapterContext context, String id, Set<String> targets, ClassTransform transform) {
