@@ -39,12 +39,26 @@ interface Bridge125Scenes {
     /** What the host gives the guest once it stands ({@code <id> <count>}). */
     List<String> gives();
 
+    /** The archives both peers run: those of the folder given ({@code args[0]}), unless the scene names its own. */
+    default List<Path> mods(Path folder) throws java.io.IOException {
+        try (java.util.stream.Stream<Path> files = java.nio.file.Files.list(folder)) {
+            return files.sorted().toList();
+        }
+    }
+
+    /** What the scene lays out in the host's world ({@code saves/world}) before the guest joins to play. */
+    default void prepare(Path world) throws java.io.IOException {
+    }
+
     /** The checks of this scene, on the guest's loader log and the host's save. */
     void check(AcceptInputs in, Path world, String guestLoader, Bridge125Host.Spot s,
             BiConsumer<Boolean, String> expect) throws Exception;
 
-    static Bridge125Scenes of(String[] args) {
+    static Bridge125Scenes of(String[] args) throws java.io.IOException {
         String scene = Bridge125Host.text(args, "scene", "chests");
+        if (scene.equals("case")) {
+            return Bridge125Case.of(args);
+        }
         if (scene.equals("forestry") || scene.equals("deployer") || scene.equals("condenser")
                 || scene.equals("buffer")) {
             return Bridge125Machine.of(scene, args);

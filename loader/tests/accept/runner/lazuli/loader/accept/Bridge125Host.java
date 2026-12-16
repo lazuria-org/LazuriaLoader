@@ -6,9 +6,9 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * The 1.2.5 bridge on a Lazuli host: a dedicated host and one headless guest with the same 1.2.5 mods
@@ -21,20 +21,22 @@ import java.util.stream.Stream;
  *       Chests and EnderStorage with CodeChickenCore ({@code scene=chests}, the default), BuildCraft and
  *       RedPower ({@code scene=machines}), IndustrialCraft 2 ({@code scene=power}), Equivalent Exchange 2
  *       ({@code scene=exchange}), Railcraft ({@code scene=rails}), or one mod machine ({@link Bridge125Machine}:
- *       {@code scene=forestry}, {@code deployer}, {@code condenser} or {@code buffer}).
+ *       {@code scene=forestry}, {@code deployer}, {@code condenser} or {@code buffer}), or an oracle case played
+ *       by the guest ({@link Bridge125Case}: {@code scene=case case=<file>}, its own mods, any folder argument).
  *   <li>Checked: the guest played to its end with the host's plan, the guest's blocks and block entities are the
  *       host's (its last views from the scene's tick 430 on, against the host's record once the host held still
  *       around one: {@link TraceRecord#settled}), and the scene's own checks.
  * </ol>
  *
- * <p>Options: {@code scene=chests|machines|power|exchange|rails|forestry|deployer|condenser|buffer|chain};
+ * <p>Options: {@code scene=chests|machines|power|exchange|rails|forestry|deployer|condenser|buffer|chain|case};
  * {@code track=<block id>} (205),
  * {@code loader=<block id>} (204); {@code iron=<block id>} (181), {@code ender=<block id>}
  * (241), {@code machine=<block id>} (152), {@code lamp=<block id>} (147), {@code generator=<block id>} (246),
  * {@code store=<block id>} (227), {@code collector=<block id>} (175), {@code tablet=<block id>} (179),
  * {@code put=<item id>} (the machine scenes' item). The player's
  * 1.2.5 JAR is {@code $LAZULI_CLIENT125}; the run's folder {@code $LAZULI_ACCEPT_RUN}, else
- * {@code target/loader/accept/bridge125-host}. Run through {@code MixedHostAcceptance.java bridge125-host}.
+ * {@code target/loader/accept/bridge125-host}; a pack beside the 1.2.5 mods as {@link OracleBase} reads it. Run
+ * through {@code MixedHostAcceptance.java bridge125-host}.
  */
 public final class Bridge125Host {
     static final String GUEST = "GuestA";
@@ -46,14 +48,24 @@ public final class Bridge125Host {
      */
     static final int LATER = 300;
     private final List<String> failures = new ArrayList<>();
+    /** The Java both peers run: Java 8, or the pack's ({@link OracleBase#jvm}). */
+    private static Peer.Jvm jvm;
+    /**
+     * Wide block ids on both peers ({@code ids.extend}): an oracle case's original configuration numbers blocks as
+     * Forge 1.2.5 does, up to 4095 (Railcraft's).
+     */
+    private static boolean wide;
 
     private Bridge125Host() {
     }
 
     public static void main(Path root, String[] args) throws Exception {
         AcceptInputs in = new AcceptInputs(root);
-        Path mods = Path.of(args[0]);
         Bridge125Scenes play = Bridge125Scenes.of(args);
+        wide = play instanceof Bridge125Case;
+        List<Path> mods = play.mods(Path.of(args[0]));
+        OracleBase pack = OracleBase.fromEnvironment();
+        jvm = pack.jvm(in);
         String own = System.getenv("LAZULI_ACCEPT_RUN");
         Path run = own == null || own.isEmpty() ? root.resolve("target/loader/accept/bridge125-host") : Path.of(own);
         MixedHost.delete(run);
@@ -61,8 +73,8 @@ public final class Bridge125Host {
         Peer host = new Peer("host", run.resolve("host"));
         Peer guest = new Peer(GUEST, run.resolve("guest"));
         int port = MixedHost.freePort();
-        install(in, host, mods);
-        install(in, guest, mods);
+        install(in, host, mods, play, pack);
+        install(in, guest, mods, play, pack);
         host.writeFile("server.properties", "server-ip=127.0.0.1\nserver-port=" + port + "\nlevel-name=world\n"
                 + "level-seed=125\nonline-mode=false\nspawn-monsters=false\nspawn-animals=false\nview-distance=5\n");
         host.writeFile("ops.txt", GUEST + "\n");
@@ -85,6 +97,7 @@ public final class Bridge125Host {
                 }
             }
             System.out.println("bridge125 host: the guest stood at " + at[0] + " " + at[1] + " " + at[2] + "; " + spot);
+            play.prepare(host.game.resolve("saves/world"));
             scene(in, fixtures, host, guest, port, spot, play);
         } finally {
             guest.stop();
@@ -99,15 +112,20 @@ public final class Bridge125Host {
         System.out.println("bridge125 host: PASS (" + run + ")");
     }
 
-    /** The loader and the 1.2.5 mods in {@code mods/}, quiet sound. */
-    private static void install(AcceptInputs in, Peer peer, Path mods) throws Exception {
-        Files.createDirectories(peer.game.resolve("mods"));
+    /**
+     * The pack ({@link OracleBase}: the 1.2.5 mods alone, or beside another pack), the loader and the 1.2.5 mods in
+     * {@code mods/}, the original's configuration for a case, quiet sound.
+     */
+    private static void install(AcceptInputs in, Peer peer, List<Path> mods, Bridge125Scenes play, OracleBase pack)
+            throws Exception {
+        pack.lay(peer);
         Files.copy(in.loader.resolve("dist/lazuli-loader-b1.7.3-client-0.1.0.jar"),
-                peer.game.resolve("mods/lazuli-loader-b1.7.3-client-0.1.0.jar"));
-        try (Stream<Path> files = Files.list(mods)) {
-            for (Path mod : files.sorted().toList()) {
-                Files.copy(mod, peer.game.resolve("mods/" + mod.getFileName()));
-            }
+                peer.game.resolve("mods/lazuli-loader-b1.7.3-client-0.1.0.jar"), StandardCopyOption.REPLACE_EXISTING);
+        for (Path mod : mods) {
+            Files.copy(mod, peer.game.resolve("mods/" + mod.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+        }
+        if (play instanceof Bridge125Case kase) {
+            OracleInputs.copyTree(Bridge125CaseCheck.originalRun(kase).resolve("config"), peer.game);
         }
         peer.writeFile("options.txt", "music:0.0\nsound:0.0\n");
     }
@@ -167,7 +185,7 @@ public final class Bridge125Host {
             Thread.sleep(5000);
             missing = missing(host.dir.resolve("trace.txt"), missing);
         }
-        guest.waitFor(300);
+        guest.waitFor(Math.max(300, (play.length() + LATER) / 20 + 120)); // a long case's ticks, 20 a second
         host.console("stop");
         host.waitFor(120);
     }
@@ -199,7 +217,7 @@ public final class Bridge125Host {
     private static void startHost(AcceptInputs in, Peer host, List<String> flags) throws Exception {
         List<String> properties = new ArrayList<>(flags);
         jar125(properties);
-        host.start(in, in.java8(), List.of(), properties, "lazuli.loader.launch.Launch", "host", "--gameDir",
+        host.start(in, jvm, List.of(), properties, "lazuli.loader.launch.Launch", "host", "--gameDir",
                 host.game.toString());
         host.await("[host] Done: hosting", 600);
     }
@@ -219,7 +237,7 @@ public final class Bridge125Host {
             properties.add("-Dlazuli.loader.host.script=" + script);
         }
         jar125(properties);
-        guest.start(in, in.java8(), List.of(fixtures.guestBoot), properties, "lazuli.loader.accept.guest.GuestBoot",
+        guest.start(in, jvm, List.of(fixtures.guestBoot), properties, "lazuli.loader.accept.guest.GuestBoot",
                 guest.game.toString());
     }
 
@@ -227,6 +245,9 @@ public final class Bridge125Host {
         String jar = System.getenv("LAZULI_CLIENT125");
         if (jar != null && !jar.isEmpty()) {
             properties.add("-Dlazuli.loader.bridge125.client-jar=" + jar);
+        }
+        if (wide) {
+            properties.add("-Dlazuli.loader.ids.extend=on");
         }
     }
 
@@ -318,9 +339,11 @@ public final class Bridge125Host {
                     int x = cell[0];
                     int z = cell[1];
                     boolean flat = ground(block, region, x, z, false) == level;
-                    for (int o = 0; o < (room[1] - room[0] + 1) * (room[2] + 1) && flat; o++) {
+                    int north = room.length > 3 ? room[2] : 0; // {west, east, south} or {west, east, north, south}
+                    int depth = room[room.length - 1] - north + 1;
+                    for (int o = 0; o < (room[1] - room[0] + 1) * depth && flat; o++) {
                         flat = ground(block, region, x + room[0] + o % (room[1] - room[0] + 1),
-                                z + o / (room[1] - room[0] + 1), false) == level;
+                                z + north + o / (room[1] - room[0] + 1), false) == level;
                     }
                     if (flat) {
                         return new Spot(x, level, z);
@@ -380,7 +403,7 @@ public final class Bridge125Host {
             }
         }
 
-        private static URLClassLoader kit(AcceptInputs in) throws Exception {
+        static URLClassLoader kit(AcceptInputs in) throws Exception {
             return new URLClassLoader(new URL[] {in.loader.resolve("classes/worldkit").toUri().toURL()},
                     ClassLoader.getPlatformClassLoader());
         }

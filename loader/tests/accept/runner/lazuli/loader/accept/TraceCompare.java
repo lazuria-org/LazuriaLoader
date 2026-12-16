@@ -82,7 +82,7 @@ final class TraceCompare {
      * not share their random block ticks. Vanilla's water and lava name both blocks alike, so a mod's liquid that
      * names them {@code ...Moving} and {@code ...Still} compares as they do.
      */
-    private static boolean era(String original, String bridge) {
+    static boolean era(String original, String bridge) {
         return original != null && bridge != null && (original.startsWith("tile.chest:") && bridge.startsWith(
                 "tile.chest:") || still(original).equals(still(bridge)));
     }
