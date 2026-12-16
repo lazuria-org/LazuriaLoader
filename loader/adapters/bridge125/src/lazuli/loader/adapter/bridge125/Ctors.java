@@ -35,6 +35,8 @@ import org.objectweb.asm.Opcodes;
  *       placed without telling the neighbours, as Beta's saplings grow them ({@code Worlds.treeUpdates});
  *   <li>{@code ChunkPosition(vec)}: Beta's {@code (x, y, z)}, each the vector's coordinate rounded
  *       down, as 1.2.5 rounds it ({@code Worlds.floorX}, {@code floorY}, {@code floorZ});
+ *   <li>{@code GuiContainer(menu)}: Beta's {@code (menu)}, with an empty stand-in menu for a null one
+ *       ({@code Guis.standIn}), which a screen that sets its menu after its super constructor passes;
  *   <li>an NBT element's {@code (name, value)} and {@code (name)}: Beta's {@code (value)} and
  *       {@code ()}, then the name is set on the built element ({@code Nbts.name}, {@code named}),
  *       as Beta's {@code NbtString(value)} would otherwise take a 1.2.5 name for its value.
@@ -54,6 +56,7 @@ final class Ctors {
         SHAPES.put("ql(ILcg;II)V", new String[] {"(IIII)V", "Items.armorMaterial(Ljava/lang/Object;)I", "third"});
         SHAPES.put("abg(IILacn;)V", new String[] {"(II)V", "Materials.taking(Lacn;)V", "top"});
         SHAPES.put("qk(IILacn;)V", new String[] {"(II)V", "Materials.taking(Lacn;)V", "top"});
+        SHAPES.put("gb(Ldd;)V", new String[] {"(Ldd;)V", "Guis.standIn(Ldd;)Ldd;", "top"});
         SHAPES.put("agu(Lnl;IIII)V", new String[] {"(Lvp;Lnl;IIIILjava/lang/String;)V",
             "Screens.fieldTaking(Lnl;IIII)V", "field"});
         for (String tree : new String[] {"i", "rb", "sb", "zz", "li"}) { // birch, spruce, oak, large oak, any feature

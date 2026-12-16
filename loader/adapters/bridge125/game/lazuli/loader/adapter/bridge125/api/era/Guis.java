@@ -8,6 +8,7 @@ import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.world.World;
 
 /** Forge 1.2.5's GUI members of game classes. */
@@ -39,5 +40,20 @@ public final class Guis {
         if (screen != null) {
             ModLoader.getMinecraftInstance().openScreen((Screen) screen);
         }
+    }
+
+    /**
+     * The menu a 1.2.5 menu screen's {@code super(menu)} hands Beta's screen: its own, else an empty stand-in. A
+     * 1.2.5 screen may build its menu after its super constructor and set it then (Logistics Pipes' supplier pipe
+     * screen passes null), which neither game reads before; another ecosystem's code at the screen's constructor
+     * (Tameranian's Backpacks reads the menu's slots there) finds a menu with no slots instead of null.
+     */
+    public static InventoryMenu standIn(InventoryMenu menu) {
+        return menu != null ? menu : new InventoryMenu() {
+            @Override
+            public boolean isValid(PlayerEntity player) {
+                return false;
+            }
+        };
     }
 }
