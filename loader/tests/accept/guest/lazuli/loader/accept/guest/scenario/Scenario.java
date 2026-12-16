@@ -127,23 +127,52 @@ public final class Scenario {
     /**
      * The origin: the column nearest the world's centre, on a 16-block grid, whose traced box stands wholly in the
      * case's biome (any biome when it names none); the player waits above it while its chunks load. Not the player's
-     * own column: Beta places a new player at random.
+     * own column: Beta places a new player at random. With {@code scenario.origin} ({@code x,y,z}, where the original
+     * played the case) that column when it fits, else the nearest whose box keeps each block's side of the axes:
+     * a mod that truncates a negative place toward zero (BuildCraft's quarry centre) acts there as in the original.
      */
     private void locate() {
-        origin = new int[] {0, 100, 0};
-        for (int r = 0; r < 160 && !fits(); r++) {
-            for (int i = 0; i < 8 * r && !fits(); i++) { // the square ring r
-                int side = i / (2 * r);
-                int step = i % (2 * r) - r;
-                int[] d = side == 0 ? new int[] {step, -r} : side == 1 ? new int[] {r, step} : side == 2
-                        ? new int[] {-step, r} : new int[] {-r, -step};
-                origin[0] = 16 * d[0];
-                origin[2] = 16 * d[1];
+        String wanted = System.getProperty("scenario.origin", "");
+        int[] like = null;
+        if (!wanted.isEmpty()) {
+            String[] at = wanted.split(",");
+            like = new int[] {Integer.parseInt(at[0]), 100, Integer.parseInt(at[2])};
+            origin = like.clone();
+            if (fits()) {
+                return;
             }
         }
-        if (!fits()) {
-            throw new IllegalStateException("no " + biome + " within 2560 blocks of the world's centre");
+        for (int[] sides : like == null ? new int[][] {null} : new int[][] {like, null}) {
+            origin = new int[] {0, 100, 0};
+            for (int r = 0; r < 160 && !fitsLike(sides); r++) {
+                for (int i = 0; i < 8 * r && !fitsLike(sides); i++) { // the square ring r
+                    int side = i / (2 * r);
+                    int step = i % (2 * r) - r;
+                    int[] d = side == 0 ? new int[] {step, -r} : side == 1 ? new int[] {r, step} : side == 2
+                            ? new int[] {-step, r} : new int[] {-r, -step};
+                    origin[0] = 16 * d[0];
+                    origin[2] = 16 * d[1];
+                }
+            }
+            if (fitsLike(sides)) {
+                return;
+            }
         }
+        throw new IllegalStateException("no " + biome + " within 2560 blocks of the world's centre");
+    }
+
+    /** The box fits here, and each of its blocks stands on the same side of the x and z axes as from {@code like}. */
+    private boolean fitsLike(int[] like) {
+        if (like != null) {
+            for (int a = 0; a <= 2; a += 2) {
+                if ((origin[a] + box[a] < 0) != (like[a] + box[a] < 0)
+                        || (origin[a] + box[a + 3] < 0) != (like[a] + box[a + 3] < 0)
+                        || (origin[a] + box[a] < 0) != (origin[a] + box[a + 3] < 0) && origin[a] != like[a]) {
+                    return false;
+                }
+            }
+        }
+        return fits();
     }
 
     private boolean fits() {

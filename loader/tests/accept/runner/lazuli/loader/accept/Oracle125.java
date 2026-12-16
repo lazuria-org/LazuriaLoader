@@ -154,6 +154,13 @@ public final class Oracle125 {
             for (String kept : List.of("config", "buildcraft")) {
                 OracleInputs.copyTree(game.resolve(kept), traces.resolve("config/" + kept));
             }
+            // where it played, for the bridge to play there too
+            for (String line : Files.readAllLines(dir.resolve("oracle.log"), StandardCharsets.ISO_8859_1)) {
+                if (line.startsWith("SCENARIO origin ")) {
+                    String[] at = line.split(" ");
+                    Files.writeString(traces.resolve("origin"), at[2] + "," + at[3] + "," + at[4]);
+                }
+            }
         }
         Files.move(trace, traces.resolve(run + ".txt"));
         Path ids = trace.resolveSibling(trace.getFileName() + ".ids"); // the numbers the trace names
@@ -164,7 +171,8 @@ public final class Oracle125 {
 
     /**
      * Plays the case on Beta with the bridge, in the pack {@link OracleBase} names, with the original's configuration
-     * (so the same ids) and wide block ids, as Forge 1.2.5 numbers blocks up to 4095; returns its trace.
+     * (so the same ids) and wide block ids, as Forge 1.2.5 numbers blocks up to 4095, where the original played it
+     * when that fits ({@code scenario.origin}); returns its trace.
      */
     private static Path bridge(AcceptInputs in, FixtureBuild fixtures, OracleInputs oracle, Path caseFile,
             List<Path> mods, Path traces, OracleBase pack) throws Exception {
@@ -180,7 +188,9 @@ public final class Oracle125 {
         OracleInputs.copyTree(traces.resolve("config"), client.game);
         client.writeFile("options.txt", "music:0.0\nsound:0.0\ndifficulty:0\n");
         Path trace = dir.resolve("trace.txt");
-        List<String> properties = List.of("-Daccept.world=oracle", "-Daccept.seed=125", "-Daccept.ticks=1000000",
+        Path origin = traces.resolve("origin");
+        List<String> properties = List.of("-Dscenario.origin=" + (Files.exists(origin) ? Files.readString(origin)
+                : ""), "-Daccept.world=oracle", "-Daccept.seed=125", "-Daccept.ticks=1000000",
                 "-Daccept.player=Solo", "-Dscenario.speed=" + SPEED, "-Daccept.scenario=" + caseFile,
                 "-Daccept.trace=" + trace,
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
