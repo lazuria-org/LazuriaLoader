@@ -28,6 +28,8 @@ public final class CartEvents {
     public static final int INTERACT = 1;
     public static final int DAMAGE = 2;
     public static final int PUSH = 3;
+    /** The tick's second {@code type} test, where Beta turns a furnace cart's push along the rail. */
+    public static final int PUSH_FORCES = 7;
     /** The place a tick that read none passes to {@link #updated}. */
     public static final int UNSET = Integer.MIN_VALUE;
     private static final List<IMinecartHandler> HANDLERS = new CopyOnWriteArrayList<>();
@@ -45,12 +47,20 @@ public final class CartEvents {
      * The kind ({@code type}) Beta's minecart tests at a site: Beta's own carts their field; a mod cart
      * powered in the tick, rideable, a storage cart (a non-empty inventory, as Forge opens it) or none
      * when clicked, rideable or powered when it pushes, and none when it breaks (it drops its own items).
+     * In the tick a mod cart's own {@code applyDragAndPushForces()} (at the empty cart's drag) or
+     * {@code updatePushForces()} runs there instead of Beta's furnace code ({@link CartForces}).
      */
     public static int kind(MinecartEntity cart, int site) {
         if (Carts.beta(cart)) {
             return cart.type;
         }
-        if (site == TICK) {
+        if (site == TICK && CartForces.dragsAndPushesItself(cart)) {
+            CartForces.applyDragAndPushForces(cart);
+            return 0;
+        } else if (site == PUSH_FORCES && CartForces.updatesPushItself(cart)) {
+            CartForces.updatePushForces(cart);
+            return 0;
+        } else if (site == TICK || site == PUSH_FORCES) {
             return Carts.isPoweredCart(cart) ? 2 : 0;
         } else if (site == INTERACT) {
             return Carts.canBeRidden(cart) ? 0 : cart.getSize() > 0 ? 1 : -1;
@@ -148,8 +158,14 @@ public final class CartEvents {
         return limit == 0.4F && Carts.beta(cart) ? 0.4 : limit;
     }
 
-    /** Beta's rail drag: a cart's own {@code getDrag()} where it declares one, else Beta's number. */
+    /**
+     * Beta's rail drag: a cart's own {@code getDrag()} where it declares one, else Beta's number; none after
+     * an empty cart's own {@code applyDragAndPushForces()}, which dragged it ({@link #kind}).
+     */
     public static double drag(double beta, MinecartEntity cart) {
+        if (!Carts.beta(cart) && beta == 0.9599999785423279 && CartForces.dragsAndPushesItself(cart)) {
+            return 1.0;
+        }
         return Carts.beta(cart) || !Carts.dragsItself(cart) ? beta : Carts.getDrag(cart);
     }
 

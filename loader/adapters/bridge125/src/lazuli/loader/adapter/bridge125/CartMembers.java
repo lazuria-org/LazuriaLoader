@@ -15,7 +15,7 @@ final class CartMembers {
     static final String[][] HOOKED = {{"canBeRidden()Z", "ama"}, {"isStorageCart()Z", "ama"},
         {"isPoweredCart()Z", "ama"}, {"getCartItem()Laan;", "ama"}, {"getItemsDropped()Ljava/util/List;", "ama"},
         {"dropCartAsItem()V", "ama"}, {"canUseRail()Z", "ama"}, {"updateFuel()V", "ama"},
-        {"getMinecartType()I", "ama"}, {"getBasicRailMetadata(Lali;Lama;III)I", "aez"},
+        {"applyDragAndPushForces()V", "ama"}, {"updatePushForces()V", "ama"}, {"getMinecartType()I", "ama"}, {"getBasicRailMetadata(Lali;Lama;III)I", "aez"},
         {"getRailMaxSpeed(Lxd;Lama;III)F", "aez"}, {"onMinecartPass(Lxd;Lama;III)V", "aez"},
         {"isFlexibleRail(Lxd;III)Z", "aez"}, {"canMakeSlopes(Lxd;III)Z", "aez"}, {"hasPowerBit(Lxd;III)Z", "aez"}};
 
@@ -42,6 +42,8 @@ final class CartMembers {
             redirects.put("ama." + member, "CartSpeeds." + member.substring(0, end));
         }
         // Forge's entity data (api/era/EntityData), saved with the entity, and the cart's inventory, private on Beta
+        redirects.put("ama.applyDragAndPushForces()V", "CartForces.applyDragAndPushForces");
+        redirects.put("ama.updatePushForces()V", "CartForces.updatePushForces");
         redirects.put("nn.getEntityData()Lady;", "EntityData.getEntityData");
         redirects.put("ama.d [Laan;", "Carts.inventory");
         // 1.2.5's fuel flag, damage, hurt timer and swing side, which Beta keeps as fields

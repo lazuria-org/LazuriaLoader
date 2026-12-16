@@ -39,7 +39,7 @@ final class ForgeHookNames {
             "hasPowerBit(Lxd;III)Z", "isFlexibleRail(Lxd;III)Z", "onMinecartPass(Lxd;Lama;III)V"},
         {"ama", "canBeRidden()Z", "canUseRail()Z", "dropCartAsItem()V", "getCartItem()Laan;",
             "getItemsDropped()Ljava/util/List;", "getMinecartType()I", "isPoweredCart()Z", "isStorageCart()Z",
-            "moveMinecartOnRail(III)V", "updateFuel()V"}};
+            "moveMinecartOnRail(III)V", "updateFuel()V", "applyDragAndPushForces()V", "updatePushForces()V"}};
 
     private static final Map<String, String> OWNERS = new HashMap<>();
 

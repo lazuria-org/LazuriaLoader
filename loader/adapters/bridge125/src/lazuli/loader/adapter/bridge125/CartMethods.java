@@ -32,6 +32,8 @@ final class CartMethods {
     private final boolean tick;
     /** The save ({@code writeCustomNbt}), not the load. */
     private final boolean write;
+    /** The {@code type} tests the tick read so far: Beta's drag first, its push along the rail second. */
+    private int typeTests;
 
     CartMethods(CartSites names, MethodNode method, String key) {
         this.names = names;
@@ -124,8 +126,8 @@ final class CartMethods {
             String size = names.member("C_43616774", "m_54518913", "()I");
             asked.add(new LdcInsnNode(size.substring(0, size.indexOf('('))));
             asked.add(events("saved", "(L" + cart + ";Ljava/lang/String;)I"));
-        } else {
-            asked.add(new LdcInsnNode(site));
+        } else { // the tick's second test is CartEvents.PUSH_FORCES (7)
+            asked.add(new LdcInsnNode(tick && typeTests++ == 1 ? 7 : site));
             asked.add(events("kind", "(L" + cart + ";I)I"));
         }
         method.instructions.insert(field, asked);

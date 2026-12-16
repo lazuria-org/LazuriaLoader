@@ -300,6 +300,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/BlockEntities.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Blocks.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CartEvents.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CartForces.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CartItems.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CartSpeeds.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Carts.java",

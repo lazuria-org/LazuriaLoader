@@ -469,7 +469,9 @@ the running game instead, because they depend on a value: a configured block id 
   chests' loot themselves and do not hand a mod's item out.
 - **Minecarts**: Beta's minecart asks Forge's cart and rail hooks only while 1.2.5 mods are installed. A Forge
   cart's own speeds and drags apply, its 0.4 speed limit a float as Forge's (0.4000000059604645); Beta's
-  three carts keep Beta's numbers exactly. A Forge cart saves and loads
+  three carts keep Beta's numbers exactly. A Forge cart's own `applyDragAndPushForces()` and
+  `updatePushForces()` run where Beta's tick drags an empty cart and turns a furnace cart's push (Railcraft's
+  tunnel bore drags without the furnace's 0.9, its steam cart pushes at 0.4). A Forge cart saves and loads
   its push and fuel when it is powered and its items when its own class gives it an inventory, as Forge's cart
   does; Beta's own inventory size (27 for any cart) does not count for it.
   **A jar-mod's copy of the minecart takes the cart hooks too.** The end of the tick tells the minecart
