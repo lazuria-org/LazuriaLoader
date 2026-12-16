@@ -73,8 +73,9 @@ public final class ModPlayerY {
         setters.add(names.mapMethod("official", "sn", "e", "(DDD)V") + "(DDD)V");
         setters.add(names.mapMethod("official", "sn", "b", "(DDDFF)V") + "(DDDFF)V");
         setters.add(names.mapMethod("official", "sn", "c", "(DDDFF)V") + "(DDDFF)V");
-        NetworkWorldTest.register(context, "mod-player-eye-y", entity,
-                (name, bytes) -> rewrite(bytes, field, offset, eyes, setters));
+        // a mod reads the y of a living entity or a player as often as an entity's: the member names choose
+        NetworkWorldTest.register(context, "mod-player-eye-y", (name, bytes) -> rewrite(bytes, field, offset, eyes,
+                setters), entity, field, offset, eyes);
     }
 
     /**

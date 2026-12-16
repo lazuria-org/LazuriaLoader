@@ -473,8 +473,8 @@ public final class HostTests {
         m.visitMaxs(0, 0);
         m.visitEnd();
         byte[] bytes = w.toByteArray();
-        lazuli.loader.spi.ClassTransform test = NetworkWorldTest.naming("t/NetworkWorld",
-                (name, b) -> NetworkWorldTest.rewrite(b, "t/NetworkWorld"));
+        lazuli.loader.spi.ClassTransform test = NetworkWorldTest.naming(
+                (name, b) -> NetworkWorldTest.rewrite(b, "t/NetworkWorld"), "t/NetworkWorld");
         byte[] out = test.transform("buildcraft/api/APIProxy", bytes);
         check(out != null, "a mod class testing for the network world is rewritten");
         org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
@@ -484,8 +484,10 @@ public final class HostTests {
         }
         check(test.transform("net/minecraft/unmapped/C_1", bytes) == null
                 && test.transform("lazuli/loader/X", bytes) == null, "the game's and the loader's classes keep theirs");
-        check(NetworkWorldTest.naming("t/Other", (name, b) -> b).transform("buildcraft/api/APIProxy", bytes) == null,
+        check(NetworkWorldTest.naming((name, b) -> b, "t/Other").transform("buildcraft/api/APIProxy", bytes) == null,
                 "a class that names no such class is left as it is");
+        check(NetworkWorldTest.naming((name, b) -> b, "t/Other", "isClient").transform("buildcraft/api/APIProxy",
+                bytes) != null, "a class naming any one of the names (a member too) is taken");
     }
 
     /**

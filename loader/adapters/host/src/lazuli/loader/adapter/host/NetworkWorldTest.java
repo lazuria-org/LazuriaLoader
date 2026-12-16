@@ -38,21 +38,33 @@ public final class NetworkWorldTest {
 
     /**
      * Registers {@code rewrite} over each mod class (jar-mods, ModLoader, Forge 1.2.5 and Fabric mods
-     * alike) whose class file, in runtime names, names {@code name} in its constant pool: the classes
-     * the rewrite may change. The game's and the loader's own classes keep theirs. A mod archive on disk
-     * keeps its own names (a jar-mod's official ones, a 1.2.5 mod's), so the test reads the class as it
-     * loads, not the archive.
+     * alike) whose class file, in runtime names, has one of {@code names} in its constant pool (a class, a
+     * field or a method name): the classes the rewrite may change. The game's and the loader's own classes
+     * keep theirs. A mod archive on disk keeps its own names (a jar-mod's official ones, a 1.2.5 mod's),
+     * so the test reads the class as it loads, not the archive.
      */
-    static void register(AdapterContext context, String id, String name, ClassTransform rewrite) {
+    static void register(AdapterContext context, String id, ClassTransform rewrite, String... names) {
         context.transforms().register(id, ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, null,
-                naming(name, rewrite));
+                naming(rewrite, names));
     }
 
-    /** {@code rewrite} over a mod class that names {@code name}; any other class is left unchanged. */
-    static ClassTransform naming(String name, ClassTransform rewrite) {
-        byte[] entry = pool(name);
-        return (type, bytes) -> type.startsWith("net/minecraft/") || type.startsWith("lazuli/")
-                || !contains(bytes, entry) ? null : rewrite.transform(type, bytes);
+    /** {@code rewrite} over a mod class that names one of {@code names}; any other class is left unchanged. */
+    static ClassTransform naming(ClassTransform rewrite, String... names) {
+        byte[][] entries = new byte[names.length][];
+        for (int i = 0; i < names.length; i++) {
+            entries[i] = pool(names[i]);
+        }
+        return (type, bytes) -> {
+            if (type.startsWith("net/minecraft/") || type.startsWith("lazuli/")) {
+                return null;
+            }
+            for (byte[] entry : entries) {
+                if (contains(bytes, entry)) {
+                    return rewrite.transform(type, bytes);
+                }
+            }
+            return null;
+        };
     }
 
     /** The UTF-8 constant pool entry of a class name: tag 1, its length, then its bytes. */

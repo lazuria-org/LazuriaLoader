@@ -44,7 +44,7 @@ public final class ModLocalPlayer {
         String game = names.mapClass("official", "net/minecraft/client/Minecraft");
         String field = names.mapField("official", "net/minecraft/client/Minecraft", "h", "Ldc;");
         String type = names.mapDescriptor("official", "Ldc;");
-        NetworkWorldTest.register(context, "mod-local-player", game, (name, bytes) -> rewrite(bytes, game, field, type));
+        NetworkWorldTest.register(context, "mod-local-player", (name, bytes) -> rewrite(bytes, game, field, type), game);
     }
 
     /** A mod class with each read of the game's player in its instance methods rewritten, else null. */
