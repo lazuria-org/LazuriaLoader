@@ -102,6 +102,9 @@ public interface Game {
 
     void setTime(long time);
 
+    /** The game's difficulty, as its options screen sets it: 0 (peaceful, a case's own) to 3. */
+    void difficulty(int level);
+
     /** Plays the game's ticks this many times as fast as real time: a tick does the same, only sooner. */
     void speed(float times);
 

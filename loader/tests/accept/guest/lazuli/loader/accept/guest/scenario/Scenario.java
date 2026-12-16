@@ -22,7 +22,8 @@ import java.util.List;
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
  * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, hold, use, sneakuse, useitem, interact, mine, put, give,
- *                           cursor, click, close, button, drop, spawn, push, seed, time
+ *                           cursor, click, close, button, drop, spawn, push, seed, time, difficulty
+ * &#64;4 spawn Brainy%20Zombie 0.5 0 3.5   an entity by its registered name, %20 for a space
  * </pre>
  *
  * The origin is the player's column at the start, at y 100; each place is counted from it. An item is
@@ -268,12 +269,13 @@ public final class Scenario {
                 game.drop(origin[0] + Double.parseDouble(f[2]), origin[1] + Double.parseDouble(f[3]),
                         origin[2] + Double.parseDouble(f[4]), stack(f[5]));
                 break;
-            case "spawn":
-                said.append(' ').append(game.spawn(f[2], origin[0] + Double.parseDouble(f[3]), origin[1]
-                        + Double.parseDouble(f[4]), origin[2] + Double.parseDouble(f[5])));
+            case "spawn": // a name with spaces (Thaumcraft's "Brainy Zombie") is written with %20 for each
+                said.append(' ').append(game.spawn(f[2].replace("%20", " "), origin[0] + Double.parseDouble(f[3]),
+                        origin[1] + Double.parseDouble(f[4]), origin[2] + Double.parseDouble(f[5])));
                 break;
             case "seed": seed = Long.parseLong(f[2]); game.seed(seed); break;
             case "time": game.setTime(Long.parseLong(f[2])); break;
+            case "difficulty": game.difficulty(Integer.parseInt(f[2])); break;
             default: throw new IllegalArgumentException("case step: " + String.join(" ", f));
         }
         game.print(said.toString());

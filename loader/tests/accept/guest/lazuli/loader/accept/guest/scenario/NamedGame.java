@@ -281,6 +281,12 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public void difficulty(int level) {
+        mc.options.difficulty = level;
+        mc.world.difficulty = level;
+    }
+
+    @Override
     public void speed(float times) {
         for (java.lang.reflect.Field field : Minecraft.class.getDeclaredFields()) {
             if (field.getType() == net.minecraft.client.TickTimer.class) {

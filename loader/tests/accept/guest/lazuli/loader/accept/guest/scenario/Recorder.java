@@ -90,8 +90,8 @@ final class Recorder {
     }
 
     /**
-     * Entities by type id, ranked within a type by what they hold, then where they stand, so both games
-     * name the same one alike even where the game throws them at random.
+     * Entities by type id ({@code %20} for a space, as a case writes it), ranked within a type by what they hold,
+     * then where they stand, so both games name the same one alike even where the game throws them at random.
      */
     private void entities(String t) {
         Map<String, List<Map<String, String>>> byType = new TreeMap<>();
@@ -105,8 +105,8 @@ final class Recorder {
             list.sort((a, b) -> rank(a).compareTo(rank(b)));
             for (int i = 0; i < list.size(); i++) {
                 for (Map.Entry<String, String> leaf : list.get(i).entrySet()) {
-                    out.println(t + "E " + type.getKey().replace("\"", "") + "#" + i + " " + leaf.getKey() + "="
-                            + leaf.getValue());
+                    out.println(t + "E " + type.getKey().replace("\"", "").replace(" ", "%20") + "#" + i + " "
+                            + leaf.getKey() + "=" + leaf.getValue());
                 }
             }
         }
