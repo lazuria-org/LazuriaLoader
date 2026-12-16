@@ -14,6 +14,7 @@ import java.util.TreeMap;
  * ({@code tile.log}). A number the bridge moved is named by the 1.2.5 mod alike in both games and needs none.
  */
 final class PackNames {
+    private static final String MOVED = "era125.";
     private final Map<String, String> original = new TreeMap<>();
 
     /** The bridge's names that differ from the original's for the same number, to the original's. */
@@ -27,12 +28,16 @@ final class PackNames {
         }
     }
 
-    /** A bridge fact's value with each renamed block or item named as in the original. */
+    /**
+     * A bridge fact's value with each renamed block or item named as in the original, and a 1.2.5 class the bridge
+     * moved under {@code era125} (a pack's other copy of the mod holds its name) named as the mod names it.
+     */
     String asOriginal(String value) {
-        if (value == null || original.isEmpty()) {
-            return value;
+        if (value == null) {
+            return null;
         }
-        String out = value;
+        String out = value.startsWith(MOVED) ? value.substring(MOVED.length()) : value;
+        out = out.replace("\"" + MOVED, "\"");
         for (Map.Entry<String, String> name : original.entrySet()) {
             out = out.replace("\"" + name.getKey() + "\"", "\"" + name.getValue() + "\"")
                     .replace("=" + name.getKey() + ":", "=" + name.getValue() + ":");
@@ -41,6 +46,11 @@ final class PackNames {
             }
         }
         return out;
+    }
+
+    /** A bridge fact's key with a moved 1.2.5 entity class ({@code E era125.buildcraft...}) as the mod names it. */
+    static String key(String key) {
+        return key.startsWith("E " + MOVED) ? "E " + key.substring(2 + MOVED.length()) : key;
     }
 
     /** {@code <kind> <number>} to its name, from a trace's {@code .ids}; none when the trace wrote none. */

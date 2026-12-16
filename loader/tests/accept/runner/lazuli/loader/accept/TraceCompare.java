@@ -61,9 +61,10 @@ final class TraceCompare {
                 bridge.resolveSibling(bridge.getFileName() + ".ids")) : null;
         for (Integer tick : union(this.oracle.keySet(), this.bridge.keySet())) {
             Map<String, String> a = this.oracle.getOrDefault(tick, Map.of());
-            Map<String, String> c = new TreeMap<>(this.bridge.getOrDefault(tick, Map.of()));
-            if (names != null) {
-                c.replaceAll((key, value) -> names.asOriginal(value));
+            Map<String, String> c = new TreeMap<>();
+            for (Map.Entry<String, String> fact : this.bridge.getOrDefault(tick, Map.of()).entrySet()) {
+                c.put(names == null ? fact.getKey() : PackNames.key(fact.getKey()),
+                        names == null ? fact.getValue() : names.asOriginal(fact.getValue()));
             }
             for (String key : union(a.keySet(), c.keySet())) {
                 if (random.contains(key) || tolerated(key) || DROPPED.matcher(key).find() || era(a.get(key), c.get(key))
