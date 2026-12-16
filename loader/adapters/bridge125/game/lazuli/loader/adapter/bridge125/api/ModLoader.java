@@ -228,9 +228,15 @@ public final class ModLoader {
         return new ArrayList<>(Mods.LOADED);
     }
 
+    /**
+     * Whether a 1.2.5 mod of that name is constructed, as Forge 1.2.5 answers: a mod counts once its constructor
+     * returned (a mod asking for itself there, as Railcraft does to find a second copy, is not yet counted), and
+     * before its {@code load()} runs; by the mod class's simple name ({@code mod_Forestry}), or its full one (a moved
+     * class's, which the translation spells {@code era125.mod_BuildCraftCore}).
+     */
     public static boolean isModLoaded(String name) {
-        for (BaseMod mod : Mods.LOADED) {
-            if (mod.getClass().getName().equals(name)) {
+        for (Class<?> mod : Mods.CONSTRUCTED) {
+            if (mod.getName().equals(name) || mod.getSimpleName().equals(name)) {
                 return true;
             }
         }

@@ -16,6 +16,8 @@ import net.minecraft.item.Item;
  */
 public final class Mods {
     static final List<BaseMod> LOADED = new ArrayList<>();
+    /** The mod classes constructed so far, each one right after its constructor ({@code ModLoader.isModLoaded}). */
+    static final List<Class<?>> CONSTRUCTED = new ArrayList<>();
     /** The registry facade, and the owner of what the mod being loaded registers: the one place ids are assigned. */
     static Registries registries;
     static String owner;
@@ -28,9 +30,17 @@ public final class Mods {
         return java.util.Collections.unmodifiableList(LOADED);
     }
 
-    /** {@code mod.init}: constructs each mod, then calls its {@code load()}. */
+    /**
+     * {@code mod.init}: constructs each mod in discovery order, then calls each one's {@code load()} in the order
+     * Forge 1.2.5 starts them, by their {@code getPriorities()} ({@link ModOrder}): Railcraft after Forestry, whose
+     * bottler recipes its creosote cans join, Thaumcraft last.
+     */
     public static void load(List<String> classes, Registries registries) throws ReflectiveOperationException {
         Mods.registries = registries;
+        List<BaseMod> built = new ArrayList<>();
+        List<String> owners = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        List<String> priorities = new ArrayList<>();
         for (String name : classes) {
             owner = "bridge-1.2.5:" + name.replace('/', '.');
             Block[] blocks = Block.BY_ID.clone();
@@ -49,27 +59,43 @@ public final class Mods {
                     field.set(null, Class.forName(proxy.clientSide(), true, type.getClassLoader()).newInstance());
                 }
             }
-            mod.load();
-            LOADED.add(mod);
-            for (int id = 0; id < Block.BY_ID.length; id++) {
-                if (Block.BY_ID[id] != null && blocks[id] == null) {
-                    registries.register(Registries.Kind.BLOCK, owner, Block.BY_ID[id].getClass().getName(), id,
-                            Block.BY_ID[id]);
-                    lazuli.loader.adapter.bridge125.api.era.RandomTicks.era125(Block.BY_ID[id]);
-                    record("block " + id, owner);
-                }
+            CONSTRUCTED.add(type);
+            recordAdded(blocks, items);
+            built.add(mod);
+            owners.add(owner);
+            names.add(type.getSimpleName());
+            priorities.add(mod.getPriorities());
+        }
+        for (int index : ModOrder.of(names, priorities)) {
+            owner = owners.get(index);
+            Block[] blocks = Block.BY_ID.clone();
+            Item[] items = Item.BY_ID.clone();
+            built.get(index).load();
+            LOADED.add(built.get(index));
+            recordAdded(blocks, items);
+        }
+    }
+
+    /** Records what the mod being started added since {@code blocks} and {@code items} were the game's tables. */
+    private static void recordAdded(Block[] blocks, Item[] items) {
+        for (int id = 0; id < Block.BY_ID.length; id++) {
+            if (Block.BY_ID[id] != null && blocks[id] == null) {
+                registries.register(Registries.Kind.BLOCK, owner, Block.BY_ID[id].getClass().getName(), id,
+                        Block.BY_ID[id]);
+                lazuli.loader.adapter.bridge125.api.era.RandomTicks.era125(Block.BY_ID[id]);
+                record("block " + id, owner);
             }
-            for (int id = 0; id < Item.BY_ID.length; id++) { // the mod's items, its blocks' own too
-                if (Item.BY_ID[id] != null && Item.BY_ID[id] != items[id]) {
-                    lazuli.loader.adapter.bridge125.api.era.ItemProbes.era125(Item.BY_ID[id]);
-                }
+        }
+        for (int id = 0; id < Item.BY_ID.length; id++) { // the mod's items, its blocks' own too
+            if (Item.BY_ID[id] != null && Item.BY_ID[id] != items[id]) {
+                lazuli.loader.adapter.bridge125.api.era.ItemProbes.era125(Item.BY_ID[id]);
             }
-            for (int id = Block.BY_ID.length; id < Item.BY_ID.length; id++) {
-                if (Item.BY_ID[id] != null && items[id] == null) {
-                    registries.register(Registries.Kind.ITEM, owner, Item.BY_ID[id].getClass().getName(), id,
-                            Item.BY_ID[id]);
-                    record("item " + id, owner);
-                }
+        }
+        for (int id = Block.BY_ID.length; id < Item.BY_ID.length; id++) {
+            if (Item.BY_ID[id] != null && items[id] == null) {
+                registries.register(Registries.Kind.ITEM, owner, Item.BY_ID[id].getClass().getName(), id,
+                        Item.BY_ID[id]);
+                record("item " + id, owner);
             }
         }
     }
