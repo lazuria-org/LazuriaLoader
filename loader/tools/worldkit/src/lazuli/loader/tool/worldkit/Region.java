@@ -18,8 +18,9 @@ import java.util.zip.Inflater;
 /**
  * Read-only block access to a saved Beta world (McRegion files in {@code region/}), outside the game:
  * block ids (with the wide-id {@code UpperBlocks} byte when the save has one), metadata, and the block
- * entities, parsed from NBT into maps, lists, boxed numbers and byte buffers (which compare by content).
- * A chunk that is not saved reads as air with no block entities.
+ * entities, parsed from NBT into maps, lists, boxed numbers, int and long arrays and byte buffers (which compare
+ * by content). A chunk StationAPI saved flattened reads the same ({@link Flattened}). A chunk that is not saved
+ * reads as air with no block entities.
  */
 public final class Region {
     private final Path dir;
@@ -27,6 +28,11 @@ public final class Region {
 
     public Region(Path world) {
         this.dir = world.resolve("region");
+    }
+
+    /** The number of an item a flattened save names by its name ({@code minecraft:coal}, {@link Flattened#item}). */
+    public int item(String name) {
+        return Flattened.item(name);
     }
 
     private static final class Chunk {
@@ -127,6 +133,12 @@ public final class Region {
         c.blocks = bytes(level.get("Blocks"));
         c.upper = bytes(level.get("UpperBlocks"));
         c.data = bytes(level.get("Data"));
+        if (level.get(Flattened.SECTIONS) instanceof List) {
+            c.blocks = new byte[32768];
+            c.upper = new byte[32768];
+            c.data = new byte[16384];
+            Flattened.read((List<Object>) level.get(Flattened.SECTIONS), c.blocks, c.upper, c.data);
+        }
         if (level.get("Entities") instanceof List) {
             c.entities = (List<Object>) level.get("Entities");
         }
@@ -151,7 +163,7 @@ public final class Region {
     }
 
     /** One NBT payload of type {@code type}. */
-    private static Object tag(ByteBuffer in, int type) {
+    static Object tag(ByteBuffer in, int type) {
         switch (type) {
             case 1:
                 return in.get();
@@ -189,6 +201,18 @@ public final class Region {
                     map.put(new String(name, StandardCharsets.UTF_8), tag(in, t));
                 }
                 return map;
+            case 11:
+                int[] ints = new int[in.getInt()];
+                for (int i = 0; i < ints.length; i++) {
+                    ints[i] = in.getInt();
+                }
+                return ints;
+            case 12:
+                long[] longs = new long[in.getInt()];
+                for (int i = 0; i < longs.length; i++) {
+                    longs[i] = in.getLong();
+                }
+                return longs;
             default:
                 throw new IllegalStateException("unknown NBT tag " + type);
         }

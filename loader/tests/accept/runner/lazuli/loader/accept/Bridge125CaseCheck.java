@@ -151,6 +151,14 @@ final class Bridge125CaseCheck {
             Method block = type.getMethod("block", int.class, int.class, int.class);
             Method meta = type.getMethod("meta", int.class, int.class, int.class);
             Method tile = type.getMethod("tile", int.class, int.class, int.class);
+            Method item = type.getMethod("item", String.class);
+            numbers = name -> {
+                try {
+                    return (Integer) item.invoke(region, name);
+                } catch (ReflectiveOperationException error) {
+                    throw new IllegalStateException(error);
+                }
+            };
             for (int dx = box[0]; dx <= box[3]; dx++) {
                 for (int dy = Math.max(0, box[1]); dy <= box[4]; dy++) { // below 0: the host's own ground
                     for (int dz = box[2]; dz <= box[5]; dz++) {
@@ -197,13 +205,21 @@ final class Bridge125CaseCheck {
         return bytes == null || y < 0 || y > 127 ? 0 : bytes[(x & 15) << 11 | (z & 15) << 7 | y] & 0xff;
     }
 
-    /** Each item stack in a saved compound, at any depth, counted by the original's name for it. */
+    /** The number of an item a flattened save names, from the host's world ({@code Region.item}). */
+    private java.util.function.ToIntFunction<String> numbers = name -> -1;
+
+    /**
+     * Each item stack in a saved compound, at any depth, counted by the original's name for it. StationAPI saves a
+     * stack's item by name ({@code stationapi:id}), whose number the world's table holds.
+     */
     private void stacks(Object value, Map<String, Integer> held) {
         if (value instanceof Map<?, ?> compound) {
-            if (compound.get("id") instanceof Number id && compound.get("Count") instanceof Number count
+            Object named = compound.get("id") != null ? compound.get("id") : compound.get("stationapi:id");
+            Object id = named instanceof String name ? Integer.valueOf(numbers.applyAsInt(name)) : named;
+            if (id instanceof Number number && compound.get("Count") instanceof Number count
                     && compound.get("Damage") instanceof Number damage) {
-                String key = "item " + id.intValue() + ":" + damage.intValue();
-                held.merge(names.getOrDefault(key, "#" + id + ":" + damage), count.intValue(), Integer::sum);
+                String key = "item " + number.intValue() + ":" + damage.intValue();
+                held.merge(names.getOrDefault(key, "#" + named + ":" + damage), count.intValue(), Integer::sum);
                 return;
             }
             compound.values().forEach(v -> stacks(v, held));

@@ -51,7 +51,8 @@ public final class RunTests {
             Class.forName("lazuli.loader.modpatch.GridPatchTests"),
             Class.forName("lazuli.loader.modpatch.ModPatchTests"),
             Class.forName("lazuli.loader.tool.worldkit.ClassOwnersTests"),
-            Class.forName("lazuli.loader.tool.worldkit.StorageTests")};
+            Class.forName("lazuli.loader.tool.worldkit.StorageTests"),
+            Class.forName("lazuli.loader.tool.worldkit.FlattenedTests")};
         List<String> failures = new ArrayList<>();
         int passed = 0;
         for (Class<?> suite : suites) {

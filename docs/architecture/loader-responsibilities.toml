@@ -651,6 +651,7 @@ files = [
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Watch.java",
     "loader/tools/worldkit/game/lazuli/loader/tool/worldkit/game/WorldKit.java",
     "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/ClassOwners.java",
+    "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/Flattened.java",
     "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/Json.java",
     "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/LayoutCheck.java",
     "loader/tools/worldkit/src/lazuli/loader/tool/worldkit/Node.java",
@@ -800,6 +801,7 @@ files = [
     "loader/tests/src/lazuli/loader/tests/SameModWorldTests.java",
     "loader/tests/src/lazuli/loader/tests/StandInTests.java",
     "loader/tests/src/lazuli/loader/tool/worldkit/ClassOwnersTests.java",
+    "loader/tests/src/lazuli/loader/tool/worldkit/FlattenedTests.java",
     "loader/tests/src/lazuli/loader/tool/worldkit/StorageTests.java",
 ]
 
