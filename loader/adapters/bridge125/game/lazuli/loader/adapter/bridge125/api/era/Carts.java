@@ -239,17 +239,33 @@ public final class Carts {
     /** 1.2.5's protected {@code cartItems}: Beta's minecart keeps its inventory private, read here. */
     public static synchronized ItemStack[] inventory(MinecartEntity cart) {
         try {
-            if (slots == null) {
-                for (java.lang.reflect.Field field : MinecartEntity.class.getDeclaredFields()) {
-                    if (field.getType() == ItemStack[].class) {
-                        field.setAccessible(true);
-                        slots = field;
-                    }
-                }
-            }
-            return (ItemStack[]) slots.get(cart);
+            return (ItemStack[]) slots().get(cart);
         } catch (IllegalAccessException error) {
             throw new IllegalStateException("1.2.5 bridge: the minecart's inventory", error);
         }
+    }
+
+    /**
+     * A mod cart's own {@code cartItems = new ItemStack[size]} (Railcraft's tunnel bore keeps 25 slots): Beta's
+     * private inventory takes the array. Before, placing a bore stopped on the missing write.
+     */
+    public static synchronized void inventory(MinecartEntity cart, ItemStack[] items) {
+        try {
+            slots().set(cart, items);
+        } catch (IllegalAccessException error) {
+            throw new IllegalStateException("1.2.5 bridge: the minecart's inventory", error);
+        }
+    }
+
+    private static java.lang.reflect.Field slots() {
+        if (slots == null) {
+            for (java.lang.reflect.Field field : MinecartEntity.class.getDeclaredFields()) {
+                if (field.getType() == ItemStack[].class) {
+                    field.setAccessible(true);
+                    slots = field;
+                }
+            }
+        }
+        return slots;
     }
 }

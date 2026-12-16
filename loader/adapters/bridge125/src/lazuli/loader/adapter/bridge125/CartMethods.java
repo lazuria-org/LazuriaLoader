@@ -30,6 +30,8 @@ final class CartMethods {
     private final String cart;
     private final int site;
     private final boolean tick;
+    /** The save ({@code writeCustomNbt}), not the load. */
+    private final boolean write;
 
     CartMethods(CartSites names, MethodNode method, String key) {
         this.names = names;
@@ -37,6 +39,7 @@ final class CartMethods {
         this.cart = names.cart();
         String entity = "L" + U + "C_42232651;";
         tick = key.equals(names.entityMethod("m_24884718", "()V"));
+        write = key.equals(names.entityMethod("m_61937125", "(L" + U + "C_74087615;)V"));
         if (tick) {
             site = 0;
         } else if (key.equals(names.entityMethod("m_18370723", "(L" + U + "C_40996800;)Z"))) {
@@ -88,6 +91,15 @@ final class CartMethods {
                 box2.add(site == 4 ? events("box", "(" + box + c + "L" + names.runtime("C_42232651") + ";)" + box)
                         : events("bounds", "(" + box + c + ")" + box));
                 method.instructions.insertBefore(insn, box2);
+            } else if (insn.getOpcode() == Opcodes.RETURN && site == 6) { // a powered cart's items too (Forge)
+                InsnList items = new InsnList();
+                items.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                items.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                String size = names.member("C_43616774", "m_54518913", "()I");
+                items.add(new LdcInsnNode(size.substring(0, size.indexOf('('))));
+                items.add(new InsnNode(write ? Opcodes.ICONST_1 : Opcodes.ICONST_0));
+                items.add(events("poweredItems", "(" + c + "L" + names.runtime("C_74087615") + ";Ljava/lang/String;Z)V"));
+                method.instructions.insertBefore(insn, items);
             } else if (insn instanceof FieldInsnNode && site >= 0 && site != 4 && site != 5) {
                 kind((FieldInsnNode) insn);
             } else if (insn instanceof MethodInsnNode) {

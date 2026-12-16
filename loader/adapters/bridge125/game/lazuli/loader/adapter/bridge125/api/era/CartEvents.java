@@ -10,6 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -80,6 +81,41 @@ public final class CartEvents {
             return false;
         });
         return Carts.isPoweredCart(cart) ? 2 : own && cart.getSize() > 0 ? 1 : 0;
+    }
+
+    /**
+     * The end of Beta's cart save or load: a mod cart that is powered and has an inventory of its own size (Railcraft's
+     * tunnel bore) keeps its items too, as Forge 1.2.5 saves both, where Beta's cart saves its fuel or its items.
+     * Before, a bore's head, fuel, ballast and track were lost on each save.
+     */
+    public static void poweredItems(MinecartEntity cart, net.minecraft.nbt.NbtCompound nbt, String size,
+            boolean write) {
+        if (Carts.beta(cart) || saved(cart, size) != 2 || !OWN_SIZE.getOrDefault(cart.getClass(), false)
+                || cart.getSize() <= 0) {
+            return;
+        }
+        ItemStack[] items = Carts.inventory(cart);
+        if (write) {
+            net.minecraft.nbt.NbtList list = new net.minecraft.nbt.NbtList();
+            for (int slot = 0; slot < items.length; slot++) {
+                if (items[slot] != null) {
+                    net.minecraft.nbt.NbtCompound stack = new net.minecraft.nbt.NbtCompound();
+                    stack.putByte("Slot", (byte) slot);
+                    items[slot].writeNbt(stack);
+                    list.addElement(stack);
+                }
+            }
+            nbt.put("Items", list);
+            return;
+        }
+        net.minecraft.nbt.NbtList list = nbt.getList("Items");
+        for (int i = 0; i < list.size(); i++) {
+            net.minecraft.nbt.NbtCompound stack = (net.minecraft.nbt.NbtCompound) list.get(i);
+            int slot = stack.getByte("Slot") & 255;
+            if (slot < items.length) {
+                items[slot] = new ItemStack(stack);
+            }
+        }
     }
 
     /** Beta's on-rail test, with Forge's {@code canUseRail()}. */
