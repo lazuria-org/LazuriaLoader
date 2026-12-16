@@ -158,7 +158,8 @@ final class ProofScript {
     /**
      * The open menu's slot that shows slot {@code index} of the player's inventory, or of the menu's other one: of
      * the slots showing that place, the one of the largest inventory, as a crafting result's own inventory, of one
-     * stack, counts from 0 too (a rolling machine's grid is what the block holds).
+     * stack, counts from 0 too (a rolling machine's grid is what the block holds). A block's slots are the ones the
+     * menu lists before the player's: what a mod appends after them to every menu (a backpack's) is not the block's.
      */
     private static int at(ClientPlayerEntity p, boolean player, int index) {
         if (!player && p.menu == p.playerMenu) {
@@ -166,9 +167,14 @@ final class ProofScript {
         }
         int found = -1;
         int size = -1;
+        boolean passedPlayers = false;
         for (int slot = 0; slot < p.menu.slots.size(); slot++) {
             net.minecraft.inventory.slot.InventorySlot s = p.menu.getSlot(slot);
             net.minecraft.inventory.Inventory shown = inventory(s);
+            passedPlayers |= shown == p.inventory;
+            if (!player && passedPlayers) {
+                break;
+            }
             if ((shown == p.inventory) == player && shows(s, shown, index) && shown.getSize() > size) {
                 found = slot;
                 size = shown.getSize();
