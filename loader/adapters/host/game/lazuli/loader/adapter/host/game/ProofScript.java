@@ -168,21 +168,28 @@ final class ProofScript {
                 + " inventory in " + p.menu.getClass().getName());
     }
 
-    /** Whether a slot shows that slot of that inventory: the slot's own test, which has no shared name to call. */
+    /**
+     * Whether a slot shows that slot of that inventory: its place in it, the int field the game keeps private (the
+     * first one declared, should a widened game show it public; the menu's index and the slot's x and y follow).
+     */
     private static boolean shows(net.minecraft.inventory.slot.InventorySlot slot, net.minecraft.inventory.Inventory of,
             int index) {
-        for (java.lang.reflect.Method method : net.minecraft.inventory.slot.InventorySlot.class.getDeclaredMethods()) {
-            Class<?>[] p = method.getParameterTypes();
-            if (p.length == 2 && p[0] == net.minecraft.inventory.Inventory.class && p[1] == int.class
-                    && method.getReturnType() == boolean.class) {
-                try {
-                    return (Boolean) method.invoke(slot, of, index);
-                } catch (ReflectiveOperationException error) {
-                    throw new IllegalStateException(error);
-                }
+        java.lang.reflect.Field place = null;
+        for (java.lang.reflect.Field field : net.minecraft.inventory.slot.InventorySlot.class.getDeclaredFields()) {
+            if (field.getType() == int.class && (place == null
+                    || !java.lang.reflect.Modifier.isPublic(field.getModifiers()))) {
+                place = place == null || java.lang.reflect.Modifier.isPublic(place.getModifiers()) ? field : place;
             }
         }
-        throw new IllegalStateException("a slot with no test of its place");
+        if (place == null) {
+            throw new IllegalStateException("a slot with no place");
+        }
+        try {
+            place.setAccessible(true);
+            return inventory(slot) == of && place.getInt(slot) == index;
+        } catch (IllegalAccessException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     /** The inventory a slot shows: its one field of that type, which the game keeps private. */
