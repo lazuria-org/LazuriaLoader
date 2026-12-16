@@ -1,10 +1,11 @@
-about an integration chain: Railcraft's rolling machine holds a rail pattern of iron ingots and refills it from a chest beside it, and a redstone-engine-driven BuildCraft wooden pipe pulls the rolled rails out through a cobblestone pipe into a chest
+about an integration chain: Railcraft's rolling machine holds a rail pattern of iron ingots and refills it from a chest beside it, and a redstone-engine-driven BuildCraft wooden pipe pulls the rolled rails out through a cobblestone pipe into a chest; the engine's lever goes off at 600, so the end holds still for a host
 mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
 biome Forest
 ticks 1600
 sample 50
 box -1 0 -1 3 1 1
 tolerate ^B (-1|3),0,0$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+tolerate ^B 0,0,1 # a player's lever on the ground faces one of two ways at random
 @0 set 0 0 0 4094 8
 @0 set -1 0 0 54 0
 @0 set 3 0 0 54 0
@@ -19,4 +20,6 @@ tolerate ^B (-1|3),0,0$ # 1.2.5's chest keeps its facing in its metadata, Beta's
 @4 use 1 -1 0 1 4306
 @5 use 2 -1 0 1 4307
 @8 use 1 -1 1 1 161:0
-@10 set 0 0 1 76 5
+@10 set 0 0 1 69 5
+@11 use 0 0 1 1 -
+@600 use 0 0 1 1 -
