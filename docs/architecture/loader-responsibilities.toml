@@ -726,6 +726,7 @@ files = [
     "loader/tests/accept/runner/lazuli/loader/accept/Oracle125.java",
     "loader/tests/accept/runner/lazuli/loader/accept/OracleBase.java",
     "loader/tests/accept/runner/lazuli/loader/accept/OracleInputs.java",
+    "loader/tests/accept/runner/lazuli/loader/accept/PackNames.java",
     "loader/tests/accept/runner/lazuli/loader/accept/Peer.java",
     "loader/tests/accept/runner/lazuli/loader/accept/PlayerFile.java",
     "loader/tests/accept/runner/lazuli/loader/accept/TraceCompare.java",

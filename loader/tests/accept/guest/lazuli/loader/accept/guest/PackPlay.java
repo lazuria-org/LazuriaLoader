@@ -157,6 +157,7 @@ final class PackPlay {
         Object registry = null;
         Method of = null;
         List<String> out = new ArrayList<>(lines.size());
+        java.util.Set<String> named = new java.util.TreeSet<>();
         boolean changed = false;
         Method asked = bridgeIds("before");
         for (String line : lines) {
@@ -184,6 +185,9 @@ final class PackPlay {
                 int dmg = Integer.parseInt(typed.replaceAll("\\D+$", ""));
                 String name = item instanceof Item ? itemName.apply(((Item) item).id, dmg) : "?" + m.group(3);
                 out.add(prefix + "id=\"" + name + "\"");
+                if (item instanceof Item) {
+                    named.add("item " + ((Item) item).id + ":" + dmg + " " + name);
+                }
                 changed = true;
             } catch (ReflectiveOperationException | LinkageError error) {
                 out.add(line);
@@ -191,6 +195,11 @@ final class PackPlay {
         }
         if (changed) {
             Files.write(file, out, StandardCharsets.UTF_8);
+        }
+        Path ids = Paths.get(trace + ".ids");
+        if (!named.isEmpty() && Files.exists(ids)) { // the numbers behind the names written here, as the trace's own
+            named.addAll(Files.readAllLines(ids, StandardCharsets.UTF_8));
+            Files.write(ids, named, StandardCharsets.UTF_8);
         }
     }
 }

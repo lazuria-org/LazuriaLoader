@@ -57,11 +57,17 @@ final class TraceCompare {
             }
         }
         Set<String> named = pack ? named(this.oracle) : Set.of();
+        PackNames names = pack ? new PackNames(oracle.resolveSibling(oracle.getFileName() + ".ids"),
+                bridge.resolveSibling(bridge.getFileName() + ".ids")) : null;
         for (Integer tick : union(this.oracle.keySet(), this.bridge.keySet())) {
             Map<String, String> a = this.oracle.getOrDefault(tick, Map.of());
-            Map<String, String> c = this.bridge.getOrDefault(tick, Map.of());
+            Map<String, String> c = new TreeMap<>(this.bridge.getOrDefault(tick, Map.of()));
+            if (names != null) {
+                c.replaceAll((key, value) -> names.asOriginal(value));
+            }
             for (String key : union(a.keySet(), c.keySet())) {
                 if (random.contains(key) || tolerated(key) || DROPPED.matcher(key).find() || era(a.get(key), c.get(key))
+                        || origin(key, a.get(key), c.get(key))
                         || String.valueOf(a.get(key)).equals(String.valueOf(c.get(key)))) {
                     continue;
                 }
@@ -136,6 +142,22 @@ final class TraceCompare {
         return original != null && bridge != null && (original.startsWith("tile.chest:") && bridge.startsWith(
                 "tile.chest:") || still(original).equals(still(bridge)));
     }
+
+    /**
+     * A place a block entity saves as 0 in the original and as the origin's own in the bridge: the trace writes a raw
+     * 0 as a mod's "no place set" (0i), so where the original's origin stands at 0 on that axis its machine's own
+     * place (Forestry's farm templates) reads 0i while the bridge's, elsewhere, reads ~0i. The same place.
+     */
+    private static boolean origin(String key, String original, String bridge) {
+        String last = key.substring(key.lastIndexOf('/') + 1);
+        int space = last.lastIndexOf(' ');
+        return "0i".equals(original) && "~0i".equals(bridge)
+                && PLACE.matcher(space < 0 ? last : last.substring(space + 1)).matches();
+    }
+
+    /** A key naming a place on an axis, as the trace's save data writer reads it ({@code Nbt.axis}). */
+    private static final Pattern PLACE = Pattern.compile(
+            "([xyz])(?:Min|Max|Coord)?|target([XYZ])|([XYZ])Position|(?:head)?Pos([XYZ])");
 
     private static String still(String block) {
         return block.replaceFirst("^(tile\\.\\w+)Moving:", "$1Still:");
