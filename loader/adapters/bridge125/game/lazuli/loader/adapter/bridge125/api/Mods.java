@@ -105,4 +105,13 @@ public final class Mods {
             mod.modsLoaded();
         }
     }
+
+    /** FML's {@code fuelLookup}: the largest burn time the loaded mods' {@code addFuel} give a stack, 0 for none. */
+    public static int fuel(int id, int damage) {
+        int most = 0;
+        for (BaseMod mod : LOADED) {
+            most = Math.max(most, mod.addFuel(id, damage));
+        }
+        return most;
+    }
 }

@@ -162,14 +162,12 @@ public final class ModLoader {
         return lazuli.loader.adapter.bridge125.api.era.Models.full3d(type);
     }
 
-    /** The first loaded mod's nonzero {@code addFuel} answer, else 0. */
+    /**
+     * Always 0: Forge 1.2.5's ModLoader (FML's) answers no burn time here, whatever the mods' {@code addFuel} say,
+     * so a mod asking it (BuildCraft's stirling engine) burns no mod's fuel, Railcraft's coke among them. The
+     * furnace asks the mods through FML's fuel lookup ({@link Mods#fuel}).
+     */
     public static int addAllFuel(int id, int damage) {
-        for (BaseMod mod : Mods.LOADED) {
-            int time = mod.addFuel(id, damage);
-            if (time != 0) {
-                return time;
-            }
-        }
         return 0;
     }
 

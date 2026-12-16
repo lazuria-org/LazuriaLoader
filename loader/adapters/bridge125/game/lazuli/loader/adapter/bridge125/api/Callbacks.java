@@ -116,7 +116,7 @@ public final class Callbacks {
 
     /**
      * {@code item.fuel}: for an item the furnace does not burn, the first Forge fuel handler's burn time
-     * above 0, else the first mod's nonzero {@code addFuel}, as Forge's furnace asks them.
+     * above 0, else the mods' largest {@code addFuel} ({@link Mods#fuel}), as Forge's furnace asks them.
      */
     public static Integer fuel(Object item, int burnTime) {
         ItemStack stack = (ItemStack) item;
@@ -127,13 +127,8 @@ public final class Callbacks {
         if (handled > 0) {
             return handled;
         }
-        for (BaseMod mod : Mods.LOADED) {
-            int time = mod.addFuel(stack.id, stack.getDamage());
-            if (time != 0) {
-                return time;
-            }
-        }
-        return null;
+        int time = Mods.fuel(stack.id, stack.getDamage());
+        return time != 0 ? (Integer) time : null;
     }
 
     /**

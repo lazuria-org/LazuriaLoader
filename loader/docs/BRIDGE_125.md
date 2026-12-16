@@ -83,7 +83,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | --- | --- |
 | `BaseMod.load()`, `getVersion()`, `modsLoaded()`, `getName()`, `getPriorities()` | called as ModLoader 1.2.5 calls them |
 | `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per game tick while a world is open; `false` ends the hook |
-| `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, the first mod's nonzero answer (site `item.fuel`) |
+| `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, a Forge fuel handler's time above 0, else the mods' largest answer, as FML's `fuelLookup` (site `item.fuel`, `Mods.fuel`) |
 | `BaseMod.takenFromFurnace(player, stack)` | each mod, from the furnace's output slot (site `item.smelted`) |
 | `BaseMod.generateSurface(world, random, x, z)`, `generateNether(...)` | each mod, once Beta populated a chunk of the overworld or the nether in single player or on a Lazuli host (site `worldgen.local-populate`), at the chunk's first block, with one random of the world seed and the chunk |
 | `BaseMod.onItemPickup(player, stack)` | each mod, once Beta's pickup of an item off the ground went through, before the player's pickup animation (`HandlerSites`) |
@@ -97,7 +97,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `ModLoader.registerTileEntity(type, id)`, `(type, id, renderer)`, `registerEntityID(type, name, id)` | the registry facade, which registers them in the game; the renderer joins the game's TileEntity renderers |
 | `ModLoader.getMinecraftInstance()`, `openGUI(player, screen)`, `throwException(...)` | the client, its screen, the mod's error |
 | `ModLoader.getLogger()`, `getLoadedMods()`, `isModLoaded(String)` | as in ModLoader 1.2.5 |
-| `ModLoader.addAllFuel(id, damage)`, `takenFromCrafting(player, stack, grid)` | the first mod's nonzero `addFuel`; each mod's `takenFromCrafting` (Beta's crafting slot does not call it, so a mod overriding the callback is still refused) |
+| `ModLoader.addAllFuel(id, damage)`, `takenFromCrafting(player, stack, grid)` | 0, as Forge 1.2.5's ModLoader (FML's) answers, so BuildCraft's stirling engine burns no mod's fuel (Railcraft's coke); each mod's `takenFromCrafting` (Beta's crafting slot does not call it, so a mod overriding the callback is still refused) |
 | `ModLoader.loadImage(textures, path)` | the image of the selected texture pack; a missing one stops the mod |
 | `BaseMod.addRenderer(map)` | once, before `modsLoaded()`: the renderers join the game's entity renderers, each told of the dispatcher |
 | `ModTextureStatic(sprite, atlas, image)`, `(sprite, size, atlas, image)` | a Beta dynamic texture drawing the image, scaled to a 16 by 16 sprite, into the terrain (0) or item (1) sheet, or the file the subclass binds; anaglyph colours as Beta's |

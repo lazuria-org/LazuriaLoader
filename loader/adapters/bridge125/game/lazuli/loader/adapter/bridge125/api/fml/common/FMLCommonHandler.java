@@ -97,9 +97,9 @@ public class FMLCommonHandler {
         return mine;
     }
 
-    /** The burn time the mods' {@code addFuel} give a stack, the first nonzero one. */
+    /** The largest burn time the mods' {@code addFuel} give a stack. */
     public int fuelLookup(int id, int damage) {
-        return lazuli.loader.adapter.bridge125.api.ModLoader.addAllFuel(id, damage);
+        return lazuli.loader.adapter.bridge125.api.Mods.fuel(id, damage);
     }
 
     /** Names a block, an item or a stack in a language: Beta has en_US only, so only that one is kept. */
