@@ -1,0 +1,29 @@
+about Railcraft tracks under a pushed minecart: a powered reinforced booster, a junction crossed by a rail line, and a detector beside the track feeding redstone dust: the cart's run and the blocks
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+pad 16
+ticks 300
+sample 5
+box -1 0 -2 14 1 2
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 3 0 0 66 1
+@0 set 4 0 0 66 1
+@0 set 5 0 0 66 1
+@0 set 7 0 0 66 1
+@0 set 8 0 0 66 1
+@0 set 9 0 0 66 1
+@0 set 10 0 0 66 1
+@0 set 11 0 0 66 1
+@0 set 12 0 0 66 1
+@0 set 13 0 0 66 1
+@0 set 6 0 -1 66 0
+@0 set 6 0 1 66 0
+@1 set 2 0 1 76 5
+@1 set 9 0 1 4095 1
+@1 set 9 0 2 55 0
+@2 tp 0.5 0 -3.5 0 30
+@3 use 2 -1 0 1 4093:25
+@4 use 6 -1 0 1 4093:6
+@8 use 0 0 0 1 328
+@12 push 0.5 0 0.5 0.2 0 0

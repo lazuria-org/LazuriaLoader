@@ -1,0 +1,17 @@
+about a Railcraft work cart (a crafting table on rails): right-clicked it opens its crafting grid, two planks laid in it make four sticks taken from its result slot: the menu, the cursor and the cart
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 60
+sample 2
+box -1 0 -1 2 1 1
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@2 tp 1.5 0 -1.5 0 30
+@4 use 0 0 0 1 7268
+@10 interact 0.5 0.3 0.5 -
+@14 cursor 5*2
+@16 click 1 1 0
+@17 click 4 1 0
+@18 cursor -
+@20 click 0 0 0
+@30 close

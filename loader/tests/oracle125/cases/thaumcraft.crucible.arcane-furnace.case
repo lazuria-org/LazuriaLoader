@@ -1,0 +1,15 @@
+about Thaumcraft's crucible heated by an arcane furnace below it: the furnace burns coal and smelts cobblestone, the crucible melts the items thrown in (Forestry apples, Railcraft coke, BuildCraft wooden gears, sticks) into vis faster: both block entities over time
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1200
+sample 20
+box -1 -1 -1 1 2 1
+@0 set 0 0 0 242 4
+@1 set 0 1 0 242 0
+@2 tp 0.5 0 -5.5 0 30
+@4 put 0 0 0 18 263*4
+@4 put 0 0 0 9 4*16
+@40 drop 0.5 2.2 0.5 260*4
+@140 drop 0.5 2.2 0.5 7271*2
+@240 drop 0.5 2.2 0.5 4056*2
+@340 drop 0.5 2.2 0.5 280*8

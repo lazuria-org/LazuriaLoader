@@ -1,0 +1,14 @@
+about an integration chain in Thaumcraft: a crucible melts apples and coal into vis, a vis conduit carries it to an infuser holding a vis crystal and an iron ingot, which infuses them: the three block entities over time
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 2400
+sample 50
+box -1 0 -1 3 1 1
+@0 set 0 0 0 242 0
+@0 set 1 0 0 243 0
+@0 set 2 0 0 244 1
+@2 tp 1.5 0 -4.5 0 30
+@4 put 2 0 0 2 2656
+@4 put 2 0 0 3 265
+@20 drop 0.5 1.2 0.5 260*16
+@200 drop 0.5 1.2 0.5 263*16

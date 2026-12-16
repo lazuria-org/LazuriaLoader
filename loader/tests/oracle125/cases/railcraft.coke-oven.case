@@ -1,0 +1,39 @@
+about Railcraft's coke oven: 26 coke oven bricks around an air core form it, coal put in bakes into coal coke and creosote oil, which fills an empty bucket: its inventory, tank and cook time
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 6600
+sample 200
+pad 8
+tolerate ^T [-0-9,]+ cookTime$ # Railcraft's ovens step their cooking when their own tick count, started at an unseeded random number (GeneralTools), is a multiple of 50: the step's phase is random in the original
+box -2 0 -2 2 3 2
+@0 set -1 0 -1 4094 7
+@0 set -1 0 0 4094 7
+@0 set -1 0 1 4094 7
+@0 set 0 0 -1 4094 7
+@0 set 0 0 0 4094 7
+@0 set 0 0 1 4094 7
+@0 set 1 0 -1 4094 7
+@0 set 1 0 0 4094 7
+@0 set 1 0 1 4094 7
+@0 set -1 1 -1 4094 7
+@0 set -1 1 0 4094 7
+@0 set -1 1 1 4094 7
+@0 set 0 1 -1 4094 7
+@0 set 0 1 1 4094 7
+@0 set 1 1 -1 4094 7
+@0 set 1 1 0 4094 7
+@0 set 1 1 1 4094 7
+@0 set -1 2 -1 4094 7
+@0 set -1 2 0 4094 7
+@0 set -1 2 1 4094 7
+@0 set 0 2 -1 4094 7
+@0 set 0 2 0 4094 7
+@0 set 0 2 1 4094 7
+@0 set 1 2 -1 4094 7
+@0 set 1 2 0 4094 7
+@0 set 1 2 1 4094 7
+@2 tp 0.5 0 -3.5 0 20
+# the coal goes in at 120: each coke is done in the 50 ticks the oven's random phase leaves open (from 3070, 6070),
+# between two samples
+@120 put 0 1 -1 0 263*2
+@120 put 0 1 -1 3 325
