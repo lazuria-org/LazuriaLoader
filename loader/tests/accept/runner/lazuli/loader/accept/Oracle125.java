@@ -106,17 +106,23 @@ public final class Oracle125 {
         boolean reuse = System.getenv("ORACLE125_RECOMPARE") != null && bridgeKey.equals(ledger.entry.getProperty(
                 "bridgeKey")) && Files.exists(kept); // the comparison changed, not what played: compare the kept trace
         Path bridgeTrace = reuse ? kept : bridge(in, fixtures, oracle, caseFile, mods, traces, pack);
-        TraceCompare compare = new TraceCompare(traces.resolve("a.txt"), traces.resolve("b.txt"), bridgeTrace, caseFile);
+        boolean inPack = !pack.tag.isEmpty();
+        TraceCompare compare = new TraceCompare(traces.resolve("a.txt"), traces.resolve("b.txt"), bridgeTrace, caseFile,
+                inPack);
         String verdict = compare.matches() ? "MATCH" : "DIVERGED";
         if (!compare.matches()) {
             Path again = bridge(in, fixtures, oracle, caseFile, mods, traces, pack);
-            TraceCompare second = new TraceCompare(traces.resolve("a.txt"), traces.resolve("b.txt"), again, caseFile);
+            TraceCompare second = new TraceCompare(traces.resolve("a.txt"), traces.resolve("b.txt"), again, caseFile,
+                    inPack);
             verdict = second.matches() ? "FLAKY" : verdict;
         }
         ledger.record(oracleKey, bridgeKey, verdict, compare);
         System.out.println("oracle125: " + pack.name(name) + " " + verdict + (compare.random.isEmpty() ? ""
                 : " (" + compare.random.size() + " facts random in the original)"));
         compare.differences.forEach(d -> System.out.println("  " + d));
+        if (!compare.extras.isEmpty()) {
+            System.out.println("  the pack's own data, not compared: " + String.join(", ", compare.extras));
+        }
         return verdict;
     }
 

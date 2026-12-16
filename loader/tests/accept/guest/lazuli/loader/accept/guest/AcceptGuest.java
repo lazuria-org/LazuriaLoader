@@ -104,6 +104,7 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
 
     /** The oracle case {@code accept.scenario} this client plays, once it has been in its world 40 ticks. */
     private lazuli.loader.accept.guest.scenario.Scenario scenario;
+    private lazuli.loader.accept.guest.scenario.NamedGame named;
 
     /**
      * One tick of the oracle case {@code accept.scenario}, trace to {@code accept.trace}: the same driver the
@@ -112,15 +113,19 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
      */
     private void scenario() {
         if (inWorld < 40) {
+            PackPlay.closeNotice(this); // the world runs while the case waits: a mod's first-tick gift comes now
             return;
         }
         try {
             if (scenario == null) {
-                scenario = new lazuli.loader.accept.guest.scenario.Scenario(
-                        new lazuli.loader.accept.guest.scenario.NamedGame(this), System.getProperty("accept.scenario"),
+                named = new lazuli.loader.accept.guest.scenario.NamedGame(this);
+                PackPlay.emptyInventory(this);
+                scenario = new lazuli.loader.accept.guest.scenario.Scenario(named, PackPlay.translate(
+                        System.getProperty("accept.scenario"), System.getProperty("accept.trace")),
                         System.getProperty("accept.trace"));
             }
             if (scenario.tick()) {
+                PackPlay.traced(System.getProperty("accept.trace"), named::itemName);
                 OUT.println("GUEST done " + inWorld);
                 OUT.flush();
                 Runtime.getRuntime().halt(0);

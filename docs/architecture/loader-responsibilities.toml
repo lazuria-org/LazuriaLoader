@@ -694,6 +694,7 @@ files = [
     "loader/tests/accept/forge/mod_LzForge.java",
     "loader/tests/accept/guest/lazuli/loader/accept/guest/AcceptGuest.java",
     "loader/tests/accept/guest/lazuli/loader/accept/guest/GuestBoot.java",
+    "loader/tests/accept/guest/lazuli/loader/accept/guest/PackPlay.java",
     "loader/tests/accept/guest/lazuli/loader/accept/guest/scenario/Game.java",
     "loader/tests/accept/guest/lazuli/loader/accept/guest/scenario/NamedEntities.java",
     "loader/tests/accept/guest/lazuli/loader/accept/guest/scenario/NamedGame.java",

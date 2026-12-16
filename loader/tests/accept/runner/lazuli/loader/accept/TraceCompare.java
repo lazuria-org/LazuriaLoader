@@ -26,10 +26,17 @@ final class TraceCompare {
     private final Map<Integer, Map<String, String>> bridge;
     private final List<Pattern> tolerated = new ArrayList<>();
     final Set<String> random = new TreeSet<>();
+    /** In a pack: the bridge's facts that only other mods of the pack write (see {@link #extra}). */
+    final Set<String> extras = new TreeSet<>();
     final List<String> differences = new ArrayList<>();
     int firstTick = -1;
 
     TraceCompare(Path oracle, Path again, Path bridge, Path caseFile) throws IOException {
+        this(oracle, again, bridge, caseFile, false);
+    }
+
+    /** {@code pack}: the bridge played in a whole pack, whose other mods may add their own save data. */
+    TraceCompare(Path oracle, Path again, Path bridge, Path caseFile, boolean pack) throws IOException {
         this.oracle = read(oracle);
         this.again = read(again);
         this.bridge = read(bridge);
@@ -49,6 +56,7 @@ final class TraceCompare {
                 }
             }
         }
+        Set<String> named = pack ? named(this.oracle) : Set.of();
         for (Integer tick : union(this.oracle.keySet(), this.bridge.keySet())) {
             Map<String, String> a = this.oracle.getOrDefault(tick, Map.of());
             Map<String, String> c = this.bridge.getOrDefault(tick, Map.of());
@@ -57,12 +65,54 @@ final class TraceCompare {
                         || String.valueOf(a.get(key)).equals(String.valueOf(c.get(key)))) {
                     continue;
                 }
+                if (pack && a.get(key) == null && extra(key, named)) {
+                    extras.add(key.replaceAll("/\\d+/", "/#/"));
+                    continue;
+                }
                 firstTick = firstTick < 0 ? tick : firstTick;
                 if (differences.size() < 40) {
                     differences.add(tick + " " + key + ": original " + a.get(key) + ", bridge " + c.get(key));
                 }
             }
         }
+    }
+
+    /**
+     * Each {@code <what> <where> <name>} the original's trace holds, a save data path's every name: what the 1.2.5
+     * mods write there.
+     */
+    private static Set<String> named(Map<Integer, Map<String, String>> trace) {
+        Set<String> out = new TreeSet<>();
+        for (Map<String, String> sample : trace.values()) {
+            for (String key : sample.keySet()) {
+                String[] f = key.split(" ", 3);
+                if (f.length == 3) {
+                    for (String name : f[2].split("/")) {
+                        out.add(f[0] + " " + f[1] + " " + name);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * A fact the original lacks at a place of the block entity or entity data whose last name the original never
+     * writes there: another mod of the pack's own data on a 1.2.5 block entity or stack (StationAPI's
+     * {@code ManagedInventoryData} and {@code attachments}, a backpack mod's flag on each stack). The 1.2.5 mods'
+     * own data still compares, and so does each block, item and screen.
+     */
+    private static boolean extra(String key, Set<String> named) {
+        String[] f = key.split(" ", 3);
+        if (f.length < 3 || !(f[0].equals("T") || f[0].startsWith("E"))) {
+            return false;
+        }
+        String[] names = f[2].split("/");
+        String last = names[names.length - 1];
+        for (int i = names.length - 1; i > 0 && last.matches("\\d+"); i--) {
+            last = names[i - 1];
+        }
+        return !named.contains(f[0] + " " + f[1] + " " + last);
     }
 
     boolean matches() {
