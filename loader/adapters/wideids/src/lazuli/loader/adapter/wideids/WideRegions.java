@@ -161,7 +161,6 @@ final class WideRegions {
     private static void settle(Object world, Object chunk, int x, int y, int z, int[] entry) {
         int id = (Integer) Access.chunk_get(chunk, x & 15, y, z & 15);
         if (entry != null && (entry[3] & 0xFF) == (id & 0xFF)) {
-            WideWire.used(entry);
             if (id != entry[3]) {
                 Access.world_packet_block(world, x, y, z, entry[3], entry[4]);
             }

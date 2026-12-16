@@ -141,7 +141,7 @@ public final class WideIdsTests {
         for (Object o : (java.util.List<Object>) values.get("each")) {
             java.util.Map<String, Object> e = (java.util.Map<String, Object>) o;
             entries.add(new int[] {(Integer) e.get("x"), (Integer) e.get("y"), (Integer) e.get("z"), (Integer) e.get("id"),
-                (Integer) e.get("metadata"), 0});
+                (Integer) e.get("metadata")});
         }
         try (DataInputStream in = lazuli.loader.core.net.SideFrame.inflate(WideWire.encode(m.kind, entries))) {
             check(in.readByte() == m.kind, "entries kind");
@@ -164,16 +164,16 @@ public final class WideIdsTests {
     /**
      * The guest crash on the Beekeeping comb presser (870): the host's echo of a clicked block carries
      * the low byte 102, which no block has, and the setter called its add callback. The entry that came
-     * ahead of the packet now gives the setter the full id, once.
+     * ahead of the packet now gives the setter the full id.
      */
     public static void testABlockPacketsLowByteTakesItsWaitingFullId() throws Exception {
         hello();
-        WideWire.handle(null, WideWire.encode(1, Arrays.asList(new int[] {144, 64, -91, 31845, 0},
-                new int[] {144, 64, -91, 870, 2})));
+        WideWire.handle(null, WideWire.encode(1, Arrays.asList(new int[] {144, 64, -91, 870, 2})));
         check(WideWire.waiting(), "entries wait for their packet");
-        check(WideWire.arrived(144, 64, -91, 102) == 870, "the latest entry there gives the full id");
-        check(WideWire.arrived(144, 64, -91, 102) == 102, "an entry applies once");
-        check(WideWire.arrived(144, 64, -91, 101) == 31845 && !WideWire.waiting(), "the older entry stays for its packet");
+        check(WideWire.arrived(144, 64, -91, 102) == 870, "the entry there gives the full id");
+        check(WideWire.arrived(144, 64, -91, 101) == 101, "another low byte: not that entry's block");
+        WideWire.applyPending(null);
+        check(!WideWire.waiting() && WideWire.arrived(144, 64, -91, 102) == 102, "its packet handled, it is gone");
     }
 
     public static void testAnEntryForAnotherBlockLeavesTheLowByteAlone() throws Exception {
@@ -183,6 +183,23 @@ public final class WideIdsTests {
         check(WideWire.arrived(1, 2, 3, 76) == 76 && WideWire.waiting(), "another low byte: a newer block there");
         hello();
         check(!WideWire.waiting() && WideWire.arrived(1, 2, 3, 102) == 102, "a new connection drops old entries");
+    }
+
+    /**
+     * L20 (Combo City, Slime Biome's ooze coating as block 1024, which a guest kept after the host removed
+     * it): an id whose low byte is 0 reads as air in the low byte a packet carries, so an entry kept past
+     * its own packet would answer a later removal there (block 0, no entry) with the old block.
+     */
+    public static void testAnEntryAnswersOnlyThePacketItCameAheadOf() throws Exception {
+        hello();
+        WideWire.handle(null, WideWire.encode(1, Arrays.asList(new int[] {-11, 64, 2, 1024, 0})));
+        check(WideWire.arrived(-11, 64, 2, 0) == 1024, "the placement's own packet takes 1024");
+        WideWire.applyPending(null);
+        check(WideWire.arrived(-11, 64, 2, 0) == 0, "the removal after it stays air");
+        WideWire.handle(null, WideWire.encode(1, Arrays.asList(new int[] {-11, 64, 2, 1024, 0})));
+        WideWire.handle(null, WideWire.encode(1, Arrays.asList(new int[] {-10, 64, 2, 1090, 0})));
+        check(WideWire.arrived(-11, 64, 2, 0) == 0 && WideWire.arrived(-10, 64, 2, 66) == 1090,
+                "a newer packet's entries replace the older packet's");
     }
 
     /** A chunk as a jar-mod that widened ids itself leaves it: its own high bytes beside the game's arrays. */

@@ -24,7 +24,7 @@ import lazuli.loader.spi.Severity;
  * sends there, sends the full ids above 255 of that packet's region in a packet of id
  * {@link #packetId}. The client keeps them until the game has handled the packet they precede,
  * then writes them over the low bytes it carried, the way it applies a block packet, so no frame
- * renders a low byte alone. Nothing reaches a connection that did not ask.
+ * renders a low byte alone; then they are gone. Nothing reaches a connection that did not ask.
  *
  * <p>Payload, a {@link SideFrame}: {@code byte kind} (0 hello, 1 entries), {@code int count}, then per
  * entry {@code int x, ubyte y, int z, ushort id, ubyte metadata} ({@code loader/formats/wide-ids.format}).
@@ -42,11 +42,11 @@ public final class WideWire {
     static WideRegions regions;
     private static final Set<Object> NEGOTIATED = Collections.newSetFromMap(new WeakHashMap<Object, Boolean>());
     private static volatile boolean hello;
-    private static final List<int[]> PENDING = new ArrayList<>();
+    private static final Object LOCK = new Object();
+    /** The entries of the one packet the server sent them ahead of, until the game has handled it. */
+    private static List<int[]> batch;
     private static volatile boolean waiting;
     private static final Set<Integer> UNKNOWN = new HashSet<>();
-    /** Block packets an entry waits for its own before it is dropped. */
-    private static final int PATIENCE = 256;
     private static java.lang.reflect.Method create;
 
     private WideWire() {
@@ -69,20 +69,31 @@ public final class WideWire {
         List<int[]> entries = decode(payload);
         if (entries == null) {
             hello = true;
-            synchronized (PENDING) {
-                PENDING.clear(); // entries of an earlier connection never meet their packet
-                waiting = false;
-            }
+            take(); // entries of an earlier connection never meet their packet
             diagnostics.log(Severity.INFO, "negotiated wide block ids with the server");
             return;
         }
-        synchronized (PENDING) {
-            PENDING.addAll(entries);
-            waiting = !PENDING.isEmpty();
+        List<int[]> unmet = take();
+        if (unmet != null && handler != null) {
+            writeEntries(handler, unmet); // a packet no handler hook saw: its own entries, never the next packet's
+        }
+        synchronized (LOCK) {
+            batch = entries;
+            waiting = !entries.isEmpty();
         }
     }
 
-    /** A payload's entries ({@code x, y, z, id, metadata, 0}), or {@code null} for a hello. */
+    /** The waiting entries, now no longer waiting; {@code null} when none wait. */
+    private static List<int[]> take() {
+        synchronized (LOCK) {
+            List<int[]> out = batch;
+            batch = null;
+            waiting = false;
+            return out;
+        }
+    }
+
+    /** A payload's entries ({@code x, y, z, id, metadata}), or {@code null} for a hello. */
     static List<int[]> decode(byte[] payload) {
         try (DataInputStream in = SideFrame.inflate(payload)) {
             int kind = in.readByte();
@@ -96,7 +107,7 @@ public final class WideWire {
             List<int[]> entries = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
                 entries.add(new int[] {in.readInt(), in.readUnsignedByte(), in.readInt(), in.readUnsignedShort(),
-                    in.readUnsignedByte(), 0});
+                    in.readUnsignedByte()});
             }
             return entries;
         } catch (IOException error) {
@@ -105,50 +116,38 @@ public final class WideWire {
     }
 
     /**
-     * Client, at the end of the game's chunk, block or blocks handler: the entries whose packet has
-     * arrived. The server sends entries just ahead of their packet, but chunk data travels in a
-     * second, slower queue, so another packet may be handled between an entry and its own. An entry
-     * applies once the world shows its id's low byte there (its packet wrote it); until then it
-     * waits, for up to {@link #PATIENCE} handled packets.
+     * Client, at the end of the game's chunk, block or blocks handler: the packet the waiting entries
+     * came ahead of has written its low bytes (the server sends them right before it, in its queue),
+     * so each entry applies where the world shows its low byte but not its full id, and none waits
+     * longer. An entry is the packet's own and never another's: a low byte of 0 is also air, so an
+     * entry kept past its packet would turn a later removal there back into its block.
      */
     static void applyPending(Object handler) {
-        Object world = Access.client_world(handler);
-        List<int[]> ready = new ArrayList<>();
-        synchronized (PENDING) {
-            for (java.util.Iterator<int[]> it = PENDING.iterator(); it.hasNext();) {
-                int[] e = it.next();
-                int shown = (Integer) Access.world_block(world, e[0], e[1], e[2]);
-                if (shown == (e[3] & 0xFF) && shown != e[3]) {
-                    ready.add(e);
-                    it.remove();
-                } else if (++e[5] > PATIENCE) {
-                    it.remove();
-                }
-            }
-            waiting = !PENDING.isEmpty();
+        List<int[]> done = take();
+        if (done != null && handler != null) {
+            writeEntries(handler, done);
         }
-        for (int[] e : ready) {
-            Access.world_packet_block(world, e[0], e[1], e[2], e[3], e[4]);
+    }
+
+    private static void writeEntries(Object handler, List<int[]> entries) {
+        Object world = Access.client_world(handler);
+        for (int[] e : entries) {
+            int shown = (Integer) Access.world_block(world, e[0], e[1], e[2]);
+            if (shown != e[3] && (shown & 0xFF) == (e[3] & 0xFF)) {
+                Access.world_packet_block(world, e[0], e[1], e[2], e[3], e[4]);
+            }
         }
     }
 
     /** Client: the latest waiting entry of each position, by {@link WideRegions#pos}. */
     static java.util.Map<Long, int[]> latest() {
         java.util.Map<Long, int[]> latest = new java.util.HashMap<>();
-        synchronized (PENDING) {
-            for (int[] e : PENDING) {
+        synchronized (LOCK) {
+            for (int[] e : batch == null ? java.util.Collections.<int[]>emptyList() : batch) {
                 latest.put(WideRegions.pos(e[0], e[1], e[2]), e);
             }
         }
         return latest;
-    }
-
-    /** Client: an entry whose packet wrote its place, so it waits no longer. */
-    static void used(int[] entry) {
-        synchronized (PENDING) {
-            PENDING.remove(entry);
-            waiting = !PENDING.isEmpty();
-        }
     }
 
     /** Whether an entry waits for its packet: a cheap test before {@link #arrived}. */
@@ -158,8 +157,8 @@ public final class WideWire {
 
     /**
      * Client, as a block or blocks packet writes one block ({@code net.block-id}): the full id for
-     * the low byte {@code id} that packet carries at {@code x y z}, when its entry waits (the latest
-     * one there, which is the packet's own), else {@code id}. The entry is used up, so the game's
+     * the low byte {@code id} that packet carries at {@code x y z}, when the packet's entries name
+     * that place with that low byte, else {@code id}. So the game's
      * setter sees the host's block, as a singleplayer world would: never the low byte's block, whose
      * callback would build another mod's block entity there, nor an id with no block. A chunk packet
      * writes its bytes without callbacks; its entries apply after it
@@ -169,16 +168,11 @@ public final class WideWire {
         if (id < 0 || id > 255 || !waiting) {
             return id;
         }
-        synchronized (PENDING) {
-            for (int i = PENDING.size() - 1; i >= 0; i--) {
-                int[] e = PENDING.get(i);
+        synchronized (LOCK) {
+            for (int i = batch == null ? -1 : batch.size() - 1; i >= 0; i--) {
+                int[] e = batch.get(i);
                 if (e[0] == x && e[1] == y && e[2] == z) {
-                    if ((e[3] & 0xFF) != id) {
-                        return id;
-                    }
-                    PENDING.remove(i);
-                    waiting = !PENDING.isEmpty();
-                    return e[3];
+                    return (e[3] & 0xFF) == id ? e[3] : id;
                 }
             }
         }
