@@ -271,12 +271,15 @@ site client.mining-stop client
   at wrap-invoke net/minecraft/client/ClientPlayerInteractionManager#stopMiningBlock()V
   pass this
 
-# A dedicated host loads the official server's start region instead of single player's terrain warm-up
+# A dedicated host loads the official server's start region instead of single player's terrain warm-up.
+# At the warm-up's own head: a mod that replaces setWorld (BetterScreenshots cancels it at its head and
+# runs its own copy) still calls it
 site client.world-prepare client
   from lazuli:host
-  in net/minecraft/client/Minecraft#setWorld(Lnet/minecraft/world/World;Ljava/lang/String;Lnet/minecraft/entity/mob/player/PlayerEntity;)V
-  at wrap-invoke net/minecraft/client/Minecraft#prepareWorld(Ljava/lang/String;)V
+  in net/minecraft/client/Minecraft#prepareWorld(Ljava/lang/String;)V
+  at head
   pass this
+  result cancel
 
 # A dedicated host lights its world in its tick only, as the official server, not between frames
 site world.light-updates client

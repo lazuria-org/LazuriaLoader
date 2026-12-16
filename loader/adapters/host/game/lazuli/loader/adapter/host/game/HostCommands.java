@@ -74,7 +74,14 @@ final class HostCommands {
         passing = route.line;
         try {
             if (source.guest != null) {
-                host.as(source.guest.player, () -> source.guest.player.sendChat("/" + route.line));
+                GuestPlayer p = source.guest.player;
+                double[] at = {p.x, p.y, p.z};
+                host.as(p, () -> p.sendChat("/" + route.line));
+                // a mod's command that moved the guest (a teleport) tells it its place, as the official server's
+                // teleport does: its moves count again from the echo (rule commands.mod-move)
+                if (source.guest.player == p && (p.x != at[0] || p.y != at[1] || p.z != at[2])) {
+                    source.guest.place();
+                }
             } else if (!route.line.equals(line)) {
                 host.mc.player.sendChat("/" + route.line);
             } else {

@@ -30,6 +30,11 @@ final class GuestHandler extends PacketHandler {
         this.guest = guest;
     }
 
+    /** The guest whose packets this handler takes. */
+    Guest guest() {
+        return guest;
+    }
+
     @Override
     public boolean isServer() {
         return true;

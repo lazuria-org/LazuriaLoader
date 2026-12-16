@@ -48,6 +48,8 @@ final class Host {
     long ticks;
     /** Mod code the sync calls that throws: isolated per call, logged once ({@link lazuli.loader.adapter.host.ModFaults}). */
     final lazuli.loader.adapter.host.ModFaults faults = new lazuli.loader.adapter.host.ModFaults(this::log);
+    /** StationAPI's and Glass Networking's messages to and from guests (rule net.mod-messages). */
+    final MessageRoute messages = new MessageRoute(this);
     private long stopAt = Long.MAX_VALUE;
 
     private Host(Minecraft mc, World world, HostSettings settings) throws java.io.IOException {
@@ -88,6 +90,7 @@ final class Host {
         }
         lazuli.loader.adapter.host.ModLocalPlayer.nearest = running == null ? null : NearestPlayer::of;
         lazuli.loader.adapter.host.ModPlayerY.guests = running == null ? null : GuestPlayer.class;
+        lazuli.loader.adapter.host.ModMessages.route = running == null ? null : running.messages;
         if (running != null) {
             running.tick();
         }

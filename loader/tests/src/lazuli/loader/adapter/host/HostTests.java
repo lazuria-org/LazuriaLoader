@@ -38,12 +38,180 @@ public final class HostTests {
             check(faults.call("chest at 2 64 1", "the chest's save", tick, () -> new byte[] {1}) != null,
                     "another block entity syncs in the same tick");
         }
-        check(calls[0] == 1, "tried once within the back-off: " + calls[0]);
+        check(calls[0] == 2, "tried at the next tick, then once within the back-off: " + calls[0]);
         check(lines.size() == 1 && lines.get(0).contains("the engine's save"), "logged once: " + lines);
-        faults.call("engine at 1 64 1", "the engine's save", ModFaults.BACKOFF, engine);
-        check(calls[0] == 2 && lines.size() == 1, "tried again after the back-off, not logged again");
-        check(faults.call("engine at 1 64 1", "the engine's save", 2 * ModFaults.BACKOFF + 1, () -> new byte[] {2}) != null,
+        faults.call("engine at 1 64 1", "the engine's save", ModFaults.BACKOFF + 1, engine);
+        check(calls[0] == 3 && lines.size() == 1, "tried again after the back-off, not logged again");
+        check(faults.call("engine at 1 64 1", "the engine's save", 2 * ModFaults.BACKOFF + 2, () -> new byte[] {2}) != null,
                 "a save that works again syncs again");
+    }
+
+    /**
+     * BuildCraft's steam and combustion engine menus never opened on a Combo City guest: the host saved a placed
+     * engine in the tick it was placed, before its first tick made its engine; the save threw and waited the whole
+     * back-off, so the guest's engine had no kind when the guest clicked it. A first failure is tried at the next
+     * tick, unlogged.
+     */
+    public static void testASaveBeforeTheFirstTickIsTriedAtTheNextTick() {
+        List<String> lines = new ArrayList<>();
+        ModFaults faults = new ModFaults(lines::add);
+        boolean[] ticked = {false};
+        java.util.function.Supplier<byte[]> engine = () -> {
+            if (!ticked[0]) {
+                throw new NullPointerException("engine");
+            }
+            return new byte[] {3};
+        };
+        check(faults.call("engine", "the engine's save", 10, engine) == null, "placed and saved before its first tick");
+        check(faults.retriesNext("engine", 10), "tried again at the next tick");
+        ticked[0] = true;
+        check(faults.call("engine", "the engine's save", 11, engine) != null, "after its first tick it saves");
+        check(lines.isEmpty(), "not a fault worth a line: " + lines);
+    }
+
+    /**
+     * Entity Culling's CullThread read a block while the tick loaded a guest's square: the one static loading
+     * flag let it through, and chunks loaded off the game thread. The host's loads are per thread now: another
+     * thread reading during a load still gets the empty chunk.
+     */
+    public static void testAnotherThreadsReadDuringTheHostsLoadDoesNotLoad() throws InterruptedException {
+        OwnLoads loads = new OwnLoads();
+        loads.begin(42L);
+        boolean[] seen = new boolean[2];
+        Thread cull = new Thread(() -> {
+            seen[0] = loads.loading();
+            seen[1] = loads.loadingChunk(42L);
+        }, "CullThread");
+        cull.start();
+        cull.join();
+        check(loads.loading() && loads.loadingChunk(42L), "the loading thread loads its chunk");
+        check(!seen[0] && !seen[1], "another thread does not load during the host's load");
+        loads.beginKeeping();
+        check(loads.loadingChunk(42L), "a trip inside a load keeps its chunk");
+        loads.end();
+        loads.end();
+        check(!loads.loading() && !loads.loadingChunk(42L), "after the load nothing loads");
+        loads.beginKeeping();
+        check(loads.loading() && !loads.loadingChunk(OwnLoads.NONE), "a trip loads, for no square");
+        loads.end();
+    }
+
+    /** A mod entity whose save code reads its fuse from the tag it writes, as Thaumcraft's singularity does. */
+    static final class Singularity {
+        int fuse = 60;
+        double motionX = -0.75;
+
+        boolean save(java.util.Map<String, Integer> tag) {
+            fuse = tag.getOrDefault("Fuse", 0);
+            return true;
+        }
+    }
+
+    /**
+     * Thaumcraft's singularity burst at the guest that threw it: the host saved it for the guest's spawn data and
+     * its swapped save read a fuse of 0 from the empty tag. The host's save leaves the entity's fields as they were.
+     */
+    public static void testTheHostsSaveForASpawnLeavesTheEntityAsItWas() {
+        Singularity s = new Singularity();
+        boolean saved = UnchangedSave.call(s, c -> c == Singularity.class, () -> s.save(new java.util.HashMap<>()));
+        check(saved, "the save's own result");
+        check(s.fuse == 60 && s.motionX == -0.75, "the fuse is as before the save: " + s.fuse);
+    }
+
+    /**
+     * Good Flags' paint screen never opened on a guest: Glass Networking's client side, which the host runs, handled
+     * a message "to the guest" on the host itself. A library's {@code sendTo} now asks the host's route first, and
+     * runs its own code only when the route does not take the message.
+     */
+    public static void testAModMessageToAGuestGoesToTheHostsRoute() throws Exception {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        String helper = ModMessages.GLASS_HELPER;
+        w.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC, helper, null, "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor init = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitCode();
+        init.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        init.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        init.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        // single player's sendTo: the message is handled here (it adds itself to the list it is)
+        org.objectweb.asm.MethodVisitor send = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "sendTo",
+                "(Ljava/lang/Object;Ljava/util/List;)V", null, null);
+        send.visitCode();
+        send.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 2);
+        send.visitLdcInsn("handled here");
+        send.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true);
+        send.visitInsn(org.objectweb.asm.Opcodes.POP);
+        send.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        send.visitMaxs(0, 0);
+        send.visitEnd();
+        w.visitEnd();
+        byte[] rewritten = ModMessages.rewrite(w.toByteArray(), ModMessages.guards("a", "(Lx;)V").get(helper));
+        check(rewritten != null, "the library's sendTo is rewritten");
+        // the library's message type, a list here so the single-player path can mark it
+        org.objectweb.asm.ClassWriter m = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        m.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC, ModMessages.GLASS_PACKET, null,
+                "java/util/ArrayList", null);
+        org.objectweb.asm.MethodVisitor mi = m.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        mi.visitCode();
+        mi.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        mi.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/util/ArrayList", "<init>", "()V", false);
+        mi.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mi.visitMaxs(0, 0);
+        mi.visitEnd();
+        m.visitEnd();
+        byte[] message = m.toByteArray();
+        ClassLoader loader = new ClassLoader(HostTests.class.getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                byte[] b = name.equals(helper.replace('/', '.')) ? rewritten
+                        : name.equals(ModMessages.GLASS_PACKET.replace('/', '.')) ? message : null;
+                if (b == null) {
+                    throw new ClassNotFoundException(name);
+                }
+                return defineClass(name, b, 0, b.length);
+            }
+        };
+        Class<?> type = loader.loadClass(helper.replace('/', '.'));
+        Class<?> packet = loader.loadClass(ModMessages.GLASS_PACKET.replace('/', '.'));
+        Object lib = type.getConstructor().newInstance();
+        java.lang.reflect.Method sendTo = type.getMethod("sendTo", Object.class, List.class);
+        List<String> sent = new ArrayList<>();
+        try {
+            ModMessages.route = new ModMessages.Route() {
+                @Override
+                public boolean toPlayer(Object player, Object message) {
+                    sent.add("to " + player);
+                    return "guest".equals(player);
+                }
+
+                @Override
+                public boolean toWatchers(Object entity, Object message) {
+                    return false;
+                }
+
+                @Override
+                public boolean received(Object message, Object handler) {
+                    return false;
+                }
+            };
+            @SuppressWarnings("unchecked")
+            List<String> guestMessage = (List<String>) packet.getConstructor().newInstance();
+            sendTo.invoke(lib, "guest", guestMessage);
+            check(guestMessage.isEmpty() && sent.contains("to guest"), "a guest's message goes to the route only");
+            @SuppressWarnings("unchecked")
+            List<String> ownMessage = (List<String>) packet.getConstructor().newInstance();
+            sendTo.invoke(lib, "host", ownMessage);
+            check(ownMessage.contains("handled here"), "the host's own player's message is handled as in single player");
+            List<String> notAMessage = new ArrayList<>();
+            sendTo.invoke(lib, "guest", notAMessage);
+            check(notAMessage.contains("handled here"), "anything but a mod's message stays as in single player");
+        } finally {
+            ModMessages.route = null;
+        }
+        List<String> noHost = new ArrayList<>();
+        sendTo.invoke(lib, "guest", noHost);
+        check(noHost.contains("handled here"), "with no host the library does as it always does");
     }
 
     /** A dedicated host draws no world (its renderers would run on the null GL); a LAN host and a guest do. */

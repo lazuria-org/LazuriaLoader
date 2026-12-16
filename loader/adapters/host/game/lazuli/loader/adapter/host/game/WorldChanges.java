@@ -13,7 +13,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.BlockEventPacket;
-import net.minecraft.network.packet.BlockUpdatePacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.WorldEventPacket;
 import net.minecraft.util.math.BlockPos;
@@ -35,6 +34,8 @@ final class WorldChanges implements WorldEventListener {
     private final EntityViews entities;
     private final Map<Long, ChangedBlocks> blocks = new LinkedHashMap<>();
     private final Set<BlockEntity> touched = new LinkedHashSet<>();
+    /** Block entities whose save threw for the first time: tried again at the next flush. */
+    private final Set<BlockEntity> again = new LinkedHashSet<>();
     private final Map<Long, byte[]> sent = new HashMap<>();
     /** Single blocks with a block entity the world's code asked to redraw this tick. */
     private final Set<Long> redraws = new LinkedHashSet<>();
@@ -222,6 +223,8 @@ final class WorldChanges implements WorldEventListener {
                 touched.add(open);
             }
         }
+        touched.addAll(again);
+        again.clear();
         for (BlockEntity be : new ArrayList<>(touched)) {
             syncIfChanged(be);
         }
@@ -239,16 +242,6 @@ final class WorldChanges implements WorldEventListener {
         redraws.clear();
     }
 
-    static BlockUpdatePacket block(World world, int x, int y, int z) {
-        BlockUpdatePacket packet = new BlockUpdatePacket();
-        packet.x = x;
-        packet.y = y;
-        packet.z = z;
-        packet.block = world.getBlock(x, y, z);
-        packet.metadata = world.getBlockMetadata(x, y, z);
-        return packet;
-    }
-
     private void syncIfChanged(BlockEntity be) {
         long key = position(be);
         if (be.isRemoved()) {
@@ -259,6 +252,9 @@ final class WorldChanges implements WorldEventListener {
             return;
         }
         byte[] nbt = nbt(be);
+        if (nbt == null && host.faults.retriesNext(faultKey(be), host.ticks)) {
+            again.add(be); // saved before its first tick: tried at the next flush (ModFaults)
+        }
         if (nbt == null || Arrays.equals(nbt, sent.get(key))) {
             return; // a save that throws: guests keep what they had, as without this sync
         }
@@ -298,12 +294,16 @@ final class WorldChanges implements WorldEventListener {
      * before its first tick): that block entity alone is left out of the sync, logged once.
      */
     private byte[] nbt(BlockEntity be) {
-        String key = be.getClass().getName() + " at " + be.x + " " + be.y + " " + be.z;
+        String key = faultKey(be);
         return host.faults.call(key, "the save code of " + key, host.ticks, () -> {
             NbtCompound tag = new NbtCompound();
             be.writeNbt(tag);
             return SyncPacket.nbt(tag);
         });
+    }
+
+    private static String faultKey(BlockEntity be) {
+        return be.getClass().getName() + " at " + be.x + " " + be.y + " " + be.z;
     }
 
     private static long position(BlockEntity be) {

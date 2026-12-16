@@ -148,10 +148,13 @@ public final class Players {
     /**
      * The stack a timed use goes on with: the one it began with, or an equal stack in its place. Beta's server, and a
      * Lazuli host for a guest, put a copy of the held stack in the hand after each use; 1.2.5's server leaves a stack
-     * with a use time where it is, so its use ends on the stack the player holds.
+     * with a use time where it is, so its use ends on the stack the player holds. Equal is Beta's own test (item,
+     * damage, size): a loader's stack data (StationAPI's, the bridge's tag) makes a copy unequal by
+     * {@code ItemStack.matches}.
      */
     private static ItemStack held(ItemStack now, ItemStack began) {
-        return now == began || now != null && ItemStack.matches(now, began) ? now : null;
+        return now == began || now != null && now.id == began.id && now.getMetadata() == began.getMetadata()
+                && now.size == began.size ? now : null;
     }
 
     /** Forge's {@code onUsingItemTick}: the item's override, else nothing. */

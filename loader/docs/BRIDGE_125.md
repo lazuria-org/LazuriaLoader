@@ -200,7 +200,7 @@ Redirected game members (`Era125Members`):
 | `EntityLiving.addPotionEffect(effect)` | nothing: Beta has no status effects (Thaumcraft's crucible giving a wisp hunger stopped a Combo City host when this stopped the game) |
 | `EntityPlayer.addExhaustion(amount)` | nothing: Beta has no hunger |
 | `EntityPlayer.dropPlayerItem(stack)` | Beta's drop, answering the item entity it spawned |
-| `EntityPlayer.setItemInUse(stack, ticks)` | Beta uses an item at once: at the next game tick the item's 1.2.5 `onFoodEaten` answers the stack the hand holds next, while the player still holds the stack (`Players.finishUses`) |
+| `EntityPlayer.setItemInUse(stack, ticks)` | Beta uses an item at once: at the next game tick the item's 1.2.5 `onFoodEaten` answers the stack the hand holds next, while the player still holds the stack or one of the same item, damage and size (a host's copy after a guest's use; `Players.finishUses`) |
 | `EntityPlayer.capabilities` | one translated `PlayerCapabilities` per player, a survival player's |
 | `EntityPlayer.displayGUIBrewingStand`, `displayGUIEnchantment` | stops the game, naming the block: Beta has no brewing or enchanting |
 | `Item.getMovingObjectPositionFromPlayer(world, player, liquids)` | Beta's ray trace from the player's eyes, 5 blocks along where the player looks |

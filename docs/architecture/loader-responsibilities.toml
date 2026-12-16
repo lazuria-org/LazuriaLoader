@@ -540,6 +540,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostSounds.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostStats.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/MessageRoute.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ModState.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/NearestPlayer.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/OnlineMode.java",
@@ -581,11 +582,13 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/LoginWorld.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModFaults.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModLocalPlayer.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/ModMessages.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ModPlayerY.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MoveChecks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/MovedFields.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/NameCheck.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/NetworkWorldTest.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/OwnLoads.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerHealth.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerTicks.java",
@@ -594,6 +597,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/SendQueues.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/SpawnProtection.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/TimeSync.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/UnchangedSave.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/WorldDraw.java",
 ]
 
@@ -1387,6 +1391,20 @@ patterns = [
     "SyncPacket.spawn(",
 ]
 
+[responsibility.entities.save-unchanged]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/SpawnPackets.java"
+patterns = [
+    "UnchangedSave.call(",
+]
+
+[responsibility.net.mod-messages]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/MessageRoute.java"
+patterns = [
+    "guest.send((Packet) message)",
+]
+
 [responsibility.guest.world-owned]
 owner = "guest"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestWorld.java"
@@ -1491,6 +1509,7 @@ patterns = [
 ]
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/MessageRoute.java",
 ]
 
 [responsibility.respawn.entity-id]
@@ -1805,6 +1824,13 @@ methods = [
     "later",
 ]
 
+[responsibility.commands.mod-move]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostCommands.java"
+patterns = [
+    "source.guest.place()",
+]
+
 [responsibility.blocks.changes]
 owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChangedBlocks.java"
@@ -2038,6 +2064,7 @@ methods = [
 callers = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Guest.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/MessageRoute.java",
 ]
 
 [responsibility.login.name-check]
