@@ -118,6 +118,76 @@ public final class HostTests {
         check(s.fuse == 60 && s.motionX == -0.75, "the fuse is as before the save: " + s.fuse);
     }
 
+    /**
+     * Good Flags' paint screen never opened on a guest: Glass Networking's client side, which the host runs, handled
+     * a message "to the guest" on the host itself. A library's {@code sendTo} now asks the host's route first, and
+     * runs its own code only when the route does not take the message.
+     */
+    public static void testAModMessageToAGuestGoesToTheHostsRoute() throws Exception {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        String helper = ModMessages.GLASS_HELPER;
+        w.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC, helper, null, "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor init = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitCode();
+        init.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        init.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        init.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        // single player's sendTo: the message is handled here (it adds itself to the list it is)
+        org.objectweb.asm.MethodVisitor send = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "sendTo",
+                "(Ljava/lang/Object;Ljava/util/List;)V", null, null);
+        send.visitCode();
+        send.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 2);
+        send.visitLdcInsn("handled here");
+        send.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true);
+        send.visitInsn(org.objectweb.asm.Opcodes.POP);
+        send.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        send.visitMaxs(0, 0);
+        send.visitEnd();
+        w.visitEnd();
+        byte[] rewritten = ModMessages.rewrite(w.toByteArray(), ModMessages.guards("a", "(Lx;)V").get(helper));
+        check(rewritten != null, "the library's sendTo is rewritten");
+        Class<?> type = new ClassLoader(HostTests.class.getClassLoader()) {
+            Class<?> define() {
+                return defineClass(helper.replace('/', '.'), rewritten, 0, rewritten.length);
+            }
+        }.define();
+        Object lib = type.getConstructor().newInstance();
+        java.lang.reflect.Method sendTo = type.getMethod("sendTo", Object.class, List.class);
+        List<String> sent = new ArrayList<>();
+        try {
+            ModMessages.route = new ModMessages.Route() {
+                @Override
+                public boolean toPlayer(Object player, Object message) {
+                    sent.add("to " + player);
+                    return "guest".equals(player);
+                }
+
+                @Override
+                public boolean toWatchers(Object entity, Object message) {
+                    return false;
+                }
+
+                @Override
+                public boolean received(Object message, Object handler) {
+                    return false;
+                }
+            };
+            List<String> guestMessage = new ArrayList<>();
+            sendTo.invoke(lib, "guest", guestMessage);
+            check(guestMessage.isEmpty() && sent.contains("to guest"), "a guest's message goes to the route only");
+            List<String> ownMessage = new ArrayList<>();
+            sendTo.invoke(lib, "host", ownMessage);
+            check(ownMessage.contains("handled here"), "the host's own player's message is handled as in single player");
+        } finally {
+            ModMessages.route = null;
+        }
+        List<String> noHost = new ArrayList<>();
+        sendTo.invoke(lib, "guest", noHost);
+        check(noHost.contains("handled here"), "with no host the library does as it always does");
+    }
+
     /** A dedicated host draws no world (its renderers would run on the null GL); a LAN host and a guest do. */
     /** The time goes out every 20 ticks, as the official server sends it; a jump waits for the next. */
     public static void testTimeGoesOutEvery20Ticks() {

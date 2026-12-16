@@ -174,6 +174,19 @@ directions.
 | Code | `Payloads` (host and guest), `api/Channels` in the 1.2.5 bridge (loader/docs/BRIDGE_125.md) |
 | Evidence | `MixedHostAcceptance.java bridge125-host`; `testGuestsShareThe125ModSet` |
 
+### StationAPI and Glass Networking messages
+
+| | |
+| --- | --- |
+| Purpose | StationAPI mods talk over StationAPI's messages (`MessagePacket`) and Glass Networking's (`GlassPacket`), which their libraries register as packets of their own. Single player runs their client side, where a message to a player or to the server is handled on the spot; StationAPI's server sends a message to a player on its connection and handles a player's message with that player |
+| Negotiation | None of the host's: the packets are the libraries' own, on the game's connection, as between StationAPI's client and server; a guest has the same StationAPI mods as its host (`ids.same-plan`) |
+| Host to guest | A mod's `sendTo(player, message)` (both libraries) for a guest's player goes on that guest's connection; StationAPI's `sendToAllTracking(entity, message)` on each guest watching the entity, the entity too when it is a guest's player. A message to the host's own player (a LAN host) is handled on the spot, as in single player |
+| Guest to host | A guest's message is handled on the host as single player handles its own (no network handler), as that guest's action: the game's player is the guest's. A handler that throws fails only that message ([mod faults](#mod-faults)) |
+| On the guest | The libraries' own client handling, as from StationAPI's server |
+| Not carried | `dispatchLocallyAndSendTo` sends to the guest but does not also run the message on the host (StationAPI's client side has no separate local run); gap |
+| Code | `ModMessages` (the libraries' `sendTo`, `sendToAllTracking` and the messages' `apply` start with the host's route), `MessageRoute` |
+| Evidence | `testAModMessageToAGuestGoesToTheHostsRoute`; Combo City coverage probe flag (Good Flags' paint screen opens on the guest) |
+
 ### Entities
 
 | | |
@@ -275,6 +288,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `textures.owner` | draw the terrain and item textures in StationAPI's atlas when ModLoader and StationAPI share the game: a classic texture binder names the atlas sprite of its index and measures that sprite where it measured the terrain image; a binder whose index has no sprite is named and not added (loader/docs/RESOLVER.md, "Textures") | `ClassicTextures` | `testAClassicTextureBinderNamesItsAtlasSpriteAndMeasuresIt`; combo host with MangoPack and Pitstop mods |
 | `textures.classic-sprites` | when ModLoader and StationAPI share the game and ModLoader's index tables are longer than the game's 256 (InfSprites), give each of StationAPI's atlases, before its mods add sprites, one sprite per classic index up to the highest ModLoader handed out, so the sprite's number is the classic index (loader/docs/RESOLVER.md, "Textures") | `ClassicSprites` | `OwnerTests.testClassicIndicesEndPastTheHighestHandedOut`; full combo host and guest (allpacks tx3: no binder left undrawn) |
 | `payloads.carry` | carry 1.2.5 custom payloads only when the plan names the same 1.2.5 mod set on both sides, and end a connection that gets one otherwise | `Payloads` | `testGuestsShareThe125ModSet`; `MixedHostAcceptance.java bridge125-host` |
+| `net.mod-messages` | carry StationAPI's and Glass Networking's messages as StationAPI's server: a mod's message to a guest's player (or to the watchers of an entity) goes on the guests' connections, and a guest's message runs on the host as single player runs its own, with the guest as the game's player | `MessageRoute` | `testAModMessageToAGuestGoesToTheHostsRoute`; Combo City coverage probe flag |
 | `start.end` | end the game's start where it opens its title screen when ModLoader and StationAPI share the game: StationAPI's start's end callbacks (the game's dimensions, its init-finished event, its registry check) run before the title screen opens (an opening a mod wrapped included), then the mod dimensions are recorded (loader/docs/RESOLVER.md, "The start's end") | `StartEnd` | `testTheStartsEndWorkRunsBeforeTheTitleScreenOpens`; combo host with MangoPack and Pitstop mods (BetaTweaks' title screen) |
 | `blocks.generator-arrays` | put the blocks a jar-mod generator writes into a new chunk's own arrays into StationAPI's store when StationAPI's flattened chunk has none, a wide id by its full number (loader/docs/RESOLVER.md, "Block storage") | `ChunkWrites` | `testAGeneratorsChunkArraysGoToTheStationStore`; combo host (NetherCraft's Nether) |
 | `blocks.air-slot` | keep StationAPI's air in slot 0 of the block table when ModLoader and StationAPI share the game: a classic mod's store of null there is taken out (loader/docs/RESOLVER.md, "Block storage") | `ClassicAir` | `testAClassicModLeavesStationsAirInTheBlockTable`; combo host (Single Player Commands) |
