@@ -518,6 +518,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestHandler.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestInput.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMaps.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/ForgeMenus.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMenus.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestMotion.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
@@ -1915,6 +1916,14 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestActions.java"
 methods = [
     "heldSlot",
+]
+
+[responsibility.menus.forge-open]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/ForgeMenus.java"
+methods = [
+    "forgeMenuOf",
+    "openForgeMenu",
 ]
 
 [responsibility.menus.mod-screen]

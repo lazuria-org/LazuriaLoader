@@ -224,7 +224,8 @@ final class GuestMenus {
         opened.networkId = p.nextWindowId();
         p.menu = opened;
         p.guest.menuBlock = p.guest.lastUse[0] == Use.BLOCK ? p.guest.lastUse : null;
-        p.guest.send(SyncPacket.menu(opened.networkId, opened.getClass().getName(), p.guest.lastUse));
+        p.guest.send(SyncPacket.menu(opened.networkId, opened.getClass().getName(), p.guest.lastUse,
+                ForgeMenus.forgeMenuOf(p)));
         p.listen(opened);
     }
 }

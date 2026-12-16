@@ -23,6 +23,11 @@ public final class Mods {
     private Mods() {
     }
 
+    /** The loaded 1.2.5 mods, in load order. */
+    public static List<BaseMod> loadedMods() {
+        return java.util.Collections.unmodifiableList(LOADED);
+    }
+
     /** {@code mod.init}: constructs each mod, then calls its {@code load()}. */
     public static void load(List<String> classes, Registries registries) throws ReflectiveOperationException {
         Mods.registries = registries;

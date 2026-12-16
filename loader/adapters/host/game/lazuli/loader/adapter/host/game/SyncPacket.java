@@ -117,8 +117,8 @@ public final class SyncPacket extends Packet {
     }
 
     /** The window id of a menu a mod opened, and the action that opened it ({@link Use}). */
-    static SyncPacket menu(int windowId, String menuClass, int[] use) {
-        return of(() -> HostWire.menu(windowId, menuClass, use));
+    static SyncPacket menu(int windowId, String menuClass, int[] use, Object[] forge) {
+        return of(() -> HostWire.menu(windowId, menuClass, use, forge));
     }
 
     static SyncPacket sound(String name, double x, double y, double z, float volume, float pitch) {

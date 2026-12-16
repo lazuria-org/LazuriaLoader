@@ -79,13 +79,20 @@ public final class HostWire {
         });
     }
 
-    /** {@code use}: kind, then three ints (a block's place, an item slot, an entity id, or zeros). */
-    public static byte[] menu(int windowId, String menuClass, int[] use) throws IOException {
+    /**
+     * {@code use}: kind, then three ints (a block's place, an item slot, an entity id, or zeros); {@code forge}: the
+     * Forge 1.2.5 menu the host opened ({mod class, id, x, y, z}), or null (an empty mod name).
+     */
+    public static byte[] menu(int windowId, String menuClass, int[] use, Object[] forge) throws IOException {
         return SideFrame.deflate(MENU, out -> {
             out.writeInt(windowId);
             out.writeUTF(menuClass);
             for (int i = 0; i < 4; i++) {
                 out.writeInt(use[i]);
+            }
+            out.writeUTF(forge == null ? "" : (String) forge[0]);
+            for (int i = 1; i < 5; i++) {
+                out.writeInt(forge == null ? 0 : (Integer) forge[i]);
             }
         });
     }
@@ -95,11 +102,16 @@ public final class HostWire {
         public final int windowId;
         public final String menuClass;
         public final int[] use;
+        /** The Forge menu's mod class ({@code ""}: none), then its id and place. */
+        public final String forgeMod;
+        public final int[] forge;
 
         public Menu(DataInputStream in) throws IOException {
             windowId = in.readInt();
             menuClass = in.readUTF();
             use = new int[] {in.readInt(), in.readInt(), in.readInt(), in.readInt()};
+            forgeMod = in.readUTF();
+            forge = new int[] {in.readInt(), in.readInt(), in.readInt(), in.readInt()};
         }
     }
 

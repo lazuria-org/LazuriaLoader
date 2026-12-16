@@ -35,6 +35,9 @@ public final class Guis {
      * screen for the client's own player, and the client shows it.
      */
     public static void openGui(PlayerEntity player, BaseMod mod, int id, World world, int x, int y, int z) {
+        synchronized (OPENED) {
+            OPENED.put(player, new Object[] {mod.getClass().getName(), id, x, y, z});
+        }
         IGuiHandler handler = player instanceof ClientPlayerEntity ? MinecraftForge.getGuiHandler(mod) : null;
         Object screen = handler == null ? null : handler.getGuiElement(id, player, world, x, y, z);
         if (screen != null) {
@@ -55,5 +58,36 @@ public final class Guis {
                 return false;
             }
         };
+    }
+
+    /** The last Forge menu opened for each player: {mod class, id, x, y, z}. */
+    private static final java.util.Map<Object, Object[]> OPENED = new java.util.WeakHashMap<>();
+
+    /**
+     * The Forge menu last opened for a player, taken once: a Lazuli host reads it for a guest's menu and names it to
+     * the guest's client, as 1.2.5's server names the mod, menu id and place in its open message.
+     */
+    public static Object[] opened(Object player) {
+        synchronized (OPENED) {
+            return OPENED.remove(player);
+        }
+    }
+
+    /**
+     * 1.2.5's client on the server's open message: the named mod's handler builds the screen for this client's
+     * player at that place, and the client shows it. The server checked the block (a multiblock's master, which only
+     * the server knows); the client does not ask its block again. False when no such mod or screen.
+     */
+    public static boolean openNamed(String modClass, int id, int x, int y, int z) {
+        net.minecraft.client.Minecraft mc = ModLoader.getMinecraftInstance();
+        for (BaseMod mod : lazuli.loader.adapter.bridge125.api.Mods.loadedMods()) {
+            IGuiHandler handler = mod.getClass().getName().equals(modClass) ? MinecraftForge.getGuiHandler(mod) : null;
+            Object screen = handler == null ? null : handler.getGuiElement(id, mc.player, mc.world, x, y, z);
+            if (screen != null) {
+                mc.openScreen((Screen) screen);
+                return true;
+            }
+        }
+        return false;
     }
 }

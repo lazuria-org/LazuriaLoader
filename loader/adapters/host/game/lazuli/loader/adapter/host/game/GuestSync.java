@@ -160,6 +160,7 @@ final class GuestSync {
         if (minecraft.player == null) {
             return;
         }
+        ForgeMenus.openForgeMenu(minecraft.player.menu, menuClass, message.forgeMod, message.forge);
         InventoryMenu open = minecraft.player.menu;
         if (!open.getClass().getName().equals(menuClass) && use[0] != Use.NONE_KIND) {
             replay(world, use);

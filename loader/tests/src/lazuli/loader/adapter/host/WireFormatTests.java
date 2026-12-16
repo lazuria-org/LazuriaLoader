@@ -131,7 +131,8 @@ public final class WireFormatTests {
                 return HostWire.spawn(i(v, "id"), (byte[]) v.get("nbt"));
             case "menu":
                 return HostWire.menu(i(v, "window"), (String) v.get("menu-class"), new int[] {i(v, "use-kind"),
-                    i(v, "use-a"), i(v, "use-b"), i(v, "use-c")});
+                    i(v, "use-a"), i(v, "use-b"), i(v, "use-c")}, new Object[] {v.get("forge-mod"), i(v, "forge-id"),
+                    i(v, "forge-x"), i(v, "forge-y"), i(v, "forge-z")});
             case "declare":
                 return HostWire.declare(i(v, "window"), (String) v.get("menu-class"), i(v, "slots"));
             case "sound":
@@ -179,9 +180,12 @@ public final class WireFormatTests {
                 v.put("window", menu.windowId);
                 v.put("menu-class", menu.menuClass);
                 String[] names = {"use-kind", "use-a", "use-b", "use-c"};
+                String[] forge = {"forge-id", "forge-x", "forge-y", "forge-z"};
                 for (int i = 0; i < 4; i++) {
                     v.put(names[i], menu.use[i]);
+                    v.put(forge[i], menu.forge[i]);
                 }
+                v.put("forge-mod", menu.forgeMod);
                 return v;
             }
             case "declare": {
