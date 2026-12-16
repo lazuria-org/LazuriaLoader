@@ -127,7 +127,7 @@ public final class Oracle125 {
     }
 
     /** Plays the case on the original game; its trace and configuration go to {@code traces}. */
-    private static void original(AcceptInputs in, OracleInputs oracle, Path caseFile, List<Path> mods, Path traces,
+    static void original(AcceptInputs in, OracleInputs oracle, Path caseFile, List<Path> mods, Path traces,
             String run) throws Exception {
         Path dir = oracle.home.resolve("runs/" + traces.getParent().getFileName() + "/oracle-" + run);
         MixedHost.delete(dir);

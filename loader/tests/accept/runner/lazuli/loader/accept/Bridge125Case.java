@@ -18,7 +18,7 @@ import java.util.function.BiConsumer;
  * the block's opened screen. A player plays one step at a time, so a step can come later than the case says; the
  * steps after it keep their distance from it (a coke oven's bricks form it a while before its coal goes in). The
  * case's origin is where the guest stands minus the case's first {@code tp}. Checked
- * by {@link Bridge125CaseCheck} against the original's settled end. Steps a player cannot play the same way (a block
+ * by {@link Bridge125CaseCheck} against the original playing the case as the guest played it. Steps a player cannot play the same way (a block
  * in the ground or in the air, a thrown item, a pushed cart, a mod's own screen) make the case refuse to play.
  */
 record Bridge125Case(Path file, List<String[]> steps, int[] box, int ticks, int[] offset, Map<String, Integer> hotbar,

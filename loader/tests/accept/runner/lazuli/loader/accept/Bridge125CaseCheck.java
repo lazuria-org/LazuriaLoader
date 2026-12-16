@@ -15,17 +15,17 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * The check of a case played on a host ({@link Bridge125Case}): the host's save at the end against the original's
- * last sample of the case, place by place over the case's box from its origin's level up (below it the host has
- * its own ground where the original has a stone pad): each block (by the original's name and metadata) and
- * the items each block entity holds (by name, counted together: a player puts later than the case's ticks, so where
- * a machine moves a stack may differ, not what it holds). The original's own last stretch must hold still, else
- * the case is too short to compare on a host, and that is the finding. The original's names are the numbers of its
- * trace's {@code .ids}, the same on the host (the original's configuration).
+ * The check of a case played on a host ({@link Bridge125Case}): the host's save at the end against the original
+ * playing the case as the guest played it ({@link Bridge125AsPlayed}: each step at the guest's own tick), at the
+ * moment the guest left, place by place over the case's box from its origin's level up (below it the host has
+ * its own ground where the original has a stone pad): each block (by the original's name and metadata) and the
+ * items each block entity holds (by name, counted together). The host saves a little after the guest leaves, so
+ * the save must equal the original at one of its samples from {@link Bridge125AsPlayed#SAVE_BEFORE} ticks before
+ * that moment to {@link Bridge125AsPlayed#SAVE_AFTER} after it: a slow consumer that changes in the window (a
+ * stirling engine taking its next coal) is the same in both, whichever moment the save shows. The original's names
+ * are the numbers of its trace's {@code .ids}, the same on the host (the original's configuration).
  */
 final class Bridge125CaseCheck {
-    /** Ticks the original's end must hold still: how much later than the case a host's save is taken, about. */
-    static final int SETTLED = 400;
     private final Bridge125Case kase;
     private final AcceptInputs in;
     private final Path world;
@@ -52,8 +52,8 @@ final class Bridge125CaseCheck {
     }
 
     void check(BiConsumer<Boolean, String> expect) throws Exception {
-        Path run = originalRun(kase);
-        for (String line : Files.readAllLines(run.resolve("a.txt.ids"), StandardCharsets.UTF_8)) {
+        Path played = Bridge125AsPlayed.original(in, kase, guestLog());
+        for (String line : Files.readAllLines(played.resolveSibling("a.txt.ids"), StandardCharsets.UTF_8)) {
             int name = line.indexOf(' ', line.indexOf(' ') + 1);
             names.put(line.substring(0, name), line.substring(name + 1));
         }
@@ -65,24 +65,47 @@ final class Bridge125CaseCheck {
             }
         }
         TreeMap<Integer, Map<String, String>> samples = (TreeMap<Integer, Map<String, String>>) TraceCompare.read(
-                run.resolve("a.txt"));
-        int last = samples.lastKey();
-        Map<String, String> end = state(samples.get(last));
-        Integer before = samples.floorKey(last - SETTLED); // a host plays later than the case by about as much
-        if (before == null || !state(samples.get(before)).equals(end)) {
-            expect.accept(false, "the original still changes in its last stretch (" + before + " to " + last
-                    + "): the case is too short to compare on a host");
+                played);
+        int left = Bridge125AsPlayed.left(kase);
+        Integer at = samples.floorKey(left);
+        if (at == null) {
+            expect.accept(false, "the original as played has no sample at the guest's leaving (" + left + ")");
             return;
         }
         Map<String, String> host = host();
-        System.out.println("bridge125 case: the original ends with " + end);
         System.out.println("bridge125 case: the host saved " + host);
-        for (String key : new java.util.TreeSet<>(union(end, host))) {
-            if (!String.valueOf(end.get(key)).equals(String.valueOf(host.get(key))) && !tolerated(key)
-                    && !TraceCompare.era(end.get(key), host.get(key))) {
-                expect.accept(false, key + ": the original " + end.get(key) + ", the host " + host.get(key));
+        Map<String, String> nearest = null;
+        for (Map.Entry<Integer, Map<String, String>> sample : samples.subMap(left - Bridge125AsPlayed.SAVE_BEFORE, true,
+                left + Bridge125AsPlayed.SAVE_AFTER, true).entrySet()) {
+            Map<String, String> then = state(sample.getValue());
+            if (changed(then, host).isEmpty()) {
+                System.out.println("bridge125 case: the original as played holds the host's save at " + sample.getKey()
+                        + " (the guest left at " + left + ")");
+                return;
+            }
+            nearest = nearest == null || sample.getKey() <= left ? then : nearest;
+        }
+        for (String difference : changed(nearest == null ? state(samples.get(at)) : nearest, host)) {
+            expect.accept(false, "at the guest's leaving (" + left + ") and in the " + Bridge125AsPlayed.SAVE_BEFORE
+                    + " ticks before and " + Bridge125AsPlayed.SAVE_AFTER + " after: " + difference);
+        }
+    }
+
+    /** The guest's log beside the host's world ({@code <run>/host/.minecraft/saves/world}). */
+    private Path guestLog() {
+        return world.getParent().getParent().getParent().getParent().resolve("guest/" + Bridge125Host.GUEST + ".log");
+    }
+
+    /** What differs between the original's state and the host's, but what the case tolerates. */
+    private List<String> changed(Map<String, String> original, Map<String, String> host) {
+        List<String> out = new ArrayList<>();
+        for (String key : union(original, host)) {
+            if (!String.valueOf(original.get(key)).equals(String.valueOf(host.get(key))) && !tolerated(key)
+                    && !TraceCompare.era(original.get(key), host.get(key))) {
+                out.add(key + ": the original " + original.get(key) + ", the host " + host.get(key));
             }
         }
+        return out;
     }
 
     private boolean tolerated(String key) {
