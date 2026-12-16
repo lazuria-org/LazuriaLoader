@@ -1,5 +1,6 @@
 package lazuli.loader.adapter.host.game;
 
+import net.minecraft.network.packet.BlockUpdatePacket;
 import net.minecraft.network.packet.BlocksUpdatePacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
@@ -35,7 +36,7 @@ final class ChangedBlocks {
     /** The packet of these changes in chunk ({@code cx}, {@code cz}): one block, a list, or the box as chunk data. */
     Packet packet(World world, int cx, int cz) {
         if (count == 1) {
-            return WorldChanges.block(world, cx * 16 + box[0], box[1], cz * 16 + box[2]);
+            return ChangedBlocks.block(world, cx * 16 + box[0], box[1], cz * 16 + box[2]);
         }
         if (count < LIST) {
             BlocksUpdatePacket packet = new BlocksUpdatePacket();
@@ -58,5 +59,16 @@ final class ChangedBlocks {
         int maxY = (box[4] / 2 + 1) * 2;
         return ChunkData.region(world, cx * 16 + box[0], minY, cz * 16 + box[2], box[3] - box[0] + 1,
                 maxY - minY + 2, box[5] - box[2] + 1);
+    }
+
+    /** One cell's block and metadata, as the official server sends a single change. */
+    static BlockUpdatePacket block(World world, int x, int y, int z) {
+        BlockUpdatePacket packet = new BlockUpdatePacket();
+        packet.x = x;
+        packet.y = y;
+        packet.z = z;
+        packet.block = world.getBlock(x, y, z);
+        packet.metadata = world.getBlockMetadata(x, y, z);
+        return packet;
     }
 }

@@ -35,13 +35,13 @@ final class GuestActions {
         }
         if (action == 3) {
             if (distanceSq(p, x + 0.5, y + 0.5, z + 0.5) < 256.0) {
-                g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+                g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
             }
             return;
         }
         SurvivalInteractionManager manager = manager(g);
         if (action == 0 && protectedSpawn(g, x, z)) {
-            g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+            g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
             return;
         }
         if (action == 0) {
@@ -66,7 +66,7 @@ final class GuestActions {
                 breaking(g, x, y, z, () -> manager.finishMiningBlock(x, y, z, face), true);
                 if (p.world.getBlock(x, y, z) != 0) {
                     // the official finish sends the block back once more when it is not air (ice left water)
-                    g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+                    g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
                 }
             } else if (same && block != null) {
                 // the official server keeps a dig finished early and breaks the block once its time is up;
@@ -75,10 +75,10 @@ final class GuestActions {
                     // the official keeps the first early finish and its start (rule dig.late-break)
                     g.lateBreak = new int[] {x, y, z, face, (int) g.digStart};
                 }
-                g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+                g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
             } else if (id != 0) {
                 // the official finish sends the block back only when it is not air (rule dig.harvest-echo)
-                g.sendBlocks(WorldChanges.block(p.world, x, y, z));
+                g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
             }
             // the official manager keeps its dig's place after a finish: a second finish there counts too
         }
@@ -93,7 +93,7 @@ final class GuestActions {
         int before = world.getBlock(x, y, z);
         g.host.as(g.player, step);
         if (harvests && world.getBlock(x, y, z) != before) {
-            g.sendBlocks(WorldChanges.block(world, x, y, z));
+            g.sendBlocks(ChangedBlocks.block(world, x, y, z));
         }
     }
 
@@ -163,8 +163,8 @@ final class GuestActions {
                 host.as(p, () -> manager.useBlock(p, world, held, x, y, z, face));
             }
             int[] side = side(x, y, z, face);
-            g.sendBlocks(WorldChanges.block(world, x, y, z));
-            g.sendBlocks(WorldChanges.block(world, side[0], side[1], side[2]));
+            g.sendBlocks(ChangedBlocks.block(world, x, y, z));
+            g.sendBlocks(ChangedBlocks.block(world, side[0], side[1], side[2]));
         }
         g.lastUse = Use.NONE;
         int slot = p.inventory.selectedSlot;

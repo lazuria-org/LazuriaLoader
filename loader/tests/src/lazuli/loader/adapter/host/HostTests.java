@@ -38,12 +38,35 @@ public final class HostTests {
             check(faults.call("chest at 2 64 1", "the chest's save", tick, () -> new byte[] {1}) != null,
                     "another block entity syncs in the same tick");
         }
-        check(calls[0] == 1, "tried once within the back-off: " + calls[0]);
+        check(calls[0] == 2, "tried at the next tick, then once within the back-off: " + calls[0]);
         check(lines.size() == 1 && lines.get(0).contains("the engine's save"), "logged once: " + lines);
-        faults.call("engine at 1 64 1", "the engine's save", ModFaults.BACKOFF, engine);
-        check(calls[0] == 2 && lines.size() == 1, "tried again after the back-off, not logged again");
-        check(faults.call("engine at 1 64 1", "the engine's save", 2 * ModFaults.BACKOFF + 1, () -> new byte[] {2}) != null,
+        faults.call("engine at 1 64 1", "the engine's save", ModFaults.BACKOFF + 1, engine);
+        check(calls[0] == 3 && lines.size() == 1, "tried again after the back-off, not logged again");
+        check(faults.call("engine at 1 64 1", "the engine's save", 2 * ModFaults.BACKOFF + 2, () -> new byte[] {2}) != null,
                 "a save that works again syncs again");
+    }
+
+    /**
+     * BuildCraft's steam and combustion engine menus never opened on a Combo City guest: the host saved a placed
+     * engine in the tick it was placed, before its first tick made its engine; the save threw and waited the whole
+     * back-off, so the guest's engine had no kind when the guest clicked it. A first failure is tried at the next
+     * tick, unlogged.
+     */
+    public static void testASaveBeforeTheFirstTickIsTriedAtTheNextTick() {
+        List<String> lines = new ArrayList<>();
+        ModFaults faults = new ModFaults(lines::add);
+        boolean[] ticked = {false};
+        java.util.function.Supplier<byte[]> engine = () -> {
+            if (!ticked[0]) {
+                throw new NullPointerException("engine");
+            }
+            return new byte[] {3};
+        };
+        check(faults.call("engine", "the engine's save", 10, engine) == null, "placed and saved before its first tick");
+        check(faults.retriesNext("engine", 10), "tried again at the next tick");
+        ticked[0] = true;
+        check(faults.call("engine", "the engine's save", 11, engine) != null, "after its first tick it saves");
+        check(lines.isEmpty(), "not a fault worth a line: " + lines);
     }
 
     /**

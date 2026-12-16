@@ -241,9 +241,11 @@ player's death code once, on the tick the host's health takes it from alive to d
 inventory, place, motion and shape the host owns (`GuestDeath`).
 
 Mod code the host calls where single player would not (a block entity's save code every few ticks,
-an entity's spawn data) runs through `ModFaults`: one that throws fails only its own call, is logged
-once, and is tried again after 100 ticks. Evidence: scene `engine-place`;
-`testAThrowingBlockEntitySaveFailsOnlyItsOwnCall`.
+an entity's spawn data) runs through `ModFaults`: one that throws fails only its own call. Its first
+failure is tried again at the next tick, unlogged (a block entity saved in the tick it was placed, before
+the world ticked it: a BuildCraft engine makes its engine there, and the sync sends it a tick later); a
+failure after that is logged once and tried again after 100 ticks. Evidence: scene `engine-place`;
+`testAThrowingBlockEntitySaveFailsOnlyItsOwnCall`, `testASaveBeforeTheFirstTickIsTriedAtTheNextTick`.
 
 ### LAN announcement
 
@@ -347,7 +349,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `death.completed` | complete a guest's death when a mod's death hook throws: the exception stops at the death, is logged once per origin, and the held items are dropped and the death shown; the dead player drops only its items, as the official server's (no apple for "Notch") | `DeathFaults` | `testAThrowingDeathHookStillCompletesTheDeath`; scenes `death-mob`, `death-kill` |
 | `respawn.entity-id` | give a respawned player the entity id it had, as the official server does and the guest's client assumes, and drop the old player's view without the new one's | `Logins` | scene `respawn-knockback` |
 | `spawn.protection` | protect a dedicated host's spawn as the official server | `SpawnProtection` | `testSpawnProtectionMatchesTheOfficialServer` |
-| `faults.isolated` | fail only the throwing mod call, retried after 100 ticks | `ModFaults` | scene `engine-place` |
+| `faults.isolated` | fail only the throwing mod call, tried again at the next tick, then after 100 ticks | `ModFaults` | scene `engine-place` |
 | `side-split.muted-replay` | replay a mixed tick hook per guest with the world muted | `GuestReplay` | `testAHookMixingPlayerAndWorldIsReplayedForEachGuest` |
 | `lan.announce` | announce in the format later games' LAN lists read | `HostWire.announcement` | `testLanAnnouncementMatchesItsFormat` |
 | `dedicated.server-tick` | load and tick a dedicated host's world as the official server: its start region, no world tick at the host's start, then each tick the world's tick, its lighting (none between ticks) and its entities, and none of the client's own work (texture animation, particles, display ticks) | `DedicatedHost` | gold lockstep `arrow-explosion` |
