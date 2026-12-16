@@ -15,9 +15,9 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * A saved player ({@code saves/<world>/players/<name>.dat}, gzipped NBT) whose inventory a host scene lays out before
- * the guest joins, as an operator's editor would: each tag is read and written back with its own type, and only the
- * {@code Inventory} list is replaced.
+ * A saved player ({@code saves/<world>/players/<name>.dat}, gzipped NBT) whose inventory (or place) a host scene
+ * lays out before the guest joins, as an operator's editor would: each tag is read and written back with its own
+ * type, and only the {@code Inventory} list (or {@code Pos}, {@code Motion} and {@code FallDistance}) is replaced.
  */
 final class PlayerFile {
     /** One tag: its NBT type and value (a compound is a map of tags, a list a {@link TagList}). */
@@ -35,16 +35,7 @@ final class PlayerFile {
      * Replaces the player's inventory with {@code stacks}: each {@code {slot, id, damage, count}}, slot 0 to 35 the
      * hotbar and main inventory, as Beta saves it.
      */
-    @SuppressWarnings("unchecked")
     static void inventory(Path file, List<int[]> stacks) throws IOException {
-        byte[] raw;
-        try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(Files.readAllBytes(file)))) {
-            raw = in.readAllBytes();
-        }
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(raw));
-        byte type = in.readByte();
-        String rootName = in.readUTF();
-        Tag root = new Tag(type, read(type, in));
         List<Tag> items = new ArrayList<>();
         for (int[] s : stacks) {
             Map<String, Tag> stack = new LinkedHashMap<>();
@@ -54,7 +45,36 @@ final class PlayerFile {
             stack.put("Count", new Tag((byte) 1, (byte) s[3]));
             items.add(new Tag((byte) 10, stack));
         }
-        ((Map<String, Tag>) root.value()).put("Inventory", new Tag((byte) 9, new TagList((byte) 10, items)));
+        edit(file, root -> root.put("Inventory", new Tag((byte) 9, new TagList((byte) 10, items))));
+    }
+
+    /** Moves the saved player to stand at {@code x y z}, still. */
+    static void place(Path file, double x, double y, double z) throws IOException {
+        List<Tag> pos = new ArrayList<>();
+        List<Tag> motion = new ArrayList<>();
+        for (double v : new double[] {x, y, z}) {
+            pos.add(new Tag((byte) 6, v));
+            motion.add(new Tag((byte) 6, 0.0));
+        }
+        edit(file, root -> {
+            root.put("Pos", new Tag((byte) 9, new TagList((byte) 6, pos)));
+            root.put("Motion", new Tag((byte) 9, new TagList((byte) 6, motion)));
+            root.put("FallDistance", new Tag((byte) 5, 0.0F));
+        });
+    }
+
+    /** Reads the file, changes its root compound, writes it back with each tag's own type. */
+    @SuppressWarnings("unchecked")
+    private static void edit(Path file, java.util.function.Consumer<Map<String, Tag>> change) throws IOException {
+        byte[] raw;
+        try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(Files.readAllBytes(file)))) {
+            raw = in.readAllBytes();
+        }
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(raw));
+        byte type = in.readByte();
+        String rootName = in.readUTF();
+        Tag root = new Tag(type, read(type, in));
+        change.accept((Map<String, Tag>) root.value());
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (DataOutputStream out = new DataOutputStream(new GZIPOutputStream(bytes))) {
             out.writeByte(root.type());

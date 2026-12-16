@@ -87,8 +87,12 @@ public final class Bridge125Host {
                 try {
                     spot = Spot.find(in, host.game.resolve("saves/world"), at, play.footprint());
                 } catch (IllegalStateException none) {
-                    if (join == 3) {
-                        throw none;
+                    if (join == 3) { // no flat ground within its reach thrice (dunes): the guest is moved to some
+                        spot = Spot.anywhere(in, host.game.resolve("saves/world"), at, play.footprint());
+                        at = new double[] {spot.x() + 0.5, spot.ground() + 1.0, spot.z() + 0.5};
+                        PlayerFile.place(host.game.resolve("saves/world/players/" + GUEST + ".dat"), at[0], at[1],
+                                at[2]);
+                        break;
                     }
                     // a new player lands at a random place near the spawn: the guest joins anew elsewhere
                     System.out.println("bridge125 host: " + none.getMessage() + "; the guest joins anew");
@@ -338,14 +342,7 @@ public final class Bridge125Host {
                     int[] cell = queue.poll();
                     int x = cell[0];
                     int z = cell[1];
-                    boolean flat = ground(block, region, x, z, false) == level;
-                    int north = room.length > 3 ? room[2] : 0; // {west, east, south} or {west, east, north, south}
-                    int depth = room[room.length - 1] - north + 1;
-                    for (int o = 0; o < (room[1] - room[0] + 1) * depth && flat; o++) {
-                        flat = ground(block, region, x + room[0] + o % (room[1] - room[0] + 1),
-                                z + north + o / (room[1] - room[0] + 1), false) == level;
-                    }
-                    if (flat) {
+                    if (flat(block, region, x, z, level, room)) {
                         return new Spot(x, level, z);
                     }
                     for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
@@ -361,6 +358,48 @@ public final class Bridge125Host {
             }
             throw new IllegalStateException("no flat ground near " + at[0] + " " + at[2]);
         }
+
+        /** Whether the column and the room around it ({@link Bridge125Scenes#footprint}) are ground at that level. */
+        private static boolean flat(Method block, Object region, int x, int z, int level, int[] room) throws Exception {
+            boolean flat = ground(block, region, x, z, false) == level;
+            int north = room.length > 3 ? room[2] : 0; // {west, east, south} or {west, east, north, south}
+            int depth = room[room.length - 1] - north + 1;
+            for (int o = 0; o < (room[1] - room[0] + 1) * depth && flat; o++) {
+                flat = ground(block, region, x + room[0] + o % (room[1] - room[0] + 1),
+                        z + north + o / (room[1] - room[0] + 1), false) == level;
+            }
+            return flat;
+        }
+
+        /**
+         * The flat spot nearest where the guest stood at any level, within the chunks the host saved around it
+         * ({@link #WIDE} blocks), when none is within its walk: the guest is then placed on it before it joins.
+         */
+        static Spot anywhere(AcceptInputs in, Path world, double[] at, int[] room) throws Exception {
+            try (URLClassLoader kit = kit(in)) {
+                Class<?> type = kit.loadClass("lazuli.loader.tool.worldkit.Region");
+                Object region = type.getConstructor(Path.class).newInstance(world);
+                Method block = type.getMethod("block", int.class, int.class, int.class);
+                int cx = (int) Math.floor(at[0]);
+                int cz = (int) Math.floor(at[2]);
+                for (int r = 0; r <= WIDE; r++) { // the square ring r
+                    for (int i = 0; i < Math.max(1, 8 * r); i++) {
+                        int side = r == 0 ? 0 : i / (2 * r);
+                        int step = r == 0 ? 0 : i % (2 * r) - r;
+                        int x = cx + (side == 0 ? step : side == 1 ? r : side == 2 ? -step : -r);
+                        int z = cz + (side == 0 ? -r : side == 1 ? step : side == 2 ? r : -step);
+                        int level = ground(block, region, x, z, false);
+                        if (level >= 0 && flat(block, region, x, z, level, room)) {
+                            return new Spot(x, level, z);
+                        }
+                    }
+                }
+            }
+            throw new IllegalStateException("no flat ground within " + WIDE + " blocks of " + at[0] + " " + at[2]);
+        }
+
+        /** How far from where the guest stood {@link #anywhere} looks: the chunks a host keeps around a player. */
+        static final int WIDE = 64;
 
         /**
          * The top block of a column when it is solid ground with two air blocks above it, else -1; with
