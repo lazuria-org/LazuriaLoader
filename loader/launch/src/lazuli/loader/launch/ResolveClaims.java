@@ -87,9 +87,35 @@ final class ResolveClaims {
                 out.config(gameDir.relativize(file).toString().replace('\\', '/'), file, idResolver);
             }
         }
+        out.ownFolders(gameDir, idResolver);
         out.loose(gameDir, idResolver);
         out.record(gameDir.resolve(RECORD_FILE));
         return out;
+    }
+
+    /**
+     * The Forge config files a mod keeps in its own folder's {@code config/} rather than the game's (BuildCraft 3
+     * and Logistics Pipes: {@code buildcraft/config}). Their numbers only reserve, as an archive's defaults do:
+     * StationAPI numbers its own content around them (it gave New Frontier Craft's blocks the numbers of BuildCraft
+     * 1.2.5's pipes, which a host then loaded as the other's); a number another mod holds is still named as the
+     * mod registers it.
+     */
+    private void ownFolders(Path gameDir, boolean idResolver) throws IOException {
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> top = Files.list(gameDir)) {
+            for (Path dir : top.filter(d -> !d.getFileName().toString().equals("config")
+                    && Files.isDirectory(d.resolve("config"))).sorted().collect(Collectors.toList())) {
+                try (Stream<Path> own = Files.list(dir.resolve("config"))) {
+                    own.filter(f -> f.getFileName().toString().endsWith(".cfg") && Files.isRegularFile(f))
+                            .forEach(files::add);
+                }
+            }
+        }
+        java.util.Collections.sort(files);
+        for (Path file : files) {
+            config(gameDir.relativize(file).toString().replace('\\', '/'), file.getFileName().toString(),
+                    Files.readAllLines(file, StandardCharsets.ISO_8859_1), idResolver, ASKED_SOURCE);
+        }
     }
 
     /**
@@ -186,7 +212,10 @@ final class ResolveClaims {
     }
 
     private void config(String name, String simple, List<String> lines, boolean idResolver) {
-        String source = name.contains("!") ? ASKED_SOURCE : CONFIG_SOURCE; // an archive's defaults only reserve
+        config(name, simple, lines, idResolver, name.contains("!") ? ASKED_SOURCE : CONFIG_SOURCE); // defaults reserve
+    }
+
+    private void config(String name, String simple, List<String> lines, boolean idResolver, String source) {
         boolean forge = lines.stream().anyMatch(l -> SECTION.matcher(l.trim()).matches());
         // a flat file of neither shape (CodeChickenCore's EnderStorage.cfg: block.id=1451) reads as a property file
         boolean flat = !forge && !simple.startsWith("mod_");

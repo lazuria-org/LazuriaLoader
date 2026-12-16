@@ -223,6 +223,21 @@ public final class ResolveTests {
         check(report.contains("ids block 1451 classic: reserved\n") && report.endsWith("0 unresolved\n"), report);
     }
 
+    /**
+     * BuildCraft 3 keeps its Forge config in its own folder ({@code buildcraft/config}): its numbers are reserved, so
+     * StationAPI numbers around its pipes, and they claim no number another file claims (only reserve).
+     */
+    public static void testAModsOwnFolderConfigIsReserved() throws Exception {
+        Path game = pack(false);
+        Files.createDirectories(game.resolve("buildcraft/config"));
+        Files.write(game.resolve("buildcraft/config/buildcraft.cfg"), ("# Configuration file\n\nblock {\n"
+                + "   pipe.id=166\n}\n\nitem {\n   pipeItemsWood.id=4050\n}\n").getBytes(StandardCharsets.UTF_8));
+        config(game, "other.cfg", "block {\n   machine=166\n}\n");
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ids block 166 classic: reserved\n") && report.contains("ids item 166 4306 classic: "
+                + "reserved\n") && report.endsWith("0 unresolved\n"), report);
+    }
+
     /** A Forge-format {@code .conf} file (Forestry 1.2.5's) is read as a Forge config; another {@code .conf} is not. */
     public static void testAForgeConfFilesIdsAreReserved() throws Exception {
         Path game = pack(false);

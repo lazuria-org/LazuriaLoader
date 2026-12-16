@@ -191,6 +191,9 @@ final class ResolveWorlds {
         mods.files.stream().filter(f -> f.ecosystem.equals("classic"))
                 .forEach(f -> classic.computeIfAbsent("classic", k -> new ArrayList<>()).add(f.archive));
         for (ResolveClaims.Claim c : ResolveClaims.read(gameDir, idResolver, classic).claims) {
+            if (c.source.equals(ResolveClaims.ASKED_SOURCE)) { // a number only reserved is no copy's content
+                continue;
+            }
             String mod = owner(c.owner, names);
             String key = c.kind + " " + c.number;
             if (mod != null && !recorded.containsKey(key) && !ResolveCollisions.game(key)) {
