@@ -42,11 +42,27 @@ public final class ForgeEvents {
 
     /**
      * A player touching an item ({@code ItemEntity.onPlayerCollision}): once the item may be picked up and
-     * the world is not a network copy, the pickup handlers decide whether Beta's pickup goes on.
+     * the world is not a network copy, the pickup handlers decide whether Beta's pickup goes on. A handler that
+     * takes the pickup (Forestry's backpack, which moves the stack into itself) ends it as Forge 1.2.5's
+     * {@code EntityItem} does: the mods are told, the pop sounds, the player picks the item up, and an item left
+     * with an empty stack is gone. Before, the emptied item stayed on the ground.
      */
     public static boolean pickup(net.minecraft.entity.ItemEntity item, PlayerEntity player) {
-        return item.pickUpDelay != 0 || item.world.isMultiplayer
-                || lazuli.loader.adapter.bridge125.api.forge.ForgeHooks.onItemPickup(player, item);
+        if (item.pickUpDelay != 0 || item.world.isMultiplayer) {
+            return true;
+        }
+        int count = item.item.size;
+        if (lazuli.loader.adapter.bridge125.api.forge.ForgeHooks.onItemPickup(player, item)) {
+            return true;
+        }
+        pickedUp(item, player);
+        item.world.playSound(item, "random.pop", 0.2F, ((item.random.nextFloat() - item.random.nextFloat()) * 0.7F
+                + 1.0F) * 2.0F);
+        player.pickUp(item, count);
+        if (item.item.size <= 0) {
+            item.remove();
+        }
+        return false;
     }
 
     /** Beta's pickup of {@code item} went through: each mod's ModLoader {@code onItemPickup}, in load order. */
