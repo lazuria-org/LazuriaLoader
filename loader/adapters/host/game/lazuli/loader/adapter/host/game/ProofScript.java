@@ -155,14 +155,27 @@ final class ProofScript {
         return found;
     }
 
-    /** The open menu's slot that shows slot {@code index} of the player's inventory, or of the menu's other one. */
+    /**
+     * The open menu's slot that shows slot {@code index} of the player's inventory, or of the menu's other one: of
+     * the slots showing that place, the one of the largest inventory, as a crafting result's own inventory, of one
+     * stack, counts from 0 too (a rolling machine's grid is what the block holds).
+     */
     private static int at(ClientPlayerEntity p, boolean player, int index) {
+        if (!player && p.menu == p.playerMenu) {
+            throw new IllegalStateException("no block's menu open");
+        }
+        int found = -1;
+        int size = -1;
         for (int slot = 0; slot < p.menu.slots.size(); slot++) {
             net.minecraft.inventory.slot.InventorySlot s = p.menu.getSlot(slot);
             net.minecraft.inventory.Inventory shown = inventory(s);
-            if ((shown == p.inventory) == player && shows(s, shown, index)) {
-                return slot;
+            if ((shown == p.inventory) == player && shows(s, shown, index) && shown.getSize() > size) {
+                found = slot;
+                size = shown.getSize();
             }
+        }
+        if (found >= 0) {
+            return found;
         }
         throw new IllegalStateException("no slot " + index + " of the " + (player ? "player's" : "other")
                 + " inventory in " + p.menu.getClass().getName());
