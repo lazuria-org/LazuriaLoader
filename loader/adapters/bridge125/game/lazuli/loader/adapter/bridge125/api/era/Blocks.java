@@ -328,15 +328,16 @@ public final class Blocks {
 
     /**
      * A chunk asked for the missing block entity of a block with one: Beta asks the block's {@code onAdded};
-     * where a mod block's own {@code onAdded} makes none, the block entity is made as Forge's chunk makes it,
-     * through {@code getBlockEntity(metadata)}.
+     * where a mod block's own {@code onAdded} makes none (Forestry's engine makes none in a network world), the
+     * block entity is made as Forge's chunk makes it, through {@code getBlockEntity(metadata)}, the block's
+     * override or its plain one.
      */
     public static void chunkAdded(BlockWithBlockEntity block, World world, int x, int y, int z) {
         Boolean outer = MADE.get(); // a block's onAdded may add another block, whose chunk asks in turn
         MADE.set(Boolean.FALSE);
         try {
             block.onAdded(world, x, y, z);
-            if (!Boolean.TRUE.equals(MADE.get()) && BLOCK_ENTITY.of(block) != null) {
+            if (!Boolean.TRUE.equals(MADE.get())) {
                 BlockEntity entity = placed(block, world, x, y, z);
                 if (entity != null) {
                     world.setBlockEntity(x, y, z, entity);
