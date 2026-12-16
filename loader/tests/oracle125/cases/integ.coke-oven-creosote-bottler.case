@@ -1,0 +1,47 @@
+about an integration chain: Railcraft's coke oven bakes coal into coke and creosote oil, a redstone-engine-driven BuildCraft wooden liquid pipe pulls the creosote out through a cobblestone liquid pipe into a Forestry bottler, which a stirling engine powers, and the bottler fills Forestry's empty cans with it (Railcraft's creosote can)
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 6900
+sample 300
+pad 10
+tolerate ^T [-0-9,]+ cookTime$ # Railcraft's ovens step their cooking when their own tick count, started at an unseeded random number (GeneralTools), is a multiple of 50: the step's phase is random in the original
+box -2 0 -5 2 2 1
+tolerate ^T 0,0,-[23] (center|side\[[0-5]\])/ # BuildCraft's liquid pipes share a tick's flow out by the world's random (PipeTransportLiquids), which the original's own plays disagree on
+@0 set -1 0 -1 4094 7
+@0 set -1 0 0 4094 7
+@0 set -1 0 1 4094 7
+@0 set 0 0 -1 4094 7
+@0 set 0 0 0 4094 7
+@0 set 0 0 1 4094 7
+@0 set 1 0 -1 4094 7
+@0 set 1 0 0 4094 7
+@0 set 1 0 1 4094 7
+@0 set -1 1 -1 4094 7
+@0 set -1 1 0 4094 7
+@0 set -1 1 1 4094 7
+@0 set 0 1 -1 4094 7
+@0 set 0 1 1 4094 7
+@0 set 1 1 -1 4094 7
+@0 set 1 1 0 4094 7
+@0 set 1 1 1 4094 7
+@0 set -1 2 -1 4094 7
+@0 set -1 2 0 4094 7
+@0 set -1 2 1 4094 7
+@0 set 0 2 -1 4094 7
+@0 set 0 2 0 4094 7
+@0 set 0 2 1 4094 7
+@0 set 1 2 -1 4094 7
+@0 set 1 2 0 4094 7
+@0 set 1 2 1 4094 7
+@2 tp 1.5 0 -6.5 0 20
+@4 use 0 -1 -2 1 4313
+@5 use 0 -1 -3 1 4314
+@6 set 0 0 -4 205 2
+@7 use -1 -1 -2 1 161:0
+@8 set -2 0 -2 76 5
+@9 use 1 -1 -4 1 161:1
+@10 put 1 0 -4 0 263*16
+@11 set 2 0 -4 76 5
+@12 put 0 0 -4 0 5277*4
+# the coal goes in at 100: each coke is done in the 50 ticks the oven's random phase leaves open (from 3050, 6050)
+@100 put 0 1 -1 0 263*2
