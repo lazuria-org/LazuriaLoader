@@ -246,6 +246,14 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public void rain() {
+        mc.world.getData().setRaining(true);
+        mc.world.getData().setThundering(false);
+        mc.world.getData().setRainTime(12000);
+        mc.world.getData().setThunderTime(12000);
+    }
+
+    @Override
     public void seed(long seed) {
         mc.world.random.setSeed(seed);
     }

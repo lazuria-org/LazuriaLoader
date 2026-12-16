@@ -1,10 +1,13 @@
-about Forestry's planter with its seeds package (planter block meta 1) powered by BuildCraft's stirling engine: the farm tills dirt into farmland and plants wheat seeds around it: the farm's blocks and inventory
+about Forestry's planter with its seeds package (planter block meta 1) powered by BuildCraft's stirling engine: the farm tills dirt into farmland and plants wheat seeds around it: the farm's blocks and inventory. It rains all along: a dry farmland goes back to dirt at a random block tick, which the games do not share (Beta's own farmland takes 1 in 5 of Beta's 80 a chunk, 1.2.5's all of its 3 a section), and a farmland under rain never dries; a farmland's moisture and a crop's stage, set at random block ticks, are left to chance, its block is compared
 mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
 biome Forest
+rain
 ticks 2000
 sample 100
 pad 10
 box -7 0 -7 7 1 7
+tolerate =tile\.farmland:[07]$ # moisture under rain: 7 at a random block tick
+tolerate =tile\.crops:[0-7]$ # a crop's stage: grows at a random block tick
 @0 set 0 0 0 201 1
 @2 tp 0.5 0 -9.5 0 30
 @4 use 0 -1 -1 1 161:1

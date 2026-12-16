@@ -19,6 +19,8 @@ import java.util.List;
  * seed 125                  the world's random, reseeded at the start and from it at each tick's start and end
  *                           and before its block entities tick
  * biome Forest              the origin stands in that biome, the nearest such column on a 16-block grid
+ * rain                      it rains all along (no thunder), else the sky stays clear: a farmland under rain
+ *                           never dries, so a random block tick, which the games do not share, cannot turn it to dirt
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
  * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, hold, use, sneakuse, useitem, interact, mine, put, give,
@@ -38,6 +40,7 @@ public final class Scenario {
     private int pad = 6;
     private long seed = 125L;
     private String biome;
+    private boolean rain;
     private int[] box;
     /** The case's tick: from -40, while the player goes to the origin and its chunks load, to {@link #ticks}. */
     private int tick = -41;
@@ -59,6 +62,7 @@ public final class Scenario {
                 case "pad": pad = Integer.parseInt(f[1]); break;
                 case "seed": seed = Long.parseLong(f[1]); break;
                 case "biome": biome = f[1]; break;
+                case "rain": rain = true; break;
                 case "box":
                     for (int i = 0; i < 6; i++) {
                         box[i] = Integer.parseInt(f[i + 1]);
@@ -97,7 +101,11 @@ public final class Scenario {
         if (tick == 0) {
             start();
         }
-        game.calm();
+        if (rain) {
+            game.rain();
+        } else {
+            game.calm();
+        }
         for (String[] step : steps) {
             if (Integer.parseInt(step[0].substring(1)) == tick) {
                 try {

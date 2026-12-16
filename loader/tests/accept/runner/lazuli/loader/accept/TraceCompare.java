@@ -17,7 +17,9 @@ import java.util.regex.Pattern;
  * plays each case twice with the same seed: a fact that differs between its own two runs is what the original game
  * itself leaves to chance there (its world random also serves weather, mob spawns and random block ticks, which
  * neither game shares with the other), and is not compared but reported. So are facts a case names with
- * {@code tolerate REGEX # why}. Every other fact must be equal, at the same tick.
+ * {@code tolerate REGEX # why}: the regex finds the fact's key, or its trace line ({@code B 1,0,2 =tile.farmland:7})
+ * in both games' traces, so a case can leave to chance only the value a random block tick sets (a farmland's
+ * moisture, a crop's stage) and still compare the block. Every other fact must be equal, at the same tick.
  */
 final class TraceCompare {
     /** A trace: tick, then {@code <what> <where> <path>} to its value. */
@@ -67,7 +69,7 @@ final class TraceCompare {
                         names == null ? fact.getValue() : names.asOriginal(fact.getValue()));
             }
             for (String key : union(a.keySet(), c.keySet())) {
-                if (random.contains(key) || tolerated(key) || DROPPED.matcher(key).find() || era(a.get(key), c.get(key))
+                if (random.contains(key) || tolerated(key, a.get(key), c.get(key)) || DROPPED.matcher(key).find() || era(a.get(key), c.get(key))
                         || origin(key, a.get(key), c.get(key))
                         || String.valueOf(a.get(key)).equals(String.valueOf(c.get(key)))) {
                     continue;
@@ -164,9 +166,10 @@ final class TraceCompare {
         return block.replaceFirst("^(tile\\.\\w+)Moving:", "$1Still:");
     }
 
-    private boolean tolerated(String key) {
+    private boolean tolerated(String key, String original, String bridge) {
         for (Pattern pattern : tolerated) {
-            if (pattern.matcher(key).find()) {
+            if (pattern.matcher(key).find() || pattern.matcher(key + " =" + original).find()
+                    && pattern.matcher(key + " =" + bridge).find()) {
                 return true;
             }
         }

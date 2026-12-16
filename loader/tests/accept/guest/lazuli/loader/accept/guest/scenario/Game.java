@@ -91,6 +91,9 @@ public interface Game {
     /** No rain or thunder, for the next ten minutes of game time. */
     void calm();
 
+    /** Rain and no thunder, for the next ten minutes of game time. */
+    void rain();
+
     /** Reseeds the world's random. */
     void seed(long seed);
 
