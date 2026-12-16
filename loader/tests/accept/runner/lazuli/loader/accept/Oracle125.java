@@ -19,6 +19,7 @@ import java.util.stream.Stream;
  *
  * <pre>
  * java loader/tests/accept/MixedHostAcceptance.java oracle125 [--force] CASE_OR_FOLDER...
+ * java loader/tests/accept/MixedHostAcceptance.java oracle125 --summary TRACE...
  * </pre>
  *
  * The mods a case names ({@code mods <archive file name>...}) are looked up under {@code $ORACLE125_MODS} (folders,
@@ -34,6 +35,10 @@ public final class Oracle125 {
     }
 
     public static void main(Path root, String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("--summary")) { // what a case's traces show changing
+            TraceSummary.print(java.util.Arrays.stream(args).skip(1).map(Path::of).toList());
+            return;
+        }
         AcceptInputs in = new AcceptInputs(root);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> ProcessHandle.current().descendants() // a stopped run
                 .forEach(ProcessHandle::destroyForcibly))); // leaves no game of its own behind
@@ -145,6 +150,10 @@ public final class Oracle125 {
             }
         }
         Files.move(trace, traces.resolve(run + ".txt"));
+        Path ids = trace.resolveSibling(trace.getFileName() + ".ids"); // the numbers the trace names
+        if (Files.exists(ids)) {
+            Files.move(ids, traces.resolve(run + ".txt.ids"), StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
     /**

@@ -721,6 +721,7 @@ files = [
     "loader/tests/accept/runner/lazuli/loader/accept/Peer.java",
     "loader/tests/accept/runner/lazuli/loader/accept/TraceCompare.java",
     "loader/tests/accept/runner/lazuli/loader/accept/TraceRecord.java",
+    "loader/tests/accept/runner/lazuli/loader/accept/TraceSummary.java",
     "loader/tests/accept/station/lazuli/loader/accept/StationHost.java",
     "loader/tests/fixtures/mod125/mod/LazuliRubyBlock.java",
     "loader/tests/fixtures/mod125/mod/LazuliRubyItem.java",

@@ -1,10 +1,15 @@
 package lazuli.loader.accept;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 /**
  * The pack the bridge plays an oracle case in: the 1.2.5 mods alone (the default), or those beside another pack, so a
@@ -20,6 +25,9 @@ import java.util.List;
  *   <li>{@code $ORACLE125_CLASSPATH}: class path entries the pack's libraries need (StationAPI's);
  *   <li>{@code $ORACLE125_JAVA}: the home of the Java the pack needs (17 or later for StationAPI), else Java 8.
  * </ul>
+ *
+ * <p>Or {@code $ORACLE125_PACK}: a pack folder holding all of these ({@link #folder}). The host scenes
+ * ({@link Bridge125Host}) lay the same pack on the host and the guest.
  */
 final class OracleBase {
     final String tag;
@@ -29,17 +37,59 @@ final class OracleBase {
     private final String classPath;
     private final String java;
 
-    private OracleBase() {
-        tag = AcceptInputs.env("ORACLE125_TAG", "");
-        base = AcceptInputs.env("ORACLE125_BASE", "");
-        extraMods = AcceptInputs.env("ORACLE125_EXTRA_MODS", "");
-        toml = AcceptInputs.env("ORACLE125_TOML", "");
-        classPath = AcceptInputs.env("ORACLE125_CLASSPATH", "");
-        java = AcceptInputs.env("ORACLE125_JAVA", "");
+    private OracleBase(UnaryOperator<String> value) {
+        tag = value.apply("ORACLE125_TAG");
+        base = value.apply("ORACLE125_BASE");
+        extraMods = value.apply("ORACLE125_EXTRA_MODS");
+        toml = value.apply("ORACLE125_TOML");
+        classPath = value.apply("ORACLE125_CLASSPATH");
+        java = value.apply("ORACLE125_JAVA");
     }
 
-    static OracleBase fromEnvironment() {
-        return new OracleBase();
+    /**
+     * The pack the environment names: {@code $ORACLE125_PACK}, a pack folder ({@link #folder}), else the variables
+     * above one by one.
+     */
+    static OracleBase fromEnvironment() throws IOException {
+        String folder = AcceptInputs.env("ORACLE125_PACK", "");
+        return folder.isEmpty() ? new OracleBase(name -> AcceptInputs.env(name, "")) : folder(Path.of(folder));
+    }
+
+    /**
+     * A pack kept as a folder, so a combined run is played again the same way: {@code .minecraft} (the base),
+     * {@code lazuria.toml}, and {@code pack.properties} with {@code tag}, {@code java} (a Java home),
+     * {@code mods} (archives, space separated) and {@code classpath} (entries, colon separated; an entry ending in
+     * {@code /*.jar} is each archive of that folder, in name order, but those whose name holds
+     * {@code classpath.skip}). A relative path is the folder's.
+     */
+    static OracleBase folder(Path dir) throws IOException {
+        Properties pack = new Properties();
+        try (Reader in = Files.newBufferedReader(dir.resolve("pack.properties"))) {
+            pack.load(in);
+        }
+        List<String> entries = new ArrayList<>();
+        String skip = pack.getProperty("classpath.skip", "");
+        for (String entry : pack.getProperty("classpath", "").split(":")) {
+            if (entry.endsWith("/*.jar")) {
+                try (Stream<Path> jars = Files.list(dir.resolve(entry.substring(0, entry.length() - 6)))) {
+                    jars.filter(j -> j.toString().endsWith(".jar") && (skip.isEmpty()
+                            || !j.getFileName().toString().contains(skip))).sorted().forEach(j -> entries.add(j.toString()));
+                }
+            } else if (!entry.isBlank()) {
+                entries.add(dir.resolve(entry).toString());
+            }
+        }
+        Path toml = dir.resolve("lazuria.toml");
+        String lines = Files.exists(toml) ? String.join("\\n", Files.readAllLines(toml)) : "";
+        StringBuilder mods = new StringBuilder();
+        for (String mod : pack.getProperty("mods", "").trim().split("\\s+")) {
+            mods.append(mod.isEmpty() ? "" : dir.resolve(mod) + " ");
+        }
+        Map<String, String> values = Map.of("ORACLE125_TAG", pack.getProperty("tag",
+                dir.getFileName().toString()), "ORACLE125_BASE", dir.resolve(".minecraft").toString(),
+                "ORACLE125_EXTRA_MODS", mods.toString().trim(), "ORACLE125_TOML", lines,
+                "ORACLE125_CLASSPATH", String.join(":", entries), "ORACLE125_JAVA", pack.getProperty("java", ""));
+        return new OracleBase(values::get);
     }
 
     /** The case's name in the ledger and the runs folder. */
@@ -50,7 +100,7 @@ final class OracleBase {
     /** The pack laid out under the bridge's game directory, before the 1.2.5 mods and the original's config. */
     void lay(Peer client) throws IOException {
         if (!base.isEmpty()) { // the pack's game directory but what one play makes: worlds, logs, settings
-            try (java.util.stream.Stream<Path> top = Files.list(Path.of(base))) {
+            try (Stream<Path> top = Files.list(Path.of(base))) {
                 for (Path from : top.toList()) {
                     String file = from.getFileName().toString();
                     if (!List.of("saves", "logs", "stats", ".lazuli", ".fabric", "lazuria.toml", "options.txt",
