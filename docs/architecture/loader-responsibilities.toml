@@ -331,6 +331,7 @@ files = [
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Maths.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Menus.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/MobAi.java",
+    "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/MobEffects.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/MobTargets.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Mobs.java",
     "loader/adapters/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ModelPiece.java",

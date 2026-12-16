@@ -9,8 +9,8 @@ import net.minecraft.nbt.NbtCompound;
  * Forge 1.2.5's {@code Entity.getEntityData()}: a compound a mod keeps on any entity (Railcraft's cart
  * links), saved with the entity as {@code ForgeData} and read back with it. Beta's entity saving calls
  * {@link #written} and {@link #read} while 1.2.5 mods are installed ({@code forge-entity-data}), and a
- * player's 1.2.5 experience with it ({@link Experience}), and a 1.2.5 mod animal's age and love; an entity no mod
- * gave data saves as before.
+ * player's 1.2.5 experience with it ({@link Experience}), a mob's 1.2.5 status effects ({@link MobEffects}), and a
+ * 1.2.5 mod animal's age and love; an entity no mod gave data saves as before.
  */
 public final class EntityData {
     private static final String KEY = "ForgeData";
@@ -32,6 +32,9 @@ public final class EntityData {
         if (entity instanceof net.minecraft.entity.mob.player.PlayerEntity) {
             Experience.written((net.minecraft.entity.mob.player.PlayerEntity) entity, nbt);
         }
+        if (entity instanceof net.minecraft.entity.mob.MobEntity) {
+            MobEffects.written((net.minecraft.entity.mob.MobEntity) entity, nbt);
+        }
         if (entity instanceof net.minecraft.entity.mob.animal.AnimalEntity
                 && CodeSources.translated(entity.getClass())) {
             // a 1.2.5 mod's animal saves as 1.2.5's EntityAnimal does: its growing age and its love, 0 on Beta,
@@ -51,6 +54,9 @@ public final class EntityData {
         }
         if (entity instanceof net.minecraft.entity.mob.player.PlayerEntity) {
             Experience.read((net.minecraft.entity.mob.player.PlayerEntity) entity, nbt);
+        }
+        if (entity instanceof net.minecraft.entity.mob.MobEntity) {
+            MobEffects.read((net.minecraft.entity.mob.MobEntity) entity, nbt);
         }
     }
 

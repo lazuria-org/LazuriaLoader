@@ -7,7 +7,8 @@ import java.util.Map;
  * pearls) and the mods built on it reach on shared game classes: mobs' health and damage, a player's
  * dropped item and timed item use, biomes by position, potion ingredients. Each goes to the static
  * helper of the bridge's API (keys and helpers as in {@link Era125Members}) that gives it Beta's
- * meaning, or stops the game naming what Beta has no form of (status effects, brewing, enchanting).
+ * meaning (status effects: api/era/MobEffects), or stops the game naming what Beta has no form of (brewing,
+ * enchanting).
  */
 final class VanillaMembers {
     private VanillaMembers() {
@@ -21,7 +22,7 @@ final class VanillaMembers {
         redirects.put("acq.d()I", "Mobs.maxHealth");
         redirects.put("acq.bh()Z", "Mobs.undead");
         redirects.put("acq.s()Lbk;", "Mobs.mobType");
-        redirects.put("acq.b(Lalg;)V", "Mobs.addEffect");
+        redirects.put("acq.b(Lalg;)V", "MobEffects.addEffect");
         redirects.put("acq.j(DDD)V", "Mobs.teleport");
         redirects.put("acq.l(I)V", "Mobs.setHealth");
         // a mob's youth and an animal's age: Beta has no young mobs (api/era/Mobs)
@@ -128,7 +129,7 @@ final class VanillaMembers {
         redirects.put("agu.j()Z", "Screens.fieldFocused");
         redirects.put("agu.a(CI)Z", "Screens.fieldKey");
         redirects.put("yw.a(Z)Z", "Players.canEat");
-        redirects.put("acq.bf()V", "Mobs.clearEffects");
+        redirects.put("acq.bf()V", "MobEffects.clearEffects");
         redirects.put("yw.aj()Z", "Players.usingItem");
         redirects.put("yw.am()V", "Players.stopUsing");
         redirects.put("ama.getItemsDropped()Ljava/util/List;", "Items.cartDrops");
@@ -151,7 +152,7 @@ final class VanillaMembers {
         redirects.put("yw.j(I)V", "Experience.removeLevels");
         redirects.put("yw.aE()I", "Experience.nextLevel");
         redirects.put("yw.as Lne;", "Players.hunger");
-        redirects.put("acq.a(Laad;)Z", "Mobs.hasEffect");
+        redirects.put("acq.a(Laad;)Z", "MobEffects.hasEffect");
         redirects.put("acq.e(Lalg;)V", "Mobs.effectEnded");
         redirects.put("acq.bu F", "Mobs.airSpeed");
         redirects.put("afu.e Z", "Screens.keyPressed");
@@ -170,8 +171,8 @@ final class VanillaMembers {
      */
     private static void industrial(Map<String, String> redirects) {
         redirects.put("yw.aF()Lne;", "Players.hunger");
-        redirects.put("acq.b(Laad;)Lalg;", "Mobs.effect");
-        redirects.put("acq.m(I)V", "Mobs.removeEffect");
+        redirects.put("acq.b(Laad;)Lalg;", "MobEffects.effect");
+        redirects.put("acq.m(I)V", "MobEffects.removeEffect");
         redirects.put("sj.a()I", "Worlds.centerX");
         redirects.put("sj.b()I", "Worlds.centerZ");
         redirects.put("alb.h()I", "Worlds.groundLevel");

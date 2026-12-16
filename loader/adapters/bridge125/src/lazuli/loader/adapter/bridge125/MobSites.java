@@ -15,7 +15,8 @@ import org.objectweb.asm.Opcodes;
  * {@code PATCH} registered only while 1.2.5 mods are installed sends each 20 of {@code MobEntity.heal} to
  * {@code api/era/Mobs.maxHealth(this)}, which answers 20 for Beta's own mobs and players. Its ladder test
  * ({@code isClimbing}) reads the block through {@code api/era/Mobs.ladder}, which answers the ladder for a mod
- * block whose Forge {@code isLadder} says so.
+ * block whose Forge {@code isLadder} says so. The end of its base tick ticks the mob's 1.2.5 status effects
+ * ({@code api/era/MobEffects.tick}), as 1.2.5's {@code onEntityUpdate} ends in {@code updatePotionEffects()}.
  */
 final class MobSites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -26,6 +27,7 @@ final class MobSites implements ClassTransform {
     private final String climbing;
     private final String mobTick;
     private final String aiTick;
+    private final String baseTick;
     private final String world;
 
     MobSites(Mappings mappings) {
@@ -34,6 +36,7 @@ final class MobSites implements ClassTransform {
         climbing = mappings.mapMethod("intermediary", U + "C_74425583", "m_05676876", "()Z");
         mobTick = mappings.mapMethod("intermediary", U + "C_74425583", "m_11642923", "()V");
         aiTick = mappings.mapMethod("intermediary", U + "C_74425583", "m_85081302", "()V");
+        baseTick = mappings.mapMethod("intermediary", U + "C_42232651", "m_13230383", "()V");
         world = mappings.mapClass("intermediary", U + "C_64041439");
     }
 
@@ -53,7 +56,8 @@ final class MobSites implements ClassTransform {
             public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
                 return n.equals(heal) && d.equals("(I)V") ? most(next) : n.equals(climbing) && d.equals("()Z")
-                        ? ladder(next) : n.equals(mobTick) && d.equals("()V") ? ai(next) : next;
+                        ? ladder(next) : n.equals(mobTick) && d.equals("()V") ? ai(next)
+                        : n.equals(baseTick) && d.equals("()V") ? effects(next) : next;
             }
         }, 0);
         return writer.toByteArray();
@@ -86,6 +90,21 @@ final class MobSites implements ClassTransform {
                 } else {
                     super.visitMethodInsn(opcode, owner, member, desc, itf);
                 }
+            }
+        };
+    }
+
+    /** Each return of the base tick first calls {@code MobEffects.tick(this)}. */
+    private MethodVisitor effects(MethodVisitor next) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitInsn(int opcode) {
+                if (opcode == Opcodes.RETURN) {
+                    super.visitVarInsn(Opcodes.ALOAD, 0);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "MobEffects", "tick",
+                            "(L" + mob + ";)V", false);
+                }
+                super.visitInsn(opcode);
             }
         };
     }

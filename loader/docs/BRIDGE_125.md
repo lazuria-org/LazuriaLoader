@@ -197,7 +197,7 @@ Redirected game members (`Era125Members`):
 | `Entity.attackEntityFrom(source, amount)` with a translated `DamageSource` | a mod entity's own override gets the source; else Beta's damage by the source's attacker (none for a fall, fire or a potion) (`Mobs`) |
 | `EntityLiving.getHealth()`, `getMaxHealth()`, `isEntityUndead()`, `setPositionAndUpdate(x, y, z)` | Beta's health field; a mod mob's own `getMaxHealth`, else 20, the most Beta heals its own mobs to; zombies, pigmen and skeletons; Beta's move keeping where the mob looks |
 | 1.2.5's `EntityLiving.getMaxHealth()` overridden by a mod mob | the mob's health once its game parent's constructor ran, as 1.2.5's `EntityLiving` starts it (the bridge's call after that constructor, `Mobs.startHealth`), and the most Beta's `heal` gives it (`MobSites`) |
-| `EntityLiving.addPotionEffect(effect)` | nothing: Beta has no status effects (Thaumcraft's crucible giving a wisp hunger stopped a Combo City host when this stopped the game) |
+| `EntityLiving.addPotionEffect(effect)` | kept per mob by id, combined with the mob's effect of that id, none of regeneration or poison for the undead; each ticks at the end of the mob's base tick (poison hurts, regeneration heals) and saves as `ActiveEffects`, as 1.2.5's `EntityLiving` (`MobEffects`). Speed and slowness do not change a mob's speed and no effect shows on the screen (Thaumcraft's taint seed poisons a mob beside it as it bursts) |
 | `EntityPlayer.addExhaustion(amount)` | nothing: Beta has no hunger |
 | `EntityPlayer.dropPlayerItem(stack)` | Beta's drop, answering the item entity it spawned |
 | `EntityPlayer.setItemInUse(stack, ticks)` | Beta uses an item at once: at the next game tick the item's 1.2.5 `onFoodEaten` answers the stack the hand holds next, while the player still holds the stack or one of the same item, damage and size (a host's copy after a guest's use; `Players.finishUses`) |
@@ -225,7 +225,7 @@ Redirected game members (`Era125Members`):
 | `ModelBase.textureWidth`, `textureHeight` | kept per model, 64 and 32 until set (`EntityModels`) |
 | `ItemTool.efficiencyOnProperMaterial`, `damageVsEntity`, which a mod tool sets | the loader's accessors (`Items`); Beta keeps them private |
 | `EntityPlayer.getFoodStats()` | one 1.2.5 food stats per player, full; Beta has no hunger, so nothing drains it |
-| `EntityLiving.getActivePotionEffect(potion)`, `removePotionEffect(id)` | none; nothing (Beta has no status effects) |
+| `EntityLiving.getActivePotionEffect(potion)`, `removePotionEffect(id)`, `clearActivePotions()` | the mob's effect of the potion's id; it ends (`MobEffects`) |
 | `ChunkCoordIntPair.getCenterXPos()`, `getCenterZPosition()`, `WorldProvider.getAverageGroundLevel()` | the chunk's middle block; 64 |
 | `BiomeGenBase.biomeID`, `Chunk.getBiomeGenForWorldCoords(x, z, manager)`, `Chunk.getBiomeArray()` | 1.2.5's id of Beta's biome where it has one (plains 1, desert 2, forest 4, taiga 5, swampland 6, hell 8, sky 9), 23 to 28 for Beta's own (rainforest, seasonal forest, savanna, shrubland, ice desert, tundra), the next number from 29 for a biome another Beta mod adds (in the order 1.2.5 mods first ask); Beta's biome at the place; the chunk's biomes by 1.2.5's index. `setBiomeArray` stops (`Biomes`) |
 | `BiomeGenBase.temperature`, `rainfall` | a biome 1.2.5 also has answers 1.2.5's own, which 1.2.5 keeps per biome (a forest is 0.7 and 0.8 anywhere), read out of the player's 1.2.5 JAR (`Climates125`); a biome only Beta has answers the place it was looked up at (as its foliage colour), and read with no place, the game stops |
@@ -241,7 +241,7 @@ Redirected game members (`Era125Members`):
 | Forge's `TileEntity.onChunkUnload()`, `Block.isGenMineableReplaceable(world, x, y, z)` called by a mod | the block entity's override, else nothing; stone answers true |
 | `Class.getMethod(name, types)` naming a Forge hook | the game method the bridge gives that hook (`ForgeMethods`), so a mod's check that Forge is installed finds it |
 | `EntityPlayer.experienceLevel`, `experience`, `experienceTotal`, `addExperience(points)`, `removeExperience(levels)`, `xpBarCap()` | kept per player by the bridge while the game runs, with 1.2.5's level sizes (7, then 3.5 more per level); the points also count toward Beta's score (`Experience`). Beta drops no experience and draws no bar, so only a mod's calls change it; saved with the player |
-| `EntityLiving.isPotionActive(potion)`, `onFinishedPotionEffect(effect)` | false; nothing (Beta has no status effects) |
+| `EntityLiving.isPotionActive(potion)`, `onFinishedPotionEffect(effect)` | whether the mob has an effect of the potion's id (`MobEffects`); nothing |
 | `EntityLiving.jumpMovementFactor` | kept per mob, 0.02 until a mod sets it; Beta's movement in the air takes its own 0.02 (`Mobs.airSpeed`) |
 | `EntityPlayer.foodStats` read as a field | the player's food stats, as `getFoodStats()` |
 | `Container.retrySlotClick`, `GuiContainer.handleMouseClick` | the menu's or screen's override, asked by Beta's shift-click that goes round again and by a click on a slot (`Menus`, `MenuSites`) |
@@ -261,7 +261,7 @@ Redirected game members (`Era125Members`):
 | `ItemStack.getTooltip()`, `getRarity()`, `Item.getMaxItemUseDuration(stack)` | the name and the item's lines (`Tooltips.lines`); the item's rarity; the item's override, else 0 |
 | `StringTranslate.getCurrentLanguage()`, `Minecraft.getVersion()` | `en_US`; `1.2.5` |
 | `GuiTextField.isFocused()`, `textboxKeyTyped(char, key)` | the field's focus; a focused, editable field takes the key through Beta's own (`Screens`) |
-| `EntityPlayer.canEat(any)`, `isUsingItem()`, `stopUsingItem()`, `EntityLiving.clearActivePotions()` | true (Beta has no hunger); false; nothing; nothing |
+| `EntityPlayer.canEat(any)`, `isUsingItem()`, `stopUsingItem()` | true (Beta has no hunger); false; nothing |
 | Forge's `EntityMinecart.getItemsDropped()` | the cart's item, then its contents for a chest cart (`Items.cartDrops`) |
 | Forge's `Block.isAirBlock(world, x, y, z)`, `isBlockNormalCube(world, x, y, z)` called by a mod | the block's override, else no block there; else Beta's solid test |
 | `Container.transferStackInSlot` merge override (`mergeItemStack` declared by a mod menu) | the menu's own, else 1.2.5's merge (`Menus.moveItem`) |

@@ -246,28 +246,7 @@ public final class Mobs {
     public static void sprinting(Entity entity, boolean on) {
     }
 
-    /**
-     * 1.2.5's {@code addPotionEffect}: nothing, as Beta has no status effects (as {@code addExhaustion}: no
-     * hunger). A mod's effect on a mob (Thaumcraft's crucible gives a wisp hunger) no longer stops a host.
-     */
-    public static void addEffect(MobEntity mob, Object effect) {
-    }
-
-    /** 1.2.5's {@code getActivePotionEffect(potion)}: none, as Beta has no status effects. */
-    public static Object effect(MobEntity mob, Object potion) {
-        return null;
-    }
-
-    /** 1.2.5's {@code isPotionActive(potion)}: false, as Beta has no status effects. */
-    public static boolean hasEffect(MobEntity mob, Object potion) {
-        return false;
-    }
-
-    /** 1.2.5's {@code clearActivePotions()}: nothing to clear, as Beta has no status effects. */
-    public static void clearEffects(MobEntity mob) {
-    }
-
-    /** 1.2.5's {@code onFinishedPotionEffect(effect)}: nothing, as no effect ran on Beta. */
+    /** 1.2.5's {@code onFinishedPotionEffect(effect)}: nothing (an ended effect leaves {@link MobEffects} only). */
     public static void effectEnded(MobEntity mob, Object effect) {
     }
 
@@ -287,10 +266,6 @@ public final class Mobs {
 
     public static synchronized void airSpeed(MobEntity mob, float speed) {
         AIR_SPEED.put(mob, speed);
-    }
-
-    /** 1.2.5's {@code removePotionEffect(id)}: nothing to remove, as Beta has no status effects. */
-    public static void removeEffect(MobEntity mob, int id) {
     }
 
     /** 1.2.5's {@code setPositionAndUpdate(x, y, z)}: the mob moves there, keeping where it looks. */

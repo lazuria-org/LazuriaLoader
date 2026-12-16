@@ -1,7 +1,7 @@
-about Thaumcraft's taint seed: it swells a tick at a time to 1000, bursts, slowing and poisoning the pig penned beside it at each step of 50 as it deflates, then swells again: the seed's growth and the pig's effects over time
+about Thaumcraft's taint seed: it swells a tick at a time to 1000, bursts, slowing and poisoning the tainted pig penned beside it (on easy: a monster leaves a peaceful world) at each step of 50 as it deflates, then swells again: the seed's growth and the pig's effects over time. The pig is Thaumcraft's tainted pig, a 1.2.5 mob that runs 1.2.5's AI in both games: Beta's own pig stays Beta's in the bridge's world (it turns and wanders at random where 1.2.5's stands). The seed's random block tick may take it away (Thaumcraft's aura check, 1 in 3), which the games do not share: the case ends at 1200, after the first burst, where that chance is about 1 in 4 a play
 mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
 biome Forest
-ticks 2400
+ticks 1200
 sample 50
 box -1 0 -1 2 1 1
 @0 set 0 0 0 250 10
@@ -12,5 +12,6 @@ box -1 0 -1 2 1 1
 @0 set 1 1 -1 20 0
 @0 set 1 1 1 20 0
 @0 set 0 1 0 20 0
+@1 difficulty 1
 @2 tp 0.5 0 -3.5 0 30
-@4 spawn Pig 1.5 0 0.5
+@4 spawn Tainted%20Pig 1.5 0 0.5
