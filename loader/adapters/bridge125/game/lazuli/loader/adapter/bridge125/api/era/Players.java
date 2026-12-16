@@ -122,10 +122,10 @@ public final class Players {
         }
         for (Map.Entry<PlayerEntity, ItemStack> use : ending) {
             PlayerEntity player = use.getKey();
-            ItemStack stack = use.getValue();
             int slot = player.inventory.selectedSlot;
-            Item item = stack.getItem();
-            if (item == null || player.inventory.items[slot] != stack) {
+            ItemStack stack = held(player.inventory.items[slot], use.getValue());
+            Item item = stack == null ? null : stack.getItem();
+            if (item == null) {
                 continue;
             }
             usingTick(item, stack, player, useDuration(item, stack));
@@ -143,6 +143,15 @@ public final class Players {
                 player.inventory.items[slot] = result == null || result.size == 0 ? null : result;
             }
         }
+    }
+
+    /**
+     * The stack a timed use goes on with: the one it began with, or an equal stack in its place. Beta's server, and a
+     * Lazuli host for a guest, put a copy of the held stack in the hand after each use; 1.2.5's server leaves a stack
+     * with a use time where it is, so its use ends on the stack the player holds.
+     */
+    private static ItemStack held(ItemStack now, ItemStack began) {
+        return now == began || now != null && ItemStack.matches(now, began) ? now : null;
     }
 
     /** Forge's {@code onUsingItemTick}: the item's override, else nothing. */
