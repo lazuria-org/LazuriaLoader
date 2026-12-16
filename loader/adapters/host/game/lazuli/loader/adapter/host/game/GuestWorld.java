@@ -152,16 +152,39 @@ final class GuestWorld {
     }
 
     /**
-     * Whether the host's data for a block entity builds it anew ({@link #REBUILD}): a mod's, while the
-     * guest has no menu open, so a menu keeps the block entity it shows.
+     * Whether the host's data for a block entity builds it anew ({@link #REBUILD}): a mod's, but the one the
+     * guest's open menu shows, so a menu keeps the block entity it shows.
      */
     static boolean rebuilds(PlayerEntity player, BlockEntity existing) {
-        if (System.getProperty(REBUILD) == null || player == null || player.menu != player.playerMenu) {
+        if (System.getProperty(REBUILD) == null || player == null
+                || player.menu != player.playerMenu && shown(player.menu, existing)) {
             return false;
         }
         java.security.CodeSource game = BlockEntity.class.getProtectionDomain().getCodeSource();
         java.security.CodeSource own = existing.getClass().getProtectionDomain().getCodeSource();
         return game != null && own != null && own.getLocation() != null
                 && !String.valueOf(game.getLocation()).equals(own.getLocation().toString());
+    }
+
+    /** Whether a slot of the menu shows the block entity: the inventory its slots keep private. */
+    private static boolean shown(net.minecraft.inventory.menu.InventoryMenu menu, BlockEntity entity) {
+        java.lang.reflect.Field inventory = null;
+        for (java.lang.reflect.Field field : net.minecraft.inventory.slot.InventorySlot.class.getDeclaredFields()) {
+            inventory = field.getType() == net.minecraft.inventory.Inventory.class ? field : inventory;
+        }
+        if (inventory == null) {
+            return true; // no way to tell: the menu keeps what it has
+        }
+        inventory.setAccessible(true);
+        for (Object slot : menu.slots) {
+            try {
+                if (inventory.get(slot) == entity) {
+                    return true;
+                }
+            } catch (IllegalAccessException error) {
+                return true;
+            }
+        }
+        return false;
     }
 }

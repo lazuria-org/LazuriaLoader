@@ -490,7 +490,7 @@ same client builds of the 1.2.5 mods as its guests, and the host's rules hold fo
 (loader/docs/HOST_CONTRACT.md): the host's world is the only world, a menu a mod opens for a guest
 runs on the host and the guest replays the action that opened it, block entities reach guests as
 their save data. A mod's block entity is built anew from that data on the guest, as a chunk load
-builds it, while the guest has no menu open: a Forge 1.2.5 block entity sets its parts up once from
+builds it, but the one the guest's open menu shows: a Forge 1.2.5 block entity sets its parts up once from
 its world (BuildCraft's pipe), and data re-read in place left a pipe's items without a world, which
 stopped the guest as it drew them. On top of that, the 1.2.5 mods talk over 1.2.5's custom payload packet (250),
 which Beta's protocol does not have; the host's side channel carries it ([custom
