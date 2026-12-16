@@ -89,6 +89,34 @@ public final class BlockEntities {
                 && (block instanceof net.minecraft.block.BlockWithBlockEntity || Blocks.ownsTileEntity(block));
     }
 
+    /**
+     * The world's and the chunk's {@code setBlockEntityAt(x, y, z, entity)}: none for a null entity, as the
+     * patched chunk takes none; in a chunk of another class whose own {@code setBlockEntityAt} tests Beta's
+     * has-block-entity table (StationAPI's flattened chunk), a block that {@link #holds} one but is absent
+     * from the table gets its block entity as Beta's chunk places it; else the chunk's own.
+     */
+    @SuppressWarnings("unchecked")
+    public static void setAt(net.minecraft.world.chunk.WorldChunk chunk, int x, int y, int z, BlockEntity entity) {
+        if (entity == null) {
+            return;
+        }
+        if (chunk.getClass() != net.minecraft.world.chunk.WorldChunk.class) {
+            int id = chunk.getBlockAt(x, y, z);
+            boolean[] table = net.minecraft.block.Block.HAS_BLOCK_ENTITY;
+            if (id > 0 && id < table.length && !table[id] && id < net.minecraft.block.Block.BY_ID.length
+                    && holds(net.minecraft.block.Block.BY_ID[id], chunk, x, y, z)) {
+                entity.world = chunk.world;
+                entity.x = chunk.chunkX * 16 + x;
+                entity.y = y;
+                entity.z = chunk.chunkZ * 16 + z;
+                entity.cancelRemoval();
+                chunk.blockEntities.put(new net.minecraft.util.math.BlockPos(x, y, z), entity);
+                return;
+            }
+        }
+        chunk.setBlockEntityAt(x, y, z, entity);
+    }
+
     /** Beta's chunk asks for a missing block entity of a block with one: not where its {@code hasTileEntity} says no. */
     public static boolean has(boolean beta, net.minecraft.world.chunk.WorldChunk chunk, int x, int y, int z) {
         if (!beta) {

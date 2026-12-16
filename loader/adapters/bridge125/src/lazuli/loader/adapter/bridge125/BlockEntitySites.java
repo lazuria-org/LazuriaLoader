@@ -23,26 +23,34 @@ import org.objectweb.asm.tree.VarInsnNode;
  * 1.2.5 mods are installed: {@code setBlockEntityAt} takes a block entity where the block holds one
  * ({@code api/era/BlockEntities.holds}: a mod block of any class that answers true, Railcraft's tracks) and
  * takes no {@code null} one (a mod block whose {@code getBlockEntity(metadata)} makes none), and
- * {@code getBlockEntityAt} makes none where the block answers false for its metadata.
+ * {@code getBlockEntityAt} makes none where the block answers false for its metadata. The world's and the
+ * chunk's own calls of {@code setBlockEntityAt} go through {@code BlockEntities.setAt}, which places such a
+ * block entity itself in a chunk of another class (StationAPI's flattened chunk tests Beta's has-block-entity
+ * table, where Railcraft's tracks are absent).
  */
 final class BlockEntitySites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
     private static final String CHUNK = U + "C_14917579";
     private final String chunk;
+    private final String world;
+    private final String setName;
+    private final String setDesc;
     private final String set;
     private final String get;
 
     BlockEntitySites(Mappings m) {
         chunk = m.mapClass("intermediary", CHUNK);
         String entity = "L" + U + "C_40735137;";
-        set = m.mapMethod("intermediary", CHUNK, "m_74010736", "(III" + entity + ")V")
-                + m.mapDescriptor("intermediary", "(III" + entity + ")V");
+        world = m.mapClass("intermediary", U + "C_64041439");
+        setName = m.mapMethod("intermediary", CHUNK, "m_74010736", "(III" + entity + ")V");
+        setDesc = m.mapDescriptor("intermediary", "(III" + entity + ")V");
+        set = setName + setDesc;
         get = m.mapMethod("intermediary", CHUNK, "m_88099179", "(III)" + entity)
                 + m.mapDescriptor("intermediary", "(III)" + entity);
     }
 
     Set<String> targets() {
-        return Collections.singleton(chunk);
+        return new java.util.HashSet<>(java.util.Arrays.asList(chunk, world));
     }
 
     @Override
@@ -51,11 +59,12 @@ final class BlockEntitySites implements ClassTransform {
         new ClassReader(bytes).accept(type, 0);
         for (MethodNode method : type.methods) {
             String key = method.name + method.desc;
-            if (key.equals(set)) {
+            if (name.equals(chunk) && key.equals(set)) {
                 setting(method);
-            } else if (key.equals(get)) {
+            } else if (name.equals(chunk) && key.equals(get)) {
                 getting(method);
             }
+            calls(method);
         }
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         type.accept(writer);
@@ -87,6 +96,19 @@ final class BlockEntitySites implements ClassTransform {
             }
         }
         method.instructions.insert(head);
+    }
+
+    /** A call of the chunk's {@code setBlockEntityAt}: {@code BlockEntities.setAt(chunk, x, y, z, entity)}. */
+    private void calls(MethodNode method) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn instanceof MethodInsnNode && insn.getOpcode() == Opcodes.INVOKEVIRTUAL
+                    && ((MethodInsnNode) insn).owner.equals(chunk) && ((MethodInsnNode) insn).name.equals(setName)
+                    && ((MethodInsnNode) insn).desc.equals(setDesc)) {
+                String entity = setDesc.substring(setDesc.indexOf("III") + 3, setDesc.indexOf(')'));
+                method.instructions.set(insn, new MethodInsnNode(Opcodes.INVOKESTATIC,
+                        Era125Members.HELPERS + "BlockEntities", "setAt", "(L" + chunk + ";III" + entity + ")V", false));
+            }
+        }
     }
 
     private void getting(MethodNode method) {
