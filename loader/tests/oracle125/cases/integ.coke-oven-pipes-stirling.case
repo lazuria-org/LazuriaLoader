@@ -1,0 +1,47 @@
+about an integration chain: Railcraft's coke oven bakes coal into coal coke, a redstone-engine-driven BuildCraft wooden pipe pulls it out through a cobblestone pipe into a stirling engine beside a Forestry fermenter. The engine never burns the coke on the original: BuildCraft asks ModLoader.addAllFuel for a mod fuel's time, which Forge 1.2.5's ModLoader answers 0, so the coke piles up in the engine and the fermenter stays unpowered
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 7200
+sample 600
+pad 10
+tolerate ^T [-0-9,]+ cookTime$ # Railcraft's ovens step their cooking when their own tick count, started at an unseeded random number (GeneralTools), is a multiple of 50: the step's phase is random in the original
+box -1 0 -2 5 2 1
+@0 set -1 0 -1 4094 7
+@0 set -1 0 0 4094 7
+@0 set -1 0 1 4094 7
+@0 set 0 0 -1 4094 7
+@0 set 0 0 0 4094 7
+@0 set 0 0 1 4094 7
+@0 set 1 0 -1 4094 7
+@0 set 1 0 0 4094 7
+@0 set 1 0 1 4094 7
+@0 set -1 1 -1 4094 7
+@0 set -1 1 0 4094 7
+@0 set -1 1 1 4094 7
+@0 set 0 1 -1 4094 7
+@0 set 0 1 1 4094 7
+@0 set 1 1 -1 4094 7
+@0 set 1 1 0 4094 7
+@0 set 1 1 1 4094 7
+@0 set -1 2 -1 4094 7
+@0 set -1 2 0 4094 7
+@0 set -1 2 1 4094 7
+@0 set 0 2 -1 4094 7
+@0 set 0 2 0 4094 7
+@0 set 0 2 1 4094 7
+@0 set 1 2 -1 4094 7
+@0 set 1 2 0 4094 7
+@0 set 1 2 1 4094 7
+@2 tp 3.5 0 -3.5 0 20
+@4 use 2 -1 0 1 4306
+@5 use 3 -1 0 1 4307
+@6 set 5 0 0 205 0
+@7 use 4 -1 0 1 161:1
+@8 set 4 0 1 76 5
+@9 use 2 -1 -1 1 161:0
+@10 set 3 0 -1 76 5
+@12 put 5 0 0 0 6*32
+@12 put 5 0 0 4 326
+# the coal goes in at 120: each coke is done in the 50 ticks the oven's random phase leaves open (from 3070, 6070),
+# and is through the pipes before the next sample (600 apart)
+@120 put 0 1 -1 0 263*3

@@ -1,0 +1,24 @@
+about an integration chain: a Logistics Pipes supplier pipe on a Forestry fermenter keeps 16 saplings in it, ordering them from a provider pipe's chest as the fermenter, powered by BuildCraft's stirling engine, uses them up
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 3000
+sample 100
+box -1 0 -1 5 1 2
+tolerate ^B 0,0,0$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 set 4 0 0 205 0
+@1 put 0 0 0 0 6*64
+@2 tp 2.5 0 -2.5 0 30
+@4 use 1 -1 0 1 7132
+@5 use 2 -1 0 1 7130
+@6 use 3 -1 0 1 7135
+@7 use 4 -1 1 1 161:1
+@8 set 5 0 1 76 5
+@9 put 4 0 1 0 263*16
+@10 put 4 0 0 1 5257*8
+@10 put 4 0 0 4 326
+@60 use 3 0 0 1 4062
+@64 cursor 6*16
+@66 click 36 0 0
+@68 cursor -
+@70 close

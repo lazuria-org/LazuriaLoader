@@ -1,0 +1,23 @@
+about a Logistics Pipes supplier pipe set to ask for part of an order (its screen's button) wants 4 mulch from a powered Forestry squeezer behind a provider pipe, and orders what the provider has
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 2000
+sample 50
+box -1 0 -1 5 1 1
+@0 set 0 0 0 205 9
+@0 set 4 0 0 54 0
+@2 tp 2.5 0 -2.5 0 30
+@4 use -1 -1 0 1 161:1
+@5 put -1 0 0 0 263*16
+@6 set -1 0 1 76 5
+@7 use 1 -1 0 1 7132
+@8 use 2 -1 0 1 7130
+@9 use 3 -1 0 1 7135
+@11 put 0 0 0 0 260*32
+@11 put 0 0 0 10 5277*8
+@60 use 3 0 0 1 4062
+@64 cursor 13278*4
+@66 click 36 0 0
+@68 cursor -
+@69 button 0
+@72 close
