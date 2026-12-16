@@ -42,6 +42,7 @@ public final class FixedIds {
             ModLoader.getLogger().warning("1.2.5 bridge: item id " + asked + " of " + key + " is taken; it takes "
                     + given.value);
             Ids.configuredItem(given.getInt());
+            Ids.moved(number, given.getInt() + 256);
             return given.getInt();
         }
     }

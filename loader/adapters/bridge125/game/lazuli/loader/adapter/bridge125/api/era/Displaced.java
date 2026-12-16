@@ -62,6 +62,7 @@ final class Displaced {
                 int to = moved("minecraft125.block." + asked, true, () -> Ids.newBlock(
                         block.getTranslationKey(), asked, new boolean[Block.BY_ID.length]));
                 log("block", block.getTranslationKey(), block.id, held, to);
+                Ids.moved(asked, to);
                 swap(Block.class, Block.BY_ID.length, blockTables, block.id, to);
                 Block.BY_ID[to] = block;
                 Block.BY_ID[block.id] = (Block) held;
@@ -74,6 +75,7 @@ final class Displaced {
                 int to = moved("minecraft125.item." + item.id, false, () -> Ids.highestItem(
                         item.getTranslationKey()));
                 log("item", item.getTranslationKey(), item.id, held, to);
+                Ids.moved(item.id, to);
                 swap(Item.class, Item.BY_ID.length, itemTables, item.id, to);
                 Item.BY_ID[to] = item;
                 Item.BY_ID[item.id] = (Item) held;

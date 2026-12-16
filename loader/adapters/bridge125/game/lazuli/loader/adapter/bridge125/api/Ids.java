@@ -19,6 +19,8 @@ public final class Ids {
     /** The numbers mods' own files claim: the plan's reservations without the last launch's record. */
     private static final String CLAIMED = "lazuli.loader.resolve.claimed.";
     private static final BitSet HANDED = new BitSet();
+    /** Each number a 1.2.5 object asked and did not get, to the one it got (blocks and item numbers alike). */
+    private static final java.util.Map<Integer, Integer> MOVED = new java.util.concurrent.ConcurrentHashMap<>();
     private static BitSet reserved;
     private static BitSet claimed;
 
@@ -47,6 +49,7 @@ public final class Ids {
                     ModLoader.getLogger().warning("1.2.5 bridge: block id " + wanted + " of " + key
                             + " is taken or above Beta's " + (Block.BY_ID.length - 1) + "; it takes " + id);
                 }
+                moved(wanted, id);
                 return hand(id);
             }
         }
@@ -69,6 +72,31 @@ public final class Ids {
         return -1;
     }
 
+    /** Notes that a 1.2.5 object asking {@code asked} got {@code given} (an item's number, or a block's id). */
+    public static void moved(int asked, int given) {
+        if (asked != given) {
+            MOVED.put(asked, given);
+        }
+    }
+
+    /**
+     * The number the object that asked {@code number} holds: another one when this game moved it, else the same. What
+     * a test plays by the original's numbers reaches the same object.
+     */
+    public static int now(int number) {
+        return MOVED.getOrDefault(number, number);
+    }
+
+    /** The number a 1.2.5 object asked when this game moved it to {@code number}, else {@code number}. */
+    public static int before(int number) {
+        for (java.util.Map.Entry<Integer, Integer> move : MOVED.entrySet()) {
+            if (move.getValue() == number) {
+                return move.getKey();
+            }
+        }
+        return number;
+    }
+
     /** Gives a handed id back, when a pair took its place. */
     public static void release(int id) {
         HANDED.clear(id);
@@ -87,6 +115,7 @@ public final class Ids {
         int number = highestItem(key);
         ModLoader.getLogger().warning("1.2.5 bridge: item id " + wanted + " of " + key + " is taken; it takes "
                 + (number - 256));
+        moved(wanted + 256, number);
         return number - 256;
     }
 
