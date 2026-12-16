@@ -1,0 +1,16 @@
+about Thaumcraft's taint seed: it swells a tick at a time to 1000, bursts, slowing and poisoning the pig penned beside it at each step of 50 as it deflates, then swells again: the seed's growth and the pig's effects over time
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 2400
+sample 50
+box -1 0 -1 2 1 1
+@0 set 0 0 0 250 10
+@0 set 2 0 0 20 0
+@0 set 1 0 -1 20 0
+@0 set 1 0 1 20 0
+@0 set 2 1 0 20 0
+@0 set 1 1 -1 20 0
+@0 set 1 1 1 20 0
+@0 set 0 1 0 20 0
+@2 tp 0.5 0 -3.5 0 30
+@4 spawn Pig 1.5 0 0.5
