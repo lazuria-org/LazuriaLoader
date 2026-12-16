@@ -37,6 +37,9 @@ import org.objectweb.asm.Opcodes;
  *       down, as 1.2.5 rounds it ({@code Worlds.floorX}, {@code floorY}, {@code floorZ});
  *   <li>{@code GuiContainer(menu)}: Beta's {@code (menu)}, with an empty stand-in menu for a null one
  *       ({@code Guis.standIn}), which a screen that sets its menu after its super constructor passes;
+ *   <li>{@code EntityArrow(world, shooter, target, speed, spread)} (a skeleton's shot, 1.2.5's
+ *       {@code EntityAIArrowAttack}): Beta's {@code (world, shooter)}, then the built arrow is placed and aimed at the
+ *       target as 1.2.5 aims it ({@code Arrows.aimTaking}, {@code aimed});
  *   <li>an NBT element's {@code (name, value)} and {@code (name)}: Beta's {@code (value)} and
  *       {@code ()}, then the name is set on the built element ({@code Nbts.name}, {@code named}),
  *       as Beta's {@code NbtString(value)} would otherwise take a 1.2.5 name for its value.
@@ -57,6 +60,7 @@ final class Ctors {
         SHAPES.put("abg(IILacn;)V", new String[] {"(II)V", "Materials.taking(Lacn;)V", "top"});
         SHAPES.put("qk(IILacn;)V", new String[] {"(II)V", "Materials.taking(Lacn;)V", "top"});
         SHAPES.put("gb(Ldd;)V", new String[] {"(Ldd;)V", "Guis.standIn(Ldd;)Ldd;", "top"});
+        SHAPES.put("nm(Lxd;Lacq;Lacq;FF)V", new String[] {"(Lxd;Lacq;)V", "Arrows.aimTaking(Lacq;FF)V", "top"});
         SHAPES.put("agu(Lnl;IIII)V", new String[] {"(Lvp;Lnl;IIIILjava/lang/String;)V",
             "Screens.fieldTaking(Lnl;IIII)V", "field"});
         for (String tree : new String[] {"i", "rb", "sb", "zz", "li"}) { // birch, spruce, oak, large oak, any feature
@@ -149,6 +153,7 @@ final class Ctors {
                 : shape[1].startsWith("Materials.") ? new String[] {"Materials", "fenced", "(Ljava/lang/Object;)V"}
                 : shape[1].startsWith("Pieces.quad") ? new String[] {"Pieces", "quadMade", "(Ljava/lang/Object;)V"}
                 : shape[1].startsWith("Items.armorMaterial") ? new String[] {"ArmorTiers", "built", "(Ljava/lang/Object;)V"}
+                : shape[1].startsWith("Arrows.aim") ? new String[] {"Arrows", "aimed", "(Ljava/lang/Object;)V"}
                 : null;
         if (to != null) {
             if (made) {

@@ -476,6 +476,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125ItemTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125MobAiTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125MountTests.java",
+    "loader/tests/src/lazuli/loader/adapter/bridge125/Era125ShotTests.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125ThaumcraftTests.java",
 ]
 
