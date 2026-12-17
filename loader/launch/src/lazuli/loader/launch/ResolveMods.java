@@ -88,12 +88,17 @@ public final class ResolveMods {
         }
         Path folder = gameDir.resolve("mods");
         if (java.nio.file.Files.isDirectory(folder)) {
+            // by name, not the folder's listing order: host and guest must reach the same plan (and fingerprint)
+            // whatever order their file systems list mods/ in
+            List<Path> archives = new ArrayList<>();
             try (java.nio.file.DirectoryStream<Path> stream = java.nio.file.Files.newDirectoryStream(folder, "*.{jar,zip}")) {
-                for (Path path : stream) {
-                    ResolveModFiles file = ResolveModFiles.mods(gameDir, "mods/" + path.getFileName());
-                    if (file != null) {
-                        out.files.add(file);
-                    }
+                stream.forEach(archives::add);
+            }
+            archives.sort(java.util.Comparator.comparing(p -> p.getFileName().toString()));
+            for (Path path : archives) {
+                ResolveModFiles file = ResolveModFiles.mods(gameDir, "mods/" + path.getFileName());
+                if (file != null) {
+                    out.files.add(file);
                 }
             }
         }

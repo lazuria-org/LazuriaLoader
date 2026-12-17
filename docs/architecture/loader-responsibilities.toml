@@ -811,6 +811,7 @@ files = [
     "loader/tests/src/lazuli/loader/tests/OfficialNamesTests.java",
     "loader/tests/src/lazuli/loader/tests/PassThroughTests.java",
     "loader/tests/src/lazuli/loader/tests/ResolveTests.java",
+    "loader/tests/src/lazuli/loader/launch/ResolveOrderTests.java",
     "loader/tests/src/lazuli/loader/tests/RunTests.java",
     "loader/tests/src/lazuli/loader/tests/SameModRefsTests.java",
     "loader/tests/src/lazuli/loader/tests/SameModTests.java",

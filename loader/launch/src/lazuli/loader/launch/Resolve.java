@@ -79,14 +79,17 @@ public final class Resolve {
         jarMods.forEach(entry -> plan.add("classic", entry));
         Path mods = gameDir.resolve("mods");
         if (Files.isDirectory(mods)) {
+            List<Path> listed = new ArrayList<>();
             try (DirectoryStream<Path> stream = Files.newDirectoryStream(mods)) {
-                for (Path path : stream) {
-                    String name = path.getFileName().toString();
-                    String kind = Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))
-                            ? kind(path) : null;
-                    if (kind != null) {
-                        plan.add(kind, "mods/" + name);
-                    }
+                stream.forEach(listed::add);
+            }
+            listed.sort(java.util.Comparator.comparing(p -> p.getFileName().toString())); // as ResolveMods.find
+            for (Path path : listed) {
+                String name = path.getFileName().toString();
+                String kind = Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))
+                        ? kind(path) : null;
+                if (kind != null) {
+                    plan.add(kind, "mods/" + name);
                 }
             }
         }
