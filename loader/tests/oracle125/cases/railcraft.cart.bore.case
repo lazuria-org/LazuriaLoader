@@ -5,6 +5,7 @@ ticks 1200
 sample 20
 pad 12
 box -2 0 -1 2 3 11
+tolerate ^E TunnelBore#\d+ Fuel =\d+i$ # the bore burns 8 fuel a tick while it is powered and starts when its delay and head allow, on a count started at an unseeded random number (GeneralTools): a tick's phase is random in the original; the fuel is compared as an int, as Forge's cart saves it
 @0 set 0 0 1 66 0
 @0 set 0 0 2 66 0
 @0 set 0 0 3 66 0

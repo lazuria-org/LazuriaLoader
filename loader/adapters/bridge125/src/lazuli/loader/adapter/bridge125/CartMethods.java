@@ -147,6 +147,10 @@ final class CartMethods {
         } else if (called.equals(names.rail() + "." + names.member("C_02333628", "m_40230249", "()Z"))) {
             method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, CartSites.rails(), "masks",
                     "(L" + names.rail() + ";)Z", false));
+        } else if (site == 6 && !write && called.equals(names.runtime("C_74087615") + "."
+                + names.member("C_74087615", "m_03599456", "(Ljava/lang/String;)S"))) { // the load's fuel
+            method.instructions.set(call, events("shortOrInt", "(L" + names.runtime("C_74087615")
+                    + ";Ljava/lang/String;)S"));
         } else if (site == 2 && call.owner.equals(cart)
                 && (call.name + call.desc).equals(names.entityMethod("m_19760872", "(IIF)L" + U + "C_06774341;"))) {
             method.instructions.set(call, events("dropped", "(" + c + "IIF)L" + names.runtime("C_06774341") + ";"));

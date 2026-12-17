@@ -96,12 +96,18 @@ public final class CartEvents {
     /**
      * The end of Beta's cart save or load: a mod cart that is powered and has an inventory of its own size (Railcraft's
      * tunnel bore) keeps its items too, as Forge 1.2.5 saves both, where Beta's cart saves its fuel or its items.
-     * Before, a bore's head, fuel, ballast and track were lost on each save.
+     * Before, a bore's head, fuel, ballast and track were lost on each save. A mod cart's fuel is saved as an int, as
+     * Forge's cart saves it (Beta's as a short); Beta's load reads it through {@link #shortOrInt}.
      */
     public static void poweredItems(MinecartEntity cart, net.minecraft.nbt.NbtCompound nbt, String size,
             boolean write) {
-        if (Carts.beta(cart) || saved(cart, size) != 2 || !OWN_SIZE.getOrDefault(cart.getClass(), false)
-                || cart.getSize() <= 0) {
+        if (Carts.beta(cart) || saved(cart, size) != 2) {
+            return;
+        }
+        if (write) { // Forge 1.2.5 saves a powered cart's fuel as an int, Beta as a short
+            nbt.putInt("Fuel", cart.fuel);
+        }
+        if (!OWN_SIZE.getOrDefault(cart.getClass(), false) || cart.getSize() <= 0) {
             return;
         }
         ItemStack[] items = Carts.inventory(cart);
@@ -125,6 +131,15 @@ public final class CartEvents {
             if (slot < items.length) {
                 items[slot] = new ItemStack(stack);
             }
+        }
+    }
+
+    /** Beta's cart load reads its fuel: a short (Beta's own carts), or the int Forge 1.2.5 and a mod cart save. */
+    public static short shortOrInt(net.minecraft.nbt.NbtCompound nbt, String key) {
+        try {
+            return nbt.getShort(key);
+        } catch (ClassCastException forge) {
+            return (short) nbt.getInt(key);
         }
     }
 
