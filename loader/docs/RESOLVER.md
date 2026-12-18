@@ -827,7 +827,11 @@ are still open (`ModLoaderTiming`): right after the texture manager, before
 the game makes its text renderer. A mod that measures text while it loads (a
 button made in `mod_Nether`'s constructor, which Translated Legacy measures)
 found none, so the game's text renderer is made first, as the game makes it
-(`ModLoaderEarly`, rule `start.text-renderer`).
+(`ModLoaderEarly`, rule `start.text-renderer`). The game then makes its own
+game renderer over the one ModLoader and its mods had set, so the one they left
+is made again after it: ModLoader's proxy, or a mod's over it. OverrideAPI's
+gives a screen the buttons of other mods (`ModLoaderEarly`, rule
+`start.mods-renderer`).
 
 ### Class ownership
 

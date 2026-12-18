@@ -8,15 +8,16 @@ import java.lang.reflect.Method;
  * Starts the player's ModLoader before StationAPI freezes its registries ({@link ModLoaderTiming}),
  * called from the game's start. ModLoader's own {@code init} runs, as at its first hook, and the
  * blocks, items and stats it and its mods made get their names in StationAPI's registries
- * ({@link ClassicEntries}) and the numbers are recorded ({@link StationIds}); its game
- * renderer (the proxy that runs its tick hooks) is set again after the game makes its own, where
- * ModLoader would have set it. Without ModLoader, or once it has started, nothing happens.
+ * ({@link ClassicEntries}) and the numbers are recorded ({@link StationIds}); the
+ * game renderer it and its mods left (the proxies that run their tick and screen hooks) is set again
+ * after the game makes its own, as ModLoader alone starts after that. Without ModLoader, or once it has started, nothing happens.
  */
 public final class ModLoaderEarly {
     private static final String TEXT_RENDERER = "f_21497584";
     private static final String OPTIONS = "f_58088711";
     private static final String TEXTURES = "f_45465196";
     private static boolean started;
+    private static Object renderer;
 
     private ModLoaderEarly() {
     }
@@ -46,6 +47,7 @@ public final class ModLoaderEarly {
         } catch (java.io.IOException error) {
             throw new IllegalStateException("resolver-ids: " + error, error);
         }
+        renderer = rendererField(minecraft).get(minecraft);
     }
 
     /**
@@ -79,20 +81,38 @@ public final class ModLoaderEarly {
         text.set(minecraft, make.newInstance(options.get(minecraft), "/font/default.png", textures.get(minecraft)));
     }
 
-    /** Puts ModLoader's renderer proxy back as the game's renderer, when ModLoader started here. */
+    /**
+     * Puts the renderer ModLoader and its mods left back as the game's renderer, when ModLoader started here: a
+     * mod's proxy over ModLoader's own (OverrideAPI's, which gives other mods' buttons to a screen) as well.
+     */
     public static synchronized void keepRenderer(Object minecraft) throws ReflectiveOperationException {
-        if (!started) {
+        if (!started || renderer == null) {
             return;
         }
-        ClassLoader loader = minecraft.getClass().getClassLoader();
-        Class<?> proxy = Class.forName("EntityRendererProxy", true, loader);
-        Class<?> game = Class.forName(ModLoaderTiming.MINECRAFT.replace('/', '.'), false, loader);
-        Field renderer = game.getDeclaredField(ModLoaderTiming.RENDERER);
-        renderer.setAccessible(true);
-        if (!proxy.isInstance(renderer.get(minecraft))) {
-            Constructor<?> create = proxy.getConstructor(game);
-            renderer.set(minecraft, create.newInstance(minecraft));
+        Field field = rendererField(minecraft);
+        if (field.get(minecraft).getClass() != renderer.getClass()) {
+            field.set(minecraft, again(renderer, field.getDeclaringClass(), minecraft));
         }
+        renderer = null;
+    }
+
+    /** A new renderer of {@code kept}'s class, made with the game as it is now; {@code kept} where its class has no such constructor. */
+    static Object again(Object kept, Class<?> game, Object minecraft) throws ReflectiveOperationException {
+        try {
+            Constructor<?> create = kept.getClass().getDeclaredConstructor(game);
+            create.setAccessible(true);
+            return create.newInstance(minecraft);
+        } catch (NoSuchMethodException other) {
+            return kept;
+        }
+    }
+
+    private static Field rendererField(Object minecraft) throws ReflectiveOperationException {
+        Class<?> game = Class.forName(ModLoaderTiming.MINECRAFT.replace('/', '.'), false,
+                minecraft.getClass().getClassLoader());
+        Field field = game.getDeclaredField(ModLoaderTiming.RENDERER);
+        field.setAccessible(true);
+        return field;
     }
 
     private static Class<?> modLoader(Object minecraft) {

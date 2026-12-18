@@ -256,6 +256,24 @@ public final class CompatTests {
         check(ModLoaderTiming.patch(partial.toByteArray()) == null, "a start without the renderer was patched");
     }
 
+    public static void testTheRendererAModLeftIsTheOneSetAgain() throws Exception {
+        Object[] game = {"the game"};
+        Object kept = new ModsRenderer(new Object[0]);
+        Object again = ModLoaderEarly.again(kept, Object[].class, game);
+        check(again instanceof ModsRenderer && again != kept && ((ModsRenderer) again).game == game, "again " + again);
+        Object plain = new Object();
+        check(ModLoaderEarly.again(plain, Object[].class, game) == plain, "a renderer without the constructor was lost");
+    }
+
+    /** A mod's renderer over ModLoader's, made with the game as the game's own is. */
+    private static final class ModsRenderer {
+        private final Object[] game;
+
+        ModsRenderer(Object[] game) {
+            this.game = game;
+        }
+    }
+
     public static void testTheStartsEndWorkRunsBeforeTheTitleScreenOpens() throws Exception {
         String ci = "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V";
         ClassNode node = new ClassNode();
