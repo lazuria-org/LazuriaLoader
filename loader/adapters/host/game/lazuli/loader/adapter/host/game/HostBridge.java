@@ -140,7 +140,7 @@ public final class HostBridge implements HostHooks {
     public boolean chatLine(Object text) {
         Host host = Host.running;
         if (passChat || host == null || host.context == null) {
-            return false;
+            return GuestDeath.running; // a joined client's own death code: the host's run says it
         }
         host.context.guest.send(new net.minecraft.network.packet.ChatMessagePacket((String) text));
         return true;

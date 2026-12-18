@@ -14,11 +14,13 @@ import net.minecraft.item.ItemStack;
  * it for its own player on the tick the host's health kills it, and keeps what the host owns: its
  * inventory, place, motion and shape stay as they were (the host's death drops the items and sends the
  * slots; items the code drops here are the client's own and leave its world). Rule
- * {@code guest.own-death}.
+ * {@code guest.own-death}. What that code says in the chat is not shown: the host's run of it says it to the guest.
  */
 final class GuestDeath {
     private static final OwnDeath watch = new OwnDeath();
     private static boolean logged;
+    /** Set while the own death code runs here. */
+    static boolean running;
 
     private GuestDeath() {
     }
@@ -32,6 +34,7 @@ final class GuestDeath {
         ItemStack[] armor = p.inventory.armor.clone();
         double[] place = {p.x, p.y, p.z, p.velocityX, p.velocityY, p.velocityZ};
         float[] shape = {p.width, p.height, p.eyeHeight};
+        running = true;
         try {
             p.die(null);
         } catch (RuntimeException | LinkageError error) {
@@ -41,6 +44,7 @@ final class GuestDeath {
                         + error + (error.getStackTrace().length > 0 ? " at " + error.getStackTrace()[0] : ""));
             }
         } finally {
+            running = false;
             System.arraycopy(items, 0, p.inventory.items, 0, items.length);
             System.arraycopy(armor, 0, p.inventory.armor, 0, armor.length);
             p.eyeHeight = shape[2];

@@ -102,6 +102,7 @@ public final class HostAdapter implements Adapter {
                 replay(context, context.events());
             }
         }
+        cancelWhen(context.events(), "client.chat-line", e -> hooks(context).chatLine(e.arg(1)));
         if (commands) {
             chatScan = new ChatCommandScan();
             context.transforms().register("chat-commands", ClassTransform.Phase.OBSERVE, 0, ClassTransform.Scope.ANY,
@@ -110,7 +111,6 @@ public final class HostAdapter implements Adapter {
                         return null;
                     });
             cancelWhen(context.events(), "client.chat-send", e -> hooks(context).chatSend(e.arg(0), e.arg(1)));
-            cancelWhen(context.events(), "client.chat-line", e -> hooks(context).chatLine(e.arg(1)));
             context.events().on("world.mob-spawns", 0, e -> hooks(context).mobSpawns(e.arg(0)));
         }
         if (!env.property("host.script", "").isEmpty()) {
