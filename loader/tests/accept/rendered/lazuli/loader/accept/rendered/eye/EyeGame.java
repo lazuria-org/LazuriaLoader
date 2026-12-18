@@ -34,7 +34,7 @@ final class EyeGame {
         return game;
     }
 
-    private static ClassLoader loader() {
+    static ClassLoader loader() {
         ClassLoader context = Thread.currentThread().getContextClassLoader();
         return context == null ? EyeGame.class.getClassLoader() : context;
     }

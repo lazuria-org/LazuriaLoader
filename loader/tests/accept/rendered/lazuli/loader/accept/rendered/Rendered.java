@@ -25,7 +25,7 @@ import java.util.zip.ZipInputStream;
  * {@code client.log}. Options: {@code window} (854x480), {@code screen} (the display, 1920x1080), {@code scale}
  * (0 to 3: the GUI scale), {@code player} (a name), {@code heap} (1536m), {@code seconds} (1800), {@code
  * hang} (180), {@code live} (true: a command that fails does not end the run), {@code loader} (a {@code target/loader/dist} whose loader replaces the instance's), {@code
- * jvm} (more JVM options); for a reference without this loader, {@code main} (another main class), {@code drop} (a
+ * jvm} (more JVM options), {@code java} (the home of a Java 8, for a pack that runs on it: MangoPack alone); for a reference without this loader, {@code main} (another main class), {@code drop} (a
  * pattern of archive names to leave off the class path) {@code add} (archives to put on it) and {@code
  * names} (the mapping archive of the names that reference runs under).
  *
@@ -122,11 +122,13 @@ public final class Rendered {
         for (String more : options.containsKey("add") ? options.get("add").split(":") : new String[0]) {
             path.add(Path.of(more).toAbsolutePath());
         }
-        List<String> command = new ArrayList<>(List.of(System.getProperty("java.home") + "/bin/java", "-Xmx"
+        List<String> command = new ArrayList<>(List.of(options.getOrDefault("java", System.getProperty(
+                "java.home")) + "/bin/java", "-Xmx"
                 + options.getOrDefault("heap", "1536m")));
         for (String line : Files.readAllLines(instance.resolve("instance.cfg"))) {
             if (line.startsWith("JvmArgs=")) {
-                command.addAll(Arrays.asList(line.substring(8).replace("\"", "").trim().split(" +")));
+                command.addAll(Arrays.asList((options.containsKey("java") ? line.replaceAll("--add-(opens|exports) +[^ \"]+", "")
+                        : line).substring(8).replace("\"", "").trim().split(" +")));
             }
         }
         if (options.containsKey("jvm")) {

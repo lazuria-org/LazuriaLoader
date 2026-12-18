@@ -64,7 +64,7 @@ final class EyeWorld {
         }
         Object source = names.get(world, "chunkSource");
         Object held = names.get(source, "chunksByPos");
-        for (Object chunk : held instanceof Map ? new ArrayList<Object>(((Map<?, ?>) held).values()) : List.of()) {
+        for (Object chunk : held instanceof Map ? new ArrayList<Object>(((Map<?, ?>) held).values()) : java.util.Collections.emptyList()) {
             int x = names.number(chunk, "chunkX") - px + 6;
             int z = names.number(chunk, "chunkZ") - pz + 6;
             if (x >= 0 && x < 13 && z >= 0 && z < 13) {
