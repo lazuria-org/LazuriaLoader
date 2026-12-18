@@ -125,6 +125,10 @@ final class Guest {
             }
         }
         send(packet);
+        Packet states = BlockStates.of(player.world, packet);
+        if (states != null) {
+            send(states);
+        }
     }
 
     /** Puts the guest's client at its player's place; its moves count again once it echoes that place. */

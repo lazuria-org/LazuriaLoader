@@ -148,6 +148,16 @@ directions.
 | Ordering | Delayed queue, after the block entity's save data |
 | Evidence | Round 6 IC2 generator screenshot; no scene (gap) |
 
+### Block states
+
+| | |
+| --- | --- |
+| Purpose | StationAPI keeps a state per block beside its number and metadata (a pipe's connections, a machine's facing), which the original block packets do not carry |
+| Format | [host-states.format](../formats/host-states.format): kind 8, a list of place, block number and the state's place in that block's state list |
+| When | Behind each chunk, block or blocks packet whose region holds a state that is not its block's default; the packet itself puts the default back |
+| Ordering | The block packet's own queue, right after it |
+| Evidence | `WireFormatTests`; rendered combo guest (RetroStorage, pipes) |
+
 ### Positional sounds
 
 | | |
@@ -296,6 +306,8 @@ fails when the rule breaks; "gap" means none exists yet.
 | `start.end` | end the game's start where it opens its title screen when ModLoader and StationAPI share the game: StationAPI's start's end callbacks (the game's dimensions, its init-finished event, its registry check) run before the title screen opens (an opening a mod wrapped included), then the mod dimensions are recorded (loader/docs/RESOLVER.md, "The start's end") | `StartEnd` | `testTheStartsEndWorkRunsBeforeTheTitleScreenOpens`; combo host with MangoPack and Pitstop mods (BetaTweaks' title screen) |
 | `blocks.generator-arrays` | put the blocks a jar-mod generator writes into a new chunk's own arrays into StationAPI's store when StationAPI's flattened chunk has none, a wide id by its full number (loader/docs/RESOLVER.md, "Block storage") | `ChunkWrites` | `testAGeneratorsChunkArraysGoToTheStationStore`; combo host (NetherCraft's Nether) |
 | `blocks.air-slot` | keep StationAPI's air in slot 0 of the block table when ModLoader and StationAPI share the game: a classic mod's store of null there is taken out (loader/docs/RESOLVER.md, "Block storage") | `ClassicAir` | `testAClassicModLeavesStationsAirInTheBlockTable`; combo host (Single Player Commands) |
+| `blocks.guest-chunks` | give a guest that took its host's StationAPI numbering StationAPI's own chunks, filled from the original chunk packets with full ids, and read a broken block's event in StationAPI's widths (loader/docs/RESOLVER.md, "Guest worlds") | `GuestWorlds`, `GuestChunks` | `GuestWorldTests`; rendered combo guest (RetroStorage's advanced assembler, 81 slots on both sides) |
+| `blocks.states` | send a guest, behind each chunk, block or blocks packet, the StationAPI block states of its region that are not their block's default (loader/docs/RESOLVER.md, "Guest worlds") | `GuestStates`, `BlockStates` | `WireFormatTests`; rendered combo guest |
 | `blocks.classic-depth` | stop a classic mod's chunk block read under height 0 with Beta's exception when ModLoader and StationAPI share the game, where StationAPI's flattened chunk answers air (loader/docs/RESOLVER.md, "Block storage") | `ClassicDepth` | `testAClassicReadUnderTheChunkStopsAsOnBeta`; new single-player combo world (Millenaire's village scan) |
 | `classes.replaced-wideners` | give a game class a jar-mod replaced the Fabric mods' access wideners Knot gave the game's class (loader/docs/RESOLVER.md, "Class ownership") | `ReplaceFirst` | combo host (Glass Networking's `Minecraft.INSTANCE`) |
 | `classes.replaced-fabric-start` | start Fabric's client mods where the game's constructor ends when a jar-mod replaced the game class Fabric wrote its start into and several ecosystems share the game (loader/docs/RESOLVER.md, "Class ownership") | `FabricStart` | combo guests joining the combo host |

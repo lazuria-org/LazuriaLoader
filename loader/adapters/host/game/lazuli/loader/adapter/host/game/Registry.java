@@ -17,7 +17,7 @@ import net.minecraft.item.Item;
 final class Registry {
     /** Fired with the game's class loader; a listener's result is its registry's lines. */
     static final String ID_LINES = "hosting.id-lines";
-    /** Fired on a guest with the host's tables and the game's class loader; a listener's result is an error. */
+    /** Fired on a guest with the host's tables, the game's class loader and the connection; a listener's result is an error. */
     static final String HOST_IDS = "hosting.host-ids";
 
     private Registry() {

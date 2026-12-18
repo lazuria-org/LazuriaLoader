@@ -620,9 +620,9 @@ StationAPI's blocks above 255 do not fit the protocol's byte. The plan turns
 on wide ids (`ids.extend=on`, `ids.extend.storage=loader`, unless the player
 set them): the wide-ids adapter carries the full ids to guests, next to each
 chunk and block packet. StationAPI's own worlds keep their blocks in its
-flattened chunks, but a guest's world, joined to a host that is not a
-StationAPI server, has the game's chunks of one byte per block, so there the
-adapter keeps the high bytes.
+flattened chunks, and so does the world of a guest whose host shares its
+StationAPI numbering ("Guest worlds" below). Any other joined world has the
+game's chunks of one byte per block, and there the adapter keeps the high bytes.
 
 Registration timing is part of this table. StationAPI freezes its registries
 while the game starts; ModLoader used to start later and could not register
@@ -668,6 +668,30 @@ Not built: StationAPI numbering its mods' dimensions around the classic ones
 (today a shared number is the conflict above), and travel. A portal of one
 API into the other's dimension, and Mango's respawn in a StationAPI dimension,
 still ask only their own API.
+
+### Guest worlds
+
+**A guest's world is StationAPI's, as on StationAPI's own server.** StationAPI
+takes a server that does not greet it for one without StationAPI and gives its
+client the game's chunks. Those hold no block state, and none of the mixins
+StationAPI's mods put on StationAPI's chunk runs there: NyaLib and Catalyst tell
+a new block entity its block from such a mixin, so RetroStorage's advanced
+assembler opened with 27 slots on the host and 9 on the guest, whose game
+stopped on the first slot it lacked. Once a guest took its host's StationAPI
+numbering, the worlds of that connection get StationAPI's chunks
+(`GuestWorlds`, rule `blocks.guest-chunks`). The host's chunk packets stay the
+original ones; the guest writes their bytes into StationAPI's sections, each
+wide id whole, with no block callback (`GuestChunks`).
+
+**The states travel behind the block packets.** The original packets carry a
+number and metadata per block. Behind each, the host sends the StationAPI block
+states of its region that are not their block's default, and the guest writes
+them (`GuestStates`, rule `blocks.states`,
+[host-states.format](../formats/host-states.format)).
+
+A broken block's event is written with StationAPI's widths on both sides, 28
+bits of number; the guest reads it so too, where it took the low 8 bits for a
+host without StationAPI and played another block's particles and sound.
 
 ### Block storage
 

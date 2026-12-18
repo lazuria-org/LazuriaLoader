@@ -115,6 +115,10 @@ public final class WideIdsAdapter implements Adapter {
             events.on("net.login-request", 0, e -> WideWire.requested(e.arg(0)));
             events.on("net.block-id", 0, e -> e.result(WideWire.arrived((Integer) e.arg(2), (Integer) e.arg(3), (Integer) e.arg(4),
                     (Integer) e.arg(0))));
+            // StationAPI's own chunk on a guest keeps full ids itself: the stationapi adapter asks for them
+            events.on("wide-ids.arriving", 0, e -> e.result(WideWire.arrived((Integer) e.arg(0), (Integer) e.arg(1),
+                    (Integer) e.arg(2), (Integer) e.arg(3))));
+            events.on("wide-ids.waiting", 0, e -> e.result(WideWire.latest().values()));
             events.on("net.chunk-received", 0, e -> {
                 regions.clearStale(e.arg(0), e.arg(1));
                 WideWire.applyPending(e.arg(0));

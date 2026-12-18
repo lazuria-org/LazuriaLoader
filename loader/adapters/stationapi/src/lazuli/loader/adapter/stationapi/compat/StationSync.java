@@ -18,7 +18,7 @@ import lazuli.loader.spi.AdapterContext;
  * the loader does not link against StationAPI.
  */
 public final class StationSync {
-    /** Fired on the client with the host's id tables and the game's class loader; the result is an error, or null. */
+    /** Fired on the client with the host's id tables, the game's class loader and the connection; the result is an error, or null. */
     static final String APPLY = "hosting.host-ids";
     /** Fired with the game's class loader; the result is this process's lines. */
     static final String LINES = "hosting.id-lines";
@@ -37,6 +37,7 @@ public final class StationSync {
             ClassLoader loader = (ClassLoader) e.arg(1);
             java.util.Set<String> before = new java.util.HashSet<>(java.util.Arrays.asList(lines(loader).split("\n")));
             String error = apply(loader, (String) e.arg(0));
+            GuestWorlds.joined(error == null && ((String) e.arg(0)).contains(PREFIX) ? e.arg(2) : null);
             if (error != null) {
                 error += "; entries this guest lacks: " + missing(before, (String) e.arg(0));
             } else {

@@ -151,6 +151,17 @@ final class GuestWorld {
         world.notifyRegionChanged(at[0], at[1], at[2], at[0], at[1], at[2]);
     }
 
+    /** Whether a block entity is of the kind the host's save data names (its {@code id}). */
+    static boolean sameKind(BlockEntity existing, net.minecraft.nbt.NbtCompound nbt) {
+        net.minecraft.nbt.NbtCompound own = new net.minecraft.nbt.NbtCompound();
+        try {
+            existing.writeNbt(own);
+        } catch (RuntimeException error) {
+            return true; // a block entity that cannot save itself keeps what it is
+        }
+        return own.getString("id").equals(nbt.getString("id"));
+    }
+
     /**
      * Whether the host's data for a block entity builds it anew ({@link #REBUILD}): a mod's, but the one the
      * guest's open menu shows, so a menu keeps the block entity it shows.

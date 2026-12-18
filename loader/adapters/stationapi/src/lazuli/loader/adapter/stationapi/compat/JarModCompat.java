@@ -46,6 +46,7 @@ public final class JarModCompat {
             }
         }
         StationBlocks.classic(classic);
+        guestWorlds(context);
         if (classic.contains("ModLoader") && classic.contains("BaseMod")) {
             context.transforms().register("modloader-timing", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
                     java.util.Collections.singleton(ModLoaderTiming.MINECRAFT), (name, bytes) -> ModLoaderTiming.patch(bytes));
@@ -115,6 +116,18 @@ public final class JarModCompat {
                 replaced, (name, bytes) -> patch(context, widths, name, bytes));
         context.transforms().register("jar-mod-static-accessors", ClassTransform.Phase.PATCH, 100,
                 ClassTransform.Scope.GAME, replaced, (name, bytes) -> StaticAccessors.patch(bytes));
+    }
+
+    /** A guest's world is StationAPI's, as on StationAPI's own server (RESOLVER.md, "Guest worlds"). */
+    private static void guestWorlds(AdapterContext context) {
+        context.transforms().register("guest-world", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
+                java.util.Collections.singleton(GuestWorlds.WORLD), (name, bytes) -> GuestWorlds.world(bytes));
+        context.transforms().register("guest-events", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
+                java.util.Collections.singleton(GuestWorlds.RENDERER), (name, bytes) -> GuestWorlds.renderer(bytes));
+        context.transforms().register("guest-chunk", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
+                java.util.Collections.singleton(GuestWorlds.CHUNK), (name, bytes) -> GuestWorlds.chunk(bytes));
+        context.transforms().register("guest-flattened", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD,
+                java.util.Collections.singleton(GuestWorlds.FLATTENED), (name, bytes) -> GuestWorlds.flattened(bytes));
     }
 
     /** The jar-mod's copy, reshaped and patched; null when it is the game's own class or kept as it is. */

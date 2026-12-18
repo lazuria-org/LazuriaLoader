@@ -117,11 +117,15 @@ public final class AdapterTests {
                     }
                     return null;
                 });
+        lazuli.loader.spi.Transforms transforms = (lazuli.loader.spi.Transforms) Proxy.newProxyInstance(
+                EventBus.class.getClassLoader(), new Class<?>[] {lazuli.loader.spi.Transforms.class},
+                (proxy, method, args) -> null);
         return (AdapterContext) Proxy.newProxyInstance(AdapterContext.class.getClassLoader(),
                 new Class<?>[] {AdapterContext.class}, (proxy, method, args) -> {
                     switch (method.getName()) {
                         case "archives": return archives;
                         case "events": return events;
+                        case "transforms": return transforms;
                         case "diagnostics": return diagnostics;
                         case "mappings": return mappings;
                         default: throw new UnsupportedOperationException(method.getName());

@@ -18,6 +18,7 @@ import java.util.TreeSet;
 import java.util.function.IntFunction;
 import java.util.regex.Matcher;
 import lazuli.loader.core.net.LoginFeatures;
+import lazuli.loader.adapter.stationapi.compat.GuestStates;
 import lazuli.loader.core.net.SideFrame;
 import lazuli.loader.tests.Formats;
 
@@ -142,6 +143,14 @@ public final class WireFormatTests {
                 return HostWire.redraw(i(v, "x"), i(v, "y"), i(v, "z"));
             case "payload":
                 return HostWire.payload((String) v.get("channel"), (byte[]) v.get("data"));
+            case "states": {
+                List<int[]> entries = new ArrayList<>();
+                for (Object o : (List<Object>) v.get("each")) {
+                    Map<String, Object> row = (Map<String, Object>) o;
+                    entries.add(new int[] {i(row, "x"), i(row, "y"), i(row, "z"), i(row, "id"), i(row, "state")});
+                }
+                return SideFrame.deflate(HostWire.STATES, out -> out.write(GuestStates.encode(entries)));
+            }
             case "fields":
                 return SideFrame.deflate(HostWire.FIELDS, out -> {
                     List<Object> rows = (List<Object>) v.get("each");
@@ -212,6 +221,20 @@ public final class WireFormatTests {
                 HostWire.Payload payload = new HostWire.Payload(in);
                 v.put("channel", payload.channel);
                 v.put("data", payload.data);
+                return v;
+            }
+            case "states": {
+                List<Object> rows = new ArrayList<>();
+                for (int[] e : GuestStates.decode(in)) {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    place(row, e);
+                    row.put("y", e[1]);
+                    row.put("id", e[3]);
+                    row.put("state", e[4]);
+                    rows.add(row);
+                }
+                v.put("count", rows.size());
+                v.put("each", rows);
                 return v;
             }
             case "fields":

@@ -32,6 +32,8 @@ public final class HostWire {
      * only on a connection whose plan has the same 1.2.5 mod set on both sides.
      */
     public static final int PAYLOAD = 7;
+    /** The StationAPI block states of the block packet before it that are not the default ({@code host-states.format}). */
+    public static final int STATES = 8;
     /** Guest to host: the menu class the guest's client has open ({@code host-declare.format}). */
     public static final int DECLARE = 16;
     /** The hello's version; a guest refuses any other. */

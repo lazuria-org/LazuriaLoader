@@ -25,6 +25,7 @@ public final class SyncPacket extends Packet {
     static final int SOUND = HostWire.SOUND;
     static final int REDRAW = HostWire.REDRAW;
     static final int FIELDS = HostWire.FIELDS;
+    static final int STATES = HostWire.STATES;
     static final int DECLARE = HostWire.DECLARE;
     static final int PAYLOAD = HostWire.PAYLOAD;
     public byte[] payload = new byte[0];

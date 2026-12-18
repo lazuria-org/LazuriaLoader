@@ -61,6 +61,9 @@ final class GuestSync {
             case SyncPacket.FIELDS:
                 BlockEntityFields.apply(world, in);
                 return;
+            case SyncPacket.STATES:
+                BlockStates.received(world, in);
+                return;
             case SyncPacket.PAYLOAD:
                 Payloads.fromHost(in);
                 return;
@@ -73,7 +76,7 @@ final class GuestSync {
         String host = HostWire.readHello(in);
         // an adapter that numbers entries itself takes the host's numbers first (StationAPI's registries)
         Object refused = EarlyStacks.kept(client, () -> lazuli.loader.core.Hooks.fire(Registry.HOST_IDS, host,
-                GuestSync.class.getClassLoader()).result());
+                GuestSync.class.getClassLoader(), client).result());
         List<String> differences = HostPlans.leaveReasons(host, refused);
         if (differences.isEmpty()) {
             joined = true;
@@ -102,7 +105,7 @@ final class GuestSync {
         int y = at[1];
         int z = at[2];
         BlockEntity existing = world.getBlockEntity(x, y, z);
-        if (existing != null && sameKind(existing, nbt) && !GuestWorld.rebuilds(minecraft.player, existing)) {
+        if (existing != null && GuestWorld.sameKind(existing, nbt) && !GuestWorld.rebuilds(minecraft.player, existing)) {
             existing.readNbt(nbt);
             return;
         }
@@ -117,17 +120,6 @@ final class GuestSync {
                 world.setBlockEntity(x, y, z, built);
             }
         }
-    }
-
-    /** Whether a block entity is of the kind the host's save data names (its {@code id}). */
-    private static boolean sameKind(BlockEntity existing, NbtCompound nbt) {
-        NbtCompound own = new NbtCompound();
-        try {
-            existing.writeNbt(own);
-        } catch (RuntimeException error) {
-            return true; // a block entity that cannot save itself keeps what it is
-        }
-        return own.getString("id").equals(nbt.getString("id"));
     }
 
     /** An entity the original protocol cannot spawn: built from its own save data, as a mob packet builds one. */

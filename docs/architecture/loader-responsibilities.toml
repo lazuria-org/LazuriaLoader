@@ -223,6 +223,9 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeTessellator.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/FurnaceCounts.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GameCalls.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestChunks.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestStates.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestWorlds.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/IntLocals.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/JarModCompat.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/LaunchFindings.java",
@@ -516,6 +519,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockEntityFields.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChangedBlocks.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChatCommands.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/BlockStates.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkData.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkResidency.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ChunkUnloader.java",
@@ -811,6 +815,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/CompatTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/ClassicDepthTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/GameShapeTests.java",
+    "loader/tests/src/lazuli/loader/adapter/stationapi/compat/GuestWorldTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/OwnerTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/RecipePlanTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/SheetTests.java",
@@ -979,6 +984,20 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicDepth.java"
 methods = [
     "readsChunk",
+]
+
+[responsibility.blocks.guest-chunks]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestWorlds.java"
+methods = [
+    "modded",
+]
+
+[responsibility.blocks.states]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestStates.java"
+methods = [
+    "varied",
 ]
 
 [responsibility.classes.replaced-wideners]
