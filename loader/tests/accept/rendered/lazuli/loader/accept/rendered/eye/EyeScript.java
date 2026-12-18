@@ -22,6 +22,9 @@ import org.lwjgl.opengl.Display;
  * {@code fly X Y Z} (over the roofs), {@code say TEXT} (a mark in the log), {@code quit}.
  */
 final class EyeScript {
+    /** The screens a mod shows where the game would stop after an error (MangoPack's {@code GuiException}). */
+    private static final java.util.regex.Pattern CRASHED = java.util.regex.Pattern.compile("GuiException|FatalError|Crash");
+
     private final Path file;
     private final EyeGame game;
     private final ArrayDeque<Runnable> later = new ArrayDeque<>();
@@ -37,6 +40,10 @@ final class EyeScript {
 
     /** Runs what is due at this frame: at most one step, so the game sees each step for at least a frame. */
     void frame() throws IOException {
+        if (CRASHED.matcher(game.screenName()).find()) {
+            Eye.shot("crashed");
+            Eye.quit(6, "the game shows its crash screen " + game.screenName());
+        }
         if (System.currentTimeMillis() < resume) {
             return;
         }
