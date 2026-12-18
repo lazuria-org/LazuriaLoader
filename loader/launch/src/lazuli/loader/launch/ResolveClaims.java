@@ -34,7 +34,8 @@ final class ResolveClaims {
     /** ID Resolver's line: {@code BlockID.<name>|<mod>|<asked>=<given>}; numbers are the game's indexes. */
     private static final Pattern KNOWN = Pattern.compile("(BlockID|ItemID)\\.[^|]*\\|([^|]*)\\|(\\d+)=(\\d+)");
     private static final Pattern SECTION = Pattern.compile("([\\w .-]+?)\\s*\\{");
-    private static final Pattern VALUE = Pattern.compile("([^=#]+?)\\s*=\\s*(\\d+)");
+    /** A property and its number; a longer one ({@code server.properties}' {@code level-seed}) is no id. */
+    private static final Pattern VALUE = Pattern.compile("([^=#]+?)\\s*=\\s*(\\d{1,9})");
     /** A property file a classic mod may keep outside {@code config/}. */
     private static final java.util.function.Predicate<Path> LOOSE = p -> Files.isRegularFile(p)
             && p.getFileName().toString().matches("(?i).+\\.(properties|props|txt)");

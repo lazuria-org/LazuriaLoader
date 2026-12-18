@@ -136,6 +136,16 @@ public final class ResolveTests {
                 && !single.contains("ids.claim") && alone.agreement().isEmpty(), single);
     }
 
+    /** {@code level-seed} is a long as often as not: no id, in a property file beside the game or in config/. */
+    public static void testALongNumberInASettingsFileIsNoId() throws Exception {
+        Path game = pack(false);
+        Files.write(game.resolve("server.properties"), "level-seed=1398610303385162448\nserver-port=25565\n"
+                .getBytes(StandardCharsets.UTF_8));
+        config(game, "mod_Rails.cfg", "idBlockRail=200\nidBlockLong=99999999999\n");
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ids block 200 classic: reserved\n"), report);
+    }
+
     public static void testIdResolverSettlesClassicAsks() throws Exception {
         Path game = pack(true);
         config(game, "IC2.cfg", "block {\n   blockMachine=200\n   blockOre=210\n}\n");
