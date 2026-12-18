@@ -17,7 +17,7 @@ import org.lwjgl.opengl.Display;
  * ingame|world|open|screen NAME[|NAME] [seconds]}, {@code shot NAME}, {@code at X Y}, {@code click [button]}, {@code press b},
  * {@code release b}, {@code wheel n}, {@code button LABEL} (clicks it), {@code slot N} (points at it), {@code key
  * NAME}, {@code down NAME}, {@code up NAME}, {@code type TEXT}, {@code turn DX DY}, {@code size W H},
- * {@code dump}, {@code get a.b} (a field from the game object on), {@code gl} (the driver and the GL state), {@code textures WIDTH}
+ * {@code dump}, {@code get a.b} (a field from the game object on; a number is a place in an array, {@code @a/b/Type.c} a static field), {@code gl} (the driver and the GL state), {@code textures WIDTH}
  * (lists those at least that wide), {@code texture ID NAME} (saves one), {@code proof ACTION} (the loader's proof script),
  * {@code tile X Y Z} (the block entity there, with its own simple fields), {@code chunks} (each chunk this client holds
  * about the player, and the sections waiting to be drawn), {@code resource PATH} (where the game finds a file), {@code fly X Y Z} (over the roofs), {@code say TEXT} (a mark in the log), {@code quit}.

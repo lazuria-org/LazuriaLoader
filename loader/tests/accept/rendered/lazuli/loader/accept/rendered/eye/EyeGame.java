@@ -138,6 +138,16 @@ final class EyeGame {
     }
 
     private Object step(Object at, String name) {
+        if (name.startsWith("@")) {
+            try {
+                return Class.forName(name.substring(1).replace('/', '.'), true, loader());
+            } catch (ClassNotFoundException absent) {
+                throw new IllegalArgumentException(absent);
+            }
+        }
+        if (at != null && at.getClass().isArray()) {
+            return java.lang.reflect.Array.get(at, Integer.parseInt(name));
+        }
         return name.equals("class") ? at == null ? null : at.getClass().getName() : names.get(at, name);
     }
 

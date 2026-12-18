@@ -82,7 +82,7 @@ final class EyeNames {
 
     /** The value of {@code owner}'s field of that readable name; {@code null} when it has none. */
     Object get(Object owner, String name) {
-        for (Class<?> c = owner == null ? null : owner.getClass(); c != null; c = c.getSuperclass()) {
+        for (Class<?> c = owner == null ? null : owner instanceof Class ? (Class<?>) owner : owner.getClass(); c != null; c = c.getSuperclass()) {
             for (Field field : c.getDeclaredFields()) {
                 if (name.equals(fields.get(c.getName() + "." + field.getName())) || name.equals(field.getName())) {
                     try {
