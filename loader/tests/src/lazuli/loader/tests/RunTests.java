@@ -42,6 +42,7 @@ public final class RunTests {
             Class.forName("lazuli.loader.adapter.stationapi.AdapterTests"),
             Class.forName("lazuli.loader.adapter.stationapi.compat.CompatTests"),
             Class.forName("lazuli.loader.adapter.stationapi.compat.ClassicDepthTests"),
+            Class.forName("lazuli.loader.adapter.stationapi.compat.SheetTests"),
             Class.forName("lazuli.loader.adapter.stationapi.compat.GameShapeTests"),
             Class.forName("lazuli.loader.adapter.stationapi.compat.OwnerTests"),
             Class.forName("lazuli.loader.adapter.stationapi.compat.RecipePlanTests"),

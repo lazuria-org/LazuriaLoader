@@ -739,6 +739,17 @@ drawn into its sprite (`textures.classic-sprites: StationAPI's terrain atlas
 holds the classic indices 256 to 396`); none is left undrawn. An atlas that
 already holds more than the game's sprites at that point gets none, logged.
 
+**The game's renderers stay in place.** InfSprites draws indices past 256 by
+putting a subclass of its own for each renderer (world, chunks, blocks, items,
+particles, texture manager), whose methods are copies of the game's. With one
+atlas they have nothing left to do, and they hide each mixin StationAPI and its
+mods apply to the game's methods: items showed pieces of the atlas, and
+UniTweaks' render distance never reached the world renderer, which laid the
+world out again in each frame (no terrain, 4 frames a second, and a crash as
+the inventory drew the player before a world was ever drawn). The subclasses
+lose their copies and are not put in place (`AtlasRenderers`, rule
+`textures.atlas-renderers`); the long index tables stay.
+
 StationAPI asks its resource packs first for each texture pack resource, and
 refuses a path that is no resource name (Xie's `orange juice.png` has a
 space) with an exception. A path StationAPI cannot name is no resource of its

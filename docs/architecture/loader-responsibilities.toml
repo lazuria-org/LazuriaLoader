@@ -211,6 +211,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSprites.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeMining.java",
@@ -806,6 +807,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/GameShapeTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/OwnerTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/RecipePlanTests.java",
+    "loader/tests/src/lazuli/loader/adapter/stationapi/compat/SheetTests.java",
     "loader/tests/src/lazuli/loader/adapter/wideids/WideIdsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/ArrayCastsTests.java",
     "loader/tests/src/lazuli/loader/core/mapping/FinalFieldsTests.java",
@@ -906,6 +908,13 @@ file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/C
 methods = [
     "classicIndices",
     "registered",
+]
+
+[responsibility.textures.atlas-renderers]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java"
+patterns = [
+    "net/mine_diver/infsprites/",
 ]
 
 [responsibility.payloads.carry]
