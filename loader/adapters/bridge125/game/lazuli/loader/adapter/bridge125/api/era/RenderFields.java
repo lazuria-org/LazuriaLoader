@@ -108,6 +108,22 @@ public final class RenderFields {
         sprite(particle, sprite);
     }
 
+    /**
+     * 1.2.5's {@code TileEntitySpecialRenderer.bindTextureByName}: binds nothing while the one dispatcher has no
+     * texture manager, as before the first world frame, when Extra Bees draws its machines in the hotbar; Beta's fails there.
+     */
+    public static void bind(net.minecraft.client.render.block.entity.BlockEntityRenderer renderer, String path) {
+        net.minecraft.client.render.texture.TextureManager textures =
+                net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher.INSTANCE.textureManager;
+        if (textures != null) {
+            textures.bind(textures.load(path));
+        }
+    }
+
+    public static void bindSuper(net.minecraft.client.render.block.entity.BlockEntityRenderer renderer, String path) {
+        bind(renderer, path);
+    }
+
     private static java.lang.reflect.Field blocks;
 
     /** 1.2.5's protected {@code Render.renderBlocks}: Beta's entity renderer keeps its block renderer private. */

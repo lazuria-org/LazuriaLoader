@@ -124,4 +124,44 @@ public final class Era125ItemTests {
         }
         check(bridged == 2, "both the write and the read go to the bridge: " + bridged);
     }
+
+    /**
+     * A 1.2.5 TileEntity renderer that binds its texture before the first world frame binds nothing: Extra Bees draws
+     * its machines' items with one, and Beta's threw as a player with one in the hotbar joined.
+     */
+    public static void testARendererBindsNothingBeforeTheFirstWorldFrame() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "EarlyRenderer", null, "aar", null);
+        MethodVisitor init = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "aar", "<init>", "()V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        MethodVisitor draw = w.visitMethod(Opcodes.ACC_PUBLIC, "draw", "()V", null, null);
+        draw.visitCode();
+        draw.visitVarInsn(Opcodes.ALOAD, 0);
+        draw.visitLdcInsn("/gfx/machine.png");
+        draw.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "EarlyRenderer", "a", "(Ljava/lang/String;)V", false);
+        draw.visitInsn(Opcodes.RETURN);
+        draw.visitMaxs(0, 0);
+        draw.visitEnd();
+        MethodVisitor tile = w.visitMethod(Opcodes.ACC_PUBLIC, "a", "(Lkw;DDDF)V", null, null);
+        tile.visitCode();
+        tile.visitInsn(Opcodes.RETURN);
+        tile.visitMaxs(0, 0);
+        tile.visitEnd();
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("EarlyRenderer.class", w.toByteArray());
+        ModTranslation.Result result = ModTranslation.translate(classes, Collections.emptyMap(),
+                Collections.singletonList("EarlyRenderer"), Bridge125Tests.tiny(), "clientOfficial",
+                Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get, Game125.of(StandIn125.jar()));
+        check(result.problems.isEmpty(), "the renderer translates: " + result.problems);
+        ClassLoader game = Bridge125Tests.client(result.entries);
+        Object renderer = game.loadClass("EarlyRenderer").getConstructor().newInstance();
+        renderer.getClass().getMethod("draw").invoke(renderer);
+    }
 }

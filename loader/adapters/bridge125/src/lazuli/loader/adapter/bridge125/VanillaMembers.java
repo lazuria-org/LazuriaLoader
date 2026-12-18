@@ -205,5 +205,6 @@ final class VanillaMembers {
         redirects.put("vl.m Z", "RenderFields.ambientOcclusion");
         redirects.put("net/minecraft/client/Minecraft.F Ljava/io/File;", "Worlds.gameDir");
         redirects.put("da.bV I", "Items.attackDamage");
+        redirects.put("aar.a(Ljava/lang/String;)V", "RenderFields.bind");
     }
 }
