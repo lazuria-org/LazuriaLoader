@@ -101,6 +101,11 @@ public final class Screens {
         return (ItemRenderer) lazuli.loader.hooks.b173.Access.menu_screen_item_renderer(null);
     }
 
+    /** A mod's screen sets {@code GuiContainer.itemRenderer}, one field for each menu screen (Extra Bees' dictionary). */
+    public static void itemRenderer(ItemRenderer renderer) {
+        lazuli.loader.hooks.b173.Access.menu_screen_item_renderer_set(null, renderer);
+    }
+
     /** 1.2.5's {@code Slot.inventory}, which a mod's slot reads; private on Beta. */
     public static net.minecraft.inventory.Inventory inventory(net.minecraft.inventory.slot.InventorySlot slot) {
         return (net.minecraft.inventory.Inventory) lazuli.loader.hooks.b173.Access.slot_inventory(slot);

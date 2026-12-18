@@ -238,6 +238,7 @@ Redirected game members (`Era125Members`):
 | `ItemDoor.placeDoorBlock(world, x, y, z, facing, door)` | the two halves as Beta's door item places them: Beta keeps a hinge on the other side as a turned facing with the open bit |
 | `BlockMushroom.fertilizeMushroom(...)` | stops: Beta has no huge mushrooms |
 | `GuiContainer.guiLeft`, `guiTop` | what the screen set, else the screen's corner from Beta's menu size (`Screens`) |
+| `GuiContainer.itemRenderer` | Beta's private one, which a mod's screen reads and sets (`Screens.itemRenderer`) |
 | Forge's `Block.setBurnProperties(id, encouragement, flammability)` | Beta's fire table, through the loader's accessor (`Materials`) |
 | Forge's `TileEntity.onChunkUnload()`, `Block.isGenMineableReplaceable(world, x, y, z)` called by a mod | the block entity's override, else nothing; stone answers true |
 | `Class.getMethod(name, types)` naming a Forge hook | the game method the bridge gives that hook (`ForgeMethods`), so a mod's check that Forge is installed finds it |

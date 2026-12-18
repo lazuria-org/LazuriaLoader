@@ -7,7 +7,9 @@ import java.util.TreeMap;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.analysis.Analyzer;
 import org.objectweb.asm.tree.analysis.BasicVerifier;
@@ -82,5 +84,44 @@ public final class Era125ItemTests {
         NullPointerException none = new NullPointerException();
         check(asIndex.invoke(null, "track", none) == none, "a null-pointer error stays one");
         check(guarded == 2, "the sprite and the name are guarded: " + guarded);
+    }
+
+    /**
+     * A 1.2.5 screen sets {@code GuiContainer.itemRenderer} as well as reading it: Extra Bees' dictionary does as it
+     * opens, where the bridge had the read only and the game stopped.
+     */
+    public static void testAModScreenSetsTheMenusItemRenderer() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "SetScreen", null, "java/lang/Object", null);
+        MethodVisitor swap = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "swap", "(Ltw;)Ltw;", null, null);
+        swap.visitCode();
+        swap.visitVarInsn(Opcodes.ALOAD, 0);
+        swap.visitFieldInsn(Opcodes.PUTSTATIC, "gb", "a", "Ltw;");
+        swap.visitFieldInsn(Opcodes.GETSTATIC, "gb", "a", "Ltw;");
+        swap.visitInsn(Opcodes.ARETURN);
+        swap.visitMaxs(0, 0);
+        swap.visitEnd();
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("SetScreen.class", w.toByteArray());
+        ModTranslation.Result result = ModTranslation.translate(classes, Collections.emptyMap(),
+                Collections.singletonList("SetScreen"), Bridge125Tests.tiny(), "clientOfficial",
+                Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get, Game125.of(StandIn125.jar()));
+        check(result.problems.isEmpty(), "the screen translates: " + result.problems);
+        int bridged = 0;
+        for (MethodNode m : Bridge125Tests.fullNode(result.entries.get("SetScreen.class")).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof MethodInsnNode) {
+                    MethodInsnNode call = (MethodInsnNode) insn;
+                    byte[] helper = Bridge125Tests.api("clientOfficial").get(call.owner);
+                    check(helper != null && Bridge125Tests.fullNode(helper).methods.stream()
+                            .anyMatch(o -> o.name.equals(call.name) && o.desc.equals(call.desc)),
+                            "the bridge has " + call.owner + "." + call.name + call.desc);
+                    bridged++;
+                }
+            }
+        }
+        check(bridged == 2, "both the write and the read go to the bridge: " + bridged);
     }
 }
