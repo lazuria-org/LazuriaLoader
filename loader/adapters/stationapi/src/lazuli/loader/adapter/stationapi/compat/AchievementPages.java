@@ -25,6 +25,8 @@ public final class AchievementPages {
     /** The game's achievements screen (Feather {@code AchievementsScreen}, official {@code xm}). */
     static final String SCREEN = "net/minecraft/unmapped/C_15891356";
     private static final String PAGE = "ACPage";
+    /** The game's drawing of a piece of the bound image ({@code DrawContext}, official {@code ub.b}). */
+    private static final String BLIT = "m_66359748";
     private static final String STATION_PAGE = "net.modificationstation.stationapi.api.client.gui.screen.achievement"
             + ".AchievementPage";
     /** The game's translation ({@code I18n.translate}, official {@code do.a(String)}). */
@@ -46,6 +48,7 @@ public final class AchievementPages {
             return null;
         }
         for (MethodNode method : node.methods) {
+            tiles(method);
             if (method.name.equals("<init>")) {
                 method.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, "joinStationPages", "()V",
                         false));
@@ -54,6 +57,34 @@ public final class AchievementPages {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
         return writer.toByteArray();
+    }
+
+    /** The background's blocks drawn by {@link #backgroundTile}: the blit after the copy asks for a block's sprite. */
+    private static void tiles(MethodNode method) {
+        boolean sprite = false;
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (!(insn instanceof MethodInsnNode)) {
+                continue;
+            }
+            MethodInsnNode call = (MethodInsnNode) insn;
+            if (call.name.equals("bgGetSprite")) {
+                sprite = true;
+            } else if (sprite && call.name.equals(BLIT) && call.desc.equals("(IIIIII)V")) {
+                method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, "backgroundTile",
+                        "(Ljava/lang/Object;IIIIII)V", false));
+                sprite = false;
+            }
+        }
+    }
+
+    /** A block of the background: the game's blit, its coordinates a place in the terrain sheet, from the atlas. */
+    public static void backgroundTile(Object screen, int x, int y, int u, int v, int width, int height)
+            throws Throwable {
+        float left = u / 256F;
+        float top = v / 256F;
+        float right = (u + width) / 256F;
+        float bottom = (v + height) / 256F;
+        SheetPlaces.quad(x, y, width, height, new float[] {left, top, right, bottom});
     }
 
     private static boolean pagedCopy(ClassNode copy) {

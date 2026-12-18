@@ -78,6 +78,73 @@ public final class SheetTests {
         check(AtlasRenderers.patch(name, bytes(node(name, "java/lang/Object"))) == null, "a class of its own changed");
     }
 
+    /**
+     * A mod that draws an index past 256 asks InfSprites for that sheet (Portal Gun's blocks): it gets the game's
+     * tessellator and image, and the coordinates it gives next name sprites of the sheet, until the next block.
+     */
+    public static void testInfSpritesSheetsAreTheAtlas() {
+        String name = "net/mine_diver/infsprites/render/Tessellators";
+        ClassNode tessellators = node(name, "java/lang/Object");
+        MethodNode world = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "getWorldTessellator",
+                "(I)L" + TESSELLATOR + ";", null, null);
+        world.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        world.instructions.add(new InsnNode(Opcodes.ARETURN));
+        tessellators.methods.add(world);
+        MethodNode out = method(read(AtlasRenderers.patch(name, bytes(tessellators))), world.name);
+        check(calls(out, "furtherSheet") == 1, "the sheet asked for was lost");
+        check(out.instructions.getLast().getPrevious().getOpcode() == Opcodes.GETSTATIC, "not the game's tessellator");
+
+        name = "net/mine_diver/infsprites/render/TextureManager";
+        ClassNode images = node(name, "java/lang/Object");
+        MethodNode terrain = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "getTerrain", "(I)I", null, null);
+        terrain.instructions.add(new VarInsnNode(Opcodes.ILOAD, 0));
+        terrain.instructions.add(new InsnNode(Opcodes.IRETURN));
+        images.methods.add(terrain);
+        out = method(read(AtlasRenderers.patch(name, bytes(images))), terrain.name);
+        check(out.instructions.getFirst().getOpcode() == Opcodes.ICONST_0, "an image of InfSprites was asked for");
+        check(calls(out, "furtherSheet") == 1, "the sheet asked for was lost");
+
+        OwnSheets.furtherSheet(2);
+        check(OwnSheets.further() == 2, "the sheet is not kept");
+        OwnSheets.requested("/terrain.png");
+        check(OwnSheets.further() == 0, "the game's own sheet asked for, and the mod's stayed");
+        ClassNode blocks = node(SheetSites.BLOCKS, "java/lang/Object");
+        MethodNode block = new MethodNode(Opcodes.ACC_PUBLIC, "m_99270071", "(L" + MANAGER + ";III)Z", null, null);
+        block.instructions.add(new InsnNode(Opcodes.ICONST_1));
+        block.instructions.add(new InsnNode(Opcodes.IRETURN));
+        blocks.methods.add(block);
+        check(calls(method(read(SheetSites.blocks(bytes(blocks))), block.name), "furtherSheet") == 1,
+                "the next block keeps the mod's sheet");
+    }
+
+    /** Coordinates below the sheet name the sprites past 256, as a mod works them out of such an index. */
+    public static void testAQuadBelowTheSheetNamesAFurtherSprite() {
+        int[] quad = quad(2 / 16F, 18 / 16F, 3 / 16F, 19 / 16F);
+        check(SheetQuad.index(quad, 0, quad.length) == 18 * 16 + 2, "the sprite past 256 was not found");
+    }
+
+    /** The achievements background draws its blocks from the atlas; the screen's other pieces stay. */
+    public static void testTheAchievementsBackgroundDrawsFromTheAtlas() {
+        ClassNode screen = node(AchievementPages.SCREEN, "java/lang/Object");
+        MethodNode draw = new MethodNode(Opcodes.ACC_PUBLIC, "m_91083575", "(IIF)V", null, null);
+        draw.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "ACPage", "bgGetSprite",
+                "(Ljava/util/Random;II)I", false));
+        draw.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, screen.name, "m_66359748", "(IIIIII)V", false));
+        draw.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, screen.name, "m_66359748", "(IIIIII)V", false));
+        draw.instructions.add(new InsnNode(Opcodes.RETURN));
+        screen.methods.add(draw);
+        MethodNode out = method(read(AchievementPages.patch(bytes(screen))), draw.name);
+        check(calls(out, "backgroundTile") == 1 && calls(out, "m_66359748") == 1, "not the background's blit alone");
+    }
+
+    private static int calls(MethodNode method, String name) {
+        int calls = 0;
+        for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {
+            calls += insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals(name) ? 1 : 0;
+        }
+        return calls;
+    }
+
     /** A binder that binds an image of its own is no terrain binder. */
     public static void testABinderOfItsOwnImageKeepsIt() {
         ClassNode binder = node("forestry/LiquidFX", ClassicTextures.BINDER);

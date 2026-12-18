@@ -1106,6 +1106,7 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AchievementPages.java"
 methods = [
     "joinStationPages",
+    "backgroundTile",
 ]
 
 [responsibility.ids.station-around-reserved]

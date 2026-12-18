@@ -27,6 +27,7 @@ public final class OwnSheets {
     private static int bound;
     private static int asked;
     private static int image;
+    private static int further;
     private static int judged = ATLAS;
     private static boolean sheet;
     private static String file;
@@ -51,6 +52,7 @@ public final class OwnSheets {
         if (asked == 1 || "/terrain.png".equals(name)) {
             bound = ATLAS; // asked for to be bound next, by a class that may bind it out of sight
             image = asked;
+            further = 0;
         }
     }
 
@@ -64,11 +66,26 @@ public final class OwnSheets {
         return image;
     }
 
+    /**
+     * InfSprites is asked for its sheet of the sprites from {@code 256 * number} on. The atlas stands for it too, and
+     * the coordinates a classic mod gives next name sprites of that sheet, until the game draws its next block or a
+     * sheet is asked for again.
+     */
+    public static void furtherSheet(int number) {
+        further = number;
+    }
+
+    /** The sheet of 256 sprites drawn from now: 0 the game's own. */
+    static int further() {
+        return further;
+    }
+
     /** A chunk starts drawing: its list is called with the atlas bound, whatever is bound now. */
     public static void chunk() {
         ready = true;
         bound = ATLAS;
         image = 0;
+        further = 0;
         SheetPlaces.forget();
     }
 

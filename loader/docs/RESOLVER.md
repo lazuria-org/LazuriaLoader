@@ -792,6 +792,13 @@ the inventory drew the player before a world was ever drawn). The subclasses
 lose their copies and are not put in place (`AtlasRenderers`, rule
 `textures.atlas-renderers`); the long index tables stay.
 
+A mod made for InfSprites asks it for the image or the tessellator of an
+index's sheet (Portal Gun's blocks, ziplines, items in BuildCraft's pipes).
+Nobody draws those tessellators here, so portals, grids and panels were
+invisible. Such a mod gets the game's tessellator and the atlas, and the loader
+keeps the sheet it asked for: the coordinates it gives next name sprites of
+that sheet, until the next block or the next sheet asked for.
+
 **A binder of its own image draws there.** A binder class that replaces the
 game's `bind` draws into its mod's sheet (Forestry's and Railcraft's liquids).
 StationAPI's tick binds nothing, so such a binder was drawn over the atlas

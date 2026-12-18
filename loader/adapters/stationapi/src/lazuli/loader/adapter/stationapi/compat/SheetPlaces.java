@@ -26,6 +26,9 @@ public final class SheetPlaces {
     private static final MethodHandle MODE;
     private static final MethodHandle TEXTURED;
     private static final MethodHandle TRIANGLES;
+    private static final MethodHandle ONE;
+    private static final MethodHandle START;
+    private static final MethodHandle DRAW;
 
     static {
         try {
@@ -43,13 +46,17 @@ public final class SheetPlaces {
             Field triangles = type.getDeclaredField("f_45156679");
             triangles.setAccessible(true);
             TRIANGLES = lookup.unreflectGetter(triangles);
+            ONE = lookup.unreflectGetter(type.getField("f_99414865"));
+            MethodType done = MethodType.methodType(void.class, Object.class);
+            START = lookup.unreflect(type.getMethod("m_35940071")).asType(done);
+            DRAW = lookup.unreflect(type.getMethod("m_70070273")).asType(done);
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("textures.sheet-places: " + error, error);
         }
     }
 
     /** Per sheet (terrain, items) and index, the atlas sprite's corners; asked again for each chunk. */
-    private static final float[][] CORNERS = new float[2 * SPRITES][];
+    private static final java.util.Map<Integer, float[]> CORNERS = new java.util.HashMap<>();
     private static final float[] NONE = new float[0];
 
     private SheetPlaces() {
@@ -74,9 +81,20 @@ public final class SheetPlaces {
         place(tessellator);
     }
 
+    /** A quad of a screen by its corners' places in a sheet: left, top, right, bottom. */
+    static void quad(int x, int y, int width, int height, float[] sheet) throws Throwable {
+        Object tessellator = ONE.invoke();
+        START.invokeExact(tessellator);
+        vertex(tessellator, x, y + height, 0, sheet[0], sheet[3]);
+        vertex(tessellator, x + width, y + height, 0, sheet[2], sheet[3]);
+        vertex(tessellator, x + width, y, 0, sheet[2], sheet[1]);
+        vertex(tessellator, x, y, 0, sheet[0], sheet[1]);
+        DRAW.invokeExact(tessellator);
+    }
+
     /** The atlas may have been laid out again. */
     static void forget() {
-        java.util.Arrays.fill(CORNERS, null);
+        CORNERS.clear();
     }
 
     private static void place(Object tessellator) throws Throwable {
@@ -88,15 +106,16 @@ public final class SheetPlaces {
         int end = (int) INDEX.invokeExact(tessellator);
         int start = end - SheetQuad.VERTEX * ((boolean) TRIANGLES.invokeExact() ? 6 : 4);
         int index = SheetQuad.index(buffer, start, end);
-        float[] corners = index < 0 ? NONE : corners(OwnSheets.image(), index);
+        float[] corners = index < 0 ? NONE
+                : corners(OwnSheets.image(), index < SPRITES ? OwnSheets.further() * SPRITES + index : index);
         if (corners != NONE) {
             SheetQuad.move(buffer, start, end, index, corners);
         }
     }
 
     private static float[] corners(int image, int index) throws ReflectiveOperationException {
-        int key = image * SPRITES + index;
-        float[] known = CORNERS[key];
+        int key = index * 2 + image;
+        float[] known = CORNERS.get(key);
         if (known == null) {
             Object atlas = Class.forName(STATION, true, SheetPlaces.class.getClassLoader())
                     .getMethod(image == 1 ? "getGuiItems" : "getTerrain").invoke(null);
@@ -105,7 +124,7 @@ public final class SheetPlaces {
             Object sprite = place == null ? null : place.getClass().getMethod("getSprite").invoke(place);
             known = sprite == null ? NONE : new float[] {corner(sprite, "getMinU"), corner(sprite, "getMaxU"),
                 corner(sprite, "getMinV"), corner(sprite, "getMaxV")};
-            CORNERS[key] = known;
+            CORNERS.put(key, known);
         }
         return known;
     }

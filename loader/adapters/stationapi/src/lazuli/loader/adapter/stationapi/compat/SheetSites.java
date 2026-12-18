@@ -34,6 +34,8 @@ final class SheetSites {
             "C_95462098", "C_96459994", "C_97866173"
     };
     private static final String REBUILD = "m_09308913";
+    /** The block renderer's drawing of one block of the world. */
+    private static final String BLOCK = "m_99270071";
     private static final String RENDERER = "net/modificationstation/stationapi/impl/client/arsenic/renderer/render/Arsenic";
     private static final String TEXTURES = "net/modificationstation/stationapi/api/client/texture/";
     private static final String ATLASES = TEXTURES + "AbstractTexture";
@@ -133,12 +135,18 @@ final class SheetSites {
 
     /**
      * The block renderer with StationAPI's handlers leaving a mod's file alone: one that places a coordinate in the
-     * atlas gives back the game's, its first argument, and one that looks the atlas sprite up does not.
+     * atlas gives back the game's, its first argument, and one that looks the atlas sprite up does not. Each block of
+     * the world starts on the game's own sheet.
      */
     static byte[] blocks(byte[] bytes) {
         ClassNode node = read(bytes);
         boolean changed = false;
         for (MethodNode method : node.methods) {
+            if (method.name.equals(BLOCK) && method.desc.endsWith("III)Z")) {
+                method.instructions.insert(ask("furtherSheet", "(I)V"));
+                method.instructions.insert(new InsnNode(Opcodes.ICONST_0));
+                changed = true;
+            }
             Type back = Type.getReturnType(method.desc);
             Type[] arguments = Type.getArgumentTypes(method.desc);
             boolean value = back != Type.VOID_TYPE && arguments.length > 0 && arguments[0].equals(back);

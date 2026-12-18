@@ -12,7 +12,7 @@ final class SheetQuad {
     private SheetQuad() {
     }
 
-    /** The index of the one sprite the vertices from {@code start} to {@code end} lie in, else -1. */
+    /** The index of the one sprite the vertices from {@code start} to {@code end} lie in, also below the sheet; else -1. */
     static int index(int[] buffer, int start, int end) {
         float left = Float.MAX_VALUE;
         float top = Float.MAX_VALUE;
@@ -28,7 +28,7 @@ final class SheetQuad {
         }
         int column = (int) Math.floor((left + right) / 2);
         int row = (int) Math.floor((top + bottom) / 2);
-        boolean one = column >= 0 && column < ROW && row >= 0 && row < ROW && left >= column - SLACK
+        boolean one = column >= 0 && column < ROW && row >= 0 && left >= column - SLACK
                 && right <= column + 1 + SLACK && top >= row - SLACK && bottom <= row + 1 + SLACK;
         return one ? row * ROW + column : -1;
     }
