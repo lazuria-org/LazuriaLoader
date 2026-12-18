@@ -142,6 +142,7 @@ summary = "The Ornithe/Fabric bridge that boots the loader inside the game"
 files = [
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/AchievementsOwner.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/BridgePlugin.java",
+    "loader/host-ornithe/src/lazuli/loader/host/ornithe/ClassicContainer.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/FabricStart.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/ForeignEntrypoints.java",
     "loader/host-ornithe/src/lazuli/loader/host/ornithe/JarModInjections.java",
@@ -1159,6 +1160,14 @@ owner = "ornithe"
 file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/ForeignEntrypoints.java"
 methods = [
     "leaveOut",
+]
+
+[responsibility.mods.classic-container]
+owner = "ornithe"
+file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/ClassicContainer.java"
+methods = [
+    "addClassicMod",
+    "classicMod",
 ]
 
 [responsibility.mods.same-mod-unsettled]

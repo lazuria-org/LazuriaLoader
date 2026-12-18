@@ -630,6 +630,9 @@ its stats. ModLoader now starts before the freeze, and what the classic mods
 put in StationAPI's registries is named `modloader:<kind>_<id>`
 (`ModLoaderTiming`, `ModLoaderEarly`, `ClassicEntries` in the stationapi
 adapter).
+A StationAPI mod asks Fabric for the mod of a name's namespace, so Fabric gets a
+mod `modloader` with no files (`ClassicContainer`, rule
+`mods.classic-container`).
 The 1.2.5 bridge starts its mods at the same place when StationAPI shares the
 game (`registries.open`, rule `start.registries-open`): at the game's start's
 end, where it starts them otherwise, StationAPI no longer takes a block.

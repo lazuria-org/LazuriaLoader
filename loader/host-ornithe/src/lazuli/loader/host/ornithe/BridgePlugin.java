@@ -34,6 +34,7 @@ public final class BridgePlugin implements IMixinConfigPlugin {
         ReplaceFirst.install(core, host);
         PipelineExtension.install(core);
         ForeignEntrypoints.leaveOut(BridgePlugin.class.getClassLoader());
+        ClassicContainer.addClassicMod(BridgePlugin.class.getClassLoader());
     }
 
     @Override
