@@ -207,6 +207,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassShape.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicAir.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicBlockItems.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicDepth.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSprites.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java",
@@ -792,6 +793,7 @@ files = [
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/RemapTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/bridge/StepTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/CompatTests.java",
+    "loader/tests/src/lazuli/loader/adapter/stationapi/compat/ClassicDepthTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/GameShapeTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/OwnerTests.java",
     "loader/tests/src/lazuli/loader/adapter/stationapi/compat/RecipePlanTests.java",
@@ -925,6 +927,13 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicAir.java"
 methods = [
     "emptiesAir",
+]
+
+[responsibility.blocks.classic-depth]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicDepth.java"
+methods = [
+    "readsChunk",
 ]
 
 [responsibility.classes.replaced-wideners]

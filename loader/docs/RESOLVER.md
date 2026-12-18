@@ -692,6 +692,14 @@ flattened chunks look the air up there whenever a block is set to 0. A classic
 mod's store of null there (Single Player Commands empties it as a player
 starts) is taken out of the mod's code (`ClassicAir`).
 
+**A classic mod's block read under a chunk stops as on Beta.** Beta's chunk
+throws for a height under 0 (a negative index of its block array); StationAPI's
+flattened chunk answers air. Millenaire scans a village's columns up to 127 with
+a byte that wraps to -128: on Beta the exception ends the scan and the village
+is given up, with air the scan never ended and a new world never opened. The
+reads in classic mods' code check the height first (`ClassicDepth`);
+StationAPI's own mods keep its answer.
+
 Not built: carrying a MangoPack world saved without StationAPI into
 StationAPI's store. Its high bytes are under Mango's own chunk tag, which
 StationAPI's conversion does not read.
