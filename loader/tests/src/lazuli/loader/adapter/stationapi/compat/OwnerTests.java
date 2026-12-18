@@ -50,6 +50,42 @@ public final class OwnerTests {
         check(ClassicSprites.classicIndices(type.getClassLoader(), 1) == 256, "no item table: the game's 256");
     }
 
+    /** Rule {@code textures.classic-cells}: StationAPI's atlas reader asks the rule for its sources and sprites. */
+    public static void testStationApiPlacesASpriteForEachClassicIndex() {
+        ClassNode loader = new ClassNode();
+        loader.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, ClassicCells.LOADER, null, "java/lang/Object", null);
+        MethodNode init = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "(Ljava/util/List;)V", null, null);
+        init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false));
+        init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        init.instructions.add(new org.objectweb.asm.tree.FieldInsnNode(Opcodes.PUTFIELD, ClassicCells.LOADER, "sources",
+                "Ljava/util/List;"));
+        init.instructions.add(new InsnNode(Opcodes.RETURN));
+        loader.methods.add(init);
+        ClassWriter half = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        loader.accept(half);
+        check(ClassicCells.patch(half.toByteArray()) == null, "a reader without loadSources was patched");
+        MethodNode load = new MethodNode(Opcodes.ACC_PUBLIC, "loadSources", "(Ljava/lang/Object;)Ljava/util/List;", null,
+                null);
+        load.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        load.instructions.add(new InsnNode(Opcodes.ARETURN));
+        loader.methods.add(load);
+        ClassWriter plain = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        loader.accept(plain);
+        ClassNode patched = new ClassNode();
+        new org.objectweb.asm.ClassReader(ClassicCells.patch(plain.toByteArray())).accept(patched, 0);
+        java.util.List<String> calls = new java.util.ArrayList<>();
+        for (MethodNode method : patched.methods) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {
+                if (insn.getOpcode() == Opcodes.INVOKESTATIC) {
+                    calls.add(((MethodInsnNode) insn).name);
+                }
+            }
+        }
+        check(calls.equals(java.util.Arrays.asList("sheetSources", "placedSprites")), "calls " + calls);
+    }
+
     /** Rule {@code classes.achievements-owner}: a screen with Shockah's pages joins StationAPI's when it is made. */
     public static void testAnAchievementsScreenWithItsOwnPagesJoinsStationApisPages() {
         ClassNode screen = new ClassNode();

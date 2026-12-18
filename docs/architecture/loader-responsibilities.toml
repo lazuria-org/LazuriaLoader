@@ -210,6 +210,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicAir.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicBlockItems.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicDepth.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicCells.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSmelting.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSprites.java",
@@ -916,6 +917,14 @@ file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/C
 methods = [
     "atlasSprite",
     "patchManager",
+]
+
+[responsibility.textures.classic-cells]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicCells.java"
+methods = [
+    "sheetSources",
+    "placedSprites",
 ]
 
 [responsibility.textures.classic-sprites]

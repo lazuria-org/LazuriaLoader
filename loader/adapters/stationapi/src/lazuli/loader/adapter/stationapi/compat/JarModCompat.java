@@ -84,6 +84,8 @@ public final class JarModCompat {
             // StationAPI is a Fabric mod, which Knot defines: the REPLACE phase is the one that sees it
             context.transforms().register("sheet-station", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD,
                     SheetSites.STATION, (name, bytes) -> SheetSites.station(name, bytes));
+            context.transforms().register("classic-cells", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD,
+                    java.util.Collections.singleton(ClassicCells.LOADER), (name, bytes) -> ClassicCells.patch(bytes));
             context.transforms().register("classic-resource-names", ClassTransform.Phase.PATCH, 100,
                     ClassTransform.Scope.GAME, ResourceNames.PACKS, (name, bytes) -> ResourceNames.patch(bytes));
             // the recipe plan: who added each recipe, and the lookups that follow the plan (RESOLVER.md, "Recipes")

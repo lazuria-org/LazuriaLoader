@@ -768,7 +768,15 @@ stationapi adapter listens first to StationAPI's texture registration
 (`ClassicSprites`, rule `textures.classic-sprites`): each atlas, still holding
 the game's 256 sprites, gets one sprite per index up to the highest ModLoader
 handed out, in order, so the sprite's number is the classic index, and
-StationAPI's mods' sprites come after. Each such binder is then added and
+StationAPI's mods' sprites come after. The places of the game's own sheets
+the game leaves free (93 of the terrain's, 133 of the items') are the first
+ModLoader hands out, and StationAPI names no sprite there: they get one too,
+with or without InfSprites. StationAPI draws every sprite without a source at
+one place, its missing texture, where the binders drew over each other and
+every NetherCraft item had one icon. Its reader of the atlas's sources
+(`AtlasLoader`) so gets the game's two sheets cut into their 256 places, which
+keeps what a jar-mod's sheet has there, and a blank sprite per index past them
+(`ClassicCells`, rule `textures.classic-cells`). Each such binder is then added and
 drawn into its sprite (`textures.classic-sprites: StationAPI's terrain atlas
 holds the classic indices 256 to 396`); none is left undrawn. An atlas that
 already holds more than the game's sprites at that point gets none, logged.
