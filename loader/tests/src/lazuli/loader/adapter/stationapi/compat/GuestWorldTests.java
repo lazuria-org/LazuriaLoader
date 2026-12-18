@@ -62,6 +62,15 @@ public final class GuestWorldTests {
                 "StationAPI answers alone");
     }
 
+    /** A guest without one of its host's mods waited at "Downloading terrain" for good; the screen names the mod. */
+    public static void testARefusedGuestIsToldTheModsItLacks() {
+        java.util.Set<String> own = new java.util.HashSet<>(java.util.Arrays.asList("station r:blocks a:stone 1", "block 4 Wall"));
+        String host = "block 4 Wall\nblock 5 Plank\nstation r:blocks a:stone 9\nstation r:blocks planks:red 7\n"
+                + "station r:items planks:blue 8\nstation r:items camp:fire 9\n";
+        check(StationSync.mods(own, host).equals("camp, planks"), "not the mods the guest lacks: " + StationSync.mods(own, host));
+        check(StationSync.mods(own, "station r:blocks a:stone 9\n").isEmpty(), "another number is no missing mod");
+    }
+
     /** A chunk packet goes to StationAPI's chunk, and a block written by its low byte takes the full id. */
     public static void testAChunkPacketFillsStationApisChunk() {
         MethodNode unpack = method("m_75107034", "([BIIIIIII)I", new InsnNode(Opcodes.ICONST_0), new InsnNode(Opcodes.IRETURN));

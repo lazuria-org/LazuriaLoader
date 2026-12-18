@@ -18,7 +18,29 @@ final class HostPlans {
     private static final Pattern LINE = Pattern.compile(
             "plan conflict mods\\.same-mod (\\S+): one mod in [^:]*: the (\\S+) copy runs");
 
+    /** Why this client refused the host, until it is shown. */
+    private static String leaving;
+
     private HostPlans() {
+    }
+
+    /**
+     * This client refused its host. The login packet behind the host's tables is read in the same tick and opens the
+     * terrain screen, and the closed connection's handler shows nothing more: {@link #left} says why after the tick.
+     */
+    static void leave(String reason) {
+        leaving = "This host's mods differ from yours: " + reason;
+    }
+
+    /** At the end of a tick: the reason of a refusal on the game's disconnected screen, as a kick opens it. */
+    static void left(net.minecraft.client.Minecraft mc) {
+        if (leaving != null) {
+            String reason = leaving;
+            leaving = null;
+            mc.setWorld(null);
+            mc.openScreen(new net.minecraft.client.gui.screen.DisconnectedScreen("disconnect.disconnected",
+                    "disconnect.genericReason", reason));
+        }
     }
 
     /**

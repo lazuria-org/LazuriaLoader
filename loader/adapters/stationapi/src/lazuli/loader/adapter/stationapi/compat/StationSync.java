@@ -53,7 +53,8 @@ public final class StationSync {
             }
             context.diagnostics().log(lazuli.loader.spi.Severity.INFO, error != null ? error
                     : "took the host's StationAPI numbering: " + moved + " entries renumbered");
-            e.result(error);
+            String lacked = error == null ? "" : mods(before, (String) e.arg(0));
+            e.result(lacked.isEmpty() ? error : "missing here: " + lacked); // a screen's one line; the log has the rest
         });
     }
 
@@ -76,6 +77,22 @@ public final class StationSync {
             String name = line.substring(0, Math.max(0, line.lastIndexOf(' ')));
             if (line.startsWith(PREFIX) && !names.contains(name) && out.size() < 8) {
                 out.add(name.substring(PREFIX.length()));
+            }
+        }
+        return String.join(", ", out);
+    }
+
+    /** The mods (the entries' namespaces) whose entries the host has and this process's lines do not name. */
+    static String mods(java.util.Set<String> own, String host) {
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (String line : own) {
+            names.add(line.substring(0, Math.max(0, line.lastIndexOf(' '))));
+        }
+        TreeSet<String> out = new TreeSet<>();
+        for (String line : host.split("\n")) {
+            String[] part = line.split(" ");
+            if (line.startsWith(PREFIX) && part.length == 4 && !names.contains(PREFIX + part[1] + " " + part[2])) {
+                out.add(part[2].substring(0, Math.max(0, part[2].indexOf(':'))));
             }
         }
         return String.join(", ", out);

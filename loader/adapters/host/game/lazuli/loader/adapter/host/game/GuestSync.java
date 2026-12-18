@@ -92,8 +92,7 @@ final class GuestSync {
             settings.diagnostics.log(Severity.ERROR, "id table: " + line);
         }
         client.disconnect();
-        client.onDisconnect("disconnect.genericReason", new Object[] {"This host's mods differ from yours: "
-                + differences.get(0)});
+        HostPlans.leave(differences.get(0));
     }
 
     /**
@@ -279,6 +278,7 @@ final class GuestSync {
      * sends every item there is. Then tells the host which menu this client has open, when it changed.
      */
     static void tick(Minecraft mc) {
+        HostPlans.left(mc);
         if (!joined || !(mc.world instanceof MultiplayerWorld) || mc.player == null) {
             Payloads.stillJoined(joined &= mc.world instanceof MultiplayerWorld);
             return;
