@@ -158,6 +158,24 @@ public final class OwnerTests {
         check(CoveredButtons.whole(places, 1, 2, 240) == null, "a button of its own size moved");
     }
 
+    /** Rule {@code resources.missing-sounds}: a sound without a file never reaches the manager; one with a file does. */
+    public static void testASoundWithoutItsFileIsNotTaken() throws Exception {
+        ClassNode manager = new ClassNode();
+        manager.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, MissingSounds.MANAGER, null, "java/lang/Object", null);
+        check(MissingSounds.patch(write(manager)) == null, "a class that takes no sound changed");
+        MethodNode take = new MethodNode(Opcodes.ACC_PUBLIC, "m_12345678", "(Ljava/lang/String;Ljava/io/File;)V", null,
+                null);
+        take.instructions.add(new InsnNode(Opcodes.RETURN));
+        manager.methods.add(take);
+        ClassNode out = new ClassNode();
+        new org.objectweb.asm.ClassReader(MissingSounds.patch(write(manager))).accept(out, 0);
+        check(((MethodInsnNode) out.methods.get(0).instructions.get(2)).name.equals("soundThere"), "nobody looks");
+        java.io.File there = java.io.File.createTempFile("sound", ".ogg");
+        check(MissingSounds.soundThere("random/explode1.ogg", there), "a file that is there was refused");
+        java.nio.file.Files.delete(there.toPath());
+        check(!MissingSounds.soundThere("random/explode.ogg", there), "a file that is not there was taken");
+    }
+
     private static byte[] write(ClassNode node) {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);

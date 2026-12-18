@@ -218,6 +218,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/CoveredButtons.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/CreativeInventory.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/MissingSounds.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SheetSites.java",
@@ -1123,6 +1124,13 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/CoveredButtons.java"
 methods = [
     "whole",
+]
+
+[responsibility.resources.missing-sounds]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/MissingSounds.java"
+methods = [
+    "soundThere",
 ]
 
 [responsibility.screens.creative-inventory]

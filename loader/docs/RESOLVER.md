@@ -853,6 +853,16 @@ creative world had no list. A ModLoader mod's tick that looks for the game's
 screen does not find it while the creative list is open in it (`CreativeInventory`, rule `screens.creative-inventory`). The
 list's inventory tab closes the list, and Aether's inventory comes as before.
 
+### Sounds
+
+The game fetches its sounds from an index that is gone, then registers each
+name. MangoPack's copy of the download thread fetches nothing and registers what
+the index names; alone it finds no index and takes the files on disk. A mod of a
+StationAPI pack answers for the index, so beside it the copy registered names
+without files (`random.explode`), and the game's sound library never comes back
+from such a file: the first explosion stopped the game. The sound manager takes
+no file that is not there (`MissingSounds`, rule `resources.missing-sounds`).
+
 ### The start's end
 
 **With ModLoader and StationAPI installed, the game's start ends where it

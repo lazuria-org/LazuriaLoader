@@ -62,6 +62,8 @@ public final class JarModCompat {
             context.transforms().register("creative-inventory", ClassTransform.Phase.PATCH, 100,
                     ClassTransform.Scope.MOD, null, (name, bytes) -> classic.contains(name.replace('/', '.'))
                             ? CreativeInventory.patch(bytes) : null);
+            context.transforms().register("missing-sounds", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
+                    java.util.Collections.singleton(MissingSounds.MANAGER), (name, bytes) -> MissingSounds.patch(bytes));
             context.transforms().register("classic-air", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.MOD,
                     null, (name, bytes) -> ClassicAir.applies(bytes) ? ClassicAir.patch(bytes) : null);
             context.transforms().register("classic-depth", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.MOD,
