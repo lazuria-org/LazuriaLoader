@@ -23,7 +23,7 @@ import java.util.zip.ZipInputStream;
  * [option=value...]}. INSTANCE is an unpacked launcher instance ({@code .minecraft}, {@code libraries},
  * {@code instance.cfg}), as the installer writes it; SCRIPT is an {@code EyeScript}; OUT receives the frames and
  * {@code client.log}. Options: {@code window} (854x480), {@code screen} (the display, 1920x1080), {@code scale}
- * (0 to 3: the GUI scale), {@code player} (a name), {@code heap} (1536m), {@code seconds} (1800), {@code
+ * (0 to 3: the GUI scale), {@code volume} (0.0; above it the game starts its sound, into no device), {@code player} (a name), {@code heap} (1536m), {@code seconds} (1800), {@code
  * hang} (180), {@code live} (true: a command that fails does not end the run), {@code loader} (a {@code target/loader/dist} whose loader replaces the instance's), {@code
  * jvm} (more JVM options), {@code java} (the home of a Java 8, for a pack that runs on it: MangoPack alone); for a reference without this loader, {@code main} (another main class), {@code drop} (a
  * pattern of archive names to leave off the class path) {@code add} (archives to put on it) and {@code
@@ -154,7 +154,8 @@ public final class Rendered {
 
     private void settings(Path file) throws IOException {
         List<String> lines = new ArrayList<>(Files.exists(file) ? Files.readAllLines(file) : List.of());
-        Map<String, String> set = new TreeMap<>(Map.of("music", "0.0", "sound", "0.0"));
+        Map<String, String> set = new TreeMap<>(Map.of("music", options.getOrDefault("volume", "0.0"), "sound",
+                options.getOrDefault("volume", "0.0")));
         if (options.containsKey("scale")) {
             set.put("guiScale", options.get("scale"));
         }

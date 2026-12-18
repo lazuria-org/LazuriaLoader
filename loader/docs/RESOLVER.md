@@ -828,6 +828,19 @@ space) with an exception. A path StationAPI cannot name is no resource of its
 packs, so with ModLoader installed it is asked as one they do not hold, and
 the texture pack serves it as before (`ResourceNames`).
 
+### Screens
+
+Two packs' mods add buttons to one screen without knowing of each other. The
+resolver leaves their layouts alone, with one exception: the screen that makes a
+world. MangoPack's world settings move "Create New World" and "Cancel" to the
+bottom edge, Hardcore puts its button where that is free on the game's layout,
+and on a window of 480 pixels the second lies over the first two. The game hands
+a click to each button under it, so the world started, Hardcore's action then
+ran on the screen already left, where Aether's copy takes the player away, and
+the game ended. Before the screen draws, a button that covers an earlier one
+moves beside another one, as half a row when a whole one has no room
+(`CoveredButtons`, rule `screens.new-world-buttons`).
+
 ### The start's end
 
 **With ModLoader and StationAPI installed, the game's start ends where it

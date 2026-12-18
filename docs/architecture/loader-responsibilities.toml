@@ -216,6 +216,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSprites.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/CoveredButtons.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SheetSites.java",
@@ -1107,6 +1108,13 @@ file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/A
 methods = [
     "joinStationPages",
     "backgroundTile",
+]
+
+[responsibility.screens.new-world-buttons]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/CoveredButtons.java"
+methods = [
+    "uncover",
 ]
 
 [responsibility.ids.station-around-reserved]

@@ -50,6 +50,44 @@ public final class OwnerTests {
         check(ClassicSprites.classicIndices(type.getClassLoader(), 1) == 256, "no item table: the game's 256");
     }
 
+    /**
+     * Rule {@code screens.new-world-buttons}: at the default window Hardcore's button lies over "Create New World" and
+     * "Cancel", which MangoPack's world settings moved down; it moves beside "Options", and a free one stays.
+     */
+    public static void testAButtonOverCreateNewWorldMovesToAFreePlace() {
+        List<int[]> places = new ArrayList<>();
+        places.add(new int[] {59, 212, 150, 20}); // Create New World
+        places.add(new int[] {113, 192, 200, 20}); // Survival
+        places.add(new int[] {217, 212, 150, 20}); // Cancel
+        places.add(new int[] {113, 216, 200, 20}); // Hardcore
+        places.add(new int[] {113, 170, 200, 20}); // Options
+        places.add(new int[] {60, 100, 20, 20}); // an icon's row holds none
+        check(CoveredButtons.covers(places.get(3), places.subList(0, 3)), "the button covers none");
+        check(!CoveredButtons.covers(places.get(2), places.subList(0, 2)), "a free button covers one");
+        check(java.util.Arrays.equals(CoveredButtons.free(places, 3, 427), new int[] {317, 170, 98, 20}),
+                "not the free place beside Options");
+        check(java.util.Arrays.equals(CoveredButtons.free(places, 3, 400), new int[] {11, 170, 98, 20}),
+                "a place off the screen");
+        places.add(new int[] {89, 167, 20, 20});
+        check(java.util.Arrays.equals(CoveredButtons.free(places, 3, 400), new int[] {11, 192, 98, 20}),
+                "a place over another button");
+        ClassNode screen = new ClassNode();
+        screen.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, CoveredButtons.SCREEN, null, "java/lang/Object", null);
+        check(CoveredButtons.patch(write(screen)) == null, "a screen that draws nothing changed");
+        MethodNode render = new MethodNode(Opcodes.ACC_PUBLIC, "m_93956703", "(IIF)V", null, null);
+        render.instructions.add(new InsnNode(Opcodes.RETURN));
+        screen.methods.add(render);
+        ClassNode out = new ClassNode();
+        new org.objectweb.asm.ClassReader(CoveredButtons.patch(write(screen))).accept(out, 0);
+        check(((MethodInsnNode) out.methods.get(0).instructions.get(1)).name.equals("uncover"), "nobody asks");
+    }
+
+    private static byte[] write(ClassNode node) {
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
     /** Rule {@code textures.classic-cells}: StationAPI's atlas reader asks the rule for its sources and sprites. */
     public static void testStationApiPlacesASpriteForEachClassicIndex() {
         ClassNode loader = new ClassNode();
