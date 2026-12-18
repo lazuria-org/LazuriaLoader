@@ -195,6 +195,9 @@ final class Guest {
                 connection.tick();
             }
         } catch (RuntimeException error) {
+            if (ClientHalves.left(host, error)) {
+                return;
+            }
             host.settings.diagnostics.log(Severity.ERROR, "guest " + name + ": " + ServerLog.stack(error));
             failPacket(error.toString());
         }
