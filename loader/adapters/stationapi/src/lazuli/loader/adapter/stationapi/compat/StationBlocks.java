@@ -28,6 +28,11 @@ public final class StationBlocks {
         return block != null && DECIDES.get(block.getClass());
     }
 
+    /** Whether the class is a jar-mod's, a classic mod's or a bridged 1.2.5 mod's. */
+    static boolean ofClassic(String name) {
+        return classic.contains(name) || name.startsWith("era125.");
+    }
+
     /** The binary names of the classes jar-mods and classic mods define, set once at boot. */
     static void classic(Set<String> names) {
         classic = Collections.unmodifiableSet(new TreeSet<>(names));

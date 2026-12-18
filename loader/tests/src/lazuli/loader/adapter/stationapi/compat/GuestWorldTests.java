@@ -62,6 +62,37 @@ public final class GuestWorldTests {
                 "StationAPI answers alone");
     }
 
+    /** A classic mod's trunk that opens at a click, and one that leaves it to the animal. */
+    public static class Trunk {
+        public boolean m_18370723(Object player) {
+            return true;
+        }
+    }
+
+    public static class RoomyTrunk extends Trunk {
+    }
+
+    public static class Calf {
+    }
+
+    /** Better Than Modern's feeding took each click on an animal and Thaumcraft's trunk never opened. */
+    public static void testAClassicAnimalAnswersAPlayersClick() {
+        StationBlocks.classic(new java.util.HashSet<>(java.util.Arrays.asList(Trunk.class.getName(),
+                RoomyTrunk.class.getName(), Calf.class.getName())));
+        check(!ClassicAnimals.fed(new RoomyTrunk(), true), "the trunk's own answer was not asked");
+        check(ClassicAnimals.fed(new Calf(), true), "an animal with no answer of its own is fed");
+        check(ClassicAnimals.fed(new Object(), true) && !ClassicAnimals.fed(new Object(), false), "the game's are fed");
+        StationBlocks.classic(java.util.Collections.emptySet());
+        MethodNode click = method("redirect$zen000$redirectInteract", "(Ljava/lang/Object;)Z",
+                new VarInsnNode(Opcodes.ALOAD, 1),
+                new org.objectweb.asm.tree.TypeInsnNode(Opcodes.INSTANCEOF, "net/minecraft/unmapped/C_28253310"),
+                new InsnNode(Opcodes.POP), new VarInsnNode(Opcodes.ALOAD, 1), new InsnNode(Opcodes.ACONST_NULL),
+                new MethodInsnNode(Opcodes.INVOKEINTERFACE, "me/meta4245/betterthanmodern/IBreeding", "btm$interact",
+                        "(Lnet/minecraft/unmapped/C_40996800;)Z", true), new InsnNode(Opcodes.IRETURN));
+        check(calls(ClassicAnimals.click(node(ClassicAnimals.PLAYER, click)), click.name).equals(
+                java.util.Arrays.asList("fed", "btm$interact")), "the feeding asks no one");
+    }
+
     /** A guest without one of its host's mods waited at "Downloading terrain" for good; the screen names the mod. */
     public static void testARefusedGuestIsToldTheModsItLacks() {
         java.util.Set<String> own = new java.util.HashSet<>(java.util.Arrays.asList("station r:blocks a:stone 1", "block 4 Wall"));

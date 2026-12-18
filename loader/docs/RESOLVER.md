@@ -836,6 +836,18 @@ space) with an exception. A path StationAPI cannot name is no resource of its
 packs, so with ModLoader installed it is asked as one they do not hold, and
 the texture pack serves it as before (`ResourceNames`).
 
+### Classic animals
+
+**A classic mod's animal answers a player's click itself.** Better Than Modern
+redirects the player's click on any animal to its feeding, which never asks the
+animal's own answer. Its pack has the game's animals; MangoPack and the 1.2.5
+mods bring animals a player rides, opens or feeds, and none of them answered:
+the travelling trunk of Thaumcraft stayed shut. Where the clicked animal's
+class, or a classic one it extends, has an answer of its own, the click goes to
+it (`ClassicAnimals`, rule `entities.classic-animals`). An answer that ends in
+the game animal's still reaches the feeding there. The game's animals and
+StationAPI mods' stay Better Than Modern's, as in its own pack.
+
 ### Screens
 
 Two packs' mods add buttons to one screen without knowing of each other. The

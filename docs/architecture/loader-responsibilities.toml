@@ -234,6 +234,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GameCalls.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestChunks.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestStates.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicAnimals.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestWorlds.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/IntLocals.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/JarModCompat.java",
@@ -1018,6 +1019,14 @@ owner = "jarmod"
 file = "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModSource.java"
 methods = [
     "seenFromMods",
+]
+
+[responsibility.entities.classic-animals]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicAnimals.java"
+methods = [
+    "answers",
+    "feeds",
 ]
 
 [responsibility.packets.host-mods]
