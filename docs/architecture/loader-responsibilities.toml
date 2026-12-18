@@ -703,6 +703,14 @@ files = [
 summary = "Loader tests"
 files = [
     "loader/tests/accept/MixedHostAcceptance.java",
+    "loader/tests/accept/RenderedClient.java",
+    "loader/tests/accept/rendered/lazuli/loader/accept/rendered/LwjglEyes.java",
+    "loader/tests/accept/rendered/lazuli/loader/accept/rendered/Rendered.java",
+    "loader/tests/accept/rendered/lazuli/loader/accept/rendered/eye/Eye.java",
+    "loader/tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeGame.java",
+    "loader/tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeInput.java",
+    "loader/tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeNames.java",
+    "loader/tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeScript.java",
     "loader/tests/accept/StationApiAudit.java",
     "loader/tests/accept/StationHostAcceptance.java",
     "loader/tests/accept/audit/lazuli/loader/accept/audit/AuditGame.java",
