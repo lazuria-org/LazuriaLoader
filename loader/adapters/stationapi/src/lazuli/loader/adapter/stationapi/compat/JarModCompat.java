@@ -61,6 +61,9 @@ public final class JarModCompat {
                     null, (name, bytes) -> ClassicAir.applies(bytes) ? ClassicAir.patch(bytes) : null);
             context.transforms().register("classic-depth", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.MOD,
                     null, (name, bytes) -> classic.contains(name.replace('/', '.')) ? ClassicDepth.patch(bytes) : null);
+            context.transforms().register("classic-smelting", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.MOD,
+                    null, (name, bytes) -> name.startsWith("era125/") || classic.contains(name.replace('/', '.'))
+                            ? ClassicSmelting.patch(bytes) : null);
             context.transforms().register("classic-texture-binders", ClassTransform.Phase.PATCH, 100,
                     ClassTransform.Scope.GAME, java.util.Collections.singleton(ClassicTextures.MANAGER),
                     (name, bytes) -> ClassicTextures.patchManager(bytes));

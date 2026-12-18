@@ -211,6 +211,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicBlockItems.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicDepth.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSmelting.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSprites.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java",
@@ -1252,6 +1253,14 @@ owner = "core"
 file = "loader/launch/src/lazuli/loader/launch/ResolveOwners.java"
 methods = [
     "ownersBeforeGame",
+]
+
+[responsibility.recipes.classic-smelting]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicSmelting.java"
+methods = [
+    "smeltingById",
+    "recipesById",
 ]
 
 [responsibility.recipes.smelting]

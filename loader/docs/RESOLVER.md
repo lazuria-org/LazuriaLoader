@@ -353,6 +353,13 @@ the plan's choice; a grid where it still is not is named
 a recipe) go to the game's list. The game's lookup and the plan's lines read
 the list itself.
 
+**A classic mod reads the smelting table by item id.** The game's table has
+numbers for keys, and a classic mod that walks it takes each key for one (How
+Many Items' smelting page). Such a mod's read of the table gives a view
+(`ClassicSmelting`, rule `recipes.classic-smelting`): the recipes by id, then
+StationAPI's by stack under their item's id where the item has none by id. Its
+writes go to the table.
+
 Where the game's start ends, the plan reads each recipe's example grid (its
 ingredients in place; a shapeless recipe's in a row; an ingredient of any
 metadata as metadata 0, an ore name's first item), asks every recipe that

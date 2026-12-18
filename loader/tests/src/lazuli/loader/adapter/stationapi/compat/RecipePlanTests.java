@@ -84,6 +84,21 @@ public final class RecipePlanTests {
                 && !SmeltingPlan.outranks("stationapi:a", "stationapi:b"), "the ranks are not the crafting grid's");
     }
 
+    /** Rule {@code recipes.classic-smelting}: a classic mod that walks the smelting table finds item ids alone. */
+    public static void testAClassicModWalksTheSmeltingTableById() throws Exception {
+        java.net.URLClassLoader game = new java.net.URLClassLoader(new java.net.URL[] {
+            java.nio.file.Paths.get(lazuli.loader.tests.RunTests.inputs[1]).toUri().toURL()}, null);
+        java.lang.reflect.Constructor<?> make = game.loadClass(RecipeGrids.STACK).getConstructor(int.class, int.class, int.class);
+        java.util.Map<Object, Object> table = new java.util.HashMap<>();
+        table.put(make.newInstance(16, 1, 0), "coal");
+        table.put(make.newInstance(4, 1, 2), "cobble of metadata 2");
+        table.put("a tag", "by tag");
+        table.put(4, "stone");
+        java.util.Map<?, ?> seen = ClassicSmelting.smeltingById(table);
+        check(seen.keySet().equals(new java.util.HashSet<>(Arrays.asList(16, 4))), "keys " + seen.keySet());
+        check(seen.get(4).equals("stone") && seen.get(16).equals("coal"), "recipes " + seen);
+    }
+
     /**
      * Rule {@code recipes.smelting} on the game's item stacks: StationAPI's stack over the game's id, a classic id
      * over StationAPI's stack (which leaves the table), Forge 1.2.5's metadata under a classic id and over the game's.
