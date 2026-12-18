@@ -59,6 +59,9 @@ public final class JarModCompat {
                     null, (name, bytes) -> AtlasRenderers.applies(name) ? AtlasRenderers.patch(name, bytes) : null);
             context.transforms().register("covered-buttons", ClassTransform.Phase.PATCH, 110, ClassTransform.Scope.GAME,
                     java.util.Collections.singleton(CoveredButtons.SCREEN), (name, bytes) -> CoveredButtons.patch(bytes));
+            context.transforms().register("creative-inventory", ClassTransform.Phase.PATCH, 100,
+                    ClassTransform.Scope.MOD, null, (name, bytes) -> classic.contains(name.replace('/', '.'))
+                            ? CreativeInventory.patch(bytes) : null);
             context.transforms().register("classic-air", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.MOD,
                     null, (name, bytes) -> ClassicAir.applies(bytes) ? ClassicAir.patch(bytes) : null);
             context.transforms().register("classic-depth", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.MOD,

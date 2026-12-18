@@ -841,6 +841,12 @@ the game ended. Before the screen draws, a button that covers an earlier one
 moves beside another one, as half a row when a whole one has no room
 (`CoveredButtons`, rule `screens.new-world-buttons`).
 
+Each tick Aether puts its own inventory, with the accessory slots, in the place
+of the game's. BHCreative's creative list is part of the game's screen, so a
+creative world had no list. A ModLoader mod's tick that looks for the game's
+screen does not find it while the creative list is open in it (`CreativeInventory`, rule `screens.creative-inventory`). The
+list's inventory tab closes the list, and Aether's inventory comes as before.
+
 ### The start's end
 
 **With ModLoader and StationAPI installed, the game's start ends where it

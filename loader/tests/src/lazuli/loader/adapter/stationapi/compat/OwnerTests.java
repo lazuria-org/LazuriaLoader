@@ -82,6 +82,64 @@ public final class OwnerTests {
         check(((MethodInsnNode) out.methods.get(0).instructions.get(1)).name.equals("uncover"), "nobody asks");
     }
 
+    /**
+     * Rule {@code screens.creative-inventory}: Aether puts its inventory in the place of the game's, but not of the
+     * one that shows BHCreative's creative list.
+     */
+    public static void testAethersInventoryWaitsForTheCreativeList() throws Exception {
+        ClassNode aether = new ClassNode();
+        aether.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "mod_Replacing", null, "java/lang/Object", null);
+        check(CreativeInventory.patch(write(aether)) == null, "a class that replaces no screen changed");
+        MethodNode tick = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "OnTickInGame", "(Ljava/lang/Object;)Z", null,
+                null);
+        tick.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        tick.instructions.add(new TypeInsnNode(Opcodes.INSTANCEOF, "net/minecraft/unmapped/C_85589673"));
+        tick.instructions.add(new InsnNode(Opcodes.IRETURN));
+        aether.methods.add(tick);
+        ClassNode out = new ClassNode();
+        new org.objectweb.asm.ClassReader(CreativeInventory.patch(write(aether))).accept(out, 0);
+        check(((MethodInsnNode) out.methods.get(0).instructions.get(1)).name.equals("givesWay"), "nobody asks");
+
+        ClassNode player = new ClassNode();
+        player.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "Player", null, "java/lang/Object", null);
+        player.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "creative", "Z", null, null));
+        MethodNode creative = new MethodNode(Opcodes.ACC_PUBLIC, "creative_isCreative", "()Z", null, null);
+        creative.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        creative.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, "Player", "creative", "Z"));
+        creative.instructions.add(new InsnNode(Opcodes.IRETURN));
+        player.methods.add(creative);
+        ClassNode game = new ClassNode();
+        game.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "net/minecraft/client/Minecraft", null, "java/lang/Object", null);
+        game.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "f_28396371", "LPlayer;", null, null));
+        ClassNode screen = new ClassNode();
+        screen.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "net/minecraft/unmapped/C_85740840", null, "java/lang/Object",
+                null);
+        screen.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "f_78495264", "Lnet/minecraft/client/Minecraft;", null,
+                null));
+        ClassNode inventory = new ClassNode();
+        inventory.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "net/minecraft/unmapped/C_85589673", null, screen.name, null);
+        inventory.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "creative_normalGUI", "Z", null, null));
+        for (ClassNode each : new ClassNode[] {player, game, screen, inventory}) {
+            MethodNode init = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+            init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            init.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, each.superName, "<init>", "()V", false));
+            init.instructions.add(new InsnNode(Opcodes.RETURN));
+            each.methods.add(init);
+        }
+        Map<String, Class<?>> types = define(player, game, screen, inventory);
+        Object open = types.get(inventory.name).getConstructor().newInstance();
+        Object minecraft = types.get(game.name).getConstructor().newInstance();
+        Object who = types.get("Player").getConstructor().newInstance();
+        types.get(game.name).getField("f_28396371").set(minecraft, who);
+        types.get(screen.name).getField("f_78495264").set(open, minecraft);
+        check(CreativeInventory.givesWay(open), "Aether's inventory never comes");
+        types.get("Player").getField("creative").set(who, true);
+        check(!CreativeInventory.givesWay(open), "the creative list lost its screen");
+        types.get(inventory.name).getField("creative_normalGUI").set(open, true);
+        check(CreativeInventory.givesWay(open), "the inventory tab keeps the list");
+        check(!CreativeInventory.givesWay("another screen") && !CreativeInventory.givesWay(null), "not an inventory");
+    }
+
     private static byte[] write(ClassNode node) {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
