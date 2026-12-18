@@ -63,6 +63,8 @@ public final class JarModCompat {
             context.transforms().register("classic-texture-binders", ClassTransform.Phase.PATCH, 100,
                     ClassTransform.Scope.GAME, java.util.Collections.singleton(ClassicTextures.MANAGER),
                     (name, bytes) -> ClassicTextures.patchManager(bytes));
+            context.transforms().register("own-image-binders", ClassTransform.Phase.PATCH, 110, ClassTransform.Scope.GAME,
+                    java.util.Collections.singleton(ClassicTextures.MANAGER), (name, bytes) -> OwnImages.patch(bytes));
             context.transforms().register("classic-resource-names", ClassTransform.Phase.PATCH, 100,
                     ClassTransform.Scope.GAME, ResourceNames.PACKS, (name, bytes) -> ResourceNames.patch(bytes));
             // the recipe plan: who added each recipe, and the lookups that follow the plan (RESOLVER.md, "Recipes")

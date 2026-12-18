@@ -750,6 +750,13 @@ the inventory drew the player before a world was ever drawn). The subclasses
 lose their copies and are not put in place (`AtlasRenderers`, rule
 `textures.atlas-renderers`); the long index tables stay.
 
+**A binder of its own image draws there.** A binder class that replaces the
+game's `bind` draws into its mod's sheet (Forestry's and Railcraft's liquids).
+StationAPI's tick binds nothing, so such a binder was drawn over the atlas
+sprites of the same numbers: stone, dirt, gravel and glass. It binds its sheet
+first, and the atlas is bound again after it (`OwnImages`, rule
+`textures.own-image`).
+
 StationAPI asks its resource packs first for each texture pack resource, and
 refuses a path that is no resource name (Xie's `orange juice.png` has a
 space) with an exception. A path StationAPI cannot name is no resource of its

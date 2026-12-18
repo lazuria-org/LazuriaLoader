@@ -9,6 +9,8 @@ import org.objectweb.asm.tree.MethodNode;
 
 /** What classic mods draw under StationAPI's renderer keeps its texture. */
 public final class SheetTests {
+    private static final String MANAGER = "net/minecraft/unmapped/C_82920792";
+
     private SheetTests() {
     }
 
@@ -21,6 +23,14 @@ public final class SheetTests {
         ClassNode out = read(AtlasRenderers.patch(name, bytes(proxy)));
         check(out.methods.size() == 1 && out.methods.get(0).name.equals("pages"), "the copy stayed or its own left");
         check(AtlasRenderers.patch(name, bytes(node(name, "java/lang/Object"))) == null, "a class of its own changed");
+    }
+
+    /** A binder that binds an image of its own is no terrain binder. */
+    public static void testABinderOfItsOwnImageKeepsIt() {
+        ClassNode binder = node("forestry/LiquidFX", ClassicTextures.BINDER);
+        check(!OwnImages.replacesBind(binder), "a terrain binder was taken for one with its own image");
+        binder.methods.add(new MethodNode(Opcodes.ACC_PUBLIC, "m_84964034", "(L" + MANAGER + ";)V", null, null));
+        check(OwnImages.replacesBind(binder), "the binder's own image was not seen");
     }
 
     private static MethodNode empty(String name) {

@@ -54,7 +54,7 @@ public final class ClassicTextures {
     static byte[] patch(byte[] bytes) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
-        if (!BINDER.equals(node.superName) || node.interfaces.contains(PROVIDER)) {
+        if (!BINDER.equals(node.superName) || node.interfaces.contains(PROVIDER) || OwnImages.replacesBind(node)) {
             return null;
         }
         for (MethodNode method : node.methods) {
@@ -136,7 +136,7 @@ public final class ClassicTextures {
      * before StationAPI's atlas is built.
      */
     public static boolean placed(Object binder) {
-        if (!classic(binder.getClass())) {
+        if (!classic(binder.getClass()) || OwnImages.own(binder.getClass()) instanceof Method) {
             return true;
         }
         try {

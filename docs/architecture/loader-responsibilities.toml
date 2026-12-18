@@ -214,6 +214,7 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/OwnImages.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeMining.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeTessellator.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/FurnaceCounts.java",
@@ -915,6 +916,13 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java"
 patterns = [
     "net/mine_diver/infsprites/",
+]
+
+[responsibility.textures.own-image]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/OwnImages.java"
+methods = [
+    "replacesBind",
 ]
 
 [responsibility.payloads.carry]
