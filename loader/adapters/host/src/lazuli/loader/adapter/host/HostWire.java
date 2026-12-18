@@ -34,6 +34,8 @@ public final class HostWire {
     public static final int PAYLOAD = 7;
     /** The StationAPI block states of the block packet before it that are not the default ({@code host-states.format}). */
     public static final int STATES = 8;
+    /** A menu's number that does not fit the original packet's short ({@code host-menu-data.format}). */
+    public static final int MENU_DATA = 9;
     /** Guest to host: the menu class the guest's client has open ({@code host-declare.format}). */
     public static final int DECLARE = 16;
     /** The hello's version; a guest refuses any other. */
@@ -151,6 +153,13 @@ public final class HostWire {
 
     public static byte[] redraw(int x, int y, int z) throws IOException {
         return SideFrame.deflate(REDRAW, out -> writePlace(out, x, y, z));
+    }
+
+    /** A menu's number after the kind byte: the window, the number's id and its whole value. */
+    public static void writeMenuData(DataOutputStream out, int window, int id, int value) throws IOException {
+        out.writeInt(window);
+        out.writeInt(id);
+        out.writeInt(value);
     }
 
     /** The fields message's head; {@code count} pairs of {@code short index} and a {@link FieldValues} value follow. */

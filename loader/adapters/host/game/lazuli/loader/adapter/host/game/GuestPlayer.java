@@ -18,7 +18,6 @@ import net.minecraft.inventory.menu.InventoryMenuListener;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.ChatMessagePacket;
-import net.minecraft.network.packet.InventoryMenuDataPacket;
 import net.minecraft.world.World;
 
 /**
@@ -335,10 +334,6 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void onDataChanged(InventoryMenu changed, int id, int value) {
-        InventoryMenuDataPacket packet = new InventoryMenuDataPacket();
-        packet.menuId = changed.networkId;
-        packet.dataId = id;
-        packet.value = value;
-        guest.send(packet);
+        guest.send(MenuData.of(changed.networkId, id, value));
     }
 }

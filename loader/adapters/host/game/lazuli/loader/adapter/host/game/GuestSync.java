@@ -64,6 +64,9 @@ final class GuestSync {
             case SyncPacket.STATES:
                 BlockStates.received(world, in);
                 return;
+            case SyncPacket.MENU_DATA:
+                MenuData.received(minecraft.player, in);
+                return;
             case SyncPacket.PAYLOAD:
                 Payloads.fromHost(in);
                 return;

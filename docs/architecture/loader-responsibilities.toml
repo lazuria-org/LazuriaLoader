@@ -555,6 +555,7 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/HostStats.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/Logins.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/MessageRoute.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/MenuData.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/ModState.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/NearestPlayer.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/OnlineMode.java",
@@ -2052,6 +2053,13 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
 patterns = [
     "net.minecraft.locale.Language.getInstance().translate(",
+]
+
+[responsibility.menus.wide-data]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/MenuData.java"
+patterns = [
+    "value != (short) value",
 ]
 
 [responsibility.menus.use-echo]

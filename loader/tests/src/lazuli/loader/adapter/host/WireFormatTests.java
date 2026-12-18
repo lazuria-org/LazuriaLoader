@@ -143,6 +143,9 @@ public final class WireFormatTests {
                 return HostWire.redraw(i(v, "x"), i(v, "y"), i(v, "z"));
             case "payload":
                 return HostWire.payload((String) v.get("channel"), (byte[]) v.get("data"));
+            case "menu-data":
+                return SideFrame.deflate(HostWire.MENU_DATA, out -> HostWire.writeMenuData(out, i(v, "window"), i(v, "id"),
+                        i(v, "value")));
             case "states": {
                 List<int[]> entries = new ArrayList<>();
                 for (Object o : (List<Object>) v.get("each")) {
@@ -223,6 +226,11 @@ public final class WireFormatTests {
                 v.put("data", payload.data);
                 return v;
             }
+            case "menu-data":
+                for (String field : new String[] {"window", "id", "value"}) {
+                    v.put(field, in.readInt());
+                }
+                return v;
             case "states": {
                 List<Object> rows = new ArrayList<>();
                 for (int[] e : GuestStates.decode(in)) {

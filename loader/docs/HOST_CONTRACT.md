@@ -148,6 +148,16 @@ directions.
 | Ordering | Delayed queue, after the block entity's save data |
 | Evidence | Round 6 IC2 generator screenshot; no scene (gap) |
 
+### Menu numbers
+
+| | |
+| --- | --- |
+| Purpose | A menu's numbers (progress, stored energy) travel in the original packet as a short; a single-player mod's menu takes an int |
+| Format | [host-menu-data.format](../formats/host-menu-data.format): kind 9, window, number's id, value |
+| When | In place of the original packet, for a value outside -32768 to 32767 |
+| Ordering | The original packet's queue |
+| Evidence | `WireFormatTests`; rendered combo guest (IC2 BatBox, 40000) |
+
 ### Block states
 
 | | |
@@ -447,6 +457,7 @@ fails when the rule breaks; "gap" means none exists yet.
 | `motion.wrong` | check a guest's move from its last place after its tick, as the official server: over 10 blocks kicks (`You moved too quickly :( (Hacking?)`); a move that ends over a quarter block sideways off the place sent, or inside a block, from a free place, sends it back; each placement resets the player's step offset, as the official placement does, so a step onto a slab does not lift the check of the place sent | `GuestMotion.refused` | gold lockstep `mp-blocks-tail3` (tick 14), `players-actions` (tick 209) |
 | `chunks.residency` | keep a dedicated host's chunks as the official server: a chunk a square takes in is loaded; one the last square lets go is unloaded (outside 128 blocks of the spawn), up to 100 a tick; one nobody loaded reads as the empty chunk, and the host's own loads hold only for the thread that makes them (a mod's own thread reads the empty chunk even then) | `ChunkResidency` | gold lockstep `mp-chunk-reload` |
 | `menus.open-order` | open a menu as the official server: its whole window and the cursor, then each stack it holds once more as single slots, then a furnace's three bars; a window sent again (a refused click) leaves the record of single slots as it was, so the next pass echoes what changed | `GuestMenus.listen`, `GuestMenus.openFurnace` | gold lockstep `mp-blocks-containers-world` (tick 56) |
+| `menus.wide-data` | send a menu's number a short does not hold on the side channel, whole: a single-player mod gives its menu an int (IC2's BatBox showed -25536 for 40000) | `MenuData` | `WireFormatTests`; rendered combo guest (BatBox) |
 | `menus.use-echo` | after a guest's use (an item, a block) or an accepted click, echo none of the slot or cursor changes its client predicted; after a use, send the held stack only when it is not the one the client said it held | `GuestActions.use` | gold lockstep `players-actions` (ticks 96 and 110) |
 | `menus.mod-screen` | take the menu a mod's own container screen holds (a screen that is not a menu screen, keeping its menu in a field and making it the player's as it opens, as Forestry's machines do) as the guest's menu when the screen opens during the guest's action | `GuestMenus.captured` | `MixedHostAcceptance bridge125-host <Forestry> scene=forestry` |
 | `menus.forge-open` | carry a Forge 1.2.5 menu (a mod's `openGui(mod, id, world, x, y, z)` on the host) to the guest as 1.2.5's server carries it: the mod, the menu id and the place in the menu message, with which the guest's own handler builds the screen before any replay of the guest's action; a replay cannot pass a mod's check of what only the host knows (Railcraft's coke oven asks for its multiblock's master) | `ForgeMenus` | Combo City coverage probe `coke` (the guest opens `GuiCokeOven` as single player does) |
