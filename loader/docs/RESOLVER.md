@@ -703,6 +703,14 @@ A broken block's event is written with StationAPI's widths on both sides, 28
 bits of number; the guest reads it so too, where it took the low 8 bits for a
 host without StationAPI and played another block's particles and sound.
 
+A mod that asks StationAPI for the server's mods reads an empty list on such a
+connection (`GuestWorlds.hostMods`, rule `packets.host-mods`), where StationAPI
+has null for a server that does not greet it. Release Tweaks asks at each use
+of a block, whether to send a placement packet of its own, and ended the game
+on the null. The host runs the client game and lacks the server half such a
+packet goes to, so "none" is the answer that makes the mod send the game's own
+packet. A server that is no loader host keeps StationAPI's answer.
+
 ### Block storage
 
 **One block store per world: with StationAPI installed, its flattened chunks

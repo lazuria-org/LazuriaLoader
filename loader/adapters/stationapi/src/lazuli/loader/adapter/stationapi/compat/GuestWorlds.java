@@ -1,6 +1,7 @@
 package lazuli.loader.adapter.stationapi.compat;
 
 import java.lang.ref.WeakReference;
+import java.util.Map;
 import lazuli.loader.spi.EventBus;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -23,13 +24,16 @@ import org.objectweb.asm.tree.VarInsnNode;
  * hold no block state and pass none of the mixins StationAPI's mods put on its own chunk. Once the guest took the
  * host's StationAPI numbering ({@link StationSync}), the host's worlds get StationAPI's chunks, filled from the host's
  * packets ({@link GuestChunks}), and a broken block's event is read with StationAPI's id and metadata widths, in
- * which this process and the host write it.
+ * which this process and the host write it. The mods of the server at the other end, which StationAPI knows from a
+ * server's greeting alone, read as none for such a host instead of not at all (rule {@code packets.host-mods}).
  */
 public final class GuestWorlds {
     static final String WORLD = "net/minecraft/unmapped/C_34399650";
     static final String RENDERER = "net/minecraft/unmapped/C_24384787";
     static final String CHUNK = "net/minecraft/unmapped/C_14917579";
     static final String FLATTENED = "net/modificationstation/stationapi/impl/world/chunk/FlattenedChunk";
+    /** The game's packet handler, on which StationAPI keeps the mods of the other end. */
+    static final String PACKETS = "net/minecraft/unmapped/C_10918870";
     private static final String HANDLER = "net/minecraft/unmapped/C_88014908";
     private static final String HANDLER_FIELD = "f_58713388";
     private static final String UNPACK = "m_75107034";
@@ -53,6 +57,15 @@ public final class GuestWorlds {
     /** StationAPI's "is the server StationAPI's", or whether {@code handler} leads to a joined host. */
     public static boolean modded(boolean own, Object handler) {
         return own || handler != null && joined.get() == handler;
+    }
+
+    /**
+     * The mods of the server behind {@code handler}. Release Tweaks asks them at each use of a block, whether the
+     * server takes its own placement packet, and stopped the guest's game on StationAPI's null. A joined host has
+     * none: it runs the client game, without the server half a mod's packet goes to, so the game's packet is sent.
+     */
+    public static Map<?, ?> hostMods(Map<?, ?> own, Object handler) {
+        return own == null && modded(false, handler) ? java.util.Collections.emptyMap() : own;
     }
 
     /**
@@ -82,6 +95,23 @@ public final class GuestWorlds {
                     ask.add(new VarInsnNode(Opcodes.ALOAD, 0));
                     ask.add(new FieldInsnNode(Opcodes.GETFIELD, WORLD, HANDLER_FIELD, "L" + HANDLER + ";"));
                     ask.add(call("modded", "(ZLjava/lang/Object;)Z"));
+                    method.instructions.insertBefore(insn, ask);
+                }
+            }
+        }
+        return write(node);
+    }
+
+    /** The game's packet handler: StationAPI's answer about the other end's mods goes through {@link #hostMods}. */
+    static byte[] handler(byte[] bytes) {
+        ClassNode node = read(bytes);
+        for (MethodNode method : node.methods) {
+            for (AbstractInsnNode insn : method.name.equals("getMods") ? method.instructions.toArray()
+                    : new AbstractInsnNode[0]) {
+                if (insn.getOpcode() == Opcodes.ARETURN) {
+                    InsnList ask = new InsnList();
+                    ask.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    ask.add(call("hostMods", "(Ljava/util/Map;Ljava/lang/Object;)Ljava/util/Map;"));
                     method.instructions.insertBefore(insn, ask);
                 }
             }

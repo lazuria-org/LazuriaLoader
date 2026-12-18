@@ -136,6 +136,8 @@ public final class JarModCompat {
                 java.util.Collections.singleton(GuestWorlds.WORLD), (name, bytes) -> GuestWorlds.world(bytes));
         context.transforms().register("guest-events", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
                 java.util.Collections.singleton(GuestWorlds.RENDERER), (name, bytes) -> GuestWorlds.renderer(bytes));
+        context.transforms().register("guest-host-mods", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
+                java.util.Collections.singleton(GuestWorlds.PACKETS), (name, bytes) -> GuestWorlds.handler(bytes));
         context.transforms().register("guest-chunk", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
                 java.util.Collections.singleton(GuestWorlds.CHUNK), (name, bytes) -> GuestWorlds.chunk(bytes));
         context.transforms().register("guest-flattened", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD,

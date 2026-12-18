@@ -41,6 +41,27 @@ public final class GuestWorldTests {
                 "modded")), "a broken block's event keeps the game's widths");
     }
 
+    /**
+     * Release Tweaks asks for the server's mods at each right click on a block: StationAPI answered null for a host
+     * that does not greet it and the guest's game ended there.
+     */
+    public static void testAJoinedHostsModsReadAsNone() throws java.io.IOException {
+        Object host = new Object();
+        check(GuestWorlds.hostMods(null, host) == null, "a server without StationAPI got a mod list");
+        GuestWorlds.joined(host);
+        check(java.util.Collections.emptyMap().equals(GuestWorlds.hostMods(null, host)), "a joined host's mods are null");
+        java.util.Map<String, String> own = java.util.Collections.singletonMap("extra", "0.1.1");
+        check(GuestWorlds.hostMods(own, host) == own, "a greeting server's mods were lost");
+        GuestWorlds.joined(null);
+        try (java.util.zip.ZipFile game = new java.util.zip.ZipFile(lazuli.loader.tests.RunTests.inputs[1]);
+                java.io.InputStream client = game.getInputStream(game.getEntry("net/minecraft/unmapped/C_88014908.class"))) {
+            check(new ClassReader(client).getSuperName().equals(GuestWorlds.PACKETS), "not the client handler's parent");
+        }
+        MethodNode asked = method("getMods", "()Ljava/util/Map;", new InsnNode(Opcodes.ACONST_NULL), new InsnNode(Opcodes.ARETURN));
+        check(calls(GuestWorlds.handler(node(GuestWorlds.PACKETS, asked)), "getMods").equals(java.util.Arrays.asList("hostMods")),
+                "StationAPI answers alone");
+    }
+
     /** A chunk packet goes to StationAPI's chunk, and a block written by its low byte takes the full id. */
     public static void testAChunkPacketFillsStationApisChunk() {
         MethodNode unpack = method("m_75107034", "([BIIIIIII)I", new InsnNode(Opcodes.ICONST_0), new InsnNode(Opcodes.IRETURN));

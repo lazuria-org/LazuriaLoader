@@ -1019,6 +1019,13 @@ methods = [
     "seenFromMods",
 ]
 
+[responsibility.packets.host-mods]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestWorlds.java"
+patterns = [
+    "hostMods(Map<?, ?> own",
+]
+
 [responsibility.blocks.guest-chunks]
 owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/GuestWorlds.java"
