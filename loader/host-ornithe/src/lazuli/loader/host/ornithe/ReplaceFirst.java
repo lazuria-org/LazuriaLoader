@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import lazuli.loader.core.LoaderCore;
+import lazuli.loader.core.pipeline.JarModSuper;
 import lazuli.loader.spi.LoaderException;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import org.objectweb.asm.ClassReader;
@@ -123,6 +124,7 @@ final class ReplaceFirst extends TreeTransformer implements IMixinTransformer {
             replaced = FabricStart.patch(internalName, fabricTransforms(internalName, replaced));
             ReplacedClassInfo.record(replaced);
             REPLACED.add(internalName);
+            JarModSuper.noteAdded(bytes, replaced);
         }
         return replaced;
     }

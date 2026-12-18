@@ -13,6 +13,7 @@ import lazuli.loader.core.events.Bus;
 import lazuli.loader.core.mapping.Hierarchy;
 import lazuli.loader.core.mapping.MappingModel;
 import lazuli.loader.core.mapping.Names;
+import lazuli.loader.core.pipeline.JarModSuper;
 import lazuli.loader.core.pipeline.TransformTable;
 import lazuli.loader.core.registry.RegistryTable;
 import lazuli.loader.spi.ClassTransform;
@@ -59,6 +60,66 @@ public final class CoreTests {
         check(table.run("x", new byte[] {1}, true) != null, "changed");
         check(runs.equals(Arrays.asList("early", "late", "patch")), "order " + runs);
         check(table.run("y", new byte[] {1}, true) == null, "untargeted class unchanged");
+    }
+
+    /**
+     * PlayerAPI's copy of the client's player adds the death that tells each player base; Good Death Messages'
+     * override of the same method took its place and no classic mod heard of a death.
+     */
+    public static void testAMixinsOverrideCallsTheMethodAJarModAdded() throws Exception {
+        byte[] parent = player("t/Living", "java/lang/Object", 1);
+        byte[] copy = player("t/Player", "t/Living", 10);
+        JarModSuper.noteAdded(player("t/Player", "t/Living", 0), copy);
+        org.objectweb.asm.tree.ClassNode target = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(copy).accept(target, 0);
+        JarModSuper.before(target);
+        org.objectweb.asm.tree.ClassNode mixin = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(player("t/Player", "t/Living", 100)).accept(mixin, 0);
+        org.objectweb.asm.tree.MethodNode override = mixin.methods.get(1);
+        override.visitAnnotation("Lorg/spongepowered/asm/mixin/transformer/meta/MixinMerged;", true).visitEnd();
+        target.methods.removeIf(m -> m.name.equals("die")); // Mixin takes the copy's method out and puts its own in
+        target.methods.add(override);
+        JarModSuper.after(target);
+        org.objectweb.asm.ClassWriter out = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        target.accept(out);
+        byte[] made = out.toByteArray();
+        Class<?> type = new ClassLoader(CoreTests.class.getClassLoader()) {
+            Class<?> load() {
+                defineClass("t.Living", parent, 0, parent.length);
+                return defineClass("t.Player", made, 0, made.length);
+            }
+        }.load();
+        Object died = type.getMethod("die").invoke(type.getConstructor().newInstance());
+        check(died.equals(111), "the mixin's, the jar-mod's and the game's death run, got " + died);
+    }
+
+    /** A class whose {@code die()} adds {@code worth} to its parent's, or that declares none when it is worth 0. */
+    private static byte[] player(String name, String parent, int worth) {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_SUPER,
+                name, null, parent, null);
+        org.objectweb.asm.MethodVisitor c = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        c.visitCode();
+        c.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        c.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, parent, "<init>", "()V", false);
+        c.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        c.visitMaxs(0, 0);
+        c.visitEnd();
+        if (worth != 0) {
+            org.objectweb.asm.MethodVisitor d = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "die", "()I", null, null);
+            d.visitCode();
+            d.visitLdcInsn(worth);
+            if (!parent.equals("java/lang/Object")) {
+                d.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+                d.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, parent, "die", "()I", false);
+                d.visitInsn(org.objectweb.asm.Opcodes.IADD);
+            }
+            d.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+            d.visitMaxs(0, 0);
+            d.visitEnd();
+        }
+        w.visitEnd();
+        return w.toByteArray();
     }
 
     /**

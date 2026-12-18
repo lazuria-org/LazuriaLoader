@@ -64,6 +64,7 @@ files = [
     "loader/core/src/lazuli/loader/core/mapping/ThreadTargets.java",
     "loader/core/src/lazuli/loader/core/mapping/TreeRemapper.java",
     "loader/core/src/lazuli/loader/core/mapping/Widen.java",
+    "loader/core/src/lazuli/loader/core/pipeline/JarModSuper.java",
     "loader/core/src/lazuli/loader/core/pipeline/TransformTable.java",
     "loader/core/src/lazuli/loader/core/registry/BlockIds.java",
     "loader/core/src/lazuli/loader/core/registry/RegistryTable.java",
@@ -1087,6 +1088,14 @@ file = "loader/host-ornithe/src/lazuli/loader/host/ornithe/PacketSides.java"
 methods = [
     "speaksHostWire",
     "sided",
+]
+
+[responsibility.classes.jar-mod-super]
+owner = "core"
+file = "loader/core/src/lazuli/loader/core/pipeline/JarModSuper.java"
+methods = [
+    "noteAdded",
+    "callsKept",
 ]
 
 [responsibility.classes.mixin-state-first]

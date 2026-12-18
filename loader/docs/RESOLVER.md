@@ -974,6 +974,20 @@ its own, stay where Mixin put them; each move is logged
 (`classes.mixin-state-first: <class>: <handler> makes its mixin's state after
 the super constructor`).
 
+**A method a jar-mod's copy adds runs as the `super` of a mixin's override.**
+A mixin's method the game's class does not declare is an override that calls
+`super`. Where a jar-mod's copy of the class declares it, Mixin takes the
+copy's for the game's and puts the mixin's over it. PlayerAPI's copy of the
+client's player adds the death that tells each mod's player base; Good Death
+Messages' override took its place, and no classic mod heard of a death:
+Accessory Drop left the Aether's accessories where they were. The copy's method
+keeps a name of its own and the mixin's `super` call goes to it
+(`JarModSuper`, rule `classes.jar-mod-super`), each one named
+(`classes.jar-mod-super: <class>: a mixin's <method> calls the jar-mod's, which
+it would have replaced`). A method the game's class declares too is the
+overwriting mixin's (above), and one that calls no `super` replaces the copy's,
+which the line then says.
+
 **The achievements screen belongs to a jar-mod copy that keeps its own
 pages.** MangoPack's achievements screen pages through Shockah's page list
 (`ACPage`, `SAPI.acPageNext`), and StationAPI's achievements screen mixin

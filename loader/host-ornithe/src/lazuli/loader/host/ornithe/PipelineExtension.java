@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import lazuli.loader.core.LoaderCore;
+import lazuli.loader.core.pipeline.JarModSuper;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
@@ -83,6 +84,7 @@ final class PipelineExtension implements IExtension {
         OverwriteOwners.before(context);
         PacketSides.before(context);
         MixinStateFirst.before(context.getClassNode());
+        JarModSuper.before(context.getClassNode());
     }
 
     @Override
@@ -93,6 +95,7 @@ final class PipelineExtension implements IExtension {
         RedirectOwners.after(target);
         JarModInjections.finished(target);
         MixinStateFirst.after(target);
+        JarModSuper.after(target);
         if (!core.gameTargets().contains(target.name)) {
             return;
         }
