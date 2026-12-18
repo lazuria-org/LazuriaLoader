@@ -204,7 +204,9 @@ final class Logins {
         }
         g.view.leave();
         DimensionTravel.leave(host, old, old.world);
-        old.removed = true;
+        if (!old.removed) { // a respawn before the dead body went: the mods' code for that runs now, as in single player
+            old.remove();
+        }
         GuestPlayer player = GuestBody.create(host.mc, host.world, g);
         // the official server's respawned player keeps the entity id, which the guest's client keeps too
         player.networkId = old.networkId;
@@ -293,6 +295,7 @@ final class Logins {
         }
         host.files.save(p);
         p.world.removeEntity(p);
+        host.files.left(p);
         if (!g.quitting) {
             g.realm().entities.forget(g);
         }

@@ -90,6 +90,7 @@ final class Host {
         }
         lazuli.loader.adapter.host.ModLocalPlayer.nearest = running == null ? null : NearestPlayer::of;
         lazuli.loader.adapter.host.ModPlayerY.guests = running == null ? null : GuestPlayer.class;
+        lazuli.loader.adapter.host.PlayerOwnFiles.own = running == null ? null : running.files::own;
         lazuli.loader.adapter.host.ModMessages.route = running == null ? null : running.messages;
         if (running != null) {
             running.tick();

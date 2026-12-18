@@ -94,6 +94,7 @@ public final class HostAdapter implements Adapter {
         NetworkWorldTest.register(context, "network-world-test", (name, bytes) -> NetworkWorldTest.rewrite(bytes, world), world);
         ModLocalPlayer.register(context); // a mod entity's "the player" is the real player nearest it
         ModPlayerY.register(context); // a mod reads a guest's y at its eyes, as single player's player
+        PlayerOwnFiles.register(context); // a player base's file in the world's folder is each guest's own
         ModMessages.register(context); // StationAPI and Glass Networking messages reach guests as from their server
         if (!mode.equals("off")) {
             sideSplit(context);

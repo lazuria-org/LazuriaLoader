@@ -614,6 +614,7 @@ files = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/OwnLoads.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/Placement.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerHealth.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerOwnFiles.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerTicks.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/QuitLine.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/RenderProbe.java",
@@ -2037,6 +2038,16 @@ owner = "host"
 file = "loader/adapters/host/src/lazuli/loader/adapter/host/ModPlayerY.java"
 patterns = [
     "ModPlayerY.register(",
+]
+callers = [
+    "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",
+]
+
+[responsibility.players.own-mod-files]
+owner = "host"
+file = "loader/adapters/host/src/lazuli/loader/adapter/host/PlayerOwnFiles.java"
+patterns = [
+    "PlayerOwnFiles.register(",
 ]
 callers = [
     "loader/adapters/host/src/lazuli/loader/adapter/host/HostAdapter.java",

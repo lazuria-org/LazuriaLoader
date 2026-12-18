@@ -20,6 +20,8 @@ import net.minecraft.world.storage.AlphaWorldStorage;
  */
 final class PlayerFiles {
     private final File dir;
+    /** What mods' player bases keep per guest, beside {@code players/}, which tools read as player files alone. */
+    private final File mods;
     private final HostSettings settings;
     /** Players whose save code failed, logged once each. */
     private final java.util.Set<String> failed = new java.util.HashSet<>();
@@ -30,6 +32,7 @@ final class PlayerFiles {
         File base = storage instanceof AlphaWorldStorage ? ((AlphaWorldStorage) storage).getDirectory()
                 : settings.gameDir.resolve("saves").resolve(settings.world).toFile();
         dir = new File(base, "players");
+        mods = new File(base, "player-mods");
         if (!dir.isDirectory() && !dir.mkdirs()) {
             settings.diagnostics.log(Severity.ERROR, "cannot create " + dir);
         }
@@ -45,6 +48,39 @@ final class PlayerFiles {
         } catch (IOException | RuntimeException error) {
             settings.diagnostics.log(Severity.ERROR, "cannot read " + file + ": " + error);
             return null;
+        }
+    }
+
+    /**
+     * The file a mod's player base uses for what it names {@code file} (rule {@code players.own-mod-files}): for a
+     * guest one in the world's folder is its own, {@code player-mods/<name>/<file>}. A guest that has none yet starts
+     * without: the world's file is the single player's or the host's own player's, not the guest's.
+     */
+    File own(Object player, File file) {
+        if (!(player instanceof GuestPlayer) || !dir.getParentFile().equals(file.getParentFile())) {
+            return file;
+        }
+        // the player base is built in the player's constructor, before the guest is known: the name is
+        GuestPlayer p = (GuestPlayer) player;
+        File folder = new File(mods, p.guest == null ? p.name : p.guest.name);
+        if (!folder.isDirectory() && !folder.mkdirs()) {
+            settings.diagnostics.log(Severity.ERROR, "cannot create " + folder);
+        }
+        return new File(folder, file.getName());
+    }
+
+    /**
+     * A guest left the world. Taking a player out of it runs the mods' code for a dead one, which empties its
+     * file (the Aether writes no accessories): what the mods keep is written once more as the player left it.
+     */
+    void left(GuestPlayer player) {
+        if (new File(mods, player.guest.name).isDirectory()) {
+            try {
+                player.writeNbtWithoutId(new NbtCompound());
+            } catch (RuntimeException | LinkageError error) {
+                // logged when its file was saved just before
+                failed.add(player.name);
+            }
         }
     }
 

@@ -741,6 +741,66 @@ public final class HostTests {
     }
 
     /**
+     * The Aether's player base writes the worn accessories to {@code aether.dat} in the world's folder: with every
+     * guest's save over the same file, a guest that came back wore nothing, or another guest's rings.
+     */
+    public static void testAPlayerBasesFileInTheWorldIsEachGuestsOwn() throws Exception {
+        org.objectweb.asm.ClassWriter b = new org.objectweb.asm.ClassWriter(0);
+        b.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "PlayerBase", null, "java/lang/Object", null);
+        b.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "player", "Ljava/lang/String;", null, null).visitEnd();
+        constructor(b, "java/lang/Object");
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "Worn", null, "PlayerBase", null);
+        constructor(w, "PlayerBase");
+        org.objectweb.asm.MethodVisitor m = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "file",
+                "(Ljava/io/File;)Ljava/io/File;", null, null);
+        m.visitCode();
+        m.visitTypeInsn(org.objectweb.asm.Opcodes.NEW, "java/io/File");
+        m.visitInsn(org.objectweb.asm.Opcodes.DUP);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+        m.visitLdcInsn("aether.dat");
+        m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/io/File", "<init>",
+                "(Ljava/io/File;Ljava/lang/String;)V", false);
+        m.visitInsn(org.objectweb.asm.Opcodes.ARETURN);
+        m.visitMaxs(4, 2);
+        m.visitEnd();
+        byte[] base = b.toByteArray();
+        byte[] worn = PlayerOwnFiles.rewrite(w.toByteArray(), "Ljava/lang/String;");
+        check(worn != null, "a player base that names a file is rewritten");
+        check(PlayerOwnFiles.rewrite(base, "Ljava/lang/String;") == null, "any other class is left as it is");
+        Class<?> type = new ClassLoader(HostTests.class.getClassLoader()) {
+            Class<?> load() {
+                defineClass("PlayerBase", base, 0, base.length);
+                return defineClass("Worn", worn, 0, worn.length);
+            }
+        }.load();
+        java.lang.reflect.Method file = type.getMethod("file", java.io.File.class);
+        java.io.File world = new java.io.File("world");
+        Object ana = type.getConstructor().newInstance();
+        type.getField("player").set(ana, "Ana");
+        Object bia = type.getConstructor().newInstance();
+        type.getField("player").set(bia, "Bia");
+        check(file.invoke(ana, world).equals(new java.io.File(world, "aether.dat")), "no host: the world's file");
+        PlayerOwnFiles.own = (player, shared) -> new java.io.File(new java.io.File(world, (String) player), shared.getName());
+        try {
+            check(file.invoke(ana, world).equals(new java.io.File("world/Ana/aether.dat")), "a guest's own file");
+            check(!file.invoke(ana, world).equals(file.invoke(bia, world)), "no guest reads another guest's");
+        } finally {
+            PlayerOwnFiles.own = null;
+        }
+    }
+
+    private static void constructor(org.objectweb.asm.ClassWriter w, String parent) {
+        org.objectweb.asm.MethodVisitor c = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        c.visitCode();
+        c.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        c.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, parent, "<init>", "()V", false);
+        c.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        c.visitMaxs(1, 1);
+        c.visitEnd();
+    }
+
+    /**
      * NetherCraft's slime egg leaves from {@code y + eyes}: single player's player answers its eyes and 0.12,
      * a guest's player answered its eyes and the server's 1.62, so its egg left 1.5 higher and landed a cell
      * off (coverage row nethercraftv1-9b-i-31782). Its feet, {@code y - offset}, read as single player's too.
