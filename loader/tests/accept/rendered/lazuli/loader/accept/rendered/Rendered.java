@@ -62,7 +62,7 @@ public final class Rendered {
         Files.setPosixFilePermissions(run, java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
         Path natives = natives(out.resolve("natives"));
         Path lwjgl = out.resolve("lwjgl-eyes.jar");
-        LwjglEyes.write(prism("lwjgl", ".jar"), classes, lwjgl);
+        LwjglEyes.write(prism("lwjgl", ".jar"), classes, lwjgl, !options.getOrDefault("input", "script").equals("display"));
         settings(instance.resolve(".minecraft/options.txt"));
         Path silent = Files.writeString(out.resolve("asound.conf"), "pcm.!default { type null }\nctl.!default { type null }\n");
 
