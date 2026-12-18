@@ -757,6 +757,22 @@ sprites of the same numbers: stone, dirt, gravel and glass. It binds its sheet
 first, and the atlas is bound again after it (`OwnImages`, rule
 `textures.own-image`).
 
+**A mod's own sheet keeps its coordinates.** Forge 1.0.6 and 1.2.5 give a
+block or item a texture file of 16 by 16 sprites, and a mod's renderer binds
+one itself. StationAPI's renderer turns each index into atlas coordinates,
+whatever is bound. The loader notes each texture the game and the mods bind;
+while it is not the atlas, StationAPI's handlers give the game's coordinate
+back, and StationAPI's item renderers bind the item's file and draw its index
+there (`OwnSheets` and `SheetSites`, rule `textures.own-sheet`).
+
+**A classic mod's own quads on the terrain find their sprite.** RedPower's
+covers and BuildCraft's entities work a quad's coordinates out of an index,
+for a sheet of 16 by 16 sprites. With the atlas bound those coordinates show
+other sprites, so once a classic mod's class has given the fourth vertex the
+quad moves to the atlas sprite of that index (`SheetPlaces` and `SheetQuad`,
+rule `textures.sheet-places`). A quad over several sprites stays, as do the
+display lists a mod compiles before StationAPI has built its atlas.
+
 StationAPI asks its resource packs first for each texture pack resource, and
 refuses a path that is no resource name (Xie's `orange juice.png` has a
 space) with an exception. A path StationAPI cannot name is no resource of its

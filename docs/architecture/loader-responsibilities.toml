@@ -214,6 +214,10 @@ files = [
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SheetSites.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SheetQuad.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SheetPlaces.java",
+    "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/OwnSheets.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/OwnImages.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeMining.java",
     "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ForgeTessellator.java",
@@ -923,6 +927,20 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/OwnImages.java"
 methods = [
     "replacesBind",
+]
+
+[responsibility.textures.own-sheet]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/OwnSheets.java"
+methods = [
+    "rebind",
+]
+
+[responsibility.textures.sheet-places]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/SheetQuad.java"
+patterns = [
+    "* ROW + column",
 ]
 
 [responsibility.payloads.carry]

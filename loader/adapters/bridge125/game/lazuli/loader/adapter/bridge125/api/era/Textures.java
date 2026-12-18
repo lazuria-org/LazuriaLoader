@@ -137,6 +137,11 @@ public final class Textures {
         return fallback;
     }
 
+    /** {@code client.texture-file}: the file the item or block with this id is drawn from; null for neither. */
+    public static String named(int id) {
+        return file(null, id);
+    }
+
     public static String file(String fallback, ItemStack stack) {
         return stack == null ? fallback : file(fallback, stack.id);
     }

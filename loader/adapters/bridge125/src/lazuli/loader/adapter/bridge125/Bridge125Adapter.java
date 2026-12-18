@@ -169,6 +169,9 @@ public final class Bridge125Adapter implements Adapter {
             callbacks.call("textures");
         });
         context.events().on(Lifecycle.CLIENT_TICK, 0, e -> callbacks.call("tick", e.arg(0)));
+        // StationAPI's renderer asks which file an item is drawn from (stationapi/compat/OwnSheets)
+        GameCall files = new GameCall(context, "lazuli.loader.adapter.bridge125.api.era.Textures");
+        context.events().on("client.texture-file", 0, e -> e.result(files.call("named", e.arg(0))));
         context.events().on("item.fuel", 0, e -> {
             Object burnTime = callbacks.call("fuel", e.arg(0), e.arg(1));
             if (burnTime != null) {
