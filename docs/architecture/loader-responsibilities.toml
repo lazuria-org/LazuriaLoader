@@ -1118,6 +1118,13 @@ methods = [
     "uncover",
 ]
 
+[responsibility.screens.halved-button]
+owner = "stationapi"
+file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/CoveredButtons.java"
+methods = [
+    "whole",
+]
+
 [responsibility.screens.creative-inventory]
 owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/CreativeInventory.java"

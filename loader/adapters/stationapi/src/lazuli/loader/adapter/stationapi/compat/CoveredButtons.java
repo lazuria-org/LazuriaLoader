@@ -19,10 +19,17 @@ import org.objectweb.asm.tree.VarInsnNode;
  * a click to each button under it: the world starts, then the second button's action runs on the screen already left
  * and Aether's copy takes the player away, which ends the game. Here a button that covers an earlier one moves to a
  * free place in a row of the screen's buttons, as wide as it was or as half a row. Without a free place it stays.
+ *
+ * <p>Rule {@code screens.halved-button}: BetaLAN halves the pause menu's "Options" for its "Open to LAN", a whole row
+ * on the game's layout. MangoPack's copy has "Options" on half a row already, and neither text fits its quarter. The
+ * first button gets its half back and the second a row of its own under the last one.
  */
 public final class CoveredButtons {
     /** The game's screen that makes a world (Feather {@code CreateWorldScreen}, official {@code oo}). */
     static final String SCREEN = "net/minecraft/unmapped/C_90716798";
+    /** The game's pause menu (Feather {@code GameMenuScreen}, official {@code oz}). */
+    static final String PAUSE = "net/minecraft/unmapped/C_55401126";
+    static final java.util.Set<String> SCREENS = new TreeSet<>(java.util.Arrays.asList(SCREEN, PAUSE));
     private static final String RENDER = "m_93956703";
     private static final int GAP = 4;
     /** The width of the game's half button. */
@@ -64,18 +71,40 @@ public final class CoveredButtons {
                 }
             }
             int width = field(type, "f_05230747").getInt(screen);
+            int height = field(type, "f_07021018").getInt(screen);
             for (int i = 1; i < places.size(); i++) {
                 int[] free = covers(places.get(i), places.subList(0, i)) ? free(places, i, width) : null;
                 if (free != null) {
-                    places.set(i, free);
-                    field(widget(shown.get(i)), "f_99054304").setInt(shown.get(i), free[0]);
-                    field(widget(shown.get(i)), "f_24716782").setInt(shown.get(i), free[1]);
-                    field(widget(shown.get(i)), "f_64784750").setInt(shown.get(i), free[2]);
+                    places.set(i, place(shown.get(i), free));
+                }
+                for (int cut = 0; cut < i; cut++) {
+                    int[][] whole = whole(places, cut, i, height);
+                    if (whole != null) {
+                        places.set(cut, place(shown.get(cut), whole[0]));
+                        places.set(i, place(shown.get(i), whole[1]));
+                    }
                 }
             }
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("screens.new-world-buttons: " + error, error);
         }
+    }
+
+    /** The place of both a button cut in two and, second, the new row of the one it made room for; null for others. */
+    static int[][] whole(List<int[]> places, int first, int second, int height) {
+        int[] left = places.get(first);
+        int[] right = places.get(second);
+        if (left[1] != right[1] || left[2] != right[2] || left[2] >= HALF - 2 * GAP || right[0] < left[0]
+                || right[0] > left[0] + left[2] + GAP) {
+            return null;
+        }
+        int[] last = left;
+        for (int[] place : places) {
+            last = place[1] > last[1] ? place : last;
+        }
+        int[] row = {last[0], last[1] + last[3] + GAP, last[2], last[3]};
+        return row[1] + row[3] > height || covers(row, places) ? null
+                : new int[][] {{left[0], left[1], Math.min(HALF, right[0] + right[2] - left[0]), left[3]}, row};
     }
 
     /** A free place (x, y, width, height) for the button at {@code moved}, beside another one; null without any. */
@@ -108,6 +137,13 @@ public final class CoveredButtons {
             }
         }
         return false;
+    }
+
+    private static int[] place(Object button, int[] place) throws ReflectiveOperationException {
+        field(widget(button), "f_99054304").setInt(button, place[0]);
+        field(widget(button), "f_24716782").setInt(button, place[1]);
+        field(widget(button), "f_64784750").setInt(button, place[2]);
+        return place;
     }
 
     private static Class<?> widget(Object button) throws ClassNotFoundException {

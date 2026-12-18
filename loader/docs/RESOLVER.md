@@ -831,8 +831,8 @@ the texture pack serves it as before (`ResourceNames`).
 ### Screens
 
 Two packs' mods add buttons to one screen without knowing of each other. The
-resolver leaves their layouts alone, with one exception: the screen that makes a
-world. MangoPack's world settings move "Create New World" and "Cancel" to the
+resolver leaves their layouts alone but on two screens. The first is the one that
+makes a world. MangoPack's world settings move "Create New World" and "Cancel" to the
 bottom edge, Hardcore puts its button where that is free on the game's layout,
 and on a window of 480 pixels the second lies over the first two. The game hands
 a click to each button under it, so the world started, Hardcore's action then
@@ -840,6 +840,12 @@ ran on the screen already left, where Aether's copy takes the player away, and
 the game ended. Before the screen draws, a button that covers an earlier one
 moves beside another one, as half a row when a whole one has no room
 (`CoveredButtons`, rule `screens.new-world-buttons`).
+
+The second is the pause menu in a world of one's own. BetaLAN halves "Options"
+for its "Open to LAN", a whole row on the game's layout; MangoPack's photo mode
+has "Options" on half a row already, and neither text fitted its quarter.
+"Options" gets its half back and "Open to LAN" a row under the last one (rule
+`screens.halved-button`).
 
 Each tick Aether puts its own inventory, with the accessory slots, in the place
 of the game's. BHCreative's creative list is part of the game's screen, so a

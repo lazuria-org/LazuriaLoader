@@ -140,6 +140,24 @@ public final class OwnerTests {
         check(!CreativeInventory.givesWay("another screen") && !CreativeInventory.givesWay(null), "not an inventory");
     }
 
+    /**
+     * Rule {@code screens.halved-button}: "Options" and "Open to LAN", each a quarter of a row in MangoPack's pause
+     * menu, become a half and a row of their own; two halves stay.
+     */
+    public static void testAHalfButtonCutInTwoIsWholeAgain() {
+        List<int[]> places = new ArrayList<>();
+        places.add(new int[] {113, 164, 200, 20}); // Save and quit to title
+        places.add(new int[] {113, 140, 48, 20}); // Options
+        places.add(new int[] {215, 140, 98, 20}); // Photo mode
+        places.add(new int[] {164, 140, 48, 20}); // Open to LAN
+        int[][] whole = CoveredButtons.whole(places, 1, 3, 240);
+        check(whole != null && java.util.Arrays.equals(whole[0], new int[] {113, 140, 98, 20})
+                && java.util.Arrays.equals(whole[1], new int[] {113, 188, 200, 20}), "the two quarters stayed");
+        check(CoveredButtons.whole(places, 1, 3, 200) == null, "a row below the screen");
+        places.set(1, new int[] {113, 140, 98, 20});
+        check(CoveredButtons.whole(places, 1, 2, 240) == null, "a button of its own size moved");
+    }
+
     private static byte[] write(ClassNode node) {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
