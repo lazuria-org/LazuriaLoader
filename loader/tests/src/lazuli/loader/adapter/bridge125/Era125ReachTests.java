@@ -41,6 +41,51 @@ public final class Era125ReachTests {
         check(PrivateReach.find(new HashMap<>(), game::get).isEmpty(), "no 1.2.5 class, nothing opened");
     }
 
+    /** 1.2.5's OpenGlHelper: its unit is set by a method 1.2.5's game calls at its start, which Beta has not. */
+    public static void testTheTextureUnitsAreSetAsTheirHolderLoads() throws Exception {
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        writer.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "es", null, "java/lang/Object", null);
+        writer.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "a", "I", null, null).visitEnd();
+        for (String m : new String[] {"<clinit>", "a"}) {
+            MethodVisitor v = writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, m, "()V", null, null);
+            v.visitCode();
+            v.visitLdcInsn(m.equals("a") ? 33984 : 0);
+            v.visitFieldInsn(Opcodes.PUTSTATIC, "es", "a", "I");
+            v.visitInsn(Opcodes.RETURN);
+            v.visitMaxs(0, 0);
+            v.visitEnd();
+        }
+        ClassWriter mod = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        mod.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "Glow", null, "java/lang/Object", null);
+        MethodVisitor unit = mod.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "unit", "()I", null, null);
+        unit.visitCode();
+        unit.visitFieldInsn(Opcodes.GETSTATIC, "es", "a", "I");
+        unit.visitInsn(Opcodes.IRETURN);
+        unit.visitMaxs(0, 0);
+        unit.visitEnd();
+        java.util.SortedMap<String, byte[]> entries = new java.util.TreeMap<>();
+        entries.put("Glow.class", mod.toByteArray());
+        ModTranslation.Result result = ModTranslation.translate(entries, java.util.Collections.emptyMap(),
+                java.util.Collections.singletonList("Glow"), Bridge125Tests.tiny(), "clientOfficial",
+                Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get,
+                Game125.of(java.util.Collections.singletonMap("es.class", writer.toByteArray())));
+        check(result.problems.isEmpty(), "refused: " + result.problems);
+        Map<String, byte[]> all = new HashMap<>(result.entries);
+        all.putAll(result.game125);
+        Object read = new ClassLoader(null) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                byte[] bytes = all.get(name.replace('.', '/') + ".class");
+                if (bytes == null) {
+                    throw new ClassNotFoundException(name);
+                }
+                return defineClass(name, bytes, 0, bytes.length);
+            }
+        }.loadClass("Glow").getMethod("unit").invoke(null);
+        check(read.equals(33984), "the unit is " + read);
+    }
+
     /** A class with private v() and w(); with {@code calls}, a method calling {@code calls.v()}. */
     private static byte[] type(String name, String parent, String calls) {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);

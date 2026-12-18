@@ -172,7 +172,7 @@ public final class ModTranslation {
             if (Era125Members.lifted(names, org.objectweb.asm.Type.getObjectType(name)).getInternalName().equals("abn")) {
                 never.clear(); // a 1.2.5-only biome: Beta's worlds never hold one, so Beta never asks what it overrides
             }
-            byte[] bytes = names.archiveBytes(name);
+            byte[] bytes = TextureUnits.begun(name, names.archiveBytes(name));
             result.game125.put(runtime + ".class", rewrite(names, remapper, bytes, new Stops125(null, names, game, api,
                     never)));
             if (name.startsWith(Content125.PREFIX)) {

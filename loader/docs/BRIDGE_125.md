@@ -175,6 +175,7 @@ Redirected game members (`Era125Members`):
 | `NBTTagCompound.getTag(key)` | the compound's element of that name, else `null` |
 | `WorldInfo.getGameType()` | 0, survival: Beta has no other game mode |
 | `FontRenderer.drawStringWithShadow` returning `int` | Beta's, answering where the text ends |
+| `OpenGlHelper`'s texture units | 1.2.5's, set as the translated class loads: 1.2.5's game sets them at its start, which Beta has not. At 0 a mod that draws with them (TubeStuff's black hole chest) asked for no unit, and Mesa's threaded driver then died at the next texture matrix push (`TextureUnits`) |
 | `RenderHelper.enableGUIStandardItemLighting()` | Beta's item lighting, its lights turned toward a flat screen |
 | `RenderItem.zLevel` | kept per renderer; Beta draws menu items at the screen's depth, so it draws nothing differently |
 | `IInventory.getStackInSlotOnClosing(slot)` | a mod inventory's own, else the slot's stack, taken out of the slot |

@@ -490,6 +490,7 @@ files = [
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/Stops125.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/SubtypeOverrides.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/TextureSites.java",
+    "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/TextureUnits.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/ThaumcraftMembers.java",
     "loader/adapters/bridge125/src/lazuli/loader/adapter/bridge125/VanillaMembers.java",
     "loader/tests/src/lazuli/loader/adapter/bridge125/Era125ItemTests.java",
