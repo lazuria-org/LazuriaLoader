@@ -46,6 +46,50 @@ public final class PrecedenceTests {
         check(p.ambiguous.equals(Collections.singletonList("u.class a.zip b.zip")), "ambiguous " + p.ambiguous);
     }
 
+    /** A mod in mods/ finds the jar-mods' classes in the game's archive, and its own in its own. */
+    public static void testAModFindsTheJarModsInTheGame() throws Exception {
+        java.net.URL game = Paths.get("lazuli-jarmods.jar").toUri().toURL();
+        String jarMod = PrecedenceTests.class.getName().replace('.', '/');
+        JarModSource.locate(game, Collections.singleton(jarMod));
+        try {
+            check(JarModSource.seenFromMods(PrecedenceTests.class).getCodeSource().getLocation().equals(game),
+                    "a jar-mod's class lies outside the game");
+            check(JarModSource.seenFromMods(ArchiveFile.class) == ArchiveFile.class.getProtectionDomain(),
+                    "a mod's own class moved");
+        } finally {
+            JarModSource.locate(null, Collections.<String>emptySet());
+        }
+    }
+
+    /** A file of the game a jar-mod replaced is read from the jar-mod, as in the merged JAR; others stay. */
+    public static void testAFileAJarModReplacedIsItsCopy() throws Exception {
+        java.nio.file.Path folder = java.nio.file.Files.createTempDirectory("jar-mod-files");
+        java.nio.file.Files.createDirectories(folder.resolve("game/lang"));
+        java.nio.file.Files.write(folder.resolve("game/lang/en.lang"), new byte[] {1});
+        java.nio.file.Files.write(folder.resolve("game/same.png"), new byte[] {3});
+        java.nio.file.Path jar = folder.resolve("jarmods.jar");
+        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(jar))) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("lang/en.lang"));
+            zip.write(2);
+        }
+        TreeMap<String, byte[]> added = new TreeMap<>();
+        added.put("lang/en.lang", new byte[] {2});
+        added.put("same.png", new byte[] {3});
+        added.put("mod.png", new byte[] {4});
+        try (java.net.URLClassLoader game = new java.net.URLClassLoader(new java.net.URL[] {
+            folder.resolve("game").toUri().toURL()}, null)) {
+            java.util.Map<String, java.net.URL> files = JarModResources.differing(added, game, jar.toUri().toURL());
+            check(files.keySet().equals(Collections.singleton("lang/en.lang")), "replaced " + files.keySet());
+            JarModResources.replace(files);
+            try (java.io.InputStream in = JarModResources.stream(PrecedenceTests.class, "/lang/en.lang")) {
+                check(in != null && in.read() == 2, "the game's copy was read");
+            }
+            check(JarModResources.stream(PrecedenceTests.class, "/absent") == null, "a file nobody has");
+        } finally {
+            JarModResources.replace(new TreeMap<>());
+        }
+    }
+
     /** MultiMC writes the last jar-mod's entries first, each archive in its stored order. */
     public static void testMergeOrderFollowsMultiMc() throws Exception {
         TreeMap<String, byte[]> one = new TreeMap<>();

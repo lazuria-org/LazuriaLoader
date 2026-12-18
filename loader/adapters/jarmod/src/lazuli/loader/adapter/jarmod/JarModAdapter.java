@@ -98,15 +98,29 @@ public final class JarModAdapter implements Adapter {
             context.transforms().register("priority-definitions", ClassTransform.Phase.REPLACE, 0,
                     ClassTransform.Scope.MOD, definitions.navigableKeySet(), (name, bytes) -> definitions.get(name));
         }
+        java.nio.file.Path source = context.environment().gameDir().resolve("lazuli-jarmods.jar");
+        java.util.Map<String, java.net.URL> files = JarModResources.differing(added, JarModAdapter.class.getClassLoader(),
+                source.toUri().toURL()); // before the jar-mods' own archive joins the class path
+        JarModResources.register(context, files, replacements.navigableKeySet());
         Archive addedArchive = context.derive("jarmods-added.jar", added, remapped, mergeOrder(jarMods, mappings));
         context.classPath().add(addedArchive);
-        java.nio.file.Path source = context.environment().gameDir().resolve("lazuli-jarmods.jar");
         java.nio.file.Files.copy(addedArchive.path(), source, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        JarModSource.locate(source.toUri().toURL());
         java.util.Set<String> jarModClasses = new java.util.TreeSet<>(replacements.navigableKeySet());
         jarModClasses.addAll(classNames(added));
         context.transforms().register("code-source", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 jarModClasses, JarModSource::transform);
+        JarModSource.locate(source.toUri().toURL(), jarModClasses);
+        java.util.Set<String> modClasses = new java.util.TreeSet<>();
+        for (Archive archive : context.archives()) {
+            for (String entry : archive.origin() == Archive.Origin.MODS ? archive.entries() : new ArrayList<String>()) {
+                if (entry.endsWith(".class") && !entry.startsWith("META-INF/")) {
+                    modClasses.add(mappings.mapClass("official", entry.substring(0, entry.length() - 6)));
+                }
+            }
+        }
+        modClasses.removeAll(jarModClasses);
+        context.transforms().register("code-source-mods", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
+                modClasses, JarModSource::transformMod);
         java.util.List<java.nio.file.Path> bridge125 = new java.util.ArrayList<>();
         for (Archive archive : context.archives()) {
             if (archive.origin() == Archive.Origin.MODS && "bridge-1.2.5".equals(context.ownerOf(archive))) {

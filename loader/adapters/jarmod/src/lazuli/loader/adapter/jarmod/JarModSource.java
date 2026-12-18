@@ -18,17 +18,29 @@ import org.objectweb.asm.Opcodes;
  * game JAR, in the game directory, and loaders such as the server's ModLoader find their mods
  * folder and scan their own classes from there. The jarmod adapter writes the jar-mod classes to
  * {@code lazuli-jarmods.jar} in the game directory, and {@link #transform} sends the jar-mod
- * classes' {@code Class.getProtectionDomain()} here, so they see that archive as their code source.
+ * classes' {@code Class.getProtectionDomain()} here, so they see that archive as their code source. A classic
+ * mod of {@code mods/} asks here too ({@link #seenFromMods}): the game's and the jar-mods' classes answer one
+ * archive, the merged JAR, so a mod that tells mods apart by their archive (BlockHelper's mod names) finds the
+ * jar-mods in the game.
  */
 public final class JarModSource {
     private static volatile URL location;
+    private static volatile java.util.Set<String> merged = Collections.emptySet();
     private static final Map<Class<?>, ProtectionDomain> DOMAINS = Collections.synchronizedMap(new WeakHashMap<>());
 
     private JarModSource() {
     }
 
-    static void locate(URL archive) {
+    static void locate(URL archive, java.util.Set<String> jarModClasses) {
         location = archive;
+        merged = jarModClasses;
+    }
+
+    /** {@code type.getProtectionDomain()} as a mod in {@code mods/} sees it. */
+    public static ProtectionDomain seenFromMods(Class<?> type) {
+        String name = type.getName();
+        return name.startsWith("net.minecraft.") || merged.contains(name.replace('.', '/')) ? protectionDomain(type)
+                : type.getProtectionDomain();
     }
 
     /** {@code type.getProtectionDomain()} with the jar-mod archive as its code source. */
@@ -43,6 +55,15 @@ public final class JarModSource {
 
     /** Rewrites a class's {@code Class.getProtectionDomain()} calls; {@code null} when it has none. */
     static byte[] transform(String name, byte[] bytes) {
+        return transform(bytes, "protectionDomain");
+    }
+
+    /** The same for a class of a mod in {@code mods/}; {@code null} when it has none. */
+    static byte[] transformMod(String name, byte[] bytes) {
+        return transform(bytes, "seenFromMods");
+    }
+
+    private static byte[] transform(byte[] bytes, String answer) {
         boolean[] changed = {false};
         ClassWriter writer = new ClassWriter(0);
         new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9, writer) {
@@ -55,7 +76,7 @@ public final class JarModSource {
                                 && method.equals("getProtectionDomain")) {
                             changed[0] = true;
                             super.visitMethodInsn(Opcodes.INVOKESTATIC, "lazuli/loader/adapter/jarmod/JarModSource",
-                                    "protectionDomain", "(Ljava/lang/Class;)Ljava/security/ProtectionDomain;", false);
+                                    answer, "(Ljava/lang/Class;)Ljava/security/ProtectionDomain;", false);
                             return;
                         }
                         super.visitMethodInsn(op, owner, method, desc, itf);

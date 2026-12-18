@@ -178,6 +178,7 @@ files = [
     "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/BlockedMods.java",
     "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/ClassPrecedence.java",
     "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModAdapter.java",
+    "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModResources.java",
     "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModSource.java",
     "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/AgentLibrary.java",
     "loader/adapters/jarmodagent/src/lazuli/loader/adapter/jarmodagent/JarModAgentAdapter.java",
@@ -984,6 +985,20 @@ owner = "stationapi"
 file = "loader/adapters/stationapi/src/lazuli/loader/adapter/stationapi/compat/ClassicDepth.java"
 methods = [
     "readsChunk",
+]
+
+[responsibility.resources.jar-mod-files]
+owner = "jarmod"
+file = "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModResources.java"
+methods = [
+    "differing",
+]
+
+[responsibility.classes.merged-code-source]
+owner = "jarmod"
+file = "loader/adapters/jarmod/src/lazuli/loader/adapter/jarmod/JarModSource.java"
+methods = [
+    "seenFromMods",
 ]
 
 [responsibility.blocks.guest-chunks]
