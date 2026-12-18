@@ -996,6 +996,17 @@ it would have replaced`). A method the game's class declares too is the
 overwriting mixin's (above), and one that calls no `super` replaces the copy's,
 which the line then says.
 
+**An abstract method a mixin adds answers nothing in a subclass that lacks
+it.** A mod that adds an abstract method to a game class writes it for the
+subclasses it knows, the game's. Another ecosystem's mod brings subclasses of
+its own, and the first call on one ends the game: Better Than Modern asks each
+animal for its breeding food as a player clicks it with an item, and
+Thaumcraft's travelling trunk is an animal. With several ecosystems the method
+gets a body that answers an empty list, set or map, zero or null
+(`MixinAbstracts`, rule `classes.mixin-abstract`), each one named
+(`classes.mixin-abstract: <class>: a mixin's <method> answers nothing in a
+subclass that lacks it`). The subclasses that have the method keep theirs.
+
 **The achievements screen belongs to a jar-mod copy that keeps its own
 pages.** MangoPack's achievements screen pages through Shockah's page list
 (`ACPage`, `SAPI.acPageNext`), and StationAPI's achievements screen mixin

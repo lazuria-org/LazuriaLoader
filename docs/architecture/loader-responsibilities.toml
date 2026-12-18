@@ -65,6 +65,7 @@ files = [
     "loader/core/src/lazuli/loader/core/mapping/TreeRemapper.java",
     "loader/core/src/lazuli/loader/core/mapping/Widen.java",
     "loader/core/src/lazuli/loader/core/pipeline/JarModSuper.java",
+    "loader/core/src/lazuli/loader/core/pipeline/MixinAbstracts.java",
     "loader/core/src/lazuli/loader/core/pipeline/TransformTable.java",
     "loader/core/src/lazuli/loader/core/registry/BlockIds.java",
     "loader/core/src/lazuli/loader/core/registry/RegistryTable.java",
@@ -1103,6 +1104,14 @@ file = "loader/core/src/lazuli/loader/core/pipeline/JarModSuper.java"
 methods = [
     "noteAdded",
     "callsKept",
+]
+
+[responsibility.classes.mixin-abstract]
+owner = "core"
+file = "loader/core/src/lazuli/loader/core/pipeline/MixinAbstracts.java"
+methods = [
+    "answerNothing",
+    "emptyOf",
 ]
 
 [responsibility.classes.mixin-state-first]

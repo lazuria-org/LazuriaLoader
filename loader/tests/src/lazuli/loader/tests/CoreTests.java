@@ -14,6 +14,7 @@ import lazuli.loader.core.mapping.Hierarchy;
 import lazuli.loader.core.mapping.MappingModel;
 import lazuli.loader.core.mapping.Names;
 import lazuli.loader.core.pipeline.JarModSuper;
+import lazuli.loader.core.pipeline.MixinAbstracts;
 import lazuli.loader.core.pipeline.TransformTable;
 import lazuli.loader.core.registry.RegistryTable;
 import lazuli.loader.spi.ClassTransform;
@@ -91,6 +92,37 @@ public final class CoreTests {
         }.load();
         Object died = type.getMethod("die").invoke(type.getConstructor().newInstance());
         check(died.equals(111), "the mixin's, the jar-mod's and the game's death run, got " + died);
+    }
+
+    /**
+     * Better Than Modern's mixin adds an abstract breeding food to the game's animal and writes it for the game's
+     * animals; clicking Thaumcraft's trunk, an animal it does not know, ended the game.
+     */
+    public static void testAnAbstractMethodAMixinAddedAnswersNothing() throws Exception {
+        org.objectweb.asm.tree.ClassNode animal = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(player("t/Animal", "java/lang/Object", 0)).accept(animal, 0);
+        int open = org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_ABSTRACT;
+        animal.access |= org.objectweb.asm.Opcodes.ACC_ABSTRACT;
+        animal.visitMethod(open, "speak", "()I", null, null).visitEnd();
+        MixinAbstracts.before(animal);
+        animal.visitMethod(open, "breedFood", "()Ljava/util/List;", null, null).visitEnd();
+        animal.visitMethod(open, "weight", "(JI)D", null, null).visitEnd();
+        MixinAbstracts.after(animal);
+        org.objectweb.asm.ClassWriter out = new org.objectweb.asm.ClassWriter(0);
+        animal.accept(out);
+        byte[] made = out.toByteArray();
+        byte[] trunk = player("t/Trunk", "t/Animal", 0);
+        Class<?> type = new ClassLoader(CoreTests.class.getClassLoader()) {
+            Class<?> load() {
+                defineClass("t.Animal", made, 0, made.length);
+                return defineClass("t.Trunk", trunk, 0, trunk.length);
+            }
+        }.load();
+        Object it = type.getConstructor().newInstance();
+        check(((java.util.List<?>) type.getMethod("breedFood").invoke(it)).isEmpty(), "no breeding food");
+        check(type.getMethod("weight", long.class, int.class).invoke(it, 1L, 2).equals(0.0), "nothing as a number");
+        check(java.lang.reflect.Modifier.isAbstract(type.getMethod("speak").getModifiers()),
+                "the class's own abstract method stays");
     }
 
     /** A class whose {@code die()} adds {@code worth} to its parent's, or that declares none when it is worth 0. */

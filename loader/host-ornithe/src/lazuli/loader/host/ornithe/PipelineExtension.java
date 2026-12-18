@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lazuli.loader.core.LoaderCore;
 import lazuli.loader.core.pipeline.JarModSuper;
+import lazuli.loader.core.pipeline.MixinAbstracts;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
@@ -23,6 +24,8 @@ import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
  * loader boots, so before each class this extension moves itself to the end of the active ones.
  */
 final class PipelineExtension implements IExtension {
+    /** Set when several ecosystems share the game. */
+    private static final String RECORD = "lazuli.loader.resolve.ids";
     private final LoaderCore core;
     private Extensions extensions;
 
@@ -85,6 +88,9 @@ final class PipelineExtension implements IExtension {
         PacketSides.before(context);
         MixinStateFirst.before(context.getClassNode());
         JarModSuper.before(context.getClassNode());
+        if (System.getProperty(RECORD) != null) {
+            MixinAbstracts.before(context.getClassNode());
+        }
     }
 
     @Override
@@ -96,6 +102,7 @@ final class PipelineExtension implements IExtension {
         JarModInjections.finished(target);
         MixinStateFirst.after(target);
         JarModSuper.after(target);
+        MixinAbstracts.after(target);
         if (!core.gameTargets().contains(target.name)) {
             return;
         }
