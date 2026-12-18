@@ -718,6 +718,7 @@ files = [
     "loader/tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeInput.java",
     "loader/tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeNames.java",
     "loader/tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeScript.java",
+    "loader/tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeWorld.java",
     "loader/tests/accept/StationApiAudit.java",
     "loader/tests/accept/StationHostAcceptance.java",
     "loader/tests/accept/audit/lazuli/loader/accept/audit/AuditGame.java",

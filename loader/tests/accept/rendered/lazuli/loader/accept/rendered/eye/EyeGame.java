@@ -43,6 +43,10 @@ final class EyeGame {
         return names.get(game(), "screen");
     }
 
+    EyeWorld world() {
+        return new EyeWorld(names, game());
+    }
+
     boolean inWorld() {
         return names.get(game(), "player") != null && names.get(game(), "world") != null;
     }

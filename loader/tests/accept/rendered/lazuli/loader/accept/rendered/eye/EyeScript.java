@@ -19,7 +19,8 @@ import org.lwjgl.opengl.Display;
  * NAME}, {@code down NAME}, {@code up NAME}, {@code type TEXT}, {@code turn DX DY}, {@code size W H},
  * {@code dump}, {@code get a.b} (a field from the game object on), {@code gl} (the driver and the GL state), {@code textures WIDTH}
  * (lists those at least that wide), {@code texture ID NAME} (saves one), {@code proof ACTION} (the loader's proof script),
- * {@code fly X Y Z} (over the roofs), {@code say TEXT} (a mark in the log), {@code quit}.
+ * {@code tile X Y Z} (the block entity there, with its own simple fields), {@code chunks} (each chunk this client holds
+ * about the player, and the sections waiting to be drawn), {@code fly X Y Z} (over the roofs), {@code say TEXT} (a mark in the log), {@code quit}.
  */
 final class EyeScript {
     /** The screens a mod shows where the game would stop after an error (MangoPack's {@code GuiException}). */
@@ -160,6 +161,12 @@ final class EyeScript {
                 break;
             case "texture":
                 Eye.texture(Integer.parseInt(w[1]), w[2]);
+                break;
+            case "tile":
+                game.world().tile(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3])).forEach(Eye::say);
+                break;
+            case "chunks":
+                game.world().chunks().forEach(Eye::say);
                 break;
             case "fly":
                 fly(Double.parseDouble(w[1]), Double.parseDouble(w[2]), Double.parseDouble(w[3]));
