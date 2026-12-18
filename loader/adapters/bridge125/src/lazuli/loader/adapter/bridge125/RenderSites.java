@@ -13,7 +13,8 @@ import org.objectweb.asm.Opcodes;
  * Where Forge 1.2.5's patched drawing asks its render pass and highlight handlers, Beta's asks the
  * bridge: a {@code PATCH} registered only while 1.2.5 mods are installed sends {@code RenderChunk}'s
  * read of a block's render layer to {@code api/era/Passes.layer} with the pass being compiled (and
- * ends the pass where compiling returns), and {@code GameRenderer}'s drawing of the mining progress
+ * ends the pass where compiling returns; a jar-mod's Forge for Beta asks its own interface whether a block
+ * draws in the pass, and {@code Passes.draws} answers for a 1.2.5 block), and {@code GameRenderer}'s drawing of the mining progress
  * and outline of the block looked at to {@code api/era/ForgeEvents}. {@code EntityRenderDispatcher}
  * records the entity it starts drawing ({@code api/era/EntityModels}), which a 1.2.5 model's
  * {@code render(entity, ...)} takes. The end of {@code GameRenderer.render(partial)} ticks the mods' per-frame
@@ -21,6 +22,8 @@ import org.objectweb.asm.Opcodes;
  */
 final class RenderSites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
+    /** Forge for Beta's hook class, whose {@code canRenderInPass(block, pass)} its {@code RenderChunk} asks. */
+    private static final String FORGE = "forge/ForgeHooksClient";
     /** The local of {@code RenderChunk.compile}'s pass. */
     private static final int PASS = 11;
     private final String chunk;
@@ -69,13 +72,14 @@ final class RenderSites implements ClassTransform {
         if (!compiling && !name.equals(game)) {
             return bytes;
         }
+        boolean forge = compiling && asksForge(bytes);
         ClassWriter writer = new ClassWriter(0);
         new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9, writer) {
             @Override
             public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
                 if (compiling) {
-                    return n.equals(compile) && d.equals("()V") ? passes(next) : next;
+                    return n.equals(compile) && d.equals("()V") ? passes(next, forge) : next;
                 }
                 return n.equals(frame) && d.equals("(F)V") ? frames(highlights(next)) : highlights(next);
             }
@@ -119,15 +123,40 @@ final class RenderSites implements ClassTransform {
         };
     }
 
-    /** {@code block.getRenderLayer()} becomes {@code Passes.layer(block, pass)}; returns end the pass. */
-    private MethodVisitor passes(MethodVisitor next) {
+    /** Whether the chunk's compiling is Forge for Beta's, which asks its hook for each block and pass. */
+    private static boolean asksForge(byte[] bytes) {
+        boolean[] asks = new boolean[1];
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
+                return new MethodVisitor(Opcodes.ASM9) {
+                    @Override
+                    public void visitMethodInsn(int opcode, String owner, String call, String desc, boolean itf) {
+                        asks[0] |= owner.equals(FORGE) && call.equals("canRenderInPass");
+                    }
+                };
+            }
+        }, ClassReader.SKIP_DEBUG);
+        return asks[0];
+    }
+
+    /**
+     * {@code block.getRenderLayer()} becomes {@code Passes.layer(block, pass)}, Forge for Beta's answer whether the
+     * block draws in the pass goes through {@code Passes.draws}; returns end the pass.
+     */
+    private MethodVisitor passes(MethodVisitor next, boolean forge) {
         return new MethodVisitor(Opcodes.ASM9, next) {
             @Override
             public void visitMethodInsn(int opcode, String owner, String n, String d, boolean itf) {
                 if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals(block) && n.equals(layer) && d.equals("()I")) {
                     super.visitVarInsn(Opcodes.ILOAD, PASS);
-                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Passes", "layer",
-                            "(L" + block + ";I)I", false);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Passes",
+                            forge ? "ownLayer" : "layer", "(L" + block + ";I)I", false);
+                } else if (owner.equals(FORGE) && n.equals("canRenderInPass") && d.equals("(L" + block + ";I)Z")) {
+                    super.visitInsn(Opcodes.DUP2);
+                    super.visitMethodInsn(opcode, owner, n, d, itf);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Passes", "draws",
+                            "(L" + block + ";IZ)Z", false);
                 } else {
                     super.visitMethodInsn(opcode, owner, n, d, itf);
                 }
@@ -143,7 +172,7 @@ final class RenderSites implements ClassTransform {
 
             @Override
             public void visitMaxs(int stackSize, int maxLocals) {
-                super.visitMaxs(stackSize + 1, maxLocals);
+                super.visitMaxs(stackSize + 2, maxLocals);
             }
         };
     }

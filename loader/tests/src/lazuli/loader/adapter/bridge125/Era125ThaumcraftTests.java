@@ -137,6 +137,40 @@ public final class Era125ThaumcraftTests {
                 "Beta asks the bridge: " + asked);
     }
 
+    /** A jar-mod's Forge for Beta compiles chunks: a 1.2.5 block answers whether it draws in the pass ({@link RenderSites}). */
+    public static void testA125BlockDrawsInThePassesItNamesUnderForgeForBeta() throws Exception {
+        lazuli.loader.spi.Mappings m = Bridge125Tests.mappings("clientOfficial");
+        String u = "net/minecraft/unmapped/";
+        String chunk = m.mapClass("intermediary", u + "C_68333747");
+        String block = m.mapClass("intermediary", u + "C_81592558");
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, chunk, null, "java/lang/Object", null);
+        MethodVisitor v = w.visitMethod(Opcodes.ACC_PUBLIC, m.mapMethod("intermediary", u + "C_68333747", "m_09308913",
+                "()V"), "()V", null, null);
+        v.visitInsn(Opcodes.ICONST_0);
+        v.visitVarInsn(Opcodes.ISTORE, 11);
+        v.visitInsn(Opcodes.ACONST_NULL);
+        v.visitMethodInsn(Opcodes.INVOKEVIRTUAL, block, m.mapMethod("intermediary", u + "C_81592558", "m_52943252", "()I"),
+                "()I", false);
+        v.visitInsn(Opcodes.POP);
+        v.visitInsn(Opcodes.ACONST_NULL);
+        v.visitVarInsn(Opcodes.ILOAD, 11);
+        v.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/ForgeHooksClient", "canRenderInPass", "(L" + block + ";I)Z", false);
+        v.visitInsn(Opcodes.POP);
+        v.visitInsn(Opcodes.RETURN);
+        v.visitMaxs(0, 0);
+        w.visitEnd();
+        java.util.List<String> calls = new java.util.ArrayList<>();
+        for (MethodNode n : Bridge125Tests.fullNode(new RenderSites(m).transform(chunk, w.toByteArray())).methods) {
+            for (AbstractInsnNode insn : n.instructions) {
+                if (insn instanceof MethodInsnNode) {
+                    calls.add(((MethodInsnNode) insn).name);
+                }
+            }
+        }
+        check(calls.equals(Arrays.asList("ownLayer", "canRenderInPass", "draws", "end")), "calls " + calls);
+    }
+
     /** Dragon Mounts' vector, nearest entity, armor value and move speed members reach the bridge ({@link MountMembers}). */
     public static void testAModMountsMembersGoToTheBridge() throws Exception {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
