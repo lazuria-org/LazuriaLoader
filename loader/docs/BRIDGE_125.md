@@ -239,6 +239,7 @@ Redirected game members (`Era125Members`):
 | `BlockMushroom.fertilizeMushroom(...)` | stops: Beta has no huge mushrooms |
 | `GuiContainer.guiLeft`, `guiTop` | what the screen set, else the screen's corner from Beta's menu size (`Screens`) |
 | `TileEntitySpecialRenderer.bindTextureByName(path)` | Beta's, and nothing while the dispatcher has no texture manager, as before the first world frame (`RenderFields.bind`) |
+| `super(null)` in a menu screen's constructor | an empty menu in its place that stays open, as 1.2.5's player keeps a null one (`Guis.standIn`) |
 | `GuiContainer.itemRenderer` | Beta's private one, which a mod's screen reads and sets (`Screens.itemRenderer`) |
 | Forge's `Block.setBurnProperties(id, encouragement, flammability)` | Beta's fire table, through the loader's accessor (`Materials`) |
 | Forge's `TileEntity.onChunkUnload()`, `Block.isGenMineableReplaceable(world, x, y, z)` called by a mod | the block entity's override, else nothing; stone answers true |

@@ -1,6 +1,7 @@
 package lazuli.loader.adapter.bridge125;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -163,5 +164,27 @@ public final class Era125ItemTests {
         ClassLoader game = Bridge125Tests.client(result.entries);
         Object renderer = game.loadClass("EarlyRenderer").getConstructor().newInstance();
         renderer.getClass().getMethod("draw").invoke(renderer);
+    }
+
+    /**
+     * The stand-in for a screen's null menu stays open: 1.2.5's player closes a menu that answers it is out of reach,
+     * never a null one, and the host closed Extra Bees' databank on a guest a tick after it opened.
+     */
+    public static void testAStandInMenuStaysOpen() throws Exception {
+        ClassLoader game = Bridge125Tests.client(Collections.emptyMap());
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        Class<?> guis = game.loadClass("lazuli.loader.adapter.bridge125.api.era.Guis");
+        Method made = Arrays.stream(guis.getMethods()).filter(m -> m.getName().equals("standIn")).findFirst().get();
+        Object menu = made.invoke(null, (Object) null);
+        Class<?> player = beta.type("C_40996800");
+        int asked = 0;
+        for (Method m : menu.getClass().getDeclaredMethods()) {
+            if (m.getReturnType() == boolean.class && Arrays.equals(m.getParameterTypes(), new Class<?>[] {player})) {
+                m.setAccessible(true);
+                check((Boolean) m.invoke(menu, (Object) null), "the stand-in is in reach of its player");
+                asked++;
+            }
+        }
+        check(asked == 1, "the stand-in answers whether it is in reach: " + asked);
     }
 }

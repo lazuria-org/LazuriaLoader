@@ -50,12 +50,13 @@ public final class Guis {
      * 1.2.5 screen may build its menu after its super constructor and set it then (Logistics Pipes' supplier pipe
      * screen passes null), which neither game reads before; another ecosystem's code at the screen's constructor
      * (Tameranian's Backpacks reads the menu's slots there) finds a menu with no slots instead of null.
+     * It stays open, as 1.2.5's player keeps a null menu: the host closed Extra Bees' databank on the tick after.
      */
     public static InventoryMenu standIn(InventoryMenu menu) {
         return menu != null ? menu : new InventoryMenu() {
             @Override
             public boolean isValid(PlayerEntity player) {
-                return false;
+                return true;
             }
         };
     }
