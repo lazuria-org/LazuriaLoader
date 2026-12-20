@@ -71,7 +71,7 @@ public final class RunTests {
                     method.invoke(null);
                     passed++;
                 } catch (java.lang.reflect.InvocationTargetException error) {
-                    failures.add(suite.getSimpleName() + "." + method.getName() + ": " + error.getCause());
+                    failures.add(suite.getSimpleName() + "." + method.getName() + ": " + trace(error.getCause()));
                 }
             }
         }
@@ -79,6 +79,16 @@ public final class RunTests {
         if (!failures.isEmpty()) {
             throw new AssertionError(String.join("\n", failures));
         }
+    }
+
+    /** A failure with its stack trace, so the report names the line that failed. */
+    private static String trace(Throwable failure) {
+        if (failure == null) {
+            return "no cause";
+        }
+        java.io.StringWriter text = new java.io.StringWriter();
+        failure.printStackTrace(new java.io.PrintWriter(text, true));
+        return text.toString().trim();
     }
 
     static void check(boolean condition, String message) {
