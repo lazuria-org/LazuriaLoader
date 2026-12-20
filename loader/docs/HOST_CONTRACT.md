@@ -290,7 +290,9 @@ fills the address field. Format: [lan-announce.format](../formats/lan-announce.f
 
 Each rule has one implementing place, registered in `docs/architecture/loader-responsibilities.toml`
 and enforced by the gate stage `java loader responsibilities`. A guard is the test or twin scene that
-fails when the rule breaks; "gap" means none exists yet.
+fails when the rule breaks; "gap" means none exists yet. The same stage holds the number of rules
+with a gap to <!-- lazuli:value host_fixes.guard_gaps -->10<!-- /lazuli:value --> (`guard_gaps` in `docs/architecture/discipline.toml`): the
+number only falls, so a new rule comes with its guard.
 
 | Rule | The host or guest must | Implemented in | Guard |
 | --- | --- | --- | --- |
