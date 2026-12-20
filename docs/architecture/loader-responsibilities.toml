@@ -16,7 +16,9 @@
 #    - `callers`: when set, the only files besides `file` that may call `methods`.
 #    Test roots are not scanned. Fixing a rule's bug means fixing its registered place; a fix
 #    that needs a second place changes this map in the same commit, with the reason.
-# Editing this file requires an "Architecture-Change:" trailer (docs/architecture/discipline.toml).
+# Changing or removing a line of this file requires an "Architecture-Change:" trailer; adding
+# lines (a new file under its owner, a new rule's responsibility) does not
+# (docs/architecture/discipline.toml, `append_free_paths`).
 
 [policy]
 root = "loader"
