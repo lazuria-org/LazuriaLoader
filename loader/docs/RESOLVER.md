@@ -1262,6 +1262,10 @@ wire to any server.
 
 ## State
 
+The paragraphs below say what was built, in order, without dates. A round played after
+2026-12-20 has a record with its date, commit and verdicts under
+[loader/rounds](../rounds/README.md).
+
 Built: the plan, its JSON and report, and the dry run; the registration
 timing for ModLoader under StationAPI; the class ownership order (pipeline
 after MixinExtras, jar-mod reshaping); the Forge static accessor fix and the
