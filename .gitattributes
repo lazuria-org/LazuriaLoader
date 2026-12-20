@@ -1,0 +1,6 @@
+# Text files are checked out with LF on every platform. The gate, the loader build and the
+# hooks read tracked files byte for byte: a CRLF checkout (Git for Windows defaults to
+# core.autocrlf=true) breaks the audits that parse Markdown tables and the hook scripts.
+* text=auto eol=lf
+.githooks/* text eol=lf
+*.sh text eol=lf
