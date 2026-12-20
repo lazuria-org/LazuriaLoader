@@ -18,9 +18,12 @@ import java.util.stream.Stream;
  * of memory available, and stopped when its case ends.
  *
  * <pre>
- * java loader/tests/accept/MixedHostAcceptance.java oracle125 [--force] CASE_OR_FOLDER...
+ * java loader/tests/accept/MixedHostAcceptance.java oracle125 [--force] [--report-only] CASE_OR_FOLDER...
  * java loader/tests/accept/MixedHostAcceptance.java oracle125 --summary TRACE...
  * </pre>
+ *
+ * A run with a case that diverged, was flaky or could not play ends in error, after the verdict of every case is
+ * printed and recorded; {@code --report-only} ends such a run without error.
  *
  * The mods a case names ({@code mods <archive file name>...}) are looked up under {@code $ORACLE125_MODS} (folders,
  * colon separated, one level of subfolders). Inputs as {@link AcceptInputs} and {@link OracleInputs} list them. With
@@ -60,6 +63,7 @@ public final class Oracle125 {
             }
         }
         int matched = 0;
+        int written = 0; // $ORACLE125_ORIGINAL_ONLY: a case being written is not compared
         List<String> summary = new ArrayList<>();
         for (Path caseFile : cases) {
             String verdict;
@@ -70,10 +74,16 @@ public final class Oracle125 {
                 System.out.println("oracle125: " + caseFile.getFileName() + " FAILED: " + failed.getMessage());
             }
             matched += verdict.equals("MATCH") ? 1 : 0;
+            written += verdict.equals("ORIGINAL") ? 1 : 0;
             summary.add(verdict + " " + caseFile.getFileName());
         }
         summary.forEach(line -> System.out.println("oracle125: " + line));
         System.out.println("oracle125: " + matched + " of " + cases.size() + " cases match the original");
+        int unmatched = cases.size() - matched - written;
+        if (unmatched > 0 && !List.of(args).contains("--report-only")) {
+            throw new IllegalStateException(unmatched + " of " + cases.size()
+                    + " cases do not match the original (--report-only ends such a run without error)");
+        }
     }
 
     private static String play(AcceptInputs in, OracleInputs oracle, FixtureBuild fixtures, Path caseFile,

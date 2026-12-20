@@ -601,7 +601,8 @@ java loader/tests/accept/MixedHostAcceptance.java oracle125 loader/tests/oracle1
 #   each case (loader/tests/oracle125/cases/*.case) runs twice on the player's own Minecraft 1.2.5 with ModLoader 1.2.5
 #   and Forge 3.3.8.152 jar-modded in (pinned in $ORACLE125_HOME/pins.properties, never committed), and on Beta with the
 #   bridge, with the original's configuration and wide block ids; a fact that differs between the original's own two
-#   runs is its chance and is not compared; the verdict of each case goes to $ORACLE125_HOME/ledger
+#   runs is its chance and is not compared; the verdict of each case goes to $ORACLE125_HOME/ledger; the run ends
+#   in error when a case diverged, was flaky or could not play, and --report-only ends it without error
 ORACLE125_TAG=combo ORACLE125_BASE=<instance> ORACLE125_TOML='[mods.prefer]\nbuildcraft = "1.2.5"' ... oracle125 <cases>
 #   the same cases with the bridge beside another pack (OracleBase: its game directory, mods, lazuria.toml lines,
 #   libraries and Java), compared with the same original traces; verdicts go to the ledger as <case>@<tag>
