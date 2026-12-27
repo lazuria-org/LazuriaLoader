@@ -1,0 +1,28 @@
+about the valve pipe lets water out of a tank on its own while a lever powers it and stops when it is let go
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip buildcraft-C-additionalbuildcraftobjects-100-patched.zip
+biome Forest
+ticks 320
+sample 10
+box -1 0 -3 7 1 3
+tolerate ^B .* =tile.lever:[56]$ # a lever set on the floor lies along x or z by the world's random, drawn after each game's own tick
+tolerate ^B .* =tile.lever:1[34]$ # the same lever pulled
+@2 tp 2.5 0 -3.5 0 30
+@1 set 0 0 0 165 0
+@1 set 4 0 0 165 0
+@3 use 0 0 0 1 326
+@4 use 0 0 0 1 326
+@5 use 0 0 0 1 326
+@6 use 0 0 0 1 326
+@7 use 0 0 0 1 326
+@8 use 0 0 0 1 326
+@9 use 0 0 0 1 326
+@10 use 0 0 0 1 326
+@12 use 1 -1 0 1 10456
+@13 use 2 -1 0 1 4315
+@14 use 3 -1 0 1 4315
+@16 use 1 -1 1 1 69
+@18 hold -
+@40 use 1 0 1 1 -
+@120 use 1 0 1 1 -
+@200 use 1 0 1 1 -
+@260 use 1 0 1 1 -

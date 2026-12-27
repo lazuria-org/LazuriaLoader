@@ -1,0 +1,22 @@
+about the balance pipe evens the water of the three tanks beside it, and again once one is drawn from by bucket
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip buildcraft-C-additionalbuildcraftobjects-100-patched.zip
+biome Forest
+ticks 400
+sample 10
+box -1 0 -3 7 1 3
+@2 tp 2.5 0 -3.5 0 30
+@1 set 0 0 0 165 0
+@1 set 2 0 0 165 0
+@1 set 1 0 1 165 0
+@3 use 0 0 0 1 326
+@4 use 0 0 0 1 326
+@5 use 0 0 0 1 326
+@6 use 0 0 0 1 326
+@7 use 0 0 0 1 326
+@8 use 0 0 0 1 326
+@9 use 0 0 0 1 326
+@10 use 0 0 0 1 326
+@11 use 0 0 0 1 326
+@14 use 1 -1 0 1 10459
+@200 use 2 0 0 1 325
+@210 use 2 0 0 1 325

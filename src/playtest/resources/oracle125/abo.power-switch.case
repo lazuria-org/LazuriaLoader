@@ -1,0 +1,27 @@
+about the power switch pipe passes an engine's power to a mining well only while a lever is on
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip buildcraft-C-additionalbuildcraftobjects-100-patched.zip
+biome Forest
+ticks 900
+sample 10
+box -1 -6 -1 5 1 1
+tolerate ^B .* =tile.lever:[56]$ # a lever set on the floor lies along x or z by the world's random, drawn after each game's own tick
+tolerate ^B .* =tile.lever:1[34]$ # the same lever pulled
+@0 set 4 -1 0 3 0
+@0 set 4 -2 0 1 0
+@0 set 4 -3 0 13 0
+@0 set 4 -4 0 4 0
+@0 set 4 -5 0 7 0
+@1 set 4 0 0 150 0
+@1 set 4 0 1 54 0
+@2 tp 2.5 0 -2.5 0 30
+@4 use 1 -1 0 1 4320
+@5 use 2 -1 0 1 10656
+@6 use 3 -1 0 1 4322
+@8 use 0 -1 0 1 161:1
+@9 put 0 0 0 0 263*16
+@10 set -1 0 0 76 5
+@12 use 2 -1 1 1 69
+@14 hold -
+@200 use 2 0 1 1 -
+@450 use 2 0 1 1 -
+@600 use 2 0 1 1 -

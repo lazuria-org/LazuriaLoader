@@ -1,0 +1,23 @@
+about the extraction pipe on a redstone engine pulls from a chest and takes items from another pipe only onward
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip buildcraft-C-additionalbuildcraftobjects-100-patched.zip
+biome Forest
+ticks 1500
+sample 20
+box -1 0 -3 6 1 3
+@0 set 0 0 0 54 0
+@0 set 5 0 0 54 0
+@0 set 3 0 -2 54 0
+@0 set 3 0 2 54 0
+@1 put 0 0 0 0 4*12
+@1 put 0 0 0 1 3*5
+@1 put 0 0 0 2 263*9
+@1 put 0 0 0 3 4*7
+@2 tp 2.5 0 -3.5 0 30
+@4 use 1 -1 0 1 10559
+@5 use 2 -1 0 1 4308
+@6 use 3 -1 0 1 10559
+@7 use 4 -1 0 1 4308
+@8 use 3 -1 -1 1 4308
+@9 use 3 -1 1 1 4308
+@10 use 1 -1 1 1 161:0
+@12 set 1 0 2 76 5

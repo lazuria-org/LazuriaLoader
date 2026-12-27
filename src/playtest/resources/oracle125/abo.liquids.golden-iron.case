@@ -1,0 +1,30 @@
+about the golden iron waterproof pipe sends water out of one side only, the one the wrench turns it to
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip buildcraft-C-additionalbuildcraftobjects-100-patched.zip
+biome Forest
+ticks 600
+sample 10
+box -1 0 -3 7 1 3
+@2 tp 2.5 0 -3.5 0 30
+@1 set 0 0 0 165 0
+@1 set 4 0 0 165 0
+@1 set 2 0 2 165 0
+@3 use 0 0 0 1 326
+@4 use 0 0 0 1 326
+@5 use 0 0 0 1 326
+@6 use 0 0 0 1 326
+@7 use 0 0 0 1 326
+@8 use 0 0 0 1 326
+@9 use 0 0 0 1 326
+@10 use 0 0 0 1 326
+@12 use 1 -1 0 1 10456
+@13 use 2 -1 0 1 10457
+@14 use 3 -1 0 1 4315
+@15 use 2 -1 1 1 4315
+@16 set 1 0 1 76 5
+@100 use 2 0 0 1 4062
+@180 use 2 0 0 1 4062
+@260 use 2 0 0 1 4062
+@340 use 2 0 0 1 4062
+@420 use 2 0 0 1 4062
+@500 use 2 0 0 1 4062
+@580 use 2 0 0 1 4062
