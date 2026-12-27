@@ -174,9 +174,24 @@ public final class HostScreens {
         return input(screen, kind, a, b, c, () -> give(screen, kind, a, b, c));
     }
 
-    /** Guest: its open screen goes. */
+    /**
+     * Guest: its open screen goes. When the connection ends (the host stops, a kick) the client's player is gone before
+     * its screen: a mod's closing code may ask for the player (BuildCraft's crafting table hands it to its menu) and
+     * stopped the guest's game with a NullPointerException where Beta's own screens look first. The host closed its
+     * menu already, so such an error ends there.
+     */
     public static boolean closing(Screen screen) {
-        return input(screen, CLOSED, 0, 0, 0, screen::removed);
+        Minecraft mc = GuestSync.minecraft;
+        if (mc == null || mc.player != null || !ofMod(screen)) {
+            return input(screen, CLOSED, 0, 0, 0, screen::removed);
+        }
+        try {
+            screen.removed();
+        } catch (RuntimeException error) {
+            System.out.println("[guest] the closing code of " + screen.getClass().getName() + " failed with no player: "
+                    + error);
+        }
+        return true;
     }
 
     /** Guest: a mod's message is about to go to the host. */
