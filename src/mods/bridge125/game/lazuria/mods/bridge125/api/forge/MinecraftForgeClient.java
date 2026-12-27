@@ -5,7 +5,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import lazuria.mods.bridge125.api.ModLoader;
 import lazuria.mods.bridge125.api.era.ItemModels;
 import lazuria.mods.bridge125.api.era.Passes;
-import lazuria.mods.bridge125.api.era.Textures;
 
 /**
  * Forge 1.2.5's client members the bridge provides: texture files, item renderers, highlight
@@ -66,9 +65,9 @@ public final class MinecraftForgeClient {
         ModLoader.getMinecraftInstance().textureManager.load(file);
     }
 
-    /** Binds a texture file for the mod's own drawing. */
+    /** Draws on from the file, as {@link #bindTexture(String, int)} with no subid: what is drawn already keeps its own. */
     public static void bindTexture(String file) {
-        Textures.bind(file);
+        bindTexture(file, 0);
     }
 
     /** The item's renderer, which Beta's item drawing asks first ({@code api/era/ItemModels}). */

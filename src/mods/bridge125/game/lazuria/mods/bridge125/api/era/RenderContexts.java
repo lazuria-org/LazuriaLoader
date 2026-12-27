@@ -32,8 +32,8 @@ public final class RenderContexts {
     }
 
     /**
-     * {@code unbindTexture()}: back to the terrain, the same way when a {@link #bind} switched; after a plain
-     * {@code bindTexture(file)} the terrain is only bound again, as before render contexts.
+     * {@code unbindTexture()}: back to the terrain, the same way when a {@link #bind} switched; else the terrain is only
+     * bound again.
      */
     public static void unbind() {
         if (switched) {
