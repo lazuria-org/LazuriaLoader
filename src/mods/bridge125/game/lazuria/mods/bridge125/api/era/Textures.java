@@ -156,7 +156,8 @@ public final class Textures {
     /**
      * A chunk's tesselation of one block. A block with its own file is drawn alone: what the chunk
      * has so far is drawn under the terrain, the block under its file, and the chunk goes on
-     * under the terrain. The chunk's display list records the texture changes.
+     * under the terrain. The chunk's display list records the texture changes. Beta paints a grass side over
+     * picture 3, which is the grass block's in the terrain alone: another file's third picture stays as it is.
      */
     public static boolean tesselate(BlockRenderer renderer, Block block, int x, int y, int z) {
         String file = block(block);
@@ -167,7 +168,14 @@ public final class Textures {
         tesselator.end();
         bind(file);
         tesselator.begin();
-        boolean drawn = renderer.tesselateInWorld(block, x, y, z);
+        boolean grass = BlockRenderer.fancyGraphics;
+        BlockRenderer.fancyGraphics = false;
+        boolean drawn;
+        try {
+            drawn = renderer.tesselateInWorld(block, x, y, z);
+        } finally {
+            BlockRenderer.fancyGraphics = grass;
+        }
         tesselator.end();
         bind(TERRAIN);
         tesselator.begin();
