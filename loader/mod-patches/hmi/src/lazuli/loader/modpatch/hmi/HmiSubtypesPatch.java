@@ -22,7 +22,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * MangoPack's How Many Items (HowManyItems PRE c27, matched by its archive's SHA-256) builds its item list the first
+ * MangoPack's How Many Items (HowManyItems PRE c27, matched by the code it changes) builds its item list the first
  * time a screen opens ({@code hmi.Utils.itemList}): for each item it counts damage values up from 0 and keeps a stack
  * of each until one repeats the name and icon of an earlier one. An item whose icon moves with its damage forever
  * never repeats: IC2 1.2.5's upgrade module (its icon is its base plus its damage, its name null past its few
@@ -31,7 +31,6 @@ import org.objectweb.asm.tree.VarInsnNode;
  * past 32767, the highest damage a stack keeps in a save or a packet. Alone the mod is unchanged.
  */
 public final class HmiSubtypesPatch implements Adapter {
-    private static final String JAR_SHA256 = "a3a361ca73f5908229f20dd31ac02dc339019a27d04bd778245944761676c1c0";
     private static final String UTILS = "hmi/Utils";
     private static final int HIGHEST_DAMAGE = 32767;
 
@@ -52,8 +51,7 @@ public final class HmiSubtypesPatch implements Adapter {
 
     @Override
     public void configure(AdapterContext context) {
-        if (System.getProperty("lazuli.loader.resolve.ids") == null
-                || context.archives().stream().noneMatch(a -> a.sha256().equals(JAR_SHA256))) {
+        if (System.getProperty("lazuli.loader.resolve.ids") == null) {
             return;
         }
         context.transforms().register("hmi-subtypes", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD,

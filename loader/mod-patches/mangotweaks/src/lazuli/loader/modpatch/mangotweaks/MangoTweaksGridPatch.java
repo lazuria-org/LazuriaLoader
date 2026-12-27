@@ -24,7 +24,7 @@ import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * MangoPack's Mango Tweaks jar-mod ({@code PlayerBaseMangoTweak}, matched by its archive's SHA-256) keeps the
+ * MangoPack's Mango Tweaks jar-mod ({@code PlayerBaseMangoTweak}, matched by the code it changes) keeps the
  * player's 2x2 crafting grid in the world's {@code mangotweaks.dat}: it writes a slot's stack under
  * {@code stack<slot>} only when the slot holds one, and on each player load reads all four keys, a missing one as
  * an empty compound, which the game reads as an empty stack and the mod drops. With StationAPI sharing the game
@@ -33,7 +33,6 @@ import org.objectweb.asm.tree.VarInsnNode;
  * only when its key is saved; the mod keeps the same grid. Alone the mod is unchanged.
  */
 public final class MangoTweaksGridPatch implements Adapter {
-    private static final String JAR_SHA256 = "40b694628d72ac8fc8563757be79b95357e016d4d9adcf4f059af1707e6db5ca";
     private static final String PLAYER_BASE = "meefy/mangotweak/PlayerBaseMangoTweak";
     private static final String READ = "readCustomData";
     private static final String KEY = "stack";
@@ -56,8 +55,7 @@ public final class MangoTweaksGridPatch implements Adapter {
 
     @Override
     public void configure(AdapterContext context) {
-        if (System.getProperty("lazuli.loader.resolve.ids") == null
-                || context.archives().stream().noneMatch(a -> a.sha256().equals(JAR_SHA256))) {
+        if (System.getProperty("lazuli.loader.resolve.ids") == null) {
             return;
         }
         context.transforms().register("mangotweaks-grid", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD,

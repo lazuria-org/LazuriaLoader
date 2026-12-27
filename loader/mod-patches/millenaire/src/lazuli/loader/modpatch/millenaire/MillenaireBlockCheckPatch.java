@@ -17,7 +17,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * MangoPack's Millenaire 0.9 ("Mango Fix", {@code mod_Millenaire}, matched by its archive's SHA-256) checks, as it
+ * MangoPack's Millenaire 0.9 ("Mango Fix", {@code mod_Millenaire}, matched by the code it changes) checks, as it
  * starts, that the block at its configured building block number is its own ({@code blocksList[id].getClass()}),
  * and logs a clash when it is not. MangoPack's ID Resolver gives its building block another number and IC2's rubber
  * leaves sit on the configured one, so the check always logs. When the same-mod rule leaves classic IC2 out (another
@@ -26,7 +26,6 @@ import org.objectweb.asm.tree.MethodNode;
  * Alone the mod is unchanged.
  */
 public final class MillenaireBlockCheckPatch implements Adapter {
-    private static final String JAR_SHA256 = "981382c2b0ab1a2b30a374c7ccfb0488a6acb04a4ee82d2385dbbd914af6077a";
     private static final String MOD = "mod_Millenaire";
     private static final String SELF = MillenaireBlockCheckPatch.class.getName().replace('.', '/');
 
@@ -47,8 +46,7 @@ public final class MillenaireBlockCheckPatch implements Adapter {
 
     @Override
     public void configure(AdapterContext context) {
-        if (System.getProperty("lazuli.loader.resolve.ids") == null
-                || context.archives().stream().noneMatch(a -> a.sha256().equals(JAR_SHA256))) {
+        if (System.getProperty("lazuli.loader.resolve.ids") == null) {
             return;
         }
         context.transforms().register("millenaire-block-check", ClassTransform.Phase.PATCH, 0,

@@ -171,7 +171,8 @@ Equivalent Exchange's blocks as well as IC2's, with the line that keeps it
 leave such an archive out is marked `refused` in its `choices`.
 
 Leaving classic mods out changes what the kept ones meet. Per-mod
-patches, each matched by its archive's SHA-256 and applied only with several
+patches, each matched by the code it changes (a pack's download repacks its jar-
+mods, so an archive's hash misses them) and applied only with several
 ecosystems, keep the choices that do so starting:
 - ID Resolver's dialog on a dedicated host (`IdResolverHostPatch`): Millenaire
   numbers its items with ModLoader's entity counter, which moves when the rule

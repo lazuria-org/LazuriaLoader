@@ -21,7 +21,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * MangoPack's ID Resolver (Block ID Expansion 1.0.2's {@code IDResolver}, matched by its archive's SHA-256) answers
+ * MangoPack's ID Resolver (Block ID Expansion 1.0.2's {@code IDResolver}, matched by the code it changes) answers
  * an ask for an item number another item holds with its dialog, where the player picks the number. A dedicated host
  * has no window and no player: the dialog's renderer stops on the null-GL LWJGL and the mod that asked gets no item
  * (Millenaire's items ask ModLoader's entity counter, which moves when the same-mod rule leaves classic mods out,
@@ -32,7 +32,6 @@ import org.objectweb.asm.tree.MethodNode;
  * never asks about), a client with a window and a launch with one ecosystem are left to ID Resolver.
  */
 public final class IdResolverHostPatch implements Adapter {
-    private static final String JAR_SHA256 = "ee57325629be9bc92aaea2e7b37899d4441229554ab5888b80b90df19c6b94c1";
     private static final String RESOLVER = "IDResolver";
     private static final String SELF = IdResolverHostPatch.class.getName().replace('.', '/');
 
@@ -53,8 +52,7 @@ public final class IdResolverHostPatch implements Adapter {
 
     @Override
     public void configure(AdapterContext context) {
-        if (System.getProperty("lazuli.loader.resolve.ids") == null || !dedicated()
-                || context.archives().stream().noneMatch(a -> a.sha256().equals(JAR_SHA256))) {
+        if (System.getProperty("lazuli.loader.resolve.ids") == null || !dedicated()) {
             return;
         }
         context.transforms().register("idresolver-host", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD,
