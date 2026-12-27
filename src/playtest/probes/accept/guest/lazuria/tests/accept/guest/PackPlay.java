@@ -117,7 +117,8 @@ public final class PackPlay {
         return String.join(" ", f);
     }
 
-    private static final Pattern WHOLE = Pattern.compile("^(\\d+ [TE] \\S+ [^=]+=)(\\d+)([is])$");
+    /** Only what a mod names as a number of a block or item: a burn time of 4058 is no moved item. */
+    private static final Pattern WHOLE = Pattern.compile("^(\\d+ [TE] \\S+ [^=]*(?i:id|block|item)=)(\\d+)([is])$");
 
     /** A block entity's note of the world's time (RedPower's), which passes every number a pack moved. */
     private static final Pattern CLOCK = Pattern.compile("[ /](ltk|lck|sched|ts)=$");

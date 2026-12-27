@@ -33,9 +33,24 @@ final class CountedQueues {
         if (lists.size() != 3) {
             throw new IllegalStateException("a connection with " + lists.size() + " queues");
         }
+        patient(connection);
         waiting = counted(lists.get(0), read);
         queued = counted(lists.get(1), sent);
         later = counted(lists.get(2), sent);
+    }
+
+    /** The games wait for each other here, longer than the 30 s of silence that end a connection between players. */
+    private static void patient(Connection connection) {
+        for (Field field : Connection.class.getDeclaredFields()) {
+            if (field.getType() == java.net.Socket.class) {
+                try {
+                    field.setAccessible(true);
+                    ((java.net.Socket) field.get(connection)).setSoTimeout(0);
+                } catch (IllegalAccessException | java.net.SocketException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+        }
     }
 
     private List<Object> counted(Field field, AtomicLong count) {
@@ -57,7 +72,11 @@ final class CountedQueues {
      * flushing them, so it is woken until they are empty and once more to flush.
      */
     long sent() {
+        long end = System.nanoTime() + 60_000_000_000L;
         do {
+            if (System.nanoTime() > end) {
+                throw new IllegalStateException("the connection sends nothing any more: " + queued.size() + " packets wait");
+            }
             connection.interrupt();
             java.util.concurrent.locks.LockSupport.parkNanos(50_000L);
         } while (!queued.isEmpty() || !later.isEmpty());
