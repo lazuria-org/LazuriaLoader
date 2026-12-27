@@ -3,6 +3,7 @@ package lazuria.multiplayer.game.entities;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import lazuria.multiplayer.game.guest.Guest;
+import lazuria.multiplayer.game.modcode.SideSplit;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.FishingBobberEntity;
@@ -35,6 +36,7 @@ import net.minecraft.util.math.MathHelper;
  * a hash set of them iterates in the original tracker's order.
  */
 public final class TrackedEntity {
+    private static final java.util.Map<Class<?>, Boolean> OF_MOD = new java.util.concurrent.ConcurrentHashMap<>();
     public final Entity entity;
     final int range;
     final int interval;
@@ -187,11 +189,14 @@ public final class TrackedEntity {
         if (dx < -128 || dx >= 128 || dy < -128 || dy >= 128 || dz < -128 || dz >= 128 || ticksSinceTeleport > 400) {
             ticksSinceTeleport = 0;
             // as the official tracker, the place it sends becomes the entity's own (its fields, not its box):
-            // the entity's next steps start from the 1/32 grid (rule entities.teleport-snap)
-            double above = entity.y - EntityViews.wireY(entity);
-            entity.x = now[0] / 32.0;
-            entity.y = now[1] / 32.0 + above;
-            entity.z = now[2] / 32.0;
+            // the entity's next steps start from the 1/32 grid (rule entities.teleport-snap); a mod's entity keeps its
+            // place, which its machine reads: the official server tracks none
+            if (!OF_MOD.computeIfAbsent(entity.getClass(), SideSplit::modClass)) {
+                double above = entity.y - EntityViews.wireY(entity);
+                entity.x = now[0] / 32.0;
+                entity.y = now[1] / 32.0 + above;
+                entity.z = now[2] / 32.0;
+            }
             EntityTeleportPacket teleport = new EntityTeleportPacket();
             teleport.id = entity.networkId;
             teleport.x = now[0];
