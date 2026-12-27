@@ -147,6 +147,6 @@ public final class Era125MountTests {
                 }
             }
         }
-        check(asked.equals(new TreeSet<>(Arrays.asList("retry", "screenClick"))), "Beta's menus ask: " + asked);
+        check(asked.equals(new TreeSet<>(Arrays.asList("closed", "retry", "screenClick"))), "Beta's menus ask: " + asked);
     }
 }

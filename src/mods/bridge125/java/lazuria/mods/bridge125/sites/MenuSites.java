@@ -16,7 +16,8 @@ import org.objectweb.asm.Opcodes;
  * Where 1.2.5's menus call their own {@code retrySlotClick} and their screens their own {@code handleMouseClick},
  * Beta's call {@code api/era/Menus}, as a {@code PATCH} registered only while 1.2.5 mods are installed:
  * {@code InventoryMenu.onClickSlot}'s shift-click going round again goes through {@code Menus.retry}, and
- * {@code InventoryMenuScreen.mouseClicked}'s click on a slot through {@code Menus.screenClick}, with the slot.
+ * {@code InventoryMenuScreen.mouseClicked}'s click on a slot through {@code Menus.screenClick}, with the slot. A menu
+ * screen that goes tells its menu through {@code Menus.closed}.
  */
 public final class MenuSites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -29,6 +30,9 @@ public final class MenuSites implements ClassTransform {
     private final String mouse;
     private final String send;
     private final String sendDesc;
+    private final String gone;
+    private final String close;
+    private final String closeDesc;
     private final String manager;
     private final String player;
     private final String stack;
@@ -48,6 +52,10 @@ public final class MenuSites implements ClassTransform {
         String sendIntermediary = "(IIIZL" + U + "C_40996800;)L" + U + "C_88708284;";
         send = m.mapMethod("intermediary", U + "C_34267874", "m_01117962", sendIntermediary);
         sendDesc = m.mapDescriptor("intermediary", sendIntermediary);
+        gone = m.mapMethod("intermediary", U + "C_85740840", "m_47002234", "()V") + "()V";
+        String closeIntermediary = "(IL" + U + "C_40996800;)V";
+        close = m.mapMethod("intermediary", U + "C_34267874", "m_98843393", closeIntermediary);
+        closeDesc = m.mapDescriptor("intermediary", closeIntermediary);
     }
 
     public Set<String> targets() {
@@ -63,10 +71,13 @@ public final class MenuSites implements ClassTransform {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
                 if (name.equals(menu) && n.equals(click) && d.equals(clickDesc)) {
                     return around(next, click, clickDesc, "retry", "(L" + menu + ";IIZL" + player + ";)L" + stack + ";",
-                            false);
+                            new int[0]);
                 } else if (name.equals(screen) && (n + d).equals(mouse)) {
                     return around(next, send, sendDesc, "screenClick", "(L" + manager + ";IIIZL" + player + ";L" + screen
-                            + ";L" + slot + ";)L" + stack + ";", true);
+                            + ";L" + slot + ";)L" + stack + ";", new int[] {0, SLOT});
+                } else if (name.equals(screen) && (n + d).equals(gone)) {
+                    return around(next, close, closeDesc, "closed", "(L" + manager + ";IL" + player + ";L" + screen + ";)V",
+                            new int[] {0});
                 }
                 return next;
             }
@@ -74,9 +85,9 @@ public final class MenuSites implements ClassTransform {
         return writer.toByteArray();
     }
 
-    /** The call of {@code member desc} becomes {@code Menus.helper}; a screen's also takes itself and the slot. */
+    /** The call of {@code member desc} becomes {@code Menus.helper}, which also takes the locals {@code more}. */
     private MethodVisitor around(MethodVisitor next, String member, String desc, String helper, String helperDesc,
-            boolean withScreen) {
+            int[] more) {
         return new MethodVisitor(Opcodes.ASM9, next) {
             @Override
             public void visitMethodInsn(int opcode, String owner, String n, String d, boolean itf) {
@@ -84,9 +95,8 @@ public final class MenuSites implements ClassTransform {
                     super.visitMethodInsn(opcode, owner, n, d, itf);
                     return;
                 }
-                if (withScreen) {
-                    super.visitVarInsn(Opcodes.ALOAD, 0);
-                    super.visitVarInsn(Opcodes.ALOAD, SLOT);
+                for (int local : more) {
+                    super.visitVarInsn(Opcodes.ALOAD, local);
                 }
                 super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "Menus", helper, helperDesc, false);
             }

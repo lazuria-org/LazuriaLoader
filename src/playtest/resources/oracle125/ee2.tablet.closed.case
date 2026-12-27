@@ -1,0 +1,11 @@
+about a transmutation tablet: the dirt put in its grid is dropped for the player when they close it
+mods EE2ClientV1.4.6.7.jar
+ticks 40
+sample 2
+box -2 0 -3 2 2 2
+@1 use 0 -1 0 1 179*4
+@4 use 0 0 0 1 268
+@8 cursor 3*2
+@10 click 0 0
+@12 cursor -
+@20 close

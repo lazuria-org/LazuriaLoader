@@ -229,6 +229,20 @@ public final class Menus {
         return null;
     }
 
+    /**
+     * A menu screen going: 1.2.5 tells the screen's own menu that it closed, where a mod's menu gives back what its
+     * grid holds ({@code onCraftGuiClosed}). Beta tells the menu the player has open by then, their own again after
+     * the inventory key or Escape, so a 1.2.5 mod's menu is told here, unless Beta is about to.
+     */
+    public static void closed(net.minecraft.client.ClientPlayerInteractionManager manager, int window, PlayerEntity player,
+            net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen) {
+        boolean told = screen.menu == player.menu && !(manager instanceof net.minecraft.client.MultiplayerInteractionManager);
+        if (!told && CodeSources.translated(screen.menu.getClass())) {
+            screen.menu.close(player);
+        }
+        manager.closeMenu(window, player);
+    }
+
     public static void handleMouseClick(net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen screen,
             InventorySlot slot, int index, int button, boolean shift) {
         java.lang.reflect.Method own = HANDLE.of(screen);

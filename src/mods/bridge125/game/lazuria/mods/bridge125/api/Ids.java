@@ -20,6 +20,8 @@ public final class Ids {
     private static final String CLAIMED = "lazuria.resolve.claimed.";
     private static final int FORGE_BLOCKS = 4096;
     private static final BitSet HANDED = new BitSet();
+    /** Those of {@link #HANDED} given to a block, which may still be to build. */
+    private static final BitSet HANDED_BLOCKS = new BitSet();
     /** Each number a 1.2.5 object asked and did not get, to the one it got (blocks and item numbers alike). */
     private static final java.util.Map<Integer, Integer> MOVED = new java.util.concurrent.ConcurrentHashMap<>();
     private static BitSet reserved;
@@ -129,6 +131,7 @@ public final class Ids {
     /** Gives a handed id back, when a pair took its place. */
     public static void release(int id) {
         HANDED.clear(id);
+        HANDED_BLOCKS.clear(id);
     }
 
     /**
@@ -233,7 +236,13 @@ public final class Ids {
 
     private static int hand(int id) {
         HANDED.set(id);
+        HANDED_BLOCKS.set(id);
         return id;
+    }
+
+    /** Whether the number is promised to a block no one has built yet: an item on it would be lost under the block's. */
+    static boolean blockToCome(int number) {
+        return HANDED_BLOCKS.get(number) && Block.BY_ID[number] == null;
     }
 
     /** Free for a new block: alone, Forge's rule; shared, its item slot too, and the plan's and bridge's. */
