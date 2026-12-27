@@ -45,6 +45,46 @@ final class GuestPlays {
         }
     }
 
+    /**
+     * Guests that play as they like in the pack alone ({@code guest/together/FreePlay}): the stock (an export's
+     * {@code recipes.tsv}), the ticks, the chance's seed and how many guests. What either side threw is told too.
+     */
+    static void free(Guests125 runner, List<String> args, Path run) throws Exception {
+        String seed = args.size() > 2 ? args.get(2) : "1";
+        List<String> guests = List.of("GuestA", "GuestB", "GuestC", "GuestD").subList(0, args.size() > 3
+                ? Integer.parseInt(args.get(3)) : 3);
+        Path dir = run.resolve("free-" + seed);
+        List<String> properties = new ArrayList<>(List.of("-Daccept.play=free", "-Dlazuria.bridge125.beta-only=on", "-Daccept.scenario=", "-Daccept.trace=",
+                "-Daccept.guests=" + guests.size(), "-Daccept.stock=" + Path.of(args.get(0)).toAbsolutePath(),
+                "-Daccept.ticks=" + (args.size() > 1 ? args.get(1) : "6000"), "-Daccept.seed=" + seed));
+        String end = "";
+        try {
+            runner.play(dir, guests, List.of(), dir.resolve("no-config"), properties);
+        } catch (IllegalStateException error) {
+            end = "FAIL not played to its end: " + error.getMessage();
+        }
+        List<String> found = new ArrayList<>(end.isEmpty() ? List.of() : List.of(end));
+        for (String name : java.util.stream.Stream.concat(java.util.stream.Stream.of("host"), guests.stream()).toList()) {
+            Map<String, Integer> threw = new LinkedHashMap<>();
+            String[] lines = Files.readString(dir.resolve(name).resolve(name + ".log"),
+                    java.nio.charset.StandardCharsets.ISO_8859_1).split("\n");
+            for (int i = 0; i < lines.length; i++) {
+                if (lines[i].startsWith("PLAY ")) {
+                    found.add(lines[i].substring(5));
+                } else if (i + 1 < lines.length && lines[i + 1].startsWith("\tat ") && !lines[i].startsWith("\tat ")) {
+                    threw.merge(lines[i].replaceAll("[0-9]+", "#") + " " + lines[i + 1].trim(), 1, Integer::sum);
+                }
+            }
+            threw.forEach((what, times) -> found.add("threw on " + name + ", " + times + " times: " + what));
+        }
+        found.forEach(line -> System.out.println("  " + line));
+        long failed = found.stream().filter(line -> line.startsWith("FAIL")).count();
+        System.out.println("guests125: free " + seed + (failed == 0 ? " HOLDS" : " FAILS") + ": " + failed + " findings");
+        if (failed > 0) {
+            throw new IllegalStateException("free play " + seed + " does not hold: " + dir);
+        }
+    }
+
     /** Each block the cases set ({@code id:meta}), or each stack their player gets ({@code id:damage*count}), once. */
     private static List<String> fields(List<Path> cases, String kind) throws IOException {
         Map<String, String> out = new LinkedHashMap<>();

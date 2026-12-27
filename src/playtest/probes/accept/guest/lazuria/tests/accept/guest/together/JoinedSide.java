@@ -209,6 +209,17 @@ public final class JoinedSide {
                                 ? "player:" + ((net.minecraft.entity.mob.player.PlayerEntity) e).name
                                 : e.getClass().getName()) + "@" + (int) Math.floor(e.x) + "," + (int) Math.floor(e.z))
                         .collect(Collectors.joining(" "));
+            case "blocks": // blocks FROM-X Y FROM-Z TO: one layer of a square, as this client has it
+                StringBuilder layer = new StringBuilder();
+                for (int x = i(f[1]); x <= i(f[4]); x++) {
+                    for (int z = i(f[3]); z <= i(f[4]); z++) {
+                        layer.append(mc.world.getBlock(x, i(f[2]), z)).append(':').append(mc.world.getBlockMetadata(x,
+                                i(f[2]), z)).append(' ');
+                    }
+                }
+                return layer.toString();
+            case "why": // the open screen and what it says: why this client is not in the world
+                return said(mc.screen);
             case "slots":
                 return game.menu().stream().map(HostedGame::text).collect(Collectors.joining(" "));
             case "inventory":
@@ -238,6 +249,23 @@ public final class JoinedSide {
                 return;
             }
         }
+    }
+
+    /** The screen's class and each line of text it holds. */
+    private static String said(Object screen) {
+        StringBuilder out = new StringBuilder(screen == null ? "no screen" : screen.getClass().getName());
+        for (java.lang.reflect.Field field : screen == null ? new java.lang.reflect.Field[0]
+                : screen.getClass().getDeclaredFields()) {
+            if (field.getType() == String.class) {
+                try {
+                    field.setAccessible(true);
+                    out.append(" | ").append(field.get(screen));
+                } catch (IllegalAccessException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+        }
+        return out.toString();
     }
 
     private net.minecraft.network.Connection connection() {

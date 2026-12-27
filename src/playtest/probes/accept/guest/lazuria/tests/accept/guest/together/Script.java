@@ -149,7 +149,7 @@ abstract class Script implements HostSide.Play {
     }
 
     /** Whether the guest's client shows the host's stacks in its open menu, its inventory and on its cursor. */
-    final String seesOther(Mate mate) {
+    static String seesOther(Mate mate) {
         StringBuilder menu = new StringBuilder();
         for (Object slot : mate.player().menu.slots) {
             menu.append(menu.length() == 0 ? "" : " ").append(HostedGame.text(HostedGame.triple(((InventorySlot) slot)

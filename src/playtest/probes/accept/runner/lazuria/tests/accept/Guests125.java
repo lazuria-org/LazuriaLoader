@@ -15,6 +15,7 @@ import java.util.List;
  * <pre>
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 [--again] [--hand] CASE...
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|death|far CASE...
+ * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=free STOCK [ticks] [seed] [guests]
  * </pre>
  *
  * <p>Host and guest are two processes that run in step ({@code guest/together/HostSide}): the case's world side acts in
@@ -69,7 +70,10 @@ public final class Guests125 {
                 kind = arg.substring(7);
             }
         }
-        if (kind != null) {
+        if (kind != null && kind.equals("free")) {
+            GuestPlays.free(play, List.of(args).stream().filter(arg -> !arg.startsWith("--")).toList(), play.run);
+            return;
+        } else if (kind != null) {
             GuestPlays.play(play, kind, cases, play.run.resolve(kind));
             return;
         }
@@ -241,12 +245,12 @@ public final class Guests125 {
     /** Starts the host and its guest, compares each play as it ends, and waits until the host saved and stopped. */
     private void together(Peer host, List<Peer> guests, int port, OracleBase pack, List<String> play, Over over, int plays)
             throws Exception {
-        List<String> properties = new ArrayList<>(play);
+        List<String> properties = new ArrayList<>(List.of("-Dlazuria.bridge125.beta-only=off")); // as the mods were made
+        properties.addAll(play); // free play turns it on
         properties.addAll(List.of("-Daccept.together=" + MixedHost.freePort(), "-Dscenario.speed=20", "-Daccept.hand=" + hand,
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary,
                 "-Dlazuria.bridge125.client-jar=" + oracle.home.resolve(oracle.pins.getProperty("minecraft.file")),
-                "-Dlazuria.bridge125.beta-only=off", // 1.2.5's own content and recipes, on both sides
                 "-Dlazuria.ids.extend=on"));
         List<String> hosting = new ArrayList<>(properties);
         hosting.add("-Dlazuria.host.driver=lazuria.tests.accept.guest.together.HostSide");
