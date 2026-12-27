@@ -99,19 +99,12 @@ public final class Oracle125 {
             System.out.println("oracle125: " + pack.name(name) + " still matches (ledger)");
             return "MATCH";
         }
-        Path traces = oracle.home.resolve("traces/" + name + "/" + oracleKey.substring(0, 16));
         if (System.getenv("ORACLE125_ORIGINAL_ONLY") != null) { // writing a case: the original's trace alone, once
-            if (!Files.exists(traces.resolve("a.txt"))) {
-                original(in, oracle, caseFile, mods, traces, "a");
-            }
+            Path traces = originals(in, oracle, caseFile, mods, List.of("a"));
             System.out.println("oracle125: " + name + " original trace " + traces.resolve("a.txt"));
             return "ORIGINAL";
         }
-        for (String run : List.of("a", "b")) {
-            if (!Files.exists(traces.resolve(run + ".txt"))) {
-                original(in, oracle, caseFile, mods, traces, run);
-            }
-        }
+        Path traces = originals(in, oracle, caseFile, mods, List.of("a", "b"));
         Path kept = oracle.home.resolve("runs/" + pack.name(name) + "/bridge/trace.txt");
         boolean reuse = System.getenv("ORACLE125_RECOMPARE") != null && bridgeKey.equals(ledger.entry.getProperty(
                 "bridgeKey")) && Files.exists(kept); // the comparison changed, not what played: compare the kept trace
@@ -134,6 +127,20 @@ public final class Oracle125 {
             System.out.println("  the pack's own data, not compared: " + String.join(", ", compare.extras));
         }
         return verdict;
+    }
+
+    /** The folder of the original's traces of the case ({@code a.txt}, {@code b.txt}), each played unless it is there. */
+    static Path originals(AcceptInputs in, OracleInputs oracle, Path caseFile, List<Path> mods, List<String> runs)
+            throws Exception {
+        String key = CaseLedger.oracleKey(oracle.sources, caseFile, mods, oracle.home.resolve("pins.properties"));
+        Path traces = oracle.home.resolve("traces/" + caseFile.getFileName().toString().replace(".case", "") + "/"
+                + key.substring(0, 16));
+        for (String run : runs) {
+            if (!Files.exists(traces.resolve(run + ".txt"))) {
+                original(in, oracle, caseFile, mods, traces, run);
+            }
+        }
+        return traces;
     }
 
     /** Plays the case on the original game; its trace and configuration go to {@code traces}. */
@@ -252,7 +259,7 @@ public final class Oracle125 {
     }
 
     /** Waits until the machine has 12 GB of memory available (the owner's limit for a game process). */
-    private static void awaitMemory() throws Exception {
+    static void awaitMemory() throws Exception {
         for (int i = 0; i < 360; i++) {
             for (String line : Files.readAllLines(Path.of("/proc/meminfo"))) {
                 if (line.startsWith("MemAvailable:")

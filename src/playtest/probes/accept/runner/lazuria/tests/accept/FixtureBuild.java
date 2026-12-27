@@ -56,16 +56,21 @@ final class FixtureBuild {
         fabricMod = out.resolve("lzfix-fabric.jar");
         remap("named", "intermediary", fabricNamed, fabricMod, named);
         Path guest = compile("guest", List.of(named, in.dep("fabric-loader-0.19.3.jar"), in.loader.resolve(
-                "classes/launch")));
+                "classes/launch"), in.loader.resolve("classes/host-game-named.jar"), in.loader.resolve(
+                "classes/host-adapter"), in.loader.resolve("classes/core"), in.loader.resolve("classes/spi")));
         Map<String, byte[]> all = tree(guest);
         Map<String, byte[]> boot = new TreeMap<>();
-        boot.put("lazuria/tests/accept/guest/GuestBoot.class", all.remove("lazuria/tests/accept/guest/GuestBoot.class"));
+        for (String side : List.of("GuestBoot", "HostBoot")) {
+            String entry = "lazuria/tests/accept/guest/" + side + ".class";
+            boot.put(entry, all.remove(entry));
+        }
         guestBoot = write(out.resolve("guest-boot.jar"), boot);
         Path driverNamed = write(out.resolve("named/guest-driver.jar"), all);
         guestDriver = out.resolve("guest-driver.jar");
-        remap("named", "clientOfficial", driverNamed, guestDriver, named);
+        Path hosting = in.loader.resolve("classes/host-game-named.jar"); // a guest's player is the game's player class
+        remap("named", "clientOfficial", driverNamed, guestDriver, named, hosting);
         guestDriverIntermediary = out.resolve("guest-driver-intermediary.jar");
-        remap("named", "intermediary", driverNamed, guestDriverIntermediary, named);
+        remap("named", "intermediary", driverNamed, guestDriverIntermediary, named, hosting);
     }
 
     /** A fixture in the default package, compiled in named and remapped to the client's official names. */

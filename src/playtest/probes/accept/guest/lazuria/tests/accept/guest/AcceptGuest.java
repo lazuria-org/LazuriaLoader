@@ -26,8 +26,26 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         super(null, canvas, null, 854, 480, false);
     }
 
+    private lazuria.tests.accept.guest.together.JoinedSide together;
+
+    /** One tick of a play the host's case conducts ({@code accept.together}: the port it listens on). */
+    private void together() {
+        try {
+            if (together == null) {
+                together = new lazuria.tests.accept.guest.together.JoinedSide(this, () -> super.tick());
+            }
+            together.tick();
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
     @Override
     public void tick() {
+        if (System.getProperty("accept.together") != null) {
+            together();
+            return;
+        }
         if (scenario != null && world == null) { // a mod left the world on a thrown tick: the case cannot go on
             OUT.println("GUEST case failed: the world closed while the case played");
             OUT.flush();

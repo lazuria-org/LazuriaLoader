@@ -30,7 +30,7 @@ import net.minecraft.item.Item;
  *       number it asked.
  * </ul>
  */
-final class PackPlay {
+public final class PackPlay {
     private static final Pattern NUMBER = Pattern.compile("^-?\\d+");
     private static final Pattern STATION_ID = Pattern.compile("^(\\d+ \\S+ \\S+ )(.*/)?stationapi:id=\"([^\"]+)\"$");
 
@@ -54,7 +54,7 @@ final class PackPlay {
      * beside {@code trace} (or in the working directory) with the
      * moved numbers.
      */
-    static String translate(String caseFile, String trace) throws IOException {
+    public static String translate(String caseFile, String trace) throws IOException {
         Method now = bridgeIds("now");
         if (now == null) {
             return caseFile;
@@ -139,7 +139,7 @@ final class PackPlay {
      * the item's translation key for its number and the stack's damage, as the original's trace writes them; and a
      * block entity's or entity's whole number the bridge moved ({@code Ids.before}) as the number asked.
      */
-    static void traced(String trace, java.util.function.BiFunction<Integer, Integer, String> itemName)
+    public static void traced(String trace, java.util.function.BiFunction<Integer, Integer, String> itemName)
             throws IOException {
         if (trace == null) {
             return;

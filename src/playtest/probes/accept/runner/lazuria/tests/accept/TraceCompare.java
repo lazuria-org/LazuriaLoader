@@ -31,6 +31,9 @@ final class TraceCompare {
     /** In a pack: the bridge's facts that only other mods of the pack write (see {@link #extra}). */
     final Set<String> extras = new TreeSet<>();
     final List<String> differences = new ArrayList<>();
+    /** Each fact that differed, with its first difference, and at how many samples it did. */
+    final Map<String, String> firsts = new TreeMap<>();
+    final Map<String, Integer> samples = new TreeMap<>();
     int firstTick = -1;
 
     TraceCompare(Path oracle, Path again, Path bridge, Path caseFile) throws IOException {
@@ -79,8 +82,11 @@ final class TraceCompare {
                     continue;
                 }
                 firstTick = firstTick < 0 ? tick : firstTick;
+                String difference = tick + " " + key + ": original " + a.get(key) + ", bridge " + c.get(key);
+                firsts.putIfAbsent(key, difference);
+                samples.merge(key, 1, Integer::sum);
                 if (differences.size() < 40) {
-                    differences.add(tick + " " + key + ": original " + a.get(key) + ", bridge " + c.get(key));
+                    differences.add(difference);
                 }
             }
         }
