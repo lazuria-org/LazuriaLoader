@@ -70,7 +70,7 @@ public final class ConfigKeys {
         add("ids.extend_packet", "ids.extend.packet", "integer");
         add("ids.extend_storage", "ids.extend.storage", "string");
         add("ids.remap", "ids.remap", "string");
-        add("bridge125.sources", "bridge125.sources", "on-off");
+        add("bridge125.beta_ingredients", "bridge125.beta-ingredients", "on-off");
         add("commands.guest_commands", "commands.guests", "on-off");
         add("commands.singleplayer", "commands.singleplayer", "on-off");
         add("side_split.once", "side-split.once", "array of string");

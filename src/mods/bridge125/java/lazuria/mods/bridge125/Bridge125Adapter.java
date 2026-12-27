@@ -25,6 +25,7 @@ import lazuria.mods.bridge125.sites.PrivateReach;
 import lazuria.mods.bridge125.translate.Era125Names;
 import lazuria.mods.bridge125.translate.GameCall;
 import lazuria.mods.bridge125.translate.ModTranslation;
+import lazuria.mods.bridge125.translate.EraIngredients;
 import lazuria.mods.bridge125.translate.Namespace125;
 import lazuria.mods.modloader.ModArchives;
 
@@ -103,6 +104,7 @@ public final class Bridge125Adapter implements Adapter {
         }
         Map<String, String> copies = new HashMap<>(); // the translated copy to the installed archive (CodeSources)
         List<Map<String, byte[]>> reached = new ArrayList<>(); // the translated classes (PrivateReach)
+        EraIngredients.on = !context.environment().property("bridge125.beta-ingredients", "on").equals("off");
         Namespace125 space = namespace(context);
         together = space.classes(together);
         for (Archive archive : context.claimed()) {
@@ -159,9 +161,6 @@ public final class Bridge125Adapter implements Adapter {
                 new GameCall(context, "lazuria.mods.bridge125.api.era.Biomes").call("climates",
                         (Object) Climates125.read(game125));
                 start(context, "content", holders);
-                if (!context.environment().property("bridge125.sources", "on").equals("off")) {
-                    new GameCall(context, "lazuria.mods.bridge125.api.GameSources").call("add");
-                }
                 start(context, "load", mods);
             }
         };
@@ -172,12 +171,12 @@ public final class Bridge125Adapter implements Adapter {
         context.events().on(REGISTRIES_OPEN, 0, e -> {
             begin.handle(e);
             loaded[0] = true;
-            start(context, "loaded", mods);
+            loaded(context, mods);
         });
         GameCall callbacks = new GameCall(context, "lazuria.mods.bridge125.api.Callbacks");
         context.events().on(Lifecycle.POST_INIT, 0, e -> {
             if (!loaded[0]) {
-                start(context, "loaded", mods);
+                loaded(context, mods);
             }
             callbacks.call("textures");
         });
@@ -252,6 +251,14 @@ public final class Bridge125Adapter implements Adapter {
 
     private static String side(AdapterContext context) {
         return context.environment().side() == Side.CLIENT ? "clientOfficial" : "serverOfficial";
+    }
+
+    /** The mods' {@code modsLoaded()}, after which no recipe is added. */
+    private static void loaded(AdapterContext context, List<String> mods) {
+        start(context, "loaded", mods);
+        if (!context.environment().property("bridge125.beta-ingredients", "on").equals("off")) {
+            new GameCall(context, "lazuria.mods.bridge125.api.BetaIngredients").call("swap");
+        }
     }
 
     /** Calls {@code Mods.load} or {@code Mods.loaded} of the API on the game class path. */

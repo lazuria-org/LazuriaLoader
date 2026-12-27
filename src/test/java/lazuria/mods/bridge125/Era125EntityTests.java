@@ -103,18 +103,15 @@ public final class Era125EntityTests {
         MobSites sites = new MobSites(Bridge125Tests.mappings("clientOfficial"));
         java.util.Map<String, byte[]> patched = new TreeMap<>();
         int asked = 0;
-        int died = 0;
         for (String target : sites.targets()) {
             byte[] bytes = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
             patched.put(target + ".class", bytes);
             for (MethodNode m : Bridge125Tests.fullNode(bytes).methods) {
                 for (AbstractInsnNode insn : m.instructions) {
                     asked += insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("maxHealth") ? 1 : 0;
-                    died += insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.endsWith("/GameSources") ? 1 : 0;
                 }
             }
         }
-        check(died == 1, "a dead mob gives 1.2.5's drops once: " + died);
         check(asked == 2, "Beta's heal stops at the mob's most health: " + asked);
         patched.put("BigMob.class", result.entries.get("BigMob.class"));
         ClassLoader game = Bridge125Tests.client(patched);

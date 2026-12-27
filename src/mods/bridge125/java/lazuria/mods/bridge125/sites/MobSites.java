@@ -17,8 +17,7 @@ import org.objectweb.asm.Opcodes;
  * {@code api/era/Mobs.maxHealth(this)}, which answers 20 for Beta's own mobs and players. Its ladder test
  * ({@code isClimbing}) reads the block through {@code api/era/Mobs.ladder}, which answers the ladder for a mod
  * block whose Forge {@code isLadder} says so. The end of its base tick ticks the mob's 1.2.5 status effects
- * ({@code api/era/MobEffects.tick}), as 1.2.5's {@code onEntityUpdate} ends in {@code updatePotionEffects()}. A dead mob
- * that dropped its items gives what 1.2.5 adds ({@code api/GameSources.died}).
+ * ({@code api/era/MobEffects.tick}), as 1.2.5's {@code onEntityUpdate} ends in {@code updatePotionEffects()}.
  */
 public final class MobSites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -31,9 +30,6 @@ public final class MobSites implements ClassTransform {
     private final String aiTick;
     private final String baseTick;
     private final String world;
-    private final String die;
-    private final String entity;
-    private final String drops;
 
     public MobSites(Mappings mappings) {
         mob = mappings.mapClass("intermediary", U + "C_74425583");
@@ -43,10 +39,6 @@ public final class MobSites implements ClassTransform {
         aiTick = mappings.mapMethod("intermediary", U + "C_74425583", "m_85081302", "()V");
         baseTick = mappings.mapMethod("intermediary", U + "C_42232651", "m_13230383", "()V");
         world = mappings.mapClass("intermediary", U + "C_64041439");
-        entity = "L" + mappings.mapClass("intermediary", U + "C_42232651") + ";";
-        die = mappings.mapMethod("intermediary", U + "C_74425583", "m_21437816", "(L" + U + "C_42232651;)V") + "(" + entity
-                + ")V";
-        drops = mappings.mapMethod("intermediary", U + "C_74425583", "m_88345579", "()V");
     }
 
     /** The runtime names of the patched classes. */
@@ -66,7 +58,7 @@ public final class MobSites implements ClassTransform {
                 MethodVisitor next = super.visitMethod(access, n, d, sig, ex);
                 return n.equals(heal) && d.equals("(I)V") ? most(next) : n.equals(climbing) && d.equals("()Z")
                         ? ladder(next) : n.equals(mobTick) && d.equals("()V") ? ai(next)
-                        : n.equals(baseTick) && d.equals("()V") ? effects(next) : (n + d).equals(die) ? dead(next) : next;
+                        : n.equals(baseTick) && d.equals("()V") ? effects(next) : next;
             }
         }, 0);
         return writer.toByteArray();
@@ -114,22 +106,6 @@ public final class MobSites implements ClassTransform {
                             "(L" + mob + ";)V", false);
                 }
                 super.visitInsn(opcode);
-            }
-        };
-    }
-
-    /** Once a dead mob dropped its items, {@code GameSources.died(this, killer)}. */
-    private MethodVisitor dead(MethodVisitor next) {
-        return new MethodVisitor(Opcodes.ASM9, next) {
-            @Override
-            public void visitMethodInsn(int opcode, String owner, String member, String desc, boolean itf) {
-                super.visitMethodInsn(opcode, owner, member, desc, itf);
-                if (opcode == Opcodes.INVOKEVIRTUAL && member.equals(drops) && desc.equals("()V")) {
-                    super.visitVarInsn(Opcodes.ALOAD, 0);
-                    super.visitVarInsn(Opcodes.ALOAD, 1);
-                    super.visitMethodInsn(Opcodes.INVOKESTATIC, "lazuria/mods/bridge125/api/GameSources", "died",
-                            "(L" + mob + ";" + entity + ")V", false);
-                }
             }
         };
     }

@@ -20,7 +20,7 @@ loader asks before the game starts and writes the answers here.
 | [`[ids]` `extend_storage`](#ids-extend_storage) | `"game"`, `"loader"` | chosen by the plan | leave unset |
 | [`[ids]` `extend_packet`](#ids-extend_packet) | packet number | `208` | host and guests, the same |
 | [`[ids]` `remap`](#ids-remap) | `"auto"`, `"on"`, `"off"` | `"auto"` | leave unset |
-| [`[bridge125]` `sources`](#bridge125-sources) | `true`, `false` | `true` | host and guests, the same |
+| [`[bridge125]` `beta_ingredients`](#bridge125-beta_ingredients) | `true`, `false` | `true` | host and guests, the same |
 | [`[host]` `join`](#host-join) | `true`, `false` | `false` | guests |
 
 ```toml title="lazuria.toml"
@@ -130,12 +130,11 @@ and set the same number on the host and every guest.
 The older one-byte block remap for a server with mod archives. It is off whenever `extend` is on, so a combined
 pack never uses it. Leave it unset.
 
-## `[bridge125]` `sources`
+## `[bridge125]` `beta_ingredients`
 
-Gives the 1.2.5 game's own items that 1.2.5 mods' recipes ask for (iron bars, a cauldron, an ender pearl) a way into a
-Beta world: 1.2.5's crafting recipes, what 1.2.5's ghasts, zombie pigmen and spiders drop, and a source for what comes
-from a mob or a place Beta lacks. [bridge-125.md](bridge-125.md) lists them. Set it to `false` when the pack gives these
-items by a mod of its own.
+Makes 1.2.5 mods' recipes of what Beta has: an ingredient that only 1.2.5's game knows (a blaze rod, an ender pearl, iron
+bars) becomes a Beta item, and recipes that make such an item are out. [bridge-125.md](bridge-125.md) lists the swaps.
+Set it to `false` to keep the mods' own recipes, when the pack gives those items by a mod of its own.
 
 ## `[host]` `join`
 
