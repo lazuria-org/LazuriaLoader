@@ -69,7 +69,9 @@ A world says it itself: each time one is opened, alone or by a host, the loader
 writes `data/lazuria-copies.txt` in its folder, a line `<mod> <ecosystem>` for
 the copy of each shared mod that runs (`WorldCopies`). A world with that file is
 judged by it alone: it agrees with the choice, or the launch is refused naming
-the file; its blocks, items and names count for nothing. A file that is broken,
+the file; its blocks, items and names count for nothing. A mod that became shared
+since has no line, and is judged by the content as in a world without the file, it
+alone. A file that is broken,
 or names a mod or an ecosystem not known here, counts as none, and the log says
 so. A launch with no shared mod takes the file away.
 

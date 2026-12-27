@@ -65,6 +65,28 @@ public final class WorldCopiesTests {
                 "(data/lazuria-copies.txt)") && report.endsWith("0 unresolved\n"), report);
     }
 
+    /**
+     * IC2 was shared only after the world was last opened: its file has a line for another mod and none for IC2, whose
+     * content is asked as without a file. The mod with a line is judged by the line alone, whatever the world holds.
+     */
+    public static void testAModWithoutALineIsJudgedByTheContent() throws Exception {
+        Path game = classicWorld();
+        zip(game.resolve("aether.zip"), "mod_Aether.class", SameModWorldTests.classWith("Swet"));
+        zip(game.resolve("mods/aether-125.zip"), "mod_Aether.class", "getVersion load");
+        Files.write(game.resolve("jarmods.list"), "ic2.zip\naether.zip\n".getBytes(StandardCharsets.UTF_8));
+        Path world = game.resolve("saves/world");
+        SameModWorldTests.gzip(world.resolve("players/b.dat"), "\u0008\u0000\u0002id\u0000\u0004Swet".getBytes(
+                StandardCharsets.ISO_8859_1));
+        prefer(game, "ic2 = \"1.2.5\"\naether = \"1.2.5\"");
+        check(plan(game).contains("refused mods.same-mod-world aether: saves/world holds aether's classic"), plan(game));
+        says(game, "aether bridge-1.2.5\n");
+        String report = plan(game);
+        check(report.contains("refused mods.same-mod-world ic2: saves/world holds ic2's classic copy's content")
+                && !report.contains("refused mods.same-mod-world aether"), report);
+        prefer(game, "ic2 = \"classic\"\naether = \"1.2.5\"");
+        check(plan(game).endsWith("0 unresolved\n"), plan(game));
+    }
+
     /** The file names another copy than the choice: the launch is refused, naming the file and the line that keeps it. */
     public static void testAWorldsOwnFileRefusesAnotherChoice() throws Exception {
         Path game = classicWorld();

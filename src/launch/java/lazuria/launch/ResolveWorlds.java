@@ -55,14 +55,12 @@ final class ResolveWorlds {
                 Map<String, Map<String, TreeSet<String>>> found = new TreeMap<>();
                 String name = gameDir.relativize(world).toString().replace('\\', '/');
                 Map<String, String> says = WorldCopies.of(world, known);
-                if (says != null) { // the world says it itself: nothing in its content counts
-                    says.forEach((mod, family) -> {
-                        if (groups.containsKey(mod)) {
-                            add(found, mod, family, WorldCopies.FILE);
-                            out.put(name, found);
-                        }
-                    });
-                    continue;
+                if (says != null && groups.entrySet().stream().noneMatch(g -> unsaid(says, g.getKey(), g.getValue()))) {
+                    said(says, groups, found);
+                    if (!found.isEmpty()) {
+                        out.put(name, found);
+                    }
+                    continue; // the world says it itself: nothing in its content counts
                 }
                 ResolveHeld held = ResolveHeld.read(world);
                 ResolveSpelled spelled = new ResolveSpelled(gameDir, held.ids);
@@ -85,12 +83,30 @@ final class ResolveWorlds {
                     last.copies.forEach((mod, family) -> add(found, mod, family, "saved after the launch of "
                             + last.when + " that ran this copy (" + ResolveSettle.LAUNCHES + ")"));
                 }
+                if (says != null) {
+                    found.keySet().removeIf(mod -> !groups.containsKey(mod) || !unsaid(says, mod, groups.get(mod)));
+                    said(says, groups, found);
+                }
                 if (!found.isEmpty()) {
                     out.put(name, found);
                 }
             }
         }
         return out;
+    }
+
+    /** Whether the world's file leaves out a mod in several ecosystems, shared since: its content is asked for that one. */
+    private static boolean unsaid(Map<String, String> says, String mod, List<ResolveModFiles> copies) {
+        return copies.size() > 1 && !says.containsKey(mod);
+    }
+
+    private static void said(Map<String, String> says, Map<String, List<ResolveModFiles>> groups,
+            Map<String, Map<String, TreeSet<String>>> found) {
+        says.forEach((mod, family) -> {
+            if (groups.containsKey(mod)) {
+                add(found, mod, family, WorldCopies.FILE);
+            }
+        });
     }
 
     /** The copies' archives (each to its mod) the last launch loaded, by SHA-256 in the loader's report. */
