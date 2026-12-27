@@ -1,4 +1,5 @@
 # A block entity's save data (its writeNbt), whenever it changed, in the chunk data's send queue.
+# Empty save data: the place has no block entity any more.
 format host-block-entity
 status stable
 versions 1

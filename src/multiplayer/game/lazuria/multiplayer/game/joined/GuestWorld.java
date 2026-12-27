@@ -125,6 +125,19 @@ public final class GuestWorld {
         }
     }
 
+    /**
+     * The host's block at the place has no block entity any more (rule {@code guest.block-entity-gone}). The original
+     * client runs no block's removal in a network world, so the old block's went on ticking there, with its content;
+     * 1.2.5's client takes it out as the block changes.
+     */
+    static void vacated(MultiplayerWorld world, int x, int y, int z) {
+        WorldChunk chunk = world.getChunkAt(x >> 4, z >> 4);
+        Object old = chunk == null ? null : chunk.blockEntities.remove(new BlockPos(x & 15, y, z & 15));
+        if (old instanceof BlockEntity) {
+            ((BlockEntity) old).markRemoved();
+        }
+    }
+
     /** Each tick: an action that threw left no depth behind; a count of what was refused, once a minute. */
     public static void tick(long ticks) {
         predicting = 0;

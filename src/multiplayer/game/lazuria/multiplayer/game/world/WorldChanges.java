@@ -212,6 +212,7 @@ public final class WorldChanges implements WorldEventListener {
                     touched.add(be);
                 }
             }
+            gone(e.getKey());
         }
         blocks.clear();
         if (host.ticks % 10 == 0) {
@@ -245,6 +246,31 @@ public final class WorldChanges implements WorldEventListener {
             }
         }
         redraws.clear();
+    }
+
+    /**
+     * A block entity guests were sent that its chunk no longer holds, once a block of the chunk changed: guests are
+     * told with empty save data (rule {@code guest.block-entity-gone}).
+     */
+    private void gone(long chunk) {
+        for (java.util.Iterator<Long> all = sent.keySet().iterator(); all.hasNext();) {
+            long at = all.next();
+            int x = (int) (at >> 38), y = (int) (at << 52 >> 52), z = (int) (at << 26 >> 38);
+            if (ChunkView.key(x >> 4, z >> 4) != chunk) {
+                continue;
+            }
+            Object held = world.getChunkAt(x >> 4, z >> 4).blockEntities.get(new BlockPos(x & 15, y, z & 15));
+            if (held instanceof BlockEntity && !((BlockEntity) held).isRemoved()) {
+                continue;
+            }
+            all.remove();
+            Packet packet = SyncPacket.blockEntity(x, y, z, SyncPacket.nbt(new NbtCompound()));
+            for (Guest g : host.playingIn(world)) {
+                if (g.view.hasBlock(x, z)) {
+                    g.send(packet);
+                }
+            }
+        }
     }
 
     private void syncIfChanged(BlockEntity be) {
