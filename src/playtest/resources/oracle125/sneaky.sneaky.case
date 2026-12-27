@@ -1,0 +1,30 @@
+about the sneaky pipe puts items into the top of a furnace beside it, then into its bottom, as its menu is set
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip SneakyPipes-0.1.1.zip
+biome Forest
+ticks 2000
+sample 20
+box -1 0 -3 6 1 3
+@0 set 3 0 1 61 0
+@0 set 0 0 0 54 0
+@0 set 5 0 0 54 0
+@0 set 3 0 -2 54 0
+@0 set 3 0 2 54 0
+@1 put 0 0 0 0 4*8
+@1 put 0 0 0 1 5*8
+@1 put 0 0 0 2 263*4
+@2 tp 2.5 0 -3.5 0 30
+@4 use 1 -1 0 1 4306
+@5 use 2 -1 0 1 4308
+@6 use 3 -1 0 1 8106
+@7 use 4 -1 0 1 4308
+@8 use 3 -1 -1 1 4308
+@9 use 3 -1 1 1 4308
+@10 use 1 -1 1 1 161:0
+@12 set 1 0 2 76 5
+@14 hold -
+@16 use 3 0 0 1 -
+@18 button 11
+@22 close
+@900 use 3 0 0 1 -
+@902 button 10
+@906 close
