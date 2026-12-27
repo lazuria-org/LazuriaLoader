@@ -81,6 +81,11 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public void screenInput(Object screen, int kind, int a, int b, int c) {
+        lazuria.multiplayer.game.menus.HostScreens.tell((Screen) screen, kind, a, b, c);
+    }
+
+    @Override
     public boolean slotReceived(Object handler, Object packet) {
         return GuestSync.slot((net.minecraft.network.packet.InventoryMenuSlotContentPacket) packet);
     }

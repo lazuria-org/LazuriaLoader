@@ -42,6 +42,8 @@ public final class HostWire {
     /** Guest to host: the menu class the guest's client has open ({@code host-declare.format}). */
     public static final int DECLARE = 16;
     /** The hello's version; a guest refuses any other. */
+    /** Guest to host: a click, a key or the closing of a mod's screen ({@code host-screen.format}). */
+    public static final int SCREEN = 17;
     public static final int VERSION = 1;
 
     /** A LAN announcement as a joining client reads it: group 1 the text, group 2 the port ({@code lan-announce.format}). */
@@ -166,6 +168,37 @@ public final class HostWire {
     }
 
     /** The fields message's head; {@code count} pairs of {@code short index} and a {@link FieldValues} value follow. */
+    /** {@code numbers}: the input's three (a click's place and button, a key's character and number) and the screen's size. */
+    public static void writeScreenInput(DataOutputStream out, String screenClass, int kind, int[] numbers)
+            throws IOException {
+        out.writeUTF(screenClass);
+        out.writeByte(kind);
+        for (int number : numbers) {
+            out.writeInt(number);
+        }
+    }
+
+    /** A screen input message after the kind byte. */
+    public static final class ScreenInput {
+        public final String screenClass;
+        public final int kind;
+        public final int a;
+        public final int b;
+        public final int c;
+        public final int width;
+        public final int height;
+
+        public ScreenInput(DataInputStream in) throws IOException {
+            screenClass = in.readUTF();
+            kind = in.readUnsignedByte();
+            a = in.readInt();
+            b = in.readInt();
+            c = in.readInt();
+            width = in.readInt();
+            height = in.readInt();
+        }
+    }
+
     /** The save data of the stacks in {@code slots} of a window (-1: the cursor, slot -1). */
     public static void writeStackData(DataOutputStream out, int window, java.util.Map<Integer, byte[]> slots)
             throws IOException {

@@ -147,6 +147,10 @@ public final class WireFormatTests {
             case "menu-data":
                 return SideFrame.deflate(HostWire.MENU_DATA, out -> HostWire.writeMenuData(out, i(v, "window"), i(v, "id"),
                         i(v, "value")));
+            case "screen":
+                return SideFrame.deflate(HostWire.SCREEN, out -> HostWire.writeScreenInput(out,
+                        (String) v.get("screen-class"), i(v, "input"), new int[] {i(v, "a"), i(v, "b"), i(v, "c"),
+                            i(v, "width"), i(v, "height")}));
             case "stack-data": {
                 Map<Integer, byte[]> slots = new LinkedHashMap<>();
                 for (Object o : (List<Object>) v.get("each")) {
@@ -240,6 +244,17 @@ public final class WireFormatTests {
                     v.put(field, in.readInt());
                 }
                 return v;
+            case "screen": {
+                HostWire.ScreenInput input = new HostWire.ScreenInput(in);
+                v.put("screen-class", input.screenClass);
+                v.put("input", input.kind);
+                v.put("a", input.a);
+                v.put("b", input.b);
+                v.put("c", input.c);
+                v.put("width", input.width);
+                v.put("height", input.height);
+                return v;
+            }
             case "stack-data": {
                 v.put("window", in.readInt());
                 List<Object> rows = new ArrayList<>();

@@ -117,6 +117,11 @@ public final class GuestMenus {
             p.closeMenu();
             p.guest.send(new CloseInventoryMenuPacket(id));
         }
+        if (screen == null) {
+            HostScreens.closed(p.guest);
+        } else {
+            HostScreens.opened(p, screen);
+        }
         return true;
     }
 

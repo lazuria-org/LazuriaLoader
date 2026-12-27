@@ -456,6 +456,22 @@ site guest.add-entity client
   pass this arg 1
   result cancel
 
+# What a joined client does in a screen, for the host's copy of a mod's (menus.host-screen)
+site guest.screen-pressed client
+  from lazuria:host
+  in net/minecraft/client/gui/screen/Screen#handleMouse()V
+  at wrap-invoke net/minecraft/client/gui/screen/Screen#mouseClicked(III)V
+
+site guest.screen-released client
+  from lazuria:host
+  in net/minecraft/client/gui/screen/Screen#handleMouse()V
+  at wrap-invoke net/minecraft/client/gui/screen/Screen#mouseReleased(III)V
+
+site guest.screen-key client
+  from lazuria:host
+  in net/minecraft/client/gui/screen/Screen#handleKeyboard()V
+  at wrap-invoke net/minecraft/client/gui/screen/Screen#keyPressed(CI)V
+
 # The host's block and blocks packets while the client's world applies them: a block entity the
 # new block builds there meets the one the host kept through the change (a machine's on/off swap)
 site guest.block-packet client

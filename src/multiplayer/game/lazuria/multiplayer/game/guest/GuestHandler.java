@@ -206,6 +206,8 @@ public final class GuestHandler extends PacketHandler {
                 guest.host.log(guest.name + "'s " + declare.menuClass + " has " + declare.slots + " slots, the host's "
                         + menu.slots.size());
             }
+        } else if (kind == SyncPacket.SCREEN) {
+            lazuria.multiplayer.game.menus.HostScreens.received(guest, in);
         } else if (kind == SyncPacket.PAYLOAD) {
             Payloads.fromGuest(guest, in);
         }

@@ -75,6 +75,8 @@ public final class Guest {
      * {@link Use#BLOCK} x y z, {@link Use#ITEM} slot, {@link Use#ENTITY} id, or {@link Use#NONE}.
      */
     public int[] lastUse = Use.NONE;
+    /** The 1.2.5 mod's screen the guest looks at, as the host built it (rule menus.host-screen). */
+    public net.minecraft.client.gui.screen.Screen screen;
     /** The block of the open menu, when a block opened it: its block entity is synced every tick. */
     public int[] menuBlock;
     /** The last place the host put this guest at, until its client confirms it. */
