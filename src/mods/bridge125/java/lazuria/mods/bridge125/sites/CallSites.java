@@ -38,6 +38,8 @@ import org.objectweb.asm.Opcodes;
  *   <li>a chunk asked for a missing block entity calls the block's {@code onAdded} through
  *       {@code api/era/Blocks.chunkAdded}, which makes it through the mod block's
  *       {@code getBlockEntity(metadata)} when the block's own {@code onAdded} makes none, as Forge's chunk does;
+ *   <li>a chunk tells a block it was replaced through {@code api/era/Blocks.chunkRemoved}, which then removes a 1.2.5
+ *       block's block entity, as Forge's chunk does whatever the block's own {@code onRemoved} did;
  *   <li>the achievement toast and the achievements screen read an achievement's name through
  *       {@code api/era/Tooltips.achievement}, which asks a 1.2.5 achievement's own {@code getName()};
  *   <li>a crafting result slot puts a used up ingredient's container item back through
@@ -92,6 +94,10 @@ public final class CallSites implements ClassTransform {
         String withEntity = U + "C_73452336";
         site(U + "C_14917579", U + "C_14917579", "m_88099179", "(III)L" + U + "C_40735137;", withEntity + "@" + U + "C_81592558", "m_69334720",
                 "(" + WORLD + "III)V", "Blocks", "chunkAdded", "(L" + withEntity + ";" + WORLD + "III)V", "");
+        for (String[] set : new String[][] {{"m_09335939", "(IIIII)Z"}, {"m_94848226", "(IIII)Z"}}) {
+            site(U + "C_14917579", U + "C_14917579", set[0], set[1], U + "C_81592558", "m_13356966",
+                    "(" + WORLD + "III)V", "Blocks", "chunkRemoved", "(" + BLOCK + WORLD + "III)V", "");
+        }
         site(U + "C_03670941", U + "C_03670941", "m_55394588", "(" + BLOCK + "III)Z", U + "C_46108969", "m_33234383",
                 "(III)I", "Blocks", "fenceNeighbor", "(L" + U + "C_46108969;III" + BLOCK + ")I", "a1");
         String fire = U + "C_32290952";

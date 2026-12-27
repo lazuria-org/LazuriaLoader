@@ -352,4 +352,19 @@ public final class Blocks {
             }
         }
     }
+
+    /**
+     * A chunk replacing a block tells it: Beta's {@code onRemoved}, which removes the block entity unless the block
+     * overrides it. Forge's chunk then removes the block entity itself, so an override that leaves it out (every IC2
+     * machine and cable) lost its block entity in 1.2.5; on Beta it stayed behind unseen, and a burnt cable went on
+     * carrying energy.
+     */
+    public static void chunkRemoved(Block block, World world, int x, int y, int z) {
+        block.onRemoved(world, x, y, z);
+        if (hasTileEntity(block, world.getBlockMetadata(x, y, z)) && CodeSources.translated(block.getClass())
+                && world.getChunkAt(x >> 4, z >> 4).blockEntities.containsKey(
+                        new net.minecraft.util.math.BlockPos(x & 15, y, z & 15))) {
+            world.removeBlockEntity(x, y, z);
+        }
+    }
 }
