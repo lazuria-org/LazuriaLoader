@@ -113,7 +113,7 @@ final class Refusals {
         load.visitInsn(Opcodes.POP);
         load.visitLdcInsn("/terrain.png");
         load.visitLdcInsn("/ruby.png");
-        load.visitMethodInsn(Opcodes.INVOKESTATIC, "ModLoader", "addOverride", "(Ljava/lang/String;Ljava/lang/String;)I",
+        load.visitMethodInsn(Opcodes.INVOKESTATIC, "ModLoader", "genericContainerRemoval", "(Ljava/lang/String;Ljava/lang/String;)I",
                 false);
         load.visitInsn(Opcodes.POP);
         load.visitMethodInsn(Opcodes.INVOKESTATIC, "forge/MinecraftForge", "getVersionString", "()Ljava/lang/String;",

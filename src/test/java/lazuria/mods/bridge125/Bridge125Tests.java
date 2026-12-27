@@ -329,7 +329,7 @@ public final class Bridge125Tests {
         check(all.contains("bridge125.missing-class\tmod_Broken\tnames the 1.2.5 class aic"), "a 1.2.5-only class: " + all);
         check(all.contains("bridge125.missing-member\tmod_Broken\tuses the 1.2.5 member yr.bx Lyr; (net/minecraft/"
                 + "unmapped/C_98888256.f_01382254)"), "a 1.2.5-only field of a shared class: " + all);
-        check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API ModLoader.addOverride"),
+        check(all.contains("bridge125.unbridged\tmod_Broken\tcalls the 1.2.5 API ModLoader.genericContainerRemoval"),
                 "a ModLoader method the bridge lacks: " + all);
         check(all.contains("bridge125.unbridged\tmod_Broken\toverrides the BaseMod callback receiveChatPacket"),
                 "a callback the bridge does not call: " + all);

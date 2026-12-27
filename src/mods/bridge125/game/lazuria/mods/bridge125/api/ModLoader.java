@@ -41,6 +41,11 @@ public final class ModLoader {
     /** Ticks the mod's {@code onTickInGame} once per game tick while a world is open ({@code useClock}). */
     /** The mod hears of the key in its {@code keyboardEvent}, at each press, or each tick held with {@code repeat}. */
     /** An animated texture, which the game's texture manager draws each tick into the sheet it binds. */
+    /** A picture of the mod's own in a free place of the terrain or item sheet; its number ({@code SpriteOverrides}). */
+    public static int addOverride(String sheet, String picture) {
+        return lazuria.mods.bridge125.api.SpriteOverrides.add(sheet, picture);
+    }
+
     public static void addAnimation(net.minecraft.client.render.texture.DynamicTexture animation) {
         getMinecraftInstance().textureManager.addDynamicTexture(animation);
     }

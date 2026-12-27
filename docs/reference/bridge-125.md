@@ -413,7 +413,7 @@ the running game instead, because they depend on a value: a configured block id 
   or item from its own file (`TextureSites`, a patch of Beta's renderers). A chunk draws such a
   block on its own, so many of them cost more than in Forge, which batches them per file. Block
   break particles and a piston moving such a block still use the terrain sheet.
-  `ModLoader.addOverride` is refused.
+  `ModLoader.addOverride` puts a picture in a free place of the game's sheet, kept by Beta's ModLoader when it is there.
 - **Rendering**: Beta has no light map. A 1.2.5 light value carries Beta's light level of the place, and
   a 1.2.5 class's tesselator colours are drawn times that level's brightness (`Lights`, `Tesselators`),
   so a block lit by 1.2.5's light map is shaded as Beta shades its own blocks, not with the light
