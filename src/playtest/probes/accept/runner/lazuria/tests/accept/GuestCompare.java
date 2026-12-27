@@ -31,11 +31,21 @@ final class GuestCompare {
     private static final Pattern HELD = Pattern.compile("^E \\S+ (id$|Item/|Items|.*/(id|Count|Damage)$)");
     /** Facts the guest's client cannot have, each with why. */
     private static final Map<Pattern, String> OWN = Map.of(
-            Pattern.compile("^T \\S+ Owner$"), "Forestry's and BuildCraft's machines write their owner and never read it back");
+            Pattern.compile("^T \\S+ Owner$"), "Forestry's machines write their owner and never read it back",
+            Pattern.compile("^T \\S+ (internal(Next)?Power|(next)?[pP]owerQuery)\\[\\d\\]$"),
+            "a power pipe's flow of one tick, which its copy on the guest takes from its own neighbours");
+    /**
+     * An item in a BuildCraft pipe the guest's copy lost at the pipe's middle: the copy built anew from the host's data
+     * does not know its neighbour yet, and shows the item again with the next data, within {@link #LAG} ticks. Counted
+     * and printed, not a difference: the pipe on the host carries it on.
+     */
+    private static final Pattern TRAVELLING = Pattern.compile("^T \\S+ travelingEntities\\b");
     final Map<String, String> firsts = new TreeMap<>();
     final Map<String, Integer> samples = new TreeMap<>();
     int compared;
     int late;
+    /** The samples and pipes where the guest's copy had lost sight of a travelling item. */
+    final TreeSet<String> lost = new TreeSet<>();
 
     GuestCompare(TraceHistory host, Map<Integer, Map<String, String>> guest, List<Pattern> tolerated) {
         for (Map.Entry<Integer, Map<String, String>> view : guest.entrySet()) {
@@ -58,6 +68,10 @@ final class GuestCompare {
                 if (key.startsWith("T ") && lately(host, key, seen, tick)
                         || PLACE.matcher(key).find() && near(seen, real)) {
                     late++;
+                    continue;
+                }
+                if (TRAVELLING.matcher(key).find() && (seen == null || seen.equals("[]"))) {
+                    lost.add(tick + " " + key.split(" ")[1]);
                     continue;
                 }
                 firsts.putIfAbsent(key, tick + " " + key + ": the host " + real + ", the guest " + seen);

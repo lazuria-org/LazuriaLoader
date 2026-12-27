@@ -54,7 +54,8 @@ final class GuestViews {
         Map<Integer, Map<String, String>> seen = TraceCompare.read(guestTrace);
         GuestCompare compare = new GuestCompare(new TraceHistory(trace), seen, tolerated);
         System.out.println("guests125: " + what + ": the guest's view at " + seen.size() + " samples: " + compare.compared
-                + " facts, " + compare.late + " of them the host's of up to " + GuestCompare.LAG + " ticks before");
+                + " facts, " + compare.late + " of them the host's of up to " + GuestCompare.LAG + " ticks before"
+                + (compare.lost.isEmpty() ? "" : "; a pipe's item out of the guest's sight at " + compare.lost));
         List<String> out = new ArrayList<>();
         compare.firsts.forEach((key, first) -> out.add(what + ": " + first + " (" + compare.samples.get(key) + " samples)"));
         if (seen.isEmpty() || compare.compared == 0) {

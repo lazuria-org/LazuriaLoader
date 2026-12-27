@@ -50,16 +50,27 @@ class HostedGame extends Relay {
         player().inventory.items[player().inventory.selectedSlot] = stack(stack);
     }
 
+    /**
+     * The original's driver uses a block however far it stands; a host takes a guest's use within 8 blocks of its feet
+     * alone. A guest that stands farther uses it from above, within the same tick, and stands where it stood again.
+     */
     @Override
     public boolean use(int x, int y, int z, int side) {
         GuestPlayer p = player();
+        double[] at = {p.x, p.y, p.z};
         double dx = p.x - x - 0.5;
         double dy = p.y - y - 0.5;
         double dz = p.z - z - 0.5;
-        if (dx * dx + dy * dy + dz * dz >= 64.0) {
-            print("TOGETHER out of a player's reach: use " + x + " " + y + " " + z);
+        boolean far = dx * dx + dy * dy + dz * dz >= 36.0;
+        if (far) {
+            print("TOGETHER the guest steps nearer to use " + x + " " + y + " " + z);
+            teleport(x + 0.5, y + 4.0, z + 0.5, p.yaw, p.pitch);
         }
-        return Boolean.parseBoolean(mate.act("use " + x + " " + y + " " + z + " " + side));
+        String answer = mate.act("use " + x + " " + y + " " + z + " " + side);
+        if (far) {
+            teleport(at[0], at[1], at[2], p.yaw, p.pitch);
+        }
+        return Boolean.parseBoolean(answer);
     }
 
     @Override
