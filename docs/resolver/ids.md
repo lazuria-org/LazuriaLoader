@@ -170,8 +170,8 @@ crash later.** At registration:
   returns the number the search saves, hands it to the bridge, and lets the
   search read the bridge's item view (`Ids.searchItems`: a number a mod's own
   file claims or the bridge handed out reads as taken). An item whose code asks a
-  fixed number another ecosystem's item holds (BuildCraft's gates and pipe
-  wires) gets the number `config/bridge-1.2.5.cfg` gave it, else the highest
+  fixed number another ecosystem's item or another mod's block holds or was
+  promised (BuildCraft's gates and pipe wires) gets the number `config/bridge-1.2.5.cfg` gave it, else the highest
   free one, saved there in Forge's item category as `<class>.<asked>`, which
   the next plan reserves as any Forge file's (`FixedIds`, rule
   `ids.era125-fixed`). **A 1.2.5 game block or item never lands on another
