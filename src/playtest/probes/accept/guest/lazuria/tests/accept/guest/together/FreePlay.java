@@ -66,6 +66,9 @@ final class FreePlay implements HostSide.Play {
         for (Mate mate : mates) {
             guests.add(new Roamer(this, mate));
         }
+        for (String pair : lazuria.tests.accept.guest.Slots.wrong()) {
+            found("a block's number is another item's", pair, null);
+        }
     }
 
     /** The numbers of 1.2.5's own blocks and items, which must not be met. */

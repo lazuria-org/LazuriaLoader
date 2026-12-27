@@ -161,6 +161,7 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         try {
             if (scenario == null) {
                 named = new lazuria.tests.accept.guest.scenario.NamedGame(this);
+                Slots.wrong().forEach(pair -> OUT.println("GUEST slot " + pair));
                 if (!Boolean.getBoolean("accept.keep")) { // a world opened again: what the player carries is asked
                     PackPlay.emptyInventory(this);
                 }
