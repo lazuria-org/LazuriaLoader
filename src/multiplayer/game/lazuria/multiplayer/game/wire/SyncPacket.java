@@ -4,7 +4,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import lazuria.core.net.SideFrame;
 import lazuria.multiplayer.HostWire;
 import lazuria.multiplayer.game.guest.GuestHandler;
@@ -51,8 +50,17 @@ public final class SyncPacket extends Packet {
         try {
             payload = SideFrame.readBytes(in, "host side channel payload");
         } catch (IOException error) {
-            throw new UncheckedIOException(error);
+            throw SyncPacket.<RuntimeException>same(error);
         }
+    }
+
+    /**
+     * The stream's own error, thrown as it is: the game's packets declare none, yet its reader and writer tell an ended
+     * stream and a closed socket from a fault. Wrapped, a host that stopped was an "Internal exception" to its guests.
+     */
+    @SuppressWarnings("unchecked")
+    private static <E extends Exception> E same(IOException error) throws E {
+        throw (E) error;
     }
 
     @Override
@@ -60,7 +68,7 @@ public final class SyncPacket extends Packet {
         try {
             SideFrame.writeBytes(out, payload);
         } catch (IOException error) {
-            throw new UncheckedIOException(error);
+            throw SyncPacket.<RuntimeException>same(error);
         }
     }
 
