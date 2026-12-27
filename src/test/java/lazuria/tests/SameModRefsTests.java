@@ -77,6 +77,37 @@ public final class SameModRefsTests {
         check(!report.contains("not loaded: stub.zip") && report.endsWith("0 unresolved\n"), report);
     }
 
+    /** A mod that asks IC2's API as it starts leaves with IC2, though another mod carries that API; that one stays. */
+    public static void testAModThatBorrowsAnothersCopyOfAnApiLeaves() throws Exception {
+        Path game = Files.createTempDirectory("samemodborrowed");
+        zip(game.resolve("ic2.zip"), "mod_IC2.class", type("mod_IC2", null, false));
+        Files.write(game.resolve("jarmods.list"), "ic2.zip\n".getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(game.resolve("mods"));
+        byte[] api = holder("ic2/api/Items", true);
+        zips(game.resolve("mods/ic2-125.zip"), "mod_IC2", mod125("mod_IC2", null), "ic2/api/Items", api,
+                "ic2/common/Machine", holder("ic2/common/Machine", true));
+        zips(game.resolve("mods/carts.zip"), "mod_Carts", mod125("mod_Carts", "ic2/api/Items"), "ic2/api/Items", api);
+        zips(game.resolve("mods/suit.zip"), "mod_Suit", mod125("mod_Suit", "ic2/api/Items"));
+        prefer(game, "ic2 = \"classic\"");
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("conflict mods.same-mod mod_Suit: references ic2.api.Items of ic2 from mod_Suit, which is"
+                + " not loaded -> not loaded: mods/suit.zip"), report);
+        check(!report.contains("not loaded: mods/carts.zip") && report.endsWith("0 unresolved\n"), report);
+        prefer(game, "ic2 = \"1.2.5\"");
+        report = Resolve.plan(game, false).report("f");
+        check(!report.contains("mods/suit.zip, ") && !report.contains("not loaded: mods/suit.zip"), report);
+    }
+
+    /** A 1.2.5 mod class, whose static start reads {@code asked.ore} unless it is null. */
+    private static byte[] mod125(String name, String asked) {
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        new org.objectweb.asm.ClassReader(asked == null ? holder(name, true) : reader(name, asked)).accept(writer, 0);
+        for (String[] method : new String[][] {{"getVersion", "()Ljava/lang/String;"}, {"load", "()V"}}) {
+            writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, method[0], method[1], null, null).visitEnd();
+        }
+        return writer.toByteArray();
+    }
+
     /** A class with a static field {@code ore}, or none. */
     private static byte[] holder(String name, boolean field) {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);

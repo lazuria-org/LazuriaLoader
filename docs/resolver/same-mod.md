@@ -127,7 +127,13 @@ conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic cop
   carries a stub of the Aether's `AetherItems` (one field), and with `aether =
   "stationapi"` the Aether axes and Equivalent Exchange, whose starts read the
   Aether's items, leave with the classic Aether (before, the host stopped in
-  the axes' `ModsLoaded` on the stub).
+  the axes' `ModsLoaded` on the stub). A class of the blocked copy that kept
+  archives only carry along counts as the blocked copy's for an archive that
+  brings none itself (`ResolveRefs`; the class is of the archive with the
+  most classes in its top package): Railcraft, Forestry and Thaumcraft carry
+  `ic2.api.Items` to do without IndustrialCraft and stay, GraviSuite asks it
+  for its recipes' items as it loads and leaves with IC2 1.2.5 (before, its
+  `load()` got none and stopped the start).
 
 A copy the rule keeps that would need a blocked copy (IC2 1.2.5 implements
 BuildCraft 1.2.5's interfaces, a classic pack's Paxels for Aether reads the classic

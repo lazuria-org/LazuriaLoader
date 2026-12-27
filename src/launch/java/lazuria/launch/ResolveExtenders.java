@@ -13,7 +13,7 @@ import java.util.Set;
  * extends or implements a class only the blocked archives define; a classic or 1.2.5 archive whose mod class, or a
  * tenth of its classes, does; a classic archive with no mod class of its own whose named classes all
  * belong to the blocked copy (a patch of it); a classic or 1.2.5 archive whose started code names a class only the
- * blocked archives define out of an {@code isModLoaded} guard or a linkage catch ({@link ResolveRefs}). Repeated
+ * blocked archives define, or one of theirs it finds only as another mod's copy ({@link ResolveRefs#borrowed}), out of an {@code isModLoaded} guard or a linkage catch ({@link ResolveRefs}). Repeated
  * until nothing more is blocked.
  */
 final class ResolveExtenders {
@@ -68,7 +68,7 @@ final class ResolveExtenders {
         String type = reason.contains("extends ") || reason.startsWith("references ")
                 ? reason.replaceAll("^.*(?:extends|references) (\\S+) of .*$", "$1").replace('.', '/') : null;
         String patched = reason.startsWith("patches ") ? reason.substring(8) : null;
-        for (ResolveModFiles other : mods.files) {
+        for (ResolveModFiles other : type != null ? holders(type, mods.files, file) : mods.files) {
             boolean named = id != null ? id.equals(other.fabricId) : type != null ? other.classes.contains(type)
                     : patched != null && patched.equals(mods.blocked.get(other.archive))
                             && ResolveMods.family(other.ecosystem).equals(ResolveMods.family(file.ecosystem));
@@ -141,6 +141,9 @@ final class ResolveExtenders {
         }
         Set<String> only = new HashSet<>();
         blocked.forEach(other -> other.classes.stream().filter(c -> !kept.contains(c) && !game(c)).forEach(only::add));
+        Set<String> asked = new HashSet<>(only);
+        asked.addAll(ResolveRefs.borrowed(file, blocked, mods.files));
+        asked.removeIf(ResolveExtenders::game);
         java.util.Map<String, String> memo = new java.util.HashMap<>();
         int dependent = 0;
         String example = null;
@@ -154,7 +157,7 @@ final class ResolveExtenders {
             }
         }
         if (example == null) {
-            return references(gameDir, file, only, blocked, mods);
+            return references(gameDir, file, asked, blocked, mods);
         }
         String owner = null;
         for (ResolveModFiles other : blocked) {
@@ -171,14 +174,14 @@ final class ResolveExtenders {
             if (mods.findings.stream().noneMatch(f -> f[4].equals(soft[4]))) {
                 mods.findings.add(soft);
             }
-            return references(gameDir, file, only, blocked, mods);
+            return references(gameDir, file, asked, blocked, mods);
         }
         return reason;
     }
 
     /**
      * {@code references <class> of <mod> from <class>} when a class the archive's start reaches names a class only
-     * the blocked archives define out of any guard ({@link ResolveRefs}); the guarded ones are logged, and kept.
+     * the blocked archives define, or borrowed of them, out of any guard ({@link ResolveRefs}); the guarded ones are logged, and kept.
      */
     private static String references(Path gameDir, ResolveModFiles file, Set<String> only, List<ResolveModFiles> blocked,
             ResolveMods mods) throws IOException {
@@ -193,9 +196,8 @@ final class ResolveExtenders {
         String[] hard = found.hard;
         String to = hard != null ? hard[1] : found.soft.isEmpty() ? null : found.soft.first().split(" ")[0];
         String owner = null;
-        for (ResolveModFiles other : blocked) {
-            owner = owner == null && to != null && other.classes.contains(to.replace('.', '/'))
-                    ? mods.blocked.get(other.archive) : owner;
+        if (to != null) {
+            owner = mods.blocked.get(holders(to.replace('.', '/'), blocked, file).get(0).archive);
         }
         if (hard != null) {
             return "references " + hard[1].replace('/', '.') + " of " + owner + " from " + hard[0].replace('/', '.');
@@ -206,6 +208,18 @@ final class ResolveExtenders {
             mods.evidence.add(line);
         }
         return null;
+    }
+
+    /** The archives that hold the class, the one its package is of first. */
+    private static List<ResolveModFiles> holders(String type, List<ResolveModFiles> archives, ResolveModFiles asking) {
+        List<ResolveModFiles> out = new java.util.ArrayList<>(archives);
+        out.removeIf(other -> !other.classes.contains(type));
+        ResolveModFiles owner = type.indexOf('/') > 0 ? ResolveRefs.owner(type, out, asking.ecosystem) : null;
+        if (owner != null) {
+            out.remove(owner);
+            out.add(0, owner);
+        }
+        return out;
     }
 
     /** The blocked class a class's super chain in the archive reaches, else null. */

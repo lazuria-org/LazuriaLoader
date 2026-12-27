@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -74,6 +75,41 @@ final class ResolveRefs {
             }
         }
         return out;
+    }
+
+    /**
+     * The classes of a blocked copy that a kept archive only carries along ({@code ic2/api/Items}, which Railcraft and
+     * Forestry bring to do without IndustrialCraft), when {@code file} brings none itself: asking one as it starts, it
+     * needs the mod they are of, not the copy it finds there. A package is the archive's with the most classes in it.
+     */
+    static Set<String> borrowed(ResolveModFiles file, List<ResolveModFiles> blocked, List<ResolveModFiles> all) {
+        Map<String, Boolean> owned = new HashMap<>();
+        Set<String> out = new HashSet<>();
+        for (ResolveModFiles other : blocked) {
+            for (String type : other.classes) {
+                if (type.indexOf('/') > 0 && !file.classes.contains(type) && owned.computeIfAbsent(root(type),
+                        root -> blocked.contains(owner(type, all, file.ecosystem)))) {
+                    out.add(type);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The archive of the ecosystem's family with the most classes in the type's top package; null when none has any. */
+    static ResolveModFiles owner(String type, List<ResolveModFiles> archives, String ecosystem) {
+        String root = root(type);
+        String family = ResolveMods.family(ecosystem);
+        return archives.stream().filter(f -> ResolveMods.family(f.ecosystem).equals(family)).filter(f -> share(f, root) > 0)
+                .max(java.util.Comparator.comparingLong(f -> share(f, root))).orElse(null);
+    }
+
+    private static long share(ResolveModFiles file, String root) {
+        return file.classes.stream().filter(type -> type.startsWith(root)).count();
+    }
+
+    private static String root(String type) {
+        return type.substring(0, type.indexOf('/') + 1);
     }
 
     /** How many fields and methods the archive's class declares; 0 without it. */
