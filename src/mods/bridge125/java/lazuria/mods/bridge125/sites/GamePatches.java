@@ -5,7 +5,7 @@ import java.util.Set;
 import lazuria.api.AdapterContext;
 import lazuria.api.ClassTransform;
 import lazuria.api.Mappings;
-import lazuria.mods.bridge125.translate.RemovalOverrides;
+import lazuria.mods.bridge125.translate.BlockEntityOverrides;
 
 /**
  * The game class patches of the bridge ({@code docs/reference/bridge-125.md}, "Game classes the bridge
@@ -64,8 +64,8 @@ public final class GamePatches {
         patch(context, "forge-block-entity-sites", blockEntities.targets(), blockEntities);
         FireSites fire = new FireSites(m);
         patch(context, "forge-fire-sites", fire.targets(), fire);
-        RemovalOverrides removals = new RemovalOverrides(m);
-        patch(context, "forge-removal", removals.targets(), removals);
+        BlockEntityOverrides entitiesOf = new BlockEntityOverrides(m);
+        patch(context, "forge-block-entities", entitiesOf.targets(), entitiesOf);
         DamageSites damage = new DamageSites(m);
         patch(context, "forge-damage-sites", damage.targets(), damage);
         MountSites mounts = new MountSites(m);

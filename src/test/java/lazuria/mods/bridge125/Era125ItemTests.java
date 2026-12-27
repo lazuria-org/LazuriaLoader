@@ -3,11 +3,12 @@ package lazuria.mods.bridge125;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import lazuria.mods.bridge125.jar125.Game125;
 import lazuria.mods.bridge125.translate.ModTranslation;
-import lazuria.mods.bridge125.translate.RemovalOverrides;
+import lazuria.mods.bridge125.translate.BlockEntityOverrides;
 import lazuria.mods.bridge125.translate.SubtypeOverrides;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
@@ -92,17 +93,19 @@ public final class Era125ItemTests {
     }
 
     /**
-     * A 1.2.5 block that leaves its block entity out of {@code onBlockRemoval} (IC2's machines) still loses it: its
-     * override is followed by {@code Blocks.replaced}, and so is Beta's own {@code Block.onRemoved}.
+     * A 1.2.5 block that leaves its block entity to Forge's chunk in {@code onBlockAdded} and {@code onBlockRemoval}
+     * (IC2's machines) still gets and loses it: each is followed by the bridge's, and so are Beta's own.
      */
-    public static void testAReplacedBlocksEntityIsRemoved() throws Exception {
+    public static void testABlocksEntityComesAndGoesWithIt() throws Exception {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER | Opcodes.ACC_ABSTRACT, "GhostBlock", null, "agy", null);
-        MethodVisitor own = w.visitMethod(Opcodes.ACC_PUBLIC, "b_", "(Lxd;III)V", null, null);
-        own.visitCode();
-        own.visitInsn(Opcodes.RETURN);
-        own.visitMaxs(0, 0);
-        own.visitEnd();
+        for (String told : new String[] {"a", "b_"}) {
+            MethodVisitor own = w.visitMethod(Opcodes.ACC_PUBLIC, told, "(Lxd;III)V", null, null);
+            own.visitCode();
+            own.visitInsn(Opcodes.RETURN);
+            own.visitMaxs(0, 0);
+            own.visitEnd();
+        }
         w.visitEnd();
         SortedMap<String, byte[]> classes = new TreeMap<>();
         classes.put("GhostBlock.class", w.toByteArray());
@@ -111,20 +114,22 @@ public final class Era125ItemTests {
                 Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
                 Bridge125Tests.api("clientOfficial")::get, Game125.of(StandIn125.jar()));
         check(result.problems.isEmpty(), "the block translates: " + result.problems);
-        RemovalOverrides beta = new RemovalOverrides(Bridge125Tests.mappings("clientOfficial"));
+        BlockEntityOverrides beta = new BlockEntityOverrides(Bridge125Tests.mappings("clientOfficial"));
         String block = beta.targets().iterator().next();
         ClassNode[] nodes = {Bridge125Tests.fullNode(result.entries.get("GhostBlock.class")),
             Bridge125Tests.fullNode(beta.transform(block, Bridge125Tests.game("clientOfficial").get(block)))};
         for (ClassNode node : nodes) {
-            int told = 0;
+            Set<String> told = new java.util.TreeSet<>();
             for (MethodNode m : node.methods) {
                 new Analyzer<>(new BasicVerifier()).analyze(node.name, m);
                 for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
-                    told += insn instanceof org.objectweb.asm.tree.MethodInsnNode
-                            && ((org.objectweb.asm.tree.MethodInsnNode) insn).name.equals("replaced") ? 1 : 0;
+                    if (insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                            && ((org.objectweb.asm.tree.MethodInsnNode) insn).owner.endsWith("/BlockEntityKeeper")) {
+                        told.add(((org.objectweb.asm.tree.MethodInsnNode) insn).name);
+                    }
                 }
             }
-            check(told == 1, node.name + " removes its block entity once it was told: " + told);
+            check(told.toString().equals("[added, replaced]"), node.name + " keeps its block entity: " + told);
         }
     }
 

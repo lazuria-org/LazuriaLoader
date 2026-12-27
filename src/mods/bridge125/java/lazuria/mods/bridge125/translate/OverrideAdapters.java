@@ -145,7 +145,7 @@ public final class OverrideAdapters {
     static ClassVisitor wrap(Era125Names names, byte[] bytes, ClassVisitor next) {
         String self = new ClassReader(bytes).getClassName();
         ClassVisitor out = SubtypeOverrides.wrap(names, bytes, DamageOverrides.wrap(names, bytes,
-                RemovalOverrides.wrap(names, bytes, next)));
+                BlockEntityOverrides.wrap(names, bytes, next)));
         if (Era125Members.descends(names, self, Era125Members.MOB, 0) && RuntimeMembers.declares(bytes, "au", "()I", true)) {
             String parent = names.runtimeClass(new ClassReader(bytes).getSuperName());
             out = MobArmor.wrap(parent, names.runtime(new Era125Names.Member(U + "C_74425583", "m_38176589", "(I)V"),
