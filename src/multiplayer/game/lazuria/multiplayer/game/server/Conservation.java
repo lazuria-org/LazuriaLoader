@@ -52,10 +52,14 @@ public final class Conservation {
             PlayerEntity p = (PlayerEntity) o;
             add(out, seen, p.inventory);
             add(out, p.inventory.getCursorItem());
-            for (Object slot : p.menu.slots) {
-                Object inventory = Access.slot_inventory(slot);
-                if (inventory instanceof CraftingInventory) {
-                    add(out, seen, (Inventory) inventory);
+            // its own menu too while another is open: a pack's accessory slots keep what they hold there
+            for (net.minecraft.inventory.menu.InventoryMenu menu : new net.minecraft.inventory.menu.InventoryMenu[] {
+                p.menu, p.playerMenu}) {
+                for (Object slot : menu.slots) {
+                    Object inventory = Access.slot_inventory(slot);
+                    if (inventory instanceof CraftingInventory) {
+                        add(out, seen, (Inventory) inventory);
+                    }
                 }
             }
         }
