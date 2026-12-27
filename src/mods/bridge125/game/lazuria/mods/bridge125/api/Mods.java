@@ -16,6 +16,8 @@ import net.minecraft.item.Item;
  */
 public final class Mods {
     static final List<BaseMod> LOADED = new ArrayList<>();
+    /** Each loaded mod's owner in the registries. */
+    private static final java.util.Map<BaseMod, String> OWNERS = new java.util.IdentityHashMap<>();
     /** The mod classes constructed so far, each one right after its constructor ({@code ModLoader.isModLoaded}). */
     static final List<Class<?>> CONSTRUCTED = new ArrayList<>();
     /** The registry facade, and the owner of what the mod being loaded registers: the one place ids are assigned. */
@@ -72,6 +74,7 @@ public final class Mods {
             Item[] items = Item.BY_ID.clone();
             built.get(index).load();
             LOADED.add(built.get(index));
+            OWNERS.put(built.get(index), owner);
             recordAdded(blocks, items);
         }
     }
@@ -135,11 +138,18 @@ public final class Mods {
         System.setProperty(agreement, System.getProperty(agreement, "") + "ids " + number + " " + owner + "\n");
     }
 
-    /** {@code mod.post-init}: the mods' entity renderers, then {@code modsLoaded()} of each mod, in load order. */
+    /**
+     * {@code mod.post-init}: the mods' entity renderers, then {@code modsLoaded()} of each mod, in load order. What a
+     * mod adds there is recorded as what it adds as it loads: RedPower makes all its blocks and items then.
+     */
     public static void loaded() {
         Callbacks.renderers();
         for (BaseMod mod : LOADED) {
+            owner = OWNERS.get(mod);
+            Block[] blocks = Block.BY_ID.clone();
+            Item[] items = Item.BY_ID.clone();
             mod.modsLoaded();
+            recordAdded(blocks, items);
         }
     }
 
