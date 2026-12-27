@@ -27,6 +27,7 @@ mkdir -p local/game                        # copy minecraft-b1.7.3-client.jar an
 | write an adapter | [adapters.md](docs/reference/adapters.md) |
 | work on multiplayer | [host.md](docs/reference/host.md) and its [contract](docs/reference/host-contract.md) |
 | change the code | [The rules](docs/reference/rules.md) |
+| check that the game still plays as the original | [Compare with the original](docs/guides/compare-with-the-original.md) |
 | work on the 1.2.5 bridge | [bridge-125.md](docs/reference/bridge-125.md) |
 
 ## Where things are

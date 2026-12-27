@@ -2,6 +2,7 @@
 # lazuria fetch          downloads the pinned libraries
 # lazuria check          builds the loader into target/loader/dist and tests it
 # lazuria playtest       runs the specs in src/playtest/java on the built JARs
+# lazuria compare SIDE [CASE]  plays Worldline's cases on the original game and on it with the loader, client or server
 # lazuria rules [FILE]   checks the structure, or a commit with its message FILE (docs/reference/rules.md)
 # lazuria judge          tests the rules themselves
 # lazuria hooks          runs the rules before each commit
@@ -19,6 +20,17 @@ case $1 in
   playtest)
     command -v "${PLAYTEST:-playtest}" > /dev/null || { echo "set PLAYTEST to the runner, or put playtest on the PATH" >&2; exit 2; }
     exec "${PLAYTEST:-playtest}" test ;;
+  compare)
+    case $2 in client | server) ;; *) echo "lazuria compare client|server [CASE]" >&2; exit 2 ;; esac
+    line=${WORLDLINE:-../worldline3}
+    [ -x "$line/wl" ] || { echo "set WORLDLINE to a Worldline checkout; $line has no wl" >&2; exit 2; }
+    here=$PWD out=$PWD/target/compare/$(date -u +%Y%m%dT%H%M%S)-$2
+    mkdir -p target/compare
+    WL_LOADER=$(ls "$here"/target/loader/dist/lazuria-loader-b1.7.3-"$2"-*.jar)
+    WL_LOADER_HAZARDS=$here/src/playtest/resources/original/hazards.tsv
+    export WL_LOADER WL_LOADER_HAZARDS
+    cd "$line"
+    exec ./wl baseline "$2" --live "$out" "${JOBS:-2}" ${3:+"$3"} ;;
   rules)
     rules
     if [ -n "$2" ]; then exec target/rules commit . "$2"; else exec target/rules tree .; fi ;;

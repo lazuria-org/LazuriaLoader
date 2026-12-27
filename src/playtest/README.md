@@ -9,6 +9,7 @@ What a player gets, tested from outside the code. Tests of a class or an algorit
 | `probes/oracle125` | the driver that plays a case on the original Minecraft 1.2.5 |
 | `probes/fixtures` | the small mods those programs load |
 | `resources/oracle125` | the cases for the 1.2.5 driver |
+| `resources/original` | the reviewed list for the [comparison with the original game](../../docs/guides/compare-with-the-original.md) |
 | `rounds` | [one record for each round](rounds/README.md) of playing |
 
 ```sh
