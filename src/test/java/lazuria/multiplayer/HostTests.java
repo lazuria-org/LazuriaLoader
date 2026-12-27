@@ -731,7 +731,7 @@ public final class HostTests {
                 walk.add("stack " + ((org.objectweb.asm.tree.VarInsnNode) i).var);
             }
         }
-        check(walk.equals(java.util.Arrays.asList("hiddenItems", "stack 5", "like", "iterator")), "the walk: " + walk);
+        check(walk.equals(java.util.Arrays.asList("hiddenItems", "stack 5", "like", "iterator", "last")), "the walk: " + walk);
     }
 
     /** Rule {@code chunks.edge-ticks}: the random tick's block is asked of EdgeTicks, the game's call or the bridge's. */

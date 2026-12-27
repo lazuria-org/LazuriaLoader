@@ -16,7 +16,6 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.IincInsnNode;
 import org.objectweb.asm.tree.InsnList;
-import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -30,7 +29,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * never repeats: IC2 1.2.5's upgrade module (its icon is its base plus its damage, its name null past its few
  * kinds), which a mixed game holds with the same-mod rule choosing IC2 1.2.5, filled a guest's heap with millions of
  * stacks and stopped it as its first furnace screen opened. With several ecosystems this patch ends an item's count
- * past 32767, the highest damage a stack keeps in a save or a packet.
+ * at its last kind: where {@code HiddenStacks.last} finds its name the same, or none, for {@code HiddenStacks.SAME}
+ * damages on end, and past 32767, the highest damage a stack keeps in a save or a packet, at the latest.
  *
  * <p>For each of those stacks the mod also walks its whole list of hidden stacks. With three packs that held a guest's
  * first screen for over half a minute, and its host dropped it for its silence. The patch hands each walk only the hidden
@@ -41,7 +41,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 public final class HmiSubtypesPatch implements Adapter {
     private static final String UTILS = "hmi/Utils";
     private static final String HIDDEN_STACKS = "lazuria/mods/patches/hmi/HiddenStacks";
-    private static final int HIGHEST_DAMAGE = 32767;
+    private static final String STACK = "net/minecraft/unmapped/C_88708284";
 
     @Override
     public String id() {
@@ -63,19 +63,21 @@ public final class HmiSubtypesPatch implements Adapter {
         if (System.getProperty("lazuria.resolve.ids") == null) {
             return;
         }
+        HiddenStacks.stack = context.mappings().mapClass("intermediary", STACK).replace('/', '.');
+        HiddenStacks.name = context.mappings().mapMethod("intermediary", STACK, "m_27822537", "()Ljava/lang/String;");
         context.transforms().register("hmi-subtypes", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD,
                 Collections.singletonList(UTILS), (name, bytes) -> {
                     byte[] out = patch(bytes);
                     context.diagnostics().log(out == null ? Severity.WARNING : Severity.INFO, name + ": "
                             + (out == null ? "How Many Items' damage count not found; left as it is"
-                            : "How Many Items counts an item's damage values up to " + HIGHEST_DAMAGE));
+                            : "How Many Items counts an item's damage values up to its last kind"));
                     return out;
                 });
     }
 
     /**
      * The class with {@code itemList}'s inner count ({@code iinc damage 1}, then back) leaving for the next item
-     * (the label before the outer {@code iinc item 1}) once the damage passes {@value #HIGHEST_DAMAGE}; else null.
+     * (the label before the outer {@code iinc item 1}) once the damage passes the item's last kind; else null.
      */
     public static byte[] patch(byte[] bytes) {
         ClassNode node = new ClassNode();
@@ -105,7 +107,12 @@ public final class HmiSubtypesPatch implements Adapter {
             }
             InsnList bound = new InsnList();
             bound.add(new VarInsnNode(Opcodes.ILOAD, inner.var));
-            bound.add(new IntInsnNode(Opcodes.SIPUSH, HIGHEST_DAMAGE));
+            AbstractInsnNode outer = nextItem;
+            while (!(outer instanceof IincInsnNode)) {
+                outer = outer.getNext();
+            }
+            bound.add(new VarInsnNode(Opcodes.ILOAD, ((IincInsnNode) outer).var));
+            bound.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HIDDEN_STACKS, "last", "(I)I", false));
             bound.add(new JumpInsnNode(Opcodes.IF_ICMPGT, nextItem));
             method.instructions.insert(inner, bound);
             narrowHiddenWalks(method);
