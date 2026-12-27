@@ -13,19 +13,19 @@ import org.objectweb.asm.Opcodes;
  * {@code toArray()} answers an {@code Object[]} and the cast throws. Only on Java 9 and later
  * ({@link #needed}): on Java 8 nothing changes.
  */
-final class ArrayCasts {
+public final class ArrayCasts {
     private static final String OWNERS = "java/util/List java/util/Collection java/util/ArrayList";
 
     private ArrayCasts() {
     }
 
     /** Whether this JVM answers {@code Object[]} for {@code Arrays.asList(...).toArray()}. */
-    static boolean needed() {
+    public static boolean needed() {
         return !System.getProperty("java.specification.version", "1.8").startsWith("1.");
     }
 
     /** The class with each such cast rewritten; null when it has none. */
-    static byte[] transform(byte[] bytes) {
+    public static byte[] transform(byte[] bytes) {
         if (!new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1).contains("toArray")) {
             return null;
         }

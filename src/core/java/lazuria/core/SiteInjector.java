@@ -65,6 +65,10 @@ final class SiteInjector {
             core.transformTable().view("core", Integer.MIN_VALUE).register("hooks", ClassTransform.Phase.HOOKS, 0,
                     ClassTransform.Scope.GAME, Collections.singleton(owner), (name, bytes) -> patch(bytes, ids));
         }
+        if (lazuria.core.mapping.ArrayCasts.needed()) { // any mod's: RedPower's marble for 1.2.5 is written so too
+            core.transformTable().view("core", Integer.MIN_VALUE).register("array-casts", ClassTransform.Phase.PATCH, 0,
+                    ClassTransform.Scope.MOD, null, (name, bytes) -> lazuria.core.mapping.ArrayCasts.transform(bytes));
+        }
         core.bus().onLate(id -> {
             if (!injected.contains(id) && isSite(id)) {
                 core.severe("event.late", id, "a listener was added after the seal; the site is not injected");
