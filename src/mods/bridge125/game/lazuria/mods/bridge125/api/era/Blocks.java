@@ -347,18 +347,36 @@ public final class Blocks {
         }
     }
 
+    /** The class that declares a block class's own {@code onRemoved}, by its internal name. */
+    private static final java.util.Map<Class<?>, String> REMOVES = new java.util.concurrent.ConcurrentHashMap<>();
+
     /**
-     * A chunk replacing a block tells it: Beta's {@code onRemoved}, which removes the block entity unless the block
-     * overrides it. Forge's chunk then removes the block entity itself, so an override that leaves it out (every IC2
-     * machine and cable) lost its block entity in 1.2.5; on Beta it stayed behind unseen, and a burnt cable went on
-     * carrying energy.
+     * A block told it was replaced ({@code RemovalOverrides}), at the end of the {@code onRemoved} of {@code owner}:
+     * once the block's own is done (its {@code super} calls end here first), its block entity goes, as Forge's chunk
+     * removes it. An override that leaves that out (every IC2 machine and cable) kept its block entity on Beta,
+     * unseen: a burnt cable went on carrying energy.
      */
-    public static void chunkRemoved(Block block, World world, int x, int y, int z) {
-        block.onRemoved(world, x, y, z);
-        if (hasTileEntity(block, world.getBlockMetadata(x, y, z)) && CodeSources.translated(block.getClass())
-                && world.getChunkAt(x >> 4, z >> 4).blockEntities.containsKey(
-                        new net.minecraft.util.math.BlockPos(x & 15, y, z & 15))) {
+    public static void replaced(Block block, World world, int x, int y, int z, String owner, String name) {
+        if (!hasTileEntity(block, world.getBlockMetadata(x, y, z))
+                || !REMOVES.computeIfAbsent(block.getClass(), type -> declaring(type, name)).equals(owner)
+                || !CodeSources.translated(block.getClass())) {
+            return;
+        }
+        if (world.getChunkAt(x >> 4, z >> 4).blockEntities.containsKey(
+                new net.minecraft.util.math.BlockPos(x & 15, y, z & 15))) {
             world.removeBlockEntity(x, y, z);
         }
+    }
+
+    private static String declaring(Class<?> type, String name) {
+        for (Class<?> at = type; at != null; at = at.getSuperclass()) {
+            try {
+                at.getDeclaredMethod(name, World.class, int.class, int.class, int.class);
+                return at.getName().replace('.', '/');
+            } catch (NoSuchMethodException none) {
+                // a parent declares it
+            }
+        }
+        return "";
     }
 }

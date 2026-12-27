@@ -7,6 +7,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import lazuria.mods.bridge125.jar125.Game125;
 import lazuria.mods.bridge125.translate.ModTranslation;
+import lazuria.mods.bridge125.translate.RemovalOverrides;
 import lazuria.mods.bridge125.translate.SubtypeOverrides;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
@@ -88,6 +89,43 @@ public final class Era125ItemTests {
         NullPointerException none = new NullPointerException();
         check(asIndex.invoke(null, "track", none) == none, "a null-pointer error stays one");
         check(guarded == 2, "the sprite and the name are guarded: " + guarded);
+    }
+
+    /**
+     * A 1.2.5 block that leaves its block entity out of {@code onBlockRemoval} (IC2's machines) still loses it: its
+     * override is followed by {@code Blocks.replaced}, and so is Beta's own {@code Block.onRemoved}.
+     */
+    public static void testAReplacedBlocksEntityIsRemoved() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER | Opcodes.ACC_ABSTRACT, "GhostBlock", null, "agy", null);
+        MethodVisitor own = w.visitMethod(Opcodes.ACC_PUBLIC, "b_", "(Lxd;III)V", null, null);
+        own.visitCode();
+        own.visitInsn(Opcodes.RETURN);
+        own.visitMaxs(0, 0);
+        own.visitEnd();
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("GhostBlock.class", w.toByteArray());
+        ModTranslation.Result result = ModTranslation.translate(classes, Collections.emptyMap(),
+                Collections.singletonList("GhostBlock"), Bridge125Tests.tiny(), "clientOfficial",
+                Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get, Game125.of(StandIn125.jar()));
+        check(result.problems.isEmpty(), "the block translates: " + result.problems);
+        RemovalOverrides beta = new RemovalOverrides(Bridge125Tests.mappings("clientOfficial"));
+        String block = beta.targets().iterator().next();
+        ClassNode[] nodes = {Bridge125Tests.fullNode(result.entries.get("GhostBlock.class")),
+            Bridge125Tests.fullNode(beta.transform(block, Bridge125Tests.game("clientOfficial").get(block)))};
+        for (ClassNode node : nodes) {
+            int told = 0;
+            for (MethodNode m : node.methods) {
+                new Analyzer<>(new BasicVerifier()).analyze(node.name, m);
+                for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+                    told += insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                            && ((org.objectweb.asm.tree.MethodInsnNode) insn).name.equals("replaced") ? 1 : 0;
+                }
+            }
+            check(told == 1, node.name + " removes its block entity once it was told: " + told);
+        }
     }
 
     /**
