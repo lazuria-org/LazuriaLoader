@@ -96,18 +96,41 @@ public final class WideIdsTests {
         }
     }
 
+    /** Rule {@code wide-ids.raw-reads}: a machine whose low byte is a leaves block's is not ticked as leaves. */
+    public static void testTheGamesOwnReadsOfAChunkTakeTheHighByte() throws Exception {
+        Map<String, byte[]> jar = Jars.read(Paths.get(RunTests.inputs[1]));
+        int[] reads = {4, 1}; // by owner's name: the chunk, the world
+        int i = 0;
+        for (Map.Entry<String, String[][]> owner : WideIdsAdapter.RAW_READS.entrySet()) {
+            java.util.Set<String> methods = new java.util.HashSet<>();
+            for (String[] method : owner.getValue()) {
+                methods.add(method[0] + method[1]);
+            }
+            byte[] out = NumberTransforms.reads(jar.get(owner.getKey() + ".class"), Access.chunk_blocks_ref[0],
+                    Access.chunk_blocks_ref[1], methods);
+            called(out, WideTransforms.STORAGE, reads[i++]);
+        }
+        byte[] low = new byte[4];
+        low[2] = (byte) 248;
+        check(WideStorage.at(low, 2, new Object()) == 248, "a chunk with no high bytes reads as the game does");
+    }
+
     private static void rewritten(byte[] out, int calls) throws Exception {
+        called(out, "lazuria/mods/wideids/WideNumbers", calls);
+    }
+
+    private static void called(byte[] out, String owner, int calls) throws Exception {
         ClassNode node = new ClassNode();
         new ClassReader(out).accept(node, 0);
         int found = 0;
         for (MethodNode method : node.methods) {
             for (AbstractInsnNode insn : method.instructions) {
                 found += insn instanceof org.objectweb.asm.tree.MethodInsnNode && ((org.objectweb.asm.tree.MethodInsnNode) insn)
-                        .owner.equals("lazuria/mods/wideids/WideNumbers") ? 1 : 0;
+                        .owner.equals(owner) ? 1 : 0;
             }
             new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name, method);
         }
-        check(found == calls, node.name + " calls WideNumbers " + found + " times, not " + calls);
+        check(found == calls, node.name + " calls " + owner + " " + found + " times, not " + calls);
     }
 
     public static void testChunkKeepsTheGameNamesAndVerifies() throws Exception {

@@ -3,11 +3,13 @@ package lazuria.mods.wideids;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 /** Puts {@link WideNumbers} where the client's classes count or carry a block by one byte. */
 final class NumberTransforms {
@@ -76,6 +78,31 @@ final class NumberTransforms {
         });
     }
 
+    /**
+     * A chunk's bytes read for a block ({@code chunk.blocks[index] & 255}): the read becomes {@link WideStorage#at}, which
+     * adds the high byte. In the world's random tick, and in the chunk's own heights ({@code methods}).
+     */
+    static byte[] reads(byte[] bytes, String chunk, String blocks, java.util.Set<String> methods) {
+        return rewrite(bytes, (code, insn) -> {
+            AbstractInsnNode mask = insn.getNext();
+            if (insn.getOpcode() != Opcodes.BALOAD || !pushes(mask, 255) || mask.getNext().getOpcode() != Opcodes.IAND) {
+                return false;
+            }
+            AbstractInsnNode field = insn;
+            while (field != null && !(field.getOpcode() == Opcodes.GETFIELD && ((FieldInsnNode) field).desc.equals("[B"))) {
+                field = field.getPrevious();
+            }
+            if (field == null || !((FieldInsnNode) field).owner.equals(chunk) || !((FieldInsnNode) field).name.equals(blocks)
+                    || field.getPrevious().getOpcode() != Opcodes.ALOAD) {
+                return false;
+            }
+            code.remove(mask.getNext());
+            code.set(mask, new MethodInsnNode(Opcodes.INVOKESTATIC, WideTransforms.STORAGE, "at", "([BILjava/lang/Object;)I", false));
+            code.set(insn, new VarInsnNode(Opcodes.ALOAD, ((VarInsnNode) field.getPrevious()).var)); // the chunk they are of
+            return true;
+        }, method -> methods.contains(method.name + method.desc));
+    }
+
     private interface Site {
         /** Rewrites the site {@code insn} starts, or answers false when it is none. */
         boolean at(InsnList code, AbstractInsnNode insn);
@@ -90,9 +117,11 @@ final class NumberTransforms {
         ClassNode node = WideTransforms.read(bytes);
         int changed = 0;
         for (MethodNode method : node.methods) {
+            int before = changed;
             for (AbstractInsnNode insn : methods.test(method) ? method.instructions.toArray() : new AbstractInsnNode[0]) {
                 changed += insn.getPrevious() != null && insn.getNext() != null && site.at(method.instructions, insn) ? 1 : 0;
             }
+            method.maxStack += changed > before ? 1 : 0; // the chunk beside its bytes
         }
         return changed == 0 ? null : WideTransforms.write(node);
     }

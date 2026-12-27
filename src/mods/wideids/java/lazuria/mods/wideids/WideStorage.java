@@ -66,6 +66,12 @@ public final class WideStorage {
         return id > 0 && id < blocks.length && blocks[id] != null;
     }
 
+    /** The full id at an index of a chunk's bytes, where the game reads them itself (its random tick, its heights). */
+    public static int at(byte[] low, int index, Object chunk) {
+        byte[] high = chunk instanceof WideChunk ? ((WideChunk) chunk).lazuria$wide() : null;
+        return high == null ? low[index] & 255 : (high[index] & 255) << 8 | low[index] & 255;
+    }
+
     public static boolean set(WideChunk chunk, int x, int y, int z, int id, int metadata) {
         int full = fullId(chunk, x, y, z, id);
         return !dropped(chunk, x, y, z, full) && (!own || prepare(chunk, x, y, z, full, metadata))

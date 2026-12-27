@@ -37,6 +37,15 @@ public final class WideIdsAdapter implements Adapter {
             "net/minecraft/unmapped/C_35412243", "net/minecraft/unmapped/C_34859172",
             "net/minecraft/unmapped/C_96556091", "net/minecraft/unmapped/C_53504297");
 
+    /** Where the game reads a chunk's bytes for a block itself: the world's random tick, and the chunk's heights. */
+    static final java.util.Map<String, String[][]> RAW_READS = new TreeMap<>();
+
+    static {
+        RAW_READS.put("net/minecraft/unmapped/C_64041439", new String[][] {{"m_82871853", "()V"}});
+        RAW_READS.put("net/minecraft/unmapped/C_14917579", new String[][] {{"m_71750474", "()V"}, {"m_55482979", "()V"},
+            {"m_05909487", "(III)V"}});
+    }
+
     @Override
     public String id() {
         return "wide-ids";
@@ -121,6 +130,17 @@ public final class WideIdsAdapter implements Adapter {
             UnaryOperator<byte[]> rewrite = rewrites.get(i);
             context.transforms().register("numbers-" + i, ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                     Collections.singleton(m.mapClass("intermediary", owners[i])), (name, bytes) -> rewrite.apply(bytes));
+        }
+        String chunk = m.mapClass("intermediary", Access.chunk_blocks_ref[0]);
+        String blocks = m.mapField("intermediary", Access.chunk_blocks_ref[0], Access.chunk_blocks_ref[1], Access.chunk_blocks_ref[2]);
+        for (String owner : RAW_READS.keySet()) {
+            Set<String> methods = new HashSet<>();
+            for (String[] method : RAW_READS.get(owner)) {
+                methods.add(m.mapMethod("intermediary", owner, method[0], method[1]) + method[1]);
+            }
+            context.transforms().register("reads-" + owner, ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                    Collections.singleton(m.mapClass("intermediary", owner)),
+                    (name, bytes) -> NumberTransforms.reads(bytes, chunk, blocks, methods));
         }
         Set<String> items = new HashSet<>();
         for (String owner : ITEMS_AS_BLOCKS) {

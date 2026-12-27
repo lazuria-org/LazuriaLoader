@@ -262,6 +262,9 @@ wide-ids.one-byte-places	caller	src/mods/wideids/java/lazuria/mods/wideids/Numbe
 wide-ids.one-byte-places	method	brokenBlock
 wide-ids.replaced	file	src/mods/wideids/java/lazuria/mods/wideids/WideStorage.java
 wide-ids.replaced	method	setPlain
+wide-ids.raw-reads	file	src/mods/wideids/java/lazuria/mods/wideids/WideStorage.java
+wide-ids.raw-reads	caller	src/mods/wideids/java/lazuria/mods/wideids/NumberTransforms.java
+wide-ids.raw-reads	pattern	(high[index] & 255) << 8 | low[index] & 255
 chunks.pacing	file	src/multiplayer/java/lazuria/multiplayer/rules/ChunkPacing.java
 chunks.pacing	caller	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkView.java
 chunks.pacing	pattern	MAX_IN_FLIGHT
