@@ -21,7 +21,7 @@ changes no binder.
 
 **The classic indices past the game's 256 get atlas sprites of their own
 numbers.** InfSprites makes ModLoader's index tables longer than the game's 256
-sprites of each image, and MangoPack's mods take indices from there (terrain to
+sprites of each image, and a classic pack's mods take indices from there (terrain to
 396, items to 466: 226 binders, and the blocks and items that show them).
 StationAPI numbers the sprites its mods add from 256 too, each time it builds
 its atlases, so a classic index past 255 named some StationAPI mod's sprite.
@@ -94,7 +94,7 @@ the texture pack serves it as before (`ResourceNames`).
 
 Two packs' mods add buttons to one screen without knowing of each other. The
 resolver leaves their layouts alone but on two screens. The first is the one that
-makes a world. MangoPack's world settings move "Create New World" and "Cancel" to the
+makes a world. A classic pack's world settings move "Create New World" and "Cancel" to the
 bottom edge, Hardcore puts its button where that is free on the game's layout,
 and on a window of 480 pixels the second lies over the first two. The game hands
 a click to each button under it, so the world started, Hardcore's action then
@@ -104,7 +104,7 @@ moves beside another one, as half a row when a whole one has no room
 (`CoveredButtons`, rule `screens.new-world-buttons`).
 
 The second is the pause menu in a world of one's own. BetaLAN halves "Options"
-for its "Open to LAN", a whole row on the game's layout; MangoPack's photo mode
+for its "Open to LAN", a whole row on the game's layout; a classic pack's photo mode
 has "Options" on half a row already, and neither text fitted its quarter.
 "Options" gets its half back and "Open to LAN" a row under the last one (rule
 `screens.halved-button`).
@@ -118,7 +118,7 @@ list's inventory tab closes the list, and Aether's inventory comes as before.
 ## Sounds
 
 The game fetches its sounds from an index that is gone, then registers each
-name. MangoPack's copy of the download thread fetches nothing and registers what
+name. A classic pack's copy of the download thread fetches nothing and registers what
 the index names; alone it finds no index and takes the files on disk. A mod of a
 StationAPI pack answers for the index, so beside it the copy registered names
 without files (`random.explode`), and the game's sound library never comes back

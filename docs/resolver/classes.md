@@ -18,12 +18,12 @@ transforms and mixed into by StationAPI. The order is fixed:
 **The jar-mod's copy owns the code it rewrote.** With several ecosystems, an
 injection of a Fabric mod's mixin into a class a jar-mod replaced is applied as
 optional: an injection point the jar-mod's code no longer has (a call, a
-constant, a string MangoPack's copy changed) leaves the copy's code as it is,
+constant, a string a classic pack's copy changed) leaves the copy's code as it is,
 and a required one that injected nothing is named on the log
 (`classes.jar-mod-code <class>: <mixin>.<handler> found no injection point`;
-`JarModInjections`). The mixin's other targets keep their requirements. In the
-full combo 62 injections are named so, among them Translated Legacy's pause
-menu strings and Better Than Wolves' cake (MangoPack's own Better Than Wolves
+`JarModInjections`). The mixin's other targets keep their requirements. In a
+mix of the three ecosystems 62 injections are named so, among them Translated Legacy's pause
+menu strings and Better Than Wolves' cake (a classic pack's own Better Than Wolves
 rewrote the cake).
 
 **A mixin that took a code site first keeps it.** JarModAgent's transforms run
@@ -61,7 +61,7 @@ copy is (above).
 Both rules hold in any launch, one ecosystem too, and act only where Mixin
 would end the game's start: a launch that starts without them applies the same
 injections with them, and only gains the named lines of redirects that lost a
-call (Pitstop alone: FOV Slider's FOV read, which RetroSprint redirects first
+call (StationAPI pack alone: FOV Slider's FOV read, which RetroSprint redirects first
 and which FOV Slider leaves optional).
 
 **A mixin's own state is made before the jar-mod's constructor body.** With
@@ -70,7 +70,7 @@ at a constructor's tail whose only work is putting new objects, made with no
 arguments, in fields its mixin added runs right after the super constructor
 (`MixinStateFirst`, rule `classes.mixin-state-first`). The jar-mod's copy owns
 the constructor's body, and that body can reach the mod's other handlers
-before the tail: MangoPack's World makes its spawn area inside its
+before the tail: a classic pack's World makes its spawn area inside its
 constructor, a TelsTerrain spring flowing there drops an item, and Good
 Clumps' entity handler gave it to an item tracker its tail had not made yet
 ("itemTracker is null"). A handler that reads anything, takes an argument or
@@ -105,7 +105,7 @@ gets a body that answers an empty list, set or map, zero or null
 subclass that lacks it`). The subclasses that have the method keep theirs.
 
 **The achievements screen belongs to a jar-mod copy that keeps its own
-pages.** MangoPack's achievements screen pages through Shockah's page list
+pages.** A classic pack's achievements screen pages through Shockah's page list
 (`ACPage`, `SAPI.acPageNext`), and StationAPI's achievements screen mixin
 adds a second page list to the same screen: its own previous and next
 buttons and title, and hooks in the screen's drawing that look for the game's
@@ -118,14 +118,14 @@ achievements screen`; `AchievementsOwner`), and the first time the screen is
 made, each StationAPI page but the game's own becomes a page of the copy's list
 with its title and achievements (`AchievementPages`, rule
 `classes.achievements-pages`): Tropicraft's, Fishin' Food Tweaks' and What Are
-You Scoring's pages are pages of MangoPack's screen. StationAPI's per-page
+You Scoring's pages are pages of a classic pack's screen. StationAPI's per-page
 background is not drawn there; the copy draws its own. Other mixins into the
 screen, a copy without its own pages and a single-ecosystem launch are
 unchanged.
 
 **A class name belongs to the classic mod that has it; a 1.2.5 archive that
 has the same name moves to its own namespace.** One class loader holds one
-class per name. A 1.2.5 build of a mod MangoPack also ships (BuildCraft,
+class per name. A 1.2.5 build of a mod a classic pack also ships (BuildCraft,
 RedPower, IC2) is the same mod and does not load at all ("The same mod",
 above); the namespace is for a 1.2.5 archive of another mod whose class names
 a classic archive also has. When a classic archive (a jar-mod or a Beta ModLoader mod) has a class
@@ -151,7 +151,7 @@ which the same-mod rule never runs beside it and which keeps its files in
 `era125/` beside its namesake (`mods.copy-files`). Forestry, Thaumcraft, Railcraft
 and Extra Bees move for the BuildCraft API classes they carry, and Forestry
 finds Extra Bees by scanning the game's `mods/` (before, a moved class got
-`era125/` in the game's folder, and the combo's Forestry scanned an empty
+`era125/` in the game's folder, and the mix's Forestry scanned an empty
 `era125/mods`: Extra Bees never started). The copy of a mod another
 ecosystem also has keeps its files in `era125/` by its own rule, not by the
 move (`mods.copy-files`, "The same mod"); the resolver reads the Forge
@@ -184,7 +184,7 @@ then names each local by its slot (`var3`), as in the game's method, where a
 mod's mixin looks for that name (Entity Render Distance; `ClassShape`).
 Forge's tessellator keeps its growing buffer's size in `rawBufferSize`, which
 takes the game's size field name so StationAPI grows the buffer Forge grows;
-MangoPack's copies (with the shaders mod's changes) also keep a static native
+a classic pack's copies (with the shaders mod's changes) also keep a static native
 size under that game name, which gives the name up (`ForgeTessellator`).
 Without it StationAPI kept growing the static size while Forge shrank the
 buffer, and a guest's chunk drawing wrote past it.

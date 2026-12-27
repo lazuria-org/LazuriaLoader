@@ -115,7 +115,7 @@ crash later.** At registration:
   `modloader:<kind>_<id>`. A classic block numbered 256 or above (a jar-mod that
   widens block ids) that the plan does not reserve is logged as `ids.unreserved`:
   StationAPI numbered nothing there this start, but nothing yet keeps a world
-  StationAPI saved earlier from numbering one of its blocks there (MangoPack's
+  StationAPI saved earlier from numbering one of its blocks there (a classic pack's
   fixed-config blocks 850-858 and 31200-31202 are such on a first launch; the
   last launch's record reserves them from the next). A classic entry asking for
   a number a StationAPI name holds: conflict. A second classic entry on a number
@@ -176,10 +176,10 @@ crash later.** At registration:
   `ids.era125-fixed`). **A 1.2.5 game block or item never lands on another
   ecosystem's.** The bridge builds the 1.2.5-only blocks and items a mod
   reads (`Block.VINE`, `Item.BLAZE_ROD`) at 1.2.5's numbers, after the
-  classic mods registered; MangoPack's ID Resolver hands a game-package class
+  classic mods registered; a classic pack's ID Resolver hands a game-package class
   its asked number, so the 1.2.5 cauldron, vines and stone bricks took the
   places of IC2's machines, RedPower's lamps, Equivalent Exchange's dark
-  matter and Better Than Wolves' items (48 entries in the combo with
+  matter and Better Than Wolves' items (48 entries in the mix with
   Thaumcraft, Forestry and Railcraft): a world's IC2 machines read as
   cauldrons. With several ecosystems the bridge copies the tables before each
   such block or item is built; one built over another mod's gives the number
@@ -200,7 +200,7 @@ crash later.** At registration:
 - Block render types are numbers too: Beta's ModLoader and the 1.2.5 bridge
   both count them from 1000. With Beta's ModLoader in the game the bridge
   takes its types from Beta's counter (`Models`, rule `models.one-counter`);
-  before, EnderStorage's ender chest took MangoPack's zipline's type, and
+  before, EnderStorage's ender chest took a classic pack's zipline's type, and
   drawing it stopped the client.
 
 The record is `resolver-ids.txt` in the game folder (`<kind> <id> <owner>`).
@@ -222,7 +222,7 @@ a rejoining guest saw its Microblocks items as other items, another set on each
 join, while the host kept and saved the right ones. **Stacks read from the host
 keep the host's numbers**: the stacks of packets read but not handled yet keep
 the numbers they were read with (`EarlyStacks`, rule
-`ids.host-numbered-stacks`). On a Pitstop Pack host with
+`ids.host-numbered-stacks`). On a StationAPI pack host with
 Microblocks, NyaLib and BuildCraft, a guest renumbers 1550 entries and joins.
 The lines leave out StationAPI's stats named `modloader:`: such a stat
 belongs to a StationAPI item and is named by the item's number, which the two

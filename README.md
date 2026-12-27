@@ -8,8 +8,7 @@ Part of the [Lazuria](https://lazuria.org) ecosystem.
 
 ## Build and test
 
-You need a JDK 21, a Java 8 for MangoPack on its own, and your own official Beta 1.7.3 JARs. No Mojang or mod file is
-in this repository.
+You need a JDK 21 and your own official Beta 1.7.3 JARs. No Mojang or mod file is in this repository.
 
 ```sh
 mkdir -p local/game                        # copy minecraft-b1.7.3-client.jar and minecraft-b1.7.3-server.jar here
@@ -23,7 +22,7 @@ mkdir -p local/game                        # copy minecraft-b1.7.3-client.jar an
 | You want to | Read |
 | --- | --- |
 | see how the ecosystems share one game | [Several mod ecosystems in one game](docs/concepts/mod-ecosystems.md) |
-| host MangoPack, Pitstop and 1.2.5 mods together | [Host several mod packs](docs/guides/host-several-mod-ecosystems.md) |
+| host a world with mods of several ecosystems | [Host a modded world](docs/guides/host-a-modded-world.md) |
 | install the loader | [install.md](docs/guides/install.md) |
 | write an adapter | [adapters.md](docs/reference/adapters.md) |
 | work on multiplayer | [host.md](docs/reference/host.md) and its [contract](docs/reference/host-contract.md) |

@@ -32,16 +32,15 @@ gives a screen the buttons of other mods (`ModLoaderEarly`, rule
 
 ## Java version
 
-The full Pitstop Pack needs Java 21: fourteen of its mods are built for it
-(Accessory API, RetroAuth, the Good mods) and Fabric refuses to start them on
-an older Java. MangoPack's mods find the game through the game thread's task,
+Some StationAPI mods are built for Java 21 (Accessory API, RetroAuth, the Good
+mods) and Fabric refuses to start them on an older Java. Classic mods find the game through the game thread's task,
 `Thread.target`, which Java 19 dropped (ModLoader's and OverrideAPI's
 `getMinecraftInstance`), and search the field lists of `Thread` and `Field`
 by name (OverrideAPI, BetaTweaks). For code written against the official names
 (jar-mods, ModLoader mods), a lookup of `Thread.target` the JDK lacks gets a
 stand-in whose read gives the thread's task, and the field lists of `Thread`
 and `Field` hold the stand-ins too (`ThreadTargets`, `FinalFields`). On a Java
-that still has the fields nothing is redirected, so MangoPack alone on Java 8
+that still has the fields nothing is redirected, so a classic pack alone on Java 8
 is unchanged. The launch opens `java.lang` to the loader, as it does for
 jar-mods already.
 
@@ -56,7 +55,7 @@ loader's archives nest MixinExtras 0.5.5 (`build/deps.properties`), which
 reads `at` as a list, and Fabric runs the newest copy of a nested mod, so 0.5.5
 replaces 0.5.4 in each launch the loader is in. The two archives differ in
 that one class, the version class and `fabric.mod.json`, so a launch whose
-mods hold no array `at` (MangoPack, the 1.2.5 mods) runs the same
+mods hold no array `at` (classic mods, the 1.2.5 mods) runs the same
 injections as before. Moving to a later Fabric Loader is not needed for it.
 
 ## Mods that need a window
@@ -68,10 +67,9 @@ its own LWJGL 3, Starac ships its own `Display` over LWJGL 3) cannot run
 there, and it changes nothing the host owns: it registers no block, item,
 entity or recipe and adds no packet. **A mod that needs a window is a client
 mod: the host leaves it out and a player's windowed client keeps it.** The
-loader cannot tell such a mod from its archive, so its pack marks it (the
-Pitstop Pack's `pack.toml` key `window`, from a `# window:` line in
-`mods.list`) and the pack's host start leaves it out. A guest that runs it
+loader cannot tell such a mod from its archive, so whoever makes the host's
+folder leaves it out. A guest that runs it
 joins the host: the id tables and the plan lines a guest compares
 (`ids.same-tables`, `ids.same-plan`) name no archive by file, and such a mod
-adds no entry to them. The pack's headless test guest has no window either,
-so it runs the host's mods.
+adds no entry to them. A headless test guest has no window either, so it runs
+the host's mods.

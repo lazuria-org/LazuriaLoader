@@ -3,7 +3,7 @@
 The lazuria-loader core finds mod archives, hands each one to the adapter that claims it, runs a
 class transform pipeline, and fires lifecycle and game events. An adapter teaches the core one
 mod ecosystem: ModLoader and ModLoaderMP, jar-mods, StationAPI through the bridge, 1.2.5 mods
-through the cross-era bridge.
+through the 1.2.5 bridge.
 
 The SPI is the package `lazuria.api` (`src/api/java`). It is compiled to Java 8 bytecode
 (`--release 8`), depends on the JDK only, and is the same on every host:
@@ -224,7 +224,7 @@ into it sees the members it really has.
 
 Launch setting: some jar-mods cast the game class loader to `URLClassLoader`. The launch entry
 sets `-Dfabric.loader.useCompatibilityClassLoader=true` for official names and whenever the game folder
-has a `jarmods.list` (MangoPack with StationAPI runs under intermediary names); started another way,
+has a `jarmods.list` (a classic pack with StationAPI runs under intermediary names); started another way,
 pass it to Knot, since Knot reads it before the loader boots.
 
 ## StationAPI (`stationapi-bridge`)
@@ -308,15 +308,15 @@ without an error, and is listed as `silent` when it applies fewer times than wit
 | Jar-mods (StationAPI 2.0.0-alpha.6.5, Stone Walls) | Failing before | Failing now |
 | --- | --- | --- |
 | ModLoader, ModLoaderMP, Forge 1.0.7 | 13 | 0 |
-| MangoPack's ModLoader, ModLoaderMP, Forge 1.0.6 | 13 | 0 |
-| MangoPack's full jar-mod list | 59 | 20 |
-| MangoPack's full jar-mod list, with 22 more Pitstop Pack mods | 36 | 20 |
+| ModLoader, ModLoaderMP, Forge 1.0.6 | 13 | 0 |
+| the full jar-mod list of a classic pack | 59 | 20 |
+| the same list, with 22 more StationAPI mods | 36 | 20 |
 
 The failures counted before and now include the `silent` ones.
 
 **Start.** A headless host with StationAPI, Stone Walls, ModLoaderMP, ModLoader and Forge 1.0.7
 starts and ticks a world: ModLoader starts before StationAPI freezes its registries, and the loader's
-`PATCH` transforms run after MixinExtras' late injectors (docs/resolver/README.md). MangoPack's other
+`PATCH` transforms run after MixinExtras' late injectors (docs/resolver/README.md). A classic pack's other
 jar-mods (Block ID Expansion, ForgeGLSL, PlayerAPI, a dimension API) still break 20 injectors: 11 fail
 outright and 9 apply fewer times. A windowed client and a server are not tested.
 

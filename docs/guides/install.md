@@ -19,7 +19,7 @@ Lazuria never redistributes Mojang game binaries. You must supply your own offic
 
 ### A combined mod pack (joining a host)
 
-To join a host that runs several mod packs together (MangoPack's jar-mods, StationAPI mods, 1.2.5 mods), pack the
+To join a host that runs mods of several ecosystems (jar-mods, StationAPI mods, 1.2.5 mods), pack the
 host's game folder, without its world, as an instance:
 
 ```sh
@@ -35,7 +35,7 @@ java -jar lazuria-loader-installer-0.1.0.jar prism --out friend.zip \
 
 The instance asks for Java 21 (Prism picks or downloads it; in MultiMC choose it under Edit, Settings, Java), keeps
 the Java options a combined pack needs in its settings, and runs on Legacy Fabric's LWJGL 2.9.4 build, whose natives
-load on Java 21 on Linux too. Its heap is 512 MB to 1.5 GB: a full-combo guest walking into new chunks keeps
+load on Java 21 on Linux too. Its heap is 512 MB to 1.5 GB: a guest with mods of all three ecosystems walking into new chunks keeps
 under 500 MB live. Players pass no options of their own. A pack with 1.2.5 mods also needs each player's
 own Minecraft 1.2.5 client JAR at `.minecraft/versions/1.2.5/1.2.5.jar` inside the instance.
 

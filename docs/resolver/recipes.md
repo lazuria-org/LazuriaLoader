@@ -97,9 +97,9 @@ smelting.conflict <item>:<metadata>: <owner> <output> | <owner> <output> -> <own
 
 The plan is the lookup's own order whenever one ecosystem's mods match: a
 launch with one ecosystem changes nothing, and none of these sites is patched
-without both ModLoader and StationAPI. In the full combo (the default Pitstop
-Pack, MangoPack, Iron Chests, EnderStorage, BuildCraft, IC2 and RedPower 1.2.5,
-the fourteen mods settled to their classic copies) no furnace input has
+without both ModLoader and StationAPI. In a mix of a StationAPI
+pack, a classic pack and five 1.2.5 mods (Iron Chests, EnderStorage, BuildCraft,
+IC2 and RedPower), the shared mods settled to their classic copies, no furnace input has
 recipes of two ecosystems: StationAPI's stack recipes there smelt items no
 other mod smelts (coal, redstone and lapis ore, glass), and the 1.2.5 mods
 with recipes by metadata (IC2's iron ingot into refined iron, Thaumcraft's

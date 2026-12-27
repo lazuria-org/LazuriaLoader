@@ -12,11 +12,11 @@ plan. Most overlaps it settles by fixed rules; one choice is yours.
 
 ## The three ecosystems
 
-| Ecosystem | Mods | Example pack | Name in `lazuria.toml` |
-| --- | --- | --- | --- |
-| Classic | jar-mods, ModLoader, ModLoaderMP and Forge 1.0.7 mods | MangoPack | `classic` |
-| StationAPI | StationAPI and Babric mods | Pitstop Pack | `stationapi` |
-| 1.2.5 | Minecraft 1.2.5 ModLoader and Forge mods, run through the 1.2.5 bridge | Cross Era Pack | `1.2.5` |
+| Ecosystem | Mods | Name in `lazuria.toml` |
+| --- | --- | --- |
+| Classic | jar-mods, ModLoader, ModLoaderMP and Forge 1.0.7 mods | `classic` |
+| StationAPI | StationAPI and Babric mods | `stationapi` |
+| 1.2.5 | Minecraft 1.2.5 ModLoader and Forge mods, run through the 1.2.5 bridge | `1.2.5` |
 
 The 1.2.5 bridge translates a 1.2.5 mod to Beta as the game starts, or stops the game and names what Beta lacks;
 [its page](../reference/bridge-125.md) lists what a 1.2.5 mod can and cannot do on Beta.
@@ -45,12 +45,11 @@ game folder (mods/, jarmods/, config/, saves/, lazuria.toml)
 
 Each launch writes the plan to two files in the game folder: `resolver-report.txt` for people and
 `resolver-plan.json` for tools. You can make the plan without starting the game; the
-[guide](../guides/host-several-mod-ecosystems.md#2-build-the-hosts-folder-and-check-the-plan) shows how.
+[guide](../guides/host-a-modded-world.md#2-check-the-plan) shows how.
 
 ## One mod, one copy
 
-MangoPack ships Beta builds of IC2, BuildCraft, RedPower, Iron Chests and the Aether, and the Pitstop and Cross Era
-packs carry their own builds of some of these. Two copies of one mod register the same blocks, items and recipes
+Some mods exist in several ecosystems: IC2, for example, has a Beta build and a 1.2.5 build. Two copies of one mod register the same blocks, items and recipes
 twice, so only one copy runs. The loader recognises a mod across ecosystems by its `mod_` class, its Fabric id or
 name, or a list of known renames.
 
@@ -85,13 +84,13 @@ mismatch never shows up later as a missing block.
 ## Limits
 
 - 1.2.5 mods run as their client builds, on a lazuria-loader host. Beta's own server does not load them.
-- A MangoPack world saved before StationAPI was installed keeps its blocks numbered above 255 in a form StationAPI
+- A classic world saved before StationAPI was installed keeps its blocks numbered above 255 in a form StationAPI
   does not read yet. Start a new world for the combined pack, or keep a backup.
 - 1.2.5 mods have known gaps on Beta (no potions, enchantments kept but not applied): see the
   [bridge's limits](../reference/bridge-125.md#known-limits).
 
 ## Related
 
-- [Host several mod packs on one server](../guides/host-several-mod-ecosystems.md)
+- [Host a modded world](../guides/host-a-modded-world.md)
 - [`lazuria.toml` keys for mods and ids](../reference/lazuria-toml.md)
 - [The resolver's design](../resolver/README.md), for contributors

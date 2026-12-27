@@ -5,10 +5,10 @@ oracle cases, a lockstep run. Each round has one record here, `<date>-<name>.tom
 rounds can be compared and a fix whose only guard is a live round names something a reader can open.
 
 ```sh
-./lazuria round combo-city-r5
+./lazuria round three-packs
 ```
 
-writes `src/playtest/rounds/<today>-combo-city-r5.toml` with the date, the current commit and whether the
+writes `src/playtest/rounds/<today>-three-packs.toml` with the date, the current commit and whether the
 tree was clean. Fill in the rest before you commit; `./lazuria rules` refuses a
 record with an empty or malformed field.
 

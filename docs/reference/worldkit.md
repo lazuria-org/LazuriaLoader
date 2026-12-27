@@ -68,7 +68,7 @@ A tag with no item found and an empty list read as `?`, never as an empty cell; 
 - `center` defaults to the world spawn. The builder moves the player to the centre and loads each
   chunk it touches through the world's chunk cache, so the square is not bound to the player's
   surroundings; every chunk of the square stays loaded until the world is saved, which bounds the
-  radius by the heap (Combo City's 300, on a 3 GB host with its mod packs, leaves the heap little
+  radius by the heap (300, on a 3 GB host with its mod packs, leaves the heap little
   room). A district that reaches past the radius is listed in `build.log`. `floor_lights: N` sets a glowstone
   in the floor every `N` blocks each way, so open ground between lots spawns no hostile mobs at night
   (6 keeps every floor block at light 9 or more). The base is a flat square of `radius` at `floor` (grass, dirt,
@@ -101,7 +101,7 @@ game block) gets no plot. A plot holds, from the street back:
   grid under glass, read as a crafting grid from the street, the result beside it; recipes go beside
   a single row of cases when they fit there. A dropped item is a live entity that mobs see through
   glass: items whose translation key is in `skip_displays` are never dropped, only kept in the chests
-  (Mango City: `item.SioChiuLe`, which Fossils' penned Mosasaurus chases from 120 blocks away while
+  (`item.SioChiuLe`, which Fossils' penned Mosasaurus chases from 120 blocks away while
   its mod prints a chat line every tick). b1.7.3 has no item frames, and a dropped item is removed
   6000 ticks after it was dropped (a saved one keeps at most 32768 more), so on a world that runs
   longer than that the items stay on show only with `worldkit.keep` (below); the chests and signs stay;

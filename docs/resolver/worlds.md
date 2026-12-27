@@ -2,7 +2,7 @@
 
 ## Dimensions
 
-A saved world names its dimension by a number. MangoPack's dimension API
+A saved world names its dimension by a number. A classic pack's dimension API
 (Shockah's `DimensionBase`, which its World copy asks for the provider) and
 StationAPI's dimension registry both answer "which provider has number n".
 The owner of each number decides:
@@ -32,7 +32,7 @@ through a method of its own, so StationAPI's redirect of that read never feeds
 
 Not built: StationAPI numbering its mods' dimensions around the classic ones
 (today a shared number is the conflict above), and travel. A portal of one
-API into the other's dimension, and Mango's respawn in a StationAPI dimension,
+API into the other's dimension, and the jar-mod's respawn in a StationAPI dimension,
 still ask only their own API.
 
 ## Guest worlds
@@ -70,16 +70,16 @@ packet. A server that is no loader host keeps StationAPI's answer.
 ## Block storage
 
 **One block store per world: with StationAPI installed, its flattened chunks
-hold every block id.** Classic wide ids (MangoPack's, up to 16 bits) are
+hold every block id.** Classic wide ids (a classic pack's, up to 16 bits) are
 reserved in StationAPI's numbering (above), so they live in the same store. A
 jar-mod's own wide-id read of a chunk (`MangoBlockIds.blockId(chunk, index)`:
-the chunk's byte plus Mango's `upperBlocks` byte) is put back to the game's
+the chunk's byte plus the jar-mod's `upperBlocks` byte) is put back to the game's
 read, `chunk.blocks[index] & 255`, where StationAPI's mixins redirect it to
-its store (`ChunkReads`). Mango's `upperBlocks` stays empty in such a world.
+its store (`ChunkReads`). The jar-mod's `upperBlocks` stays empty in such a world.
 
 A jar-mod chunk generator may fill a new chunk's own arrays instead of the
 array it made the chunk with (NetherCraft's Nether writes `chunk.blocks` and
-Mango's `chunk.upperBlocks`). StationAPI makes each new chunk a flattened one,
+the jar-mod's `chunk.upperBlocks`). StationAPI makes each new chunk a flattened one,
 which has neither array. The generator's reads of them get the array it made
 the chunk with, and a high byte array of the loader's; when the generator
 returns the chunk, its blocks go into StationAPI's store, a wide id by its full
@@ -98,15 +98,15 @@ is given up, with air the scan never ended and a new world never opened. The
 reads in classic mods' code check the height first (`ClassicDepth`);
 StationAPI's own mods keep its answer.
 
-Not built: carrying a MangoPack world saved without StationAPI into
-StationAPI's store. Its high bytes are under Mango's own chunk tag, which
+Not built: carrying a classic world saved without StationAPI into
+StationAPI's store. Its high bytes are under the jar-mod's own chunk tag, which
 StationAPI's conversion does not read.
 
 ## Classic animals
 
 **A classic mod's animal answers a player's click itself.** Better Than Modern
 redirects the player's click on any animal to its feeding, which never asks the
-animal's own answer. Its pack has the game's animals; MangoPack and the 1.2.5
+animal's own answer. Its pack has the game's animals; a classic pack and the 1.2.5
 mods bring animals a player rides, opens or feeds, and none of them answered:
 the travelling trunk of Thaumcraft stayed shut. Where the clicked animal's
 class, or a classic one it extends, has an answer of its own, the click goes to

@@ -1,9 +1,8 @@
 # The resolver
 
 One host can carry mods from three ecosystems at once: classic jar-mods and
-ModLoader, ModLoaderMP and Forge mods (MangoPack), StationAPI mods (Pitstop
-Pack) and 1.2.5 mods through `bridge-1.2.5` (Cross Era Pack). Each ecosystem
-assumes it owns the game: its own block and item ids, its own copy of a game
+ModLoader, ModLoaderMP and Forge mods, StationAPI mods and 1.2.5 mods through
+`bridge-1.2.5`. Each ecosystem assumes it owns the game: its own block and item ids, its own copy of a game
 class, its own answer to "how hard is this block". The resolver is the step
 that settles those claims before the game starts, and says how it settled each.
 
@@ -27,7 +26,7 @@ produces one plan. It answers eight questions:
 | The start's end | Where the game's start ends when a title screen runs the game | `StartEnd` |
 
 **A launch with one ecosystem gets the identity plan: nothing moves.** A host with
-no mods and MangoPack alone behave exactly as without the resolver.
+no mods and a classic pack alone behave exactly as without the resolver.
 
 ## Rule authority
 

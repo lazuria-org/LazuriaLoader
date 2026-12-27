@@ -16,7 +16,7 @@ refusal means.
 | What runs the mod? | The bridge's own `BaseMod`, `ModLoader` and part of Forge 1.2.5's API (below), not ModLoader or Forge themselves. |
 | What if something is missing? | The game stops before the first game class loads, with one finding per missing reference. |
 | Several 1.2.5 archives? | Each sees the others' classes (BuildCraft modules name BuildCraft core's), and translates only its own. A class several archives bring (the BuildCraft API Railcraft, Thaumcraft and Forestry carry) is the copy of the first archive by file name, as ModLoader 1.2.5 loads it; a member that copy lacks is not refused but fails when the call runs, as in 1.2.5 (Railcraft's `Orientations` has no `rotateLeft`, which BuildCraft's blueprints call). |
-| A Beta build of the same mod (MangoPack's BuildCraft, RedPower, IC2, Iron Chests)? | One copy runs, the one `[mods.prefer]` or the saved world settles (else the launch is refused, naming the line that settles it), and the other is not loaded (`mods.same-mod`, docs/resolver/README.md "The same mod"). A Beta mod of another mod with a class name a 1.2.5 archive has? The 1.2.5 archive's classes move under `era125/`, with the 1.2.5 archives sharing a package with it, and the 1.2.5 archives' references and class name strings follow (`classes.era125-namespace`). Beta's ModLoader never takes a 1.2.5 archive's class as a `mods/` copy of a jar-mod's. |
+| A Beta build of the same mod (BuildCraft, RedPower, IC2, Iron Chests)? | One copy runs, the one `[mods.prefer]` or the saved world settles (else the launch is refused, naming the line that settles it), and the other is not loaded (`mods.same-mod`, docs/resolver/README.md "The same mod"). A Beta mod of another mod with a class name a 1.2.5 archive has? The 1.2.5 archive's classes move under `era125/`, with the 1.2.5 archives sharing a package with it, and the 1.2.5 archives' references and class name strings follow (`classes.era125-namespace`). Beta's ModLoader never takes a 1.2.5 archive's class as a `mods/` copy of a jar-mod's. |
 | An integration with a mod that is not installed? | Left out, as Forge 1.2.5 never loads it: a class no `mod_*` class of the 1.2.5 archives names, directly or through classes it names, that names a class nothing has (`bridge125.library`), and each such class that names one left out (IC2's BuildCraft and CraftGuide modules, which IC2 loads by a name it builds and goes on without). The log lists them; a class asked for by name is not found. A class the mods name keeps its findings (`Optional125`) |
 | Adapter priority | 400, after `modloader` (200). |
 
@@ -119,7 +119,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | Forge's `TileEntity.canUpdate()` overridden by a mod TileEntity | its `updateEntity()` opens with that test, so Beta's tick loop skips it while it answers false, as Forge never ticks it |
 | `forge.MinecraftForgeClient`: `preloadTexture`, `bindTexture(file)`, `unbindTexture`, `checkMinecraftVersion` | as Forge 3.3.8.152; the version check accepts `Minecraft 1.2.5` |
 | `forge.MinecraftForgeClient.registerHighlightHandler`, `forge.IHighlightHandler` | asked once a frame before Beta draws the mining progress and outline of the block looked at, in registration order; the first that answers true draws instead of both (`RenderSites`) |
-| `forge.MinecraftForgeClient.getRenderPass`, `forge.IMultipassRender` | the pass of the chunk being compiled, -1 outside compiling; a multipass block is drawn in each pass its `canRenderInPass` accepts, any other block in its render layer (`Passes`). Where a jar-mod's Forge for Beta compiles the chunk (MangoPack), it asks its own interface, so `RenderSites` gives its question to the 1.2.5 block too: Thaumcraft's crucible and other apparatus drew in the second pass only, as nothing |
+| `forge.MinecraftForgeClient.getRenderPass`, `forge.IMultipassRender` | the pass of the chunk being compiled, -1 outside compiling; a multipass block is drawn in each pass its `canRenderInPass` accepts, any other block in its render layer (`Passes`). Where a jar-mod's Forge for Beta compiles the chunk, it asks its own interface, so `RenderSites` gives its question to the 1.2.5 block too: Thaumcraft's crucible and other apparatus drew in the second pass only, as nothing |
 | `forge.MinecraftForgeClient.registerItemRenderer`, `getItemRenderer`, `forge.IItemRenderer` | an item's renderer (`api/era/ItemModels`): Beta's dropped item, menu slot and held item drawing ask it first (below); `FIRST_PERSON_MAP` is never asked, Beta drawing only its own map item as one |
 | `forge.ForgeHooksClient`: `getTexture`, `overrideTexture` | the file a block, item or texture provider draws from, and binding it |
 | `forge.MessageManager`, `IConnectionHandler`, `IPacketHandler` | channels kept per connection, as Forge keeps them; the connection handlers hear of a guest's connection to its Lazuria host, and on the host of each guest's; a payload reaches the channel's handlers on its connection ([Multiplayer](#multiplayer)) |
@@ -190,7 +190,7 @@ Redirected game members (`Era125Members`):
 | 1.2.5's `Item.getItemDisplayName(stack)`, `addInformation(stack, lines)` | the item's override, else Beta's translated name; no line (`Tooltips`) |
 | 1.2.5's `Item.requiresMultipleRenderPasses()`, Forge's `Item.getRenderPasses(metadata)` | the item's override, else false; 2 passes for an item drawn in passes, else 1 (`Layers`) |
 | Forge's `Item.getIconIndex(stack, pass, player, using, useLeft)` | the item's override, else the stack's sprite (`Layers`); IC2's BuildCraft triggers ask it |
-| A mod item's override of `Item.getItemNameIS(stack)` or `getIconFromDamage(damage)` | the override, but a runtime error it throws other than a null-pointer or index error becomes an index error that keeps it (`SubtypeOverrides`, `Subtypes`): Beta's items fail a damage they have no subtype for that way, and How Many Items catches it as it walks each item's damages to list them. Railcraft's track threw a plain error for an unknown track (`Unknown Track Spec = 28`), which stopped any Combo City client the first time a menu opened |
+| A mod item's override of `Item.getItemNameIS(stack)` or `getIconFromDamage(damage)` | the override, but a runtime error it throws other than a null-pointer or index error becomes an index error that keeps it (`SubtypeOverrides`, `Subtypes`): Beta's items fail a damage they have no subtype for that way, and How Many Items catches it as it walks each item's damages to list them. Railcraft's track threw a plain error for an unknown track (`Unknown Track Spec = 28`), which stopped any client of a mixed host the first time a menu opened |
 | `TileEntity.updateContainingBlockInfo()`, `TileEntityChest.checkForAdjacentChests()` | nothing: Beta's block entities cache no block, and Beta's chest finds its neighbours as it is drawn |
 | `TileEntityChest.numUsingPlayers` read | 0: Beta counts no viewers, and in single player the player acting has no chest open. A write is refused |
 | `NetHandler.handleCustomPayload(packet)`, which a translated custom payload packet calls on receipt | stops the game: Beta has no custom payload packet, so none is received (payloads ride the host's side channel) |
@@ -211,7 +211,7 @@ Redirected game members (`Era125Members`):
 | `Block.idDropped(metadata, random, fortune)` called by a mod | Beta's `getDropItem(metadata, random)`; a `super` call gets the block's own id, 1.2.5's default; a fortune other than 0 stops the game |
 | `new ItemFood(id, heal, saturation, wolfFood)`, `new ItemSeeds(id, crop, soil)` | Beta's `(id, heal, wolfFood)` and `(id, crop)` constructors (`Ctors`): Beta has no saturation; seeds for a soil other than farmland keep their crop and soil, which Beta's seeds plant on (`PlacementSites`), as nether wart goes on soul sand the game |
 | `new ChunkPosition(vec)` | Beta's `(x, y, z)` constructor with the vector's coordinates rounded down |
-| `new EntityArrow(world, shooter, target, speed, spread)` (1.2.5's `EntityAIArrowAttack`: Thaumcraft's skeleton allies shoot with it) | Beta's `(world, shooter)` constructor, then the arrow is placed a block from the shooter's eyes toward the target and aimed as 1.2.5 aims it (`Ctors`, `Arrows.aimed`). The first ally shot stopped a Combo City host while the bridge refused it |
+| `new EntityArrow(world, shooter, target, speed, spread)` (1.2.5's `EntityAIArrowAttack`: Thaumcraft's skeleton allies shoot with it) | Beta's `(world, shooter)` constructor, then the arrow is placed a block from the shooter's eyes toward the target and aimed as 1.2.5 aims it (`Ctors`, `Arrows.aimed`). The first ally shot stopped a mixed host while the bridge refused it |
 | `new NBTTagDouble(name, value)` and the other NBT elements' `(name, value)` and `(name)` | Beta's `(value)` and `()` constructors, then the name is set on the element (`Ctors`, `Nbts`) |
 | Forge's `WorldProvider.getSaveFolder()` | none for the overworld, else `DIM<id>` (Beta keeps the nether in `DIM-1`) |
 | `Material` setters and `RenderBlocks.uvRotate*` fields public in 1.2.5 and private on Beta | the loader's accessors (`Materials`, `RenderFields`); any other Beta-private game member a translated class reaches is made public in its game class (`PrivateReach`, patch `era125-private-reach`); a direct call (`invokespecial`) of one is still refused (`bridge125.missing-member`, "private on Beta"), as no access opens it; before, each such member was refused, a call through the mod's own class (Thaumcraft's tainted creeper's fuse direction) slipped past that check and stopped the game, and a translated 1.2.5 game class (the creeper's swell task) stopped where it ran |
@@ -269,7 +269,7 @@ Redirected game members (`Era125Members`):
 | Forge's `EntityMinecart.getItemsDropped()` | the cart's item, then its contents for a chest cart (`Items.cartDrops`) |
 | Forge's `Block.isAirBlock(world, x, y, z)`, `isBlockNormalCube(world, x, y, z)` called by a mod | the block's override, else no block there; else Beta's solid test |
 | `Container.transferStackInSlot` merge override (`mergeItemStack` declared by a mod menu) | the menu's own, else 1.2.5's merge (`Menus.moveItem`) |
-| An enum constant a holder builds (`EnumStatus.NOT_SAFE`), a tool material Forge's `EnumHelper.addToolMaterial` adds | made through the JDK's reflection factory on Java 8, and on Java 9 and later (a combo host runs Java 21) through the enum's constructor as a method handle with the enum's private access, as the enum is not the holder's (`Vanilla.newEnum`); Thaumcraft's static start makes its thaumium material so |
+| An enum constant a holder builds (`EnumStatus.NOT_SAFE`), a tool material Forge's `EnumHelper.addToolMaterial` adds | made through the JDK's reflection factory on Java 8, and on Java 9 and later (a mixed host runs Java 21) through the enum's constructor as a method handle with the enum's private access, as the enum is not the holder's (`Vanilla.newEnum`); Thaumcraft's static start makes its thaumium material so |
 | `Item.setContainerItem(item)` | the item's container set through the loader's accessor (`Menus.containerItem`): 1.2.5 allows it on a stackable item, Beta's setter refuses that |
 | `Class.getProtectionDomain()` called by a mod class | the code source of the archive the player installed, not the loader's translated copy (`CodeSources`): Forestry reads its plugins out of its own archive and skips it when it scans the mods folder |
 | Forge's `ITextureProvider.getTextureFile()` on a block or item | Forge's blocks and items are texture providers and Beta's are not: the block's or item's file, as `getTextureFile()` answers (`Textures.provided`) |
@@ -480,20 +480,20 @@ the running game instead, because they depend on a value: a configured block id 
   does; Beta's own inventory size (27 for any cart) does not count for it.
   **A jar-mod's copy of the minecart takes the cart hooks too.** The end of the tick tells the minecart
   handlers the rail's place, which Beta's tick keeps in locals 1 to 3. A copy whose paths meet at its last
-  return with other values there (MangoPack's cart fix jumps there from its interpolating branch, which keeps
+  return with other values there (a classic pack's cart fix jumps there from its interpolating branch, which keeps
   doubles in those locals) passes three new locals instead, which copy each int locals 1 to 3 take and start as
   `CartEvents.UNSET`; a tick that read no place tells no handler. Before, the copy failed verification as the
-  first 1.2.5 mod touched the cart (Railcraft's ore handler, in the combo with MangoPack). Beta's own tick is
+  first 1.2.5 mod touched the cart (Railcraft's ore handler, with a classic pack). Beta's own tick is
   patched as before.
 - **1.2.5 game blocks beside other packs**: with several ecosystems, a 1.2.5-only block or item the bridge builds
   (`Block.VINE`, the cauldron, `Item.BLAZE_ROD`) on a number a classic or StationAPI mod holds moves to a free
   number, kept in `config/bridge-1.2.5.cfg`; the other mod keeps its own (rule `ids.era125-vanilla`, resolver/README.md
   "Ids"). Alone they keep 1.2.5's numbers.
 - **Moved archives keep the game's folder**: a class moved under `era125/` (Forestry, Thaumcraft, Railcraft and
-  Extra Bees carry BuildCraft's API, which MangoPack's BuildCraft also has) asks `getMinecraftDir()` and gets the
+  Extra Bees carry BuildCraft's API, which a classic pack's BuildCraft also has) asks `getMinecraftDir()` and gets the
   game's folder, so Forestry's scan of `mods/` finds Extra Bees (resolver/README.md, "Class ownership").
 - **A copy keeps its own files**: a 1.2.5 copy of a mod another ecosystem also has (BuildCraft and Logistics
-  Pipes 1.2.5 beside MangoPack's and the Pitstop Pack's copies) gets `era125/` in the game's folder from
+  Pipes 1.2.5 beside the classic and StationAPI copies) gets `era125/` in the game's folder from
   `getMinecraftDir()` and `mcDataDir`, so it never reads its namesake's `buildcraft/config/buildcraft.cfg` (rule
   `mods.copy-files`, resolver/README.md "The same mod"). Alone, a 1.2.5 mod keeps the game's folder.
 - **Shears** shear a mod's `IShearable` block as Beta's shears in hand start its break; on a host the guest's
@@ -603,7 +603,7 @@ java src/playtest/probes/accept/MixedHostAcceptance.java oracle125 src/playtest/
 #   bridge, with the original's configuration and wide block ids; a fact that differs between the original's own two
 #   runs is its chance and is not compared; the verdict of each case goes to $ORACLE125_HOME/ledger; the run ends
 #   in error when a case diverged, was flaky or could not play, and --report-only ends it without error
-ORACLE125_TAG=combo ORACLE125_BASE=<instance> ORACLE125_TOML='[mods.prefer]\nbuildcraft = "1.2.5"' ... oracle125 <cases>
+ORACLE125_TAG=mixed ORACLE125_BASE=<instance> ORACLE125_TOML='[mods.prefer]\nbuildcraft = "1.2.5"' ... oracle125 <cases>
 #   the same cases with the bridge beside another pack (OracleBase: its game directory, mods, lazuria.toml lines,
 #   libraries and Java), compared with the same original traces; verdicts go to the ledger as <case>@<tag>
 java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-host <BuildCraft and Forestry> scene=chain
