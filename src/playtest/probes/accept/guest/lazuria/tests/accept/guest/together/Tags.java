@@ -46,7 +46,7 @@ final class Tags {
         return Long.toHexString(crc.getValue());
     }
 
-    private static byte[] saved(ItemStack stack) {
+    static byte[] saved(ItemStack stack) {
         NbtCompound data = new NbtCompound();
         stack.writeNbt(data);
         java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
