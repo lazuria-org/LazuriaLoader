@@ -21,6 +21,7 @@ data files.
 | `worldkit.keep=LOTS`, `worldkit.keep-every=N` | While the world runs, every `N` ticks (default 100), in loaded chunks: set back the age of each dropped item of the lots' `displays` (or drop it again when gone), and spawn again each living entity a pen showed when its pen holds none of its kind (and the last one seen there despawned inside its whole pen); every tick, set each spawner cage's delay back to 32767, so a cage never spawns; each pass, remove a monster of a kind a pen shows that stands outside every pen of its kind with no player within 128 blocks (the despawn single player gives it: a host with no guest near has no player, and a pen's Floob ship would fill the world with Floobs) |
 | `worldkit.shots=FILE`, `worldkit.open=WORLD`, `worldkit.shot-ticks=N` | Overview screenshots in a windowed client (below) |
 | `worldkit.gallery=DIR` | In a windowed client, with the world `worldkit.open` names, a picture of each item's icon and of each block standing, page by page, with `icons.tsv` and `blocks.tsv` saying what each place shows; then the process ends |
+| `worldkit.gallery-blocks=FILE` | With a gallery: only the blocks whose `id metadata` the file lists, a line each, so that two games show the same pages |
 
 A dedicated host answers a chunk no guest holds with the empty chunk, and terrain decoration reads
 the chunks around the one it decorates, so a generation run on one sets `host.load-any-chunk=on`

@@ -51,6 +51,17 @@ final class Gallery {
                 blockRows.add(block + "\t" + damage + "\t" + Survey.itemName(k.id, damage) + "\t" + Catalog.mod(k.owner));
             }
         }
+        String only = System.getProperty("lazuria.worldkit.gallery-blocks");
+        if (only != null) { // those another game shows too, page by page
+            java.util.Set<String> kept = new java.util.HashSet<>(Files.readAllLines(java.nio.file.Paths.get(only),
+                    StandardCharsets.UTF_8));
+            for (int i = blocks.size() - 1; i >= 0; i--) {
+                if (!kept.contains(blocks.get(i)[0] + " " + blocks.get(i)[1])) {
+                    blocks.remove(i);
+                    blockRows.remove(i + 1);
+                }
+            }
+        }
         Files.write(out.resolve("icons.list"), listed(icons), StandardCharsets.UTF_8);
         Files.write(out.resolve("blocks.list"), listed(blocks), StandardCharsets.UTF_8);
     }
