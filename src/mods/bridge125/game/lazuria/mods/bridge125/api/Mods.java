@@ -94,8 +94,8 @@ public final class Mods {
                 lazuria.mods.bridge125.api.era.ItemProbes.era125(Item.BY_ID[id]);
             }
         }
-        for (int id = Block.BY_ID.length; id < Item.BY_ID.length; id++) {
-            if (Item.BY_ID[id] != null && items[id] == null) {
+        for (int id = 0; id < Item.BY_ID.length; id++) { // with wide ids the block table reaches past the items' numbers
+            if (Item.BY_ID[id] != null && items[id] == null && (id >= Block.BY_ID.length || Block.BY_ID[id] == null)) {
                 registries.register(Registries.Kind.ITEM, owner, Item.BY_ID[id].getClass().getName(), id,
                         Item.BY_ID[id]);
                 record("item " + id, owner);
