@@ -1,0 +1,19 @@
+# The same mod across ecosystems, for the resolver's rule mods.same-mod (docs/RESOLVER.md, "The same
+# mod"). A mod is matched by its mod_ class, its Fabric id or its Fabric name; this file adds what those miss.
+#   alias <name> <key>...   one mod under one name; a key is a mod_ class or fabric:<id>
+#   distinct <name>         a name two unrelated mods share across ecosystems: never matched by name alone
+alias buildcraft mod_BuildCraftCore mod_BuildCraftTransport mod_BuildCraftFactory mod_BuildCraftEnergy mod_BuildCraftBuilders mod_BuildCraftSilicon fabric:buildcraft
+alias redpower mod_RedPowerCore mod_RedPowerLogic mod_RedPowerLighting mod_RedPowerWiring mod_RedPowerArray mod_RedPowerControl mod_RedPowerMachine mod_RedPowerWorld
+alias equivalent-exchange mod_EE
+alias iron-chests mod_IronChest fabric:ironchests
+alias better-than-wolves mod_FCBetterThanWolves fabric:wolves
+alias coral-reef mod_coral fabric:coralreef
+# ModLoader's Mod Menu and Prospector's Fabric Mod Menu are two mods
+distinct modmenu
+# Elemental Arrows (StationAPI) is the Arrows Mod: its egg, explosive, fire, ice and lightning arrows' textures are
+# the classic mod's, pixel for pixel
+alias arrows mod_Arrows fabric:elementalarrows
+# HMI Fabric Port is How Many Items (commit 27) by its own author: its fabric.mod.json names rekadoodle's repository
+alias howmanyitems mod_HowManyItems fabric:hmifabric
+# Paxels (StationAPI) carries the nine paxels of Paxels for Aether, their recipes and textures pixel for pixel
+alias paxels mod_PaxelAetherCompt fabric:paxels

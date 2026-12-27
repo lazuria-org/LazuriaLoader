@@ -14,8 +14,8 @@ in this repository.
 
 ```sh
 mkdir -p local/game                        # copy minecraft-b1.7.3-client.jar and minecraft-b1.7.3-server.jar here
-java loader/build/Build.java fetch         # download the pinned libraries, checked by hash
-java loader/build/Build.java check         # build and test into target/loader/dist
+./lazuria fetch         # download the pinned libraries, checked by hash
+./lazuria check         # build and test into target/loader/dist
 ```
 
 ## Read next
@@ -24,14 +24,30 @@ java loader/build/Build.java check         # build and test into target/loader/d
 | --- | --- |
 | see how the ecosystems share one game | [Several mod ecosystems in one game](docs/concepts/mod-ecosystems.md) |
 | host MangoPack, Pitstop and 1.2.5 mods together | [Host several mod packs](docs/guides/host-several-mod-ecosystems.md) |
-| install the loader | [INSTALL.md](loader/docs/INSTALL.md) |
-| write an adapter | [ADAPTER_SPI.md](loader/docs/ADAPTER_SPI.md) |
-| work on multiplayer | [HOST.md](loader/docs/HOST.md) and its [contract](loader/docs/HOST_CONTRACT.md) |
-| work on the 1.2.5 bridge | [BRIDGE_125.md](loader/docs/BRIDGE_125.md) |
+| install the loader | [INSTALL.md](docs/INSTALL.md) |
+| write an adapter | [ADAPTER_SPI.md](docs/ADAPTER_SPI.md) |
+| work on multiplayer | [HOST.md](docs/HOST.md) and its [contract](docs/HOST_CONTRACT.md) |
+| work on the 1.2.5 bridge | [BRIDGE_125.md](docs/BRIDGE_125.md) |
+
+## Where things are
+
+| Folder | What it holds |
+| --- | --- |
+| `src/api` | the contract an adapter follows |
+| `src/launch` | reads the mods and settles the plan before the game starts |
+| `src/core` | transforms classes and fires events |
+| `src/hooks` | the places in the game the loader listens to, and their generator |
+| `src/fabric` | the entry through Fabric Loader |
+| `src/multiplayer` | the host and its guests, and their wire formats |
+| `src/mods` | one folder per ecosystem, and `patches` for single mods |
+| `src/tools` | the world kit, the installer and the LWJGL with no window |
+| `tests` | unit tests, acceptance runs, the comparison with 1.2.5 and round records |
+
+In each part, `java` holds the loader's side and `game` the classes that touch the game's own.
 
 ## Not moved yet
 
 - The commit and structure checks. They ran in the Rust `xtask` of `lazuli-mc`, so
-  `docs/architecture/loader-responsibilities.toml` is not enforced here.
+  `docs/architecture/responsibilities.toml` is not enforced here.
 - The comparison with the original game. Worldline still tests a pinned older build of the loader.
 - Some links in the documents point to pages that stayed in `lazuli-mc`.

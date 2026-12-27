@@ -1,0 +1,14 @@
+# The frame both loader side channels use (wide ids on 208, the host's sync on 209): a length,
+# then a deflated payload whose first byte is the message kind. A length below 0 or above
+# 2,097,152 ends the connection.
+format side-frame
+status stable
+versions 1
+kind binary
+frame none
+doc docs/HOST_CONTRACT.md#the-side-frame
+writer src/core/java/lazuli/loader/core/net/SideFrame.java deflate
+reader src/core/java/lazuli/loader/core/net/SideFrame.java inflate
+
+message - frame both
+  payload bytes

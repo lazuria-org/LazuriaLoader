@@ -1,0 +1,13 @@
+# The LAN announcement a host sends every 1.5 s over UDP to port 4445 of 224.0.2.60, of the LAN
+# broadcast address and of this machine, as UTF-8.
+format lan-announce
+status stable
+versions 1
+kind text
+doc docs/HOST_CONTRACT.md#lan-announcement
+writer src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java announcement
+reader src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java ANNOUNCEMENT
+
+pattern /\[MOTD\](.*)\[\/MOTD\]\[AD\](\d+)\[\/AD\]/
+group 1 motd
+group 2 port

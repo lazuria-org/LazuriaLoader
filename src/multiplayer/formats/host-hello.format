@@ -1,0 +1,16 @@
+# The first host side channel message on every connection: the host's id tables, one line per
+# entry ("block <id> <class>", "item <id> <class>", "entity|entity-key|block-entity <key> <value>").
+# A guest whose tables differ leaves, naming the first differences; another version fails closed.
+format host-hello
+status stable
+versions 1
+kind binary
+frame side-frame
+channel host.packet 209
+doc docs/HOST_CONTRACT.md#id-tables
+writer src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java hello
+reader src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java readHello
+
+message 0 hello host-to-guest
+  version i32
+  tables text

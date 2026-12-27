@@ -1,0 +1,3 @@
+#!/bin/sh
+# lazuria fetch|check: downloads the pinned libraries, or builds and tests the loader into target/loader/dist.
+cd "$(dirname "$0")" && exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" build/Build.java "$@"

@@ -1,0 +1,16 @@
+# A block entity's save data (its writeNbt), whenever it changed, in the chunk data's send queue.
+format host-block-entity
+status stable
+versions 1
+kind binary
+frame side-frame
+channel host.packet 209
+doc docs/HOST_CONTRACT.md#block-entity-save-data
+writer src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java blockEntity
+reader src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java readPlace
+
+message 1 block-entity host-to-guest
+  x i32
+  y i16
+  z i32
+  nbt bytes

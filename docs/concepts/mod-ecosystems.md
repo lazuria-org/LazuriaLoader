@@ -19,7 +19,7 @@ plan. Most overlaps it settles by fixed rules; one choice is yours.
 | 1.2.5 | Minecraft 1.2.5 ModLoader and Forge mods, run through the 1.2.5 bridge | Cross Era Pack | `1.2.5` |
 
 The 1.2.5 bridge translates a 1.2.5 mod to Beta as the game starts, or stops the game and names what Beta lacks;
-[its page](../../loader/docs/BRIDGE_125.md) lists what a 1.2.5 mod can and cannot do on Beta.
+[its page](../BRIDGE_125.md) lists what a 1.2.5 mod can and cannot do on Beta.
 
 ## The plan
 
@@ -88,10 +88,10 @@ mismatch never shows up later as a missing block.
 - A MangoPack world saved before StationAPI was installed keeps its blocks numbered above 255 in a form StationAPI
   does not read yet. Start a new world for the combined pack, or keep a backup.
 - 1.2.5 mods have known gaps on Beta (no potions, enchantments kept but not applied): see the
-  [bridge's limits](../../loader/docs/BRIDGE_125.md#known-limits).
+  [bridge's limits](../BRIDGE_125.md#known-limits).
 
 ## Related
 
 - [Host several mod packs on one server](../guides/host-several-mod-ecosystems.md)
 - [`lazuria.toml` keys for mods and ids](../reference/lazuria-toml.md)
-- [The resolver's design](../../loader/docs/RESOLVER.md), for contributors
+- [The resolver's design](../RESOLVER.md), for contributors

@@ -33,8 +33,8 @@ on, and the installer that packs your friends' instance:
 
 ```bash
 cd ~/Projects/lazuli
-java loader/build/Build.java fetch   # download the pinned libraries
-java loader/build/Build.java check   # build and test the loader into target/loader/dist
+java build/Build.java fetch   # download the pinned libraries
+java build/Build.java check   # build and test the loader into target/loader/dist
 ```
 
 Copy the 1.2.5 mods you want into one folder. Take client builds only: the 1.2.5 bridge does not run server
@@ -107,7 +107,7 @@ java -cp ~/Projects/lazuli/target/loader/dist/lazuli-loader-launch-0.1.0.jar laz
 ```
 
 The `refusals` list holds each refusal with its `fixes`. The
-[resolver's design](../../loader/docs/RESOLVER.md#schema-lazuliresolvev1) documents the format.
+[resolver's design](../RESOLVER.md#schema-lazuliresolvev1) documents the format.
 
 ## 3. Choose a copy for each shared mod
 
@@ -280,4 +280,4 @@ You changed a copy after the friend's last launch. The friend's game has already
 the friend restarts the game and joins again.
 
 For what 1.2.5 mods can and cannot do on Beta, see the
-[1.2.5 bridge's known limits](../../loader/docs/BRIDGE_125.md#known-limits).
+[1.2.5 bridge's known limits](../BRIDGE_125.md#known-limits).
