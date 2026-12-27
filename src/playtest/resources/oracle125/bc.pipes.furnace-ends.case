@@ -1,0 +1,29 @@
+about BuildCraft pipes bring a furnace its coal from below and its sand from above, and it smelts
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip
+biome Forest
+ticks 1500
+sample 20
+box -1 0 -1 4 3 2
+@0 set 3 1 0 61 0
+@0 set 0 0 0 54 0
+@0 set 0 2 0 54 0
+@0 set 1 1 0 1 0
+@0 set 2 1 0 1 0
+@0 set 0 1 0 1 0
+@0 set 1 1 1 1 0
+@1 put 0 0 0 0 263*4
+@1 put 0 2 0 0 12*6
+@2 tp 1.5 0 -3.5 0 20
+@14 use 1 -1 0 1 4306
+@15 use 2 -1 0 1 4308
+@16 use 3 -1 0 1 4308
+@17 use 1 -1 1 1 161:0
+@18 set 1 0 2 76 5
+@20 use 1 1 0 1 4306
+@21 use 2 1 0 1 4308
+@22 set 3 2 0 1 0
+@23 set 3 2 0 0 0
+@24 sneakuse 2 2 0 5 4308
+@25 use 1 1 1 1 161:0
+@26 set 1 1 2 1 0
+@27 set 1 2 2 76 5
