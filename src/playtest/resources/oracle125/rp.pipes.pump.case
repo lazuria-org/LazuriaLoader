@@ -1,0 +1,55 @@
+about a pump on blulectric power, let go by a lever, draws a pool through a grate and pushes it along fluid pipes out of another grate into a pit; a pipe broken lets nothing more through
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 500
+sample 5
+pad 10
+box -4 -2 -2 9 0 2
+@0 set -3 -2 0 1 0
+@0 set -2 -2 0 1 0
+@0 set -1 -2 0 1 0
+@0 set 0 -2 0 1 0
+@0 set 1 -2 0 1 0
+@0 set 2 -2 0 1 0
+@0 set 3 -2 0 1 0
+@0 set 4 -2 0 1 0
+@0 set 5 -2 0 1 0
+@0 set 6 -2 0 1 0
+@0 set 7 -2 0 1 0
+@0 set 8 -2 0 1 0
+@0 set 1 -2 -1 1 0
+@0 set 1 -2 -2 1 0
+@0 set 1 -2 1 1 0
+@0 set 0 -1 0 0 0
+@0 set 1 -1 0 0 0
+@0 set 2 -1 0 0 0
+@0 set 3 -1 0 0 0
+@0 set 4 -1 0 0 0
+@0 set 5 -1 0 0 0
+@0 set 6 -1 0 0 0
+@0 set 7 -1 0 0 0
+@0 set 8 -1 0 0 0
+@0 set 1 -1 -1 0 0
+@0 set 1 -1 -2 0 0
+@0 set 1 -1 1 0 0
+@1 set -3 -1 0 9 0
+@1 set -2 -1 0 9 0
+@1 set -1 -1 0 9 0
+@3 tp -2.6 0 0.5 -90 30
+@3 use 0 -2 0 1 151:3
+@5 tp 7.9 0 0.5 90 30
+@5 use 5 -2 0 1 151:3
+@7 tp 1.5 0 4.5 180 30
+@8 use 1 -2 0 1 151:1
+@9 use 2 -2 0 1 136:1792
+@10 use 3 -2 0 1 136:1792
+@11 use 4 -2 0 1 136:1792
+@13 use 1 -2 -1 1 136:1280
+@14 use 1 -2 -2 1 150:6
+@15 put 1 -1 -2 1 1328:1
+@16 use 1 -2 1 1 69
+@18 hold -
+@60 use 1 -1 1 1 -
+@400 use 1 -1 1 1 -
+@450 aim 3.5 -0.5 0.5
+@450 mine 3 -1 0 1 278

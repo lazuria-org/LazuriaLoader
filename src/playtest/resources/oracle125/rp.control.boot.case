@@ -1,0 +1,28 @@
+about a computer with a backplane and memory, a display and a disk drive holding a FORTH disk, on blulectric power: cold started from its panel it boots, and answers what is typed at the display
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 800
+sample 20
+box -2 -1 -2 3 1 2
+@2 tp 1.5 0 -2.8 0 30
+@3 use 0 -1 1 1 148:0
+@4 use 0 0 1 1 148:1
+@5 use 0 -1 0 1 149:1
+@6 use 1 -1 0 1 149:0
+@7 use -1 -1 0 1 149:2
+@8 use 0 -1 -1 1 136:1280
+@9 use 1 -1 -1 1 150:6
+@10 put 1 0 -1 1 1328:1
+@12 hold -
+@14 use -1 0 0 2 1333:1
+@20 hold -
+@60 use 0 0 0 2 -
+@62 mouse -22 56 0
+@64 mouse -22 30 0
+@68 close
+@72 use 1 0 0 2 -
+@400 type 2%203%20+%20.%0D
+@480 type :%20SQ%20DUP%20*%20;%0D
+@600 type 7%20SQ%20.%0D
+@700 type %0D
+@760 close

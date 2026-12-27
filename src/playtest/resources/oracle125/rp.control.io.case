@@ -1,0 +1,36 @@
+about a computer, its display, disk drive and I/O expander on one ribbon cable, told by hand at the display to set the expander, lights a lamp over bundled cable and puts it out
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 520
+sample 20
+box -2 -1 -2 6 1 2
+@2 tp 1.5 0 -3.4 0 30
+@3 use 0 -1 1 1 148:0
+@4 use 0 0 1 1 148:1
+@5 use 0 -1 0 1 149:1
+@6 use 2 -1 0 1 149:0
+@7 use -1 -1 0 1 149:2
+@8 use 1 -1 0 1 136:1280
+@9 use 1 -1 1 1 150:6
+@10 put 1 0 1 1 1328:1
+@11 use 3 -1 0 1 155:0
+@12 use -1 -1 -1 1 136:3072
+@13 use 0 -1 -1 1 136:3072
+@14 use 1 -1 -1 1 136:3072
+@15 use 2 -1 -1 1 136:3072
+@16 use 3 -1 -1 1 136:3072
+@18 use 3 -1 1 1 136:768
+@19 use 4 -1 1 1 136:513
+@20 use 4 -1 1 1 136:512
+@21 set 5 0 1 147 3
+@22 hold -
+@23 use -1 0 0 2 1333:1
+@24 hold -
+@50 use 0 0 0 2 -
+@52 mouse -22 56 0
+@54 mouse -22 30 0
+@58 close
+@62 use 2 0 0 2 -
+@300 type 3%20IOX!%0D
+@420 type 0%20IOX!%0D
+@500 close

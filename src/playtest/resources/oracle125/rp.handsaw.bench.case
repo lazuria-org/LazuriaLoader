@@ -1,0 +1,68 @@
+about in the crafting table an iron handsaw is too soft for stone and cuts planks, a diamond one cuts stone to slabs, slabs to panels, panels to covers and covers to strips and corners, wearing as it goes; two covers join again; the cut pieces are placed by hand
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 120
+sample 2
+box -1 -1 -2 3 1 2
+@0 set 0 0 0 58 0
+@2 tp 0.5 0 -1.8 0 30
+@4 hold -
+@5 use 0 0 0 1 -
+@8 cursor 1260
+@8 click 2 0 0
+@10 cursor 1*4
+@10 click 5 0 0
+@14 cursor 1261
+@14 click 2 0 0
+@16 click 20 0 0
+@18 click 0 0 0
+@20 click 21 0 0
+@22 click 5 0 0
+@24 click 22 0 0
+@26 click 21 0 0
+@28 click 5 0 0
+@30 click 0 0 0
+@31 click 0 0 0
+@32 click 31 0 0
+@34 cursor 136:4097*2
+@34 click 5 0 0
+@36 cursor -
+@38 click 0 0 0
+@39 click 0 0 0
+@40 click 32 0 0
+@42 cursor 136:1*2
+@42 click 5 0 0
+@44 cursor -
+@46 click 2 0 0
+@48 click 4 0 0
+@50 click 0 0 0
+@51 click 0 0 0
+@52 click 33 0 0
+@54 cursor 136:5377*2
+@54 click 5 0 0
+@56 cursor -
+@58 click 0 0 0
+@59 click 0 0 0
+@60 click 34 0 0
+@62 click 4 0 0
+@64 click 23 0 0
+@66 cursor 136:1
+@66 click 4 0 0
+@68 cursor 136:1
+@68 click 5 0 0
+@70 cursor -
+@72 click 0 0 0
+@74 click 24 0 0
+@76 cursor 1260
+@76 click 2 0 0
+@78 cursor 5*2
+@78 click 5 0 0
+@80 cursor -
+@82 click 0 0 0
+@83 click 0 0 0
+@84 click 35 0 0
+@86 close
+@90 aim 2.5 0 0.5
+@90 use 2 -1 0 1 136:4353*2
+@94 aim 2.5 0.5 0.5
+@94 use 2 0 0 1 136:4353*2
