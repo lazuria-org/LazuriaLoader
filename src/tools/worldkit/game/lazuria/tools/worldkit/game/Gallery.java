@@ -124,6 +124,8 @@ final class Gallery {
                 mc.world.setBlockWithMetadata(corner[0] + i % SIDE * GAP, corner[1], corner[2] + i / SIDE * GAP, block[0], block[1]);
             } catch (RuntimeException | LinkageError error) {
                 System.out.println("[worldkit] gallery: block " + block[0] + ":" + block[1] + " threw " + error);
+                mc.world.removeBlockEntity(corner[0] + i % SIDE * GAP, corner[1], corner[2] + i / SIDE * GAP); // it would throw each tick
+                mc.world.setBlockWithMetadata(corner[0] + i % SIDE * GAP, corner[1], corner[2] + i / SIDE * GAP, 0, 0);
             }
         }
     }
