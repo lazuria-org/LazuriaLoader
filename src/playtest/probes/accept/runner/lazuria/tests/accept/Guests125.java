@@ -13,7 +13,7 @@ import java.util.List;
  * the original 1.2.5's own traces of them, the ones single player is compared with.
  *
  * <pre>
- * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 [--again] [--hand] CASE...
+ * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 [--again] [--hand] [--view=CHUNKS] CASE...
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|death|far CASE...
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=free STOCK [ticks] [seed] [guests]
  * </pre>
@@ -53,6 +53,8 @@ public final class Guests125 {
     private int sessions;
     private boolean hand;
     private boolean official;
+    /** The host's view distance in chunks. */
+    private int view = 5;
     private int failed;
 
     private Guests125(AcceptInputs in, Path run) throws Exception {
@@ -74,6 +76,8 @@ public final class Guests125 {
         for (String arg : args) {
             if (!arg.startsWith("--")) {
                 cases.add(Path.of(arg).toAbsolutePath());
+            } else if (arg.startsWith("--view=")) {
+                play.view = Integer.parseInt(arg.substring(7));
             } else if (arg.startsWith("--play=")) {
                 kind = arg.substring(7);
             }
@@ -154,7 +158,11 @@ public final class Guests125 {
                         official ? 1 : 0), trace);
                 over[0]++;
                 if (again) {
-                    out.addAll(again(caseFile, host, guest, port, pack, properties, trace, originals.get(0)));
+                    try {
+                        out.addAll(again(caseFile, host, guest, port, pack, properties, trace, originals.get(0)));
+                    } catch (IllegalStateException error) { // the case has its number already: said here, or never
+                        out.add("again: could not play: " + error.getMessage());
+                    }
                 }
                 verdict(caseFile, out);
             }, playing.size());
@@ -244,7 +252,7 @@ public final class Guests125 {
         }
         host.writeFile("server.properties", "server-ip=127.0.0.1\nserver-port=" + port + "\nlevel-name=world\n"
                 + "level-seed=125\nonline-mode=false\nspawn-monsters=" + monsters + "\nspawn-animals=true\n"
-                + "allow-flight=true\nview-distance=5\n");
+                + "allow-flight=true\nview-distance=" + view + "\n");
         host.writeFile("ops.txt", String.join("\n", guests.stream().map(guest -> guest.name).toList()) + "\n");
         return host;
     }
