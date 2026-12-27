@@ -309,6 +309,7 @@ final class Roamer {
         if (dug == 0) {
             say("digs " + at(b), () -> { // a client reaches four blocks: the host takes no dig from farther
                 game.teleport(b[0] + 0.5, b[1] + 1, b[2] + 0.5, 0.0F, 90.0F);
+                mate.act("aim " + (b[0] + 0.5) + " " + b[1] + " " + (b[2] + 0.5)); // its next move: on which ground it stands
                 game.hold(new int[] {278, 0, 1});
                 mate.act("startmining " + b[0] + " " + b[1] + " " + b[2] + " 1");
             });

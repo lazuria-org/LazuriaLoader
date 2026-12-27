@@ -257,7 +257,9 @@ public final class Guests125 {
             Files.copy(mod, peer.game.resolve("mods").resolve(mod.getFileName()), StandardCopyOption.REPLACE_EXISTING);
         }
         pack.layConfig(config, peer.game);
-        peer.writeFile("options.txt", "music:0.0\nsound:0.0\n");
+        if (!peer.name.equals("host")) { // which needs no word to be silent (rule dedicated.no-sound)
+            peer.writeFile("options.txt", "music:0.0\nsound:0.0\n");
+        }
     }
 
     /** What follows each play as it ends. */
