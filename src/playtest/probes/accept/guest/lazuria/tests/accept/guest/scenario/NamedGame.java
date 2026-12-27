@@ -114,6 +114,11 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public void select(int slot) {
+        mc.player.inventory.selectedSlot = slot;
+    }
+
+    @Override
     public boolean use(int x, int y, int z, int side) {
         ItemStack held = mc.player.inventory.getSelectedItem();
         boolean answer = mc.interactionManager.useBlock(mc.player, mc.world, held, x, y, z, side);
@@ -266,6 +271,34 @@ public final class NamedGame implements Game {
     @Override
     public void sneak(boolean down) {
         mc.player.input.sneaking = down;
+    }
+
+    @Override
+    public void key(int code, boolean down) {
+        try { // the headless client's keyboard; LWJGL's own has no way to press a key
+            Class.forName("org.lwjgl.input.Keyboard").getMethod("worldlinePush", int.class, boolean.class)
+                    .invoke(null, code, down);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    @Override
+    public byte[] player() {
+        NbtCompound data = new NbtCompound();
+        mc.player.writeNbtWithoutId(data);
+        return bytes(data);
+    }
+
+    @Override
+    public double[] feet() {
+        return new double[] {mc.player.x, mc.player.shape.minY, mc.player.z};
+    }
+
+    @Override
+    public byte[] carried(int slot) {
+        ItemStack stack = slot < 36 ? mc.player.inventory.items[slot] : mc.player.inventory.armor[slot - 36];
+        return stack == null ? null : bytes(stack.writeNbt(new NbtCompound()));
     }
 
     @Override

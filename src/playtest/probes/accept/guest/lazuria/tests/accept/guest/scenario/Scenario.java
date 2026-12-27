@@ -19,13 +19,15 @@ import java.util.List;
  * seed 125                  the world's random, reseeded at the start and from it at each tick's start and end
  *                           and before its block entities tick
  * biome Forest              the origin stands in that biome, the nearest such column on a 16-block grid
+ * player                    the player's health, place and item tags (a tool's charge) are traced too
  * rain                      it rains all along (no thunder), else the sky stays clear: a farmland under rain
  *                           never dries, so a random block tick, which the games do not share, cannot turn it to dirt
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
  * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, aim, hold, use, sneakuse, useitem, interact, mine, letgo,
  *                           put, give, cursor, click, close, button, mouse, key, type, drop, spawn, push, seed, time,
- *                           difficulty
+ *                           difficulty, select (a hotbar slot), press and release (a key by its LWJGL number, held
+ *                           in between, as the player's own keyboard)
  * &#64;3 aim 1.5 0.1 0.5        turns the player's eyes to a place: a mod that traces the look again (RedPower's
  *                           covers, wires and gates) finds what a player points at there
  * &#64;9 letgo                 lets go of the mining button, so a block of several parts loses one
@@ -47,6 +49,7 @@ public final class Scenario {
     private long seed = 125L;
     private String biome;
     private boolean rain;
+    private boolean player;
     private int[] box;
     /** The case's tick: from -40, while the player goes to the origin and its chunks load, to {@link #ticks}. */
     private int tick = -41;
@@ -69,6 +72,7 @@ public final class Scenario {
                 case "seed": seed = Long.parseLong(f[1]); break;
                 case "biome": biome = f[1]; break;
                 case "rain": rain = true; break;
+                case "player": player = true; break;
                 case "box":
                     for (int i = 0; i < 6; i++) {
                         box[i] = Integer.parseInt(f[i + 1]);
@@ -81,7 +85,7 @@ public final class Scenario {
                     steps.add(f);
             }
         }
-        recorder = new Recorder(game, box, traceFile);
+        recorder = new Recorder(game, box, player, traceFile);
     }
 
     /**
@@ -267,7 +271,9 @@ public final class Scenario {
                 game.useItem();
                 break;
             case "mine":
-                game.hold(stack(f[6]));
+                if (!f[6].equals("=")) { // = mines with the stack in hand as it is (a drill keeps its charge)
+                    game.hold(stack(f[6]));
+                }
                 mining = new int[] {x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5])};
                 game.startMining(mining[0], mining[1], mining[2], mining[3]);
                 break;
@@ -300,6 +306,9 @@ public final class Scenario {
                 said.append(' ').append(game.spawn(f[2].replace("%20", " "), origin[0] + Double.parseDouble(f[3]),
                         origin[1] + Double.parseDouble(f[4]), origin[2] + Double.parseDouble(f[5])));
                 break;
+            case "select": game.select(Integer.parseInt(f[2])); break;
+            case "press": game.key(Integer.parseInt(f[2]), true); break;
+            case "release": game.key(Integer.parseInt(f[2]), false); break;
             case "seed": seed = Long.parseLong(f[2]); game.seed(seed); break;
             case "time": game.setTime(Long.parseLong(f[2])); break;
             case "difficulty": game.difficulty(Integer.parseInt(f[2])); break;

@@ -35,6 +35,9 @@ public interface Game {
     /** Puts the stack in the player's selected hotbar slot. */
     void hold(int[] stack);
 
+    /** Selects a hotbar slot, 0 to 8. */
+    void select(int slot);
+
     /** Right-clicks the block's face with the held stack, as single player's use does; the game's answer. */
     boolean use(int x, int y, int z, int side);
 
@@ -99,6 +102,18 @@ public interface Game {
 
     /** Holds the player's sneak key down, or lets it go, as the next use sees it. */
     void sneak(boolean down);
+
+    /** Presses a key of the keyboard, by its LWJGL number, or lets it go: it stays down in between. */
+    void key(int code, boolean down);
+
+    /** The player's save data as NBT bytes. */
+    byte[] player();
+
+    /** Where the player's feet are: x, y, z. */
+    double[] feet();
+
+    /** The save data of a stack the player carries (slots as {@link #give}) as NBT bytes, or null for none. */
+    byte[] carried(int slot);
 
     /** No rain or thunder, for the next ten minutes of game time. */
     void calm();

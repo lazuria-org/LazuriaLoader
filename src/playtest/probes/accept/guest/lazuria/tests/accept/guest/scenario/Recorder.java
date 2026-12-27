@@ -17,7 +17,8 @@ import java.util.TreeMap;
  * ({@code B}, by translation key and metadata), each block entity's save data ({@code T}), each entity in the box
  * but the player ({@code E}, by type id and rank), the player's inventory ({@code I}), cursor ({@code C}), open
  * menu ({@code M}) and screen ({@code G}: a mod's screen class, else {@code game}: the game's own classes have
- * other names in each game).
+ * other names in each game). Where the case asks for the player ({@code P}): health, air, fire, the place of the feet to a
+ * tenth of a block, and the tag of each stack carried ({@code P <slot> tag/...}).
  */
 final class Recorder {
     /** What moves or ages on its own: not part of an entity's rank. */
@@ -25,14 +26,16 @@ final class Recorder {
             java.util.regex.Pattern.compile("^(Pos|Motion|Rotation|Age|OnGround|FallDistance|Fire|Air|PickupDelay)\\b");
     private final Game game;
     private final int[] box;
+    private final boolean player;
     private final PrintWriter out;
     private final String file;
     private int[] origin;
     private Nbt nbt;
 
-    Recorder(Game game, int[] box, String file) throws IOException {
+    Recorder(Game game, int[] box, boolean player, String file) throws IOException {
         this.game = game;
         this.box = box;
+        this.player = player;
         this.file = file;
         out = new PrintWriter(new OutputStreamWriter(Files.newOutputStream(Paths.get(file)), StandardCharsets.UTF_8));
     }
@@ -72,6 +75,9 @@ final class Recorder {
                 out.println(t + "I " + i + " =" + item(inventory.get(i)));
             }
         }
+        if (player) {
+            player(t);
+        }
         int[] cursor = game.cursorStack();
         if (cursor != null) {
             out.println(t + "C - =" + item(cursor));
@@ -107,6 +113,26 @@ final class Recorder {
                 for (Map.Entry<String, String> leaf : list.get(i).entrySet()) {
                     out.println(t + "E " + type.getKey().replace("\"", "").replace(" ", "%20") + "#" + i + " "
                             + leaf.getKey() + "=" + leaf.getValue());
+                }
+            }
+        }
+    }
+
+    private void player(String t) {
+        Map<String, String> saved = nbt.flatten(game.player());
+        for (String fact : new String[] {"Health", "Air", "Fire"}) {
+            out.println(t + "P - " + fact + "=" + saved.get(fact));
+        }
+        double[] feet = game.feet();
+        out.println(t + "P - feet=" + String.format(java.util.Locale.ROOT, "~%.1f,%.1f,%.1f", feet[0] - origin[0],
+                feet[1] - origin[1], feet[2] - origin[2]));
+        for (int slot = 0; slot < 40; slot++) {
+            byte[] data = game.carried(slot);
+            if (data != null) {
+                for (Map.Entry<String, String> leaf : nbt.flatten(data).entrySet()) {
+                    if (leaf.getKey().startsWith("tag")) {
+                        out.println(t + "P " + slot + " " + leaf.getKey() + "=" + leaf.getValue());
+                    }
                 }
             }
         }
