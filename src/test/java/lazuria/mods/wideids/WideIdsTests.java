@@ -56,6 +56,11 @@ public final class WideIdsTests {
         return new String[] {m.mapMethod("intermediary", ref[0], ref[1], ref[2]), m.mapDescriptor("intermediary", ref[2])};
     }
 
+    /** A game class with its tables wide, for the tests of what uses them. */
+    public static byte[] widened(byte[] game) {
+        return WideTransforms.widen(game);
+    }
+
     public static void testWidensTheBlockAndStatTables() throws Exception {
         RuntimeMappings m = serverOfficial();
         Map<String, byte[]> jar = serverJar();

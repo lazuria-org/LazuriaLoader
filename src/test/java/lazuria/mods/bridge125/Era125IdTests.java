@@ -110,6 +110,25 @@ public final class Era125IdTests {
         }
     }
 
+    /** Rule {@code ids.era125-choice}: in a wide table a taken number's block goes under Forge's 4096. */
+    public static void testANewBlockStaysBelowForges4096() throws Exception {
+        byte[] blocks = lazuria.core.archive.Jars.read(java.nio.file.Paths.get(lazuria.tests.RunTests.inputs[3])).get("uu.class");
+        ClassLoader game = Bridge125Tests.client(Collections.singletonMap("uu.class",
+                lazuria.mods.wideids.WideIdsTests.widened(blocks)));
+        Class<?> type = game.loadClass("lazuria.mods.bridge125.api.forge.Configuration");
+        Path file = Files.createTempDirectory("lazuria-ids125").resolve("config/Wood.cfg");
+        Object alone = type.getConstructor(java.io.File.class).newInstance(file.toFile());
+        check(value(type, alone, "getOrCreateBlockIdProperty", "wood", 1).equals("4095"), "alone the highest of Forge's");
+        String before = System.setProperty(SHARED, "resolver-ids.txt");
+        try {
+            Object shared = type.getConstructor(java.io.File.class).newInstance(file.resolveSibling("Leaves.cfg").toFile());
+            String leaves = value(type, shared, "getOrCreateBlockIdProperty", "leaves", 1);
+            check(Integer.parseInt(leaves) < 4096 && Integer.parseInt(leaves) > 4000, "and beside others: " + leaves);
+        } finally {
+            restore(before);
+        }
+    }
+
     /**
      * Rule {@code ids.era125-vanilla}: a 1.2.5 game block built over another mod's block (ID Resolver hands a
      * game-package class its asked number) gives the number back and takes a free one; alone nothing is copied.

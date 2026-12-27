@@ -18,6 +18,7 @@ public final class Ids {
     private static final String RESERVED = "lazuria.resolve.reserved.";
     /** The numbers mods' own files claim: the plan's reservations without the last launch's record. */
     private static final String CLAIMED = "lazuria.resolve.claimed.";
+    private static final int FORGE_BLOCKS = 4096;
     private static final BitSet HANDED = new BitSet();
     /** Each number a 1.2.5 object asked and did not get, to the one it got (blocks and item numbers alike). */
     private static final java.util.Map<Integer, Integer> MOVED = new java.util.concurrent.ConcurrentHashMap<>();
@@ -43,7 +44,7 @@ public final class Ids {
         if (freeBlock(wanted, claimed)) {
             return hand(wanted);
         }
-        for (int id = shared() ? roomy(claimed) : Block.BY_ID.length - 1; id >= 0; id--) {
+        for (int id = shared() ? roomy(claimed) : highest(claimed); id >= 0; id--) {
             if (freeBlock(id, claimed)) {
                 if (wanted >= Block.BY_ID.length || shared()) {
                     ModLoader.getLogger().warning("1.2.5 bridge: block id " + wanted + " of " + key
@@ -57,18 +58,31 @@ public final class Ids {
     }
 
     /**
-     * Where the search for a free id starts with several ecosystems: the highest free id with both neighbours free,
-     * so a block asked next to this one gets its neighbour and this number never has to move. A mod may have read it
-     * already: Extra Bees builds its hive before it asks its next block, and a hive moved in the file alone was
-     * another block's number at the next launch. The top of the table when no id has that room.
+     * The highest free id below 4096, which is all Forge 1.2.5 has: its mods keep an id in 12 bits and in tables of
+     * 4096. A wider table's own top when none is free there.
      */
-    private static int roomy(boolean[] claimed) {
-        for (int id = Block.BY_ID.length - 2; id > 1; id--) {
-            if (freeBlock(id, claimed) && freeBlock(id - 1, claimed) && freeBlock(id + 1, claimed)) {
+    private static int highest(boolean[] claimed) {
+        for (int id = Math.min(FORGE_BLOCKS, Block.BY_ID.length) - 1; id > 0; id--) {
+            if (freeBlock(id, claimed)) {
                 return id;
             }
         }
         return Block.BY_ID.length - 1;
+    }
+
+    /**
+     * Where the search for a free id starts with several ecosystems: the highest free id with both neighbours free,
+     * so a block asked next to this one gets its neighbour and this number never has to move. A mod may have read it
+     * already: Extra Bees builds its hive before it asks its next block, and a hive moved in the file alone was
+     * another block's number at the next launch. {@link #highest} when no id has that room.
+     */
+    private static int roomy(boolean[] claimed) {
+        for (int id = Math.min(FORGE_BLOCKS, Block.BY_ID.length) - 2; id > 1; id--) {
+            if (freeBlock(id, claimed) && freeBlock(id - 1, claimed) && freeBlock(id + 1, claimed)) {
+                return id;
+            }
+        }
+        return highest(claimed);
     }
 
     /** The id {@code step} beside a block id given before, when it is free, else -1. */
@@ -78,7 +92,7 @@ public final class Ids {
 
     /** The highest id whose neighbour {@code step} away is free too, both handed out; -1 when none. */
     public static int pair(int step, boolean[] claimed) {
-        for (int id = Block.BY_ID.length - 1; id > 0; id--) {
+        for (int id = highest(claimed); id > 0; id--) {
             if (freeBlock(id, claimed) && freeBlock(id + step, claimed)) {
                 hand(id + step);
                 return hand(id);
@@ -176,7 +190,7 @@ public final class Ids {
      * the wide table's (rule {@code ids.era125-search}).
      */
     public static int searchTop(int bound) {
-        return shared() && Block.BY_ID.length > 256 ? Block.BY_ID.length - 1 : bound;
+        return shared() && Block.BY_ID.length > 256 ? Math.min(FORGE_BLOCKS, Block.BY_ID.length) - 1 : bound;
     }
 
     /**

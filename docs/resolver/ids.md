@@ -142,8 +142,9 @@ crash later.** At registration:
   its block and item slots empty, not reserved by the plan, not handed out
   before. A configuration's new block or item id keeps its default when that
   is so, else takes the highest such number whose two neighbours are free too
-  (the highest such number when none has that room), wide when StationAPI widens
-  the tables (`Ids`, rule `ids.era125-choice`); Forge's file saves it, and the
+  (the highest such number when none has that room). A block's is below 4096,
+  all that Forge 1.2.5 has: its mods keep a block id in 12 bits and in tables of
+  4096 (`Ids`, rule `ids.era125-choice`); Forge's file saves it, and the
   next launch's plan reads the file (`era125/` and `config/`, above) and
   reserves it before StationAPI numbers. A block asked next to the one asked
   just before keeps that neighbour (BuildCraft's still and moving oil:
