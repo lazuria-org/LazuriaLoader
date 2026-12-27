@@ -85,6 +85,14 @@ final class Shots {
      * a pack may patch it.
      */
     private String shot(Minecraft mc, File gameDir) throws IOException {
+        File dir = new File(gameDir, "screenshots");
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            throw new IOException("cannot make " + dir);
+        }
+        return save(mc, new File(dir, "worldkit-" + index + ".png"));
+    }
+
+    static String save(Minecraft mc, File out) throws IOException {
         int w = mc.width;
         int h = mc.height;
         java.nio.ByteBuffer pixels = java.nio.ByteBuffer.allocateDirect(w * h * 3).order(java.nio.ByteOrder.nativeOrder());
@@ -104,11 +112,6 @@ final class Shots {
                 image.setRGB(x, y, (pixels.get(i) & 255) << 16 | (pixels.get(i + 1) & 255) << 8 | pixels.get(i + 2) & 255);
             }
         }
-        File dir = new File(gameDir, "screenshots");
-        if (!dir.isDirectory() && !dir.mkdirs()) {
-            throw new IOException("cannot make " + dir);
-        }
-        File out = new File(dir, "worldkit-" + index + ".png");
         javax.imageio.ImageIO.write(image, "png", out);
         return out.toString();
     }

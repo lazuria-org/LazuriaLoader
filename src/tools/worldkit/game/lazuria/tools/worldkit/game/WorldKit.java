@@ -16,7 +16,8 @@ import net.minecraft.client.Minecraft;
  * holds it, lets the world settle {@code worldkit.settle} ticks, saves, and with {@code worldkit.exit=on}
  * ends the process. {@code worldkit.scenery} dresses a world that already holds a layout ({@link Scenery}). {@code worldkit.watch} observes the lots of a built world while it runs,
  * {@code worldkit.keep} keeps its museum's dropped items and penned mobs on show ({@link Keep});
- * {@code worldkit.shots} takes overview pictures in a windowed client ({@link Shots}).
+ * {@code worldkit.shots} takes overview pictures in a windowed client ({@link Shots}), {@code worldkit.gallery} one of
+ * every item and block ({@link Gallery}).
  */
 public final class WorldKit implements WorldKitHooks {
     private Environment env;
@@ -32,6 +33,8 @@ public final class WorldKit implements WorldKitHooks {
     private Watch watch;
     private Keep keeper;
     private Shots shots;
+    private Gallery gallery;
+    private int title;
 
     @Override
     public void started(Environment environment, Diagnostics diagnostics, Map<String, String> owners,
@@ -56,6 +59,7 @@ public final class WorldKit implements WorldKitHooks {
             Runtime.getRuntime().halt(6);
         }
         if (mc.world == null || mc.player == null) {
+            open(mc);
             return;
         }
         try {
@@ -67,10 +71,21 @@ public final class WorldKit implements WorldKitHooks {
         }
     }
 
+    /** The gallery's world, {@code worldkit.open}, from the title screen: made when the player has none of that name. */
+    private void open(Minecraft mc) {
+        String world = env.property("worldkit.gallery", "").isEmpty() ? "" : env.property("worldkit.open", "");
+        if (!world.isEmpty() && mc.world == null && ++title == 40) {
+            mc.interactionManager = new net.minecraft.client.SurvivalInteractionManager(mc);
+            mc.startGame(world, world, 0L);
+            mc.openScreen(null);
+        }
+    }
+
     private void step(Minecraft mc) throws Exception {
         String export = env.property("worldkit.export", "");
         String city = env.property("worldkit.city", "");
-        if (catalog == null && (!export.isEmpty() || !city.isEmpty())) {
+        String pictures = env.property("worldkit.gallery", "");
+        if (catalog == null && (!export.isEmpty() || !city.isEmpty() || !pictures.isEmpty())) {
             attribution.scanHolders(getClass().getClassLoader());
             catalog = new Catalog(attribution);
             say("catalog: " + catalog.blocks.size() + " block ids, " + catalog.items.size() + " item ids, "
@@ -83,6 +98,14 @@ public final class WorldKit implements WorldKitHooks {
             say("registry export written to " + export);
             if (city.isEmpty()) {
                 settle = 1;
+            }
+        }
+        if (!pictures.isEmpty()) {
+            gallery = gallery == null ? new Gallery(catalog, Paths.get(pictures)) : gallery;
+            if (gallery.tick(mc)) {
+                say("gallery done");
+                System.out.flush();
+                Runtime.getRuntime().halt(0);
             }
         }
         if (!built && !city.isEmpty()) {

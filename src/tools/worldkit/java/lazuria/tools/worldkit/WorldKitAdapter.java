@@ -38,7 +38,8 @@ import lazuria.api.Side;
  * <li>{@code worldkit.keep=LOTS}: while the world runs, keep the museum's dropped items and penned
  * mobs on show (the game would remove them);
  * <li>{@code worldkit.shots=FILE}: in a windowed client, open {@code worldkit.open} and save a
- * screenshot from each pose of the file.
+ * screenshot from each pose of the file;</li>
+ * <li>{@code worldkit.gallery=DIR}: in a windowed client, a picture of every item and block.
  * </ul>
  * Nothing here names a mod: what a world holds comes from the registries and from data files.
  */
@@ -66,7 +67,8 @@ public final class WorldKitAdapter implements Adapter {
         boolean on = !env.property("worldkit.export", "").isEmpty() || !env.property("worldkit.city", "").isEmpty()
                 || !env.property("worldkit.watch", "").isEmpty() || !env.property("worldkit.shots", "").isEmpty()
                 || !env.property("worldkit.scenery", "").isEmpty() || !env.property("worldkit.keep", "").isEmpty()
-                || !env.property("worldkit.keep-alive", "").isEmpty();
+                || !env.property("worldkit.keep-alive", "").isEmpty()
+                || !env.property("worldkit.gallery", "").isEmpty();
         if (env.side() != Side.CLIENT || !on) {
             return;
         }
