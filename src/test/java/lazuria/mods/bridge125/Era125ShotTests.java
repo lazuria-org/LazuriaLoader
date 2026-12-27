@@ -65,4 +65,24 @@ public final class Era125ShotTests {
             new Analyzer<>(new BasicVerifier()).analyze(node.name, m);
         }
     }
+
+    /**
+     * A light value a 1.2.5 mod draws with is read back as its level: full day is 15, not the near black it was read as,
+     * which drew every RedPower machine black, and a mean of two places is between them (smooth lighting).
+     */
+    public static void testAPackedLightIsReadAsItsLevel() throws Exception {
+        java.lang.reflect.Method level = Bridge125Tests.client(java.util.Collections.emptyMap())
+                .loadClass("lazuria.mods.bridge125.api.era.Lights").getDeclaredMethod("level", int.class);
+        level.setAccessible(true);
+        int day = 15 << 20 | 15 << 4;
+        int dusk = 8 << 20 | 8 << 4;
+        float[][] cases = {{day, 15.0F}, {0xF000F0, 15.0F}, {dusk, 8.0F}, {(day + dusk) / 2 & 0xFF00FF, 11.5F},
+            {15 << 20, 15.0F}, {7 << 4, 7.0F}, {0, 0.0F}};
+        for (float[] c : cases) {
+            float read = (Float) level.invoke(null, (int) c[0]);
+            if (read != c[1]) {
+                throw new AssertionError(Integer.toHexString((int) c[0]) + " is level " + c[1] + ", not " + read);
+            }
+        }
+    }
 }

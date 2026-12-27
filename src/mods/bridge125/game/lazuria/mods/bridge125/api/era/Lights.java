@@ -62,11 +62,16 @@ public final class Lights {
         if (world == null) {
             return 1.0F;
         }
-        float level = Math.min(15.0F, Math.max((packed >> 4 & 0xFF), (packed >> 20 & 0xFF)) / 16.0F);
+        float level = level(packed);
         float[] table = world.dimension.brightnessTable;
         int low = (int) level;
         int high = Math.min(15, low + 1);
         return table[low] + (table[high] - table[low]) * (level - low);
+    }
+
+    /** The light level of a packed value's brighter half: each half is 16 times its level, a mean of several between. */
+    static float level(int packed) {
+        return Math.min(15.0F, Math.max(packed & 0xFF, packed >> 16 & 0xFF) / 16.0F);
     }
 
     /** Forge's {@code getLightValue(world, x, y, z)}: the block's override, else its light. */
