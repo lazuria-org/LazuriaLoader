@@ -9,7 +9,7 @@ import lazuria.api.LoaderException;
 /**
  * The TOML subset {@code playtest.toml} reads: {@code [table]} headers, {@code key = value} with a
  * string ({@code "..."} or {@code '...'}), an integer, {@code true}/{@code false} or an array of
- * one of those, and {@code #} comments. Floats, dates, inline tables and dotted keys fail with the
+ * one of those, and {@code #} comments. A key with other signs is in double quotes. Floats, dates, inline tables and dotted keys fail with the
  * file and line.
  */
 public final class TomlFile {
@@ -61,12 +61,15 @@ public final class TomlFile {
                 }
                 continue;
             }
-            int eq = line.indexOf('=');
+            boolean quoted = line.startsWith("\"") && line.indexOf('"', 1) > 1; // a file's name, in [mods.over]
+            int eq = line.indexOf('=', quoted ? line.indexOf('"', 1) : 0);
             if (eq <= 0) {
                 throw toml.error(number, "expected key = value");
             }
             String key = line.substring(0, eq).trim();
-            if (!key.matches("[A-Za-z0-9_-]+")) {
+            if (quoted && key.indexOf('"', 1) == key.length() - 1) {
+                key = key.substring(1, key.length() - 1);
+            } else if (!key.matches("[A-Za-z0-9_-]+")) {
                 throw toml.error(number, "keys are letters, digits, '_' and '-' (no dotted keys): " + key);
             }
             String full = table.isEmpty() ? key : table + "." + key;

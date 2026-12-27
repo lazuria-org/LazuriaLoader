@@ -79,6 +79,10 @@ public final class ConfigTests {
         Environment env = ConfiguredEnvironment.of(client(game, "lan"), "[host]\nmotd = \"m\"\n\n[mods.prefer]\n"
                 + "better-than-wolves = \"classic\"\nic2 = \"1.2.5\"\n");
         check(env.property("host.motd", "").equals("m"), "the host table after a dotted one");
+        env = ConfiguredEnvironment.of(client(game, "lan"), "[mods.over]\n\"Arrows 1.0.zip\" = \"b.zip\"\n"
+                + "\"a=b.zip\" = [\"c.zip\", \"d.zip\"]\n\n[host]\nmotd = \"n\"\n");
+        check(env.property("host.motd", "").equals("n"), "a file's name in quotes as a key");
+        check(message(() -> TomlFile.parse("t.toml", "\"a\"b = 1\n")).contains("dotted"), "signs after the quotes");
         check(message(() -> TomlFile.parse("t.toml", "[mods.]\n")).contains("dotted"), "an empty part");
     }
 
