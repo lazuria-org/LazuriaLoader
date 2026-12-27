@@ -136,12 +136,16 @@ public final class DedicatedHost extends Minecraft {
         return HostBridge.begun || System.getProperty("lazuria.start.before-title") == null;
     }
 
+    /** Before a tick of the open world (this game): what the head of {@code Minecraft.tick}, never run here, starts. */
+    private static final String TICK_START = "hosting.tick-start";
+
     /**
      * One tick of the open world, in the official server's order; then the loader's tick. The first,
      * which starts the host, ticks no world: the official server's first tick follows its start.
      */
     private void serverTick() {
         withdraw(world, player);
+        lazuria.core.Hooks.fire(TICK_START, this);
         if (Host.running == null) {
             lazuria.core.Hooks.fire(lazuria.api.Lifecycle.CLIENT_TICK, this);
             return;

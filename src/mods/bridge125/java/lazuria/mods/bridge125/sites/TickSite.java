@@ -14,7 +14,8 @@ import org.objectweb.asm.Opcodes;
 /**
  * The head of the client's game tick, where Forge 1.2.5 starts the tick handlers ({@code ITickHandler.tickStart}), as a
  * {@code PATCH}: it calls {@code api/Callbacks.tickStart}. The loader's own event comes once the tick is over, which is
- * where they end: started there too, what a mod does as a tick starts (the lift of IC2's jetpack) came a tick late.
+ * where they end: started there too, what a mod does as a tick starts (the lift of IC2's jetpack) came a tick late. A
+ * dedicated host never runs this method: it says {@code hosting.tick-start} at the head of its own tick.
  */
 public final class TickSite implements ClassTransform {
     private static final String GAME = "net/minecraft/client/Minecraft";

@@ -368,6 +368,7 @@ lan.announce	method	announcement
 lan.announce	pattern	[MOTD]
 dedicated.server-tick	file	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
 dedicated.server-tick	method	serverTick
+dedicated.server-tick	pattern	Hooks.fire(TICK_START, this);
 dedicated.server-tick	method	loadStartRegion
 dedicated.no-own-player	file	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
 dedicated.no-own-player	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
