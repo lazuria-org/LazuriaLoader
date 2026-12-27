@@ -7,6 +7,7 @@ import java.util.Map;
 import lazuria.mods.bridge125.api.forge.IConnectionHandler;
 import lazuria.mods.bridge125.api.forge.MessageManager;
 import lazuria.mods.bridge125.api.forge.MinecraftForge;
+import lazuria.mods.bridge125.api.guests.GuestKeys;
 import net.minecraft.network.Connection;
 import net.minecraft.network.packet.Packet;
 
@@ -99,6 +100,9 @@ public final class Channels {
 
     /** {@code hosting.connected}: Forge's connection handlers; on a guest, ModLoader's {@code serverConnect}. */
     public static void connected(Object connection, Object player) {
+        if (player instanceof net.minecraft.entity.mob.player.PlayerEntity) {
+            GuestKeys.joined((net.minecraft.entity.mob.player.PlayerEntity) player);
+        }
         for (IConnectionHandler handler : MinecraftForge.connectionHandlers()) {
             handler.onConnect((Connection) connection);
             handler.onLogin((Connection) connection, null);
@@ -114,6 +118,9 @@ public final class Channels {
     public static void disconnected(Object connection, Object player, String reason) {
         for (IConnectionHandler handler : MinecraftForge.connectionHandlers()) {
             handler.onDisconnect((Connection) connection, reason, new Object[0]);
+        }
+        if (player instanceof net.minecraft.entity.mob.player.PlayerEntity) {
+            GuestKeys.left((net.minecraft.entity.mob.player.PlayerEntity) player);
         }
         if (player == null) {
             for (BaseMod mod : Mods.LOADED) {

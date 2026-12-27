@@ -205,4 +205,35 @@ public final class ModPatchTests {
         check(code.toString().equals("table return searchItems less addInt less configuredItem return "),
                 "the configured check stays, the search reads the view and returns what it saves: " + code);
     }
+
+    /** A mod's question whether a player holds a key asks for a host's guest first, then answers itself. */
+    public static void testAGuestsKeysAnswerForIt() throws Exception {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, 1, "Keys", null, "java/lang/Object", null);
+        for (String name : new String[] {"isAltKeyDown", "isBoostKeyDown", "isSneakKeyDown"}) {
+            org.objectweb.asm.MethodVisitor m = w.visitMethod(9, name, "(LPlayer;)Z", null, null);
+            m.visitCode();
+            m.visitInsn(org.objectweb.asm.Opcodes.ICONST_0);
+            m.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+            m.visitMaxs(1, 1);
+            m.visitEnd();
+        }
+        w.visitEnd();
+        List<String> names = java.util.Arrays.asList("isAltKeyDown", "isBoostKeyDown");
+        int[] found = new int[1];
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(KeyQuestions.open(w.toByteArray(), KeyQuestions.asks("ic2", names), names, found))
+                .accept(node, 0);
+        List<Object> asked = new ArrayList<>();
+        for (org.objectweb.asm.tree.MethodNode m : node.methods) {
+            new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                    .analyze(node.name, m);
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof org.objectweb.asm.tree.LdcInsnNode) {
+                    asked.add(((org.objectweb.asm.tree.LdcInsnNode) insn).cst);
+                }
+            }
+        }
+        check(found[0] == 2 && asked.toString().equals("[ic2, 0, ic2, 0, ic2, 1, ic2, 1]"), "asked: " + asked);
+    }
 }
