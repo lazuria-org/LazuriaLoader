@@ -10,6 +10,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.world.MultiplayerWorld;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 
 /**
@@ -127,7 +128,7 @@ public final class GuestWorld {
             case KEEP:
                 return true;
             case REPLACE:
-                existing.markRemoved();
+                unlisted((World) world, existing);
                 return false;
             default:
                 return false;
@@ -143,8 +144,18 @@ public final class GuestWorld {
         WorldChunk chunk = world.getChunkAt(x >> 4, z >> 4);
         Object old = chunk == null ? null : chunk.blockEntities.remove(new BlockPos(x & 15, y, z & 15));
         if (old instanceof BlockEntity) {
-            retired((BlockEntity) old, ((BlockEntity) old)::markRemoved);
+            retired((BlockEntity) old, () -> unlisted(world, (BlockEntity) old));
         }
+    }
+
+    /**
+     * A block entity out of the world's list at once. One only marked waits for the world's next tick, which then clears
+     * its place in the chunk, whatever stands there by then: a machine set down again within the tick went with the one
+     * before it, and its next look or click made an empty one the host never described.
+     */
+    private static void unlisted(World world, BlockEntity entity) {
+        world.blockEntities.remove(entity);
+        entity.markRemoved();
     }
 
     /** Block entity classes whose removal failed here, each logged once. */
