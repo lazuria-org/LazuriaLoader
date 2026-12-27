@@ -657,7 +657,7 @@ public final class HostTests {
      * where a jar-mod keeps its official names. The class is now found as it loads, in runtime names.
      */
     /** Rule {@code mods.hidden-stacks}: How Many Items walks the hidden stacks of the stack it just made. */
-    public static void testHowManyItemsComparesAStackWithHiddenOnesOfItsKind() {
+    public static void testHowManyItemsComparesAStackWithHiddenOnesOfItsKind() throws Exception {
         org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
         w.visit(org.objectweb.asm.Opcodes.V1_5, 1, "hmi/Utils", null, "java/lang/Object", null);
         org.objectweb.asm.MethodVisitor m = w.visitMethod(9, "itemList", "()Ljava/util/ArrayList;", null, null);
@@ -687,7 +687,12 @@ public final class HostTests {
             if (i instanceof org.objectweb.asm.tree.FieldInsnNode) {
                 walk.add(((org.objectweb.asm.tree.FieldInsnNode) i).name);
             } else if (i instanceof org.objectweb.asm.tree.MethodInsnNode) {
-                walk.add(((org.objectweb.asm.tree.MethodInsnNode) i).name);
+                org.objectweb.asm.tree.MethodInsnNode call = (org.objectweb.asm.tree.MethodInsnNode) i;
+                walk.add(call.name);
+                if (call.owner.startsWith("lazuria/")) { // a game alone has no host's classes
+                    check(call.owner.startsWith("lazuria/mods/"), "the patch calls its own class: " + call.owner);
+                    Class.forName(call.owner.replace('/', '.'));
+                }
             } else if (i.getOpcode() == org.objectweb.asm.Opcodes.ALOAD) {
                 walk.add("stack " + ((org.objectweb.asm.tree.VarInsnNode) i).var);
             }

@@ -696,6 +696,13 @@ access block.material both
 access material.map-color both
   field net/minecraft/block/material/Material#color
 
+# A stack's item and damage, for How Many Items' hidden stacks (patches hmi HiddenStacks)
+access stack.id client
+  field net/minecraft/item/ItemStack#id
+
+access stack.metadata client
+  field net/minecraft/item/ItemStack#metadata
+
 access item.table both
   field net/minecraft/item/Item#BY_ID
 

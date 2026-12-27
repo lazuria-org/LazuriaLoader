@@ -1,14 +1,15 @@
-package lazuria.multiplayer.game.menus;
+package lazuria.mods.patches.hmi;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.item.ItemStack;
+import lazuria.hooks.b173.Access;
 
 /**
  * How Many Items' hidden stacks by item and damage ({@code HmiSubtypesPatch}): its item list compares each stack it
- * makes with every hidden one, thousands by tens of thousands with three packs.
+ * makes with every hidden one, thousands by tens of thousands with three packs. It is here and not with the host, whose
+ * classes a game alone does not load: the list is made in single player too.
  */
 public final class HiddenStacks {
     private static final ArrayList<Object> NONE = new ArrayList<>();
@@ -27,17 +28,17 @@ public final class HiddenStacks {
         if (hidden != indexed || hidden.size() != size) {
             Map<Long, ArrayList<Object>> kinds = new HashMap<>();
             for (Object each : hidden) {
-                kinds.computeIfAbsent(kind((ItemStack) each), k -> new ArrayList<>()).add(each);
+                kinds.computeIfAbsent(kind(each), k -> new ArrayList<>()).add(each);
             }
             byKind = kinds;
             indexed = hidden;
             size = hidden.size();
         }
-        ArrayList<Object> same = byKind.get(kind((ItemStack) stack));
+        ArrayList<Object> same = byKind.get(kind(stack));
         return same == null ? NONE : same;
     }
 
-    private static long kind(ItemStack stack) {
-        return (long) stack.id << 32 | stack.getMetadata() & 0xFFFFFFFFL;
+    private static long kind(Object stack) {
+        return ((Integer) Access.stack_id(stack)).longValue() << 32 | (Integer) Access.stack_metadata(stack) & 0xFFFFFFFFL;
     }
 }

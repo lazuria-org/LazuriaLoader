@@ -199,7 +199,7 @@ mods.same-mod-host	file	src/multiplayer/game/lazuria/multiplayer/game/joined/Hos
 mods.same-mod-host	method	keepHostCopies
 mods.blocked-listing	file	src/mods/jarmod/java/lazuria/mods/jarmod/BlockedMods.java
 mods.blocked-listing	method	listLoaded
-mods.hidden-stacks	file	src/multiplayer/game/lazuria/multiplayer/game/menus/HiddenStacks.java
+mods.hidden-stacks	file	src/mods/patches/hmi/java/lazuria/mods/patches/hmi/HiddenStacks.java
 mods.hidden-stacks	method	like
 mods.local-player	file	src/multiplayer/java/lazuria/multiplayer/modcode/ModLocalPlayer.java
 mods.local-player	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapter.java
