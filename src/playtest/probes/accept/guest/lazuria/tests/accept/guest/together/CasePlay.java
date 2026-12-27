@@ -190,7 +190,7 @@ final class CasePlay implements HostSide.Play {
             loaded &= mate.act("loaded " + x + " 0 " + z).equals("true"); // bedrock: the chunk is there
         }
         if (caseTick == -40 && !again) {
-            game.teleport(origin[0] + 0.5, level, origin[2] - 1.5, 0.0F, 30.0F);
+            game.stand(origin[0] + 0.5, level, origin[2] - 1.5, 0.0F, 30.0F);
         }
         return loaded && then.tick();
     }
@@ -284,11 +284,11 @@ final class CasePlay implements HostSide.Play {
         float yaw = mate.player().yaw;
         float pitch = mate.player().pitch;
         next(() -> {
-            game.teleport(at[0] + 600.0, 110.0, at[2] + 600.0, yaw, pitch);
+            game.stand(at[0] + 600.0, 110.0, at[2] + 600.0, yaw, pitch);
             if (ticks < 80) {
                 return false;
             }
-            game.teleport(at[0], at[1], at[2], yaw, pitch);
+            game.stand(at[0], at[1], at[2], yaw, pitch);
             next(() -> loading(() -> returned(FAR)));
             return false;
         });

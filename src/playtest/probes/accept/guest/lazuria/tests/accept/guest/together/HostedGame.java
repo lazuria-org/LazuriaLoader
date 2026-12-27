@@ -31,11 +31,16 @@ class HostedGame extends Relay {
     }
 
     /**
-     * The host stands the guest there. Before the case's start its floor is not laid yet: a stone under the feet keeps
-     * the guest from falling while its chunks come (the case's own floor covers it).
+     * As the case asks. The shared driver hands single player's client the height of its eyes where the game wants the
+     * feet, so its player starts an eye's height above and falls: so does the guest.
      */
     @Override
     public void teleport(double x, double y, double z, float yaw, float pitch) {
+        stand(x, y + GuestPlayer.SERVER_EYE_HEIGHT, z, yaw, pitch);
+    }
+
+    /** The host stands the guest there, its feet at {@code y}. */
+    final void stand(double x, double y, double z, float yaw, float pitch) {
         GuestPlayer p = guest();
         PlayerDirectory.teleport(p, x, y, z, yaw, pitch);
         p.velocityX = 0.0;
@@ -64,11 +69,11 @@ class HostedGame extends Relay {
         boolean far = dx * dx + dy * dy + dz * dz >= 36.0;
         if (far) {
             print("TOGETHER the guest steps nearer to use " + x + " " + y + " " + z);
-            teleport(x + 0.5, y + 4.0, z + 0.5, p.yaw, p.pitch);
+            stand(x + 0.5, y + 4.0, z + 0.5, p.yaw, p.pitch);
         }
         String answer = mate.act("use " + x + " " + y + " " + z + " " + side);
         if (far) {
-            teleport(at[0], at[1], at[2], p.yaw, p.pitch);
+            stand(at[0], at[1], at[2], p.yaw, p.pitch);
         }
         return Boolean.parseBoolean(answer);
     }

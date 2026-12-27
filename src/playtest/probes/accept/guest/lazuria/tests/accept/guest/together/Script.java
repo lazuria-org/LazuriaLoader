@@ -114,7 +114,7 @@ abstract class Script implements HostSide.Play {
     }
 
     final void stand(Mate mate, double x, double z) {
-        new HostedGame(host, mate).teleport(x, Y, z, 0.0F, 30.0F);
+        new HostedGame(host, mate).stand(x, Y, z, 0.0F, 30.0F);
     }
 
     final void floor() {
