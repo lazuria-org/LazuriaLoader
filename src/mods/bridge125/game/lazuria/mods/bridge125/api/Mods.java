@@ -82,10 +82,12 @@ public final class Mods {
     /** Records what the mod being started added since {@code blocks} and {@code items} were the game's tables. */
     private static void recordAdded(Block[] blocks, Item[] items) {
         for (int id = 0; id < Block.BY_ID.length; id++) {
+            if (Block.BY_ID[id] != null && Block.BY_ID[id] != blocks[id]) { // made anew too: Railcraft's, after Forestry
+                lazuria.mods.bridge125.api.era.RandomTicks.era125(Block.BY_ID[id]);
+            }
             if (Block.BY_ID[id] != null && blocks[id] == null) {
                 registries.register(Registries.Kind.BLOCK, owner, Block.BY_ID[id].getClass().getName(), id,
                         Block.BY_ID[id]);
-                lazuria.mods.bridge125.api.era.RandomTicks.era125(Block.BY_ID[id]);
                 record("block " + id, owner);
             }
         }
