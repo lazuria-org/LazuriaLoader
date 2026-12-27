@@ -168,7 +168,8 @@ final class OracleBase {
         try (Stream<Path> walk = Files.walk(from)) {
             for (Path p : walk.filter(Files::isRegularFile).toList()) {
                 Path rel = from.relativize(p);
-                if (!ofAny(rel, others)) {
+                boolean own = !tag.isEmpty() && rel.startsWith("redpower"); // its file stops the game on a taken number
+                if (!own && !ofAny(rel, others)) {
                     Path to = game.resolve((ofAny(rel, copies) ? "era125/" : "") + rel);
                     Files.createDirectories(to.getParent());
                     Files.copy(p, to, StandardCopyOption.REPLACE_EXISTING);

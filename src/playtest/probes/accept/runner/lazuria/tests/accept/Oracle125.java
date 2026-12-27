@@ -199,14 +199,18 @@ public final class Oracle125 {
         client.writeFile("options.txt", "music:0.0\nsound:0.0\ndifficulty:0\n");
         Path trace = dir.resolve("trace.txt");
         Path origin = traces.resolve("origin");
-        List<String> properties = List.of("-Dscenario.origin=" + (Files.exists(origin) ? Files.readString(origin)
+        Path redpower = traces.resolve("config/redpower/redpower.cfg"); // beside a pack it numbers its own (OwnNumbers)
+        List<String> properties = new ArrayList<>(List.of("-Dscenario.origin=" + (Files.exists(origin) ? Files.readString(origin)
                 : ""), "-Daccept.world=oracle", "-Daccept.seed=125", "-Daccept.ticks=1000000",
                 "-Daccept.player=Solo", "-Dscenario.speed=" + SPEED, "-Daccept.scenario=" + caseFile,
                 "-Daccept.trace=" + trace,
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary,
                 "-Dlazuria.bridge125.client-jar=" + oracle.home.resolve(oracle.pins.getProperty("minecraft.file")),
-                "-Dlazuria.ids.extend=on");
+                "-Dlazuria.ids.extend=on"));
+        if (!pack.tag.isEmpty() && Files.exists(redpower)) {
+            properties.add("-Daccept.redpower=" + redpower);
+        }
         awaitMemory();
         try {
             client.start(in, pack.jvm(in), List.of(fixtures.guestBoot), properties, "lazuria.tests.accept.guest.GuestBoot",
