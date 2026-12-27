@@ -22,9 +22,8 @@ You need a JDK 21 and a checkout with the loader built: `./lazuria fetch`, then 
 | `mods/` | `lazuria-loader-b1.7.3-client-0.1.0.jar` from `target/loader/dist`, and every mod: ModLoader, Forge and other jar-mods, ModLoader mods, StationAPI and its mods, 1.2.5 mods |
 | `jarmods.list` | only to order the jar-mods yourself: one path a line, a later one over an earlier |
 | `config/` and other mod files | as each mod asks |
-| `versions/1.2.5/1.2.5.jar` | with 1.2.5 mods, your own Minecraft 1.2.5 client JAR |
+| `versions/1.2.5/1.2.5.jar` | with 1.2.5 mods, Minecraft 1.2.5's client JAR; found where a launcher keeps it, or fetched once from Mojang, when it is not here |
 | `server.properties` | `server-port`, `level-name`, `view-distance` and the other settings of the official server |
-| `options.txt` | `music:0.0` and `sound:0.0`, each on its line: the host has no audio device |
 
 Take client builds of the 1.2.5 mods: the bridge does not run server builds. Copy a world to `saves/<level-name>` to
 go on with it.
@@ -127,9 +126,7 @@ It holds no Mojang JAR. Send `friend.zip` to each friend, who then:
 
 1. Imports it in MultiMC or Prism (Add Instance, Import) and signs in, so the launcher downloads Beta 1.7.3.
 2. Picks Java 21 (Prism picks or downloads it; in MultiMC, Edit, Settings, Java).
-3. With 1.2.5 mods, copies their own Minecraft 1.2.5 client JAR to `.minecraft/versions/1.2.5/1.2.5.jar` inside the
-   instance.
-4. Launches the instance while your host is running, and joins your address from Multiplayer.
+3. Launches the instance while your host is running, and joins your address from Multiplayer.
 
 A friend chooses no copy: before their game starts it asks the host which copy of each shared mod to run, and keeps
 the answer in `resolver-host-plan.txt`. Pack and send a new `friend.zip` whenever you add, remove or update a mod or
@@ -188,9 +185,9 @@ them, then delete `resolver-classic-ids.txt`.
 
 ### `put Mojang's 1.2.5 client.jar at <path>`
 
-A 1.2.5 mod uses something only Minecraft 1.2.5 has, and the 1.2.5 client JAR is missing or another file. Copy
-the official 1.2.5 client JAR to the path named: on the host, [step 1](#1-make-the-hosts-folder);
-for a friend, step 3 of [step 5](#5-give-your-friends-an-instance).
+A 1.2.5 mod uses something only Minecraft 1.2.5 has, and the loader neither found the 1.2.5 client JAR where launchers
+keep it nor could fetch it from Mojang (the machine is offline, or `fetch_jar` is off). Copy the official 1.2.5 client
+JAR to the path named.
 
 ### A friend sees `This host's mods differ from yours: <difference>`
 

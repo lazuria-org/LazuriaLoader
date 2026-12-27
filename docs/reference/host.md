@@ -288,8 +288,8 @@ null-GL LWJGL with the real LWJGL's missing GL calls as no-ops; each run is in
 - The dedicated host is a client with no window: it needs a null-GL LWJGL on the class path, ahead
   of the real LWJGL. `java build/Build.java check` builds it from Lazuria's stand-ins
   (`src/tools/nullgl`) and the pinned LWJGL: put `target/loader/dist/lazuria-loader-nullgl-0.1.0.jar`
-  then `local/loader-deps/lwjgl-2.9.3.jar` first on the host's class path. The host has no OpenAL
-  either: keep sound and music at 0 in its `options.txt`. A mod that replaces or patches LWJGL's
+  then `local/loader-deps/lwjgl-2.9.3.jar` first on the host's class path. The host starts no
+  sound, whatever its `options.txt` says. A mod that replaces or patches LWJGL's
   `Display` cannot run on it: the pack leaves it out of the host and a player's windowed client keeps it
   (docs/resolver/start.md, "Mods that need a window").
 - The side split is a static rule: player effects a hook makes inline, among its world work, or
