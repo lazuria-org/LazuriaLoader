@@ -29,6 +29,14 @@ import lazuria.api.Side;
  * free Beta ids stays the fallback for packs that fit.
  */
 public final class WideIdsAdapter implements Adapter {
+    /**
+     * The classes that take an item for a block by its number: a dropped item's and a menu slot's drawing, the item in
+     * hand, a player's helmet and hand, a mob's hand, and the furnace's fuel.
+     */
+    static final List<String> ITEMS_AS_BLOCKS = Arrays.asList("net/minecraft/unmapped/C_84615110",
+            "net/minecraft/unmapped/C_35412243", "net/minecraft/unmapped/C_34859172",
+            "net/minecraft/unmapped/C_96556091", "net/minecraft/unmapped/C_53504297");
+
     @Override
     public String id() {
         return "wide-ids";
@@ -114,6 +122,12 @@ public final class WideIdsAdapter implements Adapter {
             context.transforms().register("numbers-" + i, ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
                     Collections.singleton(m.mapClass("intermediary", owners[i])), (name, bytes) -> rewrite.apply(bytes));
         }
+        Set<String> items = new HashSet<>();
+        for (String owner : ITEMS_AS_BLOCKS) {
+            items.add(m.mapClass("intermediary", owner));
+        }
+        context.transforms().register("items", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME, items,
+                (name, bytes) -> NumberTransforms.items(bytes));
     }
 
     private static void listen(EventBus events, Side side, WideRegions regions) {

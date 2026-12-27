@@ -90,6 +90,10 @@ public final class WideIdsTests {
         rewritten(NumberTransforms.breaks(jar.get(Access.mining_finish_ref[0] + ".class")), 1);
         rewritten(NumberTransforms.broken(jar.get(Access.world_renderer_textures_ref[0] + ".class")), 3);
         rewritten(NumberTransforms.map(jar.get(Access.map_update_ref[0] + ".class")), 1);
+        int[] calls = {4, 2, 2, 1, 1};
+        for (int i = 0; i < calls.length; i++) { // drawn as a block, or burnt as one
+            rewritten(NumberTransforms.items(jar.get(WideIdsAdapter.ITEMS_AS_BLOCKS.get(i) + ".class")), calls[i]);
+        }
     }
 
     private static void rewritten(byte[] out, int calls) throws Exception {

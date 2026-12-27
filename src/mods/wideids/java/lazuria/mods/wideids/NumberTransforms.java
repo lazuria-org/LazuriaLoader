@@ -5,6 +5,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.IntInsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -59,6 +60,18 @@ final class NumberTransforms {
                 return false;
             }
             code.insert(id, call("onMap", "(I)I"));
+            return true;
+        });
+    }
+
+    /** An item taken for a block by {@code number < 256}: the test becomes {@link WideNumbers#ofBlock}. */
+    static byte[] items(byte[] bytes) {
+        return rewrite(bytes, (code, insn) -> {
+            if (!pushes(insn, 256) || insn.getNext().getOpcode() != Opcodes.IF_ICMPGE) {
+                return false;
+            }
+            code.set(insn.getNext(), new JumpInsnNode(Opcodes.IFEQ, ((JumpInsnNode) insn.getNext()).label));
+            code.set(insn, call("ofBlock", "(I)Z"));
             return true;
         });
     }

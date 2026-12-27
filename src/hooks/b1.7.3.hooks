@@ -696,6 +696,9 @@ access block.material both
 access material.map-color both
   field net/minecraft/block/material/Material#color
 
+access item.table both
+  field net/minecraft/item/Item#BY_ID
+
 access mining.finish client
   virtual net/minecraft/client/ClientPlayerInteractionManager#finishMiningBlock(IIII)Z
 
