@@ -77,7 +77,7 @@ final class Gallery {
     /** One client tick; true once the last picture is saved. */
     boolean tick(Minecraft mc) throws IOException {
         if (corner == null) {
-            corner = new int[] {(int) Math.floor(mc.player.x) - SIDE, 110, (int) Math.floor(mc.player.z) - SIDE};
+            corner = new int[] {(int) Math.floor(mc.player.x) - SIDE, 90, (int) Math.floor(mc.player.z) - SIDE};
         }
         int columns = Math.max(1, (mc.width / scale(mc) - 8) / 18);
         pageSize = columns * Math.max(1, (mc.height / scale(mc) - 8) / 18);
