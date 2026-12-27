@@ -1,0 +1,46 @@
+about an igniter pulsed by a lever lights and puts out the fire ahead of it, and an assembler sets a block of each kind its pattern names in turn, then in its other mode
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 180
+sample 2
+box -2 -1 -2 5 1 3
+tolerate ^B .* =tile.lever:[56]$ # a lever set on the floor lies along x or z by the world's random, drawn after each game's own tick
+tolerate ^B .* =tile.lever:1[34]$ # the same lever pulled
+@2 tp 0.5 0 -2.5 0 30
+@3 use 0 -1 0 1 150:12
+@4 set 0 -1 1 87 0
+@5 use -1 -1 0 1 69
+@6 tp 4.5 0 -2.5 0 30
+@7 use 4 -1 0 1 150:13
+@8 use 3 -1 0 1 69
+@9 hold -
+@12 use -1 0 0 1 -
+@24 use -1 0 0 1 -
+@36 use -1 0 0 1 -
+@48 use -1 0 0 1 -
+@60 use 4 0 0 1 -
+@62 cursor 4*1
+@63 click 0 0 0
+@64 cursor 5*1
+@65 click 1 0 0
+@66 cursor 4*9
+@67 click 16 0 0
+@68 cursor 5*9
+@69 click 17 0 0
+@70 cursor -
+@72 close
+@76 use 3 0 0 1 -
+@84 use 3 0 0 1 -
+@92 use 3 0 0 1 -
+@100 use 3 0 0 1 -
+@110 set 4 0 -1 0 0
+@112 use 3 0 0 1 -
+@120 use 3 0 0 1 -
+@130 set 4 0 -1 0 0
+@132 use 4 0 0 1 -
+@134 mouse 71 -53 0
+@136 close
+@140 use 3 0 0 1 -
+@148 use 3 0 0 1 -
+@156 use 3 0 0 1 -
+@164 use 3 0 0 1 -

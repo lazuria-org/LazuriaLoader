@@ -1,0 +1,28 @@
+about the alloy furnace placed by hand and filled in its menu makes red alloy of copper and redstone, then brass, on coal
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 900
+sample 20
+box -1 -1 -2 2 1 1
+@2 tp 0.5 0 -1.8 0 30
+@4 use 0 -1 0 1 137:0
+@6 hold -
+@8 use 0 0 0 1 -
+@10 cursor 331*8
+@10 click 0 0 0
+@12 cursor 1257:5*8
+@12 click 1 0 0
+@14 cursor 263*2
+@14 click 9 0 0
+@16 cursor -
+@500 click 10 0 0
+@502 click 20 0 0
+@504 click 0 0 0
+@506 click 21 0 0
+@508 cursor 1257:4*2
+@508 click 0 0 0
+@510 cursor -
+@860 close
+@870 aim 0.5 0.6 0
+@870 mine 0 0 0 2 278
+@885 letgo
