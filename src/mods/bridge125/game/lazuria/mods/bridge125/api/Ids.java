@@ -153,6 +153,11 @@ public final class Ids {
         return number >= 256 && number <= 385 || number >= 2256 && number <= 2266;
     }
 
+    /** Whether the number is one of the game's own blocks (Beta's, to 96) or items. */
+    static boolean games(String kind, int number) {
+        return number <= 96 || kind.equals("item") && gameItem(number);
+    }
+
     /** The highest free item number, handed out. */
     public static int highestItem(String key) {
         for (int number = Item.BY_ID.length - 1; number > 256; number--) {

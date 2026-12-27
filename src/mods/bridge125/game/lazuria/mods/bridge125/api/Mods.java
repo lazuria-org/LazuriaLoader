@@ -82,6 +82,7 @@ public final class Mods {
     /** Records what the mod being started added since {@code blocks} and {@code items} were the game's tables. */
     private static void recordAdded(Block[] blocks, Item[] items) {
         for (int id = 0; id < Block.BY_ID.length; id++) {
+            replaced("block", id, blocks[id], Block.BY_ID[id]);
             if (Block.BY_ID[id] != null && Block.BY_ID[id] != blocks[id]) { // made anew too: Railcraft's, after Forestry
                 lazuria.mods.bridge125.api.era.RandomTicks.era125(Block.BY_ID[id]);
             }
@@ -92,6 +93,7 @@ public final class Mods {
             }
         }
         for (int id = 0; id < Item.BY_ID.length; id++) { // the mod's items, its blocks' own too
+            replaced("item", id, items[id], Item.BY_ID[id]);
             if (Item.BY_ID[id] != null && Item.BY_ID[id] != items[id]) {
                 lazuria.mods.bridge125.api.era.ItemProbes.era125(Item.BY_ID[id]);
             }
@@ -102,6 +104,36 @@ public final class Mods {
                         Item.BY_ID[id]);
                 record("item " + id, owner);
             }
+        }
+    }
+
+    /**
+     * Tells of another mod's block or item the mod being started put its own over: a number its file was given by hand
+     * or by another game's file. Whatever a world holds of the first is the second's from then on. A mod that makes its
+     * own again, or replaces the game's, is no finding.
+     */
+    private static void replaced(String kind, int id, Object before, Object now) {
+        String file = System.getProperty("lazuria.resolve.ids");
+        if (file == null || before == null || now == null || before == now || before.getClass() == now.getClass()
+                || Ids.games(kind, id)) {
+            return;
+        }
+        String said = "ids.replaced " + kind + " " + id + ": " + owner + "'s " + now.getClass().getName()
+                + " took the place of " + before.getClass().getName();
+        System.out.println("[lazuria-loader] " + said);
+        try {
+            finding(java.nio.file.Paths.get(file), said);
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException("resolver-findings: " + error, error);
+        }
+    }
+
+    /** Adds a line to the launch's findings record (resolver/README.md, "Schema"), when the launch started one. */
+    private static void finding(java.nio.file.Path record, String line) throws java.io.IOException {
+        java.nio.file.Path findings = record.resolveSibling("resolver-findings.txt");
+        if (java.nio.file.Files.isRegularFile(findings)) {
+            java.nio.file.Files.write(findings, (line + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    java.nio.file.StandardOpenOption.APPEND);
         }
     }
 
@@ -121,12 +153,7 @@ public final class Mods {
                     if (line.startsWith(number + " ")) {
                         String conflict = "ids.conflict " + number + ": " + owner + " asks for the number "
                                 + line.substring(number.length() + 1) + " holds";
-                        // the launch's findings record (resolver/README.md, "Schema"), when the launch started one
-                        java.nio.file.Path findings = record.resolveSibling("resolver-findings.txt");
-                        if (java.nio.file.Files.isRegularFile(findings)) {
-                            java.nio.file.Files.write(findings, (conflict + "\n").getBytes(
-                                    java.nio.charset.StandardCharsets.UTF_8), java.nio.file.StandardOpenOption.APPEND);
-                        }
+                        finding(record, conflict);
                         throw new IllegalStateException(conflict);
                     }
                 }

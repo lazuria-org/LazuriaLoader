@@ -9,7 +9,7 @@ import net.minecraft.item.Item;
 /**
  * Whether each block's number is its own item's, asked once every mod is loaded: a block that took the number of
  * another mod's item, or an item that took a block's, leaves the block with no item, and what should give it gives the
- * other thing.
+ * other thing. And whether a mod put its own over another's, which leaves nothing amiss to see but the other's loss.
  */
 public final class Slots {
     private Slots() {
@@ -26,7 +26,23 @@ public final class Slots {
                         + item.getClass().getName() + " (" + item.getTranslationKey() + ")");
             }
         }
+        out.addAll(replaced());
         return out;
+    }
+
+    /** What the loader found a mod to have put over another's ({@code ids.replaced}): its own item is in place then. */
+    private static List<String> replaced() {
+        String record = System.getProperty("lazuria.resolve.ids");
+        java.nio.file.Path findings = record == null ? null
+                : java.nio.file.Paths.get(record).resolveSibling("resolver-findings.txt");
+        if (findings == null || !java.nio.file.Files.isRegularFile(findings)) {
+            return new ArrayList<>();
+        }
+        try (java.util.stream.Stream<String> lines = java.nio.file.Files.lines(findings)) {
+            return lines.filter(line -> line.startsWith("ids.replaced ")).collect(java.util.stream.Collectors.toList());
+        } catch (java.io.IOException error) {
+            throw new java.io.UncheckedIOException(error);
+        }
     }
 
     /** The number of the block the item places, which the game keeps to itself. */

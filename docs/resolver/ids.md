@@ -107,6 +107,13 @@ refused ids.classic-collision block 195: claimed by config/mod_Aether.cfg config
 
 A plan with one ecosystem reads no claims and has no findings.
 
+**A 1.2.5 mod put over another mod's block or item is a named finding
+(`ids.replaced`), in the log and in `resolver-findings.txt`.** It takes a number
+given by hand, or a configuration file from another game: `block.id=396` in
+EnderStorage's file, a bow's number in a Beta pack, turned the bow a chest held
+into an Ender Chest with not a word. The game goes on, since the file asked for
+it. A number the mods choose themselves is free of this.
+
 **A number two owners claim is a named conflict (`ids.conflict`), not a
 crash later.** At registration:
 
