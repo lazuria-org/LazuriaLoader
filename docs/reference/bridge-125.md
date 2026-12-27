@@ -454,9 +454,9 @@ the running game instead, because they depend on a value: a configured block id 
   1.2.5's own `EnchantmentHelper` (translated from the player's JAR, `EnchantEffects`): sharpness, smite and
   bane of arthropods add to the player's attack, knockback and fire aspect act on a hit, efficiency adds to the
   mining speed of a block the tool harvests, unbreaking spares the wear and armor protection takes its share of
-  an attacker's damage (capped as 1.2.5 caps it, the remainder carried per player). Looting, fortune, silk
-  touch, feather falling, fire, blast and projectile protection and respiration do nothing: Beta's damage
-  carries no source, and its drops and air ask no enchantment. A mod's enchanting button (`clickMenuButton`)
+  a hit whose cause is named (capped as 1.2.5 caps it, the remainder carried per player), feather falling and
+  fire, blast and projectile protection by that cause (`DamageSites`). Looting, fortune, silk touch and
+  respiration do nothing: Beta's drops and air ask no enchantment. A mod's enchanting button (`clickMenuButton`)
   acts in single player, and on a host it rides the bridge's own channel (`Lazuria125Button`) and is pressed in
   the guest's menu on the host.
 - **Kept, not applied**: a player's ground and air speed, a mob's move speed, an arrow's damage and knockback,

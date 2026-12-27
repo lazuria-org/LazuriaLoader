@@ -284,6 +284,11 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public boolean attack(double x, double y, double z) {
+        return NamedEntities.attack(mc, x, y, z);
+    }
+
+    @Override
     public void heal(int amount) {
         mc.player.heal(amount);
     }

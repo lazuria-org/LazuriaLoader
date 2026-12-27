@@ -106,6 +106,9 @@ public interface Game {
     /** Presses a key of the keyboard, by its LWJGL number, or lets it go: it stays down in between. */
     void key(int code, boolean down);
 
+    /** The player hits the entity nearest the place (within 3 blocks) with what it holds; false when none is there. */
+    boolean attack(double x, double y, double z);
+
     /** Heals the player by that many half hearts, up to its most. */
     void heal(int amount);
 

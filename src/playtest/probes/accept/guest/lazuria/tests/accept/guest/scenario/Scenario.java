@@ -15,6 +15,8 @@ import java.util.List;
  * ticks 400                 how long the case plays, in game ticks from its start
  * sample 20                 a trace every 20 ticks (and at the end)
  * pad 6                     a stone floor of radius 6 at y 99 under the origin, air up to y 115
+ * level 60                  the origin's height instead of 100, for what depends on it (IC2's jetpacks lose their
+ *                           lift near the top of the world, which is 128 blocks high in Beta and 256 in 1.2.5)
  * box -3 -1 -3 3 3 3        the traced box, from the origin
  * seed 125                  the world's random, reseeded at the start and from it at each tick's start and end
  *                           and before its block entities tick
@@ -24,7 +26,7 @@ import java.util.List;
  *                           never dries, so a random block tick, which the games do not share, cannot turn it to dirt
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
- * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, aim, hold, use, sneakuse, useitem, interact, mine, letgo,
+ * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, aim, hold, use, sneakuse, useitem, interact, attack, mine, letgo,
  *                           put, give, cursor, click, close, button, mouse, key, type, drop, spawn, push, seed, time,
  *                           difficulty, heal, select (a hotbar slot), press and release (a key by its LWJGL number, held
  *                           in between, as the player's own keyboard)
@@ -36,7 +38,7 @@ import java.util.List;
  * &#64;4 spawn Brainy%20Zombie 0.5 0 3.5   an entity by its registered name, %20 for a space
  * </pre>
  *
- * The origin is the player's column at the start, at y 100; each place is counted from it. An item is
+ * The origin is the player's column at the start, at y 100 or its level; each place is counted from it. An item is
  * {@code id[:damage][*count]}, {@code -} for none.
  */
 public final class Scenario {
@@ -46,6 +48,7 @@ public final class Scenario {
     private int ticks = 200;
     private int sample = 20;
     private int pad = 6;
+    private int level = 100;
     private long seed = 125L;
     private String biome;
     private boolean rain;
@@ -69,6 +72,7 @@ public final class Scenario {
                 case "ticks": ticks = Integer.parseInt(f[1]); break;
                 case "sample": sample = Integer.parseInt(f[1]); break;
                 case "pad": pad = Integer.parseInt(f[1]); break;
+                case "level": level = Integer.parseInt(f[1]); break;
                 case "seed": seed = Long.parseLong(f[1]); break;
                 case "biome": biome = f[1]; break;
                 case "rain": rain = true; break;
@@ -105,7 +109,7 @@ public final class Scenario {
             game.speed(Float.parseFloat(System.getProperty("scenario.speed", "1")));
         }
         if (tick < 0) {
-            game.teleport(origin[0] + 0.5, 100.0, origin[2] - 1.5, 0.0F, 30.0F);
+            game.teleport(origin[0] + 0.5, level, origin[2] - 1.5, 0.0F, 30.0F);
             return false;
         }
         if (tick == 0) {
@@ -155,14 +159,14 @@ public final class Scenario {
         int[] like = null;
         if (!wanted.isEmpty()) {
             String[] at = wanted.split(",");
-            like = new int[] {Integer.parseInt(at[0]), 100, Integer.parseInt(at[2])};
+            like = new int[] {Integer.parseInt(at[0]), level, Integer.parseInt(at[2])};
             origin = like.clone();
             if (fits()) {
                 return;
             }
         }
         for (int[] sides : like == null ? new int[][] {null} : new int[][] {like, null}) {
-            origin = new int[] {0, 100, 0};
+            origin = new int[] {0, level, 0};
             for (int r = 0; r < 160 && !fitsLike(sides); r++) {
                 for (int i = 0; i < 8 * r && !fitsLike(sides); i++) { // the square ring r
                     int side = i / (2 * r);
@@ -213,12 +217,12 @@ public final class Scenario {
         recorder.origin(origin);
         for (int dx = -pad; dx <= pad; dx++) {
             for (int dz = -pad; dz <= pad; dz++) {
-                for (int y = 99; y <= 115; y++) {
-                    game.setBlock(origin[0] + dx, y, origin[2] + dz, y == 99 ? 1 : 0, 0);
+                for (int y = level - 1; y <= level + 15; y++) {
+                    game.setBlock(origin[0] + dx, y, origin[2] + dz, y == level - 1 ? 1 : 0, 0);
                 }
             }
         }
-        game.teleport(origin[0] + 0.5, 100.0, origin[2] - 1.5, 0.0F, 30.0F);
+        game.teleport(origin[0] + 0.5, level, origin[2] - 1.5, 0.0F, 30.0F);
         game.setTime(1000L);
         game.seed(seed);
         // and again before the block entities tick: what the game draws first in its tick (its entities, its
@@ -307,6 +311,10 @@ public final class Scenario {
                         origin[1] + Double.parseDouble(f[4]), origin[2] + Double.parseDouble(f[5])));
                 break;
             case "select": game.select(Integer.parseInt(f[2])); break;
+            case "attack":
+                said.append(' ').append(game.attack(origin[0] + Double.parseDouble(f[2]), origin[1]
+                        + Double.parseDouble(f[3]), origin[2] + Double.parseDouble(f[4])));
+                break;
             case "heal": game.heal(Integer.parseInt(f[2])); break;
             case "press": game.key(Integer.parseInt(f[2]), true); break;
             case "release": game.key(Integer.parseInt(f[2]), false); break;

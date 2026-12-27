@@ -66,6 +66,16 @@ final class NamedEntities {
         return true;
     }
 
+    /** The player hits the entity nearest the place (within 3 blocks); false when none is there. */
+    static boolean attack(Minecraft mc, double x, double y, double z) {
+        Entity nearest = nearest(mc, x, y, z);
+        if (nearest == null) {
+            return false;
+        }
+        mc.interactionManager.attackEntity(mc.player, nearest);
+        return true;
+    }
+
     private static Entity nearest(Minecraft mc, double x, double y, double z) {
         Entity nearest = null;
         for (Object o : mc.world.entities) {
