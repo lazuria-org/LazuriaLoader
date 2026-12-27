@@ -56,7 +56,8 @@ public final class StackMerges implements ClassTransform {
             }
         }
         if (compares == 0 || name.equals(inventory) && made == 0) {
-            throw new IllegalStateException("no place where " + name + " puts stacks together");
+            System.out.println("[lazuria-loader] a pack's own " + name + " puts stacks together in a way not known here: a"
+                    + " 1.2.5 item's data may be lost there"); // a pack must start all the same
         }
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
@@ -85,10 +86,13 @@ public final class StackMerges implements ClassTransform {
                 && ((FieldInsnNode) insn).owner.equals(stack) && ((FieldInsnNode) insn).name.equals(idField);
     }
 
-    /** The stack made of the picked one's numbers ({@code new ItemStack(id, 0, damage)}) gets its tag. */
+    /**
+     * The stack made of the picked one's numbers ({@code new ItemStack(id, 0, damage)}, with a fourth value in a classic
+     * Forge's inventory) gets its tag.
+     */
     private boolean picked(MethodNode method, AbstractInsnNode insn) {
         if (insn.getOpcode() != Opcodes.INVOKESPECIAL || !((MethodInsnNode) insn).owner.equals(stack)
-                || !((MethodInsnNode) insn).desc.equals("(III)V") || !method.desc.equals("(L" + stack + ";)I")) {
+                || !((MethodInsnNode) insn).desc.startsWith("(III") || !method.desc.equals("(L" + stack + ";)I")) {
             return false;
         }
         InsnList tagged = new InsnList();
