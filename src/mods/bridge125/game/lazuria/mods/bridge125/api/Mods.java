@@ -12,7 +12,7 @@ import net.minecraft.item.Item;
  * facade: the blocks and items present after its {@code load()} that were not there before, owned
  * {@code bridge-1.2.5:<mod class>}. When several ecosystems share the game, the resolver's record
  * ({@code resolver-ids.txt}) takes these entries too, and a number another owner recorded is a named
- * conflict (docs/RESOLVER.md, "Ids").
+ * conflict (docs/resolver/ids.md, "Ids").
  */
 public final class Mods {
     static final List<BaseMod> LOADED = new ArrayList<>();
@@ -116,7 +116,7 @@ public final class Mods {
                     if (line.startsWith(number + " ")) {
                         String conflict = "ids.conflict " + number + ": " + owner + " asks for the number "
                                 + line.substring(number.length() + 1) + " holds";
-                        // the launch's findings record (RESOLVER.md, "Schema"), when the launch started one
+                        // the launch's findings record (resolver/README.md, "Schema"), when the launch started one
                         java.nio.file.Path findings = record.resolveSibling("resolver-findings.txt");
                         if (java.nio.file.Files.isRegularFile(findings)) {
                             java.nio.file.Files.write(findings, (conflict + "\n").getBytes(

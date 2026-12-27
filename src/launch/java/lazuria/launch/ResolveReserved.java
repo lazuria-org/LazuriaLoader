@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.TreeSet;
 
 /**
- * The classic ids a plan reserves before StationAPI numbers its content (docs/RESOLVER.md, "Classic id
+ * The classic ids a plan reserves before StationAPI numbers its content (docs/resolver/README.md, "Classic id
  * sources"): each number a classic mod claims ({@link ResolveClaims}), above 255 too, as {@code reserved} ranges;
  * StationAPI numbers its identifiers around them. A block's item has the block's number, so a block's number is
  * reserved among the items too. Without claims nothing is reserved.
@@ -16,7 +16,7 @@ final class ResolveReserved {
     /**
      * The system property, per kind, holding the numbers a mod's own file claims (not the last launch's record): a
      * 1.2.5 mod's own search for a free block reads them as taken, and its own earlier numbers, which only the record
-     * holds, as free (docs/RESOLVER.md, "Ids", rule {@code ids.era125-search}).
+     * holds, as free (docs/resolver/ids.md, "Ids", rule {@code ids.era125-search}).
      */
     static final String CLAIMED = "lazuria.resolve.claimed.";
 

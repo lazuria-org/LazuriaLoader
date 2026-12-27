@@ -8,4 +8,4 @@ Builds and dresses the test city from the installed mods' own blocks, items and 
 | --- | --- |
 | Starts at | `WorldKitAdapter`, `game/City` |
 | Uses | `api` |
-| Rules | [WORLDKIT.md](../../../docs/WORLDKIT.md) |
+| Rules | [worldkit.md](../../../docs/reference/worldkit.md) |

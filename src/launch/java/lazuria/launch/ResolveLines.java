@@ -35,7 +35,7 @@ final class ResolveLines {
             return "";
         }
         StringBuilder lines = new StringBuilder("plan ecosystems " + String.join(" ", plan.ecosystems.keySet()) + "\n");
-        // the 1.2.5 custom payload channel exists only for this mod set (BRIDGE_125.md, "Multiplayer")
+        // the 1.2.5 custom payload channel exists only for this mod set (bridge-125.md, "Multiplayer")
         plan.mods125.forEach(mod -> lines.append(Resolve.MODS_125).append(mod).append('\n'));
         for (String[] c : plan.conflicts) {
             if (c[0].equals(ResolveCollisions.CONFLICT)) {

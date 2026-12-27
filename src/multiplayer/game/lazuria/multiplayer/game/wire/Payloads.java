@@ -12,7 +12,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.packet.Packet;
 
 /**
- * 1.2.5 mods' custom payloads on the host side channel (HOST_CONTRACT.md, "Custom payloads"). Beta has no
+ * 1.2.5 mods' custom payloads on the host side channel (host-contract.md, "Custom payloads"). Beta has no
  * packet 250, so a payload rides in the side channel's payload message, both ways. It exists only when the
  * resolver's agreement names a 1.2.5 mod set, which a guest shares with its host or leaves
  * ({@code ids.same-plan}): without 1.2.5 mods nothing here fires and no payload is written, and one that

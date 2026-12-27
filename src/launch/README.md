@@ -8,4 +8,4 @@ Runs before any game class loads. It reads the installed mods, decides which cop
 | --- | --- |
 | Starts at | `Launch`, then `Resolve` |
 | Uses | nothing |
-| Rules | [RESOLVER.md](../../docs/RESOLVER.md) |
+| Rules | [resolver/README.md](../../docs/resolver/README.md) |

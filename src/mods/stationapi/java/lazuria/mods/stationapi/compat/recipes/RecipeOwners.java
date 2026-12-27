@@ -13,7 +13,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Who registered a recipe (docs/RESOLVER.md, "Recipes"): the first class on the stack when it was added
+ * Who registered a recipe (docs/resolver/recipes.md, "Recipes"): the first class on the stack when it was added
  * that is no platform's (Java, the loader, StationAPI's event bus, ModLoader, Forge), named
  * {@code <ecosystem>:<mod>} by the archive the launch's plan loaded it from, or {@code game} for the game's own
  * classes. Mixin code merged into a game class (a handler or bridge, its name holding {@code $}) passes the call

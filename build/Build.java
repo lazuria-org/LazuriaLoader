@@ -170,7 +170,7 @@ public final class Build {
                 entries.putAll(tree(dir));
             }
             entries.putAll(tree(root.resolve("src/fabric/resources")));
-            // MixinExtras newer than Fabric Loader's own: Fabric runs the newest copy (docs/RESOLVER.md)
+            // MixinExtras newer than Fabric Loader's own: Fabric runs the newest copy (docs/resolver/README.md)
             entries.put("META-INF/jars/" + deps.get("mixinextras")[0], Files.readAllBytes(dep("mixinextras")));
             String services = "lazuria.mods.jarmod.JarModAdapter\n"
                     + "lazuria.mods.jarmodagent.JarModAgentAdapter\n"

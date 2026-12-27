@@ -12,7 +12,7 @@ import org.objectweb.asm.Opcodes;
 
 /**
  * A 1.2.5 copy of a mod installed in another ecosystem too keeps its files apart, as if it were alone
- * (docs/RESOLVER.md, "The same mod", rule {@code mods.copy-files}). The resolver names those copies' archives
+ * (docs/resolver/same-mod.md, "The same mod", rule {@code mods.copy-files}). The resolver names those copies' archives
  * in {@value #PROPERTY}; in their translated classes the game's folder ({@code Minecraft.getMinecraftDir()} and
  * {@code mcDataDir}, which the translation sends to {@code api/era/Worlds}) becomes {@code era125/} in it
  * ({@code Worlds.ownDirectory}, {@code Worlds.ownGameDir}). Every other 1.2.5 archive keeps the game's folder: a

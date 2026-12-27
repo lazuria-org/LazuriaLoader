@@ -12,7 +12,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * The same mod in two ecosystems runs once (docs/RESOLVER.md, "The same mod"): a mod is known across
+ * The same mod in two ecosystems runs once (docs/resolver/same-mod.md, "The same mod"): a mod is known across
  * ecosystems by its {@code mod_} class, its {@code fabric.mod.json} id or name, or a curated rename in
  * {@link #ALIASES}; each match names its evidence. No copy wins by default:
  * {@link ResolveSettle} keeps the one {@code [mods.prefer]}, the saved worlds or a joining client's host settles,

@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The recipe plan's findings (docs/RESOLVER.md, "Recipes"): each mod's removal of a recipe, and each grid
+ * The recipe plan's findings (docs/resolver/recipes.md, "Recipes"): each mod's removal of a recipe, and each grid
  * that recipes with different outputs match, read from each recipe's example grid ({@link RecipeGrids}). Lines,
  * sorted, go to {@code resolver-recipes.txt} and the log; their SHA-256 rides in the host's plan lines.
  */
@@ -133,7 +133,7 @@ final class RecipeConflicts {
         lines.forEach(line -> text.append(line).append('\n'));
         if (record != null) {
             Path file = Paths.get(record).resolveSibling("resolver-recipes.txt");
-            // headed by the plan it was made under, so a dry run tells a stale file (RESOLVER.md, "Schema")
+            // headed by the plan it was made under, so a dry run tells a stale file (resolver/README.md, "Schema")
             String plan = "# plan " + System.getProperty("lazuria.resolve.fingerprint", "") + "\n";
             Files.write(file, (plan + text).getBytes(StandardCharsets.UTF_8));
         }

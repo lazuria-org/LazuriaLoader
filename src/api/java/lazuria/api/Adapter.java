@@ -2,7 +2,7 @@ package lazuria.api;
 
 /**
  * One mod ecosystem taught to the lazuria-loader core. Implementations are listed in
- * {@code META-INF/services/lazuria.api.Adapter}. See {@code docs/ADAPTER_SPI.md}.
+ * {@code META-INF/services/lazuria.api.Adapter}. See {@code docs/reference/adapters.md}.
  */
 public interface Adapter {
     /** The SPI version this interface describes; the core refuses any other. */

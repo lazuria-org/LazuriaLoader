@@ -38,7 +38,7 @@ public final class Registry {
         table(out, "entity", (Map<?, ?>) Access.entities_by_id(null));
         table(out, "entity-key", (Map<?, ?>) Access.entities_by_key(null));
         table(out, "block-entity", (Map<?, ?>) Access.block_entities_by_type(null));
-        // the resolver's plan when several ecosystems share the game (docs/RESOLVER.md)
+        // the resolver's plan when several ecosystems share the game (docs/resolver/README.md)
         out.append(System.getProperty("lazuria.resolve.agreement", ""));
         // the numbering of another registry the game's tables follow (StationAPI's), when an adapter keeps one
         Object lines = lazuria.core.Hooks.fire(ID_LINES, Registry.class.getClassLoader()).result();

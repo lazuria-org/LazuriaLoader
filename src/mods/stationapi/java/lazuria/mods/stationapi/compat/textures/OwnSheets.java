@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * What a mod draws from its own texture file when StationAPI shares the game (docs/RESOLVER.md, "Textures"),
+ * What a mod draws from its own texture file when StationAPI shares the game (docs/resolver/screen.md, "Textures"),
  * asked by the game through {@link SheetSites}. Forge gives blocks and items a texture file of 16 by 16 sprites, and
  * a mod's renderer binds one itself; StationAPI's renderer places each index in its atlas, so such a block showed a
  * piece of its file far from the sprite it names. While a file other than the atlas is bound the index is its place

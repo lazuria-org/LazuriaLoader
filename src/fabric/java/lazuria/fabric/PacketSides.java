@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 
 /**
- * Rule {@code packets.side-split} (docs/HOST_CONTRACT.md): on the host wire both ends run the client's
+ * Rule {@code packets.side-split} (docs/reference/host-contract.md): on the host wire both ends run the client's
  * handlers of a packet. A host runs the client game, so Fabric keeps a mod's handlers limited to the client
  * ({@code @Environment}) there and leaves out those limited to the server, as on a guest. A packet mixin whose client
  * handlers on the packet's stream are symmetric (they write and read) speak the same format at both ends. One whose

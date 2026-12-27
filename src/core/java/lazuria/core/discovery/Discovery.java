@@ -39,7 +39,7 @@ public final class Discovery {
                     throw new LoaderException("discover.jarmod-missing", entry + " listed in " + JARMODS_LIST);
                 }
                 if (lazuria.launch.ResolveMods.isBlocked(archive)) {
-                    continue; // the same mod in another ecosystem runs instead (docs/RESOLVER.md)
+                    continue; // the same mod in another ecosystem runs instead (docs/resolver/README.md)
                 }
                 out.add(ArchiveFile.open(archive, Archive.Origin.JARMODS, order++));
             }

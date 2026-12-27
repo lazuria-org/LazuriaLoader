@@ -5,7 +5,7 @@ versions 1
 kind binary
 frame side-frame
 channel host.packet 209
-doc docs/HOST_CONTRACT.md#menu-numbers
+doc docs/reference/host-contract.md#menu-numbers
 writer src/multiplayer/java/lazuria/multiplayer/HostWire.java writeMenuData
 reader src/multiplayer/game/lazuria/multiplayer/game/menus/MenuData.java received
 

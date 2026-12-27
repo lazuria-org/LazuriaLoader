@@ -5,7 +5,7 @@ versions 1
 kind binary
 frame side-frame
 channel host.packet 209
-doc docs/HOST_CONTRACT.md#entities
+doc docs/reference/host-contract.md#entities
 writer src/multiplayer/java/lazuria/multiplayer/HostWire.java spawn
 reader src/multiplayer/java/lazuria/multiplayer/HostWire.java readNbt
 

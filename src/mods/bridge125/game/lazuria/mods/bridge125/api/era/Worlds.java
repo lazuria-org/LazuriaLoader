@@ -28,7 +28,7 @@ public final class Worlds {
     /**
      * 1.2.5's {@code world instanceof WorldClient}, a mod's test of a network client's world: Beta's
      * multiplayer world while it is one. A joined guest's replay of the action that opened a host's menu
-     * turns that off, so the mod opens its screen as in single player (HOST_CONTRACT.md, "Menus").
+     * turns that off, so the mod opens its screen as in single player (host-contract.md, "Menus").
      */
     public static boolean networkCopy(Object world) {
         return world instanceof net.minecraft.client.world.MultiplayerWorld && ((World) world).isMultiplayer;

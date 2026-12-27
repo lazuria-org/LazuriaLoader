@@ -14,7 +14,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Rule {@code recipes.classic-smelting} (docs/RESOLVER.md, "Recipes"): the smelting table as a classic mod
+ * Rule {@code recipes.classic-smelting} (docs/resolver/recipes.md, "Recipes"): the smelting table as a classic mod
  * reads it, with item ids for keys. StationAPI puts keys by stack and by tag in the game's table, and a classic
  * mod that walks it takes each key for a number: How Many Items' recipe screen stopped the game. Each classic
  * mod's read of the table gives this view of it: the recipes by id, and for an item that has only recipes by

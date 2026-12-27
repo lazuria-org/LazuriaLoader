@@ -8,4 +8,4 @@
 | --- | --- |
 | Starts at | `b1.7.3.hooks`, `HookGen` |
 | Uses | `core` |
-| Rules | [HOOK_IDL.md](../../docs/HOOK_IDL.md) |
+| Rules | [hooks.md](../../docs/reference/hooks.md) |

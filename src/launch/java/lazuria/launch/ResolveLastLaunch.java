@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What only a launch knows, as the dry run's {@code last_launch} (docs/RESOLVER.md, "Schema"): the recipe
+ * What only a launch knows, as the dry run's {@code last_launch} (docs/resolver/README.md, "Schema"): the recipe
  * plan ({@code resolver-recipes.txt}, headed by the plan fingerprint it was made under), the id record
  * ({@code resolver-ids.txt}, made by the launch {@value #STAMP} names) and the findings made as the game ran
  * ({@value #FINDINGS}: id conflicts, unreserved classic numbers, texture binders left undrawn, achievement pages

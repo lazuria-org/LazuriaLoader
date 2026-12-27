@@ -8,4 +8,4 @@ The interfaces an adapter implements and the services the core hands it: archive
 | --- | --- |
 | Starts at | `Adapter` |
 | Uses | nothing |
-| Rules | [ADAPTER_SPI.md](../../docs/ADAPTER_SPI.md) |
+| Rules | [adapters.md](../../docs/reference/adapters.md) |

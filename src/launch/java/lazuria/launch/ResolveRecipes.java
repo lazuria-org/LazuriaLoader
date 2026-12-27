@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What the recipe plan (docs/RESOLVER.md, "Recipes") needs from the launch, handed over as system
+ * What the recipe plan (docs/resolver/recipes.md, "Recipes") needs from the launch, handed over as system
  * properties: the loaded archives by ecosystem, to name each recipe's owner, and the mods {@code [recipes] first}
  * in {@code lazuria.toml} puts ahead of the ecosystem order.
  */

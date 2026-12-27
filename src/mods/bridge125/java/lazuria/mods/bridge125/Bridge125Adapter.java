@@ -29,7 +29,7 @@ import lazuria.mods.bridge125.translate.Namespace125;
 import lazuria.mods.modloader.ModArchives;
 
 /**
- * Minecraft 1.2.5 ModLoader mods on Beta 1.7.3 ({@code docs/BRIDGE_125.md}). It claims a
+ * Minecraft 1.2.5 ModLoader mods on Beta 1.7.3 ({@code docs/reference/bridge-125.md}). It claims a
  * {@code mods/} archive whose root {@code mod_*} class has the 1.2.5 {@code BaseMod} shape, checks
  * and translates it into runtime names ({@link ModTranslation}), puts the result on the class path,
  * and starts the mods at {@code mod.init} through the relocated ModLoader API it ships. A reference
@@ -196,7 +196,7 @@ public final class Bridge125Adapter implements Adapter {
         context.events().on("client.world-set", 0, e -> events.call("worldSet", e.arg(1)));
         context.events().on("world.saved", 0, e -> events.call("worldSaved", e.arg(0)));
         context.events().on("world.chunk-loaded", 0, e -> events.call("chunkLoaded", e.arg(0)));
-        // a Lazuria host's custom payloads and connections (api/Channels, HOST_CONTRACT.md "Custom payloads")
+        // a Lazuria host's custom payloads and connections (api/Channels, host-contract.md "Custom payloads")
         GameCall channels = new GameCall(context, "lazuria.mods.bridge125.api.Channels");
         context.events().on("hosting.payload", 0, e -> channels.call("received", e.arg(0), e.arg(1), e.arg(2), e.arg(3)));
         context.events().on("hosting.description", 0, e -> e.result(channels.call("description", e.arg(0))));

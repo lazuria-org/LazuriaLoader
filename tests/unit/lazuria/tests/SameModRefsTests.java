@@ -17,7 +17,7 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * The archives that need a blocked copy's classes leave with it (docs/RESOLVER.md, "The same mod"): a classic
+ * The archives that need a blocked copy's classes leave with it (docs/resolver/same-mod.md, "The same mod"): a classic
  * mod whose start reads classic IC2's {@code mod_IC2} out of any guard leaves when IC2 1.2.5 is chosen, one that
  * reads it only under {@code isModLoaded("mod_IC2")} stays, and a world holding the leaving mod's content refuses the
  * choice.

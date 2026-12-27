@@ -1,4 +1,4 @@
-# The same mod across ecosystems, for the resolver's rule mods.same-mod (docs/RESOLVER.md, "The same
+# The same mod across ecosystems, for the resolver's rule mods.same-mod (docs/resolver/README.md, "The same
 # mod"). A mod is matched by its mod_ class, its Fabric id or its Fabric name; this file adds what those miss.
 #   alias <name> <key>...   one mod under one name; a key is a mod_ class or fabric:<id>
 #   distinct <name>         a name two unrelated mods share across ecosystems: never matched by name alone

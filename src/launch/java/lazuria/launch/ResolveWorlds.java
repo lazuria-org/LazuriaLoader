@@ -13,7 +13,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * Which copy of a mod each world under {@code saves/} holds content of (docs/RESOLVER.md, "The same mod"),
+ * Which copy of a mod each world under {@code saves/} holds content of (docs/resolver/same-mod.md, "The same mod"),
  * each match named: a StationAPI copy's names ({@code coralreef:coral_brown}); a 1.2.5 copy's numbers, by the
  * numbers the last launch's record ({@code resolver-ids.txt}) gave its mod class; a classic copy's numbers, the
  * ones its mod class or its config file claims (ID Resolver, Forge and ModLoader files), as blocks and stacks of a

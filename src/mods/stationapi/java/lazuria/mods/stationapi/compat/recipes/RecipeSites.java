@@ -13,7 +13,7 @@ import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * Where the recipe plan (docs/RESOLVER.md, "Recipes") enters the game, after the mixins: the crafting
+ * Where the recipe plan (docs/resolver/recipes.md, "Recipes") enters the game, after the mixins: the crafting
  * manager's recipe list becomes a {@link RecipeList} as soon as it is made, its lookup walks the list the plan
  * gives for the grid ({@link RecipePlan#prepare}, {@link RecipePlan#current}) and its getter gives mods the list
  * in the plan's order ({@link RecipePlan#readers}); the smelting manager's table becomes a {@link SmeltingTable},

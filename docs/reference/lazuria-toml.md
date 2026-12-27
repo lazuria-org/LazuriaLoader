@@ -8,7 +8,7 @@ status: draft
 
 `lazuria.toml` sits in the game folder, beside `server.properties`. These are the keys a server owner sets when
 classic, StationAPI and 1.2.5 mods share one game. The host keys (port, MOTD, spawn protection, RCON) are in
-[HOST.md](../HOST.md).
+[host.md](host.md).
 
 | Key | Values | Default | Set on |
 | --- | --- | --- | --- |

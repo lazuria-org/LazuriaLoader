@@ -1,0 +1,257 @@
+# One mod in several ecosystems
+
+**The same mod in two ecosystems runs once.** MangoPack carries Beta builds of
+IC2, BuildCraft, RedPower, Equivalent Exchange, Iron Chests and Aether; the
+Pitstop Pack and the Cross Era Pack carry StationAPI and 1.2.5 builds of some
+of them. Two copies of one mod register the same blocks, items, achievements
+and recipes twice, and one blocks the other, so the plan keeps one copy and
+does not load the others (`ResolveMods`, rule `mods.same-mod`).
+
+A mod is known across ecosystems only by evidence, each match logged with it
+(`[lazuria-loader] mods.same-mod <mod>: <archive> (<ecosystem>, <evidence>); ...`
+and an `evidence` line of the report):
+
+| Evidence | Read from | Example |
+| --- | --- | --- |
+| mod class | a `mod_` class (not an inner one): Beta's at an archive's root, 1.2.5's in any package | `mod_IC2` in MangoPack's IC2 and in IC2 1.2.5 |
+| Fabric id and name | `fabric.mod.json`'s top-level `id` and `name`, lower case, letters and digits only | `mocreatures`; Battle Towers' name `Battle Towers` and `mod_BattleTowers` |
+| curated rename | `src/mods/patches/samemod/same-mod.txt`, for names that differ | `aether-stapi`'s id `aether` and `mod_Aether`; BuildCraft's module classes and Pitstop's `buildcraft`; `mod_coral` and `coralreef`; `mod_FCBetterThanWolves` and `wolves`; `mod_Arrows` and `elementalarrows`; `mod_PaxelAetherCompt` and `paxels`; `mod_HowManyItems` and `hmifabric` |
+
+A name that two unrelated mods share across ecosystems is listed there as
+`distinct` and never matched by name alone: ModLoader's Mod Menu
+and Prospector's Fabric Mod Menu.
+
+**A curated rename needs evidence that the archives are one mod, not similar
+content.** A port is one mod: Elemental Arrows carries the Arrows Mod's five
+arrows with its textures pixel for pixel, Paxels (StationAPI) the nine paxels
+of MangoPack's Paxels for Aether with their textures and recipes, and HMI
+Fabric Port names How Many Items' own repository. Two mods that only add
+similar things are two mods, and the recipe plan settles their clashes:
+MangoPack's Snowmen and the Pitstop Pack's Snow Golem both draw the release
+snow golem's texture; More Creeps and Weirdos shares five mobs' textures with
+the StationAPI Mo' Creatures port, which also ports the Mo' Creatures copy
+MangoPack runs; UniTweaks carries BetaTweaks' panoramas among many other
+tweaks; Apron carries GuiAPI's theme images as a library.
+
+**No copy wins by default: a duplicate is a conflict someone settles.** In
+this order:
+
+1. **The player.** `[mods.prefer]` in `lazuria.toml` names the copy:
+
+   ```toml
+   [mods.prefer]
+   ic2 = "1.2.5"          # classic, stationapi, fabric or 1.2.5
+   ```
+
+   A choice naming an ecosystem the mod has no copy in is refused
+   (`mods.prefer`). A choice is refused too when a saved world holds the
+   other copy's content (`mods.same-mod-world`): no saved content may vanish.
+2. **The world.** When the worlds under `saves/` hold content of exactly one
+   copy, that copy runs, and the plan logs that the world settled it, with the
+   evidence (`settled mods.same-mod <mod>: the classic copy, settled by the
+   world saves/world: ...`). Content of two copies refuses the launch, naming
+   both (`mods.same-mod-world`).
+3. **The host.** A client that joins hosts (`[host] join = true`) runs the copy
+   its host runs, asked before the game starts (below).
+4. **Nobody.** A fresh world, or worlds holding content of no copy: the launch
+   is refused before any game class loads, one finding per mod
+   (`mods.same-mod-unsettled`). It names each copy (archives, ecosystem,
+   evidence), what choosing it leaves out (the other copies and the archives
+   that extend them) and the line that chooses it:
+
+```
+refused mods.same-mod-unsettled ic2: one mod in bridge-1.2.5 and classic, and no saved world holds content of any copy; choose the copy in lazuria.toml: [mods.prefer] ic2 = "1.2.5" runs mods/industrialcraft-2-client_1.103.jar (bridge-1.2.5, mod class mod_IC2), leaves out jarmods/bc19bcdb-....jar and with it jarmods/...; [mods.prefer] ic2 = "classic" runs jarmods/bc19bcdb-....jar (classic, mod class mod_IC2), leaves out mods/industrialcraft-2-client_1.103.jar
+fix mods.same-mod-unsettled ic2: [mods.prefer] ic2 = "1.2.5"
+fix mods.same-mod-unsettled ic2: [mods.prefer] ic2 = "classic"
+```
+
+A world holds a copy's content when (`ResolveWorlds`, `ResolveHeld`, each match
+named):
+
+| Evidence | Read from | Example |
+| --- | --- | --- |
+| names | a StationAPI world's saved names in a StationAPI copy's namespace | `name coralreef:coral_brown` |
+| 1.2.5 numbers | the numbers the last launch's record (`resolver-ids.txt`) gave a 1.2.5 copy's mod class, as `modloader:<kind>_<number>` in a StationAPI world, as blocks and stacks in another | `modloader:item_31743 (1.2.5 record)` |
+| classic numbers | the numbers a classic copy's mod class (ID Resolver's lines) or its config file claims, as `modloader:<kind>_<number>` in a StationAPI world; in another, chunk blocks (with MangoPack's `UpperBlocks` or the wide-ids sidecar for the high byte) and stack ids | `block 250 (claimed)`, `item 30216 (claimed)` |
+| ids | entity, block entity and spawner ids that only one copy's classes pass as a string literal, and no other archive of the game folder does (a world of a combined pack holds every mod's ids: MineColony's `Builder` is no copy's evidence), besides the game's own; a StationAPI copy's only in a world StationAPI saved, a 1.2.5 copy's only where the record shows the bridge ran it | `id Macerator`, `id FireCreeper` |
+| the launch that saved it | a world saved after the launch whose record names the copy: `resolver-same-mod.txt` (the copies each launch ran, written as it starts) or the loader's report `lazuria-loader-report.tsv` (the archives the last launch loaded, by SHA-256) | `saved after the launch that loaded jarmods/0c733148-....jar (lazuria-loader-report.tsv)` |
+
+A number both a classic claim and the 1.2.5 record name is the 1.2.5 copy's.
+The live MangoPack world, copied with the Pitstop Pack's and the 1.2.5 copies
+added, settles all twelve mods to the classic copy by itself (Mineshaft, which
+saves only game blocks, by the loader's report).
+
+Each blocked copy is a conflict of the plan, with both archives named:
+
+```
+conflict mods.same-mod ic2: one mod in classic and bridge-1.2.5: the classic copy runs -> kept jarmods/bc19bcdb-....jar; not loaded: mods/industrialcraft-2-client_1.103.jar (settled by the world saves/world)
+```
+
+**An archive that only extends a blocked copy leaves with it** (`ResolveExtenders`):
+
+- a Fabric mod that requires a blocked mod's id (`depends`): Aether Expansion
+  leaves with Pitstop's Aether, Logistics Pipes with Pitstop's BuildCraft;
+- a classic or 1.2.5 archive whose classes extend or implement a class only
+  the blocked archives of its ecosystem define, when at least a tenth of its
+  classes do (IC2's Advanced Machines with MangoPack's IC2). Under a tenth it
+  is a compatibility shim of another mod: it runs, and a conflict names the
+  classes that fail if used (InfSprites' Aether parachute renderer);
+- a classic jar-mod with no mod class of its own whose named classes all
+  belong to the blocked copy: a patch of it;
+- a classic or 1.2.5 archive whose code, as its start reaches it, names a class
+  only the blocked archives of its ecosystem define (a field read, a call, a
+  `new`, a cast) out of any guard (`ResolveRefs`, rule
+  `mods.same-mod-references`): MangoPack's Equivalent Exchange reads classic
+  IC2's `mod_IC2` fields in its items' static start, so `ic2 = "1.2.5"` leaves
+  it out with classic IC2 (before, the host stopped in EE: IC2 1.2.5's own
+  `mod_IC2` has none of those fields). The start reaches the mod classes and
+  the game classes an archive replaces, then each class their code names out
+  of a guard. A reference is soft, and the archive stays with an `evidence`
+  line naming the guard, when the code reaches it only under a check that the
+  class is there (`ModLoader.isModLoaded("mod_IC2")` and its branch, a flag
+  stored from such a check, the rest of a method that returns when it answers
+  false, a helper given the class's name, a class whose boolean method answers
+  such a check before its other code runs: a compat patcher's `shouldApply`),
+  or inside a catch of a linkage error: Iron Chests' IC2 recipe, How Many
+  Items' IC2 and BuildCraft tabs, BlockHelper's BuildCraft plugin, BetaTweaks'
+  Aether sheep and InfSprites' Aether patcher stay. Fabric mods name what they
+  need in `depends`. A class a kept jar-mod also carries counts as the blocked
+  copy's when the blocked copy's jar-mod comes after it in `jarmods.list`, so
+  its copy was the one the game loaded with that ecosystem alone, and the kept
+  copy declares under half its fields and methods (a stub; ModLoader's own
+  class, which classic mods carry whole, stays the kept jar-mod's): Moon Mod
+  carries a stub of the Aether's `AetherItems` (one field), and with `aether =
+  "stationapi"` the Aether axes and Equivalent Exchange, whose starts read the
+  Aether's items, leave with the classic Aether (before, the host stopped in
+  the axes' `ModsLoaded` on the stub).
+
+A copy the rule keeps that would need a blocked copy (IC2 1.2.5 implements
+BuildCraft 1.2.5's interfaces, MangoPack's Paxels for Aether reads the classic
+Aether's classes) refuses the launch, naming both (`mods.same-mod-needs`):
+keep both mods in one ecosystem.
+
+**A choice that leaves out an archive a saved world holds content of is
+refused**, as one that leaves out a copy the world holds (`ResolveDependents`,
+rule `mods.same-mod-dependents-world`). Each archive that leaves with a copy is
+asked as the worlds ask a copy (its numbers, the ids only it spells, the
+launch that loaded it): the live MangoPack world refuses `ic2 = "1.2.5"` naming
+Equivalent Exchange's blocks as well as IC2's, with the line that keeps it
+(`[mods.prefer] ic2 = "classic"`), and an unsettled mod's choice that would
+leave such an archive out is marked `refused` in its `choices`.
+
+Leaving classic mods out changes what the kept ones meet. Per-mod
+patches, each matched by the code it changes (a pack's download repacks its jar-
+mods, so an archive's hash misses them) and applied only with several
+ecosystems, keep the choices that do so starting:
+- ID Resolver's dialog on a dedicated host (`IdResolverHostPatch`): Millenaire
+  numbers its items with ModLoader's entity counter, which moves when the rule
+  leaves classic mods out, onto numbers StationAPI's items hold; ID Resolver
+  then asks the player, and a host has no window (the dialog's renderer stopped
+  on the null-GL LWJGL). On a dedicated host an item ask gets the highest free
+  item number, as the dialog's "automatic, from the top" button gives, saved in
+  ID Resolver's file, which guests are given. Block asks, a block's own item
+  and a client with a window keep the dialog.
+- Millenaire's building block check (`MillenaireBlockCheckPatch`): it reads the
+  block at its configured number, where MangoPack's ID Resolver put IC2's
+  rubber leaves, and stopped on the empty slot with classic IC2 left out; an
+  empty slot now reads as the clash it logs with IC2 there.
+- How Many Items' damage count (`HmiSubtypesPatch`): its item list counts each
+  item's damage values until a name and icon repeat; IC2 1.2.5's upgrade module
+  never repeats (its icon is its base plus its damage), and a guest's heap
+  filled with millions of stacks as its first screen opened. The count ends past
+  32767, the highest damage a stack keeps in a save or a packet. Each stack it
+  makes is compared only with the hidden stacks of its item and damage
+  (`HiddenStacks`): walking the whole hidden list held a three-pack guest's
+  first screen until its host dropped it.
+
+**A guest runs its host's copies.** A guest has no world of its own to settle
+with and never needs its own `[mods.prefer]`. A client that joins hosts
+(`[host] join = true`) and has a mod no choice settles asks its host before
+any game class loads (`ResolveAsk`): the original handshake, then a login
+asking for the `plan-query` feature (host-contract.md, "Login negotiation"),
+which the host answers with its plan's same-mod lines (`plan conflict
+mods.same-mod <mod>: ...: the <ecosystem> copy runs`) as the disconnect
+reason, and plays nothing. The host is `lazuria.host.server`
+(`host:port`), else `options.txt`'s last server. The answer is kept in
+`resolver-host-plan.txt`, which later launches read first; no host named or
+none answering leaves the mod unsettled, refused as above. At each login the
+guest keeps the host's lines there again (`HostPlans`), and a guest that runs
+other copies than its host leaves asking for a restart (`This host runs ic2's
+classic copy: restart the game to follow it`), so host and guest always agree
+(`ids.same-plan`).
+
+**One mod twice in one ecosystem runs once too.** Two archives that Fabric
+runs under one `fabric.mod.json` id are two copies Fabric would pick one of by
+its own order (ModMenu Beta 1.8.5-beta.11 and Mod Menu Babric 1.1.1, both
+`modmenu`, with two APIs). No copy wins by default here either:
+`[mods.prefer]` names the copy by its Fabric version (`modmenu =
+"1.8.5-beta.11"`), else a joining client's host runs its own (the plan-query
+line `one mod in stationapi twice: the 1.8.5-beta.11 copy runs`), else the
+launch is refused before any game class loads, one fix line per copy
+(`ResolveSameId`, rule `mods.same-id`):
+
+```
+refused mods.same-mod-unsettled modmenu: one mod twice in stationapi (mods/modmenu-1.1.1.jar (stationapi, fabric id modmenu, version 1.1.1); mods/modmenu-1.8.5-beta.11.jar (...)), and Fabric runs one copy of an id; choose it: ...
+fix mods.same-mod-unsettled modmenu: [mods.prefer] modmenu = "1.1.1"
+fix mods.same-mod-unsettled modmenu: [mods.prefer] modmenu = "1.8.5-beta.11"
+```
+
+No world settles it: a mod of one ecosystem saves the same names and numbers
+whichever copy ran. The other copy leaves as a blocked copy does (below), but
+the mods that only wrote an entrypoint for it stay: **an entrypoint written
+for a copy the plan does not load leaves with that copy.** Both menus read
+every mod's `modmenu` entrypoint as their own interface, so the one that runs
+would stop the start loading a screen written for the other (BetterF3's for
+Mod Menu Babric). Before Fabric hands out entrypoints, each whose class
+extends or implements a class only the archives the plan does not load define
+is taken out of Fabric's table, named (`mods.same-mod-entrypoints: entrypoint
+'modmenu' <class> needs <class> of <archive>, which the plan does not load;
+left out`; `ForeignEntrypoints`); the mod's other entrypoints run. A launch
+whose plan loads every archive is unchanged.
+
+Blocked archives leave discovery (`Discovery`), the StationAPI bridge's
+Fabric folder (`PreDiscovery`) and Beta ModLoader's own listing of `mods/`
+(`BlockedMods`), so none of their classes is defined. **Beta ModLoader never
+lists an archive the 1.2.5 bridge claims** either (the bridge's own claim, not
+a guess from the bytes: MangoPack's LegacyFix has a `mod_` class naming
+`getVersion` and stays listed): the bridge starts it from its translated
+copy, and once no jar-mod class shares its `mod_` class's name, Beta's
+ModLoader loaded the archive's own untranslated class (BuildCraft 1.2.5's
+`mod_BuildCraftCore` with the classic BuildCraft blocked, Thaumcraft's
+`mod_ThaumCraft`) and stopped the start. The findings are
+conflicts of the plan, so host and guest agree on them (`ids.same-plan`). The
+listing is filtered after ModLoader reads it, so ModLoaderFix's redirect of that
+read keeps applying; with nothing blocked or claimed it is left alone. The
+1.2.5 mod set the agreement names leaves blocked archives out. A launch with
+one ecosystem matches nothing.
+
+**Each copy of a mod keeps its own files, as if it were alone** (rule
+`mods.copy-files`, `ResolveFolders`). Only one copy runs, but the game folder
+keeps the files of every copy that ever ran there, and a 1.2.5 build of a
+classic mod names the same paths as its namesake: both BuildCraft builds keep
+`buildcraft/config/buildcraft.cfg` (Logistics Pipes keeps its file beside it),
+both RedPowers `config/redpower.cfg`, both IC2s `config/IC2.cfg`. Read by the
+other copy, the file hands it numbers it never chose: BuildCraft 1.2.5 read
+MangoPack's oil (still 217, moving 218, the classic order) and stopped the
+combo host's start ("Oil Still id must be Oil Moving id + 1"). So beside
+another copy, a 1.2.5 copy's game folder is `era125/` in the game folder: the
+bridge hands its classes that folder for `Minecraft.getMinecraftDir()` and
+`mcDataDir` (`OwnFolders`, `Worlds.ownDirectory`), so BuildCraft 1.2.5 keeps
+`era125/buildcraft/config/buildcraft.cfg` and writes its own defaults there on
+its first launch. A classic, StationAPI or Fabric copy keeps its files where it
+names them in the game folder, as alone (the Pitstop Pack's BuildCraft keeps
+`config/buildcraft/`, apart from both). Only the copy's own archive moves: an
+archive that carries a copy's API (Forestry, Railcraft and Thaumcraft carry
+BuildCraft's) keeps the game's folder, and Forestry still finds Extra Bees in
+the game's `mods/`; a mod that reads the copy's folder through the copy's own
+code (Logistics Pipes asks BuildCraft's `getBuildCraftBase()`) follows the
+copy. **A mod in one ecosystem keeps its paths**: a MangoPack, a Pitstop Pack
+or a Cross Era Pack alone has no copy and reads exactly the files it read
+before. The report names each copy's folder (`files mods.copy-files
+buildcraft mods/buildcraft-client-A-core-3.1.5.zip (bridge-1.2.5): era125/ (as alone, its
+game folder)`, `files mods.copy-files buildcraft mods/Buildcraft-1.8.0.jar
+(classic): the game folder, as alone`), and the JSON plan's
+`same_mod.files` gives per mod each copy's `archive`, `copy` and `folder`
+(`.` for the game folder). The numbers in `era125/` only reserve, as an
+archive's own folder's do (classic id sources, below): they are the 1.2.5
+copy's, never a classic copy's content in a world.

@@ -7,7 +7,7 @@ import java.util.TreeSet;
 import lazuria.api.AdapterContext;
 
 /**
- * StationAPI's numbers around the classic ids the resolver's plan reserves (docs/RESOLVER.md, "Ids").
+ * StationAPI's numbers around the classic ids the resolver's plan reserves (docs/resolver/ids.md, "Ids").
  * StationAPI gives a block or item it numbers itself (a template constructed with its automatic id) the next
  * number its registry has not handed out. With classic numbers reserved (ID Resolver's, above 255 too), the
  * block and item constructors' head asks here first: an automatic id gets the next number the registry has

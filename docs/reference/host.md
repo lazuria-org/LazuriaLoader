@@ -28,7 +28,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.chunks_per_move` (`host.chunks-per-move`) | `1` | chunks' data sent to a guest on each of its moves (the official server sends one) |
 | `host.name` | `"Host"` | dedicated host: the client player's name |
 | `host.unload_chunks` | `true` | unload chunks single player would keep frozen (below) |
-| `host.load_any_chunk` (`host.load-any-chunk`) | `false` | a dedicated host loads any chunk the game asks for, as single player, where it answers a chunk no guest holds with the empty chunk (rule `chunks.residency`); for a world-building run ([world kit](WORLDKIT.md)), whose terrain decoration reads chunks around the one it decorates |
+| `host.load_any_chunk` (`host.load-any-chunk`) | `false` | a dedicated host loads any chunk the game asks for, as single player, where it answers a chunk no guest holds with the empty chunk (rule `chunks.residency`); for a world-building run ([world kit](worldkit.md)), whose terrain decoration reads chunks around the one it decorates |
 | `host.stats_every` | `1200` | ticks between load lines in the log; `0` for none |
 | `host.spawn_protection` (`host.spawn-protection`) | `16` | dedicated host: spawn protection radius in blocks (below); `0` for none. Beta's `server.properties` has no key for it, so a dedicated host refuses `spawn-protection` there. A LAN host ignores it |
 | `ids.extend`, `ids.extend_packet`, `ids.remap` | | wide block ids, below |
@@ -43,8 +43,8 @@ Settings come from two files in the game directory, one rule each, then from
 | `rcon.enabled`, `rcon.port`, `rcon.password` | `false`, `25575`, `""` | dedicated host: the remote console (below); it does not start without a password |
 | `host.online_mode`, `host.allow_flight` | `false`, `false` | LAN host only (a dedicated host reads `online-mode` and `allow-flight` from `server.properties`) |
 | `[command_owners]` `<cmd> = "minecraft" \| "mod:<id>" \| "plugin:<id>"` | | pins the owner an unqualified command goes to |
-| `[mods.prefer]` `<mod> = "classic" \| "stationapi" \| "fabric" \| "1.2.5"` | none: the copy the saved worlds hold, else the launch is refused | the copy that runs of a mod installed in several ecosystems; read by the resolver at launch. A guest needs none: it runs its host's copies (RESOLVER.md, "The same mod") |
-| `[recipes]` `first = ["<mod>", ...]` | ecosystem order | the mods whose recipe wins a clash with another ecosystem's: Fabric ids and mod classes (RESOLVER.md, "Recipes") |
+| `[mods.prefer]` `<mod> = "classic" \| "stationapi" \| "fabric" \| "1.2.5"` | none: the copy the saved worlds hold, else the launch is refused | the copy that runs of a mod installed in several ecosystems; read by the resolver at launch. A guest needs none: it runs its host's copies (resolver/README.md, "The same mod") |
+| `[recipes]` `first = ["<mod>", ...]` | ecosystem order | the mods whose recipe wins a clash with another ecosystem's: Fabric ids and mod classes (resolver/README.md, "Recipes") |
 
 Proof hooks (`host.script`, `host.trace`, `host.trace-box`, `host.trace-every`, `host.ids`) and the render probe
 (`host.render-probe=on`: a tesselator begun while drawing logs both callers, the first four times)
@@ -53,13 +53,13 @@ are system properties only.
 ## What a guest sees, and how
 
 The wire formats, the rules each part follows and the guard that proves each are in the
-[host contract](HOST_CONTRACT.md).
+[host contract](host-contract.md).
 
 - **Login.** A guest asks for the host side channel in the login seed (`LoginFeatures`); a client
   that did not ask is refused with a message saying how to join. When the host keeps wide block ids
   (`ids.extend=on`), the guest must have asked for them too. The host's first side-channel packet
   carries its id tables (blocks, items, entities, block entities by class) and, when several mod
-  ecosystems share the game, the resolver plan's lines and fingerprint (RESOLVER.md); a guest whose
+  ecosystems share the game, the resolver plan's lines and fingerprint (resolver/README.md); a guest whose
   tables or plan differ leaves, naming the first differences.
 - **World.** Chunks, block changes (one block, a list under ten, else the changed box), wide ids
   before each, block entities as their own save data whenever it changes (behind the chunk data in
@@ -291,7 +291,7 @@ null-GL LWJGL with the real LWJGL's missing GL calls as no-ops; each run is in
   then `local/loader-deps/lwjgl-2.9.3.jar` first on the host's class path. The host has no OpenAL
   either: keep sound and music at 0 in its `options.txt`. A mod that replaces or patches LWJGL's
   `Display` cannot run on it: the pack leaves it out of the host and a player's windowed client keeps it
-  (docs/RESOLVER.md, "Mods that need a window").
+  (docs/resolver/start.md, "Mods that need a window").
 - The side split is a static rule: player effects a hook makes inline, among its world work, or
   behind a branch or a game class, reach guests through the replay; a hook that also advances its
   mod's own simulation is not replayed, and its player effects stay the host's player's unless a

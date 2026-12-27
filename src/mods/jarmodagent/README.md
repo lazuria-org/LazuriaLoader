@@ -8,4 +8,4 @@ Runs mods written for JarModAgent through the player's own copy of it.
 | --- | --- |
 | Starts at | `JarModAgentAdapter` |
 | Uses | `api` |
-| Rules | [ADAPTER_SPI.md](../../../docs/ADAPTER_SPI.md) |
+| Rules | [adapters.md](../../../docs/reference/adapters.md) |

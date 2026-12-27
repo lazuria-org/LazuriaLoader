@@ -7,7 +7,7 @@ import net.minecraft.item.Item;
 /**
  * Where the 1.2.5 bridge picks numeric block and item ids. Alone in the game, Forge 1.2.5's
  * {@code Configuration} rule inside Beta 1.7.3's range of {@code Block.BY_ID}. With several ecosystems
- * (docs/RESOLVER.md, "Ids", rule {@code ids.era125-choice}) a new number is one no ecosystem holds: its block
+ * (docs/resolver/ids.md, "Ids", rule {@code ids.era125-choice}) a new number is one no ecosystem holds: its block
  * and its item slot are empty, the resolver's plan does not reserve it for a classic mod, and the bridge has not
  * handed it out; the asked number when it is so, else the highest such number, above 255 when ids are wide. The
  * configuration saves it, and the next launch's plan reserves it before StationAPI numbers its own.

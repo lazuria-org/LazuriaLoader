@@ -8,4 +8,4 @@ Starts the core inside Fabric Loader and settles what happens when a mixin and a
 | --- | --- |
 | Starts at | `BridgePlugin` |
 | Uses | `api`, `core`, `launch` |
-| Rules | [RESOLVER.md](../../docs/RESOLVER.md) |
+| Rules | [resolver/README.md](../../docs/resolver/README.md) |

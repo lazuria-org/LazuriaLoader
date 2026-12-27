@@ -13,7 +13,7 @@ import net.minecraft.network.packet.Packet;
 /**
  * 1.2.5's custom payloads (packet 250) between a Lazuria host and its guests. Beta has no packet 250, so a
  * translated custom payload packet never reaches Beta's connection: the host's side channel carries its
- * channel and data ({@code hosting.*} sites, HOST_CONTRACT.md "Custom payloads"), and this class hands them
+ * channel and data ({@code hosting.*} sites, host-contract.md "Custom payloads"), and this class hands them
  * to the mods as ModLoader 1.2.5 and Forge 1.2.5 hand a packet 250: on a guest each channel's ModLoader mod
  * ({@code receiveCustomPacket}) and Forge handlers ({@code IPacketHandler}), on the host the Forge handlers
  * of the guest's connection. Forge's connection handlers and ModLoader's {@code serverConnect} hear of the

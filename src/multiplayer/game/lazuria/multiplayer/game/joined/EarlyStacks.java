@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.Packet;
 
 /**
- * Rule {@code ids.host-numbered-stacks} (docs/HOST_CONTRACT.md): the item stacks a guest read from the host
+ * Rule {@code ids.host-numbered-stacks} (docs/reference/host-contract.md): the item stacks a guest read from the host
  * keep the host's numbers. The client's reader thread builds a packet's item stacks when it reads the packet, and the
  * game handles the packet later; the host's id tables arrive first, but the inventory read right behind them is
  * already built when the tables are handled. Taking the host's numbering (StationAPI's remap) renumbers every item

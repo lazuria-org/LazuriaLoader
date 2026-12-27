@@ -7,7 +7,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * The same mod rule inside one ecosystem (docs/RESOLVER.md, "The same mod"): two archives of {@code mods/}
+ * The same mod rule inside one ecosystem (docs/resolver/same-mod.md, "The same mod"): two archives of {@code mods/}
  * that Fabric runs under one {@code fabric.mod.json} id (ModMenu Beta and Mod Menu Babric, both {@code modmenu}).
  * Fabric would keep one of them by its own order; here no copy wins by default either. {@code [mods.prefer]} names
  * the copy by its version ({@code modmenu = "1.8.5-beta.11"}), else a joining client's host does; else the launch is

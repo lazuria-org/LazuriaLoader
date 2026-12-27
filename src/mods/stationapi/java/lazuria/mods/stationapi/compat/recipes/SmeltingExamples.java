@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The smelting plan's findings by stack (docs/RESOLVER.md, "Recipes"): each input a recipe names (an item
+ * The smelting plan's findings by stack (docs/resolver/recipes.md, "Recipes"): each input a recipe names (an item
  * id, a StationAPI stack, a Forge 1.2.5 id and metadata) is asked as a stack of one, and an input that recipes with
  * different outputs match is a {@code smelting.conflict} line with each owner, output and the plan's choice. A
  * StationAPI tag has no input of its own; it is asked by the other recipes' inputs.

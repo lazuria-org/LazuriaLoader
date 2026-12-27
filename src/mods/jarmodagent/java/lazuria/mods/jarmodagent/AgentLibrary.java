@@ -24,7 +24,7 @@ final class AgentLibrary implements AutoCloseable {
     /** The one library class transformed code calls at run time. */
     static final String CALLBACK = "net/lenni0451/classtransform/InjectionCallback.class";
     /**
-     * Set when the resolver's plan covers several ecosystems (docs/RESOLVER.md). The
+     * Set when the resolver's plan covers several ecosystems (docs/resolver/README.md). The
      * transforms then run after every mixin, and one whose target another mod's mixin already took
      * is logged by the library and skipped, where the library would end the process.
      */

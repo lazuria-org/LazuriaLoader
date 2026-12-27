@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 
 /**
- * Rule {@code classes.achievements-owner} (docs/RESOLVER.md, "Class ownership"): with several ecosystems,
+ * Rule {@code classes.achievements-owner} (docs/resolver/classes.md, "Class ownership"): with several ecosystems,
  * a jar-mod's achievements screen that keeps its own page list (MangoPack's, on Shockah's {@code ACPage}) owns the
  * screen. StationAPI's achievements screen mixin adds a second page list to it (its own previous and next buttons,
  * title and per-page drawing) whose drawing hooks look for the game's code the copy rewrote: three of them found

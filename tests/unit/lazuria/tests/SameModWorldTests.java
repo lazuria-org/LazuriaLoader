@@ -15,7 +15,7 @@ import java.nio.file.attribute.FileTime;
 import java.util.zip.GZIPOutputStream;
 import lazuria.launch.Resolve;
 
-/** The world decides which copy of a mod runs when it holds content of exactly one (RESOLVER.md, "The same mod"). */
+/** The world decides which copy of a mod runs when it holds content of exactly one (resolver/README.md, "The same mod"). */
 public final class SameModWorldTests {
     private SameModWorldTests() {
     }

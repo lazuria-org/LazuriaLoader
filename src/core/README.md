@@ -8,4 +8,4 @@ Boots the adapters, gives each mod archive to the one that claims it, runs the c
 | --- | --- |
 | Starts at | `LoaderCore` |
 | Uses | `api`, `launch` |
-| Rules | [ADAPTER_SPI.md](../../docs/ADAPTER_SPI.md) |
+| Rules | [adapters.md](../../docs/reference/adapters.md) |

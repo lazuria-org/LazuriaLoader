@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The smelting manager's table with the plan in place (docs/RESOLVER.md, "Recipes"): the game's recipes by
+ * The smelting manager's table with the plan in place (docs/resolver/recipes.md, "Recipes"): the game's recipes by
  * item id, and the recipes StationAPI's registry puts in the same table by stack or by tag. It keeps who stored each
  * key ({@link RecipeOwners}) and asks {@link SmeltingPlan#keepSmelting} before each store, so a reader of the
  * table (a recipe viewer, StationAPI's own lookup) finds what the plan keeps. It is a hash map like the game's, so

@@ -10,7 +10,7 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Slot 0 of the game's block table when ModLoader and StationAPI share the game (docs/RESOLVER.md,
+ * Slot 0 of the game's block table when ModLoader and StationAPI share the game (docs/resolver/worlds.md,
  * "Block storage"): StationAPI keeps its air block there, and its flattened chunks look the air up by that
  * slot whenever a block is set to 0. A classic mod that empties the slot ({@code Block.BY_ID[0] = null}: Single
  * Player Commands does it as a player starts) would leave StationAPI no air, so that one store is taken out of

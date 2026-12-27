@@ -44,7 +44,7 @@ public final class WireFormatTests {
 
     /** Every format names its writer and reader in files that hold them, and links a contract section that exists. */
     public static void testEveryFormatPointsAtItsCodeAndContract() throws IOException {
-        Set<String> anchors = Formats.anchors(Paths.get("docs/HOST_CONTRACT.md"));
+        Set<String> anchors = Formats.anchors(Paths.get("docs/reference/host-contract.md"));
         for (Formats.Format f : Formats.all()) {
             for (String role : new String[] {"writer", "reader"}) {
                 String[] at = f.get(role).split(" ");
@@ -53,7 +53,7 @@ public final class WireFormatTests {
                         f.file + ": " + role + " " + at[1] + " not in " + at[0]);
             }
             String[] doc = f.get("doc").split("#");
-            check(doc[0].equals("docs/HOST_CONTRACT.md") && anchors.contains(doc[1]),
+            check(doc[0].equals("docs/reference/host-contract.md") && anchors.contains(doc[1]),
                     f.file + ": no contract section #" + doc[1]);
             check(f.get("versions").equals("1") && f.get("status").equals("stable"), f.file + ": versions 1, stable");
         }

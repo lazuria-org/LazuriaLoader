@@ -13,7 +13,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * Rule {@code screens.new-world-buttons} (docs/RESOLVER.md, "Screens"): two ecosystems' mods lay out the screen
+ * Rule {@code screens.new-world-buttons} (docs/resolver/screen.md, "Screens"): two ecosystems' mods lay out the screen
  * that makes a world. One moves the game's buttons to the bottom edge (MangoPack's world settings), another adds its
  * own for the game's layout (Hardcore's), and on a low window the second lies over "Create New World". The game gives
  * a click to each button under it: the world starts, then the second button's action runs on the screen already left

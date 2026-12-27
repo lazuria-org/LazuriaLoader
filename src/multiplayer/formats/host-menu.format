@@ -8,7 +8,7 @@ versions 1
 kind binary
 frame side-frame
 channel host.packet 209
-doc docs/HOST_CONTRACT.md#menus
+doc docs/reference/host-contract.md#menus
 writer src/multiplayer/java/lazuria/multiplayer/HostWire.java menu
 reader src/multiplayer/java/lazuria/multiplayer/HostWire.java Menu
 

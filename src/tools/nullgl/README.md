@@ -8,4 +8,4 @@ Builds the stand-in LWJGL a dedicated host runs on.
 | --- | --- |
 | Starts at | `NullGl` |
 | Uses | nothing |
-| Rules | [HOST.md](../../../docs/HOST.md) |
+| Rules | [host.md](../../../docs/reference/host.md) |

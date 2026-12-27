@@ -11,7 +11,7 @@ import lazuria.api.AdapterContext;
 import lazuria.mods.stationapi.compat.shape.Members;
 
 /**
- * The block states of a host's blocks, for its guests (docs/RESOLVER.md, "Guest worlds"). The original
+ * The block states of a host's blocks, for its guests (docs/resolver/worlds.md, "Guest worlds"). The original
  * protocol carries a block's number and metadata; StationAPI's mods also keep a state per block (a pipe's
  * connections, a machine's facing). After each block packet the host sends the states in its region that are not
  * their block's default, as the block's number and the state's place in that block's list, which both processes build from

@@ -6,7 +6,7 @@ versions 1
 kind binary
 frame side-frame
 channel host.packet 209
-doc docs/HOST_CONTRACT.md#positional-sounds
+doc docs/reference/host-contract.md#positional-sounds
 writer src/multiplayer/java/lazuria/multiplayer/HostWire.java sound
 reader src/multiplayer/java/lazuria/multiplayer/HostWire.java Sound
 

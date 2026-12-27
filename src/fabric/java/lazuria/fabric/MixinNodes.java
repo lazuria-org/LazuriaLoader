@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 /**
  * The mixins of a game class as Mixin holds them while it applies them: their class nodes (the ones Mixin reads
  * injectors from, not copies), their injector annotations and the names their refmaps give. The class ownership rules
- * (docs/RESOLVER.md, "Class ownership") read and change injectors through it before Mixin applies a class.
+ * (docs/resolver/classes.md, "Class ownership") read and change injectors through it before Mixin applies a class.
  */
 final class MixinNodes {
     private static final String[] INJECTORS = {"Lorg/spongepowered/asm/mixin/injection/",

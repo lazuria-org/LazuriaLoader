@@ -10,7 +10,7 @@ import net.minecraft.item.Item;
 /**
  * A 1.2.5 item whose code asks a fixed number, not one from its configuration (BuildCraft's gates and pipe wires,
  * {@code DefaultProps.GATE_ID}), on a number another ecosystem's item holds. With several ecosystems (rule
- * {@code ids.era125-fixed}, docs/RESOLVER.md, "Ids") the item's constructor asks here first: the number stays
+ * {@code ids.era125-fixed}, docs/resolver/ids.md, "Ids") the item's constructor asks here first: the number stays
  * when no item holds it, or a block does (a block's own item: Ender Storage's ender chest), else the item gets the
  * number this file gave it at an earlier launch, else the highest free one ({@link Ids}), saved in
  * {@code config/bridge-1.2.5.cfg} as {@code <class>.<asked>} in Forge's item category. The resolver reads the file

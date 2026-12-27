@@ -21,7 +21,7 @@ import org.objectweb.asm.tree.analysis.SourceInterpreter;
 import org.objectweb.asm.tree.analysis.SourceValue;
 
 /**
- * One block store per world (docs/RESOLVER.md, "Block storage"), for a jar-mod's chunk generator that
+ * One block store per world (docs/resolver/worlds.md, "Block storage"), for a jar-mod's chunk generator that
  * fills a new chunk's own arrays: the game's {@code chunk.blocks} and MangoPack's {@code chunk.upperBlocks}
  * (NetherCraft's Nether). StationAPI makes each new chunk a flattened one, which has neither array, so the
  * copy's reads of them get the block array the copy made the chunk with ({@link #made}), as the game's chunk

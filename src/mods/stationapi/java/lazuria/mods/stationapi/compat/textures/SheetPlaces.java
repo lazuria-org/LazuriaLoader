@@ -7,7 +7,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 /**
- * A classic mod's own geometry on the game's terrain and item sheets (docs/RESOLVER.md, "Textures"). Such a
+ * A classic mod's own geometry on the game's terrain and item sheets (docs/resolver/screen.md, "Textures"). Such a
  * renderer (RedPower's covers, BuildCraft's pipes) works a quad's coordinates out of a texture index, as the place in
  * a sheet of 16 by 16 sprites; StationAPI binds its atlas for both sheets, where those coordinates show a large piece
  * of unrelated sprites. Once the fourth vertex of a quad is in, its coordinates move to the atlas sprite of the index

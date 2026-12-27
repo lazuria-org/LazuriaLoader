@@ -19,7 +19,7 @@ import java.util.zip.ZipFile;
 
 /**
  * The resolver's plan for one game folder, computed from the installed archives before any game
- * class loads (docs/RESOLVER.md). It names the ecosystems present, who owns each game class
+ * class loads (docs/resolver/README.md). It names the ecosystems present, who owns each game class
  * a jar-mod replaces, who decides each contested rule, and each conflict with its resolution or a
  * refusal. With one ecosystem the plan is the identity: it changes nothing.
  */

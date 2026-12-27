@@ -14,7 +14,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Which classes of a blocked copy an archive's code needs (docs/RESOLVER.md, "The same mod"): each field,
+ * Which classes of a blocked copy an archive's code needs (docs/resolver/same-mod.md, "The same mod"): each field,
  * method and class reference of its methods, read from the bytecode. A reference the code reaches only under
  * {@code isModLoaded("<mod class>")} (its branch, a flag stored from it, the rest of a method that returns when it
  * answers false) or inside a catch of a linkage error is soft: the code never runs it without the copy. A class the

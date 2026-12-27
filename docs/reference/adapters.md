@@ -73,7 +73,7 @@ public interface Adapter {
 ```
 
 Adapter ids in use: `jarmod` (priority 100), `jarmodagent` (150), `modloader` (200), `stationapi-bridge` (300),
-`bridge-1.2.5` (400, [BRIDGE_125.md](BRIDGE_125.md)). Pick a free priority for a new adapter; equal priorities that claim the same
+`bridge-1.2.5` (400, [bridge-125.md](bridge-125.md)). Pick a free priority for a new adapter; equal priorities that claim the same
 archive are a fatal conflict. `modloader` claims a `mods/` archive with a root `mod_` class only
 when that class is a Beta ModLoader mod: a class that declares `load()` and `getVersion()` (the
 1.2.5 ModLoader/Forge `BaseMod` shape) is left to a later adapter.
@@ -317,7 +317,7 @@ The failures counted before and now include the `silent` ones.
 
 **Start.** A headless host with StationAPI, Stone Walls, ModLoaderMP, ModLoader and Forge 1.0.7
 starts and ticks a world: ModLoader starts before StationAPI freezes its registries, and the loader's
-`PATCH` transforms run after MixinExtras' late injectors (docs/RESOLVER.md). MangoPack's other
+`PATCH` transforms run after MixinExtras' late injectors (docs/resolver/README.md). MangoPack's other
 jar-mods (Block ID Expansion, ForgeGLSL, PlayerAPI, a dimension API) still break 20 injectors: 11 fail
 outright and 9 apply fewer times. A windowed client and a server are not tested.
 

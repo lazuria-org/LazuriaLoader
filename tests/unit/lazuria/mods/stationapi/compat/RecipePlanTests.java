@@ -11,7 +11,7 @@ import lazuria.mods.stationapi.compat.recipes.RecipeReaders;
 import lazuria.mods.stationapi.compat.recipes.SmeltingPlan;
 import lazuria.mods.stationapi.compat.recipes.SmeltingTable;
 
-/** The recipe plan's choice among the recipes one grid matches (docs/RESOLVER.md, "Recipes"). */
+/** The recipe plan's choice among the recipes one grid matches (docs/resolver/recipes.md, "Recipes"). */
 public final class RecipePlanTests {
     private RecipePlanTests() {
     }

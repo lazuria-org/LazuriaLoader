@@ -7,7 +7,7 @@ import lazuria.api.ClassTransform;
 import lazuria.api.Mappings;
 
 /**
- * The game class patches of the bridge ({@code docs/BRIDGE_125.md}, "Game classes the bridge
+ * The game class patches of the bridge ({@code docs/reference/bridge-125.md}, "Game classes the bridge
  * patches"): each is a {@code PATCH} transform of Beta's own classes that hands a place where Forge or
  * 1.2.5 changes the game to the relocated API. The adapter registers them only once it claimed a 1.2.5
  * archive, so a game without 1.2.5 mods loads none of them.

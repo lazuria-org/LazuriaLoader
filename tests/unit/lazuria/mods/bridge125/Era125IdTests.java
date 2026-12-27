@@ -17,7 +17,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * The numbers the bridge gives 1.2.5 blocks and items when several ecosystems share the game (docs/RESOLVER.md,
+ * The numbers the bridge gives 1.2.5 blocks and items when several ecosystems share the game (docs/resolver/ids.md,
  * "Ids"): a new configuration number another ecosystem holds moves, a block asked beside the one before stays its
  * neighbour, a mod's own search for a free block sees the wide table, and a fixed item ask asks the bridge first.
  */

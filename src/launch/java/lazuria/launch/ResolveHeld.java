@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 
 /**
- * What one saved world holds, read from its files without the game (docs/RESOLVER.md, "The same mod"):
+ * What one saved world holds, read from its files without the game (docs/resolver/same-mod.md, "The same mod"):
  * the names a StationAPI world saves ({@code coralreef:coral_brown}, {@code modloader:item_4032}), the string ids
  * of its entities, block entities and spawners ({@code Bunny}, {@code Macerator}), and, in a world StationAPI did not
  * save, the block numbers of its chunks and the item numbers of its stacks.

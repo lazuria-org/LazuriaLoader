@@ -9,7 +9,7 @@ versions 1
 kind binary
 frame side-frame
 channel host.packet 209
-doc docs/HOST_CONTRACT.md#block-entity-field-mirror
+doc docs/reference/host-contract.md#block-entity-field-mirror
 writer src/multiplayer/java/lazuria/multiplayer/HostWire.java writeFieldsHead
 reader src/multiplayer/java/lazuria/multiplayer/HostWire.java readPlace
 

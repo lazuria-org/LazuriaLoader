@@ -15,7 +15,7 @@ import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * The texture binders that draw into an image of their own (docs/RESOLVER.md, "Textures"): a class that
+ * The texture binders that draw into an image of their own (docs/resolver/screen.md, "Textures"): a class that
  * replaces the binder's {@code bind(textureManager)} binds its mod's own sheet (Forestry's and Railcraft's liquids,
  * MineFactory Reloaded's and BuildCraft's frames), and its index is a place in that sheet, not a terrain index. With
  * StationAPI the binder's tick never binds, as each binder is to name an atlas sprite: such a binder would be drawn

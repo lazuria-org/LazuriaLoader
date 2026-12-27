@@ -16,7 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Who answers a classic resource path StationAPI cannot name (docs/RESOLVER.md, "Textures"): the
+ * Who answers a classic resource path StationAPI cannot name (docs/resolver/screen.md, "Textures"): the
  * texture pack, as without StationAPI. StationAPI asks its resource manager first for each texture pack
  * resource, and its manager refuses a path that is no resource name ({@code orange juice.png}: a space)
  * with an exception, where a path it does not hold falls through to the texture pack. A path StationAPI

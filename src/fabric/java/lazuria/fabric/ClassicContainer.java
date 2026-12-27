@@ -19,7 +19,7 @@ import net.fabricmc.loader.impl.metadata.DependencyOverrides;
 import net.fabricmc.loader.impl.metadata.VersionOverrides;
 
 /**
- * Rule {@code mods.classic-container} (docs/RESOLVER.md, "Ids"): the owner of the {@code modloader}
+ * Rule {@code mods.classic-container} (docs/resolver/ids.md, "Ids"): the owner of the {@code modloader}
  * namespace. When ModLoader and StationAPI share the game, the classic mods' blocks and items are named
  * {@code modloader:<kind>_<id>} in StationAPI's registries, and a StationAPI mod asks Fabric for the mod of a
  * name's namespace: AlwaysMoreItems leaves an item whose namespace has no mod out of its list, and writes an

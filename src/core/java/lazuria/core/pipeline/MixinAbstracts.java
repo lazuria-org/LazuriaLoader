@@ -12,7 +12,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Rule {@code classes.mixin-abstract} (docs/RESOLVER.md, "Class ownership"): an abstract method a mixin adds
+ * Rule {@code classes.mixin-abstract} (docs/resolver/classes.md, "Class ownership"): an abstract method a mixin adds
  * to a game class answers with nothing where a subclass never heard of it. The mixin's mod writes the method for
  * each subclass it knows, the game's. Another ecosystem's mod brings subclasses of its own, and the first call on
  * one ends the game: Better Than Modern asks each animal for its breeding food as a player clicks it, and

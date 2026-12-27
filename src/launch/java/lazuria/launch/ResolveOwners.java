@@ -9,7 +9,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * The owners the plan knows before a game class loads, beside the mining rule (docs/RESOLVER.md, "The plan
+ * The owners the plan knows before a game class loads, beside the mining rule (docs/resolver/README.md, "The plan
  * and the report"): with ModLoader and StationAPI installed, who draws the terrain and item textures, who decides a
  * contested recipe, and which achievements screen keeps its pages and which StationAPI mods' pages join it. What
  * only the running game finds goes to the launch's findings record instead ({@link ResolveLastLaunch}).

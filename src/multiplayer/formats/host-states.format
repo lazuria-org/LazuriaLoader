@@ -6,7 +6,7 @@ versions 1
 kind binary
 frame side-frame
 channel host.packet 209
-doc docs/HOST_CONTRACT.md#block-states
+doc docs/reference/host-contract.md#block-states
 writer src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestStates.java encode
 reader src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestStates.java decode
 

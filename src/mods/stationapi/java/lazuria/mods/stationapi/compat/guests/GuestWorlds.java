@@ -19,7 +19,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * A guest's world is StationAPI's, as on StationAPI's own server (docs/RESOLVER.md, "Guest worlds").
+ * A guest's world is StationAPI's, as on StationAPI's own server (docs/resolver/worlds.md, "Guest worlds").
  * StationAPI takes a server that does not greet it for one without it and gives such a world the game's chunks, which
  * hold no block state and pass none of the mixins StationAPI's mods put on its own chunk. Once the guest took the
  * host's StationAPI numbering ({@link StationSync}), the host's worlds get StationAPI's chunks, filled from the host's

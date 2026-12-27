@@ -8,4 +8,4 @@
 | --- | --- |
 | Starts at | `ClientAdapter`, `ServerAdapter` |
 | Uses | `api` |
-| Rules | [ADAPTER_SPI.md](../../../docs/ADAPTER_SPI.md) |
+| Rules | [adapters.md](../../../docs/reference/adapters.md) |

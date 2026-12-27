@@ -107,7 +107,7 @@ java -cp ~/Projects/lazuria/target/loader/dist/lazuria-loader-launch-0.1.0.jar l
 ```
 
 The `refusals` list holds each refusal with its `fixes`. The
-[resolver's design](../RESOLVER.md#schema-lazuriaresolvev1) documents the format.
+[resolver's design](../resolver/README.md#schema-lazuriaresolvev1) documents the format.
 
 ## 3. Choose a copy for each shared mod
 
@@ -280,4 +280,4 @@ You changed a copy after the friend's last launch. The friend's game has already
 the friend restarts the game and joins again.
 
 For what 1.2.5 mods can and cannot do on Beta, see the
-[1.2.5 bridge's known limits](../BRIDGE_125.md#known-limits).
+[1.2.5 bridge's known limits](../reference/bridge-125.md#known-limits).

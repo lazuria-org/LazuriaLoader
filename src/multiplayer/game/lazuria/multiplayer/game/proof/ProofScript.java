@@ -229,7 +229,7 @@ final class ProofScript {
 
     /**
      * What a mod walking the recipe list finds for the player's crafting grid: the first recipe of the crafting
-     * manager's list that matches it, and its output (docs/RESOLVER.md, "Recipes": rule recipes.readers).
+     * manager's list that matches it, and its output (docs/resolver/recipes.md, "Recipes": rule recipes.readers).
      */
     private static String firstRead(ClientPlayerEntity p) {
         if (!(p.menu instanceof net.minecraft.inventory.menu.PlayerMenu)) {

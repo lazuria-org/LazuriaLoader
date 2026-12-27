@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The recipe plan (docs/RESOLVER.md, "Recipes"): the crafting lookup takes the plan's recipe for a grid,
+ * The recipe plan (docs/resolver/recipes.md, "Recipes"): the crafting lookup takes the plan's recipe for a grid,
  * not the first one in registration order. Of the recipes a grid matches, a mod's recipe whose ecosystem (or the
  * player's {@code [recipes] first}) ranks below another matching mod's leaves the choice; the first left in the
  * list wins, as the game's lookup chooses. With one ecosystem nothing leaves: the lookup is the game's.

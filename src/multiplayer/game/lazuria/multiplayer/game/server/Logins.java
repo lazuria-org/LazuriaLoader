@@ -87,7 +87,7 @@ public final class Logins {
     }
 
     /**
-     * The answer to a launch's plan query (docs/RESOLVER.md, "The same mod"): the plan's lines naming the copy
+     * The answer to a launch's plan query (docs/resolver/same-mod.md, "The same mod"): the plan's lines naming the copy
      * of each mod in several ecosystems this host runs, under {@code lazuria-plan}, before any online check.
      */
     public static boolean answeredPlan(Guest g, LoginPacket packet) {

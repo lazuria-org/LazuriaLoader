@@ -15,8 +15,8 @@ import java.util.regex.Pattern;
 
 /**
  * A joining client asks its host, before any game class loads, which copy of each mod in several ecosystems it
- * runs (docs/RESOLVER.md, "The same mod"): the original handshake, then a login whose seed asks for the
- * {@code plan-query} feature (HOST_CONTRACT.md, "Login negotiation"); the host answers with its plan's same-mod
+ * runs (docs/resolver/same-mod.md, "The same mod"): the original handshake, then a login whose seed asks for the
+ * {@code plan-query} feature (host-contract.md, "Login negotiation"); the host answers with its plan's same-mod
  * lines as the disconnect reason. The host is {@code lazuria.host.server} ({@code host:port}), else the
  * last server of {@code options.txt}. The answer is kept in {@value ResolveSettle#HOST_PLAN}.
  */

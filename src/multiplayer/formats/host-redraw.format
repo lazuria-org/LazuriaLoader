@@ -6,7 +6,7 @@ versions 1
 kind binary
 frame side-frame
 channel host.packet 209
-doc docs/HOST_CONTRACT.md#redraw-requests
+doc docs/reference/host-contract.md#redraw-requests
 writer src/multiplayer/java/lazuria/multiplayer/HostWire.java redraw
 reader src/multiplayer/java/lazuria/multiplayer/HostWire.java readPlace
 

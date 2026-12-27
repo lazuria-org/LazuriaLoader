@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 import lazuria.multiplayer.game.server.Registry;
 
 /**
- * A joining client keeps the copy of each mod in several ecosystems its host runs (docs/RESOLVER.md, "The
+ * A joining client keeps the copy of each mod in several ecosystems its host runs (docs/resolver/README.md, "The
  * same mod"): at login it writes the host's same-mod lines to the record the launch names
  * ({@code lazuria.resolve.host-plan}), so its next launch runs the host's copies with no choice of its own.
  */

@@ -5,7 +5,7 @@ versions 1
 kind binary
 frame side-frame
 channel host.packet 209
-doc docs/HOST_CONTRACT.md#block-entity-save-data
+doc docs/reference/host-contract.md#block-entity-save-data
 writer src/multiplayer/java/lazuria/multiplayer/HostWire.java blockEntity
 reader src/multiplayer/java/lazuria/multiplayer/HostWire.java readPlace
 

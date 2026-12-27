@@ -16,7 +16,7 @@ refusal means.
 | What runs the mod? | The bridge's own `BaseMod`, `ModLoader` and part of Forge 1.2.5's API (below), not ModLoader or Forge themselves. |
 | What if something is missing? | The game stops before the first game class loads, with one finding per missing reference. |
 | Several 1.2.5 archives? | Each sees the others' classes (BuildCraft modules name BuildCraft core's), and translates only its own. A class several archives bring (the BuildCraft API Railcraft, Thaumcraft and Forestry carry) is the copy of the first archive by file name, as ModLoader 1.2.5 loads it; a member that copy lacks is not refused but fails when the call runs, as in 1.2.5 (Railcraft's `Orientations` has no `rotateLeft`, which BuildCraft's blueprints call). |
-| A Beta build of the same mod (MangoPack's BuildCraft, RedPower, IC2, Iron Chests)? | One copy runs, the one `[mods.prefer]` or the saved world settles (else the launch is refused, naming the line that settles it), and the other is not loaded (`mods.same-mod`, docs/RESOLVER.md "The same mod"). A Beta mod of another mod with a class name a 1.2.5 archive has? The 1.2.5 archive's classes move under `era125/`, with the 1.2.5 archives sharing a package with it, and the 1.2.5 archives' references and class name strings follow (`classes.era125-namespace`). Beta's ModLoader never takes a 1.2.5 archive's class as a `mods/` copy of a jar-mod's. |
+| A Beta build of the same mod (MangoPack's BuildCraft, RedPower, IC2, Iron Chests)? | One copy runs, the one `[mods.prefer]` or the saved world settles (else the launch is refused, naming the line that settles it), and the other is not loaded (`mods.same-mod`, docs/resolver/README.md "The same mod"). A Beta mod of another mod with a class name a 1.2.5 archive has? The 1.2.5 archive's classes move under `era125/`, with the 1.2.5 archives sharing a package with it, and the 1.2.5 archives' references and class name strings follow (`classes.era125-namespace`). Beta's ModLoader never takes a 1.2.5 archive's class as a `mods/` copy of a jar-mod's. |
 | An integration with a mod that is not installed? | Left out, as Forge 1.2.5 never loads it: a class no `mod_*` class of the 1.2.5 archives names, directly or through classes it names, that names a class nothing has (`bridge125.library`), and each such class that names one left out (IC2's BuildCraft and CraftGuide modules, which IC2 loads by a name it builds and goes on without). The log lists them; a class asked for by name is not found. A class the mods name keeps its findings (`Optional125`) |
 | Adapter priority | 400, after `modloader` (200). |
 
@@ -92,7 +92,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `ModLoader.sendPacket(packet)`, `BaseMod.serverConnect(handler)`, `serverDisconnect()` | a custom payload goes to the Lazuria host this client joined, another packet to the server; told when this client joins and leaves a Lazuria host |
 | `ModLoader.getUniqueBlockModelID(mod, item3d)`, `BaseMod.renderWorldBlock`, `renderInvBlock`, `ModLoader.renderWorldBlock`, `renderInvBlock`, `renderBlockIsItemFull3D` | a render type from 1000 up; Beta's block renderer hands a block of that type to its mod once its own types are done (`BlockModels`) |
 | `ModLoader.registerBlock`, `addName`, `addRecipe`, `addShapelessRecipe`, `addSmelting` | the game's block item, language, crafting and smelting tables |
-| Forge's `FurnaceRecipes.addSmelting(id, metadata, result)`, `getSmeltingResult(stack)` | recipes by item id and metadata kept by the bridge (`Smelting`); a stack's result is its metadata's recipe, else Beta's by its id. Beta's furnace asks it with the stack it cooks (`FurnaceSites`). With StationAPI and ModLoader installed the recipe plan keeps each recipe by metadata with its owner and answers both (docs/RESOLVER.md, "Recipes") |
+| Forge's `FurnaceRecipes.addSmelting(id, metadata, result)`, `getSmeltingResult(stack)` | recipes by item id and metadata kept by the bridge (`Smelting`); a stack's result is its metadata's recipe, else Beta's by its id. Beta's furnace asks it with the stack it cooks (`FurnaceSites`). With StationAPI and ModLoader installed the recipe plan keeps each recipe by metadata with its owner and answers both (docs/resolver/recipes.md, "Recipes") |
 | `ModLoader.addLocalization(key, value)`, `(key, "en_US", value)` | the game's language table (Beta has en_US only) |
 | `ModLoader.registerTileEntity(type, id)`, `(type, id, renderer)`, `registerEntityID(type, name, id)` | the registry facade, which registers them in the game; the renderer joins the game's TileEntity renderers |
 | `ModLoader.getMinecraftInstance()`, `openGUI(player, screen)`, `throwException(...)` | the client, its screen, the mod's error |
@@ -314,7 +314,7 @@ facade, owned `bridge-1.2.5:<mod class>`.
 highest free id) inside Beta's 0 to 255. A default above 255 takes a free Beta id and logs it; the id
 is saved in the mod's configuration like any id Forge picks. A configured id above the block table
 stops the game (`bridge125.block-id`), naming the key: no world is written with a cut-short id.
-With several ecosystems the resolver's plan sets the rules instead (docs/RESOLVER.md, "Ids"):
+With several ecosystems the resolver's plan sets the rules instead (docs/resolver/ids.md, "Ids"):
 a new block or item id is one no ecosystem holds, wide when the tables are, a block asked next to
 the one before keeps its neighbour, a mod's own free-block search walks the wide table, and an item
 whose code asks a fixed number another ecosystem holds takes the number `config/bridge-1.2.5.cfg`
@@ -487,15 +487,15 @@ the running game instead, because they depend on a value: a configured block id 
   patched as before.
 - **1.2.5 game blocks beside other packs**: with several ecosystems, a 1.2.5-only block or item the bridge builds
   (`Block.VINE`, the cauldron, `Item.BLAZE_ROD`) on a number a classic or StationAPI mod holds moves to a free
-  number, kept in `config/bridge-1.2.5.cfg`; the other mod keeps its own (rule `ids.era125-vanilla`, RESOLVER.md
+  number, kept in `config/bridge-1.2.5.cfg`; the other mod keeps its own (rule `ids.era125-vanilla`, resolver/README.md
   "Ids"). Alone they keep 1.2.5's numbers.
 - **Moved archives keep the game's folder**: a class moved under `era125/` (Forestry, Thaumcraft, Railcraft and
   Extra Bees carry BuildCraft's API, which MangoPack's BuildCraft also has) asks `getMinecraftDir()` and gets the
-  game's folder, so Forestry's scan of `mods/` finds Extra Bees (RESOLVER.md, "Class ownership").
+  game's folder, so Forestry's scan of `mods/` finds Extra Bees (resolver/README.md, "Class ownership").
 - **A copy keeps its own files**: a 1.2.5 copy of a mod another ecosystem also has (BuildCraft and Logistics
   Pipes 1.2.5 beside MangoPack's and the Pitstop Pack's copies) gets `era125/` in the game's folder from
   `getMinecraftDir()` and `mcDataDir`, so it never reads its namesake's `buildcraft/config/buildcraft.cfg` (rule
-  `mods.copy-files`, RESOLVER.md "The same mod"). Alone, a 1.2.5 mod keeps the game's folder.
+  `mods.copy-files`, resolver/README.md "The same mod"). Alone, a 1.2.5 mod keeps the game's folder.
 - **Shears** shear a mod's `IShearable` block as Beta's shears in hand start its break; on a host the guest's
   dig runs in the guest's player context, so the guest's shears shear there too.
 - **Mob parts**: a 1.2.5 mob's body helper (`EntityBodyHelper`) is kept and read back, not run: Beta turns a
@@ -507,16 +507,16 @@ the running game instead, because they depend on a value: a configured block id 
 
 ## Multiplayer
 
-A Lazuria host (`Launch host`, docs/HOST.md) is a client world with no window, so it runs the
+A Lazuria host (`Launch host`, docs/reference/host.md) is a client world with no window, so it runs the
 same client builds of the 1.2.5 mods as its guests, and the host's rules hold for them
-(docs/HOST_CONTRACT.md): the host's world is the only world, a menu a mod opens for a guest
+(docs/reference/host-contract.md): the host's world is the only world, a menu a mod opens for a guest
 runs on the host and the guest replays the action that opened it, block entities reach guests as
 their save data. A mod's block entity is built anew from that data on the guest, as a chunk load
 builds it, but the one the guest's open menu shows: a Forge 1.2.5 block entity sets its parts up once from
 its world (BuildCraft's pipe), and data re-read in place left a pipe's items without a world, which
 stopped the guest as it drew them. On top of that, the 1.2.5 mods talk over 1.2.5's custom payload packet (250),
 which Beta's protocol does not have; the host's side channel carries it ([custom
-payloads](HOST_CONTRACT.md#custom-payloads)):
+payloads](host-contract.md#custom-payloads)):
 
 | Question | Answer |
 | --- | --- |

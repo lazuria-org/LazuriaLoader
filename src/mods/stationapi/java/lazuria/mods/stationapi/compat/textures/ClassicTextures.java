@@ -20,7 +20,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Who owns the terrain and item textures when classic mods and StationAPI share the game
- * (docs/RESOLVER.md, "Textures"): StationAPI's atlas. StationAPI answers {@code /terrain.png} and
+ * (docs/resolver/screen.md, "Textures"): StationAPI's atlas. StationAPI answers {@code /terrain.png} and
  * {@code /gui/items.png} with its atlas and draws only the texture binders that name an atlas sprite; a
  * classic binder (ModLoader's overrides and animations, a mod's own) would measure the atlas as the
  * terrain image and be drawn over the atlas's corner. Here each classic binder names the atlas sprite of

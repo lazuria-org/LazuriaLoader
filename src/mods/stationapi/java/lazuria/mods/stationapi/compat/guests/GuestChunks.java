@@ -5,7 +5,7 @@ import java.lang.reflect.Method;
 import java.util.Collection;
 
 /**
- * Writes a chunk packet into StationAPI's chunk (docs/RESOLVER.md, "Guest worlds"): its blocks with the full
+ * Writes a chunk packet into StationAPI's chunk (docs/resolver/worlds.md, "Guest worlds"): its blocks with the full
  * ids that came ahead of it, then metadata, block light and sky light, with no block callback, as StationAPI's own
  * chunk packet fills it. StationAPI is read through reflection: the loader does not link against it.
  */

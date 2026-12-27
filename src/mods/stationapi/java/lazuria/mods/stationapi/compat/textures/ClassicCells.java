@@ -13,7 +13,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Rule {@code textures.classic-cells} (docs/RESOLVER.md, "Textures"): the pictures of the classic indices'
+ * Rule {@code textures.classic-cells} (docs/resolver/screen.md, "Textures"): the pictures of the classic indices'
  * sprites ({@link ClassicSprites}) in StationAPI's atlas. StationAPI draws a sprite none of its sources answers at
  * the place of its missing texture, one for all, where the classic binders drew over each other and each such
  * block or item showed the picture drawn last. Its atlas reader gets a source more, the game's two sheets cut into

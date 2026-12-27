@@ -69,7 +69,10 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
             scenario();
             return;
         }
-        if (inWorld >= 40 && stand != null) {
+        if (System.getProperty("accept.tour") != null && !touring()) {
+            return;
+        }
+        if (inWorld >= 40 && stand != null && tour == null) {
             player.pitch = 90.0F; // looking down: what the host's give command drops lands at its feet
             if (step(stand[0], stand[1])) {
                 OUT.println("GUEST stands at " + player.x + " " + player.y + " " + player.z);
@@ -105,6 +108,22 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
             pause(500);
             Runtime.getRuntime().halt(0);
         }
+    }
+
+    private Tour tour;
+
+    /** One tick of {@code accept.tour}; true once it is over, which ends the client's stay. */
+    private boolean touring() {
+        try {
+            tour = tour == null ? new Tour(System.getProperty("accept.tour")) : tour;
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException(error);
+        }
+        if (inWorld < 60 || !tour.tick(this)) {
+            return false;
+        }
+        inWorld = ticks;
+        return true;
     }
 
     /** The oracle case {@code accept.scenario} this client plays, once it has been in its world 40 ticks. */

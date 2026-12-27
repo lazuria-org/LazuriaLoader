@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Numbers two classic mods claim (docs/RESOLVER.md, "Classic id sources"). Each is a named finding: a
+ * Numbers two classic mods claim (docs/resolver/ids.md, "Classic id sources"). Each is a named finding: a
  * conflict ({@code ids.claim}) when a documented rule settles it, else a refusal ({@code ids.classic-collision})
  * that stops the launch. The rules: a classic mod replacing a game block or item takes its number, so several
  * replacing one game number leave it to the last to load; ID Resolver, when installed, gives each ask its own

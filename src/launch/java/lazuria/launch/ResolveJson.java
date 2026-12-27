@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** The resolver's plan as {@code lazuria.resolve.v1} JSON; the schema is in docs/RESOLVER.md. */
+/** The resolver's plan as {@code lazuria.resolve.v1} JSON; the schema is in docs/resolver/README.md. */
 final class ResolveJson {
     private ResolveJson() {
     }

@@ -5,7 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Reads the hook-site grammar of {@code docs/HOOK_IDL.md}. Every error names its line. */
+/** Reads the hook-site grammar of {@code docs/reference/hooks.md}. Every error names its line. */
 public final class HookParser {
     private static final Set<String> SIDES = new HashSet<>(Arrays.asList("server", "client", "both"));
     private static final Set<String> RESULTS =

@@ -8,7 +8,7 @@ Serves a client's world to other players, on the LAN or as a server with no wind
 | --- | --- |
 | Starts at | `HostAdapter`, `game/DedicatedHost` |
 | Uses | `api`, `core`, `launch`, `mods/wideids` |
-| Rules | [HOST_CONTRACT.md](../../docs/HOST_CONTRACT.md) |
+| Rules | [host-contract.md](../../docs/reference/host-contract.md) |
 
 | `game/` folder | What it holds |
 | --- | --- |

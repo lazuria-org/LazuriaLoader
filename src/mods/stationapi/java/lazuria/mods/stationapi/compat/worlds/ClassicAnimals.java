@@ -15,7 +15,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Rule {@code entities.classic-animals} (docs/RESOLVER.md, "Classic animals"): a classic mod's animal answers
+ * Rule {@code entities.classic-animals} (docs/resolver/worlds.md, "Classic animals"): a classic mod's animal answers
  * a player's click itself. Better Than Modern takes the player's click on any animal and runs its feeding in place
  * of the animal's own answer, so no classic animal could be ridden, opened or fed: the Aether's phyg took no
  * saddle's rider and Thaumcraft's travelling trunk did not open. Where the animal's class, or one it extends, is a

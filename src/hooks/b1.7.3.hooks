@@ -1,7 +1,7 @@
 # Hook sites of the lazuria-loader for Beta 1.7.3: where the host fires each event of the hook
 # surface, and the private game members adapters reach. One spec, two generated backends: ASM
 # patches for the Java loader, and a site table lazuria-recomp inserts hooks from.
-# Grammar: docs/HOOK_IDL.md. Names are Feather gen2 ("named"); the generator maps them.
+# Grammar: docs/reference/hooks.md. Names are Feather gen2 ("named"); the generator maps them.
 # `from` records which loader behaviour seeded a site: names only, as in Worldline's surface.idl.
 
 hooks lazuria-loader
@@ -840,7 +840,7 @@ access entity.yaw both
 access entity.place both
   virtual net/minecraft/entity/Entity#setPositionAndAngles(DDDFF)V
 
-# The 1.2.5 bridge (docs/BRIDGE_125.md)
+# The 1.2.5 bridge (docs/reference/bridge-125.md)
 access minecraft.instance client
   field net/minecraft/client/Minecraft#INSTANCE
 

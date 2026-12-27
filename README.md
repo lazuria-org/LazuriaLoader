@@ -25,10 +25,10 @@ mkdir -p local/game                        # copy minecraft-b1.7.3-client.jar an
 | --- | --- |
 | see how the ecosystems share one game | [Several mod ecosystems in one game](docs/concepts/mod-ecosystems.md) |
 | host MangoPack, Pitstop and 1.2.5 mods together | [Host several mod packs](docs/guides/host-several-mod-ecosystems.md) |
-| install the loader | [INSTALL.md](docs/INSTALL.md) |
-| write an adapter | [ADAPTER_SPI.md](docs/ADAPTER_SPI.md) |
-| work on multiplayer | [HOST.md](docs/HOST.md) and its [contract](docs/HOST_CONTRACT.md) |
-| work on the 1.2.5 bridge | [BRIDGE_125.md](docs/BRIDGE_125.md) |
+| install the loader | [install.md](docs/guides/install.md) |
+| write an adapter | [adapters.md](docs/reference/adapters.md) |
+| work on multiplayer | [host.md](docs/reference/host.md) and its [contract](docs/reference/host-contract.md) |
+| work on the 1.2.5 bridge | [bridge-125.md](docs/reference/bridge-125.md) |
 
 ## Where things are
 

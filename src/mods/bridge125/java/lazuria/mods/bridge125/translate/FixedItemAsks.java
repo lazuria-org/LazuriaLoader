@@ -5,7 +5,7 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * Rule {@code ids.era125-fixed} (docs/RESOLVER.md, "Ids"): with several ecosystems, a 1.2.5 item class's
+ * Rule {@code ids.era125-fixed} (docs/resolver/ids.md, "Ids"): with several ecosystems, a 1.2.5 item class's
  * constructor that hands its number to a game item's one-number constructor (1.2.5's {@code Item(int)}) first
  * asks the bridge's {@code FixedIds.fixedItem(asked, class)}, which gives a fixed ask another ecosystem's item holds the
  * number the plan gives it. Rewritten in 1.2.5 names, before the class is renamed.

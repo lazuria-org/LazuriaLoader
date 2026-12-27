@@ -8,7 +8,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 
 /**
- * Rule {@code resolve.launch-findings} (docs/RESOLVER.md, "Schema"): a finding only the running game can
+ * Rule {@code resolve.launch-findings} (docs/resolver/README.md, "Schema"): a finding only the running game can
  * make (an id conflict, a classic number StationAPI's range does not reserve, a texture binder left undrawn, an
  * achievement page joined) goes to the log and to {@code resolver-findings.txt} beside the id record, which the
  * launch started under its plan's fingerprint. A dry run shows the file as the last launch's. Without the file

@@ -8,4 +8,4 @@ Lays the player's jar-mods over the game in install order, as MultiMC does.
 | --- | --- |
 | Starts at | `JarModAdapter` |
 | Uses | `api` |
-| Rules | [ADAPTER_SPI.md](../../../docs/ADAPTER_SPI.md) |
+| Rules | [adapters.md](../../../docs/reference/adapters.md) |

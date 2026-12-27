@@ -9,7 +9,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import lazuria.launch.Resolve;
 
-/** The same mod in two ecosystems runs once, the copy someone settled (docs/RESOLVER.md, "The same mod"). */
+/** The same mod in two ecosystems runs once, the copy someone settled (docs/resolver/same-mod.md, "The same mod"). */
 public final class SameModTests {
     private SameModTests() {
     }

@@ -18,7 +18,7 @@ import net.fabricmc.loader.impl.FabricLoaderImpl;
 import org.objectweb.asm.ClassReader;
 
 /**
- * Rule {@code mods.same-mod-entrypoints} (docs/RESOLVER.md, "The same mod"): an entrypoint a mod wrote for
+ * Rule {@code mods.same-mod-entrypoints} (docs/resolver/same-mod.md, "The same mod"): an entrypoint a mod wrote for
  * a copy the plan does not load leaves with that copy. Two mods that share an id can each give other mods an
  * entrypoint key with its own interface (ModMenu Beta's and Mod Menu Babric's {@code modmenu}); the copy that runs
  * asks for every entrypoint under its key, and one whose class implements the other copy's interface stops the

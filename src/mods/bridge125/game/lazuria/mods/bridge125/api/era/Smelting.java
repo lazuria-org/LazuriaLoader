@@ -21,7 +21,7 @@ public final class Smelting {
 
     /**
      * Forge's {@code addSmelting(id, metadata, result)}. With StationAPI and ModLoader installed the recipe
-     * plan keeps it too, with its owner (docs/RESOLVER.md, "Recipes"); alone nothing listens.
+     * plan keeps it too, with its owner (docs/resolver/recipes.md, "Recipes"); alone nothing listens.
      */
     public static synchronized void add(SmeltingManager manager, int id, int metadata, ItemStack result) {
         BY_METADATA.put(Arrays.asList(id, metadata), result);

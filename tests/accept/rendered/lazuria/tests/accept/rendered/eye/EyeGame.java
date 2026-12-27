@@ -151,7 +151,7 @@ final class EyeGame {
         return name.equals("class") ? at == null ? null : at.getClass().getName() : names.get(at, name);
     }
 
-    /** One action of the loader's proof script ({@code docs/HOST.md}), at once. */
+    /** One action of the loader's proof script ({@code docs/reference/host.md}), at once. */
     void proof(String action) {
         try {
             Class<?> type = Class.forName(PROOF, true, loader());

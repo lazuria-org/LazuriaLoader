@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 
 /**
  * The injections of Fabric mods into a game class a jar-mod replaced, when several ecosystems share the
- * game. The jar-mod's copy replaces the game's code first (docs/RESOLVER.md, "Class ownership"), so
+ * game. The jar-mod's copy replaces the game's code first (docs/resolver/classes.md, "Class ownership"), so
  * an injection point a mod's mixin looks for in the game's code (a call, a constant, a string) may not be
  * in the copy: the jar-mod rewrote that code, and it owns it. Mixin would end the game for a required
  * injection that finds nothing; here each injection into such a class is applied as optional, and one

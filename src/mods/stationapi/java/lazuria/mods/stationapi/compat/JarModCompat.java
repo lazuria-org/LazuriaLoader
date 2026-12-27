@@ -109,7 +109,7 @@ public final class JarModCompat {
                     (name, bytes) -> ClassicTextures.patchManager(bytes));
             context.transforms().register("own-image-binders", ClassTransform.Phase.PATCH, 110, ClassTransform.Scope.GAME,
                     java.util.Collections.singleton(ClassicTextures.MANAGER), (name, bytes) -> OwnImages.patch(bytes));
-            // a mod's own texture file under StationAPI's renderer (RESOLVER.md, "Textures")
+            // a mod's own texture file under StationAPI's renderer (resolver/README.md, "Textures")
             context.transforms().register("sheet-binds", ClassTransform.Phase.PATCH, 120, ClassTransform.Scope.MOD, null,
                     (name, bytes) -> SheetSites.binds(bytes));
             context.transforms().register("sheet-game-binds", ClassTransform.Phase.PATCH, 120,
@@ -128,7 +128,7 @@ public final class JarModCompat {
                     java.util.Collections.singleton(ClassicCells.LOADER), (name, bytes) -> ClassicCells.patch(bytes));
             context.transforms().register("classic-resource-names", ClassTransform.Phase.PATCH, 100,
                     ClassTransform.Scope.GAME, ResourceNames.PACKS, (name, bytes) -> ResourceNames.patch(bytes));
-            // the recipe plan: who added each recipe, and the lookups that follow the plan (RESOLVER.md, "Recipes")
+            // the recipe plan: who added each recipe, and the lookups that follow the plan (resolver/README.md, "Recipes")
             context.transforms().register("recipe-plan", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
                     java.util.Collections.singleton(RecipeSites.CRAFTING), (name, bytes) -> RecipeSites.crafting(bytes));
             context.transforms().register("smelting-plan", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
@@ -163,7 +163,7 @@ public final class JarModCompat {
                 ClassTransform.Scope.GAME, replaced, (name, bytes) -> StaticAccessors.patch(bytes));
     }
 
-    /** A guest's world is StationAPI's, as on StationAPI's own server (RESOLVER.md, "Guest worlds"). */
+    /** A guest's world is StationAPI's, as on StationAPI's own server (resolver/README.md, "Guest worlds"). */
     private static void guestWorlds(AdapterContext context) {
         context.transforms().register("guest-world", ClassTransform.Phase.PATCH, 100, ClassTransform.Scope.GAME,
                 java.util.Collections.singleton(GuestWorlds.WORLD), (name, bytes) -> GuestWorlds.world(bytes));

@@ -12,7 +12,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
 /**
- * Rule {@code screens.creative-inventory} (docs/RESOLVER.md, "Screens"): each tick Aether puts its own
+ * Rule {@code screens.creative-inventory} (docs/resolver/screen.md, "Screens"): each tick Aether puts its own
  * inventory, with the accessory slots, in the place of the game's. BHCreative's creative list is part of the game's
  * screen, so a creative world had none. A mod's tick that looks for the game's screen to replace it no longer finds
  * it while the creative list is open; the list's inventory tab closes the list, and Aether's screen comes as before.

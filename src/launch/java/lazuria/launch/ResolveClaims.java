@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * The block and item numbers classic mods claim, read before launch (docs/RESOLVER.md, "Classic id
+ * The block and item numbers classic mods claim, read before launch (docs/resolver/README.md, "Classic id
  * sources"). An item's number is the one the game indexes it by, its config id plus 256. Sources: ID Resolver's
  * known-ids file (the number it gave each ask), Forge config files' {@code block} and {@code item} categories,
  * ModLoader's {@code mod_*.cfg} properties named for a block or item id, and the record of the numbers the

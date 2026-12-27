@@ -13,7 +13,7 @@ import org.objectweb.asm.Opcodes;
 /**
  * Beta's ModLoader lists its {@code mods/} folder itself, adds each archive to the class path and loads the
  * {@code mod_} classes it finds there. An archive the resolver's plan does not load (the same mod in another
- * ecosystem, docs/RESOLVER.md) is left out of that listing, as discovery leaves it out: its classes are
+ * ecosystem, docs/resolver/README.md) is left out of that listing, as discovery leaves it out: its classes are
  * never defined, and ModLoader never asks for them. So is each archive the 1.2.5 bridge claims, which it starts
  * from its translated copy: listed, Beta's ModLoader loaded the archive's own untranslated {@code mod_} class when no
  * jar-mod class has its name (Thaumcraft's {@code mod_ThaumCraft} named Forge 1.2.5's interfaces and stopped the

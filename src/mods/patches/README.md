@@ -8,4 +8,4 @@ One folder per mod that needs a change of its own, such as How Many Items or Mil
 | --- | --- |
 | Starts at | each `*Patch` |
 | Uses | `api`, `core` |
-| Rules | [RESOLVER.md](../../../docs/RESOLVER.md) |
+| Rules | [resolver/README.md](../../../docs/resolver/README.md) |

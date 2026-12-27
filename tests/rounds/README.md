@@ -22,7 +22,7 @@ record with an empty or malformed field.
 | `plan` | the resolver plan's fingerprint (`# plan <hash>` in `resolver-launch.txt`), or `""` |
 | `logs` | where the logs are kept, under `local/` (ignored by Git), or `""` |
 | `[verdicts]` | one line per tool that ran, with what it reported |
-| `[[defect]]` | one per defect the round opened or closed: `rule` (an id of [HOST_CONTRACT.md](../../docs/HOST_CONTRACT.md), or `twin:<scene>`), `state` (`open` or `closed`) and a `note` |
+| `[[defect]]` | one per defect the round opened or closed: `rule` (an id of [host-contract.md](../../docs/reference/host-contract.md), or `twin:<scene>`), `state` (`open` or `closed`) and a `note` |
 
 A host fix whose guard is a live round names the record: `Guard: live:<id>`. The `commit-msg` hook
 checks that the record is in the commit or already in the tree.

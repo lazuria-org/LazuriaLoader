@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Where each copy of a mod installed in several ecosystems keeps its files (docs/RESOLVER.md, "The same mod",
+ * Where each copy of a mod installed in several ecosystems keeps its files (docs/resolver/same-mod.md, "The same mod",
  * rule {@code mods.copy-files}): each copy reads and writes its own, as if it were alone. A classic, StationAPI or
  * Fabric copy keeps them where it names them in the game folder, as it does alone. A 1.2.5 copy is a later build of
  * the classic one and names the same paths (both BuildCraft builds keep {@code buildcraft/config/buildcraft.cfg}),

@@ -17,7 +17,7 @@ import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * Rule {@code classes.mixin-state-first} (docs/RESOLVER.md, "Class ownership"): with several ecosystems, in a
+ * Rule {@code classes.mixin-state-first} (docs/resolver/classes.md, "Class ownership"): with several ecosystems, in a
  * game class a jar-mod replaced, a Fabric mod's handler at a constructor's tail that only makes new objects for the
  * fields its mixin added (Good Clumps' item tracker in the World) runs right after the super constructor instead.
  * The jar-mod's copy owns the constructor's body, and that body may already reach the mod's other handlers (a

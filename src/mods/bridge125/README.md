@@ -8,7 +8,7 @@
 | --- | --- |
 | Starts at | `Bridge125Adapter` |
 | Uses | `api`, `core`, `mods/modloader` |
-| Rules | [BRIDGE_125.md](../../../docs/BRIDGE_125.md) |
+| Rules | [bridge-125.md](../../../docs/reference/bridge-125.md) |
 
 | `java/` folder | What it does |
 | --- | --- |

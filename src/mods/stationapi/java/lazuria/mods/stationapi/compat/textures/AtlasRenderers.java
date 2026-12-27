@@ -15,7 +15,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Who draws the terrain and item sprites when classic mods and StationAPI share the game
- * (docs/RESOLVER.md, "Textures"): the game's own renderers, with StationAPI's mixins. InfSprites draws the
+ * (docs/resolver/screen.md, "Textures"): the game's own renderers, with StationAPI's mixins. InfSprites draws the
  * classic indices past the game's 256 from more images of 256 sprites each: it puts a subclass of its own in the place
  * of each renderer of the game (its {@code *Proxy} classes: the world, its chunks, blocks, dropped, held and shown
  * items, particles, the texture manager), whose methods are copies of the game's that read such images. With

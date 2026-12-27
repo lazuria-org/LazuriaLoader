@@ -6,7 +6,7 @@ status stable
 versions 1
 kind binary
 frame none
-doc docs/HOST_CONTRACT.md#the-side-frame
+doc docs/reference/host-contract.md#the-side-frame
 writer src/core/java/lazuria/core/net/SideFrame.java deflate
 reader src/core/java/lazuria/core/net/SideFrame.java inflate
 

@@ -11,7 +11,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * A classic mod's block read below a chunk (docs/RESOLVER.md, "Block storage"): Beta's chunk answers a
+ * A classic mod's block read below a chunk (docs/resolver/worlds.md, "Block storage"): Beta's chunk answers a
  * height under 0 with the exception of its block array's negative index, StationAPI's flattened chunk with air.
  * A classic mod may count on the stop: Millenaire scans a village's columns up to 127 with a byte, which wraps
  * to -128; on Beta the exception ends the scan and the village is given up, with air the scan never ends and the

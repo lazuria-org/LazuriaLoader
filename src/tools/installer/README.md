@@ -8,4 +8,4 @@ Packs the loader, and a mod pack when asked, into an instance for Prism Launcher
 | --- | --- |
 | Starts at | `InstallerCli` |
 | Uses | `launch` |
-| Rules | [INSTALL.md](../../../docs/INSTALL.md) |
+| Rules | [install.md](../../../docs/guides/install.md) |

@@ -8,7 +8,7 @@ Lets StationAPI mods share the game with classic ones: textures, recipes, items,
 | --- | --- |
 | Starts at | `StationApiAdapter`, `launch/.../BridgeStep` |
 | Uses | `api`, `launch` |
-| Rules | [RESOLVER.md](../../../docs/RESOLVER.md) |
+| Rules | [resolver/README.md](../../../docs/resolver/README.md) |
 
 | `compat/` folder | What it settles between classic mods and StationAPI |
 | --- | --- |

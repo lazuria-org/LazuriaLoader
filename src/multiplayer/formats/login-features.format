@@ -5,7 +5,7 @@ format login-features
 status stable
 versions 1
 kind bits
-doc docs/HOST_CONTRACT.md#login-negotiation
+doc docs/reference/host-contract.md#login-negotiation
 writer src/launch/java/lazuria/launch/LoginFeatures.java request
 reader src/launch/java/lazuria/launch/LoginFeatures.java asked
 

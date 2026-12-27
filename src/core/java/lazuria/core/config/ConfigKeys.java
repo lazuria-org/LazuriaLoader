@@ -35,7 +35,7 @@ public final class ConfigKeys {
 
     /**
      * Tables the resolver reads at launch, before this configuration ({@code [mods.prefer]}, {@code [recipes]}:
-     * docs/RESOLVER.md); their keys are left to it.
+     * docs/resolver/README.md); their keys are left to it.
      */
     public static final List<String> RESOLVER_TABLES = java.util.Arrays.asList("mods", "recipes");
 

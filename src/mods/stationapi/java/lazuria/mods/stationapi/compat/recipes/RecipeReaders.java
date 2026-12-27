@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Rule {@code recipes.readers} (docs/RESOLVER.md, "Recipes"): the order of the recipe list mods read
+ * Rule {@code recipes.readers} (docs/resolver/recipes.md, "Recipes"): the order of the recipe list mods read
  * ({@link RecipeView}), settled from the example grids the plan asked ({@link RecipeConflicts#find}). A mod that
  * walks the list and takes the first recipe a grid matches (a recipe viewer, Crafting Table II, Tube Stuff's
  * auto-crafting table, Project Beta Expanded's stack crafting) gets the recipe the crafting grid gives.

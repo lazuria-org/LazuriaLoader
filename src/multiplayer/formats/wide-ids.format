@@ -7,7 +7,7 @@ versions 1
 kind binary
 frame side-frame
 channel ids.extend.packet 208
-doc docs/HOST_CONTRACT.md#wide-block-ids
+doc docs/reference/host-contract.md#wide-block-ids
 writer src/mods/wideids/java/lazuria/mods/wideids/WideWire.java encode
 reader src/mods/wideids/java/lazuria/mods/wideids/WideWire.java decode
 

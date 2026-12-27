@@ -14,7 +14,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  * A 1.2.5 mod's own search for a free block id (CodeChickenCore's {@code getFreeBlockID}, RedPower's
  * {@code Config.getBlockID}) walks the block table up to or down from 255, where 1.2.5 kept its blocks. With
  * several ecosystems the numbers below 256 are full, and such a search found none. Rule {@code ids.era125-search}
- * (docs/RESOLVER.md, "Ids"): in a mod method that reads the block table and bounds a loop by 255 (the
+ * (docs/resolver/ids.md, "Ids"): in a mod method that reads the block table and bounds a loop by 255 (the
  * constant compared with, or stored as, the loop's index), the bound becomes the bridge's {@code Ids.searchTop}
  * and each read of the table its {@code Ids.searchTable}: the wide table's top, where a number whose item slot is
  * held reads as taken; a read at another local (the mod's configured number) keeps the game's table. Rewritten in

@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * The game's crafting recipe list, keeping who added each recipe ({@link RecipeOwners}) and who removed one
- * (docs/RESOLVER.md, "Recipes"). It is the game's list in every other way: the game, StationAPI and the
+ * (docs/resolver/recipes.md, "Recipes"). It is the game's list in every other way: the game, StationAPI and the
  * mods add, sort and read it as before.
  */
 public final class RecipeList extends ArrayList<Object> {

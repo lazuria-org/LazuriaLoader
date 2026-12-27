@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Writes the site table lazuria-recomp reads to insert hooks while translating the official JAR:
  * {@code lazuria-hook-sites 0}, one tab-separated row per site and side, in official names. The
- * format is in {@code docs/HOOK_IDL.md}; the recompiler side that reads it is a stub.
+ * format is in {@code docs/reference/hooks.md}; the recompiler side that reads it is a stub.
  */
 public final class LazuriaBackend {
     private LazuriaBackend() {

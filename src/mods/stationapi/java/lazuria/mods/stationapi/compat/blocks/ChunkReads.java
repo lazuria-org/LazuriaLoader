@@ -19,7 +19,7 @@ import org.objectweb.asm.tree.analysis.SourceInterpreter;
 import org.objectweb.asm.tree.analysis.SourceValue;
 
 /**
- * One block store per world (docs/RESOLVER.md, "Block storage"): with StationAPI installed its
+ * One block store per world (docs/resolver/worlds.md, "Block storage"): with StationAPI installed its
  * flattened chunks hold every block id, the classic mods' wide ids included (they are reserved in its
  * numbering). A jar-mod's own wide-id read of a chunk (MangoPack's {@code MangoBlockIds.blockId(chunk,
  * index)}: the chunk's byte plus a high byte of its own) is put back to the game's read, {@code

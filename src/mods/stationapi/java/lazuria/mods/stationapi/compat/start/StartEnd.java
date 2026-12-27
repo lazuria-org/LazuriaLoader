@@ -18,7 +18,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * The end of the game's start where its title screen opens, when ModLoader and StationAPI share the game
- * (docs/RESOLVER.md, "The start's end"). The game's start ({@code Minecraft.init}) opens the title
+ * (docs/resolver/start.md, "The start's end"). The game's start ({@code Minecraft.init}) opens the title
  * screen as its last act, and Fabric mods do their start's end work after it: StationAPI registers the game's
  * dimensions at the start's tail, and posts its init-finished event and checks its registries after the start
  * returns to {@code run}. A ModLoader mod may run the whole game loop inside that title screen (BetaTweaks'

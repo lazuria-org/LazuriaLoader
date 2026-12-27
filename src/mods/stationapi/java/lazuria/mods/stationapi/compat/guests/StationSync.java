@@ -9,7 +9,7 @@ import lazuria.api.AdapterContext;
 import lazuria.mods.stationapi.compat.blocks.StationIds;
 
 /**
- * StationAPI's registry numbering, played by a host's guests (docs/RESOLVER.md, "Host and guest").
+ * StationAPI's registry numbering, played by a host's guests (docs/resolver/README.md, "Host and guest").
  * StationAPI numbers some entries in the order mods hand them over, which two processes need not share (Microblocks'
  * items, NyaLib's fluids), so a guest's own numbering can differ from its host's. The host's id tables carry each
  * registry StationAPI syncs and marks modded, one {@code station <registry> <entry> <raw id>} line per entry, as

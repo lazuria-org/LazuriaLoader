@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The recipe list a mod reads (docs/RESOLVER.md, "Recipes"): what the crafting manager's getter returns
+ * The recipe list a mod reads (docs/resolver/recipes.md, "Recipes"): what the crafting manager's getter returns
  * with the plan in place. A recipe viewer, Crafting Table II or an auto-crafting table walks it and takes the first
  * recipe a grid matches; here that first match is the plan's choice. Settled where the game's start ends
  * ({@link RecipeReaders}): a recipe the plan overrules on its own example grid and chooses on none is left out,

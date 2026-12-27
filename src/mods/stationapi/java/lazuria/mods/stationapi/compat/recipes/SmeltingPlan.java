@@ -10,7 +10,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * The smelting half of the recipe plan (docs/RESOLVER.md, "Recipes"). A furnace's input can have recipes in
+ * The smelting half of the recipe plan (docs/resolver/recipes.md, "Recipes"). A furnace's input can have recipes in
  * three tables: the game's by item id (where ModLoader's, Forge's and the 1.2.5 bridge's {@code addSmelting(id, ...)}
  * store), StationAPI's by stack or tag (in the same table, {@link SmeltingTable}) and Forge 1.2.5's by item id and
  * metadata (the bridge's, {@link #metadata}). Each recipe has an owner. Of the recipes a stack matches, a mod's

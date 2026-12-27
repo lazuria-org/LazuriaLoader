@@ -5,7 +5,7 @@
 # 1. Every Java file under loader/ is listed under exactly one [owner.*]. A new file is added
 #    here, under the owner whose job it does; a file that fits no owner's summary is a sign the
 #    code belongs elsewhere.
-# 2. Every rule of the host contract (docs/HOST_CONTRACT.md, section "Rules") is one
+# 2. Every rule of the host contract (docs/reference/host-contract.md, section "Rules") is one
 #    [responsibility.<rule id>] with exactly one implementing `file`, owned by `owner`. The
 #    contract's "Implemented in" column names that file's class.
 # 3. A responsibility is recognised by what a second implementation would have to repeat:
@@ -22,7 +22,7 @@
 
 [policy]
 root = "loader"
-contract = "docs/HOST_CONTRACT.md"
+contract = "docs/reference/host-contract.md"
 test_roots = [
     "tests",
 ]

@@ -4,7 +4,7 @@ format lan-announce
 status stable
 versions 1
 kind text
-doc docs/HOST_CONTRACT.md#lan-announcement
+doc docs/reference/host-contract.md#lan-announcement
 writer src/multiplayer/java/lazuria/multiplayer/HostWire.java announcement
 reader src/multiplayer/java/lazuria/multiplayer/HostWire.java ANNOUNCEMENT
 

@@ -6,7 +6,7 @@ import java.util.Map;
 import lazuria.mods.stationapi.compat.start.LaunchFindings;
 
 /**
- * Rule {@code textures.classic-sprites} (docs/RESOLVER.md, "Textures"): the atlas sprites of the classic
+ * Rule {@code textures.classic-sprites} (docs/resolver/screen.md, "Textures"): the atlas sprites of the classic
  * texture indices past the game's 256. ModLoader hands out its mods' texture indices from its own tables, which
  * InfSprites makes longer than the game's 256 sprites of each image (MangoPack's mods hold 226 classic binders
  * there); StationAPI's atlases number the sprites its mods add from 256 too, each time it builds them. When

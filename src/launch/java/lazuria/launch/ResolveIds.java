@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The resolver's id table before launch (docs/RESOLVER.md, "Ids"): which numbers each ecosystem's
+ * The resolver's id table before launch (docs/resolver/ids.md, "Ids"): which numbers each ecosystem's
  * blocks, items and entities take. Classic and 1.2.5 mods ask for their own numbers, from their code or their
  * config files, inside the game's ranges; StationAPI numbers its mods' content itself, by name, as the game
  * starts. The plan gives StationAPI's blocks the numbers above the game's byte, where no classic or 1.2.5 block

@@ -15,7 +15,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Rule {@code classes.jar-mod-super} (docs/RESOLVER.md, "Class ownership"): a method a jar-mod's copy adds to
+ * Rule {@code classes.jar-mod-super} (docs/resolver/classes.md, "Class ownership"): a method a jar-mod's copy adds to
  * a game class runs as the {@code super} of a mixin's method of the same name. The game's class declares no such
  * method, so the mixin's author wrote an override that calls {@code super}; Mixin finds the copy's method, takes it
  * for the game's and puts the mixin's over it. PlayerAPI's copy of the client's player adds the death that tells

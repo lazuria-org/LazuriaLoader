@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 
 /**
- * Rule {@code classes.redirect-owner} (docs/RESOLVER.md, "Class ownership"): a call that mixins of two mods
+ * Rule {@code classes.redirect-owner} (docs/resolver/classes.md, "Class ownership"): a call that mixins of two mods
  * redirect belongs to the redirect Mixin applies first. Mixin replaces a call once; a later redirect of the same call
  * finds nothing and, when required, ends the game's start (MinecraftCapes' cape texture after Customizable Player
  * Models'). Before Mixin applies a class's mixins, a redirect whose call (method, kind and target member, read through

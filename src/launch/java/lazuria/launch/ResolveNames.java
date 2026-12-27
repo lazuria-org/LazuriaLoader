@@ -13,7 +13,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * A readable name per archive for the plan's JSON (docs/RESOLVER.md, "Schema"): a jar-mod's comment line
+ * A readable name per archive for the plan's JSON (docs/resolver/README.md, "Schema"): a jar-mod's comment line
  * above it in {@code jarmods.list} (MultiMC names jar-mods by UUID and writes the component's name there), a Fabric
  * mod's {@code name}, an archive's {@code mod_} class, else its file name.
  */

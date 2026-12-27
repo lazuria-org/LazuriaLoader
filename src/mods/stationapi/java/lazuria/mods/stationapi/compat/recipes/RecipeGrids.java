@@ -7,7 +7,7 @@ import java.lang.reflect.Modifier;
 import java.util.List;
 
 /**
- * The crafting grids of the recipe plan (docs/RESOLVER.md, "Recipes"), read through the game's names by
+ * The crafting grids of the recipe plan (docs/resolver/recipes.md, "Recipes"), read through the game's names by
  * reflection: a recipe's example grid (each ingredient in its place, a shapeless recipe's in a row; an ingredient
  * of any metadata as metadata 0, an ore name's or a list's first item), whether a recipe matches a grid, its output,
  * and an item's name (StationAPI's registry name when it has one, so host and guest name it alike).

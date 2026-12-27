@@ -16,7 +16,7 @@ import lazuria.mods.stationapi.compat.worlds.DimensionOwners;
 
 /**
  * The resolver's record of the numbers StationAPI's registries hold once the classic mods have registered
- * (docs/RESOLVER.md, "Ids"): each block and item by its name, StationAPI's mods' and the classic mods'
+ * (docs/resolver/ids.md, "Ids"): each block and item by its name, StationAPI's mods' and the classic mods'
  * ({@code modloader:<kind>_<id>}), and each mod dimension by its owner ({@link DimensionOwners}) once the game's
  * start ends. A classic block numbered in StationAPI's range (256 and above) that the plan does not reserve
  * ({@link StationReserved}) is logged as {@code ids.unreserved}; a classic entry on a number a StationAPI name holds

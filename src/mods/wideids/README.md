@@ -8,4 +8,4 @@ Gives the game block numbers above 255, in memory, in saved worlds and between p
 | --- | --- |
 | Starts at | `WideIdsAdapter` |
 | Uses | `api`, `core`, `launch` |
-| Rules | [ADAPTER_SPI.md](../../../docs/ADAPTER_SPI.md) |
+| Rules | [adapters.md](../../../docs/reference/adapters.md) |

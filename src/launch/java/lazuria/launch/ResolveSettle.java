@@ -11,7 +11,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * Which copy of a mod installed in several ecosystems runs: no copy wins by default (docs/RESOLVER.md, "The
+ * Which copy of a mod installed in several ecosystems runs: no copy wins by default (docs/resolver/README.md, "The
  * same mod"). {@code [mods.prefer]} in {@code lazuria.toml} names it; else the worlds under {@code saves/} do when
  * they hold content of exactly one copy ({@link ResolveWorlds}); else, on a client that joins hosts, the copy its
  * host runs ({@link ResolveAsk}, kept in {@value #HOST_PLAN}). Otherwise the launch is refused, naming the
@@ -171,7 +171,7 @@ final class ResolveSettle {
         now.copies.putAll(copies);
         launches.add(now);
         StringBuilder out = new StringBuilder("# the copy of each mod in several ecosystems each launch ran"
-                + " (docs/RESOLVER.md, \"The same mod\")\n");
+                + " (docs/resolver/same-mod.md, \"The same mod\")\n");
         for (Launch launch : launches.subList(Math.max(0, launches.size() - KEPT_LAUNCHES), launches.size())) {
             out.append("launch ").append(launch.time).append('\n');
             launch.copies.forEach((mod, family) -> out.append(mod).append(' ').append(family).append('\n'));

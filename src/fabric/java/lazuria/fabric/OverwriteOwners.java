@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 
 /**
- * Rule {@code classes.overwrite-owner} (docs/RESOLVER.md, "Class ownership"): a method a mod's mixin
+ * Rule {@code classes.overwrite-owner} (docs/resolver/classes.md, "Class ownership"): a method a mod's mixin
  * overwrites ({@code @Overwrite}) belongs to that mixin. Mixin refuses another mixin's injection into it unless the
  * injecting mixin's priority is above the overwrite's, and the refusal ends the game's start (Midas Touch's ice hook
  * in the ice block's break, which New Frontier Craft overwrites). Before Mixin applies a class's mixins, such an
