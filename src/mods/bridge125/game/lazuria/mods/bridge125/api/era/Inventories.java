@@ -38,6 +38,7 @@ public final class Inventories {
         Method own;
         try {
             own = inventory.getClass().getMethod(TAKE_QUIETLY, int.class);
+            own.setAccessible(true); // an inventory of a class that is not public answers too
         } catch (NoSuchMethodException none) {
             ItemStack stack = inventory.getItem(slot);
             inventory.setItem(slot, null);
@@ -50,6 +51,7 @@ public final class Inventories {
         Method method;
         try {
             method = inventory.getClass().getMethod(name);
+            method.setAccessible(true);
         } catch (NoSuchMethodException none) {
             return;
         }

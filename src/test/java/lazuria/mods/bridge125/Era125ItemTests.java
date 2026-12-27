@@ -190,4 +190,24 @@ public final class Era125ItemTests {
         }
         check(asked == 1, "the stand-in answers whether it is in reach: " + asked);
     }
+
+    /** A class of a mod's own that is not public, as RedPower's view of the world a moving frame carries. */
+    private static final class Carried {
+        public int light(int least) {
+            return least + 1;
+        }
+    }
+
+    /** Such a class's override of a 1.2.5 method is called: the first frame a motor moved stopped the game as it drew. */
+    public static void testCallsAnOverrideOfAClassThatIsNotPublic() throws Exception {
+        Class<?> overrides = Bridge125Tests.client(Collections.emptyMap())
+                .loadClass("lazuria.mods.bridge125.api.era.Overrides");
+        Object light = overrides.getConstructor(String.class, Class[].class).newInstance("light",
+                new Class<?>[] {int.class});
+        Carried carried = new Carried();
+        Object found = overrides.getMethod("of", Object.class).invoke(light, carried);
+        Object answer = overrides.getMethod("call", Method.class, Object.class, Object[].class).invoke(null, found,
+                carried, new Object[] {4});
+        check(Integer.valueOf(5).equals(answer), "the class's own answer: " + answer);
+    }
 }

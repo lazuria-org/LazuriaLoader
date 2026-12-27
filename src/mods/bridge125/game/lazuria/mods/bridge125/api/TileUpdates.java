@@ -54,6 +54,7 @@ public final class TileUpdates {
                 type.getField(FIELDS[1]).getInt(packet), type.getField(FIELDS[2]).getInt(packet));
         for (Method m : entity == null ? new Method[0] : entity.getClass().getMethods()) {
             if (m.getName().equals("onDataPacket") && m.getParameterTypes().length == 2) {
+                m.setAccessible(true);
                 m.invoke(entity, connection, packet);
                 return;
             }

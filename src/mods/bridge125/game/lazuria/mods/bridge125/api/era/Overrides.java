@@ -30,11 +30,16 @@ public final class Overrides {
         this.parameters = parameters;
     }
 
-    /** The receiver class's public method of that name and parameters, or {@code null}. */
+    /**
+     * The receiver class's public method of that name and parameters, or {@code null}. The class itself need not be
+     * public (RedPower's view of the world a moving frame carries): the game calls such a method as any other.
+     */
     public Method of(Object receiver) {
         Method method = found.computeIfAbsent(receiver.getClass(), type -> {
             try {
-                return type.getMethod(name, parameters);
+                Method m = type.getMethod(name, parameters);
+                m.setAccessible(true);
+                return m;
             } catch (NoSuchMethodException none) {
                 return NONE;
             }
