@@ -2,6 +2,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
@@ -9,7 +10,8 @@ import net.minecraft.world.World;
  * The ModLoader and ModLoaderMP fixture of the mixed-host acceptance, written as a single-player mod: a box
  * block (id 201) whose block entity holds one stack behind its own screen, and an in-game tick hook (on the
  * world clock) that builds a stone pad at the spawn on its first call, then advances the box's count up to 200.
- * The hook reads no player: on a host it must run once a world tick, whoever is connected.
+ * The hook reads no player: on a host it must run once a world tick, whoever is connected. With
+ * {@code -Dlzfix.close=N} it closes the world on its Nth call, as a mod that takes a crash back to the title.
  */
 public class mod_LzMl extends BaseModMp {
     public static final int BOX_ID = 201;
@@ -52,6 +54,12 @@ public class mod_LzMl extends BaseModMp {
         }
         if (pad == null) {
             pad = buildPad(world);
+        }
+        if (calls == Integer.getInteger("lzfix.close", -1)) {
+            System.out.println("LZFIX closes the world");
+            mc.setWorld(null);
+            mc.openScreen(new TitleScreen());
+            return true;
         }
         BlockEntity found = world.getBlockEntity(pad[0] - 1, pad[1] + 1, pad[2]);
         if (found instanceof LzBox) {

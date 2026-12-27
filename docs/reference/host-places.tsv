@@ -265,6 +265,8 @@ chunks.unload	method	wanted
 chunks.unload	method	sweep
 chunks.edge-ticks	file	src/multiplayer/game/lazuria/multiplayer/game/world/EdgeTicks.java
 chunks.edge-ticks	pattern	SideSplit.modBlock(
+dedicated.closed-world	file	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
+dedicated.closed-world	pattern	the world closed; the host stops
 chunks.residency	file	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkResidency.java
 chunks.residency	pattern	Access.chunk_cache_empty(
 block-entities.save-data	file	src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java

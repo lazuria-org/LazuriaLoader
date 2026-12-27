@@ -36,6 +36,8 @@ public final class DedicatedHost extends Minecraft {
     private final String worldName;
     private final long seed;
     private int titleTicks;
+    /** Whether the world has been open: a host whose world closed hosts nothing and stops. */
+    private boolean opened;
     private final java.util.Set<String> closed = new java.util.HashSet<>();
 
     private DedicatedHost(Canvas canvas, String worldName, long seed) {
@@ -83,6 +85,14 @@ public final class DedicatedHost extends Minecraft {
      */
     @Override
     public void tick() {
+        if (world != null) {
+            opened = true;
+        } else if (opened) {
+            // a mod that takes a crash back to the title (rule dedicated.closed-world): nothing is hosted any more
+            OUT.println("[host] crashed: the world closed; the host stops");
+            OUT.flush();
+            Runtime.getRuntime().halt(3);
+        }
         ticking = true;
         try {
             if (world != null) {
