@@ -25,6 +25,7 @@ public final class GuestKeys {
     /** A guest left: its keys are up again. */
     public static void left(PlayerEntity player) {
         HELD.keySet().removeIf(key -> key.equals(player.name) || key.startsWith(player.name + "/"));
+        GuestMotion.left(player);
     }
 
     public static boolean isGuest(PlayerEntity player) {

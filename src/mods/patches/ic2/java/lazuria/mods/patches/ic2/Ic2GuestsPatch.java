@@ -7,13 +7,15 @@ import lazuria.api.Claim;
 import lazuria.api.Environment;
 import lazuria.mods.patches.GuestMessages;
 import lazuria.mods.patches.KeyQuestions;
+import lazuria.mods.patches.WornMotion;
 
 /**
  * IndustrialCraft 2 1.97 for Minecraft 1.2.5 on a host: what a guest's client tells its server on channel {@code ic2},
  * by the first byte. 0 asks for a block entity's fields, which each guest gets behind its save data (the bridge's
  * {@code NetworkFields}); 1 is an item's event (item, damage, event); 2 the keys the guest holds (alt, boost, forward,
  * mode, jump), for the jetpacks, the quantum suit and the modes of the laser, the painter and the wrenches; 3 a block
- * entity's event (dimension, place, event), sent by the one button of its energy stores.
+ * entity's event (dimension, place, event), sent by the one button of its energy stores. The quantum boots take their
+ * energy for a leap from how the guest rises ({@link WornMotion}).
  */
 public final class Ic2GuestsPatch implements Adapter {
     private static final String SHA256 = "87dc6daa69b0594512db09bb736e8eaf7a6d9c0df1d264c97bca6ba01180a98a";
@@ -41,6 +43,7 @@ public final class Ic2GuestsPatch implements Adapter {
         }
         KeyQuestions.answer(context, "ic2-guest-keys", "ic2/platform/Keyboard", CHANNEL, "isAltKeyDown", "isBoostKeyDown",
                 "isForwardKeyDown", "isModeSwitchKeyDown", "isJumpKeyDown");
+        WornMotion.read(context, "ic2-guest-leap", "ic2/common/ItemArmorQuantumSuit");
         GuestMessages.on(context, CHANNEL, (player, in) -> {
             int kind = in.readByte();
             if (kind == 1) {

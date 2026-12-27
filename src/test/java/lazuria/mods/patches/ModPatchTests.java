@@ -277,4 +277,37 @@ public final class ModPatchTests {
         pipe.getClass().getMethod("destroy").invoke(pipe); // threw a NullPointerException
         check(pipe.getClass().getField("router").get(pipe) != null, "the router it ended was made for it");
     }
+
+    /** A worn item's tick reads a guest's motion between {@code lend} and {@code takeBack}, before each of its returns. */
+    public static void testAWornItemReadsItsGuestsMotion() throws Exception {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+        w.visit(org.objectweb.asm.Opcodes.V1_5, 1, "Boots", null, "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor m = w.visitMethod(1, "onTick", "(LPlayer;LStack;)Z", null, null);
+        org.objectweb.asm.Label none = new org.objectweb.asm.Label();
+        m.visitCode();
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 2);
+        m.visitJumpInsn(org.objectweb.asm.Opcodes.IFNULL, none);
+        m.visitInsn(org.objectweb.asm.Opcodes.ICONST_1);
+        m.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+        m.visitLabel(none);
+        m.visitInsn(org.objectweb.asm.Opcodes.ICONST_0);
+        m.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+        m.visitMaxs(1, 3);
+        m.visitEnd();
+        w.visitEnd();
+        int[] found = new int[1];
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(WornMotion.wrap(w.toByteArray(), found)).accept(node, 0);
+        List<String> calls = new ArrayList<>();
+        for (org.objectweb.asm.tree.MethodNode method : node.methods) {
+            new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                    .analyze(node.name, method);
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions) {
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode) {
+                    calls.add(((org.objectweb.asm.tree.MethodInsnNode) insn).name);
+                }
+            }
+        }
+        check(found[0] == 1 && calls.equals(java.util.Arrays.asList("lend", "takeBack", "takeBack")), "" + calls);
+    }
 }
