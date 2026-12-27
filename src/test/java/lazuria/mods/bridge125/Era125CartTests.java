@@ -11,6 +11,7 @@ import lazuria.mods.bridge125.sites.EntitySites;
 import lazuria.mods.bridge125.sites.DamageSites;
 import lazuria.mods.bridge125.sites.FireSites;
 import lazuria.mods.bridge125.sites.MobSites;
+import lazuria.mods.bridge125.sites.TickSite;
 import lazuria.mods.bridge125.translate.CartMembers;
 import lazuria.mods.bridge125.translate.ModTranslation;
 import org.objectweb.asm.ClassWriter;
@@ -208,5 +209,19 @@ public final class Era125CartTests {
             }
         }
         check(asked.toString().equals("{hit=9, shot=5, struck=4}"), "Beta's hits name their cause: " + asked);
+    }
+
+    /** Forge starts its tick handlers before the game's tick: the head of Beta's asks the bridge, once. */
+    public static void testTheGamesTickStartsTheHandlers() throws Exception {
+        TickSite site = new TickSite(Bridge125Tests.mappings("clientOfficial"));
+        String target = site.targets().iterator().next();
+        int asked = 0;
+        for (MethodNode m : Bridge125Tests.fullNode(site.transform(target, Bridge125Tests.game("clientOfficial")
+                .get(target))).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                asked += insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("tickStart") ? 1 : 0;
+            }
+        }
+        check(asked == 1, "the tick starts the handlers: " + asked);
     }
 }

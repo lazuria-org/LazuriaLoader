@@ -56,9 +56,9 @@ public class FMLCommonHandler {
         }
     }
 
-    /** The bridge's: one game tick with a world open ({@code api/Callbacks.tick}). */
-    public void gameTick(Object screen, Object world) {
-        if (world != null && world == loading) {
+    /** The bridge's: a game tick with a world open starts or ends ({@code api/Callbacks.tickStart} and {@code tick}). */
+    public void gameTick(boolean start, Object screen, Object world) {
+        if (start && world != null && world == loading) {
             loading = null;
             for (ITickHandler handler : ticks) {
                 EnumSet<TickType> mine = common(handler, EnumSet.of(TickType.WORLDLOAD));
@@ -73,13 +73,9 @@ public class FMLCommonHandler {
         Object[] data = {0.0f, screen, world};
         for (ITickHandler handler : ticks) {
             EnumSet<TickType> mine = common(handler, kinds);
-            if (!mine.isEmpty()) {
+            if (!mine.isEmpty() && start) {
                 handler.tickStart(mine, data);
-            }
-        }
-        for (ITickHandler handler : ticks) {
-            EnumSet<TickType> mine = common(handler, kinds);
-            if (!mine.isEmpty()) {
+            } else if (!mine.isEmpty()) {
                 handler.tickEnd(mine, data);
             }
         }

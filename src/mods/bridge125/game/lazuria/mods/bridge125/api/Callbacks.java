@@ -63,7 +63,7 @@ public final class Callbacks {
     }
 
     /**
-     * {@code client.tick}: while a world is open, FML's tick handlers, then the mods' bound keys
+     * {@code client.tick}: while a world is open, FML's tick handlers end, then the mods' bound keys
      * ({@link ModLoader#registerKey}). The hooks that tick by the clock ({@link #hooks}) follow at the end of the next
      * drawn frame, where FML runs them once a tick passed; those of a tick no frame followed run here (a host draws none).
      */
@@ -72,10 +72,18 @@ public final class Callbacks {
         clock(game, ((TickTimer) Access.minecraft_timer(game)).partialTick);
         if (game.world != null) {
             lazuria.mods.bridge125.api.era.Players.finishUses();
-            FMLCommonHandler.instance().gameTick(game.screen, game.world);
+            FMLCommonHandler.instance().gameTick(false, game.screen, game.world);
             Keys.tick();
         }
         ticked = true;
+    }
+
+    /** The head of the game's tick ({@code TickSite}): with a world open, FML's tick handlers start. */
+    public static void tickStart(Object client) {
+        Minecraft game = (Minecraft) client;
+        if (game.world != null) {
+            FMLCommonHandler.instance().gameTick(true, game.screen, game.world);
+        }
     }
 
     /** The start of a drawn frame: FML's handlers of {@code RENDER} and {@code GUI} start. */

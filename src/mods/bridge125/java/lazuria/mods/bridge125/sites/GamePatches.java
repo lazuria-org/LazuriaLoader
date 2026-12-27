@@ -81,6 +81,8 @@ public final class GamePatches {
             StartSite start = new StartSite(m);
             patch(context, "start-before-title", start.targets(), start);
         }
+        TickSite tick = new TickSite(m);
+        patch(context, "forge-tick-start", tick.targets(), tick);
         ItemProbeSites probes = new ItemProbeSites(m);
         patch(context, "era125-item-probes", probes.targets(), probes);
     }
