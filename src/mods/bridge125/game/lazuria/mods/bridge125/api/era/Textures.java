@@ -47,8 +47,11 @@ public final class Textures {
 
     public static String blockSuper(Block block) {
         String set = SET.get(block);
-        return set != null ? set : TERRAIN;
+        return set != null ? set : KINDS.computeIfAbsent(block.getClass(), type -> Vanilla.ownKind(block)) ? Vanilla.TERRAIN : TERRAIN;
     }
+
+    /** Whether a class of blocks is of 1.2.5's own kinds, whose sprites are on 1.2.5's sheet. */
+    private static final Map<Class<?>, Boolean> KINDS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** {@code Item.getTextureFile()}: a block item answers with its block's file. */
     public static String item(Item item) {

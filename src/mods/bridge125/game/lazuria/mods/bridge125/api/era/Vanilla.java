@@ -176,6 +176,21 @@ public final class Vanilla {
         return 0;
     }
 
+    /** Whether the block is of a class of 1.2.5's own that was built here (RedPower's stone brick is one). */
+    static boolean ownKind(Block block) {
+        Object game = Block.class.getProtectionDomain().getCodeSource();
+        for (Object built : BUILT) {
+            if (built.getClass().isInstance(block) && built.getClass() != Block.class
+                    && !java.util.Objects.equals(game, built.getClass().getProtectionDomain().getCodeSource())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The sheet 1.2.5's own blocks draw from. */
+    static final String TERRAIN = FILES + "terrain.png";
+
     /** A holder's constant, the first time it is built. */
     public static void created(Object constant) {
         BUILT.add(constant);
@@ -184,10 +199,15 @@ public final class Vanilla {
             building.move(constant);
         }
         if (constant instanceof Block) {
-            Block block = (Block) constant;
+            final Block block = (Block) constant;
             Textures.setBlock(block, FILES + "terrain.png");
             if (Item.BY_ID[block.id] == null) {
-                Item.BY_ID[block.id] = new BlockItem(block.id - 256);
+                Item.BY_ID[block.id] = new BlockItem(block.id - 256) {
+                    @Override
+                    public int getDisplayColor(int damage) { // green for a vine, as 1.2.5's own block items
+                        return block.getColor(damage);
+                    }
+                };
             }
             record(Registries.Kind.BLOCK, block.id, block);
             RandomTicks.era125(block);

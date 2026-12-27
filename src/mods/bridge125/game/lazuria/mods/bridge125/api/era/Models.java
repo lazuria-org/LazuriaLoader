@@ -3,6 +3,7 @@ package lazuria.mods.bridge125.api.era;
 import java.util.HashMap;
 import java.util.Map;
 import lazuria.mods.bridge125.api.BaseMod;
+import lazuria.mods.bridge125.api.GameShapes;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.world.WorldView;
@@ -73,7 +74,8 @@ public final class Models {
     public static boolean world(boolean drawn, BlockRenderer renderer, WorldView world, Block block, int x, int y,
             int z) {
         int type = block.getRenderType();
-        return OWNERS.containsKey(type) ? renderWorld(renderer, world, x, y, z, block, type) : drawn;
+        return OWNERS.containsKey(type) ? renderWorld(renderer, world, x, y, z, block, type)
+                : !drawn && GameShapes.drawn(type) ? GameShapes.world(renderer, world, block, x, y, z) : drawn;
     }
 
     /** End of Beta's {@code renderAsItem}. */
@@ -81,6 +83,8 @@ public final class Models {
         int type = block.getRenderType();
         if (OWNERS.containsKey(type)) {
             renderInventory(renderer, block, metadata, type);
+        } else if (GameShapes.item3d(type)) {
+            GameShapes.item(renderer, block, metadata);
         } else if (type == CHEST && chests() != null) {
             try {
                 Object helper = chests().getDeclaringClass().getField("f_06535474").get(null);
@@ -115,6 +119,7 @@ public final class Models {
 
     /** End of Beta's {@code isItem3d}. */
     public static boolean item3d(boolean item3d, int type) {
-        return OWNERS.containsKey(type) ? full3d(type) : item3d || type == CHEST && chests() != null;
+        return OWNERS.containsKey(type) ? full3d(type) : item3d || type == CHEST && chests() != null
+                || GameShapes.item3d(type);
     }
 }
