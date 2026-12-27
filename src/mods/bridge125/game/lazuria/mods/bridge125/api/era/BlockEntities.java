@@ -117,6 +117,70 @@ public final class BlockEntities {
         chunk.setBlockEntityAt(x, y, z, entity);
     }
 
+    /** Whether a 1.2.5 mod is giving the world a block entity itself ({@link #place}). */
+    private static boolean given;
+    /** Those that stand since {@link #placedInTick}. */
+    private static final java.util.Set<Object> STANDING = java.util.Collections.newSetFromMap(
+            new java.util.WeakHashMap<>());
+
+    /**
+     * 1.2.5's {@code World.setBlockTileEntity} called by a mod: Beta's, and the block entity stands at once whatever
+     * the block, also while others tick. A frame motor so gives a chest it carried its items back.
+     */
+    public static void place(net.minecraft.world.World world, int x, int y, int z, BlockEntity entity) {
+        if (entity == null) {
+            return;
+        }
+        boolean outer = given;
+        given = true;
+        try {
+            world.setBlockEntity(x, y, z, entity);
+        } finally {
+            given = outer;
+        }
+    }
+
+    /**
+     * The world was given a block entity while others tick, and Beta keeps it aside ({@code waiting}) until they
+     * have: a 1.2.5 block's, or one a 1.2.5 mod gives, goes to its chunk at once too, and those it takes the place of
+     * end, as Forge's world does.
+     */
+    public static void placedInTick(net.minecraft.world.World world, java.util.List<?> waiting, int x, int y, int z,
+            BlockEntity entity) {
+        if (!given && !era125(world.getBlock(x, y, z))) {
+            return;
+        }
+        for (Object each : waiting) {
+            BlockEntity other = (BlockEntity) each;
+            if (other != entity && other.x == x && other.y == y && other.z == z) {
+                other.markRemoved();
+            }
+        }
+        net.minecraft.world.chunk.WorldChunk chunk = world.getChunkAt(x >> 4, z >> 4);
+        Object before = chunk.blockEntities.get(new net.minecraft.util.math.BlockPos(x & 15, y, z & 15));
+        if (before != null && before != entity) {
+            ((BlockEntity) before).markRemoved();
+        }
+        STANDING.add(entity);
+        setAt(chunk, x & 15, y, z & 15, entity);
+    }
+
+    private static boolean era125(int id) {
+        return id > 0 && id < net.minecraft.block.Block.BY_ID.length
+                && RandomTicks.isEra125(net.minecraft.block.Block.BY_ID[id]);
+    }
+
+    /**
+     * The tick's end takes a removed block entity out of its chunk: not the one {@link #placedInTick} put
+     * there since, as Forge's {@code cleanChunkBlockTileEntity} leaves it.
+     */
+    public static void cleaned(net.minecraft.world.chunk.WorldChunk chunk, int x, int y, int z) {
+        Object held = chunk.blockEntities.get(new net.minecraft.util.math.BlockPos(x, y, z));
+        if (held == null || ((BlockEntity) held).isRemoved() || !STANDING.contains(held)) {
+            chunk.removeBlockEntityAt(x, y, z);
+        }
+    }
+
     /** Beta's chunk asks for a missing block entity of a block with one: not where its {@code hasTileEntity} says no. */
     public static boolean has(boolean beta, net.minecraft.world.chunk.WorldChunk chunk, int x, int y, int z) {
         if (!beta) {

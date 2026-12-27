@@ -32,6 +32,11 @@ public final class RandomTicks {
         ERA125.add(block);
     }
 
+    /** Whether a 1.2.5 mod or the bridge's 1.2.5 game made the block. */
+    public static boolean isEra125(Block block) {
+        return block != null && ERA125.contains(block);
+    }
+
     /** Beta's random tick of the block at the place, at 1.2.5's rate when it is a 1.2.5 block. */
     public static void tick(Block block, World world, int x, int y, int z, Random random) {
         if (ERA125.contains(block) && (THIN.nextInt(10) >= 3 || !nearPlayer(world, x >> 4, z >> 4))) {

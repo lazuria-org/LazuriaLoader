@@ -27,7 +27,11 @@ import org.objectweb.asm.tree.VarInsnNode;
  * {@code getBlockEntityAt} makes none where the block answers false for its metadata. The world's and the
  * chunk's own calls of {@code setBlockEntityAt} go through {@code BlockEntities.setAt}, which places such a
  * block entity itself in a chunk of another class (StationAPI's flattened chunk tests Beta's has-block-entity
- * table, where Railcraft's tracks are absent).
+ * table, where Railcraft's tracks are absent). And a block entity the world is given while others tick stands in its
+ * chunk at once for a 1.2.5 block or from a 1.2.5 mod ({@code BlockEntities.placedInTick}), as Forge's world puts it there, where Beta's
+ * waits for the end of the tick, and the tick's end clears only a removed one ({@code BlockEntities.cleaned}, Forge's
+ * {@code cleanChunkBlockTileEntity}), where Beta clears whatever stands at its place: RedPower's frames landed one by one, each telling the next, and a landed frame
+ * asked meanwhile had no block entity and removed itself.
  */
 public final class BlockEntitySites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -38,6 +42,8 @@ public final class BlockEntitySites implements ClassTransform {
     private final String setDesc;
     private final String set;
     private final String get;
+    private final String give;
+    private final String remove;
 
     public BlockEntitySites(Mappings m) {
         chunk = m.mapClass("intermediary", CHUNK);
@@ -46,6 +52,8 @@ public final class BlockEntitySites implements ClassTransform {
         setName = m.mapMethod("intermediary", CHUNK, "m_74010736", "(III" + entity + ")V");
         setDesc = m.mapDescriptor("intermediary", "(III" + entity + ")V");
         set = setName + setDesc;
+        remove = m.mapMethod("intermediary", CHUNK, "m_89713558", "(III)V");
+        give = m.mapMethod("intermediary", U + "C_64041439", "m_50369088", "(III" + entity + ")V") + setDesc;
         get = m.mapMethod("intermediary", CHUNK, "m_88099179", "(III)" + entity)
                 + m.mapDescriptor("intermediary", "(III)" + entity);
     }
@@ -64,6 +72,10 @@ public final class BlockEntitySites implements ClassTransform {
                 setting(method);
             } else if (name.equals(chunk) && key.equals(get)) {
                 getting(method);
+            } else if (name.equals(world) && key.equals(give)) {
+                giving(method);
+            } else if (name.equals(world) && method.desc.equals("()V")) {
+                cleaning(method);
             }
             calls(method);
         }
@@ -108,6 +120,42 @@ public final class BlockEntitySites implements ClassTransform {
                 String entity = setDesc.substring(setDesc.indexOf("III") + 3, setDesc.indexOf(')'));
                 method.instructions.set(insn, new MethodInsnNode(Opcodes.INVOKESTATIC,
                         Era125Members.HELPERS + "BlockEntities", "setAt", "(L" + chunk + ";III" + entity + ")V", false));
+            }
+        }
+    }
+
+    /** The world's {@code pendingBlockEntities.add(entity)}, the first of its two adds, is told to the bridge. */
+    private void giving(MethodNode method) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn.getOpcode() == Opcodes.INVOKEINTERFACE && ((MethodInsnNode) insn).name.equals("add")) {
+                InsnList told = new InsnList();
+                AbstractInsnNode list = insn;
+                while (!(list instanceof FieldInsnNode) || !((FieldInsnNode) list).desc.equals("Ljava/util/List;")) {
+                    list = list.getPrevious();
+                }
+                told.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                told.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                told.add(list.clone(java.util.Collections.emptyMap()));
+                for (int local = 1; local <= 3; local++) {
+                    told.add(new VarInsnNode(Opcodes.ILOAD, local));
+                }
+                told.add(new VarInsnNode(Opcodes.ALOAD, 4));
+                String entity = setDesc.substring(setDesc.indexOf("III") + 3, setDesc.indexOf(')'));
+                told.add(new MethodInsnNode(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "BlockEntities",
+                        "placedInTick", "(L" + world + ";Ljava/util/List;III" + entity + ")V", false));
+                method.instructions.insertBefore(insn.getNext().getNext(), told); // past the add's answer, dropped
+                return;
+            }
+        }
+    }
+
+    /** The tick's clearing of a removed block entity's place: {@code BlockEntities.cleaned(chunk, x, y, z)}. */
+    private void cleaning(MethodNode method) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.equals(chunk)
+                    && ((MethodInsnNode) insn).name.equals(remove) && ((MethodInsnNode) insn).desc.equals("(III)V")) {
+                method.instructions.set(insn, new MethodInsnNode(Opcodes.INVOKESTATIC,
+                        Era125Members.HELPERS + "BlockEntities", "cleaned", "(L" + chunk + ";III)V", false));
             }
         }
     }

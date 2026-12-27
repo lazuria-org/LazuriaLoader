@@ -124,6 +124,8 @@ public final class Era125Members {
         REDIRECTS.put("oe.a(Lee;)V", "Packets.customPayload");
         // NetClientHandler.addToSendQueue: a custom payload rides the Lazuria host's side channel (api/Channels)
         REDIRECTS.put("adl.c(Labs;)V", "Packets.send");
+        // World.setBlockTileEntity by a mod: it stands at once, also while block entities tick (api/era/BlockEntities)
+        REDIRECTS.put("xd.a(IIILkw;)V", "BlockEntities.place");
         // Packet.addIdClassMapping: a packet number a classic mod holds stays its (api/era/Packets)
         REDIRECTS.put("abs.a(IZZLjava/lang/Class;)V", "Packets.register");
         // Minecraft.getMinecraftDir: a class moved under era125/ keeps its files apart (api/era/Worlds)
