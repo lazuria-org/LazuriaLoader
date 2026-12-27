@@ -229,6 +229,7 @@ final class Roamer {
         say(own ? "opens its inventory" : "opens " + at(at), () -> {
             game.hold(null);
             if (own) {
+                mate.act("close"); // the inventory key does nothing while a screen is open
                 mate.act("own");
             } else {
                 game.use(at[0], at[1], at[2], 1);
@@ -259,17 +260,43 @@ final class Roamer {
             int kind = random.nextInt(10);
             String what = kind == 0 ? "button " + random.nextInt(8) : "click " + (kind == 1 ? -999 : slot) + " "
                     + random.nextInt(2) + " " + (kind > 6);
-            counted(what, name);
+            if (!what.startsWith("click -999") || !name.contains("EnderStorage")) { // what is thrown leaves that count
+                counted(what, name);
+            }
         }
-        counted("close", name);
+        if (name.contains("EnderStorage")) {
+            say("close", () -> mate.act("close"));
+        } else {
+            counted("close", name);
+        }
+    }
+
+    /**
+     * Every item of the loaded world, or of the open menu alone when it shows a store that lies in no block (an Ender
+     * Chest's), which the world's count cannot see.
+     */
+    private Map<String, Long> totals() {
+        InventoryMenu menu = mate.player().menu;
+        if (!menu.getClass().getName().contains("EnderStorage")) {
+            return play.host.conservation.totals();
+        }
+        Map<String, Long> out = new java.util.TreeMap<>();
+        java.util.List<int[]> stacks = game.menu();
+        stacks.add(HostedGame.triple(mate.player().inventory.getCursorItem()));
+        for (int[] stack : stacks) {
+            if (stack != null) {
+                out.merge(stack[0] + ":" + stack[1], (long) stack[2], Long::sum);
+            }
+        }
+        return out;
     }
 
     /** An act in a menu that must neither make nor lose an item; one thing for another is a craft. */
     private void counted(String what, String menu) {
-        Map<String, Long> before = play.host.conservation.totals();
+        Map<String, Long> before = totals();
         String cursor = HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem()));
         say(what, () -> mate.act(what));
-        Map<String, Long> changed = Script.changed(before, play.host.conservation.totals());
+        Map<String, Long> changed = Script.changed(before, totals());
         boolean more = changed.values().stream().anyMatch(n -> n > 0);
         if (!changed.isEmpty() && more != changed.values().stream().anyMatch(n -> n < 0)) {
             play.found("a " + what.split(" ")[0] + " " + (more ? "makes" : "loses") + " items in " + menu, changed + " by " + what
