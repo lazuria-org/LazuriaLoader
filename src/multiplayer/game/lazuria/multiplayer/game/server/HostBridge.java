@@ -145,11 +145,7 @@ public final class HostBridge implements HostHooks {
 
     @Override
     public void saved(Object world) {
-        Host host = Host.running;
-        if (host != null && host.hidden != null && host.realms.game.world == world) {
-            // the save is over: the client's own player leaves the players it was lent again
-            DedicatedHost.withdraw(host.realms.game.world, host.hidden);
-        }
+        DedicatedHost.saved(Host.running, world);
     }
 
     @Override
@@ -235,6 +231,11 @@ public final class HostBridge implements HostHooks {
     @Override
     public boolean localBlockChange(Object world, int x, int y, int z) {
         return GuestWorld.refuse(world, x, y, z);
+    }
+
+    @Override
+    public void forcing(Object entity) {
+        GuestWorld.forcing = entity;
     }
 
     @Override

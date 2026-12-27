@@ -456,6 +456,19 @@ site guest.add-entity client
   pass this arg 1
   result cancel
 
+# While a packet of the host's puts its entity in the world (guest.entities-owned): the forced set may refuse it
+site guest.force-entity client
+  from lazuria:host
+  in net/minecraft/client/world/MultiplayerWorld#forceEntity(ILnet/minecraft/entity/Entity;)V
+  at head
+  pass this arg 2
+
+site guest.force-entity-end client
+  from lazuria:host
+  in net/minecraft/client/world/MultiplayerWorld#forceEntity(ILnet/minecraft/entity/Entity;)V
+  at return
+  pass this
+
 # What a joined client does in a screen, for the host's copy of a mod's (menus.host-screen)
 site guest.screen-pressed client
   from lazuria:host

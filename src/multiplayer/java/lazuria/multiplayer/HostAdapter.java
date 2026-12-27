@@ -174,6 +174,8 @@ public final class HostAdapter implements Adapter {
             cancelWhen(events, "guest.screen-key", e -> hooks(context).screenInput(e.arg(0), 2, (Character) e.arg(1),
                     (Integer) e.arg(2), 0));
             cancelWhen(events, "guest.screen-removed", e -> hooks(context).screenRemoved(e.arg(0)));
+            events.on("guest.force-entity", 0, e -> hooks(context).forcing(e.arg(1)));
+            events.on("guest.force-entity-end", 0, e -> hooks(context).forcing(null));
             cancelWhen(events, "guest.add-entity", e -> hooks(context).localSpawn(e.arg(0), e.arg(1)));
             for (String packet : new String[] {"guest.block-packet", "guest.blocks-packet"}) {
                 events.on(packet, 0, e -> hooks(context).blockPacket(true));

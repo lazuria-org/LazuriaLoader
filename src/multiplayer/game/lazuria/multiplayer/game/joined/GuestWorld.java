@@ -35,6 +35,8 @@ public final class GuestWorld {
     static final String REBUILD = "lazuria.host.rebuild-mod-block-entities";
     /** Depth of the local player's actions and of block events now running. */
     private static int predicting;
+    /** The entity a packet of the host's is putting in the world now. */
+    public static Object forcing;
     /** Depth of the host's block packets now applying. */
     private static int applying;
     private static int refused;
@@ -86,10 +88,17 @@ public final class GuestWorld {
     }
 
     /**
-     * Whether the world's forced set holds this very entity. Searched by identity: an entity's hash is
-     * its id, and the packet's id is set after the entity joined the set, so a hashed lookup misses it.
+     * Whether a packet of the host's puts this very entity in, or the world's forced set holds it. Searched by
+     * identity: an entity's hash is its id, and the packet's id is set after the entity joined the set, so a hashed
+     * lookup misses it. For the same reason the set may not take it at all: until then the entity has a number of this
+     * client's own count, and the set keeps one entity of a number. In a pack whose mods make entities here by the
+     * thousand that count soon runs among the host's numbers, and items on the ground were refused as this client's
+     * own and never seen.
      */
     private static boolean forced(Object world, Object entity) {
+        if (entity == forcing) {
+            return true;
+        }
         for (Object e : (java.util.Set<?>) Access.world_forced_entities(world)) {
             if (e == entity) {
                 return true;

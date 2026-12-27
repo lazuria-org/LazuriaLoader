@@ -89,6 +89,9 @@ public interface HostHooks {
      */
     boolean localSpawn(Object world, Object entity);
 
+    /** A packet's entity is being put in a client's world; null once it was. */
+    void forcing(Object entity);
+
     /** The host's block or blocks packet starts ({@code true}) or ends applying on a joined client. */
     void blockPacket(boolean begin);
 
