@@ -37,6 +37,10 @@ final class MachinesPlay extends Script {
     }
 
     private void place(int id, int meta) {
+        // closed first: what a slot took under another menu is told as the player's own a tick later, and one emptied
+        // within that tick would be told of never, on Beta's own server too
+        then(() -> mates.forEach(mate -> mate.act("close")));
+        rest(2);
         then(() -> {
             clean();
             int[] item = {id, meta, 1};
@@ -68,7 +72,6 @@ final class MachinesPlay extends Script {
 
     private void clean() {
         for (Mate mate : mates) {
-            mate.act("close");
             java.util.Arrays.fill(mate.player().inventory.items, null);
             mate.player().inventory.setCursorItem(null);
         }
