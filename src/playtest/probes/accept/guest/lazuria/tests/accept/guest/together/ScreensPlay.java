@@ -38,14 +38,26 @@ final class ScreensPlay extends Script {
         a.act("close");
         b.act("close");
         world.setBlock(0, Y, 0, 0, 0);
-        world.setBlock(0, Y, 0, id, meta);
         stand(a, 0.5, -1.5);
         stand(b, 0.5, 2.5);
+        int[] item = {id, meta, 1}; // by hand: a machine keeps its owner's name, and a mailbox has none to open without
+        a.act("select 0");
+        a.act("hold " + HostedGame.text(item));
+        a.player().inventory.items[0] = HostedGame.stack(item);
+        a.act("use 0 " + (Y - 1) + " 0 1");
+        if (world.block(0, Y, 0) != id) {
+            world.setBlock(0, Y, 0, id, meta);
+        }
         rest(5);
         then(() -> use(a));
         rest(3);
         then(() -> {
             String screen = a.act("screen");
+            if (screen.isEmpty() && a.hostScreen() != null) {
+                fail(id + ":" + meta + ": the host opened " + a.hostScreen().getClass().getName() + ", the guest nothing");
+            } else if (screen.isEmpty()) {
+                System.out.println("PLAY note " + id + ":" + meta + " opens no screen");
+            }
             if (screen.isEmpty() || !seen.add(screen)) {
                 return;
             }

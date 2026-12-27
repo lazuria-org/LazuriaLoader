@@ -119,6 +119,9 @@ public final class JoinedSide {
                 return "";
             case "leave": // as the game menu's Disconnect
                 counted = null;
+                if (mc.world == null) {
+                    return ""; // the host had let it go
+                }
                 mc.world.disconnect();
                 mc.setWorld(null);
                 mc.openScreen(new net.minecraft.client.gui.screen.TitleScreen());
@@ -127,6 +130,11 @@ public final class JoinedSide {
                 return "";
             case "loaded":
                 return String.valueOf(mc.world.getBlock(i(f[1]), i(f[2]), i(f[3])) != 0);
+            case "stands": // the block and its block entity, looked up in the chunk: asking the world would make one
+                Object held = mc.world.getChunkAt(i(f[1]) >> 4, i(f[3]) >> 4).blockEntities.get(
+                        new net.minecraft.util.math.BlockPos(i(f[1]) & 15, i(f[2]), i(f[3]) & 15));
+                return mc.world.getBlock(i(f[1]), i(f[2]), i(f[3])) + ":" + mc.world.getBlockMetadata(i(f[1]), i(f[2]),
+                        i(f[3])) + " " + (held == null ? "none" : held.getClass().getName());
             case "hold":
                 game.hold(stack(f[1]));
                 return "";
@@ -195,6 +203,8 @@ public final class JoinedSide {
                 p.respawn();
                 mc.openScreen(null);
                 return "";
+            case "menu":
+                return p.menu == p.playerMenu ? "none" : p.menu.getClass().getName() + " " + p.menu.slots.size();
             case "sample-screen": // draws what is open, as the client's frame does
                 if (mc.screen != null) {
                     mc.screen.render(0, 0, 0.0F);

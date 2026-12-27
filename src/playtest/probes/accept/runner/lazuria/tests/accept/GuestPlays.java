@@ -15,7 +15,9 @@ import java.util.Map;
  * {@code machines}: two guests at each block that holds items ({@code guest/together/MachinesPlay}). {@code death}: a
  * guest dies with the items and picks them up ({@code guest/together/DeathPlay}). {@code far}: a guest is
  * placed far off and comes back, beside one that stayed ({@code guest/together/FarPlay}). {@code watched}: what one
- * guest clicks and types on RedPower's screens, the other sees ({@code guest/together/WatchedPlay}). A play fails when a line of it says
+ * guest clicks and types on RedPower's screens, the other sees ({@code guest/together/WatchedPlay}). {@code placed}: a
+ * guest places every block with a block entity by hand and opens it ({@code guest/together/PlacedPlay}). A play fails
+ * when a line of it says
  * {@code PLAY FAIL}, or it does not come to its end.
  */
 final class GuestPlays {
@@ -27,6 +29,9 @@ final class GuestPlays {
         List<String> properties = new ArrayList<>(List.of("-Daccept.play=" + kind, "-Daccept.scenario=", "-Daccept.trace=",
                 "-Daccept.guests=2", "-Daccept.machines=" + String.join(",", fields(cases, "set")),
                 "-Daccept.items=" + String.join(",", fields(cases, "give"))));
+        if (kind.equals("placed")) {
+            properties.add("-Dlazuria.bridge125.beta-only=on"); // every block people can have, as they play the pack
+        }
         List<String> guests = List.of("GuestA", "GuestB");
         Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)), original.resolve("config"), properties);
         int failed = 0;
