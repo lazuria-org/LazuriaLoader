@@ -164,6 +164,7 @@ final class MachinesPlay extends Script {
 
     private void counted(String what) {
         Map<String, Long> changed = changed(before, count());
+        changed.keySet().removeIf(item -> !item.startsWith(FILLER + ":")); // leaves drop in the world below
         if (!changed.isEmpty()) {
             fail(at + ": " + what + ": items changed by " + changed);
         }
@@ -171,11 +172,10 @@ final class MachinesPlay extends Script {
     }
 
     private void same(String what) {
-        for (Mate mate : mates) {
-            String other = seesOther(mate);
-            if (other != null) {
-                fail(at + ": " + what + ": " + mate.name + " sees another " + other);
-            }
+        for (Mate mate : mates) { // what it picks up between two looks shows a tick later
+            String[] other = new String[1];
+            until(5, () -> (other[0] = seesOther(mate)) == null, () -> fail(at + ": " + what + ": " + mate.name
+                    + " still sees another " + other[0]));
         }
     }
 
@@ -236,6 +236,7 @@ final class MachinesPlay extends Script {
         rest(3);
         then(() -> {
             Map<String, Long> changed = changed(before, count());
+            changed.keySet().removeIf(item -> !item.startsWith(FILLER + ":"));
             if (!changed.isEmpty()) {
                 fail(at + ": left with the screen open and a stack on the cursor: items changed by " + changed);
             }

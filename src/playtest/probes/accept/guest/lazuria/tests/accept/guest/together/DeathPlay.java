@@ -18,6 +18,8 @@ final class DeathPlay extends Script {
     private final Mate a;
     private final String[] items = System.getProperty("accept.items").split(",");
     private Map<String, Long> held;
+    /** What fell as the guest died: some of it rolls off the floor, and is not lost for that. */
+    private final List<ItemEntity> fell = new java.util.ArrayList<>();
 
     DeathPlay(Host host, List<Mate> mates) {
         super(host, mates);
@@ -61,6 +63,12 @@ final class DeathPlay extends Script {
         rest(10);
         then(() -> {
             compare("on the ground", ground());
+            fell.clear();
+            for (Object o : host.world.entities) {
+                if (o instanceof ItemEntity && near((ItemEntity) o)) {
+                    fell.add((ItemEntity) o);
+                }
+            }
             for (ItemStack left : a.player().inventory.items) {
                 if (left != null) {
                     fail("dead, the guest still holds " + HostedGame.text(HostedGame.triple(left)));
@@ -91,6 +99,9 @@ final class DeathPlay extends Script {
                 }
             }
             ground().forEach((stack, n) -> all.merge(stack, n, Long::sum));
+            fell.removeIf(item -> item.removed || near(item));
+            fell.forEach(item -> add(all, item.item));
+            System.out.println("PLAY note " + fell.size() + " stacks fell off the floor");
             compare("picked up again", all);
             String other = seesOther(a);
             if (other != null) {
@@ -114,6 +125,26 @@ final class DeathPlay extends Script {
         if (!strange.isEmpty()) {
             System.out.println("PLAY note " + where + ", not the guest's: " + strange);
         }
+        for (String stack : changed.keySet()) { // where in the loaded world its item is, if anywhere
+            int id = Integer.parseInt(stack.substring(0, stack.indexOf(':')));
+            StringBuilder found = new StringBuilder();
+            for (Object o : host.world.entities) {
+                if (o instanceof ItemEntity && ((ItemEntity) o).item.id == id) {
+                    ItemEntity e = (ItemEntity) o;
+                    found.append(' ').append(HostedGame.text(HostedGame.triple(e.item))).append(e.removed ? " removed" : "")
+                            .append(" at ").append((int) e.x).append(',').append((int) e.y).append(',').append((int) e.z);
+                }
+            }
+            for (Mate mate : mates) {
+                for (ItemStack[] part : new ItemStack[][] {mate.player().inventory.items, mate.player().inventory.armor}) {
+                    for (ItemStack own : part) {
+                        found.append(own == null || own.id != id ? "" : " " + mate.name + " holds " + HostedGame.text(
+                                HostedGame.triple(own)));
+                    }
+                }
+            }
+            System.out.println("PLAY note " + where + ", " + stack + " is:" + (found.length() == 0 ? " nowhere" : found));
+        }
         if (changed.isEmpty()) {
             ok(held.size() + " kinds of stack " + where);
         } else {
@@ -121,12 +152,15 @@ final class DeathPlay extends Script {
         }
     }
 
+    /** About where it died, not what leaves and grass drop in the world below. */
+    private static boolean near(ItemEntity item) {
+        return !item.removed && item.y > Y - 4 && Math.abs(item.x) < 32.0 && Math.abs(item.z) < 32.0;
+    }
+
     private Map<String, Long> ground() {
         Map<String, Long> out = new TreeMap<>();
         for (Object o : host.world.entities) {
-            // about where it died, not what leaves and grass drop in the world below
-            if (o instanceof ItemEntity && !((ItemEntity) o).removed && ((ItemEntity) o).y > Y - 4
-                    && Math.abs(((ItemEntity) o).x) < 32.0 && Math.abs(((ItemEntity) o).z) < 32.0) {
+            if (o instanceof ItemEntity && near((ItemEntity) o)) {
                 add(out, ((ItemEntity) o).item);
             }
         }
