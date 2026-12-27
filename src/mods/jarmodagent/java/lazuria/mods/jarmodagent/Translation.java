@@ -23,6 +23,7 @@ final class Translation {
     private final AdapterContext context;
     private final Mappings mappings;
     private final boolean needed;
+    private final boolean redirected;
     /** The official view handed out, held here: a class pool keeps only a weak reference to its loader. */
     private ClassLoader view;
 
@@ -31,6 +32,7 @@ final class Translation {
         this.mappings = context.mappings();
         String runtime = mappings.runtimeNamespace();
         this.needed = !runtime.endsWith("Official") && !runtime.equals("official");
+        redirected = context.mappings().reflectionNames("official") != null;
     }
 
     /** Whether the runtime names are not the official ones. */
@@ -39,12 +41,13 @@ final class Translation {
     }
 
     /**
-     * The {@code PATCH} priority of a transform the agent runs: under translated names, before the other
-     * adapters' patches of the same classes (the reflection redirects of jar-mod code), so the agent's
+     * The {@code PATCH} priority of a transform the agent runs: under translated names, and on a Java whose hidden
+     * fields need redirects under the official ones too, before the other adapters' patches of the same classes (the
+     * reflection redirects of jar-mod code), so the agent's
      * transformers see each class as its jar-mod wrote it, as they do when the agent loads it.
      */
     int priority(int official) {
-        return needed ? official - 100 : official;
+        return needed || redirected ? official - 100 : official;
     }
 
     /** A game class in official names, by its official name; {@code null} for a class the game does not have. */
