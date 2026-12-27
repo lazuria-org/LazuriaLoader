@@ -9,6 +9,7 @@ data files.
 | Setting (`lazuria.<key>`) | Meaning |
 | --- | --- |
 | `worldkit.export=DIR` | Write the registry snapshot to `DIR` once a world is open |
+| `worldkit.census=N` | With an export: `world.tsv`, how many of each block the N by N chunks about the world's centre hold, and between which heights |
 | `worldkit.city=FILE` | Build the layout `FILE` into the open world, once (a marker in the world's `data/` folder keeps it from building twice) |
 | `worldkit.scenery=FILE` | Dress a world that already holds a layout with the scenery file `FILE` (below), once (a marker in the world's `data/` folder keeps it from dressing twice) |
 | `worldkit.out=DIR` | Where the build writes `lots.json` and `build.log`, and the scenery pass `scenery.log` (default: `out/` beside the layout or scenery file) |

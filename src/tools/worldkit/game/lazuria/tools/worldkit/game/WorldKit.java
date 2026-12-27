@@ -95,6 +95,10 @@ public final class WorldKit implements WorldKitHooks {
         if (!exported && !export.isEmpty()) {
             exported = true;
             Export.write(catalog, Paths.get(export));
+            int chunks = Integer.parseInt(env.property("worldkit.census", "0"));
+            if (chunks > 0) {
+                Census.write(mc.world, chunks, Paths.get(export).resolve("world.tsv"));
+            }
             say("registry export written to " + export);
             if (city.isEmpty()) {
                 settle = 1;
