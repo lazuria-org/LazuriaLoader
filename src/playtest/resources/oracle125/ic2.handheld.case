@@ -1,0 +1,39 @@
+about IC2's things used in the hand: a tool box swallows the tools carried and gives them back, a cropnalyzer's own menu takes a battery and keeps it once closed, and a nano saber charged in a BatBox lights and burns its charge
+mods industrialcraft-2-client_1.97.jar
+ticks 440
+sample 10
+player
+box -1 0 -1 3 1 2
+@0 difficulty 1
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 227
+@6 put 0 0 0 1 331*30
+@8 give 9 30149
+@8 give 10 30242
+@10 use 0 0 0 1 -
+@14 click 2 0
+@15 click 0 0
+@100 click 0 0
+@101 click 29 0
+@102 click 3 0
+@103 click 0 0
+@200 click 0 0
+@201 click 30 0
+@204 close
+@220 useitem =
+@300 useitem =
+@310 give 3 30122
+@312 select 3
+@314 useitem =
+@320 click 2 0
+@330 click 4 0
+@331 click 2 0
+@350 close
+@360 useitem =
+@380 close
+@400 give 4 30117
+@401 give 12 30183
+@401 give 13 30212
+@404 select 4
+@406 useitem =
+@420 useitem =

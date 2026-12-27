@@ -1,0 +1,47 @@
+about IC2's quantum suit in motion: leggings and boots charged in an MFSU, worn, and the boost key held with forward for a run and with jump for a high leap, each taking its energy; then the same keys with none on
+mods industrialcraft-2-client_1.97.jar
+ticks 560
+sample 10
+player
+pad 24
+box -2 0 -2 2 2 2
+@0 difficulty 1
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 227:2
+@6 put 0 0 0 1 331*64
+@8 give 9 30171
+@8 give 10 30172
+@10 use 0 0 0 1 -
+@14 click 2 0
+@15 click 0 0
+@60 put 0 0 0 1 331*64
+@80 click 0 0
+@81 click 2 0
+@82 click 3 0
+@83 click 0 0
+@160 click 0 0
+@161 click 3 0
+@164 close
+@170 click 9 0
+@171 click 8 0
+@172 click 10 0
+@173 click 7 0
+@180 tp 4.5 0 -18.5 0 0
+@200 press 29
+@201 press 17
+@221 release 17
+@223 release 29
+@260 tp 4.5 0 -18.5 0 0
+@280 press 29
+@281 press 57
+@284 release 57
+@286 release 29
+@360 give 36 -
+@360 give 37 -
+@380 tp 4.5 0 -18.5 0 0
+@400 press 29
+@401 press 17
+@421 release 17
+@423 release 29
+@460 press 57
+@463 release 57

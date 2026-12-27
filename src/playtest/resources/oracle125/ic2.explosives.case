@@ -1,0 +1,22 @@
+about IC2's explosives lit by redstone torches: an industrial TNT blows a wall of dirt and stone, and a stick of dynamite set on the ground takes the blocks around it
+mods industrialcraft-2-client_1.97.jar
+ticks 400
+sample 20
+pad 12
+box -4 -1 -2 10 3 9
+tolerate ^E ic2.common.EntityDynamite#0 Motion # at rest: -0.0 in one game, 0.0 in the other
+tolerate ^E Item# # each game's blast throws and burns its drops by chance
+@0 set 0 0 5 3 0
+@0 set 1 0 5 3 0
+@0 set 2 0 5 3 0
+@0 set 0 1 5 1 0
+@0 set 1 1 5 1 0
+@0 set 2 1 5 1 0
+@0 set 6 0 5 4 0
+@0 set 7 0 5 4 0
+@0 set 6 1 5 5 0
+@2 tp 0.5 0 -9.5 0 10
+@4 use 1 -1 4 1 239
+@8 use 2 -1 4 1 76
+@200 use 7 -1 4 1 30215
+@204 use 8 -1 4 1 76
