@@ -62,17 +62,19 @@ public final class Callbacks {
     }
 
     /**
-     * {@code client.tick}: while a world is open, FML's tick handlers, the mods' bound keys
-     * ({@link ModLoader#registerKey}), then the hooks that tick by the clock ({@link #hooks}).
+     * {@code client.tick}: while a world is open, FML's tick handlers, then the mods' bound keys
+     * ({@link ModLoader#registerKey}). The hooks that tick by the clock ({@link #hooks}) follow at the end of the next
+     * drawn frame, where FML runs them once a tick passed; those of a tick no frame followed run here (a host draws none).
      */
     public static void tick(Object client) {
         Minecraft game = (Minecraft) client;
+        clock(game, ((TickTimer) Access.minecraft_timer(game)).partialTick);
         if (game.world != null) {
             lazuria.mods.bridge125.api.era.Players.finishUses();
             FMLCommonHandler.instance().gameTick(game.screen, game.world);
             Keys.tick();
         }
-        hooks(game, ((TickTimer) Access.minecraft_timer(game)).partialTick, true);
+        ticked = true;
     }
 
     /** The start of a drawn frame: FML's handlers of {@code RENDER} and {@code GUI} start. */
@@ -83,13 +85,24 @@ public final class Callbacks {
         }
     }
 
+    /** A game tick passed since the clock's hooks last ran. */
+    private static boolean ticked;
+
+    private static void clock(Minecraft game, float partialTick) {
+        if (ticked) {
+            ticked = false;
+            hooks(game, partialTick, true);
+        }
+    }
+
     /**
-     * The end of a drawn frame (the bridge's patch of {@code GameRenderer.render}): the per-frame hooks, then FML's
-     * handlers of {@code RENDER} and {@code GUI} end.
+     * The end of a drawn frame (the bridge's patch of {@code GameRenderer.render}): the clock's hooks when a tick
+     * passed, then the per-frame hooks and FML's handlers of {@code RENDER} and {@code GUI}, which end.
      */
     public static void frame(float partialTick) {
         Minecraft game = ModLoader.getMinecraftInstance();
         if (game != null) {
+            clock(game, partialTick);
             hooks(game, partialTick, false);
             FMLCommonHandler.instance().frame(false, partialTick, game.screen);
         }

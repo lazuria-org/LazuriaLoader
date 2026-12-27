@@ -82,7 +82,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | 1.2.5 API | On Beta 1.7.3 |
 | --- | --- |
 | `BaseMod.load()`, `getVersion()`, `modsLoaded()`, `getName()`, `getPriorities()` | called as ModLoader 1.2.5 calls them |
-| `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per game tick while a world is open; `false` ends the hook |
+| `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per game tick while a world is open, at the end of the frame drawn after it as FML runs it (or with the next tick when none was drawn, as on a host); `false` ends the hook |
 | `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, a Forge fuel handler's time above 0, else the mods' largest answer, as FML's `fuelLookup` (site `item.fuel`, `Mods.fuel`) |
 | `BaseMod.takenFromFurnace(player, stack)` | each mod, from the furnace's output slot (site `item.smelted`) |
 | `BaseMod.generateSurface(world, random, x, z)`, `generateNether(...)` | each mod, once Beta populated a chunk of the overworld or the nether in single player or on a Lazuria host (site `worldgen.local-populate`), at the chunk's first block, with one random of the world seed and the chunk |
