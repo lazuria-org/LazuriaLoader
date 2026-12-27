@@ -39,7 +39,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  */
 public final class HmiSubtypesPatch implements Adapter {
     private static final String UTILS = "hmi/Utils";
-    private static final String HIDDEN_STACKS = "lazuria/multiplayer/game/HiddenStacks";
+    private static final String HIDDEN_STACKS = "lazuria/multiplayer/game/menus/HiddenStacks";
     private static final int HIGHEST_DAMAGE = 32767;
 
     @Override

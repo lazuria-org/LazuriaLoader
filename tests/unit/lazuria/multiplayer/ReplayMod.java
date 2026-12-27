@@ -2,6 +2,7 @@ package lazuria.multiplayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import lazuria.multiplayer.modcode.PlayerTicks;
 
 /** A mod whose tick hook mixes a player effect with world work behind one branch: the call split cannot take it apart. */
 public final class ReplayMod {

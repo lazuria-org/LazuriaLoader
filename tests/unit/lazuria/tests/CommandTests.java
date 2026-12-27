@@ -9,8 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import lazuria.multiplayer.ChatCommandScan;
-import lazuria.multiplayer.CommandRoutes;
+import lazuria.multiplayer.console.ChatCommandScan;
+import lazuria.multiplayer.console.CommandRoutes;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
@@ -129,10 +129,10 @@ public final class CommandTests {
         mv.visitInsn(Opcodes.IRETURN);
         mv.visitMaxs(0, 0);
         mv.visitEnd();
-        byte[] out = lazuria.multiplayer.PlayerTicks.rewrite(cw.toByteArray(), true);
+        byte[] out = lazuria.multiplayer.modcode.PlayerTicks.rewrite(cw.toByteArray(), true);
         String text = new String(out, java.nio.charset.StandardCharsets.ISO_8859_1);
-        check(text.contains("lazuria/multiplayer/PlayerTicks") && text.contains("inGame"), "hook site");
-        check(text.contains("lazuria/multiplayer/game/GuestInput") && text.contains("keyDown"), "input");
-        check(lazuria.multiplayer.PlayerTicks.rewrite(chatClass(), true) == null, "unrelated class untouched");
+        check(text.contains("lazuria/multiplayer/modcode/PlayerTicks") && text.contains("inGame"), "hook site");
+        check(text.contains("lazuria/multiplayer/game/modcode/GuestInput") && text.contains("keyDown"), "input");
+        check(lazuria.multiplayer.modcode.PlayerTicks.rewrite(chatClass(), true) == null, "unrelated class untouched");
     }
 }

@@ -2,6 +2,7 @@ package lazuria.multiplayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import lazuria.multiplayer.modcode.PlayerTicks;
 
 /** A mod whose tick hook mixes world work with a player-only call, for the call-level side split. */
 public final class SplitMod {

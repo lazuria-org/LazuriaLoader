@@ -8,7 +8,7 @@ import java.util.List;
 
 /** What the running game shows, read from its fields: the open screen, its buttons and slots, the player. */
 final class EyeGame {
-    private static final String PROOF = "lazuria.multiplayer.game.ProofScript";
+    private static final String PROOF = "lazuria.multiplayer.game.proof.ProofScript";
     private final EyeNames names;
     private Object game;
 

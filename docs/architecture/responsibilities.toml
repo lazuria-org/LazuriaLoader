@@ -135,8 +135,8 @@ files = [
 [owner.wire]
 summary = "The loader's side-channel bytes: login features, the side frame, the host's messages"
 files = [
-    "src/multiplayer/game/lazuria/multiplayer/game/SyncPacket.java",
-    "src/multiplayer/java/lazuria/multiplayer/FieldValues.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/wire/SyncPacket.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/FieldValues.java",
     "src/multiplayer/java/lazuria/multiplayer/HostWire.java",
     "src/core/java/lazuria/core/net/SideFrame.java",
     "src/launch/java/lazuria/launch/LoginFeatures.java",
@@ -527,130 +527,130 @@ files = [
 [owner.host]
 summary = "The host: serves a single-player world to guests (LAN and dedicated)"
 files = [
-    "src/multiplayer/game/lazuria/multiplayer/game/AccessCommands.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/AccessLists.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/BlockContact.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/BlockEntityFields.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ChangedBlocks.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ChatCommands.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/BlockStates.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ChunkData.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ChunkResidency.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ChunkUnloader.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ChunkView.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/CommandSource.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Conservation.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ConsoleCommands.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Descriptions.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/DimensionTravel.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestHandler.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestInput.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestMaps.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ForgeMenus.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestTextures.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Host.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostCommands.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostConsole.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostExplosions.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostNet.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostSettings.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostSounds.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostStats.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Logins.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/MessageRoute.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/MenuData.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ModState.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/NearestPlayer.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/OnlineMode.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Payloads.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/PlainFields.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/PlayerDirectory.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/PlayerFiles.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Proof.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ProofScript.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Rcon.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Realms.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Registry.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ReplayMask.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ServerLog.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/SideSplit.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/ClientHalves.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Signs.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/SpawnPackets.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Stacks.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/TickThread.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/TrackedEntity.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Use.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Weather.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/WireStacks.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java",
-    "src/multiplayer/java/lazuria/multiplayer/CallSplit.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/EdgeTicks.java",
-    "src/multiplayer/java/lazuria/multiplayer/RandomTickEdge.java",
-    "src/multiplayer/java/lazuria/multiplayer/ChatCommandScan.java",
-    "src/multiplayer/java/lazuria/multiplayer/ChunkPacing.java",
-    "src/multiplayer/java/lazuria/multiplayer/ClickRange.java",
-    "src/multiplayer/java/lazuria/multiplayer/CommandRoutes.java",
-    "src/multiplayer/java/lazuria/multiplayer/ConsoleTerminal.java",
-    "src/multiplayer/java/lazuria/multiplayer/DeathFaults.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/console/AccessCommands.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/console/AccessLists.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/BlockContact.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/BlockEntityFields.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/ChangedBlocks.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/console/ChatCommands.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/BlockStates.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/ChunkData.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/ChunkResidency.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/ChunkUnloader.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/ChunkView.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/console/CommandSource.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Conservation.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/console/ConsoleCommands.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/Descriptions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/DimensionTravel.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestHandler.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestInput.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMaps.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/menus/ForgeMenus.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestTextures.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Host.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/console/HostCommands.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/console/HostConsole.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/HostExplosions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/HostNet.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/HostSettings.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/HostSounds.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/HostStats.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/wire/MessageRoute.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/menus/MenuData.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/modcode/ModState.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/modcode/NearestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/OnlineMode.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/wire/Payloads.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/PlainFields.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/PlayerDirectory.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/PlayerFiles.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/proof/Proof.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/proof/ProofScript.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/console/Rcon.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Realms.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Registry.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/modcode/ReplayMask.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/ServerLog.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/modcode/SideSplit.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/wire/ClientHalves.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/Signs.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/entities/SpawnPackets.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/menus/Stacks.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/TickThread.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/Use.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/Weather.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/menus/WireStacks.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/CallSplit.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/EdgeTicks.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/RandomTickEdge.java",
+    "src/multiplayer/java/lazuria/multiplayer/console/ChatCommandScan.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/ChunkPacing.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/ClickRange.java",
+    "src/multiplayer/java/lazuria/multiplayer/console/CommandRoutes.java",
+    "src/multiplayer/java/lazuria/multiplayer/console/ConsoleTerminal.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/DeathFaults.java",
     "src/multiplayer/java/lazuria/multiplayer/HeldSocket.java",
-    "src/multiplayer/java/lazuria/multiplayer/HookSurvey.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/HookSurvey.java",
     "src/multiplayer/java/lazuria/multiplayer/HostAdapter.java",
     "src/multiplayer/java/lazuria/multiplayer/HostHooks.java",
-    "src/multiplayer/java/lazuria/multiplayer/LineEditor.java",
-    "src/multiplayer/java/lazuria/multiplayer/ListSnapshot.java",
-    "src/multiplayer/java/lazuria/multiplayer/LoginWait.java",
-    "src/multiplayer/java/lazuria/multiplayer/LoginWorld.java",
-    "src/multiplayer/java/lazuria/multiplayer/ModFaults.java",
-    "src/multiplayer/java/lazuria/multiplayer/ModLocalPlayer.java",
-    "src/multiplayer/java/lazuria/multiplayer/ModMessages.java",
-    "src/multiplayer/java/lazuria/multiplayer/ModPlayerY.java",
-    "src/multiplayer/java/lazuria/multiplayer/MoveChecks.java",
-    "src/multiplayer/java/lazuria/multiplayer/MovedFields.java",
-    "src/multiplayer/java/lazuria/multiplayer/NameCheck.java",
-    "src/multiplayer/java/lazuria/multiplayer/NetworkWorldTest.java",
-    "src/multiplayer/java/lazuria/multiplayer/OwnLoads.java",
-    "src/multiplayer/java/lazuria/multiplayer/Placement.java",
-    "src/multiplayer/java/lazuria/multiplayer/PlayerHealth.java",
-    "src/multiplayer/java/lazuria/multiplayer/PlayerOwnFiles.java",
-    "src/multiplayer/java/lazuria/multiplayer/PlayerTicks.java",
-    "src/multiplayer/java/lazuria/multiplayer/QuitLine.java",
+    "src/multiplayer/java/lazuria/multiplayer/console/LineEditor.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/ListSnapshot.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/LoginWait.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/LoginWorld.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/ModFaults.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/ModLocalPlayer.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/ModMessages.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/ModPlayerY.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/MoveChecks.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/MovedFields.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/NameCheck.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/NetworkWorldTest.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/OwnLoads.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/Placement.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/PlayerHealth.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/PlayerOwnFiles.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/PlayerTicks.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/QuitLine.java",
     "src/multiplayer/java/lazuria/multiplayer/RenderProbe.java",
-    "src/multiplayer/java/lazuria/multiplayer/SendQueues.java",
-    "src/multiplayer/java/lazuria/multiplayer/SpawnProtection.java",
-    "src/multiplayer/java/lazuria/multiplayer/TimeSync.java",
-    "src/multiplayer/java/lazuria/multiplayer/UnchangedSave.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/SendQueues.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/SpawnProtection.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/TimeSync.java",
+    "src/multiplayer/java/lazuria/multiplayer/modcode/UnchangedSave.java",
     "src/multiplayer/java/lazuria/multiplayer/WorldDraw.java",
 ]
 
 [owner.guest]
 summary = "A joined client's side of a host: applies the host's sync and keeps the world the host's"
 files = [
-    "src/multiplayer/game/lazuria/multiplayer/game/EarlyStacks.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestDeath.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestSync.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostPlans.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/LanDiscovery.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/RemotePlayer.java",
-    "src/multiplayer/java/lazuria/multiplayer/KeptBlockEntity.java",
-    "src/multiplayer/java/lazuria/multiplayer/OwnDeath.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/joined/EarlyStacks.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestDeath.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/joined/HostPlans.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/joined/LanDiscovery.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/joined/RemotePlayer.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/KeptBlockEntity.java",
+    "src/multiplayer/java/lazuria/multiplayer/rules/OwnDeath.java",
 ]
 
 [owner.mod-patch]
 summary = "Per-mod patches that plug in through the host's public hooks"
 files = [
-    "src/multiplayer/game/lazuria/multiplayer/game/HiddenStacks.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/menus/HiddenStacks.java",
     "src/mods/patches/common/java/lazuria/mods/patches/GuestTickPatch.java",
     "src/mods/patches/hmi/java/lazuria/mods/patches/hmi/HmiSubtypesPatch.java",
     "src/mods/patches/idresolver/java/lazuria/mods/patches/idresolver/IdResolverHostPatch.java",
@@ -878,14 +878,14 @@ patterns = [
 
 [responsibility.login.refusal]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java"
 patterns = [
     "host.join=on",
 ]
 
 [responsibility.login.order]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java"
 methods = [
     "sendWorldState",
     "placeAtSpawn",
@@ -897,7 +897,7 @@ patterns = [
 
 [responsibility.ids.same-tables]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Registry.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Registry.java"
 methods = [
     "differences",
 ]
@@ -978,7 +978,7 @@ patterns = [
 
 [responsibility.payloads.carry]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Payloads.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/wire/Payloads.java"
 methods = [
     "fromGuest",
     "fromHost",
@@ -1079,7 +1079,7 @@ methods = [
 
 [responsibility.ids.host-numbered-stacks]
 owner = "guest"
-file = "src/multiplayer/game/lazuria/multiplayer/game/EarlyStacks.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/joined/EarlyStacks.java"
 methods = [
     "readNotHandled",
 ]
@@ -1100,7 +1100,7 @@ methods = [
 
 [responsibility.packets.client-half]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/ClientHalves.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/wire/ClientHalves.java"
 patterns = [
     "instanceof ClassCastException",
 ]
@@ -1283,7 +1283,7 @@ methods = [
 
 [responsibility.login.plan-query]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java"
 methods = [
     "answeredPlan",
 ]
@@ -1297,7 +1297,7 @@ methods = [
 
 [responsibility.mods.same-mod-host]
 owner = "guest"
-file = "src/multiplayer/game/lazuria/multiplayer/game/HostPlans.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/joined/HostPlans.java"
 methods = [
     "keepHostCopies",
 ]
@@ -1481,7 +1481,7 @@ methods = [
     "precede",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java",
 ]
 
 [responsibility.wide-ids.height]
@@ -1531,19 +1531,19 @@ methods = [
 
 [responsibility.chunks.pacing]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/ChunkPacing.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/ChunkPacing.java"
 patterns = [
     "MAX_IN_FLIGHT",
     "new ChunkPacing(",
     "new LoadWorldChunkPacket(",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/ChunkView.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/ChunkView.java",
 ]
 
 [responsibility.chunks.unload]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/ChunkUnloader.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/ChunkUnloader.java"
 methods = [
     "wanted",
     "sweep",
@@ -1551,7 +1551,7 @@ methods = [
 
 [responsibility.block-entities.save-data]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java"
 methods = [
     "syncIfChanged",
     "sendBlockEntity",
@@ -1562,7 +1562,7 @@ patterns = [
 
 [responsibility.block-entities.fields]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/BlockEntityFields.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/BlockEntityFields.java"
 methods = [
     "compare",
     "sendMoved",
@@ -1574,7 +1574,7 @@ patterns = [
 
 [responsibility.block-entities.redraw]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java"
 methods = [
     "notifyRegionChanged",
 ]
@@ -1584,92 +1584,92 @@ patterns = [
 
 [responsibility.sounds.positional]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/HostSounds.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/HostSounds.java"
 patterns = [
     "SyncPacket.sound(",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java",
 ]
 
 [responsibility.entities.spawn-data]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/SpawnPackets.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/entities/SpawnPackets.java"
 patterns = [
     "SyncPacket.spawn(",
 ]
 
 [responsibility.entities.save-unchanged]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/SpawnPackets.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/entities/SpawnPackets.java"
 patterns = [
     "UnchangedSave.call(",
 ]
 
 [responsibility.net.mod-messages]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/MessageRoute.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/wire/MessageRoute.java"
 patterns = [
     "guest.send((Packet) message)",
 ]
 
 [responsibility.guest.world-owned]
 owner = "guest"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java"
 patterns = [
     "GuestWorld.refuse(",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java",
 ]
 
 [responsibility.guest.block-entity-kept]
 owner = "guest"
-file = "src/multiplayer/java/lazuria/multiplayer/KeptBlockEntity.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/KeptBlockEntity.java"
 patterns = [
     "KeptBlockEntity.decide(",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java",
 ]
 
 [responsibility.guest.block-entity-rebuilt]
 owner = "guest"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java"
 patterns = [
     "static boolean rebuilds(",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestSync.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java",
 ]
 
 [responsibility.guest.items-owned]
 owner = "guest"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestSync.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java"
 patterns = [
     "ItemEntity && world.getEntity(",
 ]
 
 [responsibility.guest.entities-owned]
 owner = "guest"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java"
 methods = [
     "refuseSpawn",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java",
 ]
 
 [responsibility.guest.own-death]
 owner = "guest"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestDeath.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/joined/GuestDeath.java"
 patterns = [
     "watch.died(",
 ]
 
 [responsibility.time.sync]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java"
 methods = [
     "sendTime",
 ]
@@ -1679,7 +1679,7 @@ patterns = [
 
 [responsibility.spawn.protection]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/SpawnProtection.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/SpawnProtection.java"
 methods = [
     "refusesAction",
     "refusesBucket",
@@ -1690,7 +1690,7 @@ sites = [
 
 [responsibility.motion.checks]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/MoveChecks.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/MoveChecks.java"
 methods = [
     "judge",
 ]
@@ -1700,46 +1700,46 @@ patterns = [
 
 [responsibility.health.carried]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/PlayerHealth.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/PlayerHealth.java"
 methods = [
     "carried",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/PlayerFiles.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/PlayerFiles.java",
 ]
 
 [responsibility.death.completed]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/DeathFaults.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/DeathFaults.java"
 patterns = [
-    "new lazuria.multiplayer.DeathFaults(",
+    "new lazuria.multiplayer.rules.DeathFaults(",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Logins.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/MessageRoute.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/wire/MessageRoute.java",
 ]
 
 [responsibility.respawn.entity-id]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java"
 patterns = [
     "player.networkId = old.networkId",
 ]
 
 [responsibility.faults.isolated]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/ModFaults.java"
+file = "src/multiplayer/java/lazuria/multiplayer/modcode/ModFaults.java"
 patterns = [
-    "new lazuria.multiplayer.ModFaults(",
+    "new lazuria.multiplayer.modcode.ModFaults(",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Host.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Host.java",
 ]
 
 [responsibility.side-split.muted-replay]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java"
 methods = [
     "sandboxed",
     "spawnMuted",
@@ -1763,7 +1763,7 @@ patterns = [
 
 [responsibility.dedicated.server-tick]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java"
 methods = [
     "serverTick",
     "loadStartRegion",
@@ -1771,56 +1771,56 @@ methods = [
 
 [responsibility.dedicated.no-own-player]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java"
 methods = [
     "withdraw",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java",
 ]
 
 [responsibility.dedicated.solid-leaves]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java"
 methods = [
     "solidLeaves",
 ]
 
 [responsibility.players.pvp]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java"
 methods = [
     "pvpRefused",
 ]
 
 [responsibility.items.maps]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMaps.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMaps.java"
 methods = [
     "sendCarriedMaps",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java",
 ]
 
 [responsibility.block-entities.description]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Descriptions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/Descriptions.java"
 methods = [
     "afterChanges",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java",
 ]
 
 [responsibility.players.swing]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java"
 methods = [
     "swung",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java",
 ]
 
 [responsibility.vehicles.rider-tick]
@@ -1832,39 +1832,39 @@ sites = [
 
 [responsibility.players.use-entity]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java"
 patterns = [
     "!p.canSee(target)",
 ]
 
 [responsibility.dimensions.portal-order]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Realms.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Realms.java"
 patterns = [
     "g.view.reset(from);",
 ]
 
 [responsibility.guests.quit]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java"
 patterns = [
     "if (g.quitting && !g.gone) {",
 ]
 
 [responsibility.signs.edit-once]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Signs.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/Signs.java"
 methods = [
     "editable",
     "lock",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java",
 ]
 
 [responsibility.dig.client-break]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java"
 patterns = [
     "if (distanceSq(p, x + 0.5, y + 0.5, z + 0.5) < 256.0) {",
 ]
@@ -1876,64 +1876,64 @@ methods = [
     "markBuilt",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java",
 ]
 
 [responsibility.guests.login-first]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Host.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Host.java"
 patterns = [
     "all.sort(java.util.Comparator.comparing(g -> g.player != null));",
 ]
 
 [responsibility.dimensions.portal-menu]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java"
 methods = [
     "closeInPortal",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java",
 ]
 
 [responsibility.weather.changes]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Weather.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/Weather.java"
 methods = [
     "ticked",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Host.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Realms.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Host.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Realms.java",
 ]
 
 [responsibility.entities.teleport-snap]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/TrackedEntity.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java"
 patterns = [
     "entity.x = now[0] / 32.0;",
 ]
 
 [responsibility.players.dead-motion]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java"
 patterns = [
     "GuestReplay.living(guest.host, this, () -> super.mobTick(), () -> { });",
 ]
 
 [responsibility.players.move-tick]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java"
 methods = [
     "movedTick",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java",
 ]
 
 [responsibility.items.pickup-once]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java"
 methods = [
     "pickupMuted",
     "hitMuted",
@@ -1944,132 +1944,132 @@ sites = [
     "replay.collide-end",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java",
 ]
 
 [responsibility.players.sleep-move]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java"
 methods = [
     "sleeping",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java",
 ]
 
 [responsibility.dig.fire-fizz]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java"
 patterns = [
     "p.world.extinguishFire(null, x, y, z, face);",
 ]
 
 [responsibility.dig.late-break]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java"
 patterns = [
     "g.lateBreak = new int[] {x, y, z, face, (int) g.digStart};",
 ]
 
 [responsibility.dimensions.tick-order]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Host.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Host.java"
 patterns = [
     "realms.tick();",
 ]
 
 [responsibility.players.use-block]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java"
 patterns = [
     "if (!g.placement.pending() && dx * dx + dy * dy + dz * dz < 64.0 && !protectedSpawn(g, x, z)) {",
 ]
 
 [responsibility.entities.sleeper-spawn]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java"
 patterns = [
     "g.send(GuestBody.sleep(p, (int) Math.floor(p.x), (int) Math.floor(wireY(p)), (int) Math.floor(p.z)));",
 ]
 
 [responsibility.mods.hidden-stacks]
 owner = "mod-patch"
-file = "src/multiplayer/game/lazuria/multiplayer/game/HiddenStacks.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/menus/HiddenStacks.java"
 methods = [
     "like",
 ]
 
 [responsibility.chunks.edge-ticks]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/EdgeTicks.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/EdgeTicks.java"
 patterns = [
     "SideSplit.modBlock(",
 ]
 
 [responsibility.dedicated.stop]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Host.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Host.java"
 patterns = [
     "stopAt = ticks;",
 ]
 
 [responsibility.dimensions.nether-start]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Realms.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Realms.java"
 methods = [
     "keepsNether",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Realms.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Realms.java",
 ]
 
 [responsibility.dimensions.lighting]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Realms.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/Realms.java"
 patterns = [
     "host.settings.dedicated() && r.world.doLightUpdates()",
 ]
 
 [responsibility.world.explosion]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/HostExplosions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/HostExplosions.java"
 patterns = [
     "new ExplosionPacket()",
 ]
 
 [responsibility.commands.queue]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/HostConsole.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/console/HostConsole.java"
 methods = [
     "later",
 ]
 
 [responsibility.commands.mod-move]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/HostCommands.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/console/HostCommands.java"
 patterns = [
     "source.guest.place()",
 ]
 
 [responsibility.blocks.changes]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/ChangedBlocks.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/ChangedBlocks.java"
 patterns = [
     "static final int LIST = 10;",
 ]
 
 [responsibility.entities.tracking]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java"
 methods = [
     "unwatchAll",
 ]
 
 [responsibility.health.sync]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java"
 methods = [
     "afterMoveTick",
 ]
@@ -2079,7 +2079,7 @@ patterns = [
 
 [responsibility.mods.local-player]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/ModLocalPlayer.java"
+file = "src/multiplayer/java/lazuria/multiplayer/modcode/ModLocalPlayer.java"
 patterns = [
     "ModLocalPlayer.register(",
 ]
@@ -2089,7 +2089,7 @@ callers = [
 
 [responsibility.mods.player-eye-y]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/ModPlayerY.java"
+file = "src/multiplayer/java/lazuria/multiplayer/modcode/ModPlayerY.java"
 patterns = [
     "ModPlayerY.register(",
 ]
@@ -2099,7 +2099,7 @@ callers = [
 
 [responsibility.players.own-mod-files]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/PlayerOwnFiles.java"
+file = "src/multiplayer/java/lazuria/multiplayer/modcode/PlayerOwnFiles.java"
 patterns = [
     "PlayerOwnFiles.register(",
 ]
@@ -2109,28 +2109,28 @@ callers = [
 
 [responsibility.menus.open-order]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java"
 patterns = [
     "p.sent.forget(opened)",
 ]
 
 [responsibility.entities.riders]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java"
 patterns = [
     "host.settings.showRiders",
 ]
 
 [responsibility.menus.close-invalid]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java"
 patterns = [
     "new net.minecraft.network.packet.CloseInventoryMenuPacket(window)",
 ]
 
 [responsibility.commands.guest-original]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/CommandRoutes.java"
+file = "src/multiplayer/java/lazuria/multiplayer/console/CommandRoutes.java"
 patterns = [
     "public String winner(String name, boolean guest)",
 ]
@@ -2144,21 +2144,21 @@ sites = [
 
 [responsibility.keep-alive.quiet]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java"
 patterns = [
     "new net.minecraft.network.packet.PingHostPacket()",
 ]
 
 [responsibility.guest.server-player]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java"
 patterns = [
     "SERVER_EYE_HEIGHT = 1.62f",
 ]
 
 [responsibility.players.step-kept]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java"
 methods = [
     "stepKept",
 ]
@@ -2169,42 +2169,42 @@ sites = [
 
 [responsibility.motion.wrong]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java"
 methods = [
     "refused",
 ]
 
 [responsibility.stats.sync]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java"
 patterns = [
     "new net.minecraft.network.packet.StatPacket()",
 ]
 
 [responsibility.chat.translated]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java"
 patterns = [
     "net.minecraft.locale.Language.getInstance().translate(",
 ]
 
 [responsibility.menus.wide-data]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/MenuData.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/menus/MenuData.java"
 patterns = [
     "value != (short) value",
 ]
 
 [responsibility.menus.use-echo]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java"
 methods = [
     "heldSlot",
 ]
 
 [responsibility.menus.forge-open]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/ForgeMenus.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/menus/ForgeMenus.java"
 methods = [
     "forgeMenuOf",
     "openForgeMenu",
@@ -2212,177 +2212,177 @@ methods = [
 
 [responsibility.menus.mod-screen]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java"
 methods = [
     "heldMenu",
 ]
 
 [responsibility.dig.harvest-echo]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java"
 methods = [
     "breaking",
 ]
 
 [responsibility.time.command]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/ConsoleCommands.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/console/ConsoleCommands.java"
 methods = [
     "shiftTime",
 ]
 
 [responsibility.console.startup]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/HostNet.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/HostNet.java"
 patterns = [
     "For help, type",
 ]
 
 [responsibility.files.one-folder]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/HostSettings.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/HostSettings.java"
 patterns = [
     "serverProperties().folder()",
 ]
 
 [responsibility.whitelist.at-start]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/AccessLists.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/console/AccessLists.java"
 patterns = [
     "if (live) {",
 ]
 
 [responsibility.chunks.residency]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/ChunkResidency.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/ChunkResidency.java"
 patterns = [
     "Access.chunk_cache_empty(",
 ]
 
 [responsibility.dedicated.mob-settings]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java"
 methods = [
     "cull",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java",
 ]
 
 [responsibility.blocks.event-after]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java"
 patterns = [
     "new BlockEventPacket()",
 ]
 
 [responsibility.logout.on-kick]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java"
 patterns = [
     "host.logins.left(this, reason)",
 ]
 
 [responsibility.login.wait]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/LoginWait.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/LoginWait.java"
 methods = [
     "expired",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java",
 ]
 
 [responsibility.login.log]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/LoginWait.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/LoginWait.java"
 methods = [
     "disconnecting",
     "lost",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Logins.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/MessageRoute.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/wire/MessageRoute.java",
 ]
 
 [responsibility.login.name-check]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/NameCheck.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/NameCheck.java"
 methods = [
     "admits",
     "failedCheck",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/OnlineMode.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/OnlineMode.java",
 ]
 
 [responsibility.guests.quit-line]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/QuitLine.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/QuitLine.java"
 patterns = [
     "\" lost connection: \"",
 ]
 
 [responsibility.guests.packet-error]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java"
 methods = [
     "failPacket",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java",
 ]
 
 [responsibility.menus.screen-slots]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java"
 methods = [
     "screenMenu",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java",
 ]
 
 [responsibility.menus.click-range]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/ClickRange.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/ClickRange.java"
 methods = [
     "outside",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java",
 ]
 
 [responsibility.host.count-snapshot]
 owner = "host"
-file = "src/multiplayer/java/lazuria/multiplayer/ListSnapshot.java"
+file = "src/multiplayer/java/lazuria/multiplayer/rules/ListSnapshot.java"
 methods = [
     "taken",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/BlockEntityFields.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Conservation.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Descriptions.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Host.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/Realms.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/TickThread.java",
-    "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/BlockEntityFields.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Conservation.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/Descriptions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Host.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/Realms.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/server/TickThread.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java",
 ]
 
 [responsibility.entities.tracker-pass]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java"
 patterns = [
     "List<TrackedEntity> pass = new ArrayList<>(tracked);",
 ]
 
 [responsibility.entities.tick-thread]
 owner = "host"
-file = "src/multiplayer/game/lazuria/multiplayer/game/TickThread.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/server/TickThread.java"
 methods = [
     "defer",
 ]
 callers = [
-    "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java",
 ]

@@ -18,6 +18,14 @@ import lazuria.api.Lifecycle;
 import lazuria.api.LoaderException;
 import lazuria.api.Severity;
 import lazuria.api.Side;
+import lazuria.multiplayer.console.ChatCommandScan;
+import lazuria.multiplayer.modcode.ModLocalPlayer;
+import lazuria.multiplayer.modcode.ModMessages;
+import lazuria.multiplayer.modcode.ModPlayerY;
+import lazuria.multiplayer.modcode.NetworkWorldTest;
+import lazuria.multiplayer.modcode.PlayerOwnFiles;
+import lazuria.multiplayer.modcode.PlayerTicks;
+import lazuria.multiplayer.modcode.RandomTickEdge;
 
 /**
  * Hosting a client's world for guests, and joining such a host. Off by default: with
@@ -263,7 +271,7 @@ public final class HostAdapter implements Adapter {
     private static synchronized HostHooks hooks(AdapterContext context) {
         if (hooks == null) {
             try {
-                hooks = (HostHooks) Class.forName("lazuria.multiplayer.game.HostBridge", true,
+                hooks = (HostHooks) Class.forName("lazuria.multiplayer.game.server.HostBridge", true,
                         context.classPath().gameLoader()).newInstance();
             } catch (ReflectiveOperationException error) {
                 throw new LoaderException("host.bridge", error.toString(), error);

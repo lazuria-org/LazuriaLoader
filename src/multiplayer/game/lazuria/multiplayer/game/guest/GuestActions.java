@@ -1,0 +1,268 @@
+package lazuria.multiplayer.game.guest;
+
+import lazuria.multiplayer.game.menus.GuestMenus;
+import lazuria.multiplayer.game.modcode.SideSplit;
+import lazuria.multiplayer.game.server.Host;
+import lazuria.multiplayer.game.world.ChangedBlocks;
+import lazuria.multiplayer.game.world.Signs;
+import lazuria.multiplayer.rules.SpawnProtection;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.client.SurvivalInteractionManager;
+import net.minecraft.entity.Entity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+
+/**
+ * What a guest does to the world. Each action runs the game's own single-player code (a survival
+ * interaction manager per guest) with the player context pointed at the guest, so blocks, items and
+ * mods behave as they do for the single player; range and timing are checked first, as the original
+ * server checks them.
+ */
+public final class GuestActions {
+    private static final double REACH = 6.0;
+
+    private GuestActions() {
+    }
+
+    static void dig(Guest g, int action, int x, int y, int z, int face) {
+        GuestPlayer p = g.player;
+        Host host = g.host;
+        if (action == 4) {
+            host.as(p, p::dropItem);
+            return;
+        }
+        // as the official server: a start or finish out of reach is dropped; a client that broke a block
+        // on its own (status 3) gets it back within 16 blocks (rule dig.client-break)
+        if ((action == 0 || action == 2) && !reach(p, x + 0.5, y + 0.5, z + 0.5)) {
+            return;
+        }
+        if (action == 3) {
+            if (distanceSq(p, x + 0.5, y + 0.5, z + 0.5) < 256.0) {
+                g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
+            }
+            return;
+        }
+        SurvivalInteractionManager manager = manager(g);
+        if (action == 0 && protectedSpawn(g, x, z)) {
+            g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
+            return;
+        }
+        if (action == 0) {
+            g.digX = x;
+            g.digY = y;
+            g.digZ = z;
+            g.digStart = host.ticks;
+            int id = p.world.getBlock(x, y, z);
+            Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
+            // only a start that breaks at once harvests; a click that changes the block (redstone ore lights)
+            // reaches the guest with the tick's changes, as on the official server
+            boolean instant = block != null && block.getMiningSpeed(p) >= 1.0f;
+            // the official start puts out a fire with no player, so its fizz reaches the digger too (rule dig.fire-fizz)
+            p.world.extinguishFire(null, x, y, z, face);
+            breaking(g, x, y, z, () -> manager.startMiningBlock(x, y, z, face), instant);
+        } else if (action == 2) {
+            boolean same = g.digX == x && g.digY == y && g.digZ == z;
+            int id = p.world.getBlock(x, y, z);
+            Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
+            float speed = block == null ? 1.0f : block.getMiningSpeed(p);
+            if (same && block != null && speed * (host.ticks - g.digStart + 1) >= 0.7f) {
+                breaking(g, x, y, z, () -> manager.finishMiningBlock(x, y, z, face), true);
+                if (p.world.getBlock(x, y, z) != 0) {
+                    // the official finish sends the block back once more when it is not air (ice left water)
+                    g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
+                }
+            } else if (same && block != null) {
+                // the official server keeps a dig finished early and breaks the block once its time is up;
+                // meanwhile the guest gets the block back, as there
+                if (g.lateBreak == null) {
+                    // the official keeps the first early finish and its start (rule dig.late-break)
+                    g.lateBreak = new int[] {x, y, z, face, (int) g.digStart};
+                }
+                g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
+            } else if (id != 0) {
+                // the official finish sends the block back only when it is not air (rule dig.harvest-echo)
+                g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
+            }
+            // the official manager keeps its dig's place after a finish: a second finish there counts too
+        }
+    }
+
+    /**
+     * A dig step in the guest's player context; when it broke the block, the guest gets the block's
+     * new state at once, as the official server's harvest ends (rule {@code dig.harvest-echo}).
+     */
+    private static void breaking(Guest g, int x, int y, int z, Runnable step, boolean harvests) {
+        World world = g.player.world;
+        int before = world.getBlock(x, y, z);
+        g.host.as(g.player, step);
+        if (harvests && world.getBlock(x, y, z) != before) {
+            g.sendBlocks(ChangedBlocks.block(world, x, y, z));
+        }
+    }
+
+    /** The official server's spawn protection ({@link SpawnProtection}) on a dig start or a block use. */
+    static boolean protectedSpawn(Guest g, int x, int z) {
+        World world = g.player.world;
+        net.minecraft.util.math.Vec3i spawn = world.getSpawnPoint();
+        return SpawnProtection.refusesAction(g.host.settings.spawnProtection, g.host.lists.op(g.name),
+                world.dimension.id, x, z, spawn.x, spawn.z);
+    }
+
+    /**
+     * Whether a bucket the guest uses may not take or pour at x, z ({@code World.canModify}, which the
+     * official server answers with its spawn protection and the client always allows).
+     */
+    public static boolean protectedBucket(Guest g, World world, int x, int z) {
+        net.minecraft.util.math.Vec3i spawn = world.getSpawnPoint();
+        return SpawnProtection.refusesBucket(g.host.settings.spawnProtection, g.host.lists.op(g.name), x, z,
+                spawn.x, spawn.z);
+    }
+
+    /**
+     * Each tick: a dig the guest finished too early breaks once the block's mining time from the
+     * dig's start is up, as the official server completes it ({@code ItemInWorldManager}'s delayed
+     * removal); a dig of something else meanwhile replaces it.
+     */
+    public static void lateBreaks(Host host) {
+        for (Guest g : host.playing()) {
+            lateBreak(g);
+        }
+    }
+
+    private static void lateBreak(Guest g) {
+        int[] b = g.lateBreak;
+        if (b == null) {
+            return;
+        }
+        GuestPlayer p = g.player;
+        int id = p.world.getBlock(b[0], b[1], b[2]);
+        if (id <= 0 || id >= Block.BY_ID.length || Block.BY_ID[id] == null) {
+            g.lateBreak = null;
+            return;
+        }
+        if (Block.BY_ID[id].getMiningSpeed(p) * (g.host.ticks - b[4] + 1) >= 1.0f) {
+            g.lateBreak = null;
+            SurvivalInteractionManager manager = manager(g);
+            breaking(g, b[0], b[1], b[2], () -> manager.finishMiningBlock(b[0], b[1], b[2], b[3]), true);
+        }
+    }
+
+    static void use(Guest g, int x, int y, int z, int face, ItemStack predicted) {
+        GuestPlayer p = g.player;
+        Host host = g.host;
+        World world = p.world;
+        ItemStack held = p.inventory.getSelectedItem();
+        SurvivalInteractionManager manager = manager(g);
+        g.lastUse = face == 255 ? Use.item(p.inventory.selectedSlot) : Use.block(x, y, z);
+        if (face == 255) {
+            if (held != null) {
+                host.as(p, () -> manager.useItem(p, world, held));
+            }
+        } else {
+            // as the official server: no use while a place it sent waits for its echo, and within 8 blocks of the
+            // player's feet (rule players.use-block)
+            double dx = p.x - (x + 0.5), dy = p.y - (y + 0.5), dz = p.z - (z + 0.5);
+            if (!g.placement.pending() && dx * dx + dy * dy + dz * dz < 64.0 && !protectedSpawn(g, x, z)) {
+                host.as(p, () -> manager.useBlock(p, world, held, x, y, z, face));
+            }
+            int[] side = side(x, y, z, face);
+            g.sendBlocks(ChangedBlocks.block(world, x, y, z));
+            g.sendBlocks(ChangedBlocks.block(world, side[0], side[1], side[2]));
+        }
+        g.lastUse = Use.NONE;
+        int slot = p.inventory.selectedSlot;
+        ItemStack after = p.inventory.items[slot];
+        p.inventory.items[slot] = after != null && after.size <= 0 ? null : ItemStack.copyOf(after);
+        // as the official server: the use's changes are the client's own prediction and are not echoed;
+        // only the held stack goes out, when it is not what the client said it held (rule menus.use-echo).
+        // A mod's item predicts nothing on a network client (its use runs only in single player), so
+        // what its use changed goes out (rule menus.mod-use-echo)
+        p.quantityOnly = held == null || !SideSplit.modClass(held.getItem().getClass());
+        try {
+            p.menu.updateListeners();
+        } finally {
+            p.quantityOnly = false;
+        }
+        ItemStack now = p.inventory.items[slot];
+        if (!ItemStack.matches(now, predicted)) {
+            g.send(GuestMenus.slotPacket(p.menu.networkId, heldSlot(p, slot), now));
+        }
+    }
+
+    /** The menu slot that shows the inventory's held slot: its stack's, else the player menu's hotbar slot. */
+    private static int heldSlot(GuestPlayer p, int slot) {
+        ItemStack held = p.inventory.items[slot];
+        for (Object o : p.menu.slots) {
+            net.minecraft.inventory.slot.InventorySlot s = (net.minecraft.inventory.slot.InventorySlot) o;
+            if (held != null && s.getItem() == held) {
+                return s.index;
+            }
+        }
+        return 36 + slot;
+    }
+
+    static void interact(Guest g, int targetId, int action) {
+        GuestPlayer p = g.player;
+        Entity target = g.realm().entities.byId(targetId);
+        // as the official server: the target must be in the player's sight, then within 6 blocks (rule players.use-entity)
+        if (target == null || target == p || !p.canSee(target) || p.squaredDistanceTo(target) >= 36.0) {
+            return;
+        }
+        SurvivalInteractionManager manager = manager(g);
+        if (action == 1) { // with pvp off the target refuses the damage, not the attack (rule players.pvp)
+            g.host.as(p, () -> manager.attackEntity(p, target));
+        } else {
+            g.lastUse = Use.entity(targetId);
+            g.host.as(p, () -> manager.interactEntity(p, target));
+            g.lastUse = Use.NONE;
+        }
+    }
+
+    static void sign(Guest g, int x, int y, int z, String[] lines) {
+        World world = g.player.world;
+        BlockEntity be = world.getBlockEntity(x, y, z);
+        if (!(be instanceof SignBlockEntity) || !reach(g.player, x + 0.5, y + 0.5, z + 0.5) || lines.length != 4) {
+            return;
+        }
+        for (String line : lines) {
+            if (line.length() > 15) {
+                return;
+            }
+        }
+        SignBlockEntity sign = (SignBlockEntity) be;
+        if (!Signs.editable(sign)) {
+            g.host.log("Player " + g.name + " just tried to change non-editable sign");
+            return;
+        }
+        System.arraycopy(lines, 0, sign.lines, 0, 4);
+        Signs.lock(sign);
+        sign.markDirty();
+        world.notifyBlockChanged(x, y, z); // its lines go out with the tick's changes (rule block-entities.description)
+    }
+
+    private static SurvivalInteractionManager manager(Guest g) {
+        if (g.manager == null) {
+            g.manager = new SurvivalInteractionManager(g.host.mc);
+        }
+        return g.manager;
+    }
+
+    private static boolean reach(GuestPlayer p, double x, double y, double z) {
+        return distanceSq(p, x, y, z) <= (REACH + 2.0) * (REACH + 2.0);
+    }
+
+    private static double distanceSq(GuestPlayer p, double x, double y, double z) {
+        double dx = p.x - x;
+        double dy = p.y + GuestPlayer.SERVER_EYE_HEIGHT - y;
+        double dz = p.z - z;
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    private static int[] side(int x, int y, int z, int face) {
+        int[][] offsets = {{0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}};
+        int[] o = face >= 0 && face < 6 ? offsets[face] : new int[3];
+        return new int[] {x + o[0], y + o[1], z + o[2]};
+    }
+}

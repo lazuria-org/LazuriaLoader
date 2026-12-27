@@ -4,6 +4,34 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import lazuria.multiplayer.console.LineEditor;
+import lazuria.multiplayer.modcode.ModFaults;
+import lazuria.multiplayer.modcode.ModLocalPlayer;
+import lazuria.multiplayer.modcode.ModMessages;
+import lazuria.multiplayer.modcode.ModPlayerY;
+import lazuria.multiplayer.modcode.NetworkWorldTest;
+import lazuria.multiplayer.modcode.PlayerOwnFiles;
+import lazuria.multiplayer.modcode.PlayerTicks;
+import lazuria.multiplayer.modcode.RandomTickEdge;
+import lazuria.multiplayer.modcode.UnchangedSave;
+import lazuria.multiplayer.rules.ChunkPacing;
+import lazuria.multiplayer.rules.ClickRange;
+import lazuria.multiplayer.rules.DeathFaults;
+import lazuria.multiplayer.rules.KeptBlockEntity;
+import lazuria.multiplayer.rules.ListSnapshot;
+import lazuria.multiplayer.rules.LoginWait;
+import lazuria.multiplayer.rules.LoginWorld;
+import lazuria.multiplayer.rules.MoveChecks;
+import lazuria.multiplayer.rules.MovedFields;
+import lazuria.multiplayer.rules.NameCheck;
+import lazuria.multiplayer.rules.OwnDeath;
+import lazuria.multiplayer.rules.OwnLoads;
+import lazuria.multiplayer.rules.Placement;
+import lazuria.multiplayer.rules.PlayerHealth;
+import lazuria.multiplayer.rules.QuitLine;
+import lazuria.multiplayer.rules.SendQueues;
+import lazuria.multiplayer.rules.SpawnProtection;
+import lazuria.multiplayer.rules.TimeSync;
 
 /** The host's chunk pacing, placement confirmation and console line editing, without a game. */
 public final class HostTests {
@@ -616,7 +644,7 @@ public final class HostTests {
             boolean asks = false;
             for (org.objectweb.asm.tree.AbstractInsnNode i : m.instructions.toArray()) {
                 asks |= i instanceof org.objectweb.asm.tree.MethodInsnNode
-                        && ((org.objectweb.asm.tree.MethodInsnNode) i).owner.equals("lazuria/multiplayer/ModLocalPlayer");
+                        && ((org.objectweb.asm.tree.MethodInsnNode) i).owner.equals("lazuria/multiplayer/modcode/ModLocalPlayer");
             }
             check(asks == m.name.equals("near"), m.name + ": only an instance method asks, asks=" + asks);
         }

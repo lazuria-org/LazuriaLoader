@@ -5,6 +5,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import lazuria.core.net.SideFrame;
+import lazuria.multiplayer.rules.FieldValues;
 
 /**
  * The host side channel's messages, as bytes: the one writer and reader of every kind, so the host,

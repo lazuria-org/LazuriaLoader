@@ -64,7 +64,7 @@ public final class Launch {
             Thread.currentThread().setContextClassLoader(loader);
             // the first game class boots the loader core, which puts the host classes on the class path
             Class.forName("net.minecraft.client.Minecraft", false, loader);
-            loader.loadClass("lazuria.multiplayer.game.DedicatedHost").getMethod("main", String[].class)
+            loader.loadClass("lazuria.multiplayer.game.server.DedicatedHost").getMethod("main", String[].class)
                     .invoke(null, (Object) game);
         } catch (InvocationTargetException error) {
             throw error.getCause();

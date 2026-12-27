@@ -1,0 +1,168 @@
+package lazuria.multiplayer.game.wire;
+
+import java.io.DataInputStream;
+import java.io.IOException;
+import lazuria.core.Hooks;
+import lazuria.multiplayer.HostWire;
+import lazuria.multiplayer.game.guest.Guest;
+import lazuria.multiplayer.game.joined.GuestSync;
+import lazuria.multiplayer.game.server.Host;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.network.Connection;
+import net.minecraft.network.packet.Packet;
+
+/**
+ * 1.2.5 mods' custom payloads on the host side channel (HOST_CONTRACT.md, "Custom payloads"). Beta has no
+ * packet 250, so a payload rides in the side channel's payload message, both ways. It exists only when the
+ * resolver's agreement names a 1.2.5 mod set, which a guest shares with its host or leaves
+ * ({@code ids.same-plan}): without 1.2.5 mods nothing here fires and no payload is written, and one that
+ * arrives anyway ends the connection. What the mods do with a payload is the 1.2.5 bridge's: this class only
+ * carries it and tells the bridge through the hook sites below.
+ */
+public final class Payloads {
+    /** A payload arrived: the connection, the guest's player on the host (null on a guest), channel, data. */
+    static final String RECEIVED = "hosting.payload";
+    /** A block entity whose save data went to guests; a listener's result is its {channel, data}, or null. */
+    static final String DESCRIPTION = "hosting.description";
+    /** A connection joined: the connection and the guest's player on the host (null on a guest). */
+    static final String CONNECTED = "hosting.connected";
+    /** A connection left: the connection, the guest's player on the host (null on a guest), the reason. */
+    static final String DISCONNECTED = "hosting.disconnected";
+    private static final boolean ON = System.getProperty(lazuria.launch.Resolve.AGREEMENT, "")
+            .contains(lazuria.launch.Resolve.MODS_125);
+    private static Connection joined;
+    private static final java.util.Set<String> FIRST = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    private Payloads() {
+    }
+
+    /** Whether the plan carries 1.2.5 mods, so the channel exists. */
+    static boolean on() {
+        return ON;
+    }
+
+    /**
+     * A guest's payload, on the host, run as that guest's action (the client's player is the guest's, as for
+     * its clicks); a handler that throws fails only that payload ({@code ModFaults}).
+     */
+    public static void fromGuest(Guest g, DataInputStream in) throws IOException {
+        HostWire.Payload payload = read(in);
+        if (g.player == null || g.loggedOut) {
+            return;
+        }
+        first("from guests", payload.channel, g.host::log);
+        String key = "payload handlers of channel " + payload.channel;
+        g.host.faults.call(key, "the " + key, g.host.ticks, () -> {
+            g.host.as(g.player, () -> Hooks.fire(RECEIVED, g.connection, g.player, payload.channel, payload.data));
+            return Boolean.TRUE;
+        });
+    }
+
+    /** The host's payload, on a guest. */
+    public static void fromHost(DataInputStream in) throws IOException {
+        HostWire.Payload payload = read(in);
+        first("from the host", payload.channel, Payloads::guestLog);
+        if (joined != null) {
+            Hooks.fire(RECEIVED, joined, null, payload.channel, payload.data);
+        }
+    }
+
+    private static HostWire.Payload read(DataInputStream in) throws IOException {
+        if (!ON) {
+            throw new IOException("a custom payload on a connection without 1.2.5 mods");
+        }
+        return new HostWire.Payload(in);
+    }
+
+    /** A 1.2.5 mod's payload from a guest's client to its host; false when this client is in no host's world. */
+    public static boolean send(String channel, byte[] data) {
+        if (!ON || joined == null || !GuestSync.joined()) {
+            return false;
+        }
+        first("to the host", channel, Payloads::guestLog);
+        GuestSync.minecraft.getNetworkHandler().sendPacket(packet(channel, data, false));
+        return true;
+    }
+
+    /**
+     * The 1.2.5 description of a block entity whose save data a guest gets (Forge's
+     * {@code getDescriptionPacket}), in the same delayed queue right behind it; null without one. Mod code
+     * the host calls where single player would not, so it runs through the host's {@link
+     * lazuria.multiplayer.modcode.ModFaults}: one that throws leaves that description out.
+     */
+    public static Packet description(Host host, BlockEntity be) {
+        if (!ON) {
+            return null;
+        }
+        String key = "description of " + be.getClass().getName() + " at " + be.x + " " + be.y + " " + be.z;
+        Object found = host.faults.call(key, "the " + key, host.ticks, () -> Hooks.fire(DESCRIPTION, be).result());
+        if (!(found instanceof Object[])) {
+            return null;
+        }
+        Object[] described = (Object[]) found;
+        first("to guests", (String) described[0], host::log);
+        return packet((String) described[0], (byte[]) described[1], true);
+    }
+
+    private static Packet packet(String channel, byte[] data, boolean delayed) {
+        SyncPacket packet = SyncPacket.payload(channel, data);
+        packet.shouldDelay = delayed;
+        return packet;
+    }
+
+    /** Logs the first payload of each way and channel: a run shows which channels carried data. */
+    private static void first(String way, String channel, java.util.function.Consumer<String> log) {
+        if (FIRST.add(way + " " + channel)) {
+            log.accept("custom payloads " + way + " on channel " + channel);
+        }
+    }
+
+    /** A guest logged in, on the host. */
+    public static void joined(Guest g) {
+        if (ON) {
+            Hooks.fire(CONNECTED, g.connection, g.player);
+        }
+    }
+
+    /** A guest left, on the host. */
+    public static void left(Guest g, String reason) {
+        if (ON) {
+            Hooks.fire(DISCONNECTED, g.connection, g.player, reason);
+        }
+    }
+
+    /** This client joined a host with the same tables and plan. */
+    public static void joined(net.minecraft.client.network.handler.ClientNetworkHandler handler) {
+        if (ON) {
+            joined = connection(handler);
+            Hooks.fire(CONNECTED, joined, null);
+        }
+    }
+
+    private static void guestLog(String line) {
+        GuestSync.settings.diagnostics.log(lazuria.api.Severity.INFO, line);
+    }
+
+    /** Each tick of a joined client: once it left its host's world, the bridge hears of it. */
+    public static void stillJoined(boolean still) {
+        if (ON && !still && joined != null) {
+            Hooks.fire(DISCONNECTED, joined, null, "disconnect.quitting");
+            joined = null;
+        }
+    }
+
+    /** The client's connection, which its network handler keeps private. */
+    private static Connection connection(Object handler) {
+        for (java.lang.reflect.Field field : handler.getClass().getDeclaredFields()) {
+            if (field.getType() == Connection.class) {
+                try {
+                    field.setAccessible(true);
+                    return (Connection) field.get(handler);
+                } catch (IllegalAccessException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+        }
+        throw new IllegalStateException("no connection in " + handler.getClass().getName());
+    }
+}
