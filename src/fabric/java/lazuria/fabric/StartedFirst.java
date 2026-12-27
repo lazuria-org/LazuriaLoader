@@ -16,13 +16,12 @@ final class StartedFirst {
     /** Lets a test start the game with no plan. */
     private static final String ALLOW = "lazuria.launch.unplanned";
     private static final String TITLE = "Lazuria Loader needs to start first";
-    private static final String TEXT = "Lazuria Loader needs to start before Fabric Loader, but this game started Fabric"
-            + " Loader first.\n\nLazuria reads your mods and decides how they run together before anything else loads. The"
-            + " order of the files in the mods folder does not change this: the launcher has to start Lazuria itself."
-            + "\n\nThe game was stopped before any world was opened, so your saves are as they were.\n\nTo fix it, do one"
-            + " of these:\n  1. In Prism Launcher or MultiMC, import the Lazuria Loader instance and move your mods to its"
-            + " mods folder.\n  2. In the official launcher or on a server, run the Lazuria Loader installer and start the"
-            + " version it adds.\n  3. If you made the instance yourself, add the lazuria-loader-launch JAR to its"
+    private static final String TEXT = "Lazuria reads your mods and decides how they run together before anything else"
+            + " loads. This game started Fabric Loader before Lazuria Loader, so it was stopped. No world was opened: your"
+            + " saves are as they were.\n\nMoving or renaming files in the mods folder does not change this. The launcher has"
+            + " to start Lazuria itself. Do one of these:\n\n1. Prism Launcher or MultiMC: import the Lazuria Loader"
+            + " instance and move your mods to its mods folder.\n2. Official launcher or server: run the Lazuria Loader"
+            + " installer and start the version it adds.\n3. An instance you made: add the lazuria-loader-launch JAR to its"
             + " libraries and set its main class to lazuria.launch.Launch.";
 
     private StartedFirst() {
@@ -39,8 +38,27 @@ final class StartedFirst {
         }
         System.err.println("lazuria-loader: " + TITLE + "\n\n" + TEXT);
         System.err.flush();
-        FabricGuiEntry.displayError(TITLE, new IllegalStateException(TEXT), false);
+        if (!shown()) {
+            FabricGuiEntry.displayError(TITLE, new IllegalStateException(TEXT), false);
+        }
         System.exit(1);
+    }
+
+    /**
+     * Shows the reason on the loader's screen, with classes read apart from the game's: Mixin holds its lock here, and
+     * the window's thread would wait for it to load them.
+     */
+    private static boolean shown() {
+        java.net.URL own = StartedFirst.class.getProtectionDomain().getCodeSource().getLocation();
+        try (java.net.URLClassLoader apart = new java.net.URLClassLoader(new java.net.URL[] {own},
+                ClassLoader.getSystemClassLoader().getParent())) {
+            Thread.currentThread().setContextClassLoader(apart); // the window's thread takes it over; the game ends here
+            return (Boolean) apart.loadClass("lazuria.launch.GameScreen").getMethod("notice", String.class, String.class)
+                    .invoke(null, TITLE, TEXT);
+        } catch (ReflectiveOperationException | IOException | LinkageError broken) {
+            System.err.println("lazuria-loader: the screen could not be shown: " + broken);
+            return false;
+        }
     }
 
     /** Whether the folder holds an archive that is not the loader's own. */

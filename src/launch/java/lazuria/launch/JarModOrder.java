@@ -58,6 +58,8 @@ final class JarModOrder {
                 + b + "'s copy; " + line(a, b) + " runs " + a + "'s"});
         Map<String, Object> extra = Resolve.object();
         extra.put("claims", subject);
+        extra.put("archives", new ArrayList<Object>(Arrays.asList(a, b)));
+        extra.put("classes", new ArrayList<Object>(types));
         extra.put("fixes", new ArrayList<Object>(Arrays.asList(line(b, a).replace("] ", "]\n"), line(a, b).replace("] ", "]\n"))));
         plan.refusalFields.put(CODE + " " + subject, extra);
     }

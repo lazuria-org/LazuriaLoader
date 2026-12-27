@@ -17,7 +17,8 @@ Lazuria never redistributes Mojang game binaries. You must supply your own offic
    pinned Ornithe Calamus gen2 / Fabric Loader `0.19.3` / ASM `9.10.1` libraries.
 4. Put your mods in the instance's `mods` folder: ModLoader, Forge and other jar-mods too. The loader finds out what
    each one is. Your mods go into this instance: Lazuria has to start before Fabric Loader, and an instance made for
-   Fabric or Babric starts Fabric first.
+   Fabric or Babric starts Fabric first. When two mods cannot both run, the loader asks which one you want before the
+   game starts.
 5. Launch the instance. Notices are included in `NOTICES` and `LICENSE`.
 
 ### A combined mod pack (joining a host)

@@ -28,6 +28,17 @@ produces one plan. It answers eight questions:
 **A launch with one ecosystem gets the identity plan: nothing moves.** A host with
 no mods and a classic pack alone behave exactly as without the resolver.
 
+## The choices screen
+
+Some choices are the player's: which copy of a mod runs, which of two jar-mods has a class. `Answers` asks them before
+any game class loads, on a screen drawn with the dirt, the letters and the buttons of the player's own game JAR
+(`GameScreen`, `GameLook`). One question has the screen to itself; more are a list that scrolls, with the answers side by
+side in each row, and the game starts once each row has one. The answers go to `lazuria.toml` and the plan is made again,
+since an answer can raise another question.
+
+**Nothing is asked where no one can answer**: on a server, a dedicated host or a machine with no screen, and with
+`-Dlazuria.launch.ask=off`. There, and when the player closes the screen, the refusal stops the launch as before.
+
 ## Rule authority
 
 When two owners both answer a rule, one answer wins per block. Today the

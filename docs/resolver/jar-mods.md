@@ -35,8 +35,8 @@ settles each pair, and the report says how (`conflict mods.jar-mod-order`):
 | B holds what A added, and more | the classes, members, texts and numbers A's copy names and the game's does not are all in B's copy, with others |
 | B was made with A there | B's copy names a class that only A brings |
 
-4. **Else it is a question.** The launch is refused, and the refusal names both archives, the classes they want and the
-   line for each answer. An archive named a patch, a fix or a compatibility file that the clues would put under the
+4. **Else it is a question**, asked on [the choices screen](README.md#the-choices-screen). Where no one sees a screen
+   the launch is refused, and the refusal names both archives, the classes they want and the line for each answer. An archive named a patch, a fix or a compatibility file that the clues would put under the
    other is a question too.
 
 **A wrong guess is worse than a question**: a copy left out breaks its mod with no word of why. A pack of 177 jar-mods

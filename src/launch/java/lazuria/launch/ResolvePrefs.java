@@ -60,7 +60,7 @@ final class ResolvePrefs {
         return out;
     }
 
-    private static List<String> items(String value) {
+    static List<String> items(String value) {
         List<String> out = new ArrayList<>();
         for (String item : value.replaceAll("^\\[|\\]$", "").split(",")) {
             if (!item.trim().isEmpty()) {

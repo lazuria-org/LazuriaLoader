@@ -113,7 +113,7 @@ final class JarModFinder {
     }
 
     /** The JAR the game's main class comes from. */
-    private static File gameJar() {
+    static File gameJar() {
         String named = System.getProperty(GAME);
         if (named != null) {
             return new File(named);
