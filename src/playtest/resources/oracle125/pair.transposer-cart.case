@@ -1,4 +1,4 @@
-about a transposer puts a chest's cobblestone into Railcraft's chest cart on the rail ahead of it, and another takes it out of the cart to a chest
+about a transposer puts a chest's cobblestone into Railcraft's chest cart on the rail ahead of it, and one across the rail cannot take it out again
 mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip mod_ironchests-client-3.8.0.40.zip Railcraft_Client_5.4.7b.zip
 biome Forest
 ticks 250

@@ -1,0 +1,24 @@
+about BuildCraft's wooden pipes on redstone engines take a furnace's coal from below and its cobblestone from above
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip
+biome Forest
+ticks 1200
+sample 20
+box -1 0 -1 4 3 3
+@0 set 2 1 0 61 0
+@0 set 2 0 2 54 0
+@0 set 2 2 2 54 0
+@0 set 2 1 1 1 0
+@0 set 1 1 0 1 0
+@0 set 2 1 2 1 0
+@1 put 2 1 0 0 4*9
+@1 put 2 1 0 1 263*5
+@2 tp 1.5 0 -3.5 0 20
+@14 use 2 -1 0 1 4306
+@15 use 2 -1 1 1 4308
+@16 use 1 -1 0 1 161:0
+@17 set 0 0 0 76 5
+@400 use 2 1 1 1 4308
+@402 sneakuse 2 2 1 2 4306
+@404 use 1 1 0 1 161:0
+@406 set 0 1 0 1 0
+@407 set 0 2 0 76 5
