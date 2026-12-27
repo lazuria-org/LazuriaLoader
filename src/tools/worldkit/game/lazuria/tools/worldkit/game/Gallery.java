@@ -133,6 +133,19 @@ final class Gallery {
             backgroundHeight = mc.height / scale(mc);
         }
 
+        /** An icon that throws is named and left empty from the next frame on: the page shows the others. */
+        @Override
+        public void render(int mouseX, int mouseY, float tickDelta) {
+            try {
+                super.render(mouseX, mouseY, tickDelta);
+            } catch (RuntimeException | LinkageError error) {
+                Icons shown = (Icons) menu;
+                System.out.println("[worldkit] gallery: icon " + shown.asked.getItem() + " threw " + error + " at "
+                        + error.getStackTrace()[0]);
+                shown.asked.setItem(null);
+            }
+        }
+
         @Override
         public void renderMenuBackground(float tickDelta) {
             fill(0, 0, width, height, 0xFF9A9A9A);
@@ -140,11 +153,20 @@ final class Gallery {
     }
 
     private static final class Icons extends InventoryMenu {
+        /** The slot drawn last, which a throwing icon is in. */
+        private InventorySlot asked;
+
         Icons(List<int[]> icons, int columns) {
             SimpleInventory shown = new SimpleInventory("Gallery", icons.size());
             for (int i = 0; i < icons.size(); i++) {
                 shown.setItem(i, new ItemStack(icons.get(i)[0], 1, icons.get(i)[1]));
-                addSlot(new InventorySlot(shown, i, 5 + i % columns * 18, 5 + i / columns * 18));
+                addSlot(new InventorySlot(shown, i, 5 + i % columns * 18, 5 + i / columns * 18) {
+                    @Override
+                    public ItemStack getItem() {
+                        asked = this;
+                        return super.getItem();
+                    }
+                });
             }
         }
 
