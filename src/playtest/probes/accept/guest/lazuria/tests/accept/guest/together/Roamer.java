@@ -14,6 +14,8 @@ final class Roamer {
         void run();
     }
 
+    /** The ticks a guest falls after a teleport, at most. */
+    private static final int LANDS = 14;
     final Mate mate;
     /** The client's process is gone: the others play on. */
     boolean lost;
@@ -242,6 +244,7 @@ final class Roamer {
         InventoryMenu menu = mate.player().menu;
         String name = menu.getClass().getName();
         boolean lent = name.contains("ContainerTransmutation"); // what lies in it lies nowhere else until it closes
+        boolean hidden = name.contains("ContainerEngine"); // a combustion engine holds a bucket and says it holds nothing
         Map<String, Long> opened = lent ? totals() : null;
         int[] shown = {menu.slots.size()};
         guarded("slots", () -> shown[0] = mate.act("slots").split(" ").length);
@@ -266,7 +269,7 @@ final class Roamer {
             int kind = random.nextInt(10);
             String what = kind == 0 ? "button " + random.nextInt(8) : "click " + (kind == 1 ? -999 : slot) + " "
                     + random.nextInt(2) + " " + (kind > 6);
-            if (lent) {
+            if (lent || hidden) {
                 say(what, () -> mate.act(what));
             } else if (!what.startsWith("click -999") || !name.contains("EnderStorage")) { // thrown, it leaves that count
                 counted(what, name);
@@ -276,7 +279,7 @@ final class Roamer {
             String cursor = HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem()));
             say("close", () -> mate.act("close"));
             compared(opened, "visit", name, cursor);
-        } else if (name.contains("EnderStorage")) {
+        } else if (hidden || name.contains("EnderStorage")) {
             say("close", () -> mate.act("close"));
         } else {
             counted("close", name);
@@ -325,12 +328,20 @@ final class Roamer {
         if (dug == 0) {
             say("digs " + at(b), () -> { // a client reaches four blocks: the host takes no dig from farther
                 game.teleport(b[0] + 0.5, b[1] + 1, b[2] + 0.5, 0.0F, 90.0F);
-                mate.act("aim " + (b[0] + 0.5) + " " + b[1] + " " + (b[2] + 0.5)); // its next move: on which ground it stands
                 game.hold(new int[] {278, 0, 1});
+            });
+        }
+        if (dug < LANDS) { // in the air each side takes a dig to last another time
+            dug++;
+            return;
+        }
+        if (dug == LANDS) {
+            guarded("starts digging", () -> {
+                mate.act("aim " + (b[0] + 0.5) + " " + b[1] + " " + (b[2] + 0.5)); // its next move: on which ground it stands
                 mate.act("startmining " + b[0] + " " + b[1] + " " + b[2] + " 1");
             });
         }
-        if (dug++ > 80 || b[1] < FreePlay.Y || play.world.block(b[0], b[1], b[2]) == 0) {
+        if (dug++ > 80 + LANDS || b[1] < FreePlay.Y || play.world.block(b[0], b[1], b[2]) == 0) {
             digging = null;
             guarded("stops digging", () -> mate.act("stopmining"));
             return;
