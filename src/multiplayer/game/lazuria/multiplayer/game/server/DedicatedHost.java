@@ -114,7 +114,7 @@ public final class DedicatedHost extends Minecraft {
             OUT.println("[host] world time " + world.getTime() + ", " + world.entities.size() + " entities, "
                     + world.players.size() + " players");
         }
-        if (world == null && ++titleTicks == 20) {
+        if (world == null && begun() && ++titleTicks == 20) {
             OUT.println("[host] opening world " + worldName);
             OUT.println("Preparing start region for level 0");
             interactionManager = new SurvivalInteractionManager(this);
@@ -126,6 +126,14 @@ public final class DedicatedHost extends Minecraft {
             }
             giveBackId(player);
         }
+    }
+
+    /**
+     * Whether a world may open: with 1.2.5 mods beside a mod that ticks the game while it starts, only once the start
+     * has ended and their blocks are there (rule {@code start.before-title}).
+     */
+    private static boolean begun() {
+        return HostBridge.begun || System.getProperty("lazuria.start.before-title") == null;
     }
 
     /**

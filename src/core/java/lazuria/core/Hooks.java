@@ -23,6 +23,14 @@ public final class Hooks {
         return require().fire(id, args);
     }
 
+    /**
+     * Ends the game's start before the site at its return does: a title screen may run the whole game inside the start
+     * ({@code start.before-title}). The site then fires nothing.
+     */
+    public static void start(Object game) {
+        require().start(game);
+    }
+
     /** Whether a core booted in this class loader. */
     public static boolean booted() {
         return core != null;

@@ -69,6 +69,11 @@ public final class GamePatches {
         patch(context, "forge-menu-sites", menus.targets(), menus);
         RandomTickSites randomTicks = new RandomTickSites(m);
         patch(context, "era125-random-ticks", randomTicks.targets(), randomTicks);
+        if (!System.getProperty("lazuria.launch.names", "").contains("StationAPI")) { // the launch's reason for its names
+            System.setProperty(StartSite.PROPERTY, "on");
+            StartSite start = new StartSite(m);
+            patch(context, "start-before-title", start.targets(), start);
+        }
         ItemProbeSites probes = new ItemProbeSites(m);
         patch(context, "era125-item-probes", probes.targets(), probes);
     }

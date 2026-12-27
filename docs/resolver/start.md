@@ -30,6 +30,10 @@ is made again after it: ModLoader's proxy, or a mod's over it. OverrideAPI's
 gives a screen the buttons of other mods (`ModLoaderEarly`, rule
 `start.mods-renderer`).
 
+Without StationAPI the same screen kept the 1.2.5 mods waiting: they start at the end of the game's start, which came
+after a world was open. **The 1.2.5 mods start before the title screen** (`StartSite`, rule `start.before-title`), and a
+dedicated host opens its world only after that, so the world is made with their blocks.
+
 ## Java version
 
 Some StationAPI mods are built for Java 21 (Accessory API, RetroAuth, the Good

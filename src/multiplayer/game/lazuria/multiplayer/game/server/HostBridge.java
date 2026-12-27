@@ -36,9 +36,12 @@ public final class HostBridge implements HostHooks {
     static boolean passChat;
     private static boolean displayTicks;
     private static long ticks;
+    /** Whether the game's start has ended. */
+    static boolean begun;
 
     @Override
     public void started(AdapterContext context, Object minecraft) {
+        begun = true;
         settings = new HostSettings(context.environment(), context.diagnostics());
         SyncPacket.register(settings, context);
         ChatCommands.start(context);

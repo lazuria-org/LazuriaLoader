@@ -50,6 +50,7 @@ public final class LoaderCore {
     private final SiteInjector injector;
     private static final String BLOCK_ID = "registry.block-id";
     private boolean lifecycleFired;
+    private boolean startedEarly;
     private BlockIds blockIds;
 
     private LoaderCore(Host host) throws IOException {
@@ -178,11 +179,22 @@ public final class LoaderCore {
         }
     }
 
+    /** Fires the init site's event ahead of the site, once ({@link Hooks#start}). */
+    void start(Object game) {
+        if (!startedEarly) {
+            fire(injector.initSite(), game);
+            startedEarly = true;
+        }
+    }
+
     /**
      * Fires an event. The first firing of the side's init site first fires the lifecycle events,
      * with the site's arguments.
      */
     public Event fire(String id, Object... args) {
+        if (startedEarly && id.equals(injector.initSite())) {
+            return bus.fire("core.started-early", args); // its listeners heard of it before the title screen
+        }
         if (!lifecycleFired && id.equals(injector.initSite())) {
             lifecycleFired = true;
             for (String phase : new String[] {Lifecycle.PRE_INIT, Lifecycle.INIT, Lifecycle.POST_INIT,
