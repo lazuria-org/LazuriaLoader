@@ -72,6 +72,7 @@ public final class Callbacks {
         clock(game, ((TickTimer) Access.minecraft_timer(game)).partialTick);
         if (game.world != null) {
             lazuria.mods.bridge125.api.era.Players.finishUses();
+            BetaContent.takeAway(game.world);
             FMLCommonHandler.instance().gameTick(false, game.screen, game.world);
             Keys.tick();
         }

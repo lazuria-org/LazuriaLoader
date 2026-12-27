@@ -459,8 +459,12 @@ the running game instead, because they depend on a value: a configured block id 
     pumpkin, vines and all others to air.
   - Gifts: IC2's scrap boxes give a bone for rotten flesh and cooked porkchop for steak and chicken; its gold crop gives an
     ingot one time in nine for a nugget; its melons and nether wart are not bred, and a pumpkin is the pumpkin's seed.
-    Thaumcraft's zombies drop feathers. Equivalent Exchange gives 1.2.5's items no worth, its collectors turn alchemical
+    Thaumcraft's zombies drop feathers; a research asks for and is led to by what stands for the item, a bone for rotten
+    flesh and a bookshelf for an enchanting table among them. Equivalent Exchange gives 1.2.5's items no worth, its collectors turn alchemical
     coal into glowstone at once, and its philosopher's essence makes Beta's mobs (`BetaStandIns`).
+  - Nothing shows or gives one: How Many Items does not list them, the console's `give` answers that there is no such
+    item, and one a player carries all the same is taken away with a line in the log (`KeptOut`).
+    `-Dlazuria.bridge125.beta-audit=on` lists what the mods' own tables still name.
   - Wood, saplings, leaves, sandstone, slabs and planks of a kind Beta does not know are kept out too; planks a recipe
     makes of such a kind are Beta's.
 - **Enchantments** a mod puts on a stack are kept in its tag (`ench`, as 1.2.5 keeps them) and act through

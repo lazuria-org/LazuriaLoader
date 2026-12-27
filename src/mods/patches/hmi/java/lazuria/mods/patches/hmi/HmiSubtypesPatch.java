@@ -35,7 +35,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * <p>For each of those stacks the mod also walks its whole list of hidden stacks. With three packs that held a guest's
  * first screen for over half a minute, and its host dropped it for its silence. The patch hands each walk only the hidden
  * stacks of the same item and damage ({@code HiddenStacks}), in their order: the mod's own comparison still decides,
- * and could match no other. Alone the mod is unchanged.
+ * and could match no other. What the loader keeps out of the game ({@code KeptOut}: blocks and items of 1.2.5's own
+ * that Beta does not have) is not listed at all. Alone the mod is unchanged.
  */
 public final class HmiSubtypesPatch implements Adapter {
     private static final String UTILS = "hmi/Utils";
@@ -108,6 +109,12 @@ public final class HmiSubtypesPatch implements Adapter {
             bound.add(new JumpInsnNode(Opcodes.IF_ICMPGT, nextItem));
             method.instructions.insert(inner, bound);
             narrowHiddenWalks(method);
+            for (AbstractInsnNode insn : method.instructions.toArray()) {
+                if (insn.getOpcode() == Opcodes.ARETURN) {
+                    method.instructions.insertBefore(insn, new MethodInsnNode(Opcodes.INVOKESTATIC, HIDDEN_STACKS, "listed",
+                            "(Ljava/util/ArrayList;)Ljava/util/ArrayList;", false));
+                }
+            }
             ClassWriter writer = new ClassWriter(0);
             node.accept(writer);
             return writer.toByteArray();

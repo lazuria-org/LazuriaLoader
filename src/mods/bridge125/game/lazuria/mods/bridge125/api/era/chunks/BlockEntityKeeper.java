@@ -26,7 +26,7 @@ public final class BlockEntityKeeper {
      * only when something looked at the place, and a machine set by another block stood idle until then.
      */
     public static void added(Block block, World world, int x, int y, int z, String owner, String name) {
-        BetaContent.stood(world, x, y, z, block.id);
+        BetaContent.stood(world, x, y, z);
         if (world.isMultiplayer || !ends(block, world, x, y, z, owner, name) || world.getBlock(x, y, z) != block.id
                 || holds(world, x, y, z) || waiting(world, x, y, z)) {
             return;

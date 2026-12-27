@@ -71,7 +71,14 @@ public final class BetaContent {
         }
         crops();
         worth();
+        research();
+        lazuria.core.KeptOut.set(found);
         ModLoader.getLogger().info("1.2.5 bridge: " + out + " machine recipes that name 1.2.5's own items are out");
+    }
+
+    /** Whether the number is of one of 1.2.5's own. */
+    static boolean owns(int number) {
+        return own != null && own.contains(number);
     }
 
     /** Whether the stack is one of 1.2.5's own, or a kind of a block that Beta does not know (jungle wood). */
@@ -89,9 +96,13 @@ public final class BetaContent {
         return Integer.MAX_VALUE;
     }
 
-    /** A block was set in the world: one of 1.2.5's own gives way to Beta's, or to air. */
-    public static void stood(World world, int x, int y, int z, int id) {
-        if (own == null || !own.contains(id) || world.getBlock(x, y, z) != id) {
+    /**
+     * A block was set in the world: one of 1.2.5's own gives way to Beta's, or to air. The block that stands there is
+     * asked, not the one that was told: stairs tell the block they are made of.
+     */
+    public static void stood(World world, int x, int y, int z) {
+        int id = own == null ? 0 : world.getBlock(x, y, z);
+        if (id == 0 || !lazuria.core.KeptOut.contains(id)) {
             return;
         }
         String name = String.valueOf(net.minecraft.block.Block.BY_ID[id].getTranslationKey()); // a portal has none
@@ -104,6 +115,28 @@ public final class BetaContent {
             beta = 86; // a pumpkin
         }
         world.setBlock(x, y, z, beta);
+    }
+
+    /**
+     * Each second, where the world's authority is: what a player carries of 1.2.5's own is taken away. Nothing gives
+     * one, so this finds none; a way not known here would show in the log, and gain the player nothing.
+     */
+    static void takeAway(World world) {
+        if (own == null || world.isMultiplayer || world.getTime() % 20 != 0) {
+            return;
+        }
+        for (Object o : world.players) {
+            net.minecraft.entity.mob.player.PlayerEntity player = (net.minecraft.entity.mob.player.PlayerEntity) o;
+            for (ItemStack[] part : new ItemStack[][] {player.inventory.items, player.inventory.armor}) {
+                for (int i = 0; i < part.length; i++) {
+                    if (part[i] != null && own.contains(part[i].id)) {
+                        ModLoader.getLogger().warning("1.2.5 bridge: " + player.name + " carried " + part[i].getTranslationKey()
+                                + ", which is not of Beta: taken away. Please report what gave it");
+                        part[i] = null;
+                    }
+                }
+            }
+        }
     }
 
     /** What an IC2 crop gives ({@code BetaStandIns}): nine nuggets are an ingot, so one time in nine it gives that. */
@@ -142,6 +175,50 @@ public final class BetaContent {
         if (pumpkin != null) {
             seeds.put(new ItemStack(86, 1, 0), pumpkin);
         }
+    }
+
+    /**
+     * Thaumcraft makes a recipe when its research is done, out of what the research holds: its ingredients are Beta's from
+     * the start. An item that is studied leads to researches of its own; those of 1.2.5's items are led to by what
+     * stands for them, so that each can still be found.
+     */
+    @SuppressWarnings("unchecked")
+    private static void research() {
+        Class<?> api = type("thaumcraft.api.ThaumCraftApi");
+        if (api == null) {
+            return;
+        }
+        for (String table : new String[] {"researchProjects", "researchProjectAddons"}) {
+            for (Object project : (List<?>) read(api, table, null)) {
+                for (Object part : (List<?>) project) {
+                    if (part instanceof Object[]) {
+                        BetaIngredients.standIn(part, own);
+                    }
+                }
+            }
+        }
+        Map<Object, Object> studied = (Map<Object, Object>) read(api, "researchItems", null);
+        for (Object key : studied.keySet().toArray()) {
+            int id = (Integer) ((List<?>) key).get(0);
+            if (!own.contains(id)) {
+                continue;
+            }
+            List<?> leads = (List<?>) studied.remove(key);
+            Object beta = BetaIngredients.standIn(new ItemStack(id, 1, 0), own);
+            if (beta == null) {
+                continue;
+            }
+            List<?> to = Arrays.asList(((ItemStack) beta).id, ((ItemStack) beta).getMetadata());
+            List<?> known = (List<?>) studied.get(to);
+            int[] all = java.util.stream.IntStream.concat(ints(leads), known == null ? java.util.stream.IntStream.empty()
+                    : ints(known)).distinct().toArray();
+            List<?> of = known == null ? leads : known;
+            studied.put(to, Arrays.asList(of.get(0), of.get(1), all));
+        }
+    }
+
+    private static java.util.stream.IntStream ints(List<?> studied) {
+        return studied.get(2) == null ? java.util.stream.IntStream.empty() : Arrays.stream((int[]) studied.get(2));
     }
 
     /** Equivalent Exchange turns anything into what has a worth: 1.2.5's own items have none. */
@@ -215,7 +292,7 @@ public final class BetaContent {
         return null;
     }
 
-    private static Object read(Class<?> type, String name, Object of) {
+    static Object read(Class<?> type, String name, Object of) {
         try {
             Field field = type.getDeclaredField(name);
             field.setAccessible(true);

@@ -199,6 +199,10 @@ public final class Bridge125Adapter implements Adapter {
         context.events().on("world.saved", 0, e -> events.call("worldSaved", e.arg(0)));
         context.events().on("world.chunk-loaded", 0, e -> events.call("chunkLoaded", e.arg(0)));
         java.util.Set<String> names = new java.util.HashSet<>(together.keySet());
+        if (context.environment().property("bridge125.beta-audit", "off").equals("on")) {
+            context.events().on(Lifecycle.POST_INIT, 200, e -> new GameCall(context,
+                    "lazuria.mods.bridge125.api.BetaAudit").call("audit", (Object) new ArrayList<>(names)));
+        }
         context.events().on("hosting.era-class", 0, e -> e.result(names.contains(((String) e.arg(0)).replace('.', '/'))));
         // a Lazuria host's custom payloads and connections (api/Channels, host-contract.md "Custom payloads")
         GameCall channels = new GameCall(context, "lazuria.mods.bridge125.api.Channels");

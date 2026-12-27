@@ -38,6 +38,12 @@ public final class HiddenStacks {
         return same == null ? NONE : same;
     }
 
+    /** The item list without what is kept out of the game. */
+    public static ArrayList<Object> listed(ArrayList<Object> all) {
+        all.removeIf(stack -> lazuria.core.KeptOut.contains((Integer) Access.stack_id(stack)));
+        return all;
+    }
+
     private static long kind(Object stack) {
         return ((Integer) Access.stack_id(stack)).longValue() << 32 | (Integer) Access.stack_metadata(stack) & 0xFFFFFFFFL;
     }

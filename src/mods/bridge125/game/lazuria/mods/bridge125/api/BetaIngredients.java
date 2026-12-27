@@ -26,7 +26,7 @@ public final class BetaIngredients {
         {"tile.stonebricksmooth", 1, 48}, {"tile.stonebricksmooth", null, 24}, {"tile.netherBrick", null, 45},
         {"tile.redstoneLight", null, 89}, {"item.magmaCream", null, 341}, {"item.speckledMelon", null, 322},
         {"item.spiderEye", null, 287}, {"item.fermentedSpiderEye", null, 287}, {"tile.vine", null, 18},
-        {"tile.waterlily", null, 81},
+        {"tile.waterlily", null, 81}, {"item.rottenFlesh", null, 352}, {"tile.enchantmentTable", null, 47},
     };
     /**
      * What works on plants of 1.2.5 alone, though it is made of Beta's things: Forestry's mushroom farm and its harvester
@@ -41,19 +41,7 @@ public final class BetaIngredients {
 
     /** Once every mod has added its recipes: those of one table, with the numbers of 1.2.5's own items. */
     static void swap(List<?> table, java.util.Set<Integer> own, String of) {
-        Map<Integer, Object[][]> swaps = new HashMap<>();
-        for (Object[] swap : SWAPS) {
-            int id = Vanilla.number((String) swap[0]);
-            if (id > 0) {
-                Object[][] old = swaps.getOrDefault(id, new Object[0][]);
-                Object[][] all = java.util.Arrays.copyOf(old, old.length + 1);
-                all[old.length] = swap;
-                swaps.put(id, all);
-            }
-        }
-        for (int id : own) {
-            swaps.putIfAbsent(id, new Object[0][]);
-        }
+        Map<Integer, Object[][]> swaps = swaps(own);
         int swapped = 0;
         int removed = 0;
         for (Iterator<?> recipes = table.iterator(); recipes.hasNext();) {
@@ -73,6 +61,48 @@ public final class BetaIngredients {
         }
         ModLoader.getLogger().info("1.2.5 bridge: " + of + ": " + swapped + " recipes take Beta's ingredients, " + removed
                 + " that make or need 1.2.5's own items are out");
+    }
+
+    /** What stands for each of 1.2.5's own numbers. */
+    private static Map<Integer, Object[][]> swaps(java.util.Set<Integer> own) {
+        Map<Integer, Object[][]> swaps = new HashMap<>();
+        for (Object[] swap : SWAPS) {
+            int id = Vanilla.number((String) swap[0]);
+            if (id > 0) {
+                Object[][] old = swaps.getOrDefault(id, new Object[0][]);
+                Object[][] all = java.util.Arrays.copyOf(old, old.length + 1);
+                all[old.length] = swap;
+                swaps.put(id, all);
+            }
+        }
+        for (int id : own) {
+            swaps.putIfAbsent(id, new Object[0][]);
+        }
+        return swaps;
+    }
+
+    /**
+     * What stands for a stack, an item or a block of 1.2.5's own, in a table of a mod's that is no recipe yet; the same
+     * when it is none, null when nothing stands for it. Arrays within are changed in place.
+     */
+    static Object standIn(Object asked, java.util.Set<Integer> own) {
+        Map<Integer, Object[][]> swaps = swaps(own);
+        if (asked instanceof Object[]) {
+            Object[] all = (Object[]) asked;
+            for (int i = 0; i < all.length; i++) {
+                Object other = standIn(all[i], own);
+                all[i] = other == null ? all[i] : other;
+            }
+        } else if (asked instanceof ItemStack && own.contains(((ItemStack) asked).id)) {
+            return beta((ItemStack) asked, swaps.get(((ItemStack) asked).id));
+        } else if (asked instanceof net.minecraft.item.Item && own.contains(((net.minecraft.item.Item) asked).id)) {
+            ItemStack beta = beta(new ItemStack((net.minecraft.item.Item) asked), swaps.get(((net.minecraft.item.Item) asked).id));
+            return beta == null ? null : beta.getItem();
+        } else if (asked instanceof net.minecraft.block.Block && own.contains(((net.minecraft.block.Block) asked).id)) {
+            ItemStack beta = beta(new ItemStack((net.minecraft.block.Block) asked), swaps.get(((net.minecraft.block.Block) asked).id));
+            return beta == null ? null : beta.getItem();
+        }
+        return asked;
     }
 
     /** 1 when an ingredient was swapped, 0 when none was, -1 when one has nothing in its place. */
