@@ -7,7 +7,7 @@ You need a [Worldline](https://github.com/lucasrgt/worldline3) checkout with its
 Java 8.
 
 ```sh
-export WORLDLINE=~/Projects/worldline3 WORLDLINE2=... WORLDLINE2_EVIDENCE=... CAPSULE_C=...
+export WORLDLINE=~/Projects/worldline3 WL_GAME=... WL_ARCHIVE=... CAPSULE_C=...
 export JAVA_HOME=/path/to/jdk-21 GAME_JDK=/path/to/jdk-8
 ./lazuria check
 ./lazuria compare client basics      # one case
