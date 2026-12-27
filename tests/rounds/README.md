@@ -4,12 +4,12 @@ A round is one session of playing or testing the loader: a pack on a host with g
 oracle cases, a lockstep run. Each round has one record here, `<date>-<name>.toml`, so that two
 rounds can be compared and a fix whose only guard is a live round names something a reader can open.
 
-```text
-cargo xtask round new combo-city-r5
+```sh
+./lazuria round combo-city-r5
 ```
 
 writes `tests/rounds/<today>-combo-city-r5.toml` with the date, the current commit and whether the
-tree was clean. Fill in the rest before you commit; the gate stage `loader round records` fails on a
+tree was clean. Fill in the rest before you commit; `./lazuria rules` refuses a
 record with an empty or malformed field.
 
 | Field | What it holds |

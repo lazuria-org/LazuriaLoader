@@ -1,0 +1,19 @@
+[round]
+id = "@ID@"
+date = "@DAY@"
+commit = "@COMMIT@"
+tree = "@TREE@"
+# The pack, by name. Never a path: packs stay in local/.
+pack = ""
+# The resolver plan's fingerprint (resolver-launch.txt), or "" for none.
+plan = ""
+logs = "local/rounds/@ID@"
+
+# One line per tool that ran: what it reported.
+[verdicts]
+
+# One of these for each defect, with a rule of docs/reference/host-contract.md or twin:<scene>, open or closed.
+# [[defect]]
+# rule = "dig.harvest-echo"
+# state = "open"
+# note = "a dig finished on air echoed air"

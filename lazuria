@@ -1,3 +1,35 @@
 #!/bin/sh
-# lazuria fetch|check: downloads the pinned libraries, or builds and tests the loader into target/loader/dist.
-cd "$(dirname "$0")" && exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" build/Build.java "$@"
+# lazuria fetch          downloads the pinned libraries
+# lazuria check          builds the loader into target/loader/dist and tests it
+# lazuria rules [FILE]   checks the structure, or a commit with its message FILE (docs/reference/rules.md)
+# lazuria judge          tests the rules themselves
+# lazuria hooks          runs the rules before each commit
+# lazuria round NAME     starts the record of a round of playing (tests/rounds)
+set -e
+cd "$(dirname "$0")"
+rules() {
+  [ target/rules -nt capsules/rules/rules.c ] || {
+    mkdir -p target
+    ${CC:-cc} -std=c11 -O2 -Wall -Wextra -o target/rules capsules/rules/rules.c
+  }
+}
+case $1 in
+  fetch | check) exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" build/Build.java "$1" ;;
+  rules)
+    rules
+    if [ -n "$2" ]; then exec target/rules commit . "$2"; else exec target/rules tree .; fi ;;
+  judge)
+    rules
+    capsules/rules/judge.sh target/rules target > target/judge.txt
+    ! grep '^x' target/judge.txt && echo "$(grep -c '^+' target/judge.txt) hold" ;;
+  hooks) git config core.hooksPath .githooks ;;
+  round)
+    case $2 in '' | *[!a-z0-9-]*) echo "a name of small letters, digits and -" >&2; exit 2 ;; esac
+    day=$(date -u +%F) tree=clean
+    [ -z "$(git status --porcelain)" ] || tree=dirty
+    file=tests/rounds/$day-$2.toml
+    [ ! -e "$file" ] || { echo "$file is there already" >&2; exit 2; }
+    sed -e "s/@ID@/$day-$2/; s/@DAY@/$day/; s/@COMMIT@/$(git rev-parse HEAD)/; s/@TREE@/$tree/" tests/rounds/template.txt > "$file"
+    echo "$file" ;;
+  *) sed -n 's/^# \(lazuria .*\)/\1/p' "$0" >&2; exit 2 ;;
+esac
