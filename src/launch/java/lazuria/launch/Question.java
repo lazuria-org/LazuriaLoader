@@ -31,6 +31,8 @@ final class Question {
     /** What becomes of the one not picked. */
     final String other;
     final List<Answer> answers = new ArrayList<>();
+    /** Shown on a page of its own ({@link GamePage}), not as a row of the list. */
+    boolean whole;
 
     private Question(String title, String text, String other) {
         this.title = title;
@@ -45,7 +47,17 @@ final class Question {
 
     static List<Question> of(Resolve plan) {
         List<Question> out = new ArrayList<>();
+        OldWorld old = OldWorld.of(plan);
+        if (old != null) {
+            Question world = new Question(old.title, old.text, old.needing);
+            world.answers.add(new Answer(old.button, "", "", old.lines, null));
+            world.whole = true;
+            out.add(world);
+        }
         for (String[] refusal : plan.refusals) {
+            if (old != null && old.told.contains(refusal)) {
+                continue;
+            }
             Map<String, Object> extra = plan.refusalFields.getOrDefault(refusal[0] + " " + refusal[1], Resolve.object());
             List<?> fixes = list(extra.get("fixes"));
             if (refusal[0].startsWith("mods.") && !fixes.isEmpty()) {

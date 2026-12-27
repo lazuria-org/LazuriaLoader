@@ -158,6 +158,13 @@ fix mods.same-mod-world ic2: [mods.prefer] ic2 = "classic"
 1 unresolved
 ```
 
+Those lines are in `resolver-report.txt`. The game says it once for all the mods, with one button that keeps the copies
+the world was made with; a host prints the same words and the lines for `lazuria.toml`, and stops:
+
+```text
+This world was made with the Beta versions of: BuildCraft, IC2. Their 1.2.5 versions cannot read what is built in it. Keep the Beta versions for this world, or go back and choose another world or pack. To keep them, lazuria.toml: [mods.prefer] buildcraft = "classic" ic2 = "classic"
+```
+
 Use the `fix` line, remove the `[mods.prefer]` line and let the world settle it, or move the world out of `saves/`
 to start a new one.
 

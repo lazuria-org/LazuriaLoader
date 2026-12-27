@@ -37,6 +37,11 @@ for each answer with the mod's picture, its name and one line that tells it from
 rows and the buttons keep to one column. The list scrolls, and the game starts once each row has its answer. The answers go to `lazuria.toml` and the plan is made again,
 since an answer can raise another question.
 
+A world made with other copies of its mods than `[mods.prefer]` names is one question on a page of its own (`OldWorld`,
+`GamePage`): the mods by name, what their other versions cannot do, and one button that keeps every copy the world was
+made with. The plan's refusals, one for each mod and archive with its evidence, stay in `resolver-report.txt`. Where no
+one can answer, the same words stop the launch, once.
+
 **Nothing is asked where no one can answer**: on a server, a dedicated host or a machine with no screen, and with
 `-Dlazuria.launch.ask=off`. There, and when the player closes the screen, the refusal stops the launch as before.
 

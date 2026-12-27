@@ -29,15 +29,34 @@ class GamePage {
     void draw(Graphics2D on, GameLook look, int width, int height, Point mouse) {
         look.dirt(on, new Rectangle(0, 0, width, height), 64);
         int column = Math.min(width - 40, 340);
+        int left = (width - column) / 2;
+        int foot = height - 28 - 24 * text.answers.size();
+        List<String> title = look.font.wrap(text.title, column);
         List<String> lines = look.font.wrap(text.text, column);
-        int y = Math.max(10, (height - 54 - lines.size() * GameFont.LINE) / 2);
-        look.center(on, text.title, width / 2, y, GameLook.WHITE);
-        for (String line : lines) {
-            look.font.draw(on, line, (width - column) / 2, y + 20, GameLook.GREY);
+        List<String> other = text.other.isEmpty() ? new ArrayList<>() : look.font.wrap(text.other, column);
+        int rows = title.size() + 1 + lines.size() + (other.isEmpty() ? 0 : 1 + other.size());
+        int y = Math.max(10, (foot - 6 - rows * GameFont.LINE) / 2);
+        for (String line : title) {
+            look.center(on, line, width / 2, y, GameLook.WHITE);
             y += GameFont.LINE;
         }
-        button(on, look, new Rectangle((width - column) / 2, height - 28, column, 20), "Quit", mouse, GameLook.State.IDLE,
+        y = write(on, look, lines, left, y + GameFont.LINE, GameLook.GREY);
+        write(on, look, other, left, y + GameFont.LINE, GameLook.DARK);
+        for (Question.Answer answer : text.answers) {
+            button(on, look, new Rectangle(left, foot, column, 20), answer.name, mouse, GameLook.State.IDLE,
+                    () -> done.accept(java.util.Collections.singletonList(answer)));
+            foot += 24;
+        }
+        button(on, look, new Rectangle(left, height - 28, column, 20), "Quit", mouse, GameLook.State.IDLE,
                 () -> done.accept(null));
+    }
+
+    private static int write(Graphics2D on, GameLook look, List<String> lines, int left, int y, int colour) {
+        for (String line : lines) {
+            look.font.draw(on, line, left, y, colour);
+            y += GameFont.LINE;
+        }
+        return y;
     }
 
     /** Draws a button and notes what a click on it does; one that is off does nothing. */

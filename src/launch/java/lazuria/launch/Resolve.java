@@ -250,7 +250,13 @@ public final class Resolve {
 
     /** Stops the launch on a refused id or copy of a mod, naming each, before any game class. */
     public void refuseIds() {
-        ResolveCollisions.refuse(refusals);
+        OldWorld old = OldWorld.of(this);
+        List<String[]> others = new ArrayList<>(refusals);
+        if (old != null) {
+            others.removeAll(old.told);
+            others.add(0, new String[] {"mods.same-mod-world", "saves", old.message()});
+        }
+        ResolveCollisions.refuse(others);
     }
 
     /** Writes the JSON plan and the human report into the game folder; returns the fingerprint. */

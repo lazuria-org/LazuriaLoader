@@ -41,6 +41,56 @@ public final class QuestionTests {
         check(settled.refusals.isEmpty() && settled.copies().toString().equals("{ic2=classic}"), settled.copies().toString());
     }
 
+    /** A world made with other copies: one page in plain words, whose one button keeps all of them. */
+    public static void testAWorldOfOtherCopiesIsOneQuestion() throws Exception {
+        Path game = Files.createTempDirectory("question");
+        Files.createDirectories(game.resolve("mods"));
+        for (String mod : new String[] {"IC2", "BuildCraftCore"}) {
+            zip(game.resolve("mods/" + mod + ".zip"), "mod_" + mod + ".class", "");
+            zip(game.resolve("mods/" + mod + "-125.zip"), "mod_" + mod + ".class", "getVersion load");
+        }
+        Files.createDirectories(game.resolve("config"));
+        Files.write(game.resolve("config/IDResolverknownIDs.properties"), ("ItemID.ic2.ItemIC2|mod_IC2|30000=30000\n"
+                + "ItemID.buildcraft.Gear|mod_BuildCraftCore|4056=4056\n").getBytes(StandardCharsets.ISO_8859_1));
+        Files.createDirectories(game.resolve("saves/world/players"));
+        gzip(game.resolve("saves/world/level.dat"), "\u0001\u0000\u0004Size\u0001");
+        gzip(game.resolve("saves/world/players/a.dat"), "\u0002\u0000\u0002id" + (char) (30000 >> 8) + (char) (30000 & 255)
+                + "\u0002\u0000\u0002id" + (char) (4056 >> 8) + (char) (4056 & 255));
+        Answers.keep(game.resolve("lazuria.toml"), "[mods.prefer]\nic2 = \"1.2.5\"\nbuildcraft = \"1.2.5\"");
+        Resolve plan = Resolve.plan(game, false);
+        List<Question> asked = Question.of(plan);
+        check(plan.refusals.size() == 2 && asked.size() == 1 && asked.get(0).whole, plan.refusals.size() + " refusals, "
+                + asked.size() + " questions");
+        check(asked.get(0).title.equals("This world was made with the Beta versions of: BuildCraft, IC2"), asked.get(0).title);
+        String words = asked.get(0).title + asked.get(0).text + asked.get(0).other;
+        check(asked.get(0).text.startsWith("Their 1.2.5 versions cannot read") && !words.matches("(?s).*(claimed|\\.zip|saves/).*"),
+                words);
+        String said = "";
+        try {
+            plan.refuseIds();
+        } catch (IllegalStateException refused) {
+            said = refused.getMessage();
+        }
+        check(said.contains(asked.get(0).title) && said.contains(asked.get(0).text) && !said.contains("claimed"), said);
+        List<List<Question.Answer>> given = new ArrayList<>();
+        GameLook look = new GameLook(textures(game.resolve("game.jar")), game);
+        GamePage page = new GamePage(asked.get(0), given::add);
+        page.paint(new BufferedImage(427, 240, BufferedImage.TYPE_INT_RGB).createGraphics(), look, 427, 240, new Point(-1, -1));
+        page.press(new Point(213, 198));
+        page.press(new Point(213, 222));
+        check(given.size() == 2 && given.get(1) == null, "one button keeps, one quits: " + given.size());
+        Answers.keep(game.resolve("lazuria.toml"), given.get(0).get(0).line);
+        plan = Resolve.plan(game, false);
+        check(plan.refusals.isEmpty() && plan.copies().toString().equals("{buildcraft=classic, ic2=classic}"),
+                plan.copies().toString());
+    }
+
+    private static void gzip(Path file, String nbt) throws IOException {
+        try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file))) {
+            out.write(nbt.getBytes(StandardCharsets.ISO_8859_1));
+        }
+    }
+
     /** Many questions are a list: the game starts once each has its answer, and a row out of sight takes no click. */
     public static void testManyQuestionsAreOneList() throws Exception {
         GameLook look = new GameLook(textures(Files.createTempDirectory("question").resolve("game.jar")), null);

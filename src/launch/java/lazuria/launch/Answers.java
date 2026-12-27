@@ -42,8 +42,15 @@ final class Answers {
         return plan;
     }
 
-    /** Writes a line, given under its table's name, and leaves the rest of the file as it is. */
+    /** Writes a line, or several, given under their table's name, and leaves the rest of the file as it is. */
     static void keep(Path file, String answer) throws IOException {
+        String[] rows = answer.split("\n");
+        if (rows.length > 2) {
+            for (int i = 1; i < rows.length; i++) {
+                keep(file, rows[0] + "\n" + rows[i]);
+            }
+            return;
+        }
         String table = answer.substring(0, answer.indexOf('\n'));
         String line = answer.substring(answer.indexOf('\n') + 1);
         String text = Files.isRegularFile(file) ? new String(Files.readAllBytes(file), StandardCharsets.UTF_8) : "";

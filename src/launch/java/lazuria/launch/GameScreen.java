@@ -134,6 +134,9 @@ public final class GameScreen extends JComponent {
 
     /** Shows the questions and waits for the answers; null when the player closed the game. */
     List<Question.Answer> ask(List<Question> questions) {
+        if (questions.get(0).whole) { // alone: its answer can settle others
+            return waitFor(done -> new GamePage(questions.get(0), done));
+        }
         return waitFor(done -> new QuestionList(questions, java.awt.Desktop.isDesktopSupported() ? this::openMods : null, done));
     }
 
