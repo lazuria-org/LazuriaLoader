@@ -65,8 +65,16 @@ fix mods.same-mod-unsettled ic2: [mods.prefer] ic2 = "1.2.5"
 fix mods.same-mod-unsettled ic2: [mods.prefer] ic2 = "classic"
 ```
 
-A world holds a copy's content when (`ResolveWorlds`, `ResolveHeld`, each match
-named):
+A world says it itself: each time one is opened, alone or by a host, the loader
+writes `data/lazuria-copies.txt` in its folder, a line `<mod> <ecosystem>` for
+the copy of each shared mod that runs (`WorldCopies`). A world with that file is
+judged by it alone: it agrees with the choice, or the launch is refused naming
+the file; its blocks, items and names count for nothing. A file that is broken,
+or names a mod or an ecosystem not known here, counts as none, and the log says
+so. A launch with no shared mod takes the file away.
+
+A world without it (saved before, or by the pack without this loader) holds a
+copy's content when (`ResolveWorlds`, `ResolveHeld`, each match named):
 
 | Evidence | Read from | Example |
 | --- | --- | --- |
@@ -84,6 +92,11 @@ stops midway leaves the last whole record to the next.
 A live classic world, with the StationAPI and the 1.2.5 copies of twelve of
 its mods added, settles all twelve to the classic copy by itself (Mineshaft, which
 saves only game blocks, by the loader's report).
+
+A number that another classic mod claims too is no evidence either: of several that
+ask for one, ID Resolver gives it to any of them. The Aether's quicksoil glass
+stands on the number Advanced Machines' config asks for, and a world with some of
+it was refused as an old IC2 world.
 
 Each blocked copy is a conflict of the plan, with both archives named:
 

@@ -135,7 +135,7 @@ public final class Build {
                 dep("feather").toString(), "--from", "named", "--to", "intermediary", "--in", mlJar.toString(),
                 "--out", ml.toString(), "--cp", named.get("server").toString());
         // the host adapter and the per-mod patches that run at its guests' ticks (lazuria.mods.patches.<mod>.*Patch)
-        Path hostSpi = compile("host-adapter", cp(asm, spi, core, hooks), "src/multiplayer/java:src/mods/patches");
+        Path hostSpi = compile("host-adapter", cp(asm, spi, launch, core, hooks), "src/multiplayer/java:src/mods/patches");
         Map<String, byte[]> hostGame = gameHalf("host-game", "src/multiplayer/game", tools, cp(asm, spi, launch,
                 core, hooks, wideIds, hostSpi, named.get("client")), named.get("client"));
         Path worldKit = compile("worldkit", cp(asm, spi), "src/tools/worldkit/java");

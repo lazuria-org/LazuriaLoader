@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import lazuria.launch.worlds.WorldCopies;
 
 /**
  * Which copy of a mod each world under {@code saves/} holds content of (docs/resolver/same-mod.md, "The same mod"),
@@ -38,6 +39,8 @@ final class ResolveWorlds {
         if (groups.isEmpty() || !Files.isDirectory(saves)) {
             return out;
         }
+        Set<String> known = new TreeSet<>(groups.keySet());
+        mods.files.forEach(file -> known.addAll(ResolveMods.names(file)));
         Map<String, String> recorded = recorded125(gameDir, groups);
         Map<String, String> claimed = claimedClassic(gameDir, mods, groups);
         List<ResolveSettle.Launch> launches = ResolveSettle.launches(gameDir);
@@ -50,6 +53,17 @@ final class ResolveWorlds {
                     continue;
                 }
                 Map<String, Map<String, TreeSet<String>>> found = new TreeMap<>();
+                String name = gameDir.relativize(world).toString().replace('\\', '/');
+                Map<String, String> says = WorldCopies.of(world, known);
+                if (says != null) { // the world says it itself: nothing in its content counts
+                    says.forEach((mod, family) -> {
+                        if (groups.containsKey(mod)) {
+                            add(found, mod, family, WorldCopies.FILE);
+                            out.put(name, found);
+                        }
+                    });
+                    continue;
+                }
                 ResolveHeld held = ResolveHeld.read(world);
                 ResolveSpelled spelled = new ResolveSpelled(gameDir, held.ids);
                 numbers(held, recorded, found, "1.2.5 record");
@@ -72,7 +86,7 @@ final class ResolveWorlds {
                             + last.when + " that ran this copy (" + ResolveSettle.LAUNCHES + ")"));
                 }
                 if (!found.isEmpty()) {
-                    out.put(gameDir.relativize(world).toString().replace('\\', '/'), found);
+                    out.put(name, found);
                 }
             }
         }
@@ -184,7 +198,11 @@ final class ResolveWorlds {
         return out;
     }
 
-    /** {@code <kind> <number>} to {@code <mod> classic} of each number a classic copy's mod class or config claims. */
+    /**
+     * {@code <kind> <number>} to {@code <mod> classic} of each number a classic copy's mod class or config claims, and
+     * no other mod: of several that ask for one number, ID Resolver gives it to any (the Aether's glass on the number
+     * Advanced Machines asks for), so a block of that number is no evidence of whose it is.
+     */
     private static Map<String, String> claimedClassic(Path gameDir, ResolveMods mods,
             Map<String, List<ResolveModFiles>> groups) throws IOException {
         Map<String, String> names = new TreeMap<>();
@@ -200,16 +218,25 @@ final class ResolveWorlds {
         Map<String, List<String>> classic = new TreeMap<>();
         mods.files.stream().filter(f -> f.ecosystem.equals("classic"))
                 .forEach(f -> classic.computeIfAbsent("classic", k -> new ArrayList<>()).add(f.archive));
+        Set<String> others = new java.util.HashSet<>();
         for (ResolveClaims.Claim c : ResolveClaims.read(gameDir, idResolver, classic).claims) {
             if (c.source.equals(ResolveClaims.ASKED_SOURCE)) { // a number only reserved is no copy's content
                 continue;
             }
             String mod = owner(c.owner, names);
             String key = c.kind + " " + c.number;
-            if (mod != null && !given.containsKey(key) && !ResolveCollisions.game(key)) {
-                out.put(key, mod + " classic");
+            if (mod == null) {
+                if (!c.owner.startsWith("era125/") && !c.owner.equals(ResolveClaims.RECORD_SOURCE)) {
+                    others.add(key);
+                }
+            } else if (!given.containsKey(key) && !ResolveCollisions.game(key)) {
+                String before = out.put(key, mod + " classic");
+                if (before != null && !before.equals(mod + " classic")) {
+                    others.add(key);
+                }
             }
         }
+        out.keySet().removeAll(others);
         return out;
     }
 

@@ -94,6 +94,25 @@ public final class SameModWorldTests {
         }
     }
 
+    /** A number another classic mod asks for too is no copy's evidence: ID Resolver gave it to one of them. */
+    public static void testANumberSeveralModsAskForIsNoEvidence() throws Exception {
+        Path game = pack();
+        Files.createDirectories(game.resolve("config"));
+        Path known = game.resolve("config/IDResolverknownIDs.properties");
+        Files.write(known, "ItemID.ic2.ItemIC2|mod_IC2|30000=30000\n".getBytes(StandardCharsets.ISO_8859_1));
+        Path world = Files.createDirectories(game.resolve("saves/world"));
+        level(world, "\u0001\u0000\u0004Size\u0001".getBytes(StandardCharsets.ISO_8859_1));
+        Files.createDirectories(world.resolve("players"));
+        gzip(world.resolve("players/a.dat"), ("\u0002\u0000\u0002id" + (char) (30000 >> 8) + (char) (30000 & 255))
+                .getBytes(StandardCharsets.ISO_8859_1));
+        prefer(game, "ic2 = \"1.2.5\"");
+        check(Resolve.plan(game, false).report("f").contains("refused mods.same-mod-world ic2"), "asked for by ic2 alone");
+        Files.write(known, ("ItemID.ic2.ItemIC2|mod_IC2|30000=30000\nItemID.Glass|mod_Aether|29000=30000\n")
+                .getBytes(StandardCharsets.ISO_8859_1));
+        String report = Resolve.plan(game, false).report("f");
+        check(!report.contains("refused mods.same-mod-world"), report);
+    }
+
     /**
      * An id that a copy spells only as a name, or that another archive spells too, is no evidence of that copy: a
      * combined pack's world holds ids of many mods (MineColony's {@code Builder}, which StationAPI copies name as
@@ -184,7 +203,7 @@ public final class SameModWorldTests {
     }
 
     /** A class file holding one string literal. */
-    private static byte[] classWith(String text) throws IOException {
+    static byte[] classWith(String text) throws IOException {
         return pool(text, true);
     }
 
@@ -208,11 +227,11 @@ public final class SameModWorldTests {
         return bytes.toByteArray();
     }
 
-    private static void level(Path world, byte[] nbt) throws IOException {
+    static void level(Path world, byte[] nbt) throws IOException {
         gzip(world.resolve("level.dat"), nbt);
     }
 
-    private static void gzip(Path file, byte[] nbt) throws IOException {
+    static void gzip(Path file, byte[] nbt) throws IOException {
         try (OutputStream out = new GZIPOutputStream(Files.newOutputStream(file))) {
             out.write(nbt);
         }

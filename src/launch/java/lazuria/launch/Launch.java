@@ -96,6 +96,7 @@ public final class Launch {
             plan.claimed.forEach((kind, ranges) -> System.setProperty(ResolveReserved.CLAIMED + kind, ranges));
         }
         ResolveSettle.record(gameDir, plan.copies());
+        lazuria.launch.worlds.WorldCopies.carry(plan.copies());
         PreDiscovery.run(gameDir, server);
         NameMode.Choice choice = NameMode.choose(gameDir, server);
         String namespace = choice.namespace(server);

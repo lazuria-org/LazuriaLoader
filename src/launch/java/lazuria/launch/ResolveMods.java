@@ -185,7 +185,7 @@ public final class ResolveMods {
     }
 
     /** An archive's names: each of its keys' alias, else the key without {@code mod_}, lower case, letters only. */
-    private static List<String> names(ResolveModFiles file) {
+    static List<String> names(ResolveModFiles file) {
         List<String> out = new ArrayList<>();
         for (String type : file.modClasses) {
             out.add(ALIASES.getOrDefault(type, plain(type.substring(4), file)));
