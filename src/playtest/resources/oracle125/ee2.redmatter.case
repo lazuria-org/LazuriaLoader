@@ -1,0 +1,31 @@
+about EE2's red matter and dark matter arms: a dark matter sword and a red matter katar with charge strike sheep around the player, a hammer breaks a wall and dark matter armor takes a fall
+mods EE2ClientV1.4.6.7.jar
+ticks 190
+sample 10
+player
+box -4 -1 -4 5 3 6
+tolerate ^E (Sheep|Item)# # a sheep has 8 health in 1.2.5 and 10 in Beta, and Beta's player on the ground hits one harder; its wool falls by chance
+@0 difficulty 1
+@0 set -1 0 5 1 0
+@0 set 0 0 5 1 0
+@0 set 1 0 5 1 0
+@0 set -1 1 5 1 0
+@0 set 0 1 5 1 0
+@0 set 1 1 5 1 0
+@2 tp 0.5 0 0.5 0 0
+@4 give 5 348*64
+@6 hold 27555
+@10 press 47
+@20 release 47
+@40 use 0 1 5 2
+@84 spawn Sheep 2.5 0 0.5
+@86 hold 27546
+@90 attack 2.5 0.5 0.5
+@92 hold 27573
+@94 attack 2.5 0.5 0.5
+@100 give 36 27552
+@100 give 37 27551
+@100 give 38 27549
+@100 give 39 27550
+@110 heal 20
+@112 tp 0.5 12 0.5 0 0

@@ -1,0 +1,52 @@
+about an EE2 workshop played for ten minutes: three collectors feed a relay and a condenser that makes glowstone dust, a klein star charges in the relay, the player takes what the condenser made to feed a dark matter pickaxe, digs a patch with it, turns the ground with the philosopher's stone and stores the rest in an alchemical chest
+mods EE2ClientV1.4.6.7.jar
+ticks 6000
+sample 100
+player
+pad 10
+box -2 -1 -2 7 2 7
+@0 set 0 0 6 1 0
+@0 set 1 0 6 1 0
+@0 set 2 0 6 1 0
+@0 set 0 1 6 1 0
+@0 set 1 1 6 1 0
+@0 set 2 1 6 1 0
+@2 tp 1.5 0 -2.5 0 30
+@4 use 1 -1 0 1 175:5
+@5 use 0 -1 0 1 175:0
+@6 use 1 -1 1 1 175:0
+@7 use 2 -1 0 1 177:1
+@8 use 4 -1 0 1 177:0
+@10 give 9 331
+@11 give 10 27557
+@14 use 2 0 0 1 -
+@18 click 92 0
+@19 click 0 0
+@22 close
+@24 use 1 0 0 1 -
+@28 click 9 0
+@29 click 7 0
+@32 close
+@3000 use 2 0 0 1 -
+@3004 click 1 0
+@3006 click 92 0
+@3010 close
+@3020 use 1 0 0 1 -
+@3024 click 7 0
+@3026 click 9 0
+@3030 close
+@3100 give 1 348*16
+@3102 hold 27543
+@3110 press 47
+@3120 release 47
+@3140 tp 1.5 0 2.5 0 10
+@3150 use 1 1 6 2
+@3300 hold 27526
+@3310 press 47
+@3320 release 47
+@3340 use 4 -1 4 1
+@4000 tp 4.5 0 -2.5 0 30
+@4004 use 4 0 0 1 -
+@4008 click 104 0 1
+@4012 click 105 0 1
+@4020 close
