@@ -1,10 +1,11 @@
 #!/bin/sh
 # lazuria fetch          downloads the pinned libraries
 # lazuria check          builds the loader into target/loader/dist and tests it
+# lazuria playtest       runs the specs in src/playtest/java on the built JARs
 # lazuria rules [FILE]   checks the structure, or a commit with its message FILE (docs/reference/rules.md)
 # lazuria judge          tests the rules themselves
 # lazuria hooks          runs the rules before each commit
-# lazuria round NAME     starts the record of a round of playing (tests/rounds)
+# lazuria round NAME     starts the record of a round of playing (src/playtest/rounds)
 set -e
 cd "$(dirname "$0")"
 rules() {
@@ -15,6 +16,9 @@ rules() {
 }
 case $1 in
   fetch | check) exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" build/Build.java "$1" ;;
+  playtest)
+    command -v "${PLAYTEST:-playtest}" > /dev/null || { echo "set PLAYTEST to the runner, or put playtest on the PATH" >&2; exit 2; }
+    exec "${PLAYTEST:-playtest}" test ;;
   rules)
     rules
     if [ -n "$2" ]; then exec target/rules commit . "$2"; else exec target/rules tree .; fi ;;
@@ -27,9 +31,9 @@ case $1 in
     case $2 in '' | *[!a-z0-9-]*) echo "a name of small letters, digits and -" >&2; exit 2 ;; esac
     day=$(date -u +%F) tree=clean
     [ -z "$(git status --porcelain)" ] || tree=dirty
-    file=tests/rounds/$day-$2.toml
+    file=src/playtest/rounds/$day-$2.toml
     [ ! -e "$file" ] || { echo "$file is there already" >&2; exit 2; }
-    sed -e "s/@ID@/$day-$2/; s/@DAY@/$day/; s/@COMMIT@/$(git rev-parse HEAD)/; s/@TREE@/$tree/" tests/rounds/template.txt > "$file"
+    sed -e "s/@ID@/$day-$2/; s/@DAY@/$day/; s/@COMMIT@/$(git rev-parse HEAD)/; s/@TREE@/$tree/" src/playtest/rounds/template.txt > "$file"
     echo "$file" ;;
   *) sed -n 's/^# \(lazuria .*\)/\1/p' "$0" >&2; exit 2 ;;
 esac

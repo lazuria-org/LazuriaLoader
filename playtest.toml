@@ -1,0 +1,9 @@
+# The specs in src/playtest/java read the packaged JARs: run ./lazuria check first.
+game = "b1.7.3"
+classpath = ["target/loader/dist/lazuria-loader-launch-0.1.0.jar"]
+
+[runtime]
+enabled = false
+
+[report]
+reporters = ["default", "json", "junit"]

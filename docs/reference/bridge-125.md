@@ -535,57 +535,57 @@ acceptance runs them in a live headless client:
 
 ```text
 java build/Build.java check
-java tests/accept/MixedHostAcceptance.java bridge125-solo                 # the fixture mod plays a world
-java tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods>    # the game stops with the findings
-java tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> plays place=54:0 use=item.woodIronUpgrade
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo                 # the fixture mod plays a world
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods>    # the game stops with the findings
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> plays place=54:0 use=item.woodIronUpgrade
 #   the mods load; a chest is set beside the player and right-clicked with Iron Chests' upgrade
-java tests/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> plays place=54:0 use=item.woodIronUpgrade,hand,mine:item.pickaxeIron
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <1.2.5 mods> plays place=54:0 use=item.woodIronUpgrade,hand,mine:item.pickaxeIron
 #   then clicked with an empty hand, and mined with an iron pickaxe: the run reports the ticks and the drops
-java tests/accept/MixedHostAcceptance.java bridge125-solo <EnderStorage and CodeChickenCore> plays place=241:0 use=mine:item.pickaxeDiamond ticks=800
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <EnderStorage and CodeChickenCore> plays place=241:0 use=mine:item.pickaxeDiamond ticks=800
 #   ticks=<n> plays longer, for a block that takes long to mine (an ender chest mines like obsidian)
-java tests/accept/MixedHostAcceptance.java bridge125-host <Iron Chests, EnderStorage and CodeChickenCore>
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-host <Iron Chests, EnderStorage and CodeChickenCore>
 #   a host and one guest: the guest places an iron chest and opens it from the host's container, puts
 #   cobblestone in, places an ender chest, dyes its frequency and opens it; custom payloads cross on the
 #   IronChest and EnderStorage channels, and the guest's view matches the host's
-java tests/accept/MixedHostAcceptance.java bridge125-host <BuildCraft and RedPower> scene=machines
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-host <BuildCraft and RedPower> scene=machines
 #   the guest places BuildCraft's Automatic Crafting Table and opens it from the host's container, then
 #   places and right-clicks a RedPower lamp; the host keeps both, and the guest's view matches the host's
-java tests/accept/MixedHostAcceptance.java bridge125-solo <IC2> plays place=246:0 beside=250:3 fill=1:263:8 use=hand
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <IC2> plays place=246:0 beside=250:3 fill=1:263:8 use=hand
 #   an IC2 generator with coal in its fuel slot and a macerator east of it; the generator's menu opens, and the
 #   run prints both block entities' save data: the generator burns, the macerator holds its energy
-java tests/accept/MixedHostAcceptance.java bridge125-host <IC2> scene=power
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-host <IC2> scene=power
 #   the guest places a generator and a BatBox, opens the generator from the host's container and puts coal
 #   in; the host's BatBox stores the generator's energy. IC2 sends its machines' facing and activity only,
 #   so the guest's block entities are compared by where they stand
-java tests/accept/MixedHostAcceptance.java bridge125-solo <EE2> plays place=175:0 use=hand ticks=400
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <EE2> plays place=175:0 use=hand ticks=400
 #   an EE2 energy collector opens its menu and gathers sunlight; place=179:0 opens the transmutation tablet
-java tests/accept/MixedHostAcceptance.java bridge125-host <EE2> scene=exchange
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-host <EE2> scene=exchange
 #   the guest places a collector and a transmutation tablet and opens both from the host's containers; the
 #   host's collector gathers sunlight
-java tests/accept/MixedHostAcceptance.java bridge125-solo <Forestry> plays place=205:0 use=,,,hand,mine:item.pickaxeIron
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <Forestry> plays place=205:0 use=,,,hand,mine:item.pickaxeIron
 #   a Forestry fermenter (machine block 205 in Forestry's base.conf, metadata 0) opens its menu once it ticked,
 #   and mines back into itself
-java tests/accept/MixedHostAcceptance.java bridge125-solo <RedPower Core, World, Wiring and Machine> plays place=150:0 use=hand,mine:item.pickaxeIron
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <RedPower Core, World, Wiring and Machine> plays place=150:0 use=hand,mine:item.pickaxeIron
 #   a RedPower deployer opens its menu and mines back into itself
-java tests/accept/MixedHostAcceptance.java bridge125-solo <Railcraft> plays place=1:0 beside=1:0 use=205#12,205#12@1:0:0,328@0:1:0,push@0:1:0
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <Railcraft> plays place=1:0 beside=1:0 use=205#12,205#12@1:0:0,328@0:1:0,push@0:1:0
 #   Railcraft's track is laid on the placed block and east of it, its cart set on the track and pushed east
-java tests/accept/MixedHostAcceptance.java bridge125-host <Railcraft> scene=rails
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-host <Railcraft> scene=rails
 #   a host and one guest: the guest lays a rail and a boarding track, places a cart and walks into it, and opens
 #   an item loader from the host's container; the host saves the track and the cart
-java tests/accept/MixedHostAcceptance.java bridge125-solo <Thaumcraft> plays place=241:0 use=hand
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <Thaumcraft> plays place=241:0 use=hand
 #   Thaumcraft makes a world (its monoliths and trees among it), and its condenser opens its menu and saves
-java tests/accept/MixedHostAcceptance.java bridge125-host <Forestry> scene=forestry
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-host <Forestry> scene=forestry
 #   the guest places a fermenter, opens it from the host's container and shift-clicks wheat in; scene=deployer
 #   (RedPower Core, World, Wiring and Machine) does so with a deployer and cobblestone, scene=condenser
 #   (Thaumcraft) opens a condenser, scene=buffer (Immibis Core and Tube Stuff) puts cobblestone in a buffer
-java tests/accept/MixedHostAcceptance.java bridge125-solo <Dragon Mounts> plays place=122:0 away=6 clear=3 use=hand ticks=400
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <Dragon Mounts> plays place=122:0 away=6 clear=3 use=hand ticks=400
 #   the dragon egg is set six blocks east in an emptied box and right-clicked: it hatches, and the run reports
 #   the dragon (GUEST mob) and draws it once through Beta's entity renderer (GUEST drew)
-java tests/accept/MixedHostAcceptance.java bridge125-solo <Forestry and Extra Bees> plays place=249:1 use=,,hand ticks=400
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <Forestry and Extra Bees> plays place=249:1 use=,,hand ticks=400
 #   Extra Bees' acclimatiser opens its menu and saves
-java tests/accept/MixedHostAcceptance.java bridge125-solo <Immibis Core and Tube Stuff> plays place=194:1 use=hand ticks=300
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <Immibis Core and Tube Stuff> plays place=194:1 use=hand ticks=300
 #   Tube Stuff's auto crafting table opens its menu and saves; place=194:5 does so with a retrievulator
-java tests/accept/MixedHostAcceptance.java bridge125-solo <RedPower Core, World, Wiring, Machine and Control> plays place=149:1 use=hand ticks=300
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-solo <RedPower Core, World, Wiring, Machine and Control> plays place=149:1 use=hand ticks=300
 #   RedPower Control's CPU opens its menu and saves; place=149:0 does so with a display
 ```
 
@@ -597,8 +597,8 @@ still on its way to the guest shows as host records that differ, and moves the c
 The oracle plays cases on the original game and on the bridge and compares them tick by tick:
 
 ```text
-java tests/accept/MixedHostAcceptance.java oracle125 tests/oracle125/cases
-#   each case (tests/oracle125/cases/*.case) runs twice on the player's own Minecraft 1.2.5 with ModLoader 1.2.5
+java src/playtest/probes/accept/MixedHostAcceptance.java oracle125 src/playtest/resources/oracle125
+#   each case (src/playtest/resources/oracle125/*.case) runs twice on the player's own Minecraft 1.2.5 with ModLoader 1.2.5
 #   and Forge 3.3.8.152 jar-modded in (pinned in $ORACLE125_HOME/pins.properties, never committed), and on Beta with the
 #   bridge, with the original's configuration and wide block ids; a fact that differs between the original's own two
 #   runs is its chance and is not compared; the verdict of each case goes to $ORACLE125_HOME/ledger; the run ends
@@ -606,7 +606,7 @@ java tests/accept/MixedHostAcceptance.java oracle125 tests/oracle125/cases
 ORACLE125_TAG=combo ORACLE125_BASE=<instance> ORACLE125_TOML='[mods.prefer]\nbuildcraft = "1.2.5"' ... oracle125 <cases>
 #   the same cases with the bridge beside another pack (OracleBase: its game directory, mods, lazuria.toml lines,
 #   libraries and Java), compared with the same original traces; verdicts go to the ledger as <case>@<tag>
-java tests/accept/MixedHostAcceptance.java bridge125-host <BuildCraft and Forestry> scene=chain
+java src/playtest/probes/accept/MixedHostAcceptance.java bridge125-host <BuildCraft and Forestry> scene=chain
 #   a host and one guest: the guest lays a chest of saplings, BuildCraft pipes powered by a redstone engine and a
 #   Forestry fermenter; the host's saved chest and fermenter must hold what the oracle case integ.mp-chain ends with
 #   on the original 1.2.5 game
@@ -621,7 +621,7 @@ for mods that reach 1.2.5-only content, the player's 1.2.5 JAR in `LAZURIA_CLIEN
 | --- | --- |
 | Adapter, name mapping, reference check, member redirects, translation | `src/mods/bridge125/java/` |
 | Relocated `BaseMod`, `ModLoader`, the Forge API, the helpers and the mod starter (built against the game) | `src/mods/bridge125/game/` |
-| Test mod, written in 1.2.5 names against compile-only shapes | `tests/fixtures/mod125/` |
-| Tests (the Forge fixture is written as bytecode) | `tests/unit/lazuria/mods/bridge125/` |
-| Single-player acceptance | `tests/accept/runner/lazuria/tests/accept/Bridge125Solo.java` |
-| Host and guest acceptance | `tests/accept/runner/lazuria/tests/accept/Bridge125Host.java` |
+| Test mod, written in 1.2.5 names against compile-only shapes | `src/playtest/probes/fixtures/mod125/` |
+| Tests (the Forge fixture is written as bytecode) | `src/test/java/lazuria/mods/bridge125/` |
+| Single-player acceptance | `src/playtest/probes/accept/runner/lazuria/tests/accept/Bridge125Solo.java` |
+| Host and guest acceptance | `src/playtest/probes/accept/runner/lazuria/tests/accept/Bridge125Host.java` |

@@ -17,7 +17,7 @@ needs a C compiler and git.
 | One mod's code stays in `src/mods/patches` | the rest works for a mod nobody has seen |
 | Each rule of the [host contract](host-contract.md) is kept in one class, and its test exists | two places drift apart; the map is [host-places.tsv](host-places.tsv) |
 | A link in a document leads somewhere | |
-| A [round record](../../tests/rounds/README.md) says what ran, on what, and what it found | |
+| A [round record](../../src/playtest/rounds/README.md) says what ran, on what, and what it found | |
 
 `src/mods/bridge125/.../api/era` is whole on purpose: each file is named after the one thing it covers.
 

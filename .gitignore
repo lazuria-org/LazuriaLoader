@@ -1,4 +1,5 @@
 /target/
+/build/playtest/
 /local
 /.lazuria/
 **/*.spv

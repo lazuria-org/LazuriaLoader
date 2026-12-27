@@ -298,7 +298,7 @@ Policy, smallest change first:
    game's call is made again for StationAPI's redirect and item hook; the answer is StationAPI's for a
    block a StationAPI mod defines, Forge's for every other block (`StationBlocks`).
 
-Each patch is a `stationapi.compat` finding. The check is `java tests/accept/StationApiAudit.java
+Each patch is a `stationapi.compat` finding. The check is `java src/playtest/probes/accept/StationApiAudit.java
 [JARMODS_DIR | jarmods.list]`: it boots class loading with the mods in `local/stationapi/mods/`, has
 Mixin apply every StationAPI mixin, and lists each injector, accessor, shadow or mixin that fails, with
 Mixin's reason; it exits 1 when any fails. With jar-mods it also runs once without them and compares

@@ -263,9 +263,9 @@ a test finds the number StationAPI gave a block.
 
 ## Mixed-mod acceptance
 
-`java tests/accept/MixedHostAcceptance.java` (after `Build.java check`, about two minutes) runs a
+`java src/playtest/probes/accept/MixedHostAcceptance.java` (after `Build.java check`, about two minutes) runs a
 dedicated host and two windowless guests, each with a Fabric mod, a ModLoader and ModLoaderMP mod and a
-Forge 1.0.7 jar-mod built from the fixtures in `tests/accept`. A guest places the three mods'
+Forge 1.0.7 jar-mod built from the fixtures in `src/playtest/probes/accept`. A guest places the three mods'
 blocks, fills a mod's box through its screen, uses a Forge item and picks a broken block's drop up; the
 second guest joins afterwards, gets that state as chunk data and empties the box. It passes when each
 guest's own trace shows the host's blocks, block entity save data and its own inventory, and the host's
@@ -274,7 +274,7 @@ player's own: `LAZURIA_JAVA8` (a Java 8 home), `LAZURIA_HEADLESS_LWJGL` (a null-
 `LAZURIA_JARMODS` (a folder holding ModLoader B1.7.3, ModLoaderMp 1.7.3 Unofficial v2 and Forge 1.0.7, found
 by SHA-256). Each run is in `target/loader/accept/run`.
 
-`java tests/accept/StationHostAcceptance.java` runs the same scene with StationAPI and Stone Walls in
+`java src/playtest/probes/accept/StationHostAcceptance.java` runs the same scene with StationAPI and Stone Walls in
 place of the Fabric mod, on the host and both guests, in the JVM that runs it (Java 17 or later; the host gets
 1.5 GB, each guest 1 GB). The host writes its id tables (`host.ids`), and the scene gives Stone Walls' item by
 the number StationAPI gave it. A guest places two walls, the box and the charger, uses the box and the wrench

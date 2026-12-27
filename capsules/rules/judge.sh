@@ -5,7 +5,7 @@ program=$(readlink -f "$1"); work=$(readlink -f "$(mktemp -d "${2:-/tmp}/rules.X
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 A=src/core/java/lazuria/core; B=src/mods/one/java/lazuria/mods/one; C=src/multiplayer/java/lazuria/multiplayer
 fresh() {
-  rm -rf "$work/r"; mkdir -p "$work/r"/{$A,$B,$C,docs/reference,tests/unit,tests/rounds,src/mods/patches/one}; cd "$work/r" || exit 2
+  rm -rf "$work/r"; mkdir -p "$work/r"/{$A,$B,$C,docs/reference,src/test/java,src/playtest/rounds,src/mods/patches/one}; cd "$work/r" || exit 2
   printf 'package lazuria.core;\n\nimport java.util.List;\n\n/** Uses "mod_Words" and lazuria.gone.Nothing in a comment. */\npublic final class Core {\n    public static void run() {\n    }\n}\n' > $A/Core.java
   printf 'package lazuria.mods.one;\n\nimport lazuria.core.Core;\n\nfinal class One {\n    static final String CORE = "lazuria/core/Core$Part";\n\n    void start() {\n        Core.run();\n    }\n}\n' > $B/One.java
   printf 'package lazuria.multiplayer;\n\nfinal class Gate {\n    static int admit(int who) {\n        return who;\n    }\n\n    void listen(Bus bus) {\n        bus.on("net.login", 0, e -> admit(1));\n    }\n}\n' > $C/Gate.java
@@ -13,8 +13,8 @@ fresh() {
   printf '# One\n\nSee [core](../../core/README.md) and [a site](https://example.org/x).\n\n| | |\n| --- | --- |\n| Uses | `core` |\n' > src/mods/one/README.md
   printf '# Contract\n\n## Rules\n\n| Rule | Asks | Kept in | Guard |\n| --- | --- | --- | --- |\n| `login.admit` | let in who may | `Gate.admit` | `testAdmits` |\n\n## Else\n\n| `no.rule` | x | `None` | y |\n' > docs/reference/host-contract.md
   printf '# places\nlogin.admit\tfile\t%s\nlogin.admit\tmethod\tadmit\nlogin.admit\tsite\tnet.login\nlogin.admit\tpattern\treturn who;\n' $C/Gate.java > docs/reference/host-places.tsv
-  printf 'final class GateTests {\n    public static void testAdmits() {\n        helper("mod_InATest");\n    }\n}\n' > tests/unit/GateTests.java
-  printf '[round]\nid = "2026-01-02-city"\ndate = "2026-01-02"\ncommit = "%040d"\ntree = "clean"\npack = "Combo"\nplan = ""\nlogs = "local/rounds/x"\n\n[verdicts]\nvisit = "93 of 100"\n\n[[defect]]\nrule = "login.admit"\nstate = "open"\n' 0 > tests/rounds/2026-01-02-city.toml
+  printf 'final class GateTests {\n    public static void testAdmits() {\n        helper("mod_InATest");\n    }\n}\n' > src/test/java/GateTests.java
+  printf '[round]\nid = "2026-01-02-city"\ndate = "2026-01-02"\ncommit = "%040d"\ntree = "clean"\npack = "Combo"\nplan = ""\nlogs = "local/rounds/x"\n\n[verdicts]\nvisit = "93 of 100"\n\n[[defect]]\nrule = "login.admit"\nstate = "open"\n' 0 > src/playtest/rounds/2026-01-02-city.toml
   git init -q . && git add -A && git -c user.name=t -c user.email=t@t commit -q -m start
 }
 report() { # id, wanted status, status, wanted words, output
@@ -45,10 +45,10 @@ fault class "sed -i 's/.Gate.admit./\`Door\`/' docs/reference/host-contract.md" 
 fault unplaced "sed -i '/^| .login/p; s/login.admit. | let/login.other\` | let/' docs/reference/host-contract.md" "has no place"
 fault no-rule "sed -i 's/^login.admit/login.gone/' docs/reference/host-places.tsv" "login.gone is no rule"
 fault caller "printf 'login.admit\tcaller\t%s\n' $A/Core.java >> docs/reference/host-places.tsv; sed -i 's/Core.run/admit(2); Core.run/' $B/One.java" "which only the places of"
-fault no-test "sed -i s/testAdmits/testGone/ tests/unit/GateTests.java" "guarded by testAdmits"
-fault round-verdict "sed -i /visit/d tests/rounds/*.toml" "no verdict"
-fault round-rule "sed -i 's/rule = .*/rule = \"a.b\"/' tests/rounds/*.toml" "a defect names a.b"
-fault round-commit "sed -i 's/commit = .*/commit = \"abc\"/' tests/rounds/*.toml" "no 40-digit id"
+fault no-test "sed -i s/testAdmits/testGone/ src/test/java/GateTests.java" "guarded by testAdmits"
+fault round-verdict "sed -i /visit/d src/playtest/rounds/*.toml" "no verdict"
+fault round-rule "sed -i 's/rule = .*/rule = \"a.b\"/' src/playtest/rounds/*.toml" "a defect names a.b"
+fault round-commit "sed -i 's/commit = .*/commit = \"abc\"/' src/playtest/rounds/*.toml" "no 40-digit id"
 fresh; mkdir -p local; echo 'package wrong; class Utils {}' > local/Utils.java; echo local/ > .gitignore; tree ignored-files 0 ""
 status=0; "$program" tree "$work/none" > /dev/null 2>&1 || status=$?; report tree/no-folder 2 $status "" ""
 status=0; "$program" > /dev/null 2>&1 || status=$?; report usage 2 $status "" ""

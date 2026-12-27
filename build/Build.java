@@ -147,7 +147,7 @@ public final class Build {
                 spi, core, hooks, named.get("client"), dep("lwjgl")), named.get("client"));
         List<Path> testPath = cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient,
                 hostSpi, worldKit, stationLaunch, stationApi, bridge);
-        testPath.add(compile("tests", testPath, "tests/unit"));
+        testPath.add(compile("tests", testPath, "src/test/java"));
         run(testPath, "lazuria.tests.RunTests", inter.get("server").toString(), inter.get("client").toString(),
                 gen.resolve("lazuria-hooks-b1.7.3.tsv").toString(), dep("game-client").toString(), dep("calamus")
                         .toString(), dep("game-server").toString(), dep("calamus-125").toString(), out.toString());

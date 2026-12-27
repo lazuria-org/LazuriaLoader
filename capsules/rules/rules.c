@@ -10,7 +10,7 @@
 enum { CODE_LINES = 250, BUILD_LINES = 320, FOLDER_FILES = 45, GUARD_GAPS = 10, SUBJECT = 72, NEW_LINES = 1200,
        NEW_FILES = 30, SMALL_EDIT = 5, REASON = 20 };
 static const char USES[] = "\n| Uses |", CONTRACT[] = "docs/reference/host-contract.md", PLACES[] = "docs/reference/host-places.tsv",
-                  ROUNDS[] = "tests/rounds/";
+                  ROUNDS[] = "src/playtest/rounds/";
 /* A folder kept whole on purpose, with the files it may hold: each is named after the one thing it covers. */
 static const struct { const char *folder; int files; } WHOLE[] = {
     {"src/mods/bridge125/game/lazuria/mods/bridge125/api/era", 67}};
@@ -508,8 +508,8 @@ static void check_guard(char *guard) {
   if (sscanf(guard, "%31[a-z0-9]:%255s", kind, name) != 2 || !any(kind, GUARDS, COUNT(GUARDS))) { fail("\"Guard: %s\" is not \"<kind>:<name>\"", guard); return; }
   if (!strcmp(kind, "lockstep") || !strcmp(kind, "twin") || !strcmp(kind, "accept")) return; /* outside this repository */
   bool found = safe(name);
-  if (found && !strcmp(kind, "oracle125")) found = staged("ls-files -- 'tests/oracle125/cases/%s.case%s'", name, "");
-  else if (found && !strcmp(kind, "live")) found = staged("ls-files -- 'tests/rounds/%s.toml%s'", name, "");
+  if (found && !strcmp(kind, "oracle125")) found = staged("ls-files -- 'src/playtest/resources/oracle125/%s.case%s'", name, "");
+  else if (found && !strcmp(kind, "live")) found = staged("ls-files -- 'src/playtest/rounds/%s.toml%s'", name, "");
   else if (found) {
     char *method = strchr(name, '.');
     if (method) *method++ = 0;

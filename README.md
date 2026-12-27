@@ -15,6 +15,7 @@ in this repository.
 mkdir -p local/game                        # copy minecraft-b1.7.3-client.jar and minecraft-b1.7.3-server.jar here
 ./lazuria fetch         # download the pinned libraries, checked by hash
 ./lazuria check         # build and test into target/loader/dist
+./lazuria playtest      # run the specs on the built JARs
 ```
 
 ## Read next
@@ -51,7 +52,8 @@ Each part has a card that says what it is, what is not there, where it starts an
 | [`src/tools/worldkit`](src/tools/worldkit/README.md) | World kit |
 | [`src/tools/installer`](src/tools/installer/README.md) | Installer |
 | [`src/tools/nullgl`](src/tools/nullgl/README.md) | LWJGL with no window |
-| `tests` | unit tests, acceptance runs, the comparison with 1.2.5 and round records |
+| `src/test` | tests of the code, in plain Java |
+| [`src/playtest`](src/playtest/README.md) | specs on the built JARs, and the programs and data of the runs in the game |
 | `docs` | the rules, and guides for players |
 
 In each part, `java` holds the loader's side and `game` the classes that touch the game's own.
