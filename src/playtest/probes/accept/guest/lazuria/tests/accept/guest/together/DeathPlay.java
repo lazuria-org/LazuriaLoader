@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import lazuria.multiplayer.game.server.Host;
+import lazuria.tests.accept.guest.PackPlay;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -37,7 +38,7 @@ final class DeathPlay extends Script {
         ItemStack[] inventory = a.player().inventory.items;
         for (int i = 0; i < 36; i++) {
             String[] f = from + i < items.length ? items[from + i].split("[:*]") : null;
-            inventory[i] = f == null ? null : new ItemStack(Integer.parseInt(f[0]), Integer.parseInt(f[2]),
+            inventory[i] = f == null ? null : new ItemStack(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[2]),
                     Integer.parseInt(f[1]));
             if (i % 3 == 0 && inventory[i] != null) { // data of its own, as a backpack or a bee keeps it
                 NbtCompound data = new NbtCompound();
@@ -123,7 +124,9 @@ final class DeathPlay extends Script {
     private Map<String, Long> ground() {
         Map<String, Long> out = new TreeMap<>();
         for (Object o : host.world.entities) {
-            if (o instanceof ItemEntity && !((ItemEntity) o).removed) {
+            // about where it died, not what leaves and grass drop in the world below
+            if (o instanceof ItemEntity && !((ItemEntity) o).removed && ((ItemEntity) o).y > Y - 4
+                    && Math.abs(((ItemEntity) o).x) < 32.0 && Math.abs(((ItemEntity) o).z) < 32.0) {
                 add(out, ((ItemEntity) o).item);
             }
         }

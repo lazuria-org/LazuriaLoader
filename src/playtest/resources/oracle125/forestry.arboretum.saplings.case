@@ -5,6 +5,7 @@ ticks 3000
 sample 100
 pad 10
 box -7 0 -7 7 1 7
+tolerate ^B -?\d+,1,-?\d+ =null:(0|8|4|12)$ # a sapling's age: random block ticks advance it, which the games do not share; the sapling itself still compares
 @0 set 0 0 0 201 0
 @2 tp 0.5 0 -9.5 0 30
 @4 use 0 -1 -1 1 161:1

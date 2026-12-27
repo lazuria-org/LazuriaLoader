@@ -45,6 +45,11 @@ final class GuestCompare {
      */
     private static final Pattern TRAVELLING = Pattern.compile("^T \\S+ travelingEntities\\b");
     private static final Pattern BUFFER = Pattern.compile("^T \\S+ buffercontents\\b");
+    /**
+     * How far in its pipe such an item is, which the guest's copy moves on by itself: counted with them. Which item it is,
+     * and how many, compares.
+     */
+    private static final Pattern MOVING = Pattern.compile("^T \\S+ travelingEntities/\\d+/(x|y|z|toCenter|orientation|speed)$");
     final Map<String, String> firsts = new TreeMap<>();
     final Map<String, Integer> samples = new TreeMap<>();
     int compared;
@@ -67,7 +72,9 @@ final class GuestCompare {
                     continue;
                 }
                 compared++;
-                if (Objects.equals(seen, real)) {
+                // Beta's server tells nobody a field's moisture (its block asks for no update): both show a field
+                if (Objects.equals(seen, real) || seen != null && real != null && seen.startsWith("tile.farmland:")
+                        && real.startsWith("tile.farmland:")) {
                     continue;
                 }
                 if (key.startsWith("T ") && lately(host, key, seen, tick)
@@ -75,7 +82,8 @@ final class GuestCompare {
                     late++;
                     continue;
                 }
-                if (TRAVELLING.matcher(key).find() && (seen == null || seen.equals("[]")) || BUFFER.matcher(key).find()) {
+                if (TRAVELLING.matcher(key).find() && (seen == null || seen.equals("[]")) || BUFFER.matcher(key).find()
+                        || MOVING.matcher(key).find()) {
                     lost.add(tick + " " + key.split(" ")[1]);
                     continue;
                 }

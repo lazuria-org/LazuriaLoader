@@ -3,6 +3,7 @@ package lazuria.tests.accept.guest.together;
 import java.util.List;
 import java.util.TreeSet;
 import lazuria.multiplayer.game.server.Host;
+import lazuria.tests.accept.guest.PackPlay;
 
 /**
  * Two guests with the screen of one machine open (rule {@code menus.host-screen}), for each block of
@@ -28,7 +29,7 @@ final class ScreensPlay extends Script {
         rest(70); // a new player takes no damage for its first 60 ticks
         for (String block : System.getProperty("accept.machines").split(",")) {
             String[] f = block.split(":");
-            then(() -> machine(Integer.parseInt(f[0]), Integer.parseInt(f[1])));
+            then(() -> machine(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1])));
         }
         then(() -> System.out.println("PLAY note " + seen.size() + " screens: " + seen));
     }

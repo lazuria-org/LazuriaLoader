@@ -75,6 +75,12 @@ public final class PackPlay {
         return copy.toString();
     }
 
+    /** The number a block or item of a case has in this game: its own, or the one the bridge moved it to. */
+    public static int now(int asked) {
+        Method now = bridgeIds("now");
+        return now == null ? asked : number(now, asked);
+    }
+
     /** The bridge's {@code Ids.<name>(int)}, or null when the 1.2.5 bridge is not in this game. */
     private static Method bridgeIds(String name) {
         try {
