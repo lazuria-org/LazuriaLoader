@@ -335,6 +335,29 @@ public final class Era125IdTests {
         return (String) property.getClass().getField("value").get(property);
     }
 
+    /** A 1.2.5 mod put over another mod's item is named; its own made again, or one of the game's, is not. */
+    public static void testAModPutOverAnothersItemIsNamed() throws Exception {
+        java.lang.reflect.Method replaced = Bridge125Tests.client(Collections.<String, byte[]>emptyMap())
+                .loadClass("lazuria.mods.bridge125.api.Mods").getDeclaredMethod("replaced", String.class, int.class,
+                        Object.class, Object.class);
+        replaced.setAccessible(true);
+        Path folder = Files.createTempDirectory("lazuria-replaced");
+        Path findings = Files.createFile(folder.resolve("resolver-findings.txt"));
+        String before = System.setProperty(SHARED, folder.resolve("resolver-ids.txt").toString());
+        try {
+            replaced.invoke(null, "item", 396, "a bow", 1); // another mod's: named
+            replaced.invoke(null, "item", 396, "a bow", "a bow of its own again");
+            replaced.invoke(null, "item", 396, null, 1);
+            replaced.invoke(null, "item", 257, "the game's pickaxe", 1);
+            replaced.invoke(null, "block", 35, "the game's wool", 1);
+        } finally {
+            restore(before);
+        }
+        java.util.List<String> named = Files.readAllLines(findings);
+        check(named.size() == 1 && named.get(0).startsWith("ids.replaced item 396: ")
+                && named.get(0).endsWith("java.lang.Integer took the place of java.lang.String"), named.toString());
+    }
+
     private static void restore(String before) {
         if (before == null) {
             System.clearProperty(SHARED);
