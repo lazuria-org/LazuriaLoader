@@ -25,6 +25,7 @@ final class ScreensPlay extends Script {
         join(a, 0.5, -1.5);
         join(b, 0.5, 2.5);
         then(this::floor);
+        rest(70); // a new player takes no damage for its first 60 ticks
         for (String block : System.getProperty("accept.machines").split(",")) {
             String[] f = block.split(":");
             then(() -> machine(Integer.parseInt(f[0]), Integer.parseInt(f[1])));
@@ -113,6 +114,6 @@ final class ScreensPlay extends Script {
             stand(b, 0.5, 2.5);
             floor();
         });
-        rest(60); // a new player takes no damage for its first 60 ticks
+        rest(70);
     }
 }

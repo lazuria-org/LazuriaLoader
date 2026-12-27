@@ -106,6 +106,13 @@ final class DeathPlay extends Script {
 
     private void compare(String where, Map<String, Long> now) {
         Map<String, Long> changed = changed(held, now);
+        Map<String, Long> strange = new TreeMap<>(changed); // never held: dropped by the world about, no copy
+        strange.keySet().removeIf(stack -> held.containsKey(stack) || held.keySet().stream().anyMatch(h -> h.startsWith(
+                stack.replaceAll("^(\\d+:\\d+).*", "$1"))));
+        changed.keySet().removeAll(strange.keySet());
+        if (!strange.isEmpty()) {
+            System.out.println("PLAY note " + where + ", not the guest's: " + strange);
+        }
         if (changed.isEmpty()) {
             ok(held.size() + " kinds of stack " + where);
         } else {
