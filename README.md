@@ -4,9 +4,7 @@ A mod loader for the original Minecraft Beta 1.7.3. It runs mods from three ecos
 (jar-mods, ModLoader, ModLoaderMP and Forge for Beta), StationAPI and Babric, and Minecraft 1.2.5 mods through a
 bridge. It can also host a modded world for other players.
 
-Part of the [Lazuria](https://lazuria.org) ecosystem. The code comes from the `loader/` folder of `lazuli-mc`, with
-its history. Until then it was called `lazuli-loader`; a game folder from that time is moved to the new names at the
-next start.
+Part of the [Lazuria](https://lazuria.org) ecosystem.
 
 ## Build and test
 
@@ -28,6 +26,7 @@ mkdir -p local/game                        # copy minecraft-b1.7.3-client.jar an
 | install the loader | [install.md](docs/guides/install.md) |
 | write an adapter | [adapters.md](docs/reference/adapters.md) |
 | work on multiplayer | [host.md](docs/reference/host.md) and its [contract](docs/reference/host-contract.md) |
+| change the code | [The rules](docs/reference/rules.md) |
 | work on the 1.2.5 bridge | [bridge-125.md](docs/reference/bridge-125.md) |
 
 ## Where things are
@@ -56,10 +55,3 @@ Each part has a card that says what it is, what is not there, where it starts an
 | `docs` | the rules, and guides for players |
 
 In each part, `java` holds the loader's side and `game` the classes that touch the game's own.
-
-## Not moved yet
-
-- The commit and structure checks. They ran in the Rust `xtask` of `lazuli-mc`, so
-  `docs/architecture/responsibilities.toml` is not enforced here.
-- The comparison with the original game. Worldline still tests a pinned older build of the loader.
-- Some links in the documents point to pages that stayed in `lazuli-mc`.

@@ -56,7 +56,7 @@ loader's archives nest MixinExtras 0.5.5 (`build/deps.properties`), which
 reads `at` as a list, and Fabric runs the newest copy of a nested mod, so 0.5.5
 replaces 0.5.4 in each launch the loader is in. The two archives differ in
 that one class, the version class and `fabric.mod.json`, so a launch whose
-mods hold no array `at` (Gold, MangoPack, the 1.2.5 mods) runs the same
+mods hold no array `at` (MangoPack, the 1.2.5 mods) runs the same
 injections as before. Moving to a later Fabric Loader is not needed for it.
 
 ## Mods that need a window

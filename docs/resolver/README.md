@@ -26,8 +26,8 @@ produces one plan. It answers eight questions:
 | Textures | Who draws into the terrain and item textures | `ClassicTextures` |
 | The start's end | Where the game's start ends when a title screen runs the game | `StartEnd` |
 
-**A launch with one ecosystem gets the identity plan: nothing moves.** Gold
-lockstep runs and MangoPack alone behave exactly as without the resolver.
+**A launch with one ecosystem gets the identity plan: nothing moves.** A host with
+no mods and MangoPack alone behave exactly as without the resolver.
 
 ## Rule authority
 
@@ -147,4 +147,3 @@ wire to any server.
 | Pictures, screens and sounds | [screen.md](screen.md) |
 | Who owns a changed class | [classes.md](classes.md) |
 | Starting the game | [start.md](start.md) |
-| What each round found | [history.md](history.md) |

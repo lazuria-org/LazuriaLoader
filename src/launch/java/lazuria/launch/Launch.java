@@ -79,7 +79,6 @@ public final class Launch {
      * the choice.
      */
     public static NameMode.Choice prepare(Path gameDir, boolean server) throws IOException {
-        OldNames.move(gameDir);
         Resolve plan = Resolve.plan(gameDir, server);
         String fingerprint = plan.write(gameDir);
         System.setProperty(Resolve.FINGERPRINT, fingerprint);

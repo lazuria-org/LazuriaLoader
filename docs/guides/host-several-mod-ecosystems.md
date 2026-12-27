@@ -7,9 +7,8 @@ status: draft
 # Host several mod packs on one server
 
 At the end of this guide one world runs MangoPack's classic mods, the Pitstop Pack's StationAPI mods and 1.2.5
-mods from the Cross Era Pack together, and your friends join it from MultiMC or Prism. The host is Gold, a
-dedicated host: the game with lazuria-loader and no window, serving its world
-([Choose a server](choose-a-server.md#gold-mods-on-java)).
+mods from the Cross Era Pack together, and your friends join it from MultiMC or Prism. The host is
+a dedicated one: the game with Lazuria Loader and no window, serving its world.
 
 [Several mod ecosystems in one game](../concepts/mod-ecosystems.md) explains what the loader settles on its own and
 why it asks you about shared mods.
@@ -32,9 +31,9 @@ Build the loader. `check` also builds the null-GL LWJGL, the stand-in graphics l
 on, and the installer that packs your friends' instance:
 
 ```bash
-cd ~/Projects/lazuria
-java build/Build.java fetch   # download the pinned libraries
-java build/Build.java check   # build and test the loader into target/loader/dist
+cd ~/Projects/LazuriaLoader
+./lazuria fetch # download the pinned libraries
+./lazuria check # build and test the loader into target/loader/dist
 ```
 
 Copy the 1.2.5 mods you want into one folder. Take client builds only: the 1.2.5 bridge does not run server
@@ -57,7 +56,7 @@ The Pitstop Pack's `host.sh` builds the host's game folder: your MangoPack insta
 then the archives in `EXTRA_MODS`. Point it at your files:
 
 ```bash
-export LAZURIA=~/Projects/lazuria                    # the Lazuria checkout, loader built
+export LAZURIA=~/Projects/LazuriaLoader                    # the Lazuria checkout, loader built
 export JAVA=/path/to/jdk/bin/java                  # Java 17 or later
 export WITH=/path/to/MangoPack/.minecraft          # your MangoPack instance's game folder
 export EXTRA_MODS="$(echo ~/combo-125/*)"          # the 1.2.5 mods from step 1
@@ -102,7 +101,7 @@ Tools read the same plan as JSON. `resolve --dry-run` writes nothing into the ga
 launch is refused:
 
 ```bash
-java -cp ~/Projects/lazuria/target/loader/dist/lazuria-loader-launch-0.1.0.jar lazuria.launch.Launch \
+java -cp ~/Projects/LazuriaLoader/target/loader/dist/lazuria-loader-launch-0.1.0.jar lazuria.launch.Launch \
   resolve --dry-run --json --gameDir run/combo/.minecraft > run/combo/plan.json
 ```
 

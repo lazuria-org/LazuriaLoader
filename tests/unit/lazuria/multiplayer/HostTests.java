@@ -339,7 +339,7 @@ public final class HostTests {
         check(!SpawnProtection.refusesBucket(r, false, 117, 50, 100, 50), "a bucket 17 away is not");
     }
 
-    /** Gold lockstep players-actions: the official server announces a new player's square in a spiral. */
+    /** Lockstep players-actions: the official server announces a new player's square in a spiral. */
     public static void testALoginAnnouncesTheSquareInTheOfficialSpiral() {
         ChunkPacing pacing = new ChunkPacing(2);
         List<ChunkPacing.Step> steps = pacing.join(-190.5, 25.5);
@@ -1001,7 +1001,7 @@ public final class HostTests {
     }
 
     /**
-     * The Gold host logged nothing for a connection that never logged in (rule login.wait). Now it is dropped on
+     * A host logged nothing for a connection that never logged in (rule login.wait). Now it is dropped on
      * the tick after its 600 ticks, as the official login handler drops it, and both of its lines name it by the
      * address of the socket the host accepted, with the login's name once its login packet came.
      */
@@ -1059,7 +1059,7 @@ public final class HostTests {
     }
 
     /**
-     * A Gold host logged "Kicky lost connection: Kicked by admin" for a kicked player, where the official server logs
+     * A host logged "Kicky lost connection: Kicked by admin" for a kicked player, where the official server logs
      * nothing (rule guests.quit-line): its kick logs the player out with no line. A quit or a lost connection keeps
      * its line, with the connection's reason.
      */
@@ -1071,7 +1071,7 @@ public final class HostTests {
     }
 
     /**
-     * An online-mode check whose answer has no line refused with "Failed to verify username!" on a Gold host, where the
+     * An online-mode check whose answer has no line refused with "Failed to verify username!" on a host, where the
      * official verifier's comparison of that line throws and the refusal carries the error (rule login.name-check).
      */
     public static void testANameCheckEndsAsTheOfficialVerifier() {

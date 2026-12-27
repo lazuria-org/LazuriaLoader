@@ -12,7 +12,6 @@ The SPI is the package `lazuria.api` (`src/api/java`). It is compiled to Java 8 
 | --- | --- | --- |
 | `ornithe` (default) | Fabric Loader + Calamus gen2 intermediary, official JAR | `intermediary`, or the side's official names for classic packs (below) |
 | `babric` (fallback) | Fabric Loader + Babric intermediary | `babric-intermediary` |
-| `lazuria` | the recompiled core; adapter bytecode is translated with the game | `official` |
 
 An adapter never names its host. It reads the runtime namespace from `Mappings` and names game
 classes through it.

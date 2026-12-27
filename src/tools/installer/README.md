@@ -7,5 +7,5 @@ Packs the loader, and a mod pack when asked, into an instance for Prism Launcher
 | | |
 | --- | --- |
 | Starts at | `InstallerCli` |
-| Uses | `launch` |
+| Uses | nothing |
 | Rules | [install.md](../../../docs/guides/install.md) |

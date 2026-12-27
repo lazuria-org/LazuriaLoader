@@ -163,7 +163,7 @@ public final class Host {
         }
     }
 
-    /** One guest's network work (the Gold lockstep's agent hooks this method by its name). */
+    /** One guest's network work (the lockstep's agent hooks this method by its name). */
     private void handle(Guest g) {
         g.tickConnection();
     }
