@@ -138,6 +138,8 @@ classes.achievements-pages	method	joinStationPages
 classes.achievements-pages	method	backgroundTile
 classes.era125-namespace	file	src/mods/bridge125/java/lazuria/mods/bridge125/translate/Namespace125.java
 classes.era125-namespace	method	moves
+classes.era125-asked	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/MovedNames.java
+classes.era125-asked	method	simpleName
 classes.agent-after-mixins	file	src/mods/jarmodagent/java/lazuria/mods/jarmodagent/AgentLibrary.java
 classes.agent-after-mixins	method	continueAfterMixins
 entities.classic-animals	file	src/mods/stationapi/java/lazuria/mods/stationapi/compat/worlds/ClassicAnimals.java

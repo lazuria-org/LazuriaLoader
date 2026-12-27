@@ -78,6 +78,36 @@ public final class Era125IdTests {
         }
     }
 
+    /** Rule {@code classes.era125-asked}: a moved mod finds its part by a built name, and is found by its simple name. */
+    public static void testAMovedClassIsFoundByTheNameAModBuilds() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "era125/mod_Finder", null, "java/lang/Object", null);
+        MethodVisitor find = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "find",
+                "(Ljava/lang/String;)Ljava/lang/String;", null, null);
+        find.visitVarInsn(Opcodes.ALOAD, 0);
+        find.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false);
+        find.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getSimpleName", "()Ljava/lang/String;", false);
+        find.visitInsn(Opcodes.ARETURN);
+        find.visitMaxs(0, 0);
+        w.visitEnd();
+        ClassWriter part = new ClassWriter(0);
+        part.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "era125/ic2/SubModule", null, "java/lang/Object", null);
+        part.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("era125/mod_Finder.class", w.toByteArray());
+        classes.put("era125/ic2/SubModule.class", part.toByteArray());
+        String before = System.setProperty(SHARED, "resolver-ids.txt");
+        try {
+            ClassLoader game = Bridge125Tests.client(translate(classes).entries);
+            java.lang.reflect.Method finder = game.loadClass("era125.mod_Finder").getMethod("find", String.class);
+            check(finder.invoke(null, "ic2.SubModule").equals("SubModule"), "a built name finds the moved part");
+            check(finder.invoke(null, "mod_Finder").equals("era125.mod_Finder"), "a moved mod says the name constants spell");
+            check(finder.invoke(null, "java.util.List").equals("List"), "any other class answers as it did");
+        } finally {
+            restore(before);
+        }
+    }
+
     /**
      * Rule {@code ids.era125-choice}: alone a new item number stands as Forge's; shared, still and moving oil stay
      * neighbours where the asked numbers are taken (the windowless client cannot make the item table, so the item

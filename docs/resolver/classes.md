@@ -135,7 +135,10 @@ shares a named package with a moved one (BuildCraft's modules and its core
 share `buildcraft/`, and package access crosses archives). The references of
 every 1.2.5 archive follow, and so do their string constants that spell a
 moved class, dotted or slashed (`Class.forName`, `isModLoaded`): IC2 finds the
-1.2.5 BuildCraft it was built for. A 1.2.5 game class an archive carries keeps
+1.2.5 BuildCraft it was built for. A name a mod builds while it runs, and a
+moved mod class's simple name, go through `MovedNames` (rule
+`classes.era125-asked`): IC2 finds its own BuildCraft part, and Railcraft finds
+IC2. A 1.2.5 game class an archive carries keeps
 its name; resources keep their paths. A 1.2.5 archive in `mods/` is never
 the `mods/` copy of a jar-mod's class (the copy Beta's ModLoader would load
 first): Beta's ModLoader, scanning `mods/`, gets the jar-mod's class by that
