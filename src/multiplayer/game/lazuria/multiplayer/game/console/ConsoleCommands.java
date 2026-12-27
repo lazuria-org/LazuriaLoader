@@ -124,7 +124,7 @@ final class ConsoleCommands {
                 host.log("Unexpected exception while parsing console command");
                 return;
             }
-            if (Item.BY_ID[id] != null) {
+            if (Item.BY_ID[id] != null && !lazuria.core.KeptOut.contains(id)) {
                 success(who, "Giving " + target.name + " some " + id);
                 int count = w.length > 3 ? parse(w[3], 1) : 1;
                 count = Math.max(1, Math.min(64, count));

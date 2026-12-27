@@ -461,6 +461,8 @@ world.explosion	file	src/multiplayer/game/lazuria/multiplayer/game/world/HostExp
 world.explosion	pattern	new ExplosionPacket()
 commands.queue	file	src/multiplayer/game/lazuria/multiplayer/game/console/HostConsole.java
 commands.queue	method	later
+commands.kept-out	file	src/multiplayer/game/lazuria/multiplayer/game/console/ConsoleCommands.java
+commands.kept-out	pattern	&& !lazuria.core.KeptOut
 commands.mod-move	file	src/multiplayer/game/lazuria/multiplayer/game/console/HostCommands.java
 commands.mod-move	pattern	source.guest.place()
 commands.guest-original	file	src/multiplayer/java/lazuria/multiplayer/console/CommandRoutes.java
