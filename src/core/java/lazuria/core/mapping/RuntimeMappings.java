@@ -167,7 +167,8 @@ public final class RuntimeMappings implements Mappings {
     @Override
     public ClassTransform reflectionNames(String from) {
         boolean same = runtime.equals(official) || runtime.equals("official");
-        return "official".equals(from) && !same ? new ReflectRedirect() : null;
+        // under the official names too, on a Java that hides what the mods look for (ModLoader's Field.modifiers)
+        return "official".equals(from) && (!same || ReflectNames.STAND_INS) ? new ReflectRedirect() : null;
     }
 
     @Override

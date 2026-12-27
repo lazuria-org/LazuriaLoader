@@ -44,9 +44,11 @@ public final class OfficialNamesTests {
         return mappings;
     }
 
-    public static void testOfficialNamesNeedNoReflectionRedirect() throws Exception {
+    /** Under official names no name needs a redirect, but a Java later than 8 hides fields ModLoader looks for. */
+    public static void testOfficialNamesAreRedirectedOnlyWhereJavaHidesFields() throws Exception {
         RuntimeMappings mappings = official();
-        check(mappings.reflectionNames("official") == null, "no redirect when the runtime names are official");
+        boolean java8 = System.getProperty("java.specification.version").startsWith("1.");
+        check((mappings.reflectionNames("official") == null) == java8, "a redirect on Java 8, or none on a later one");
         String block = mappings.mapClass("intermediary", "net/minecraft/unmapped/C_81592558");
         check(!block.contains("/") && mappings.mapClass("official", block).equals(block),
                 "official names map to themselves: " + block);
