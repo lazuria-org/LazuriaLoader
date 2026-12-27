@@ -62,6 +62,11 @@ public final class ModPackets {
 
     /** The packet read again and handled, on the host as the guest's action, on a guest as its client's. */
     static void received(byte[] data) throws ReflectiveOperationException, IOException {
+        read(data).handle(ModLoader.getMinecraftInstance().getNetworkHandler());
+    }
+
+    /** The packet the channel's data carries, of the class that took its number. */
+    static Packet read(byte[] data) throws ReflectiveOperationException, IOException {
         DataInputStream in = new DataInputStream(new ByteArrayInputStream(data));
         int number = in.readUnsignedByte();
         Class<?> type;
@@ -73,6 +78,6 @@ public final class ModPackets {
         }
         Packet packet = (Packet) type.getConstructor().newInstance();
         packet.read(in);
-        packet.handle(ModLoader.getMinecraftInstance().getNetworkHandler());
+        return packet;
     }
 }
