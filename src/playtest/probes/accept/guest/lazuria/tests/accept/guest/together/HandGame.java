@@ -44,6 +44,7 @@ final class HandGame extends HostedGame {
         int[] own = triple(mate.player().inventory.items[OWN]);
         hold(null);
         use(x, y, z, 1);
+        mate.act("declare"); // the clicks of a player come ticks after its screen opened
         try {
             InventoryMenu menu = mate.player().menu;
             if (menu == mate.player().playerMenu) {

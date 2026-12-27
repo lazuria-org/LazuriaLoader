@@ -33,7 +33,10 @@ final class GuestCompare {
     private static final Map<Pattern, String> OWN = Map.of(
             Pattern.compile("^T \\S+ Owner$"), "Forestry's machines write their owner and never read it back",
             Pattern.compile("^T \\S+ (internal(Next)?Power|(next)?[pP]owerQuery)\\[\\d\\]$"),
-            "a power pipe's flow of one tick, which its copy on the guest takes from its own neighbours");
+            "a power pipe's flow of one tick, which its copy on the guest takes from its own neighbours",
+            Pattern.compile("^T \\S+ (Machine/ProductionTime|\\S*Power/contents/storedEnergy)$"),
+            "what the guest's copy of a machine works out itself between the host's data, from its own copies of the"
+            + " engines; its open screen shows the host's number");
     /**
      * An item in a BuildCraft pipe the guest's copy lost at the pipe's middle: the copy built anew from the host's data
      * does not know its neighbour yet, and shows the item again with the next data, within {@link #LAG} ticks. Counted

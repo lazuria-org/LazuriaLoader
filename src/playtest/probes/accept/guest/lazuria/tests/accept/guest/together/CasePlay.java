@@ -116,19 +116,30 @@ final class CasePlay implements HostSide.Play {
         return false;
     }
 
+    /** How far from the case's origin the case before may have built or dropped. */
+    private static final int WIPE = 24;
+
     /**
-     * What the case before built goes, its contents first: a chest the case's floor falls on would drop them there.
+     * What the case before built goes: contents first, then the blocks from the top down, as a chest the next floor
+     * falls on would drop them there, and a torch or a sapling whose ground goes first. What still falls is taken
+     * away before the case starts.
      */
     private void wipe() {
+        int[] at = {(int) Math.floor(mate.player().x), (int) Math.floor(mate.player().z)};
         for (Object o : host.world.blockEntities.toArray()) {
             BlockEntity e = (BlockEntity) o;
-            if (e instanceof Inventory) {
-                for (int i = 0; i < ((Inventory) e).getSize(); i++) {
-                    ((Inventory) e).setItem(i, null);
-                }
+            for (int i = 0; e instanceof Inventory && i < ((Inventory) e).getSize(); i++) {
+                ((Inventory) e).setItem(i, null);
             }
-            if (e.y >= level - 10 && host.world.getBlock(e.x, e.y, e.z) != 0) {
-                host.world.setBlock(e.x, e.y, e.z, 0);
+        }
+        for (int y = 126; y >= Math.min(level, 100) - 1 && mate.player().y > 90.0; y--) {
+            for (int x = at[0] - WIPE; x <= at[0] + WIPE; x++) {
+                for (int z = at[1] - WIPE; z <= at[1] + WIPE; z++) {
+                    if (host.world.getBlock(x, y, z) != 0 && (y != 99 || Math.abs(x - at[0]) > 1
+                            || Math.abs(z - at[1]) > 1)) { // the ground under the guest's feet stays
+                        host.world.setBlock(x, y, z, 0);
+                    }
+                }
             }
         }
     }

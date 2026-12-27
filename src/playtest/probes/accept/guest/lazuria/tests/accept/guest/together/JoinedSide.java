@@ -138,6 +138,9 @@ public final class JoinedSide {
             case "useitem":
                 game.useItem();
                 return "";
+            case "declare": // the client tells the host which menu it has open at the end of its tick
+                lazuria.multiplayer.game.joined.GuestSync.tick(mc);
+                return "";
             case "startmining":
                 game.startMining(i(f[1]), i(f[2]), i(f[3]), i(f[4]));
                 return "";
