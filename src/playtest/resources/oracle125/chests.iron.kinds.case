@@ -1,0 +1,120 @@
+about each Iron Chests chest (iron, gold, diamond, copper, silver, crystal) placed by hand, opened, filled by hand and by shift-click to its last slot, closed, and two of them mined with what they hold
+mods mod_ironchests-client-3.8.0.40.zip
+biome Forest
+ticks 248
+sample 2
+box -4 0 -2 4 1 2
+tolerate ^E Item# # a broken chest throws its stacks in pieces by a random of its own, which nothing seeds
+@2 tp -2.5 0 -1.6 0 35
+@3 use -3 -1 0 1 181:0
+@4 tp -1.5 0 -1.6 0 35
+@5 use -2 -1 0 1 181:1
+@6 tp -0.5 0 -1.6 0 35
+@7 use -1 -1 0 1 181:2
+@8 tp 0.5 0 -1.6 0 35
+@9 use 0 -1 0 1 181:3
+@10 tp 1.5 0 -1.6 0 35
+@11 use 1 -1 0 1 181:4
+@12 tp 2.5 0 -1.6 0 35
+@13 use 2 -1 0 1 181:5
+@14 tp -2.5 0 -1.6 0 35
+@14 hold -
+@14 give 9 1:0*64
+@14 give 17 280*10
+@16 use -3 0 0 1 -
+@18 cursor 4*20
+@18 click 0 0 0
+@20 cursor 264*7
+@20 click 53 0 0
+@20 cursor -
+@22 click 54 0 1
+@24 click 62 0 1
+@26 click 0 1 0
+@28 click 27 0 0
+@30 click 53 0 1
+@32 close
+@38 tp -1.5 0 -1.6 0 35
+@38 hold -
+@38 give 9 1:0*64
+@38 give 17 280*10
+@40 use -2 0 0 1 -
+@42 cursor 4*20
+@42 click 0 0 0
+@44 cursor 264*7
+@44 click 80 0 0
+@44 cursor -
+@46 click 81 0 1
+@48 click 89 0 1
+@50 click 0 1 0
+@52 click 40 0 0
+@54 click 80 0 1
+@56 close
+@62 tp -0.5 0 -1.6 0 35
+@62 hold -
+@62 give 9 1:0*64
+@62 give 17 280*10
+@64 use -1 0 0 1 -
+@66 cursor 4*20
+@66 click 0 0 0
+@68 cursor 264*7
+@68 click 107 0 0
+@68 cursor -
+@70 click 108 0 1
+@72 click 116 0 1
+@74 click 0 1 0
+@76 click 54 0 0
+@78 click 107 0 1
+@80 close
+@86 tp 0.5 0 -1.6 0 35
+@86 hold -
+@86 give 9 1:0*64
+@86 give 17 280*10
+@88 use 0 0 0 1 -
+@90 cursor 4*20
+@90 click 0 0 0
+@92 cursor 264*7
+@92 click 44 0 0
+@92 cursor -
+@94 click 45 0 1
+@96 click 53 0 1
+@98 click 0 1 0
+@100 click 22 0 0
+@102 click 44 0 1
+@104 close
+@110 tp 1.5 0 -1.6 0 35
+@110 hold -
+@110 give 9 1:0*64
+@110 give 17 280*10
+@112 use 1 0 0 1 -
+@114 cursor 4*20
+@114 click 0 0 0
+@116 cursor 264*7
+@116 click 71 0 0
+@116 cursor -
+@118 click 72 0 1
+@120 click 80 0 1
+@122 click 0 1 0
+@124 click 36 0 0
+@126 click 71 0 1
+@128 close
+@134 tp 2.5 0 -1.6 0 35
+@134 hold -
+@134 give 9 1:0*64
+@134 give 17 280*10
+@136 use 2 0 0 1 -
+@138 cursor 4*20
+@138 click 0 0 0
+@140 cursor 264*7
+@140 click 107 0 0
+@140 cursor -
+@142 click 108 0 1
+@144 click 116 0 1
+@146 click 0 1 0
+@148 click 54 0 0
+@150 click 107 0 1
+@152 close
+@158 tp 2.5 0 -1.6 0 35
+@158 aim 2.5 0.5 0
+@158 mine 2 0 0 2 278
+@198 tp -0.5 0 -1.6 0 35
+@198 mine -1 0 0 2 278

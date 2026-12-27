@@ -1,0 +1,29 @@
+about a copper chest upgraded to silver, gold, diamond and crystal and another to iron and gold keep what they hold in place; an upgrade for another kind does nothing, nor does one on an open chest
+mods mod_ironchests-client-3.8.0.40.zip
+biome Forest
+ticks 80
+sample 2
+box -2 0 -2 2 1 1
+@2 tp 0.5 0 -1.6 0 35
+@3 use -1 -1 0 1 181:3
+@3 use 1 -1 0 1 181:3
+@4 put -1 0 0 0 4*20
+@4 put -1 0 0 44 264*3
+@4 put 1 0 0 7 257:3
+@4 put 1 0 0 40 5:2*12
+@8 use -1 0 0 2 29759
+@12 use -1 0 0 2 29760
+@16 use -1 0 0 2 29758
+@20 use -1 0 0 2 29762
+@24 use 1 0 0 2 29761
+@28 use 1 0 0 2 29757
+@32 use 1 0 0 2 29759
+@36 hold -
+@38 use -1 0 0 2 -
+@42 use -1 0 0 2 29757
+@46 close
+@50 use 1 0 0 2 -
+@54 click 80 0 0
+@56 click 41 0 0
+@58 click 0 0 0
+@60 close

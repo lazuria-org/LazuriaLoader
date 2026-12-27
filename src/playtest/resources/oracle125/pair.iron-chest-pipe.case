@@ -1,0 +1,19 @@
+about a wooden pipe on a redstone engine empties a diamond chest from its last slots into a crystal chest
+mods mod_ironchests-client-3.8.0.40.zip buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip
+biome Forest
+ticks 900
+sample 20
+box -1 0 -1 5 1 2
+@0 set 0 0 1 0 0
+@2 tp 0.5 0 -1.6 0 45
+@3 use 0 -1 0 1 181:2
+@4 put 0 0 0 107 4*16
+@4 put 0 0 0 50 264*5
+@6 tp 4.5 0 -1.6 0 45
+@7 use 4 -1 0 1 181:5
+@8 tp 2.5 0 -2.5 0 30
+@9 use 1 -1 0 1 4306
+@10 use 2 -1 0 1 4307
+@11 use 3 -1 0 1 4307
+@12 use 1 -1 1 1 161:0
+@14 set 1 0 2 76 5
