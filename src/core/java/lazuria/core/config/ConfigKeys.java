@@ -71,6 +71,7 @@ public final class ConfigKeys {
         add("ids.extend_storage", "ids.extend.storage", "string");
         add("ids.remap", "ids.remap", "string");
         add("bridge125.beta_only", "bridge125.beta-only", "on-off");
+        add("bridge125.fetch_jar", "bridge125.fetch-jar", "on-off");
         add("commands.guest_commands", "commands.guests", "on-off");
         add("commands.singleplayer", "commands.singleplayer", "on-off");
         add("side_split.once", "side-split.once", "array of string");

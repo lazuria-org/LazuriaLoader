@@ -38,12 +38,20 @@ public final class Game125 {
         this.problem = problem;
     }
 
-    /** The JAR the property names, else {@code <game dir>/versions/1.2.5/1.2.5.jar} (where the launcher keeps it). */
-    public static Game125 locate(Environment environment) {
+    /**
+     * The JAR the property names, else the first a launcher keeps ({@link Jar125Places}), else Mojang's, fetched once
+     * unless {@code bridge125.fetch-jar} is off.
+     */
+    public static Game125 locate(Environment environment, java.util.function.Consumer<String> log) {
         String named = environment.property(PROPERTY, "");
-        Path jar = named.isEmpty() ? environment.gameDir().resolve("versions/1.2.5/1.2.5.jar") : java.nio.file.Paths
-                .get(named);
-        return read(jar);
+        if (!named.isEmpty()) {
+            return read(java.nio.file.Paths.get(named));
+        }
+        java.util.List<Path> places = Jar125Places.all(environment.gameDir(), System.getProperty("user.home", ""),
+                System.getenv("APPDATA"));
+        Game125 found = Jar125Places.find(places);
+        boolean fetch = !found.present() && !environment.property("bridge125.fetch-jar", "on").equals("off");
+        return fetch && Jar125Places.fetch(environment.gameDir(), log) ? read(places.get(0)) : found;
     }
 
     /** The JAR at {@code jar}, or an absent one that says why. */

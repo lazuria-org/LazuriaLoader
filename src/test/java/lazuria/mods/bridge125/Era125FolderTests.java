@@ -80,4 +80,40 @@ public final class Era125FolderTests {
         writer.visitEnd();
         return writer.toByteArray();
     }
+
+    /** The 1.2.5 client JAR is looked for where launchers keep it, and what is fetched counts only when it is Mojang's. */
+    public static void testThePlayersJarIsFoundOrFetched() throws Exception {
+        java.nio.file.Path root = java.nio.file.Files.createTempDirectory("lazuria-jar125");
+        java.nio.file.Path game = java.nio.file.Files.createDirectories(root.resolve("launcher/instances/pack/.minecraft"));
+        java.util.List<java.nio.file.Path> places = lazuria.mods.bridge125.jar125.Jar125Places.all(game,
+                root.resolve("home").toString(), root.resolve("roaming").toString());
+        java.util.List<String> all = new java.util.ArrayList<>();
+        for (java.nio.file.Path place : places) {
+            all.add(place.startsWith(root) ? root.relativize(place).toString().replace('\\', '/') : "");
+        }
+        for (String place : new String[] {"launcher/instances/pack/.minecraft/versions/1.2.5/1.2.5.jar",
+            "roaming/.minecraft/versions/1.2.5/1.2.5.jar", "home/.minecraft/versions/1.2.5/1.2.5.jar",
+            "launcher/libraries/com/mojang/minecraft/1.2.5/minecraft-1.2.5-client.jar"}) {
+            if (!all.contains(place)) {
+                throw new AssertionError("looked for at " + place + ": " + all);
+            }
+        }
+        if (all.indexOf("launcher/instances/pack/.minecraft/versions/1.2.5/1.2.5.jar") != 0) {
+            throw new AssertionError("the game folder's own comes first: " + all);
+        }
+        java.nio.file.Path served = java.nio.file.Files.createDirectories(root.resolve("server/"
+                + lazuria.mods.bridge125.jar125.Game125.SHA1));
+        java.nio.file.Files.write(served.resolve("client.jar"), new byte[] {'P', 'K', 3, 4});
+        java.util.List<String> told = new java.util.ArrayList<>();
+        java.lang.reflect.Method fetch = lazuria.mods.bridge125.jar125.Jar125Places.class.getDeclaredMethod("fetch",
+                java.nio.file.Path.class, String[].class, java.util.function.Consumer.class);
+        fetch.setAccessible(true);
+        String[] servers = {root.resolve("nowhere").toUri() + "/", root.resolve("server").toUri().toString()};
+        boolean taken = (Boolean) fetch.invoke(null, game, servers, (java.util.function.Consumer<String>) told::add);
+        try (java.util.stream.Stream<java.nio.file.Path> left = java.nio.file.Files.list(game.resolve("versions/1.2.5"))) {
+            if (taken || left.count() != 0) {
+                throw new AssertionError("another file than Mojang's is not kept: " + told);
+            }
+        }
+    }
 }

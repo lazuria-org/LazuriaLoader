@@ -88,7 +88,8 @@ public final class Bridge125Adapter implements Adapter {
         String runtime = context.mappings().runtimeNamespace();
         SortedMap<String, byte[]> api = Bundled125.nested("lazuria/bridge125/game-" + runtime + ".jar");
         List<String> mods = new ArrayList<>();
-        Game125 game125 = Game125.locate(context.environment());
+        Game125 game125 = Game125.locate(context.environment(), line -> context.diagnostics()
+                .log(Severity.INFO, "1.2.5 bridge: " + line));
         SortedMap<String, byte[]> era = new TreeMap<>();
         java.util.SortedSet<String> content = new java.util.TreeSet<>();
         List<String> fields = new ArrayList<>();

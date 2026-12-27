@@ -21,6 +21,7 @@ loader asks before the game starts and writes the answers here.
 | [`[ids]` `extend_packet`](#ids-extend_packet) | packet number | `208` | host and guests, the same |
 | [`[ids]` `remap`](#ids-remap) | `"auto"`, `"on"`, `"off"` | `"auto"` | leave unset |
 | [`[bridge125]` `beta_only`](#bridge125-beta_only) | `true`, `false` | `true` | host and guests, the same |
+| [`[bridge125]` `fetch_jar`](#bridge125-fetch_jar) | `true`, `false` | `true` | each machine its own |
 | [`[host]` `join`](#host-join) | `true`, `false` | `false` | guests |
 
 ```toml title="lazuria.toml"
@@ -136,6 +137,12 @@ Keeps the blocks, items and mobs of 1.2.5's own game out of the world, though it
 item where it asked for a blaze rod, an ender pearl or iron bars, and nothing gives one of 1.2.5's own.
 [bridge-125.md](bridge-125.md) lists the swaps. Set it to `false` for the mods as they were made, when the pack gives
 those items by a mod of its own.
+
+## `[bridge125]` `fetch_jar`
+
+A 1.2.5 mod needs Minecraft 1.2.5's own `client.jar`. It is looked for in the game folder and where launchers keep
+versions; when it is nowhere, it is fetched once from Mojang and kept in the game folder. Set it to `false` for a machine
+that must not go online, and put the file at `versions/1.2.5/1.2.5.jar` in the game folder.
 
 ## `[host]` `join`
 

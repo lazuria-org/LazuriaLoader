@@ -57,7 +57,8 @@ load time out of the player's own Minecraft 1.2.5 client JAR, like a mod's class
 
 | Question | Answer |
 | --- | --- |
-| Where is the JAR? | `<game dir>/versions/1.2.5/1.2.5.jar` (where the launcher keeps it), or the path the loader property `bridge125.client-jar` names (`-Dlazuria.bridge125.client-jar=...`) |
+| Where is the JAR? | the first of `<game dir>/versions/1.2.5/1.2.5.jar`, the official launcher's `versions/1.2.5/1.2.5.jar` and the `libraries/` of a launcher the game folder lies in (`Jar125Places`); or the path the loader property `bridge125.client-jar` names (`-Dlazuria.bridge125.client-jar=...`) |
+| None of them has it? | it is fetched once from Mojang's own servers (about 4 MB), as a launcher does, and kept at the first place; `[bridge125] fetch_jar = false` turns that off |
 | Which JAR? | the released 1.2.5 `client.jar`, SHA-1 `4a2fac7504182a97dcbcd7560c6392d7c8139928`; another file is not used |
 | Which classes? | those the mods reach, directly or through each other, and nothing else |
 | Their names | the game's runtime package and the class's intermediary name (`C_83334639`); their own members take intermediary names, overrides of game methods take Beta's |
