@@ -1,0 +1,49 @@
+about GraviSuite's ultimate lappack and gravitation chestplate, charged in an MFSU through its menu, worn from the inventory: the pack charges a held drill; with the graviton engine on and jump pressed twice the player flies, rises, and sinks on the sneak key
+mods industrialcraft-2-client_1.97.jar mod_zGraviSuite_1_2_client.zip
+ticks 1160
+sample 20
+level 71
+player
+tolerate ^P - Fire # the timer rests at another value in each game; health and charge tell a burn
+pad 8
+box -2 0 -2 2 2 2
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 227:2
+@6 put 0 0 0 1 331*64
+@8 give 9 30474
+@8 give 10 30473
+@10 use 0 0 0 1 -
+@14 click 2 0
+@15 click 0 0
+@80 put 0 0 0 1 331*64
+@200 put 0 0 0 1 331*64
+@270 put 0 0 0 1 331*64
+@340 put 0 0 0 1 331*64
+@410 put 0 0 0 1 331*64
+@480 put 0 0 0 1 331*64
+@200 click 0 0
+@201 click 2 0
+@202 click 3 0
+@203 click 0 0
+@560 click 0 0
+@561 click 3 0
+@564 close
+@570 click 9 0
+@571 click 6 0
+@580 give 0 30235
+@660 click 6 0
+@661 click 9 0
+@662 click 10 0
+@663 click 6 0
+@680 press 33
+@684 release 33
+@700 press 57
+@702 release 57
+@704 press 57
+@724 release 57
+@740 press 17
+@744 release 17
+@760 press 42
+@820 release 42
+@860 press 42
+@920 release 42
