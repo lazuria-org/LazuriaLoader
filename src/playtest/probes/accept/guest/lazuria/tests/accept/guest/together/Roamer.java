@@ -234,7 +234,7 @@ final class Roamer {
             }
             mate.act("declare");
         });
-        if (away() || !own && mate.player().menu == mate.player().playerMenu) {
+        if (away() || mate.player().menu.slots.isEmpty() || !own && mate.player().menu == mate.player().playerMenu) {
             return; // no screen, or one without slots
         }
         InventoryMenu menu = mate.player().menu;
