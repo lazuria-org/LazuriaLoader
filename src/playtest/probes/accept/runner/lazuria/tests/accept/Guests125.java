@@ -30,6 +30,12 @@ import java.util.List;
  *       against the host at the same tick ({@link GuestViews} names what a client is not told);
  *   <li>{@code back}: the same once the guest left and joined again, and once it went out of sight and returned; its
  *       inventory is the one it left with;
+ *   <li>the host ticks its entities before its world, as the original's single player does ({@code host.tick-order}),
+ *       and every fact is compared at the very tick; with {@code --official-order} it ticks as it does for players,
+ *       the world first, and a fact may be one tick early. Machines then drift from the original where two of their
+ *       clocks meet (forestry.fabricator.glass and bc.pump-tank matched at every tick in single player's order,
+ *       forestry.arboretum.saplings but for the age of one sapling), so that play shows crashes and views, not the original's
+ *       numbers;
  *   <li>with {@code --hand}, the guest puts each stack into its block through the block's own screen
  *       ({@code guest/together/HandGame}), with the same comparison;
  *   <li>with {@code --again}, {@code again}: the same once the host stopped and was started on the saved world.
@@ -46,6 +52,7 @@ public final class Guests125 {
     private final Path run;
     private int sessions;
     private boolean hand;
+    private boolean official;
     private int failed;
 
     private Guests125(AcceptInputs in, Path run) throws Exception {
@@ -61,6 +68,7 @@ public final class Guests125 {
                 ? root.resolve("target/loader/accept/guests125") : Path.of(own));
         boolean again = List.of(args).contains("--again");
         play.hand = List.of(args).contains("--hand");
+        play.official = List.of(args).contains("--official-order");
         List<Path> cases = new ArrayList<>();
         String kind = null;
         for (String arg : args) {
@@ -142,7 +150,8 @@ public final class Guests125 {
             together(host, List.of(guest), port, pack, properties, () -> {
                 Path trace = Path.of(traces.get(over[0]));
                 Path caseFile = playing.get(over[0]);
-                List<String> out = compared(new GuestViews(caseFile, originals.get(over[0]), !pack.tag.isEmpty()), trace);
+                List<String> out = compared(new GuestViews(caseFile, originals.get(over[0]), !pack.tag.isEmpty(),
+                        official ? 1 : 0), trace);
                 over[0]++;
                 if (again) {
                     out.addAll(again(caseFile, host, guest, port, pack, properties, trace, originals.get(0)));
@@ -181,7 +190,7 @@ public final class Guests125 {
         Files.move(beside(trace, ".back"), beside(trace, ".back.first"));
         List<String> out = new ArrayList<>();
         together(host, List.of(guest), port, pack, second, () -> {
-            GuestViews views = new GuestViews(caseFile, original, !pack.tag.isEmpty());
+            GuestViews views = new GuestViews(caseFile, original, !pack.tag.isEmpty(), official ? 1 : 0);
             out.addAll(views.guest("again", beside(trace, ".back"), beside(trace, ".back.guest")));
             out.addAll(views.kept("again", beside(trace, ".back.first"), beside(trace, ".back")));
         }, 1);
@@ -254,6 +263,7 @@ public final class Guests125 {
                 "-Dlazuria.ids.extend=on"));
         List<String> hosting = new ArrayList<>(properties);
         hosting.add("-Dlazuria.host.driver=lazuria.tests.accept.guest.together.HostSide");
+        hosting.add("-Dlazuria.host.tick-order=" + (official ? "official" : "single"));
         Oracle125.awaitMemory();
         try {
             host.start(in, pack.jvm(in), List.of(fixtures.guestBoot), hosting, "lazuria.tests.accept.guest.HostBoot",

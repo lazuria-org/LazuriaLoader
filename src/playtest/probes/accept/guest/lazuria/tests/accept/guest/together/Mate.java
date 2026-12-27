@@ -40,6 +40,11 @@ final class Mate {
         return guest.player;
     }
 
+    /** The mod's screen the host keeps for this guest, or null: also once it left. */
+    net.minecraft.client.gui.screen.Screen hostScreen() {
+        return guest == null ? null : guest.screen;
+    }
+
     /** The guest left, or was kicked, while the case still needs it. */
     static final class Lost extends IllegalStateException {
         private static final long serialVersionUID = 1L;

@@ -31,6 +31,10 @@ final class GuestPlays {
         int failed = 0;
         int ok = 0;
         for (String line : host.logText().split("\n")) {
+            if (line.contains("] the screen ") && line.contains(" failed on the host ")) {
+                System.out.println("  FAIL " + line);
+                failed++;
+            }
             if (line.startsWith("PLAY ")) {
                 System.out.println("  " + line.substring(5));
                 failed += line.startsWith("PLAY FAIL") ? 1 : 0;

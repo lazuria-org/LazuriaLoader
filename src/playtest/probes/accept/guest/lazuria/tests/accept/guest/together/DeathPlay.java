@@ -23,9 +23,10 @@ final class DeathPlay extends Script {
         a = mates.get(0);
         then(this::floor);
         for (int i = 0; i < mates.size(); i++) {
-            join(mates.get(i), 0.5, i == 0 ? -1.5 : 6.5);
+            join(mates.get(i), i == 0 ? 0.5 : 60.5, i == 0 ? -1.5 : 0.5);
         }
         then(this::floor);
+        rest(70); // a new player takes no damage for its first 60 ticks
         for (int from = 0; from < items.length; from += 36) {
             int first = from;
             then(() -> death(first));
@@ -48,7 +49,7 @@ final class DeathPlay extends Script {
             }
         }
         held = stacks(inventory);
-        rest(3);
+        rest(70);
         then(() -> {
             String other = seesOther(a);
             if (other != null) {
@@ -82,6 +83,12 @@ final class DeathPlay extends Script {
         }
         then(() -> {
             Map<String, Long> all = stacks(a.player().inventory.items);
+            for (Mate other : mates) { // one that stands near picks some up: none is lost
+                if (other != a) {
+                    stacks(other.player().inventory.items).forEach((stack, n) -> all.merge(stack, n, Long::sum));
+                    java.util.Arrays.fill(other.player().inventory.items, null);
+                }
+            }
             ground().forEach((stack, n) -> all.merge(stack, n, Long::sum));
             compare("picked up again", all);
             String other = seesOther(a);

@@ -14,17 +14,14 @@ import java.util.regex.Pattern;
 
 /** The comparisons of a case a guest played on a host ({@link Guests125}). */
 final class GuestViews {
-    /**
-     * Ticks the host's world may be ahead of the original's: single player ticks the entities and then the world, a
-     * dedicated host (1.2.5's own too) the world first, so a machine sees a scheduled block tick's change (a torch
-     * lighting) one tick sooner. A fact is the original's when the host had it so within that of the sample.
-     */
-    static final int SHIFT = Integer.getInteger("guests125.shift", 1);
+    /** Ticks the host's world may be ahead of the original's: none in single player's tick order, one in its own. */
+    private final int shift;
     private final Path caseFile;
     private final Path original;
     private final boolean pack;
 
-    GuestViews(Path caseFile, Path original, boolean pack) {
+    GuestViews(Path caseFile, Path original, boolean pack, int shift) {
+        this.shift = shift;
         this.caseFile = caseFile;
         this.original = original;
         this.pack = pack;
@@ -36,10 +33,10 @@ final class GuestViews {
         Map<Integer, Map<String, String>> truth = TraceCompare.read(original.resolve("a.txt"));
         Path near = trace.resolveSibling("host-near.txt");
         host.renamed("\"" + Guests125.GUEST + "\"", "\"Solo\""); // the original's player; a machine keeps its owner's name
-        int[] shifted = nearest(host, truth, near, trace, (key, tick) -> new int[] {tick - SHIFT, tick + SHIFT});
+        int[] shifted = nearest(host, truth, near, trace, (key, tick) -> new int[] {tick - shift, tick + shift});
         TraceCompare compare = new TraceCompare(original.resolve("a.txt"), original.resolve("b.txt"), near, caseFile, pack);
         System.out.println("guests125: host against the original at " + truth.size() + " samples: " + shifted[0]
-                + " facts, " + shifted[1] + " of them within " + SHIFT + " ticks and not at the tick, "
+                + " facts, " + shifted[1] + " of them within " + shift + " ticks and not at the tick, "
                 + compare.random.size() + " left to the original's own chance");
         return named("host", compare, "the original", "the host");
     }

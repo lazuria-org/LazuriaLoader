@@ -62,6 +62,9 @@ public final class HostSide implements Runnable {
                 } else if (kind.equals("free")) {
                     plays.add(() -> new FreePlay(host, mates));
                 }
+                if (kind.equals("screens")) {
+                    plays.add(() -> new ScreensPlay(host, mates));
+                }
                 if (kind.equals("far")) {
                     plays.add(() -> new FarPlay(host, mates));
                 }
