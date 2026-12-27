@@ -8,6 +8,7 @@ import lazuria.mods.bridge125.api.forge.IConnectionHandler;
 import lazuria.mods.bridge125.api.forge.MessageManager;
 import lazuria.mods.bridge125.api.forge.MinecraftForge;
 import lazuria.mods.bridge125.api.guests.GuestKeys;
+import lazuria.mods.bridge125.api.guests.NetworkFields;
 import net.minecraft.network.Connection;
 import net.minecraft.network.packet.Packet;
 
@@ -65,6 +66,12 @@ public final class Channels {
             ModPackets.received(data);
             return;
         }
+        if (channel.equals(NetworkFields.CHANNEL)) {
+            if (player == null) { // the bridge's own: a block entity's fields from the host
+                NetworkFields.received(data);
+            }
+            return;
+        }
         BaseMod mod = player == null ? ModLoader.channel(channel) : null;
         Method receive = mod == null ? null : receiver(mod.getClass());
         if (receive != null) {
@@ -93,7 +100,10 @@ public final class Channels {
             }
             describe = DESCRIPTIONS.get(type);
         }
-        Object packet = describe == null ? null : describe.invoke(blockEntity);
+        if (describe == null) {
+            return NetworkFields.payload((net.minecraft.block.entity.BlockEntity) blockEntity);
+        }
+        Object packet = describe.invoke(blockEntity);
         return packet instanceof Packet && isPayload((Packet) packet) ? payload((Packet) packet)
                 : ModPackets.owns(packet) ? ModPackets.payload(packet) : TileUpdates.payload(packet);
     }
