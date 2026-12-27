@@ -270,6 +270,17 @@ class HostedGame extends Relay {
         base.seedBlockEntities(x, y, z, seeds);
     }
 
+    /** What a guest carries, slot by slot. */
+    static String held(net.minecraft.entity.mob.player.PlayerEntity player) {
+        StringBuilder out = new StringBuilder();
+        for (ItemStack[] part : new ItemStack[][] {player.inventory.items, player.inventory.armor}) {
+            for (ItemStack stack : part) {
+                out.append(text(triple(stack))).append(' ');
+            }
+        }
+        return out.toString().trim();
+    }
+
     static ItemStack stack(int[] stack) {
         return stack == null ? null : new ItemStack(stack[0], stack[2], stack[1]);
     }

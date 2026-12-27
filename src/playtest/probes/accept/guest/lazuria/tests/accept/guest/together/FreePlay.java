@@ -23,7 +23,9 @@ import net.minecraft.inventory.Inventory;
  * {@code recipes.tsv}), for {@code accept.ticks} ticks from {@code accept.seed}. No original says what must follow, so
  * what must always hold is asked: a click neither makes nor loses an item, each guest sees what the host holds and the
  * blocks it has, nothing 1.2.5's own game adds is there, and neither side throws. The floor is cleared every
- * {@link #SCENE} ticks. What does not hold is told once for each kind, with the acts before it.
+ * {@link #SCENE} ticks. What does not hold is told once for each kind, with the acts before it. At its end the floor and
+ * what each guest holds are written down ({@code accept.kept}); with {@code accept.again} the host was started again on
+ * the saved world, which must have both.
  */
 final class FreePlay implements HostSide.Play {
     static final int Y = Script.Y;
@@ -41,6 +43,7 @@ final class FreePlay implements HostSide.Play {
     private final Set<Integer> foreign = new HashSet<>();
     private final Map<String, Integer> told = new LinkedHashMap<>();
     private final Map<String, String> suspects = new TreeMap<>();
+    private final Map<String, String> held = new TreeMap<>();
     private final long ticks = Long.getLong("accept.ticks", 6000);
     private long now;
     private int compared;
@@ -54,7 +57,11 @@ final class FreePlay implements HostSide.Play {
         world.speed(Float.parseFloat(System.getProperty("scenario.speed", "1")));
         numbers();
         stock();
-        clear();
+        if (Boolean.getBoolean("accept.again")) {
+            again();
+        } else {
+            clear();
+        }
         for (Mate mate : mates) {
             guests.add(new Roamer(this, mate));
         }
@@ -75,6 +82,7 @@ final class FreePlay implements HostSide.Play {
     /** What the recipes make and use, each once; a stack of any damage is given at 0. */
     private void stock() throws IOException {
         Set<String> seen = new HashSet<>();
+        Set<Integer> none = new java.util.TreeSet<>();
         for (String line : Files.readAllLines(Paths.get(System.getProperty("accept.stock")), StandardCharsets.UTF_8)) {
             String[] f = line.split("\t");
             for (String stack : f.length < 3 || f[0].equals("mod") ? new String[0] : (f[1] + " " + f[2]).split(" ")) {
@@ -83,7 +91,9 @@ final class FreePlay implements HostSide.Play {
                     continue;
                 }
                 int[] one = {Integer.parseInt(s[0]), Math.max(0, Integer.parseInt(s[1])), 1};
-                if (!foreign.contains(one[0]) && net.minecraft.item.Item.BY_ID[one[0]] != null
+                if (net.minecraft.item.Item.BY_ID[one[0]] == null) {
+                    none.add(one[0]);
+                } else if (!foreign.contains(one[0])
                         && seen.add(one[0] + ":" + one[1])) {
                     one[2] = Math.min(16, HostedGame.stack(one).getMaxSize());
                     stock.add(one);
@@ -91,7 +101,7 @@ final class FreePlay implements HostSide.Play {
             }
         }
         System.out.println("PLAY note " + stock.size() + " kinds of thing to play with, seed "
-                + Long.getLong("accept.seed", 1));
+                + Long.getLong("accept.seed", 1) + "; numbers of the stock that are no item here: " + none);
     }
 
     @Override
@@ -122,12 +132,75 @@ final class FreePlay implements HostSide.Play {
         if (now < ticks && guests.stream().anyMatch(guest -> !guest.lost)) {
             return false;
         }
+        List<String> kept = new ArrayList<>(floor());
+        for (Roamer guest : guests) {
+            if (!guest.away()) {
+                kept.add(guest.name() + " " + HostedGame.held(guest.mate.player()));
+            }
+        }
+        Files.write(Paths.get(System.getProperty("accept.kept")), kept, StandardCharsets.UTF_8);
         told.forEach((kind, times) -> System.out.println("PLAY note " + times + " times: " + kind));
         if (compared < now / CHECK * guests.size() / 2) {
             Script.fail("the guests were hardly there: " + compared + " views compared");
         }
         Script.ok(now + " ticks played by " + guests.size() + " guests, " + compared + " views compared");
         return true;
+    }
+
+    /** Each block that stands on the floor, and how many items it holds. */
+    private List<String> floor() {
+        List<String> out = new ArrayList<>();
+        for (int y = Y; y < Y + 7; y++) {
+            for (int x = -REACH; x <= REACH; x++) {
+                for (int z = -REACH; z <= REACH; z++) {
+                    if (world.block(x, y, z) == 0) {
+                        continue;
+                    }
+                    Object entity = host.world.getBlockEntity(x, y, z);
+                    long items = 0;
+                    for (int i = 0; entity instanceof Inventory && i < ((Inventory) entity).getSize(); i++) {
+                        items += ((Inventory) entity).getItem(i) == null ? 0 : ((Inventory) entity).getItem(i).size;
+                    }
+                    out.add("block " + x + " " + y + " " + z + " " + world.block(x, y, z) + ":" + world.meta(x, y, z) + " "
+                            + (entity == null ? "-" : entity.getClass().getSimpleName()) + " " + items + " "
+                            + world.blockName(world.block(x, y, z)));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The world was closed and opened: what stands there now beside what was written down. */
+    private void again() throws IOException {
+        Map<String, String> was = new TreeMap<>();
+        for (String line : Files.readAllLines(Paths.get(System.getProperty("accept.kept")), StandardCharsets.UTF_8)) {
+            String[] f = line.split(" ", line.startsWith("block ") ? 5 : 2);
+            if (f.length == 5) {
+                was.put(f[1] + " " + f[2] + " " + f[3], f[4]);
+            } else {
+                held.put(f[0], f[1]);
+            }
+        }
+        int same = 0;
+        for (String line : floor()) {
+            String[] f = line.split(" ", 5);
+            String before = was.remove(f[1] + " " + f[2] + " " + f[3]);
+            same += f[4].equals(before) ? 1 : 0;
+            if (!f[4].equals(before)) {
+                found("opened again, a block is another", f[1] + " " + f[2] + " " + f[3] + ": " + before + ", now " + f[4], null);
+            }
+        }
+        was.forEach((at, before) -> found("opened again, a block is gone", at + ": " + before, null));
+        System.out.println("PLAY note opened again: " + same + " blocks as they were");
+    }
+
+    /** A guest came into the world opened again: it holds what it left with. */
+    void back(Roamer guest) {
+        String before = held.remove(guest.name());
+        String now = HostedGame.held(guest.mate.player());
+        if (before != null && !before.equals(now)) {
+            found("opened again, a guest holds something else", before + ", now " + now, guest);
+        }
     }
 
     /** What the play finds: each kind is told three times in full, then only counted. */

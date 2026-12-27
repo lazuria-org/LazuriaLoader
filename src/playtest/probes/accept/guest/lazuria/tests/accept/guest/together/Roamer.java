@@ -89,6 +89,7 @@ final class Roamer {
                 waited = 0;
                 outside = 0;
                 idle = 40;
+                play.back(this);
                 stand();
             }
         } else if (idle > 0 && --idle == 0) {

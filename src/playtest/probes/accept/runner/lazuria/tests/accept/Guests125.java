@@ -208,6 +208,12 @@ public final class Guests125 {
 
     /** One play of several guests from start to end; answers its host. */
     Peer play(Path dir, List<String> names, List<Path> mods, Path config, List<String> properties) throws Exception {
+        return play(dir, names, mods, config, properties, null);
+    }
+
+    /** One play, and with {@code again} a second one on the same world, the host stopped and started, with those properties. */
+    Peer play(Path dir, List<String> names, List<Path> mods, Path config, List<String> properties, List<String> again)
+            throws Exception {
         MixedHost.delete(dir);
         OracleBase pack = OracleBase.fromEnvironment();
         List<Peer> guests = new ArrayList<>();
@@ -217,6 +223,14 @@ public final class Guests125 {
         int port = MixedHost.freePort();
         Peer host = install(dir, guests, port, mods, config, pack, false);
         together(host, guests, port, pack, properties, () -> { }, 1);
+        if (again != null) {
+            for (Peer peer : java.util.stream.Stream.concat(java.util.stream.Stream.of(host), guests.stream()).toList()) {
+                Files.move(peer.log, peer.log.resolveSibling(peer.name + "-first.log"), StandardCopyOption.REPLACE_EXISTING);
+            }
+            List<String> second = new ArrayList<>(properties);
+            second.addAll(again);
+            together(host, guests, port, pack, second, () -> { }, 1);
+        }
         return host;
     }
 

@@ -60,17 +60,28 @@ final class GuestPlays {
         Path dir = run.resolve("free-" + seed);
         List<String> properties = new ArrayList<>(List.of("-Daccept.play=free", "-Dlazuria.bridge125.beta-only=on", "-Daccept.scenario=", "-Daccept.trace=",
                 "-Daccept.guests=" + guests.size(), "-Daccept.stock=" + Path.of(args.get(0)).toAbsolutePath(),
-                "-Daccept.ticks=" + (args.size() > 1 ? args.get(1) : "6000"), "-Daccept.seed=" + seed));
+                "-Daccept.ticks=" + (args.size() > 1 ? args.get(1) : "6000"), "-Daccept.seed=" + seed,
+                "-Daccept.kept=" + run.resolve("free-" + seed + ".kept")));
         String end = "";
         try {
-            runner.play(dir, guests, List.of(), dir.resolve("no-config"), properties);
+            runner.play(dir, guests, List.of(), dir.resolve("no-config"), properties, List.of("-Daccept.again=true",
+                    "-Daccept.ticks=300"));
         } catch (IllegalStateException error) {
             end = "FAIL not played to its end: " + error.getMessage();
         }
         List<String> found = new ArrayList<>(end.isEmpty() ? List.of() : List.of(end));
+        List<Path> logs = new ArrayList<>();
         for (String name : java.util.stream.Stream.concat(java.util.stream.Stream.of("host"), guests.stream()).toList()) {
+            logs.add(dir.resolve(name).resolve(name + "-first.log"));
+            logs.add(dir.resolve(name).resolve(name + ".log"));
+        }
+        for (Path log : logs) {
+            if (!Files.exists(log)) {
+                continue;
+            }
+            String name = log.getFileName().toString().replace(".log", "");
             Map<String, Integer> threw = new LinkedHashMap<>();
-            String[] lines = Files.readString(dir.resolve(name).resolve(name + ".log"),
+            String[] lines = Files.readString(log,
                     java.nio.charset.StandardCharsets.ISO_8859_1).split("\n");
             for (int i = 0; i < lines.length; i++) {
                 if (lines[i].startsWith("PLAY ")) {
