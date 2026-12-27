@@ -26,6 +26,11 @@ public final class HostSettings {
     public final int traceEvery;
     public final String traceBox;
     public final String script;
+    /**
+     * Proof hook ({@code host.tick-order=single}): a dedicated host ticks its entities before its world, as single
+     * player does, so a play compares with single player's trace at the very tick. Served to nobody else.
+     */
+    final boolean singleOrder;
     /** Proof hook: a {@code Runnable} class of a test, run at the end of each of this client's or host's ticks. */
     public final String driver;
     /** Proof hook: a file the host writes its id tables to when it starts. */
@@ -94,6 +99,7 @@ public final class HostSettings {
         traceBox = env.property("host.trace-box", "");
         script = env.property("host.script", "");
         driver = env.property("host.driver", "");
+        singleOrder = env.property("host.tick-order", "official").equals("single");
         ids = env.property("host.ids", "");
         chunksPerMove = Math.max(1, Integer.parseInt(env.property("host.chunks-per-move", "1")));
         packet = Integer.parseInt(env.property("host.packet", "209"));

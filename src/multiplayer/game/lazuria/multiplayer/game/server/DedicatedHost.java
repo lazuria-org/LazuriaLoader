@@ -150,11 +150,17 @@ public final class DedicatedHost extends Minecraft {
         // the official server's difficulty: easy with spawn-monsters on, else peaceful (rule dedicated.mob-settings)
         world.difficulty = Host.running.settings.spawnMonsters ? 1 : 0;
         world.setAllowedMobSpawns(world.difficulty > 0, true);
+        boolean single = Host.running.settings.singleOrder;
+        if (single) {
+            world.tickEntities();
+        }
         world.tick();
         while (world.doLightUpdates()) {
             // the official server lights the world after its tick, before the entities
         }
-        world.tickEntities();
+        if (!single) {
+            world.tickEntities();
+        }
         lazuria.core.Hooks.fire(lazuria.api.Lifecycle.CLIENT_TICK, this);
         lastTickTime = System.currentTimeMillis();
     }
