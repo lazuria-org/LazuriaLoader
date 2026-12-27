@@ -24,7 +24,7 @@ import org.objectweb.asm.tree.analysis.Frame;
 
 /**
  * A jar-mod's World that picks the saved dimension's provider its own way (Shockah's Dimension API, in
- * MangoPack: {@code DimensionBase.getDimByNumber(number).getWorldProvider()}), given the game's choice
+ * a classic pack: {@code DimensionBase.getDimByNumber(number).getWorldProvider()}), given the game's choice
  * back in front of its own, so both owners decide by the rule {@link DimensionOwners} keeps
  * (docs/resolver/worlds.md, "Dimensions"). StationAPI's mixins find the game's test of the saved number
  * against the Nether's and the Nether's number in the provider lookup, and make them "a dimension

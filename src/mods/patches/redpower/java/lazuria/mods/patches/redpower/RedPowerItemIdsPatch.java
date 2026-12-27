@@ -59,7 +59,7 @@ public final class RedPowerItemIdsPatch implements Adapter {
         if (System.getProperty("lazuria.resolve.ids") == null || core == null) {
             return;
         }
-        // an archive sharing a class name with it (MangoPack's Beta RedPower) keeps the names; the 1.2.5 one moves
+        // an archive sharing a class name with it (the Beta RedPower) keeps the names; the 1.2.5 one moves
         boolean moved = context.archives().stream().anyMatch(a -> !a.sha256().equals(CORE_SHA256)
                 && a.origin() != Archive.Origin.DERIVED && a.entries().stream()
                 .anyMatch(e -> e.endsWith(".class") && core.has(e)));

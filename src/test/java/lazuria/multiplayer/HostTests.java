@@ -75,7 +75,7 @@ public final class HostTests {
     }
 
     /**
-     * BuildCraft's steam and combustion engine menus never opened on a Combo City guest: the host saved a placed
+     * BuildCraft's steam and combustion engine menus never opened on a mixed guest: the host saved a placed
      * engine in the tick it was placed, before its first tick made its engine; the save threw and waited the whole
      * back-off, so the guest's engine had no kind when the guest clicked it. A first failure is tried at the next
      * tick, unlogged.
@@ -652,7 +652,7 @@ public final class HostTests {
     }
 
     /**
-     * BuildCraft 2.1.1's menus never opened on a Combo City guest: its {@code isClient(world)} tests
+     * BuildCraft 2.1.1's menus never opened on a mixed guest: its {@code isClient(world)} tests
      * {@code instanceof} the network world, and the rewrite looked for that class in the archive on disk,
      * where a jar-mod keeps its official names. The class is now found as it loads, in runtime names.
      */
@@ -978,7 +978,7 @@ public final class HostTests {
     }
 
     /**
-     * One Pitstop join in five stalled: Mini Multiplayer Patches replaces the connection's queues at the end of its
+     * One join in five to a StationAPI host stalled: Mini Multiplayer Patches replaces the connection's queues at the end of its
      * constructor, after the reader thread started, and the host built the connection when the guest's handshake was
      * already waiting, so the reader put it in the dropped queue and the host never answered. A held socket reads
      * nothing until the connection is built: the first packet reaches the queue the connection keeps.
@@ -1045,7 +1045,7 @@ public final class HostTests {
     }
 
     /**
-     * A combo host kicked a bot with "Internal server error" when its item count after a click walked the world's
+     * A mixed host kicked a bot with "Internal server error" when its item count after a click walked the world's
      * block entities and an inventory read there added one (rule host.count-snapshot): the walk goes over a copy.
      */
     public static void testTheHostsItemCountWalksACopyOfTheWorldsLists() {

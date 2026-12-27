@@ -14,14 +14,14 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Rule {@code screens.new-world-buttons} (docs/resolver/screen.md, "Screens"): two ecosystems' mods lay out the screen
- * that makes a world. One moves the game's buttons to the bottom edge (MangoPack's world settings), another adds its
+ * that makes a world. One moves the game's buttons to the bottom edge (a classic pack's world settings), another adds its
  * own for the game's layout (Hardcore's), and on a low window the second lies over "Create New World". The game gives
  * a click to each button under it: the world starts, then the second button's action runs on the screen already left
  * and Aether's copy takes the player away, which ends the game. Here a button that covers an earlier one moves to a
  * free place in a row of the screen's buttons, as wide as it was or as half a row. Without a free place it stays.
  *
  * <p>Rule {@code screens.halved-button}: BetaLAN halves the pause menu's "Options" for its "Open to LAN", a whole row
- * on the game's layout. MangoPack's copy has "Options" on half a row already, and neither text fits its quarter. The
+ * on the game's layout. A classic pack's copy has "Options" on half a row already, and neither text fits its quarter. The
  * first button gets its half back and the second a row of its own under the last one.
  */
 public final class CoveredButtons {

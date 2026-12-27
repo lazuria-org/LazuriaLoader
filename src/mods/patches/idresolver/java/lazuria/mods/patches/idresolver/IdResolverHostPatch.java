@@ -21,7 +21,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * MangoPack's ID Resolver (Block ID Expansion 1.0.2's {@code IDResolver}, matched by the code it changes) answers
+ * ID Resolver (Block ID Expansion 1.0.2's {@code IDResolver}, matched by the code it changes) answers
  * an ask for an item number another item holds with its dialog, where the player picks the number. A dedicated host
  * has no window and no player: the dialog's renderer stops on the null-GL LWJGL and the mod that asked gets no item
  * (Millenaire's items ask ModLoader's entity counter, which moves when the same-mod rule leaves classic mods out,

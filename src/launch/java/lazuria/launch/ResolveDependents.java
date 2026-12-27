@@ -12,7 +12,7 @@ import java.util.TreeSet;
 
 /**
  * The archives a copy left out takes with it ({@link ResolveExtenders}) hold content too (docs/resolver/same-mod.md,
- * "The same mod"): a saved world that holds content of one of them (MangoPack's Equivalent Exchange, which reads
+ * "The same mod"): a saved world that holds content of one of them (Equivalent Exchange, which reads
  * classic IC2's classes) refuses the choice that leaves it out, as it refuses one that leaves out a copy it holds.
  * Each archive is asked as the worlds ask a copy ({@link ResolveWorlds}): its numbers, the ids only it spells, the
  * launch that loaded it.

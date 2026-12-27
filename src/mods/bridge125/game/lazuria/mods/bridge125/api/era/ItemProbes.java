@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
  * lists find an item's kinds by asking damage after damage until the item throws: HowManyItems stops at a
  * {@code NullPointerException} or an {@code IndexOutOfBoundsException}, what Beta's own items throw past their
  * names. 1.2.5's lists ask Forge's creative items instead, so a 1.2.5 item may refuse an unknown damage another way
- * (Railcraft's tracks throw "Unknown Track Spec"), and that ended the game when a screen opened in Combo City. Beta's
+ * (Railcraft's tracks throw "Unknown Track Spec"), and that ended the game when a screen opened on a mixed host. Beta's
  * {@code Item.getSprite(stack)} and {@code ItemStack.getTranslationKey()} ask here: a 1.2.5 item's refusal reaches
  * the caller as an {@code IndexOutOfBoundsException} with its message and cause; a null or an index out of bounds,
  * and any other item's answer, as they are.

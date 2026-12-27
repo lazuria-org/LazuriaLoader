@@ -25,7 +25,7 @@ import java.util.zip.ZipInputStream;
  * {@code client.log}. Options: {@code window} (854x480), {@code screen} (the display, 1920x1080), {@code scale}
  * (0 to 3: the GUI scale), {@code volume} (0.0; above it the game starts its sound, into no device), {@code player} (a name), {@code heap} (1536m), {@code seconds} (1800), {@code
  * hang} (180), {@code live} (true: a command that fails does not end the run), {@code loader} (a {@code target/loader/dist} whose loader replaces the instance's), {@code
- * jvm} (more JVM options), {@code java} (the home of a Java 8, for a pack that runs on it: MangoPack alone); for a reference without this loader, {@code main} (another main class), {@code drop} (a
+ * jvm} (more JVM options), {@code java} (the home of a Java 8, for mods that run on it); for a reference without this loader, {@code main} (another main class), {@code drop} (a
  * pattern of archive names to leave off the class path) {@code add} (archives to put on it) and {@code
  * names} (the mapping archive of the names that reference runs under).
  *

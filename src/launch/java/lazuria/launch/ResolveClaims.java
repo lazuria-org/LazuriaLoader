@@ -167,7 +167,7 @@ final class ResolveClaims {
                 settled.add(kind + " " + m.group(3) + " " + mod(m.group(2)));
                 claims.add(new Claim(kind, Integer.parseInt(m.group(4)), m.group(2), ID_RESOLVER_SOURCE));
                 if (kind.equals("item") && !m.group(3).equals(m.group(4))) {
-                    // MangoPack's ID Resolver runs without its item hook: an item keeps the number it asked for
+                    // ID Resolver runs without its item hook: an item keeps the number it asked for
                     claims.add(new Claim(kind, Integer.parseInt(m.group(3)), m.group(2), ASKED_SOURCE));
                 }
             }

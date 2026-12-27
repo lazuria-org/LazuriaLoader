@@ -32,7 +32,7 @@ public final class Models {
     }
 
     /**
-     * The next type: with the player's Beta ModLoader in the game (MangoPack's), from its counter too, since both
+     * The next type: with the player's Beta ModLoader in the game (a classic pack's), from its counter too, since both
      * count from 1000 and Beta's draws its own mods' types first; else from the bridge's own.
      */
     private static int sharedType() {

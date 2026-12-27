@@ -24,11 +24,11 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * MangoPack's How Many Items (HowManyItems PRE c27, matched by the code it changes) builds its item list the first
+ * How Many Items (HowManyItems PRE c27, matched by the code it changes) builds its item list the first
  * time a screen opens ({@code hmi.Utils.itemList}): for each item it counts damage values up from 0 and keeps a stack
  * of each until one repeats the name and icon of an earlier one. An item whose icon moves with its damage forever
  * never repeats: IC2 1.2.5's upgrade module (its icon is its base plus its damage, its name null past its few
- * kinds), which a combo holds with the same-mod rule choosing IC2 1.2.5, filled a guest's heap with millions of
+ * kinds), which a mixed game holds with the same-mod rule choosing IC2 1.2.5, filled a guest's heap with millions of
  * stacks and stopped it as its first furnace screen opened. With several ecosystems this patch ends an item's count
  * past 32767, the highest damage a stack keeps in a save or a packet.
  *

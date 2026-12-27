@@ -221,7 +221,7 @@ public final class Oracle125 {
     /** The archives the case's {@code mods} line names, found under {@code $ORACLE125_MODS}. */
     static List<Path> mods(Path caseFile) throws IOException {
         List<Path> out = new ArrayList<>();
-        String roots = AcceptInputs.env("ORACLE125_MODS", System.getProperty("user.home") + "/Projects/cross-era-pack/jars");
+        String roots = AcceptInputs.env("ORACLE125_MODS", "local/mods125");
         for (String line : Files.readAllLines(caseFile, StandardCharsets.UTF_8)) {
             if (!line.startsWith("mods ")) {
                 continue;

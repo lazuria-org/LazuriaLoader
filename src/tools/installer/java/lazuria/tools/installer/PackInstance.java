@@ -17,7 +17,7 @@ import java.util.stream.Stream;
  * Java the combined pack runs on: Java 21 and the options below, kept in the instance so players pass none.
  */
 final class PackInstance {
-    /** The Java version the combined pack needs: some Pitstop Pack mods are built for Java 21. */
+    /** The Java version the combined pack needs: some StationAPI mods are built for Java 21. */
     static final int JAVA_MAJOR = 21;
     /**
      * The JVM options of a combined pack on Java 17 and later: ModLoader opens {@code URLClassLoader.addURL}
@@ -136,7 +136,7 @@ final class PackInstance {
 
     /**
      * The instance settings: Java 21's options in the instance (MultiMC 0.7 reads no options from a patch), and the
-     * heap. A full-combo guest walking new chunks for twelve minutes kept 430 to 470 MB live after each full
+     * heap. A guest with mods of all three ecosystems walking new chunks for twelve minutes kept 430 to 470 MB live after each full
      * collection, with no growth in the loader's classes; 1.5 GB leaves the collector three times that.
      */
     String instanceCfg() {

@@ -16,7 +16,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 /**
  * Rule {@code classes.achievements-owner} (docs/resolver/classes.md, "Class ownership"): a jar-mod's achievements
- * screen with its own page list (MangoPack's, on Shockah's {@code ACPage}) owns the screen, and StationAPI's
+ * screen with its own page list (a classic pack's, on Shockah's {@code ACPage}) owns the screen, and StationAPI's
  * achievements screen mixin stays out of it (the Ornithe host's {@code AchievementsOwner}). StationAPI's mods put
  * their achievements on StationAPI's pages ({@code AchievementPage}); the first time the screen is made, each of
  * those pages but the game's own (the copy's first page holds those) becomes a page of the copy's

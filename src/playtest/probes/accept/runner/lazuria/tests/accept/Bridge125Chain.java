@@ -38,7 +38,7 @@ record Bridge125Chain(int chest, int wood, int cobble, int fermenter, int engine
 
     /**
      * The guest's saved inventory emptied before the scene: a pack's first join fills the hotbar with its own kit
-     * (the combo's), and the host's gives then land outside the hotbar, where no hold reaches them.
+     * (as in a mix of packs), and the host's gives then land outside the hotbar, where no hold reaches them.
      */
     @Override
     public void prepare(Path world) throws java.io.IOException {

@@ -28,7 +28,7 @@ public final class Era125ShotTests {
     /**
      * 1.2.5's {@code EntityArrow(world, shooter, target, speed, spread)}, which 1.2.5's {@code EntityAIArrowAttack}
      * builds for Thaumcraft's skeleton allies, is built with Beta's {@code (world, shooter)} and then aimed at the
-     * target: before, the bridge stopped the Combo City host the first time an ally shot (r8-mango).
+     * target: before, the bridge stopped a mixed host the first time an ally shot.
      */
     public static void testAnArrowShotAtATargetIsBuiltAndAimed() throws Exception {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);

@@ -30,7 +30,7 @@ final class ResolveHeld {
     private static final byte[] ENTITY_ID = {8, 0, 8, 'E', 'n', 't', 'i', 't', 'y', 'I', 'd'};
     private static final byte[] NUMBER = {2, 0, 2, 'i', 'd'};
     private static final byte[] BLOCKS = {7, 0, 6, 'B', 'l', 'o', 'c', 'k', 's'};
-    /** MangoPack's high byte of each block, beside the game's {@code Blocks}. */
+    /** A classic pack's high byte of each block, beside the game's {@code Blocks}. */
     private static final byte[] UPPER = {7, 0, 11, 'U', 'p', 'p', 'e', 'r', 'B', 'l', 'o', 'c', 'k', 's'};
     private static final byte[] X = {3, 0, 4, 'x', 'P', 'o', 's'};
     private static final byte[] Z = {3, 0, 4, 'z', 'P', 'o', 's'};
@@ -101,7 +101,7 @@ final class ResolveHeld {
     }
 
     /**
-     * The block numbers of a chunk StationAPI did not save: the game's low byte, with the high byte MangoPack keeps
+     * The block numbers of a chunk StationAPI did not save: the game's low byte, with the high byte a classic pack keeps
      * beside it ({@code UpperBlocks}) or the loader's wide-ids sidecar keeps next to the region file.
      */
     private void blocks(byte[] nbt, Path wide) throws IOException {

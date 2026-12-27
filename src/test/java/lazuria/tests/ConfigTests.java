@@ -101,14 +101,14 @@ public final class ConfigTests {
 
     public static void testDedicatedWritesOfficialDefaultsAndRefusesBothFiles() throws Exception {
         Path game = Files.createTempDirectory("cfg");
-        Files.write(game.resolve("server.properties"), "#x\nlevel-name=mango\nserver-port=25570\n"
+        Files.write(game.resolve("server.properties"), "#x\nlevel-name=town\nserver-port=25570\n"
                 .getBytes(StandardCharsets.ISO_8859_1));
         Environment env = ConfiguredEnvironment.of(client(game, "dedicated"), "[host]\nmotd = \"m\"\n");
-        check(env.property("host.world", "").equals("mango"), "level-name");
+        check(env.property("host.world", "").equals("town"), "level-name");
         check(env.property("host.max-players", "").equals("20"), "default");
         Properties written = new Properties();
         written.load(Files.newInputStream(game.resolve("server.properties")));
-        check(written.getProperty("view-distance").equals("10") && written.getProperty("level-name").equals("mango"),
+        check(written.getProperty("view-distance").equals("10") && written.getProperty("level-name").equals("town"),
                 "defaults written back");
         String text = message(() -> ConfiguredEnvironment.of(client(game, "dedicated"), "\n[host]\nport = 1\n"));
         check(text.contains("lazuria.toml:3") && text.contains("server.properties:") && text.contains("server-port"),

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A host save a StationAPI pack wrote (the combo host, round 3): its chunks keep flattened sections, and the
+ * A host save a StationAPI pack wrote (a mixed host): its chunks keep flattened sections, and the
  * oracle's save reader read none of them.
  */
 public final class FlattenedTests {

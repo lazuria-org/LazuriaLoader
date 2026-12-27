@@ -17,9 +17,9 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * MangoPack's Millenaire 0.9 ("Mango Fix", {@code mod_Millenaire}, matched by the code it changes) checks, as it
+ * Millenaire 0.9 ("Mango Fix", {@code mod_Millenaire}, matched by the code it changes) checks, as it
  * starts, that the block at its configured building block number is its own ({@code blocksList[id].getClass()}),
- * and logs a clash when it is not. MangoPack's ID Resolver gives its building block another number and IC2's rubber
+ * and logs a clash when it is not. ID Resolver gives its building block another number and IC2's rubber
  * leaves sit on the configured one, so the check always logs. When the same-mod rule leaves classic IC2 out (another
  * copy of IC2 chosen) the number holds no block, and the check stops the start on the empty slot. With several
  * ecosystems this patch reads an empty slot as the clash it is: Millenaire logs it as with IC2 there and starts.

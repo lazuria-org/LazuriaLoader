@@ -225,7 +225,7 @@ final class CartMethods {
     }
 
     /**
-     * A jar-mod's tick whose paths meet at the last return with other values in locals 1 to 3 (MangoPack's
+     * A jar-mod's tick whose paths meet at the last return with other values in locals 1 to 3 (a classic pack's
      * cart fix jumps there from its interpolating branch, which keeps doubles in them): three new locals
      * start as {@code CartEvents.UNSET}, which {@code updated} skips, and copy each int locals 1 to 3 take.
      * Mixin computes the class's frames after the patch.

@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 
 /**
  * The pack the bridge plays an oracle case in: the 1.2.5 mods alone (the default), or those beside another pack, so a
- * case shows the 1.2.5 mods' behaviour holds in a combined game (Combo City's MangoPack and Pitstop Pack with
+ * case shows the 1.2.5 mods' behaviour holds in a combined game (a classic and a StationAPI pack with
  * {@code [mods.prefer] buildcraft = "1.2.5"}). Read from the environment:
  *
  * <ul>

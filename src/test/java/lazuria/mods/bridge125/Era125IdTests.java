@@ -81,7 +81,7 @@ public final class Era125IdTests {
     /**
      * Rule {@code ids.era125-choice}: alone a new item number stands as Forge's; shared, still and moving oil stay
      * neighbours where the asked numbers are taken (the windowless client cannot make the item table, so the item
-     * search is proven by the combo host).
+     * search is proven by a mixed host).
      */
     public static void testANewNumberAvoidsTheNumbersOthersHold() throws Exception {
         ClassLoader game = Bridge125Tests.client(Collections.<String, byte[]>emptyMap());
@@ -111,7 +111,7 @@ public final class Era125IdTests {
     }
 
     /**
-     * Rule {@code ids.era125-vanilla}: a 1.2.5 game block built over another mod's block (MangoPack's ID Resolver hands a
+     * Rule {@code ids.era125-vanilla}: a 1.2.5 game block built over another mod's block (ID Resolver hands a
      * game-package class its asked number) gives the number back and takes a free one; alone nothing is copied.
      */
     public static void testA125GameBlockBuiltOverAnotherModsBlockMoves() throws Exception {

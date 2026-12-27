@@ -60,7 +60,7 @@ public final class OwnerTests {
 
     /**
      * Rule {@code screens.new-world-buttons}: at the default window Hardcore's button lies over "Create New World" and
-     * "Cancel", which MangoPack's world settings moved down; it moves beside "Options", and a free one stays.
+     * "Cancel", which a classic pack's world settings moved down; it moves beside "Options", and a free one stays.
      */
     public static void testAButtonOverCreateNewWorldMovesToAFreePlace() {
         List<int[]> places = new ArrayList<>();
@@ -149,7 +149,7 @@ public final class OwnerTests {
     }
 
     /**
-     * Rule {@code screens.halved-button}: "Options" and "Open to LAN", each a quarter of a row in MangoPack's pause
+     * Rule {@code screens.halved-button}: "Options" and "Open to LAN", each a quarter of a row in a classic pack's pause
      * menu, become a half and a row of their own; two halves stay.
      */
     public static void testAHalfButtonCutInTwoIsWholeAgain() {

@@ -14,7 +14,7 @@ fresh() {
   printf '# Contract\n\n## Rules\n\n| Rule | Asks | Kept in | Guard |\n| --- | --- | --- | --- |\n| `login.admit` | let in who may | `Gate.admit` | `testAdmits` |\n\n## Else\n\n| `no.rule` | x | `None` | y |\n' > docs/reference/host-contract.md
   printf '# places\nlogin.admit\tfile\t%s\nlogin.admit\tmethod\tadmit\nlogin.admit\tsite\tnet.login\nlogin.admit\tpattern\treturn who;\n' $C/Gate.java > docs/reference/host-places.tsv
   printf 'final class GateTests {\n    public static void testAdmits() {\n        helper("mod_InATest");\n    }\n}\n' > src/test/java/GateTests.java
-  printf '[round]\nid = "2026-01-02-city"\ndate = "2026-01-02"\ncommit = "%040d"\ntree = "clean"\npack = "Combo"\nplan = ""\nlogs = "local/rounds/x"\n\n[verdicts]\nvisit = "93 of 100"\n\n[[defect]]\nrule = "login.admit"\nstate = "open"\n' 0 > src/playtest/rounds/2026-01-02-city.toml
+  printf '[round]\nid = "2026-01-02-city"\ndate = "2026-01-02"\ncommit = "%040d"\ntree = "clean"\npack = "Mixed"\nplan = ""\nlogs = "local/rounds/x"\n\n[verdicts]\nvisit = "93 of 100"\n\n[[defect]]\nrule = "login.admit"\nstate = "open"\n' 0 > src/playtest/rounds/2026-01-02-city.toml
   git init -q . && git add -A && git -c user.name=t -c user.email=t@t commit -q -m start
 }
 report() { # id, wanted status, status, wanted words, output

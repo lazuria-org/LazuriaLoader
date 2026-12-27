@@ -6,7 +6,7 @@ import lazuria.tools.worldkit.StandIns;
 
 /**
  * The world kit's stand-in test: an entity whose renderer draws without reading the place it is given
- * is drawn at the camera, so the kit never puts one in a world (the Mango City pens drew a mod's
+ * is drawn at the camera, so the kit never puts one in a world (a museum's pens drew a mod's
  * render-only entity on every nearby player's head, in single player as in multiplayer).
  */
 public final class StandInTests {

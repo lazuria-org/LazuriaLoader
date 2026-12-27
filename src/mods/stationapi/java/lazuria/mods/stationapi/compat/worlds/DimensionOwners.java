@@ -7,7 +7,7 @@ import java.util.TreeMap;
 
 /**
  * Who owns each dimension number when StationAPI and a classic dimension API (Shockah's
- * {@code DimensionBase}, in MangoPack) share the game (docs/resolver/worlds.md, "Dimensions"). A number
+ * {@code DimensionBase}, in a classic pack) share the game (docs/resolver/worlds.md, "Dimensions"). A number
  * StationAPI's registry holds for a StationAPI mod (a name outside {@code minecraft:}) is StationAPI's; a
  * number a classic {@code DimensionBase} other than the game's Overworld and Nether holds is the classic
  * mod's; the game's numbers (0, -1, StationAPI's unused Skylands 1) stay with the World a jar-mod replaced,

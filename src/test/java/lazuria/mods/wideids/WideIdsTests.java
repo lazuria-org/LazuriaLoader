@@ -186,7 +186,7 @@ public final class WideIdsTests {
     }
 
     /**
-     * L20 (Combo City, Slime Biome's ooze coating as block 1024, which a guest kept after the host removed
+     * (on a mixed host, Slime Biome's ooze coating as block 1024, which a guest kept after the host removed
      * it): an id whose low byte is 0 reads as air in the low byte a packet carries, so an entry kept past
      * its own packet would answer a later removal there (block 0, no entry) with the old block.
      */
@@ -216,7 +216,7 @@ public final class WideIdsTests {
     }
 
     /**
-     * The guest crash in Mango City: after a chunk packet, a stale jar-mod high byte was cleared through the
+     * A guest's crash: after a chunk packet, a stale jar-mod high byte was cleared through the
      * game's setter, whose add callback read an unloaded neighbour. The clear is raw now, in the jar-mod's
      * own array (picked by the byte it holds, not the decoy beside it), and the low byte stays.
      */

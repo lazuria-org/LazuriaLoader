@@ -13,7 +13,7 @@ import net.minecraft.item.Item;
 
 /**
  * A 1.2.5-only block or item {@link Vanilla} builds at a number another ecosystem's mod already holds (rule
- * {@code ids.era125-vanilla}). Beta's constructors put the new object over the old one (MangoPack's ID Resolver
+ * {@code ids.era125-vanilla}). Beta's constructors put the new object over the old one (ID Resolver
  * hands a game-package class its asked number), so the classic mod's blocks in a world would read as 1.2.5's
  * cauldron. With several ecosystems the tables are copied before each holder builds; a constant built over another
  * object gives the number back to that object and takes the number {@code config/bridge-1.2.5.cfg} gave it at an

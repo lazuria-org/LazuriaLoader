@@ -16,7 +16,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Rule {@code resources.missing-sounds} (docs/resolver/screen.md, "Sounds"): the sound manager takes no file that is
- * not there. The game's download thread fetches what the index names and then hands it over. MangoPack's copy of the
+ * not there. The game's download thread fetches what the index names and then hands it over. A classic pack's copy of the
  * thread fetches nothing, which is the same on its own, where the index is gone; beside a StationAPI pack a mod
  * answers for the index, and the copy handed over names without files. The game's sound library reads such a file for
  * ever while it holds its lock, so the first sound of that name stopped the game for good.

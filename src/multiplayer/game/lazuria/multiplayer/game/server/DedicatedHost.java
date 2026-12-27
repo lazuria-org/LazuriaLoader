@@ -49,7 +49,7 @@ public final class DedicatedHost extends Minecraft {
 
     /**
      * Fabric starts its mods from a call it writes into the game's constructor. A jar-mod's copy of the game
-     * class (MangoPack's) replaces the class after that patch, so when several ecosystems share the game
+     * class (a classic pack's) replaces the class after that patch, so when several ecosystems share the game
      * (the resolver's id record is on) and Fabric has no game yet, the call is made here, where the
      * constructor ends. A single-ecosystem launch is unchanged.
      */

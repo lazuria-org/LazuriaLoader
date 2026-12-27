@@ -62,7 +62,7 @@ public final class Era125CartTests {
 
     /**
      * A jar-mod's minecart tick whose interpolating branch jumps to the last return with doubles in locals 1
-     * to 3 (MangoPack's cart fix) still verifies: the end of the tick reads the rail's place from copies the
+     * to 3 (a classic pack's cart fix) still verifies: the end of the tick reads the rail's place from copies the
      * patch keeps, while Beta's own tick reads locals 1 to 3.
      */
     public static void testAJarModTickThatMeetsAtItsReturnVerifies() throws Exception {

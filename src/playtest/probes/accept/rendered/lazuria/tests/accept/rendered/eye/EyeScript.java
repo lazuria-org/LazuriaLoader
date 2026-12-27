@@ -23,7 +23,7 @@ import org.lwjgl.opengl.Display;
  * about the player, and the sections waiting to be drawn), {@code resource PATH} (where the game finds a file), {@code fly X Y Z} (over the roofs), {@code say TEXT} (a mark in the log), {@code quit}.
  */
 final class EyeScript {
-    /** The screens a mod shows where the game would stop after an error (MangoPack's {@code GuiException}). */
+    /** The screens a mod shows where the game would stop after an error (a classic pack's {@code GuiException}). */
     private static final java.util.regex.Pattern CRASHED = java.util.regex.Pattern.compile("GuiException|FatalError|Crash");
 
     private final Path file;

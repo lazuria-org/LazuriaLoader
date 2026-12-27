@@ -21,7 +21,7 @@ import org.objectweb.asm.commons.Remapper;
 
 /**
  * Class ownership between 1.2.5 archives and classic mods (docs/resolver/classes.md, "Class ownership"; rule
- * {@code classes.era125-namespace}). MangoPack ships Beta builds of BuildCraft and RedPower under the class names
+ * {@code classes.era125-namespace}). A classic pack ships Beta builds of BuildCraft and RedPower under the class names
  * their 1.2.5 builds use, and one class loader holds one class per name: one of the two would run the other's
  * code. A 1.2.5 archive with a class a classic archive (a jar-mod, a Beta ModLoader mod) also has moves its
  * classes under {@link #PREFIX}, and so does each 1.2.5 archive that shares a named package with a moved one

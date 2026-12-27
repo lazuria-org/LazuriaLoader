@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.item.Item;
 
 /**
- * What an oracle case needs to play in a whole pack (Combo City: MangoPack, Pitstop Pack and the 1.2.5 mods) as it
+ * What an oracle case needs to play in a whole pack (mods of all three ecosystems) as it
  * plays beside the 1.2.5 mods alone, on the bridge's side only, so the original's play and its trace stay as they
  * are:
  *

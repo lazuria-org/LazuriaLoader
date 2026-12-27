@@ -24,7 +24,7 @@ import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * MangoPack's Mango Tweaks jar-mod ({@code PlayerBaseMangoTweak}, matched by the code it changes) keeps the
+ * The Mango Tweaks jar-mod ({@code PlayerBaseMangoTweak}, matched by the code it changes) keeps the
  * player's 2x2 crafting grid in the world's {@code mangotweaks.dat}: it writes a slot's stack under
  * {@code stack<slot>} only when the slot holds one, and on each player load reads all four keys, a missing one as
  * an empty compound, which the game reads as an empty stack and the mod drops. With StationAPI sharing the game

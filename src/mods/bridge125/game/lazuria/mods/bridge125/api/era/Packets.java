@@ -33,7 +33,7 @@ public final class Packets {
     }
 
     /**
-     * 1.2.5's {@code Packet.addIdClassMapping}. A packet number a classic mod's packet already holds (MangoPack's
+     * 1.2.5's {@code Packet.addIdClassMapping}. A packet number a classic mod's packet already holds (a classic pack's
      * RedPower and RedPower 1.2.5 both take 211) stays the classic mod's; the 1.2.5 packet takes the highest
      * free number below 256 instead, named on the log. A Lazuria host carries 1.2.5 mods' custom payloads on its
      * side channel, not their own packets, so the number never reaches a guest; host and guest choose alike.

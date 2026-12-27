@@ -250,7 +250,7 @@ public final class ResolveTests {
 
     /**
      * A pack alone keeps its ids: the files of a mod's own folder and era125/ reserve numbers only with classic mods
-     * beside StationAPI. A Pitstop Pack alone (StationAPI) and a MangoPack alone (classic, the identity plan) get
+     * beside StationAPI. A StationAPI pack alone and a classic pack alone (the identity plan) get
      * the same plan with BuildCraft's files as without them, so StationAPI numbers their content as before.
      */
     public static void testAPackAloneKeepsItsPlanWithOwnFolderConfig() throws Exception {

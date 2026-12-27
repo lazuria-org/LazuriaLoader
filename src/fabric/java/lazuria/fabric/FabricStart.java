@@ -14,7 +14,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Fabric's start of its mods, for a game class a jar-mod replaced. Fabric writes the start into the game's
- * constructor before Mixin ({@code Hooks.startClient}); the jar-mod's copy (MangoPack's {@code Minecraft})
+ * constructor before Mixin ({@code Hooks.startClient}); the jar-mod's copy (a classic pack's {@code Minecraft})
  * replaces the class after that, so Fabric's mods never start and its game instance stays unset. When several
  * ecosystems share the game (the resolver's id record is on), the copy's constructor ends with the same start
  * ({@link #start}), on a host, a guest and a player's client alike. A single-ecosystem launch is unchanged.
