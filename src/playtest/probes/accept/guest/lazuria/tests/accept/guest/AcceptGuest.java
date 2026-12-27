@@ -161,15 +161,21 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         try {
             if (scenario == null) {
                 named = new lazuria.tests.accept.guest.scenario.NamedGame(this);
-                PackPlay.emptyInventory(this);
-                OwnNumbers.tell(System.getProperty("accept.redpower"), java.nio.file.Paths.get(
-                        System.getProperty("accept.trace")).resolveSibling(".minecraft"));
+                if (!Boolean.getBoolean("accept.keep")) { // a world opened again: what the player carries is asked
+                    PackPlay.emptyInventory(this);
+                }
+                java.nio.file.Path game = java.nio.file.Paths.get(System.getProperty("accept.trace"))
+                        .resolveSibling(".minecraft");
+                OwnNumbers.tell(System.getProperty("accept.redpower"), game);
                 scenario = new lazuria.tests.accept.guest.scenario.Scenario(named, PackPlay.translate(
-                        System.getProperty("accept.scenario"), System.getProperty("accept.trace")),
+                        System.getProperty("accept.scenario"), System.getProperty("accept.trace"), game),
                         System.getProperty("accept.trace"));
             }
             if (scenario.tick()) {
                 PackPlay.traced(System.getProperty("accept.trace"), named::itemName);
+                if (Boolean.getBoolean("accept.save")) { // as leaving the world does: it is opened again
+                    world.save(true, null);
+                }
                 OUT.println("GUEST done " + inWorld);
                 OUT.flush();
                 Runtime.getRuntime().halt(0);

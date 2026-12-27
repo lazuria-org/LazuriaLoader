@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,15 +55,16 @@ public final class PackPlay {
      * beside {@code trace} (or in the working directory) with the
      * moved numbers.
      */
-    public static String translate(String caseFile, String trace) throws IOException {
+    public static String translate(String caseFile, String trace, Path game) throws IOException {
         Method now = bridgeIds("now");
         if (now == null) {
             return caseFile;
         }
+        BitSet held = OwnNumbers.held(Paths.get(caseFile), game);
         List<String> out = new ArrayList<>();
         boolean changed = false;
         for (String line : Files.readAllLines(Paths.get(caseFile), StandardCharsets.UTF_8)) {
-            String played = line.startsWith("@") ? step(line, now) : line;
+            String played = line.startsWith("@") ? step(line, now, held) : line;
             changed |= !played.equals(line);
             out.add(played);
         }
@@ -92,7 +94,7 @@ public final class PackPlay {
     }
 
     /** A step's block id ({@code set}) and stacks ({@code id[:damage][*count]}) as this game numbers them. */
-    private static String step(String line, Method now) {
+    private static String step(String line, Method now, BitSet held) {
         String[] f = line.split(" ");
         int[] fields;
         switch (f.length > 1 ? f[1] : "") {
@@ -107,7 +109,8 @@ public final class PackPlay {
             if (i < f.length) {
                 Matcher m = NUMBER.matcher(f[i]);
                 if (m.find()) {
-                    f[i] = number(now, Integer.parseInt(m.group())) + f[i].substring(m.end());
+                    int asked = Integer.parseInt(m.group());
+                    f[i] = (asked > 0 && held.get(asked) ? asked : number(now, asked)) + f[i].substring(m.end());
                 }
             }
         }
@@ -116,10 +119,13 @@ public final class PackPlay {
 
     private static final Pattern WHOLE = Pattern.compile("^(\\d+ [TE] \\S+ [^=]+=)(\\d+)([is])$");
 
+    /** A block entity's note of the world's time (RedPower's), which passes every number a pack moved. */
+    private static final Pattern CLOCK = Pattern.compile("[ /](ltk|lck|sched|ts)=$");
+
     /** A {@code T} or {@code E} fact's int or short value the bridge moved, as the number asked. */
     private static String asked(String line, Method asked) {
         Matcher m = WHOLE.matcher(line);
-        if (!m.matches()) {
+        if (!m.matches() || CLOCK.matcher(m.group(1)).find()) {
             return line;
         }
         int number = number(asked, Integer.parseInt(m.group(2)));

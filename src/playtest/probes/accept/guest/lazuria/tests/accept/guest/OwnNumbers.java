@@ -6,9 +6,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayDeque;
+import java.util.BitSet;
 import java.util.Deque;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.zip.ZipFile;
+import net.minecraft.block.Block;
+import net.minecraft.item.Item;
 
 /**
  * The numbers of a mod that picks them itself, not through Forge's configuration (RedPower writes its own
@@ -33,6 +37,40 @@ public final class OwnNumbers {
             if (given != null && !given.equals(asked.getValue())) {
                 int slot = asked.getKey().startsWith("items.") ? 256 : 0; // an item's number is 256 above its line's
                 moved(asked.getValue() + slot, given + slot);
+            }
+        }
+    }
+
+    /**
+     * The numbers whose block or item is a class of the case's own mods. Another mod of the pack may have asked one
+     * of them too and moved (Thaumcraft's taint asks 250, IndustrialCraft's machines hold it): the case means its own.
+     */
+    static BitSet held(Path caseFile, Path game) throws IOException {
+        BitSet out = new BitSet();
+        for (String line : Files.readAllLines(caseFile, StandardCharsets.UTF_8)) {
+            if (!line.startsWith("mods ")) {
+                continue;
+            }
+            for (String mod : line.substring(5).trim().split(" +")) {
+                Path archive = game.resolve("mods").resolve(mod);
+                if (Files.exists(archive)) {
+                    try (ZipFile zip = new ZipFile(archive.toFile())) {
+                        held(zip, Block.BY_ID, out);
+                        held(zip, Item.BY_ID, out);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private static void held(ZipFile zip, Object[] table, BitSet out) {
+        for (int number = 0; number < table.length; number++) {
+            if (table[number] != null && !(table[number] instanceof net.minecraft.item.BlockItem)) {
+                String name = table[number].getClass().getName().replaceFirst("^era125\\.", "");
+                if (zip.getEntry(name.replace('.', '/') + ".class") != null) {
+                    out.set(number);
+                }
             }
         }
     }

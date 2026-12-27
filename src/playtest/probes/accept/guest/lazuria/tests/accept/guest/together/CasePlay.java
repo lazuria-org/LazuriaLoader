@@ -61,7 +61,7 @@ final class CasePlay implements HostSide.Play {
         this.trace = trace;
         game = Boolean.getBoolean("accept.hand") ? new HandGame(host, mate) : new HostedGame(host, mate);
         OwnNumbers.tell(System.getProperty("accept.redpower"), host.settings.gameDir);
-        String file = PackPlay.translate(caseFile, trace);
+        String file = PackPlay.translate(caseFile, trace, host.settings.gameDir);
         List<String> lines = new ArrayList<>();
         for (String line : Files.readAllLines(Paths.get(file), StandardCharsets.UTF_8)) {
             String[] f = line.trim().split("\\s+");

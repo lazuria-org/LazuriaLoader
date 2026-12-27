@@ -36,6 +36,9 @@ public final class NamedGame implements Game {
 
     @Override
     public void setBlock(int x, int y, int z, int id, int meta) {
+        if (id != 0 && net.minecraft.block.Block.BY_ID[id] == null) {
+            throw new IllegalArgumentException("no block " + id + " in this game");
+        }
         mc.world.setBlockWithMetadata(x, y, z, id, meta);
     }
 
@@ -389,6 +392,9 @@ public final class NamedGame implements Game {
     }
 
     private static ItemStack stack(int[] stack) {
+        if (stack != null && net.minecraft.item.Item.BY_ID[stack[0]] == null) { // held, it stops the world's tick
+            throw new IllegalArgumentException("no item " + stack[0] + " in this game");
+        }
         return stack == null ? null : new ItemStack(stack[0], stack[2], stack[1]);
     }
 
