@@ -1,0 +1,22 @@
+about EE2's swiftwolf ring switched on breaks a fall of the player and pushes mobs away, and the body and life stones heal a hurt player
+mods EE2ClientV1.4.6.7.jar
+ticks 480
+sample 10
+player
+box -3 -1 -3 3 4 3
+@0 difficulty 1
+@2 tp 0.5 12 0.5 0 0
+@50 heal 20
+@78 give 5 348*64
+@80 hold 27588
+@84 press 34
+@94 release 34
+@200 give 0 -
+@210 give 0 27536
+@212 press 34
+@222 release 34
+@228 heal 20
+@230 tp 0.5 12 0.5 0 0
+@400 give 0 -
+@408 heal 20
+@410 tp 0.5 12 0.5 0 0

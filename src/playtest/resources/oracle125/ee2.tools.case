@@ -1,0 +1,42 @@
+about EE2's dark matter tools: the pickaxe, shovel and axe charged with the charge key dig a patch on a use, and mine a block alone
+mods EE2ClientV1.4.6.7.jar
+ticks 400
+sample 5
+player
+box -3 -1 -3 6 5 8
+@0 set 0 0 4 1 0
+@0 set 1 0 4 1 0
+@0 set 2 0 4 1 0
+@0 set 0 1 4 1 0
+@0 set 1 1 4 1 0
+@0 set 2 1 4 1 0
+@0 set 0 2 4 1 0
+@0 set 1 2 4 1 0
+@0 set 2 2 4 1 0
+@0 set 1 1 5 1 0
+@0 set 1 1 6 1 0
+@0 set 4 -1 2 3 0
+@0 set 5 -1 2 3 0
+@0 set 4 -1 3 3 0
+@0 set 5 -1 3 3 0
+@0 set -2 0 3 17 0
+@0 set -2 1 3 17 0
+@0 set -2 2 3 17 0
+@0 set -2 3 3 18 0
+@2 tp 1.5 0 0.5 0 0
+@3 give 5 348*64
+@4 hold 27543
+@10 mine 0 0 4 2 =
+@40 press 47
+@50 release 47
+@60 press 47
+@70 release 47
+@80 use 1 1 4 2
+@100 hold 27544
+@104 press 47
+@114 release 47
+@120 use 4 -1 2 1
+@160 hold 27547
+@164 press 47
+@174 release 47
+@180 use -2 0 3 2

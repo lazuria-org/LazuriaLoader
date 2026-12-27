@@ -1,0 +1,39 @@
+about EE2's philosopher's stone in a crafting table turns iron into gold, gold into iron and coal into charcoal, staying whole; then its extra key opens the portable crafting grid, which crafts sticks
+mods EE2ClientV1.4.6.7.jar
+ticks 200
+sample 2
+player
+box -1 0 -1 1 1 1
+@0 set 0 0 0 58 0
+@2 use 0 0 0 1 -
+@10 cursor 27526
+@11 click 1 0
+@12 cursor 265*8
+@13 click 2 1
+@14 click 3 1
+@15 click 4 1
+@16 click 5 1
+@17 click 6 1
+@18 click 7 1
+@19 click 8 1
+@20 click 9 1
+@24 click 0 0
+@26 click 10 0
+@30 cursor 266
+@31 click 2 0
+@34 click 0 0 1
+@40 cursor 263*4
+@41 click 2 1
+@42 click 3 1
+@43 click 4 1
+@44 click 5 1
+@48 click 0 0 1
+@60 close
+@70 hold 27526
+@74 press 46
+@84 release 46
+@90 cursor 5*2
+@91 click 1 1
+@92 click 4 1
+@96 click 0 0 1
+@110 close

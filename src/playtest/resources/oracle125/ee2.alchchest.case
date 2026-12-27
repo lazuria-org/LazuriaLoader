@@ -1,0 +1,17 @@
+about EE2's alchemical chest: a player fills it from the inventory, a repair talisman inside mends a worn pickaxe, and the chest mined gives everything back
+mods EE2ClientV1.4.6.7.jar
+ticks 700
+sample 20
+player
+box -2 0 -2 2 1 2
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 177:0
+@8 give 9 27554
+@8 give 10 257:200
+@8 give 11 4*8 # up to 10 fall as one stack: the chest spills a larger one in random parts
+@10 use 0 0 0 1 -
+@14 click 104 0 1
+@16 click 105 0 1
+@18 click 106 0 1
+@30 close
+@600 mine 0 0 0 1 257

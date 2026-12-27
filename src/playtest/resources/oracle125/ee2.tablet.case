@@ -1,0 +1,24 @@
+about EE2's transmutation tablet: a diamond laid in its middle shows what it can become, the player learns it, takes gold out of the wheel and puts a stack of iron in
+mods EE2ClientV1.4.6.7.jar
+ticks 200
+sample 4
+player
+box -1 0 -1 1 1 1
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 179:0
+@8 give 9 264*2
+@8 give 10 265*16
+@8 give 11 4*64
+@12 use 0 0 0 1 -
+@20 click 26 0
+@22 click 0 1
+@30 click 8 0
+@40 click 10 0
+@44 click 53 0
+@50 click 11 0
+@54 click 54 0
+@60 click 27 0
+@64 click 9 0
+@70 click 10 0
+@74 click 55 0
+@90 close

@@ -1,0 +1,50 @@
+about EE2's philosopher's stone clicked on single blocks turns each into its pair, then charged with the charge key it turns a patch, and sneaking turns it the other way
+mods EE2ClientV1.4.6.7.jar
+ticks 220
+sample 5
+box -3 0 -3 6 2 6
+player
+@0 set 0 0 0 1 0
+@0 set 1 0 0 4 0
+@0 set 2 0 0 3 0
+@0 set 3 0 0 12 0
+@0 set 4 0 0 2 0
+@0 set 5 0 0 24 0
+@0 set 0 0 2 17 0
+@0 set 1 0 2 17 1
+@0 set 2 0 2 13 0
+@0 set 3 0 2 86 0
+@0 set 4 0 2 18 0
+@0 set 5 0 2 20 0
+@0 set -2 0 4 1 0
+@0 set -1 0 4 1 0
+@0 set 0 0 4 1 0
+@0 set -2 0 5 1 0
+@0 set -1 0 5 1 0
+@0 set 0 0 5 1 0
+@0 set -2 0 6 1 0
+@0 set -1 0 6 1 0
+@0 set 0 0 6 1 0
+@4 tp 2.5 0 -1.5 0 30
+@6 hold 27526
+@10 use 0 0 0 1
+@15 use 1 0 0 1
+@20 use 2 0 0 1
+@25 use 3 0 0 1
+@30 use 4 0 0 1
+@35 use 5 0 0 1
+@40 use 0 0 2 1
+@45 use 1 0 2 1
+@50 use 2 0 2 1
+@55 use 3 0 2 1
+@60 use 4 0 2 1
+@65 use 5 0 2 1
+@70 sneakuse 0 0 0 1
+@75 sneakuse 2 0 0 1
+@80 press 47
+@90 release 47
+@90 use -1 0 5 1
+@100 press 47
+@110 release 47
+@110 use 0 0 4 1
+@130 use 3 0 0 1
