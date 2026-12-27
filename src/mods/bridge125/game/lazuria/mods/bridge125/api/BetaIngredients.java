@@ -7,13 +7,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import lazuria.mods.bridge125.api.era.Vanilla;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.ItemStack;
 
 /**
- * 1.2.5 mods' crafting recipes made of what Beta has ({@code bridge125.beta-ingredients}, on unless set off;
- * docs/reference/bridge-125.md, "Beta's own ingredients"). A recipe asks for iron bars or an ender pearl, which a Beta
+ * 1.2.5 mods' crafting recipes made of what Beta has ({@code BetaContent};
+ * docs/reference/bridge-125.md, "Beta's own content"). A recipe asks for iron bars or an ender pearl, which a Beta
  * world does not give and which would bring 1.2.5's ways into it: each such ingredient becomes a Beta item, and a recipe
  * that makes one of 1.2.5's own items is taken out, so that a player never holds one.
  */
@@ -25,19 +24,23 @@ public final class BetaIngredients {
         {"item.goldNugget", null, 266}, {"tile.fenceIron", null, 265}, {"item.cauldron", null, 42},
         {"tile.thinGlass", null, 20}, {"item.glassBottle", null, 20}, {"tile.fenceGate", null, 85}, {"tile.netherFence", null, 85},
         {"tile.stonebricksmooth", 1, 48}, {"tile.stonebricksmooth", null, 24}, {"tile.netherBrick", null, 45},
-        {"tile.redstoneLight", null, 89}, {"item.magmaCream", null, 341}, {"item.netherStalkSeeds", null, 40},
-        {"tile.melon", null, 86}, {"item.melon", null, 86}, {"item.speckledMelon", null, 322},
-        {"item.spiderEye", null, 287}, {"item.fermentedSpiderEye", null, 287}, {"tile.mycel", null, 3}, {"tile.vine", null, 18},
+        {"tile.redstoneLight", null, 89}, {"item.magmaCream", null, 341}, {"item.speckledMelon", null, 322},
+        {"item.spiderEye", null, 287}, {"item.fermentedSpiderEye", null, 287}, {"tile.vine", null, 18},
         {"tile.waterlily", null, 81},
     };
-    /** What no Beta item stands for: a recipe that asks for it goes. */
-    private static final String[] NONE = {"item.potion"};
+    /**
+     * What works on plants of 1.2.5 alone, though it is made of Beta's things: Forestry's mushroom farm and its harvester
+     * grow huge mushrooms. A recipe that asks for an item not named here (nether wart, a melon, a potion) goes too: a
+     * Beta item in its place would make a machine that has nothing to do.
+     */
+    private static final java.util.Set<String> IDLE = new java.util.HashSet<>(java.util.Arrays.asList(
+            "tile.planter.5", "tile.harvester.6"));
 
     private BetaIngredients() {
     }
 
-    /** Once every mod has added its recipes. */
-    public static void swap() {
+    /** Once every mod has added its recipes: those of one table, with the numbers of 1.2.5's own items. */
+    static void swap(List<?> table, java.util.Set<Integer> own, String of) {
         Map<Integer, Object[][]> swaps = new HashMap<>();
         for (Object[] swap : SWAPS) {
             int id = Vanilla.number((String) swap[0]);
@@ -48,18 +51,19 @@ public final class BetaIngredients {
                 swaps.put(id, all);
             }
         }
-        for (String name : NONE) {
-            int id = Vanilla.number(name);
-            if (id > 0) {
-                swaps.put(id, new Object[0][]);
-            }
+        for (int id : own) {
+            swaps.putIfAbsent(id, new Object[0][]);
         }
         int swapped = 0;
         int removed = 0;
-        for (Iterator<?> recipes = CraftingManager.getInstance().getRecipes().iterator(); recipes.hasNext();) {
+        for (Iterator<?> recipes = table.iterator(); recipes.hasNext();) {
             Object recipe = recipes.next();
             ItemStack made = recipe instanceof Recipe ? ((Recipe) recipe).getResult() : null;
-            int used = made != null && swaps.containsKey(made.id) ? -1 : swap(recipe, swaps);
+            boolean out = made != null && (swaps.containsKey(made.id) || IDLE.contains(made.getTranslationKey()));
+            if (made != null && made.getMetadata() > BetaContent.known(made.id)) {
+                made.setDamage(0); // planks of 1.2.5's fourth kind of wood, which stack with no others
+            }
+            int used = out ? -1 : swap(recipe, swaps);
             if (used < 0) {
                 recipes.remove();
                 removed++;
@@ -67,7 +71,7 @@ public final class BetaIngredients {
                 swapped += used;
             }
         }
-        ModLoader.getLogger().info("1.2.5 bridge: " + swapped + " recipes take Beta's ingredients, " + removed
+        ModLoader.getLogger().info("1.2.5 bridge: " + of + ": " + swapped + " recipes take Beta's ingredients, " + removed
                 + " that make or need 1.2.5's own items are out");
     }
 

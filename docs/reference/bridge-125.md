@@ -441,16 +441,26 @@ the running game instead, because they depend on a value: a configured block id 
   thrown or opened. A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once:
   Forge's `onUsingItemTick` is told of that one tick, and an item that only overrides
   `onPlayerStoppedUsing` (a bow) is let go with no time left, a full draw.
-- **Beta's own ingredients** (`BetaIngredients`, on unless `[bridge125] beta_ingredients = false`). A mod's recipe may
-  ask for an item of 1.2.5's game that a Beta world does not give: RedPower's coils, Thaumcraft's crucible and all of
-  Ender Storage could not be made. Once every mod has added its recipes, each such ingredient becomes a Beta item: a
-  blaze rod, blaze powder or ghast tear gunpowder; an ender pearl a diamond; a gold nugget a gold ingot; iron bars an
-  iron ingot; a cauldron a block of iron; a glass pane or bottle glass; a fence gate or nether brick fence a fence; stone
-  brick sandstone, the mossy one mossy cobblestone; nether brick brick; a redstone lamp glowstone; magma cream a
-  slimeball; nether wart a red mushroom; a melon a pumpkin; a spider's eye string; mycelium dirt; vines leaves. A recipe
-  that makes one of these items, or asks for a potion, is out. Machines keep their own recipes but for Forestry's
-  carpenter and Thaumcraft's infuser (`EraIngredients`): elsewhere a swap would make more of an item out
-  of itself.
+- **Beta's own content** (`BetaContent`, on unless `[bridge125] beta_only = false`). The mods know blocks, items and
+  mobs of 1.2.5's game that Beta does not have. They load, so that the mods do, but none enters the world:
+  - Ingredients (`BetaIngredients`): once every mod has added its recipes, a blaze rod, blaze powder or ghast tear becomes
+    gunpowder; an ender pearl a diamond; a gold nugget a gold ingot; iron bars an iron ingot; a cauldron a block of iron;
+    a glass pane or bottle glass; a fence gate or nether brick fence a fence; stone brick sandstone, the mossy one mossy
+    cobblestone; nether brick brick; a redstone lamp glowstone; magma cream a slimeball; a glistering melon a golden
+    apple; a spider's eye string; vines leaves; a lily pad cactus. This covers the crafting table, Railcraft's rolling
+    machine, Forestry's carpenter and Thaumcraft's infuser.
+  - A recipe that makes one of 1.2.5's own items, or asks for one with nothing in its place, is out. So are the farms and
+    harvesters of Forestry for melons, nether wart and huge mushrooms, which would have nothing to grow.
+  - The other machines' recipes that name one are out (IC2, Railcraft, RedPower, Forestry): a swap there would make more
+    of an item out of itself. A rock crusher only loses that one result.
+  - A block set in the world gives way: stone brick to cobblestone (mossy to mossy), mycelium to dirt, a melon to a
+    pumpkin, vines and all others to air.
+  - Gifts: IC2's scrap boxes give a bone for rotten flesh and cooked porkchop for steak and chicken; its gold crop gives an
+    ingot one time in nine for a nugget; its melons and nether wart are not bred, and a pumpkin is the pumpkin's seed.
+    Thaumcraft's zombies drop feathers. Equivalent Exchange gives 1.2.5's items no worth, its collectors turn alchemical
+    coal into glowstone at once, and its philosopher's essence makes Beta's mobs (`BetaStandIns`).
+  - Wood, saplings, leaves, sandstone, slabs and planks of a kind Beta does not know are kept out too; planks a recipe
+    makes of such a kind are Beta's.
 - **Enchantments** a mod puts on a stack are kept in its tag (`ench`, as 1.2.5 keeps them) and act through
   1.2.5's own `EnchantmentHelper` (translated from the player's JAR, `EnchantEffects`): sharpness, smite and
   bane of arthropods add to the player's attack, knockback and fire aspect act on a hit, efficiency adds to the

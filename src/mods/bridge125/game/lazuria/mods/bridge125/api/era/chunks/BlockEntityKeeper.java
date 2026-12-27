@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lazuria.mods.bridge125.api.BetaContent;
 import lazuria.mods.bridge125.api.era.Blocks;
 import lazuria.mods.bridge125.api.era.CodeSources;
 import net.minecraft.block.Block;
@@ -25,6 +26,7 @@ public final class BlockEntityKeeper {
      * only when something looked at the place, and a machine set by another block stood idle until then.
      */
     public static void added(Block block, World world, int x, int y, int z, String owner, String name) {
+        BetaContent.stood(world, x, y, z, block.id);
         if (world.isMultiplayer || !ends(block, world, x, y, z, owner, name) || world.getBlock(x, y, z) != block.id
                 || holds(world, x, y, z) || waiting(world, x, y, z)) {
             return;

@@ -1,0 +1,115 @@
+package lazuria.mods.bridge125;
+
+import java.util.List;
+import java.util.stream.Collectors;
+import lazuria.mods.bridge125.translate.BetaStandIns;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+
+/** What a 1.2.5 mod's own code hands out is Beta's while {@code bridge125.beta-only} is on ({@code BetaStandIns}). */
+public final class Era125BetaOnlyTests {
+    private Era125BetaOnlyTests() {
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    /** An item's number, read as {@code yr.<field>.bQ}, once per name. */
+    private static byte[] reads(String owner, String method, String... fields) {
+        return type(owner, method, "()V", m -> {
+            for (String field : fields) {
+                m.visitFieldInsn(Opcodes.GETSTATIC, "yr", field, "Lyr;");
+                m.visitFieldInsn(Opcodes.GETFIELD, "yr", "bQ", "I");
+                m.visitInsn(Opcodes.POP);
+            }
+            m.visitInsn(Opcodes.RETURN);
+        });
+    }
+
+    private static byte[] type(String owner, String method, String desc, java.util.function.Consumer<MethodVisitor> body) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, owner, null, "java/lang/Object", null);
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, method, desc, null, null);
+        m.visitCode();
+        body.accept(m);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    /** The method's code, in 1.2.5's names, once the stand-ins are read. */
+    private static List<AbstractInsnNode> swapped(byte[] bytes, boolean on) {
+        boolean was = BetaStandIns.on;
+        BetaStandIns.on = on;
+        try {
+            ClassNode node = new ClassNode();
+            new ClassReader(bytes).accept(new BetaStandIns(node), 0);
+            return java.util.Arrays.asList(node.methods.get(0).instructions.toArray());
+        } finally {
+            BetaStandIns.on = was;
+        }
+    }
+
+    private static List<String> fields(List<AbstractInsnNode> code) {
+        return code.stream().filter(i -> i instanceof FieldInsnNode)
+                .map(i -> ((FieldInsnNode) i).owner + "." + ((FieldInsnNode) i).name).collect(Collectors.toList());
+    }
+
+    /** A scrap box reads the numbers of a bone and of cooked porkchop where it read rotten flesh and steak. */
+    public static void testAScrapBoxGivesBetasFood() {
+        byte[] box = reads("ic2/common/ItemScrapbox", "init", "bm", "bj", "n");
+        check(fields(swapped(box, true)).equals(java.util.Arrays.asList("yr.aX", "yr.bQ", "yr.ar", "yr.bQ", "yr.n", "yr.bQ")),
+                "a bone, cooked porkchop and the diamond it had: " + fields(swapped(box, true)));
+        check(fields(swapped(box, false)).contains("yr.bm"), "left as it was with the setting off");
+    }
+
+    /** A collector makes glowstone of alchemical coal at once, and still turns blaze powder it is given into it. */
+    public static void testACollectorSkipsBlazePowder() {
+        byte[] collector = reads("ee/TileCollector2", "getNextFuel", "bw", "bw");
+        check(fields(swapped(collector, true)).equals(java.util.Arrays.asList("pb.bd", "pb.bO", "yr.bw", "yr.bQ")),
+                "the first is what it makes, the second what it meets: " + fields(swapped(collector, true)));
+    }
+
+    /** What an IC2 crop returns goes through the bridge, and does not with the setting off. */
+    public static void testACropsGainIsAsked() {
+        byte[] crop = type("ic2/common/CropAurelia", "getGain", "()Laan;", m -> {
+            m.visitInsn(Opcodes.ACONST_NULL);
+            m.visitInsn(Opcodes.ARETURN);
+        });
+        for (boolean on : new boolean[] {true, false}) {
+            check(swapped(crop, on).stream().anyMatch(i -> i instanceof MethodInsnNode
+                    && ((MethodInsnNode) i).owner.endsWith("BetaContent") && ((MethodInsnNode) i).name.equals("crop")) == on,
+                    "a crop's gain is asked: " + on);
+        }
+    }
+
+    /** The philosopher's essence makes a zombie where it made an enderman, and still knows an enderman it meets. */
+    public static void testAnEssenceMakesBetasMobs() {
+        List<String> types = swapped(type("ee/EntityPhilosopherEssence", "transmuteMob", "(Lnn;)V", m -> {
+            m.visitVarInsn(Opcodes.ALOAD, 1);
+            m.visitTypeInsn(Opcodes.INSTANCEOF, "jg");
+            m.visitInsn(Opcodes.POP);
+            m.visitTypeInsn(Opcodes.NEW, "jg");
+            m.visitInsn(Opcodes.DUP);
+            m.visitInsn(Opcodes.ACONST_NULL);
+            m.visitMethodInsn(Opcodes.INVOKESPECIAL, "jg", "<init>", "(Lxd;)V", false);
+            m.visitInsn(Opcodes.POP);
+            m.visitInsn(Opcodes.RETURN);
+        }), true).stream().filter(i -> i instanceof TypeInsnNode || i instanceof MethodInsnNode)
+                .map(i -> i instanceof TypeInsnNode ? ((TypeInsnNode) i).desc : ((MethodInsnNode) i).owner)
+                .collect(Collectors.toList());
+        check(types.equals(java.util.Arrays.asList("jg", "ajg", "ajg")), "meets an enderman, makes a zombie: " + types);
+    }
+}

@@ -25,7 +25,7 @@ import lazuria.mods.bridge125.sites.PrivateReach;
 import lazuria.mods.bridge125.translate.Era125Names;
 import lazuria.mods.bridge125.translate.GameCall;
 import lazuria.mods.bridge125.translate.ModTranslation;
-import lazuria.mods.bridge125.translate.EraIngredients;
+import lazuria.mods.bridge125.translate.BetaStandIns;
 import lazuria.mods.bridge125.translate.Namespace125;
 import lazuria.mods.modloader.ModArchives;
 
@@ -104,7 +104,7 @@ public final class Bridge125Adapter implements Adapter {
         }
         Map<String, String> copies = new HashMap<>(); // the translated copy to the installed archive (CodeSources)
         List<Map<String, byte[]>> reached = new ArrayList<>(); // the translated classes (PrivateReach)
-        EraIngredients.on = !context.environment().property("bridge125.beta-ingredients", "on").equals("off");
+        BetaStandIns.on = !context.environment().property("bridge125.beta-only", "on").equals("off");
         Namespace125 space = namespace(context);
         together = space.classes(together);
         for (Archive archive : context.claimed()) {
@@ -256,8 +256,8 @@ public final class Bridge125Adapter implements Adapter {
     /** The mods' {@code modsLoaded()}, after which no recipe is added. */
     private static void loaded(AdapterContext context, List<String> mods) {
         start(context, "loaded", mods);
-        if (!context.environment().property("bridge125.beta-ingredients", "on").equals("off")) {
-            new GameCall(context, "lazuria.mods.bridge125.api.BetaIngredients").call("swap");
+        if (!context.environment().property("bridge125.beta-only", "on").equals("off")) {
+            new GameCall(context, "lazuria.mods.bridge125.api.BetaContent").call("closeOff");
         }
     }
 

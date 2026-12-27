@@ -28,6 +28,7 @@ public final class RunTests {
             Class.forName("lazuria.mods.bridge125.Era125HarvestTests"),
             Class.forName("lazuria.mods.bridge125.Era125EntityTests"),
             Class.forName("lazuria.mods.bridge125.Era125ItemTests"),
+            Class.forName("lazuria.mods.bridge125.Era125BetaOnlyTests"),
             Class.forName("lazuria.mods.bridge125.Era125ShotTests"),
             Class.forName("lazuria.mods.bridge125.Era125CartTests"),
             Class.forName("lazuria.mods.bridge125.Era125EnchantTests"),

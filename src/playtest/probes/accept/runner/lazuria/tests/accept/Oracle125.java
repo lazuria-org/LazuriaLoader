@@ -214,7 +214,7 @@ public final class Oracle125 {
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary,
                 "-Dlazuria.bridge125.client-jar=" + oracle.home.resolve(oracle.pins.getProperty("minecraft.file")),
-                "-Dlazuria.ids.extend=on"));
+                "-Dlazuria.ids.extend=on", "-Dlazuria.bridge125.beta-only=off")); // the mods as they were made
         if (!pack.tag.isEmpty() && Files.exists(redpower)) {
             properties.add("-Daccept.redpower=" + redpower);
         }

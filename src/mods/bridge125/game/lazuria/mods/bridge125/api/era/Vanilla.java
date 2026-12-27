@@ -176,6 +176,19 @@ public final class Vanilla {
         return 0;
     }
 
+    /** The numbers of the blocks and items built here. */
+    public static java.util.Set<Integer> numbers() {
+        java.util.Set<Integer> numbers = new java.util.HashSet<>();
+        for (Object built : BUILT) {
+            if (built instanceof Block) {
+                numbers.add(((Block) built).id);
+            } else if (built instanceof Item) {
+                numbers.add(((Item) built).id);
+            }
+        }
+        return numbers;
+    }
+
     /** Whether the block is of a class of 1.2.5's own that was built here (RedPower's stone brick is one). */
     static boolean ownKind(Block block) {
         Object game = Block.class.getProtectionDomain().getCodeSource();

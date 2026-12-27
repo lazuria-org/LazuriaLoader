@@ -20,7 +20,7 @@ loader asks before the game starts and writes the answers here.
 | [`[ids]` `extend_storage`](#ids-extend_storage) | `"game"`, `"loader"` | chosen by the plan | leave unset |
 | [`[ids]` `extend_packet`](#ids-extend_packet) | packet number | `208` | host and guests, the same |
 | [`[ids]` `remap`](#ids-remap) | `"auto"`, `"on"`, `"off"` | `"auto"` | leave unset |
-| [`[bridge125]` `beta_ingredients`](#bridge125-beta_ingredients) | `true`, `false` | `true` | host and guests, the same |
+| [`[bridge125]` `beta_only`](#bridge125-beta_only) | `true`, `false` | `true` | host and guests, the same |
 | [`[host]` `join`](#host-join) | `true`, `false` | `false` | guests |
 
 ```toml title="lazuria.toml"
@@ -130,11 +130,12 @@ and set the same number on the host and every guest.
 The older one-byte block remap for a server with mod archives. It is off whenever `extend` is on, so a combined
 pack never uses it. Leave it unset.
 
-## `[bridge125]` `beta_ingredients`
+## `[bridge125]` `beta_only`
 
-Makes 1.2.5 mods' recipes of what Beta has: an ingredient that only 1.2.5's game knows (a blaze rod, an ender pearl, iron
-bars) becomes a Beta item, and recipes that make such an item are out. [bridge-125.md](bridge-125.md) lists the swaps.
-Set it to `false` to keep the mods' own recipes, when the pack gives those items by a mod of its own.
+Keeps the blocks, items and mobs of 1.2.5's own game out of the world, though its mods know them: a recipe takes a Beta
+item where it asked for a blaze rod, an ender pearl or iron bars, and nothing gives one of 1.2.5's own.
+[bridge-125.md](bridge-125.md) lists the swaps. Set it to `false` for the mods as they were made, when the pack gives
+those items by a mod of its own.
 
 ## `[host]` `join`
 
