@@ -131,7 +131,7 @@ final class Catalog {
      * is on its block's number under the game's numbering, and on a number of its own under StationAPI's.
      * 0 when it places none.
      */
-    private static int placed(int id, Item item) {
+    static int placed(int id, Item item) {
         if (id < 256) {
             return id < Block.BY_ID.length && Block.BY_ID[id] != null ? id : 0;
         }

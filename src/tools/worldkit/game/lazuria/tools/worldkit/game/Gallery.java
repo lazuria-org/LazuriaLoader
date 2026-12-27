@@ -17,8 +17,8 @@ import net.minecraft.item.ItemStack;
 
 /**
  * Pictures of everything the game has, in a windowed client ({@code worldkit.gallery=DIR}): first each item and
- * damage as its icon, in a menu the game draws itself, then each block and metadata standing in the open world, a
- * page at a time. {@code icons.tsv} and {@code blocks.tsv} say which entry each place of a page shows, so an eye
+ * damage as its icon, in a menu the game draws itself, then each block an item places standing in the open
+ * world, a page at a time. {@code icons.tsv} and {@code blocks.tsv} say which entry each place of a page shows, so an eye
  * finds what a picture shows wrong. It runs in the open world, whose sky over the player it fills and clears.
  */
 final class Gallery {
@@ -44,12 +44,23 @@ final class Gallery {
                 iconRows.add(k.id + "\t" + damage + "\t" + Survey.itemName(k.id, damage) + "\t" + Catalog.mod(k.owner));
             }
         }
-        for (Catalog.BlockKind k : catalog.blocks) {
-            for (int meta : k.material.equals("liquid") || k.material.equals("fire") ? new ArrayList<Integer>() : k.metas) {
-                blocks.add(new int[] {k.id, meta});
-                blockRows.add(k.id + "\t" + meta + "\t" + k.key + "\t" + Catalog.mod(k.owner));
+        for (Catalog.ItemKind k : catalog.items) { // what a player can place: other metadata is no block to its mod
+            int block = Catalog.placed(k.id, k.item);
+            for (int damage : block > 0 ? k.damages : new ArrayList<Integer>()) {
+                blocks.add(new int[] {block, damage});
+                blockRows.add(block + "\t" + damage + "\t" + Survey.itemName(k.id, damage) + "\t" + Catalog.mod(k.owner));
             }
         }
+        Files.write(out.resolve("icons.list"), listed(icons), StandardCharsets.UTF_8);
+        Files.write(out.resolve("blocks.list"), listed(blocks), StandardCharsets.UTF_8);
+    }
+
+    private static List<String> listed(List<int[]> entries) {
+        List<String> out = new ArrayList<>();
+        for (int[] entry : entries) {
+            out.add(entry[0] + " " + entry[1]);
+        }
+        return out;
     }
 
     /** One client tick; true once the last picture is saved. */
