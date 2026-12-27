@@ -94,7 +94,7 @@ public final class BetaContent {
         if (own == null || !own.contains(id) || world.getBlock(x, y, z) != id) {
             return;
         }
-        String name = net.minecraft.block.Block.BY_ID[id].getTranslationKey();
+        String name = String.valueOf(net.minecraft.block.Block.BY_ID[id].getTranslationKey()); // a portal has none
         int beta = 0;
         if (name.equals("tile.stonebricksmooth")) {
             beta = world.getBlockMetadata(x, y, z) == 1 ? 48 : 4; // cobblestone, mossy or not
