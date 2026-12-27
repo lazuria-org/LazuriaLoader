@@ -142,6 +142,7 @@ public final class ResolveMods {
         List<String> copies = new ArrayList<>();
         groups.values().forEach(g -> g.forEach(f -> copies.add(f.archive)));
         ResolveDependents.refuseHeldDependents(gameDir, out, copies);
+        OldWorld.noteOff(gameDir, out, groups);
         for (Map.Entry<String, List<ResolveModFiles>> g : unsettled.entrySet()) {
             ResolveChoices.refuseUnsettled(gameDir, out, g.getKey(), g.getValue());
         }

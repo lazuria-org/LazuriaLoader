@@ -32,7 +32,10 @@ class GamePage {
         int left = (width - column) / 2;
         int foot = height - 28 - 24 * text.answers.size();
         List<String> title = look.font.wrap(text.title, column);
-        List<String> lines = look.font.wrap(text.text, column);
+        List<String> lines = new ArrayList<>();
+        for (String line : text.text.split("\n")) {
+            lines.addAll(look.font.wrap(line, column));
+        }
         List<String> other = text.other.isEmpty() ? new ArrayList<>() : look.font.wrap(text.other, column);
         int rows = title.size() + 1 + lines.size() + (other.isEmpty() ? 0 : 1 + other.size());
         int y = Math.max(10, (foot - 6 - rows * GameFont.LINE) / 2);

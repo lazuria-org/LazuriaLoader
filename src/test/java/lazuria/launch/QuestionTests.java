@@ -49,6 +49,7 @@ public final class QuestionTests {
             zip(game.resolve("mods/" + mod + ".zip"), "mod_" + mod + ".class", "");
             zip(game.resolve("mods/" + mod + "-125.zip"), "mod_" + mod + ".class", "getVersion load");
         }
+        zip(game.resolve("mods/pipes-125.zip"), "mod_LogisticsPipes.class", extending("mod_LogisticsPipes", "mod_BuildCraftCore"));
         Files.createDirectories(game.resolve("config"));
         Files.write(game.resolve("config/IDResolverknownIDs.properties"), ("ItemID.ic2.ItemIC2|mod_IC2|30000=30000\n"
                 + "ItemID.buildcraft.Gear|mod_BuildCraftCore|4056=4056\n").getBytes(StandardCharsets.ISO_8859_1));
@@ -63,6 +64,8 @@ public final class QuestionTests {
                 + asked.size() + " questions");
         check(asked.get(0).title.equals("This world was made with the Beta versions of: BuildCraft, IC2"), asked.get(0).title);
         String words = asked.get(0).title + asked.get(0).text + asked.get(0).other;
+        check(asked.get(0).text.endsWith("\nWith them, these 1.2.5 mods stay off: Logistics Pipes.\nThis goes for every world in"
+                + " this game's folder."), asked.get(0).text);
         check(asked.get(0).text.startsWith("Their 1.2.5 versions cannot read") && !words.matches("(?s).*(claimed|\\.zip|saves/).*"),
                 words);
         String said = "";
@@ -71,7 +74,7 @@ public final class QuestionTests {
         } catch (IllegalStateException refused) {
             said = refused.getMessage();
         }
-        check(said.contains(asked.get(0).title) && said.contains(asked.get(0).text) && !said.contains("claimed"), said);
+        check(said.contains(asked.get(0).title) && said.contains(asked.get(0).text.replace("\n", " ")) && !said.contains("claimed"), said);
         List<List<Question.Answer>> given = new ArrayList<>();
         GameLook look = new GameLook(textures(game.resolve("game.jar")), game);
         GamePage page = new GamePage(asked.get(0), given::add);
@@ -83,6 +86,19 @@ public final class QuestionTests {
         plan = Resolve.plan(game, false);
         check(plan.refusals.isEmpty() && plan.copies().toString().equals("{buildcraft=classic, ic2=classic}"),
                 plan.copies().toString());
+    }
+
+    /** A 1.2.5 mod class under another mod's. */
+    private static String extending(String name, String parent) {
+        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
+        writer.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_ABSTRACT,
+                name, null, parent, null);
+        for (String[] method : new String[][] {{"getVersion", "()Ljava/lang/String;"}, {"load", "()V"}}) {
+            writer.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_ABSTRACT, method[0], method[1],
+                    null, null).visitEnd();
+        }
+        writer.visitEnd();
+        return new String(writer.toByteArray(), StandardCharsets.ISO_8859_1);
     }
 
     private static void gzip(Path file, String nbt) throws IOException {
