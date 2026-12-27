@@ -1,0 +1,205 @@
+package lazuria.tests.accept.guest.together;
+
+import java.util.ArrayList;
+import java.util.List;
+import lazuria.multiplayer.game.guest.GuestPlayer;
+import lazuria.multiplayer.game.server.Host;
+import lazuria.multiplayer.game.server.PlayerDirectory;
+import lazuria.tests.accept.guest.scenario.NamedGame;
+import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.ItemStack;
+
+/**
+ * An oracle case's game when a guest plays it on a dedicated host: the world's side (blocks set, items put, dropped,
+ * entities spawned and pushed, the time, the chance) acts in the host's world, and the player's side is the guest's:
+ * each use, click, button and closed screen is done by the guest's own client at that point of the case, and the
+ * packets it sent are handled before the case goes on, as single player's act is done at once. What the player holds
+ * is what the host holds for the guest; its open screen is the one the guest's client shows.
+ */
+class HostedGame extends Relay {
+    private final Host host;
+    private final Mate mate;
+
+    HostedGame(Host host, Mate mate) {
+        super(new NamedGame(host.mc));
+        this.host = host;
+        this.mate = mate;
+    }
+
+    private GuestPlayer player() {
+        return mate.player();
+    }
+
+    /**
+     * The host stands the guest there. Before the case's start its floor is not laid yet: a stone under the feet keeps
+     * the guest from falling while its chunks come (the case's own floor covers it).
+     */
+    @Override
+    public void teleport(double x, double y, double z, float yaw, float pitch) {
+        GuestPlayer p = player();
+        PlayerDirectory.teleport(p, x, y, z, yaw, pitch);
+        p.velocityX = 0.0;
+        p.velocityY = 0.0;
+        p.velocityZ = 0.0;
+        mate.act("still");
+    }
+
+    @Override
+    public void hold(int[] stack) {
+        mate.act("hold " + text(stack));
+        player().inventory.items[player().inventory.selectedSlot] = stack(stack);
+    }
+
+    @Override
+    public boolean use(int x, int y, int z, int side) {
+        GuestPlayer p = player();
+        double dx = p.x - x - 0.5;
+        double dy = p.y - y - 0.5;
+        double dz = p.z - z - 0.5;
+        if (dx * dx + dy * dy + dz * dz >= 64.0) {
+            print("TOGETHER out of a player's reach: use " + x + " " + y + " " + z);
+        }
+        return Boolean.parseBoolean(mate.act("use " + x + " " + y + " " + z + " " + side));
+    }
+
+    @Override
+    public void useItem() {
+        mate.act("useitem");
+    }
+
+    @Override
+    public void startMining(int x, int y, int z, int side) {
+        mate.act("startmining " + x + " " + y + " " + z + " " + side);
+    }
+
+    @Override
+    public boolean mining(int x, int y, int z, int side) {
+        if (base.block(x, y, z) != 0) {
+            mate.act("mining " + x + " " + y + " " + z + " " + side);
+        }
+        return base.block(x, y, z) == 0;
+    }
+
+    @Override
+    public void give(int slot, int[] stack) {
+        mate.act("give " + slot + " " + text(stack));
+        if (slot < 36) {
+            player().inventory.items[slot] = stack(stack);
+        } else {
+            player().inventory.armor[slot - 36] = stack(stack);
+        }
+    }
+
+    @Override
+    public void cursor(int[] stack) {
+        mate.act("cursor " + text(stack));
+        player().inventory.setCursorItem(stack(stack));
+    }
+
+    @Override
+    public void click(int slot, int button, boolean shift) {
+        mate.act("click " + slot + " " + button + " " + shift);
+    }
+
+    @Override
+    public void closeScreen() {
+        mate.act("close");
+    }
+
+    @Override
+    public boolean button(int id) {
+        return Boolean.parseBoolean(mate.act("button " + id));
+    }
+
+    @Override
+    public boolean interact(double x, double y, double z) {
+        return Boolean.parseBoolean(mate.act("interact " + x + " " + y + " " + z));
+    }
+
+    @Override
+    public void sneak(boolean down) {
+        mate.act("sneak " + down);
+    }
+
+    @Override
+    public String screen() {
+        String shown = mate.act("screen");
+        return shown.isEmpty() ? null : shown;
+    }
+
+    @Override
+    public List<int[]> menu() {
+        List<int[]> out = new ArrayList<>();
+        for (Object slot : player().menu.slots) {
+            out.add(triple(((InventorySlot) slot).getItem()));
+        }
+        return out;
+    }
+
+    @Override
+    public List<int[]> inventory() {
+        List<int[]> out = new ArrayList<>();
+        for (ItemStack stack : player().inventory.items) {
+            out.add(triple(stack));
+        }
+        for (ItemStack stack : player().inventory.armor) {
+            out.add(triple(stack));
+        }
+        return out;
+    }
+
+    @Override
+    public int[] cursorStack() {
+        return triple(player().inventory.getCursorItem());
+    }
+
+    /** The world's entities but the guests themselves, as single player's trace leaves its own player out. */
+    @Override
+    public List<byte[]> entities(int x0, int y0, int z0, int x1, int y1, int z1) {
+        List<List<byte[]>> out = new ArrayList<>();
+        host.as(player(), () -> out.add(base.entities(x0, y0, z0, x1, y1, z1)));
+        return out.get(0);
+    }
+
+    /** The host sets its worlds' difficulty itself, from {@code spawn-monsters}: the runner turned it on for such a case. */
+    @Override
+    public void difficulty(int level) {
+        print("TOGETHER difficulty " + level + " asked, the host plays at " + host.world.difficulty);
+    }
+
+    /**
+     * A block entity's save data; none in a tick where its own code cannot write it yet (a Logistics pipe before its
+     * first tick has no number to save): the original's samples never fall on such a tick, the host's are each tick.
+     */
+    @Override
+    public byte[] blockEntity(int x, int y, int z) {
+        try {
+            return base.blockEntity(x, y, z);
+        } catch (RuntimeException unsaved) {
+            return null;
+        }
+    }
+
+    /** One reseeding a world: the case before left its own. */
+    @Override
+    public void seedBlockEntities(int x, int y, int z, java.util.function.LongSupplier seeds) {
+        for (Object o : host.world.blockEntities.toArray()) {
+            if (o.getClass().getName().startsWith(NamedGame.class.getName() + "$")) {
+                host.world.blockEntities.remove(o);
+            }
+        }
+        base.seedBlockEntities(x, y, z, seeds);
+    }
+
+    static ItemStack stack(int[] stack) {
+        return stack == null ? null : new ItemStack(stack[0], stack[2], stack[1]);
+    }
+
+    static int[] triple(ItemStack stack) {
+        return stack == null ? null : new int[] {stack.id, stack.getMetadata(), stack.size};
+    }
+
+    static String text(int[] stack) {
+        return stack == null ? "-" : stack[0] + ":" + stack[1] + "*" + stack[2];
+    }
+}

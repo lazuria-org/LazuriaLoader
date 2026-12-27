@@ -1,0 +1,56 @@
+package lazuria.tests.accept.guest.together;
+
+import java.util.zip.CRC32;
+import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
+import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+
+/**
+ * What a player's stacks hold beyond their item, count and damage (a bee's genes, a backpack's content, a supplier
+ * pipe's order), which the trace does not write: each such stack of the inventory ({@code I<slot>}), the cursor
+ * ({@code C}) and the open menu ({@code M<slot>}) by the hash of its save data, one line for a player.
+ */
+final class Tags {
+    private Tags() {
+    }
+
+    static String of(ClientPlayerEntity player) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < player.inventory.items.length; i++) {
+            add(out, "I" + i, player.inventory.items[i]);
+        }
+        add(out, "C", player.inventory.getCursorItem());
+        for (int i = 0; player.menu != player.playerMenu && i < player.menu.slots.size(); i++) {
+            add(out, "M" + i, ((InventorySlot) player.menu.slots.get(i)).getItem());
+        }
+        return out.toString().trim();
+    }
+
+    private static void add(StringBuilder out, String place, ItemStack stack) {
+        String data = stack == null ? "" : data(stack);
+        if (!data.isEmpty()) {
+            out.append(place).append('=').append(data).append(' ');
+        }
+    }
+
+    /** The hash of a stack's save data when it holds more than item, count and damage, else {@code ""}. */
+    static String data(ItemStack stack) {
+        byte[] plain = saved(new ItemStack(stack.id, stack.size, stack.getMetadata()));
+        byte[] whole = saved(stack);
+        if (java.util.Arrays.equals(plain, whole)) {
+            return "";
+        }
+        CRC32 crc = new CRC32();
+        crc.update(whole);
+        return Long.toHexString(crc.getValue());
+    }
+
+    private static byte[] saved(ItemStack stack) {
+        NbtCompound data = new NbtCompound();
+        stack.writeNbt(data);
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        net.minecraft.nbt.NbtElement.serialize(data, new java.io.DataOutputStream(bytes));
+        return bytes.toByteArray();
+    }
+}

@@ -1,0 +1,181 @@
+package lazuria.tests.accept.guest.together;
+
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import lazuria.multiplayer.game.server.Host;
+import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.ItemStack;
+
+/**
+ * A play of several guests written as acts and rests, on a stone floor of its own at the world's centre: what it
+ * finds goes to the log as {@code PLAY ok ...} and {@code PLAY FAIL ...} lines, which the runner counts.
+ */
+abstract class Script implements HostSide.Play {
+    static final int Y = 100;
+    final Host host;
+    final List<Mate> mates;
+    final HostedGame world;
+    private final Deque<Act> acts = new ArrayDeque<>();
+    /** Where acts added by a running act go: before those already waiting, in the order they were added. */
+    private List<Act> added;
+    private int rest;
+    private int waited;
+
+    interface Act {
+        void run() throws IOException;
+    }
+
+    /** A condition a rest ends on. */
+    interface Until {
+        boolean met() throws IOException;
+    }
+
+    Script(Host host, List<Mate> mates) {
+        this.host = host;
+        this.mates = mates;
+        world = new HostedGame(host, mates.get(0));
+        world.speed(Float.parseFloat(System.getProperty("scenario.speed", "1")));
+    }
+
+    @Override
+    public final boolean tick() throws IOException {
+        for (Mate mate : mates) {
+            mate.tick();
+        }
+        world.calm();
+        if (rest > 0) {
+            rest--;
+        }
+        while (rest == 0 && !acts.isEmpty()) {
+            Act act = acts.poll();
+            added = new ArrayList<>();
+            act.run();
+            for (int i = added.size() - 1; i >= 0; i--) {
+                acts.addFirst(added.get(i));
+            }
+            added = null;
+        }
+        return rest == 0 && acts.isEmpty();
+    }
+
+    final void then(Act act) {
+        if (added == null) {
+            acts.add(act);
+        } else {
+            added.add(act);
+        }
+    }
+
+    final void rest(int ticks) {
+        then(() -> rest = ticks);
+    }
+
+    /** Rests until the condition holds, {@code most} ticks at most; then {@code late} runs when it never did. */
+    final void until(int most, Until until, Act late) {
+        then(() -> {
+            waited = 0;
+            poll(most, until, late);
+        });
+    }
+
+    private void poll(int most, Until until, Act late) {
+        then(() -> {
+            if (until.met()) {
+                return;
+            }
+            if (waited++ >= most) {
+                late.run();
+                return;
+            }
+            rest = 1;
+            poll(most, until, late);
+        });
+    }
+
+    /** The guest comes in and stands at the place. */
+    final void join(Mate mate, double x, double z) {
+        then(() -> mate.ask("join"));
+        until(2400, mate::arrived, () -> {
+            throw new IllegalStateException(mate.name + " did not come in");
+        });
+        until(1200, () -> {
+            stand(mate, x, z);
+            return mate.act("loaded 0 0 0").equals("true");
+        }, () -> {
+            throw new IllegalStateException(mate.name + "'s client never got the floor's chunk");
+        });
+        rest(5);
+        then(() -> mate.act("close"));
+    }
+
+    final void stand(Mate mate, double x, double z) {
+        new HostedGame(host, mate).teleport(x, Y, z, 0.0F, 30.0F);
+    }
+
+    final void floor() {
+        for (int x = -8; x <= 8; x++) {
+            for (int z = -8; z <= 8; z++) {
+                for (int y = Y - 1; y < Y + 12; y++) {
+                    world.setBlock(x, y, z, y < Y ? 1 : 0, 0);
+                }
+            }
+        }
+    }
+
+    static void ok(String what) {
+        System.out.println("PLAY ok " + what);
+    }
+
+    static void fail(String what) {
+        System.out.println("PLAY FAIL " + what);
+    }
+
+    /** Every item of the loaded world by {@code id:damage}: held, on a cursor, in a grid, in a block, on the ground. */
+    final Map<String, Long> count() {
+        return host.conservation.totals();
+    }
+
+    /** What changed between two counts, empty when nothing did. */
+    static Map<String, Long> changed(Map<String, Long> before, Map<String, Long> after) {
+        Map<String, Long> out = new TreeMap<>(after);
+        before.forEach((item, n) -> out.merge(item, -n, Long::sum));
+        out.values().removeIf(n -> n == 0);
+        return out;
+    }
+
+    /** Whether the guest's client shows the host's stacks in its open menu, its inventory and on its cursor. */
+    final String seesOther(Mate mate) {
+        StringBuilder menu = new StringBuilder();
+        for (Object slot : mate.player().menu.slots) {
+            menu.append(menu.length() == 0 ? "" : " ").append(HostedGame.text(HostedGame.triple(((InventorySlot) slot)
+                    .getItem())));
+        }
+        StringBuilder inventory = new StringBuilder();
+        for (ItemStack[] part : new ItemStack[][] {mate.player().inventory.items, mate.player().inventory.armor}) {
+            for (ItemStack stack : part) {
+                inventory.append(HostedGame.text(HostedGame.triple(stack))).append(' ');
+            }
+        }
+        inventory.append(HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem())));
+        String shown = mate.act("slots");
+        String held = mate.act("inventory");
+        return !shown.equals(menu.toString()) ? "menu " + differ(menu.toString(), shown)
+                : !held.equals(inventory.toString()) ? "inventory " + differ(inventory.toString(), held)
+                : !Tags.of(mate.player()).equals(mate.act("tags")) ? "stack data" : null;
+    }
+
+    private static String differ(String host, String guest) {
+        String[] h = host.split(" ");
+        String[] g = guest.split(" ");
+        StringBuilder out = new StringBuilder(h.length == g.length ? "" : h.length + " slots, shown " + g.length);
+        for (int i = 0; i < Math.min(h.length, g.length); i++) {
+            out.append(h[i].equals(g[i]) ? "" : " " + i + ": " + h[i] + " shown as " + g[i]);
+        }
+        return out.toString();
+    }
+}

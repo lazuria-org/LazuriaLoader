@@ -1,0 +1,218 @@
+package lazuria.tests.accept.guest.together;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.util.Arrays;
+import java.util.stream.Collectors;
+import lazuria.tests.accept.guest.scenario.NamedGame;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
+import net.minecraft.network.packet.PlayerMovementActionPacket;
+
+/**
+ * A guest's client played by the host's case ({@link Mate}): each of its ticks waits for the host's word, and between
+ * ticks it does what the host asks, with its own interaction manager, menus and screens, as its player's hand would.
+ */
+public final class JoinedSide {
+    private static final PrintStream OUT = System.out;
+    private final Minecraft mc;
+    private final Runnable gameTick;
+    private final NamedGame game;
+    private final DataInputStream in;
+    private final DataOutputStream out;
+    private CountedQueues counted;
+    private Views views;
+
+    public JoinedSide(Minecraft mc, Runnable gameTick) throws IOException {
+        this.mc = mc;
+        this.gameTick = gameTick;
+        game = new NamedGame(mc);
+        game.speed(Float.parseFloat(System.getProperty("scenario.speed", "1")));
+        Socket socket = connect(Integer.getInteger("accept.together"));
+        socket.setTcpNoDelay(true);
+        in = new DataInputStream(socket.getInputStream());
+        out = new DataOutputStream(new java.io.BufferedOutputStream(socket.getOutputStream()));
+        out.writeUTF(System.getProperty("accept.player"));
+        out.flush();
+    }
+
+    /** The host may start after its guests: they knock until it opens. */
+    private static Socket connect(int port) throws IOException {
+        for (int i = 0;; i++) {
+            try {
+                return new Socket(InetAddress.getLoopbackAddress(), port);
+            } catch (IOException closed) {
+                if (i == 1200) {
+                    throw closed;
+                }
+                java.util.concurrent.locks.LockSupport.parkNanos(500_000_000L);
+            }
+        }
+    }
+
+    /** Does what the host asks until it asks for a tick, which this one is. */
+    public void tick() {
+        try {
+            while (true) {
+                long expected = in.readLong();
+                String line = in.readUTF();
+                String answer;
+                try {
+                    handle(expected);
+                    answer = run(line.split(" "));
+                } catch (RuntimeException | LinkageError error) { // the case's step fails, as it would in single player
+                    error.printStackTrace(OUT);
+                    answer = "!" + error;
+                }
+                out.writeLong(counted == null ? -1 : counted.sent());
+                out.writeUTF(answer);
+                out.flush();
+                if (line.equals("tick")) {
+                    return;
+                } else if (line.equals("quit")) {
+                    OUT.println("GUEST done");
+                    OUT.flush();
+                    Runtime.getRuntime().halt(0);
+                }
+            }
+        } catch (IOException error) {
+            OUT.println("GUEST case failed: the host is gone: " + error);
+            OUT.flush();
+            Runtime.getRuntime().halt(7);
+        }
+    }
+
+    /** The packets the host sent before it asked, handled as the game's tick handles them. */
+    private void handle(long expected) {
+        if (counted == null || expected < 0 || mc.getNetworkHandler() == null) {
+            return;
+        }
+        counted.await(expected);
+        while (counted.unhandled() && mc.getNetworkHandler() != null) {
+            mc.getNetworkHandler().tick();
+        }
+    }
+
+    private String run(String[] f) throws IOException {
+        ClientPlayerEntity p = mc.player;
+        switch (f[0]) {
+            case "tick":
+                gameTick.run();
+                return mc.world != null && mc.player != null ? "in" : "out";
+            case "quiet":
+            case "still":
+                return "";
+            case "count":
+                counted = new CountedQueues(connection());
+                return "";
+            case "join":
+                mc.openScreen(new net.minecraft.client.gui.screen.ConnectScreen(mc, "127.0.0.1",
+                        Integer.getInteger("accept.port", 25565)));
+                return "";
+            case "leave": // as the game menu's Disconnect
+                counted = null;
+                mc.world.disconnect();
+                mc.setWorld(null);
+                mc.openScreen(new net.minecraft.client.gui.screen.TitleScreen());
+                return "";
+            case "quit":
+                return "";
+            case "loaded":
+                return String.valueOf(mc.world.getBlock(i(f[1]), i(f[2]), i(f[3])) != 0);
+            case "hold":
+                game.hold(stack(f[1]));
+                return "";
+            case "give":
+                game.give(i(f[1]), stack(f[2]));
+                return "";
+            case "cursor":
+                game.cursor(stack(f[1]));
+                return "";
+            case "use":
+                return String.valueOf(game.use(i(f[1]), i(f[2]), i(f[3]), i(f[4])));
+            case "useitem":
+                game.useItem();
+                return "";
+            case "startmining":
+                game.startMining(i(f[1]), i(f[2]), i(f[3]), i(f[4]));
+                return "";
+            case "mining":
+                return String.valueOf(game.mining(i(f[1]), i(f[2]), i(f[3]), i(f[4])));
+            case "click":
+                game.click(i(f[1]), i(f[2]), f[3].equals("true"));
+                return "";
+            case "close":
+                game.closeScreen();
+                return "";
+            case "button":
+                return String.valueOf(game.button(i(f[1])));
+            case "interact":
+                return String.valueOf(game.interact(Double.parseDouble(f[1]), Double.parseDouble(f[2]),
+                        Double.parseDouble(f[3])));
+            case "sneak": // the client tells the host as its next tick moves it; here at once, as single player's is
+                p.input.sneaking = f[1].equals("true");
+                mc.getNetworkHandler().sendPacket(new PlayerMovementActionPacket(p, p.input.sneaking ? 1 : 2));
+                return "";
+            case "drop":
+                p.dropItem();
+                return "";
+            case "respawn":
+                p.respawn();
+                mc.openScreen(null);
+                return "";
+            case "screen":
+                return game.screen() == null ? "" : game.screen();
+            case "tags":
+                return Tags.of(p);
+            case "slots":
+                return game.menu().stream().map(HostedGame::text).collect(Collectors.joining(" "));
+            case "inventory":
+                return game.inventory().stream().map(HostedGame::text).collect(Collectors.joining(" ")) + " "
+                        + HostedGame.text(game.cursorStack());
+            case "trace": // trace FILE x y z and the box: what this client shows there
+                views = new Views(game, f[1], Arrays.stream(f, 2, 5).mapToInt(Integer::parseInt).toArray(),
+                        Arrays.stream(f, 5, 11).mapToInt(Integer::parseInt).toArray());
+                return "";
+            case "sample":
+                views.sample(i(f[1]));
+                return "";
+            case "close-trace":
+                views.close();
+                return "";
+            default:
+                throw new IllegalArgumentException(String.join(" ", f));
+        }
+    }
+
+    private net.minecraft.network.Connection connection() {
+        for (java.lang.reflect.Field field : net.minecraft.client.network.handler.ClientNetworkHandler.class
+                .getDeclaredFields()) {
+            if (field.getType() == net.minecraft.network.Connection.class) {
+                try {
+                    field.setAccessible(true);
+                    return (net.minecraft.network.Connection) field.get(mc.getNetworkHandler());
+                } catch (IllegalAccessException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+        }
+        throw new IllegalStateException("a client with no connection");
+    }
+
+    private static int i(String s) {
+        return Integer.parseInt(s);
+    }
+
+    /** {@code id:damage*count}, or {@code -} for none. */
+    private static int[] stack(String s) {
+        if (s.equals("-")) {
+            return null;
+        }
+        String[] f = s.split("[:*]");
+        return new int[] {i(f[0]), i(f[1]), i(f[2])};
+    }
+}
