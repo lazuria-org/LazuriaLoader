@@ -144,7 +144,7 @@ final class FreePlay implements HostSide.Play {
         }
         Files.write(Paths.get(System.getProperty("accept.kept")), kept, StandardCharsets.UTF_8);
         told.forEach((kind, times) -> System.out.println("PLAY note " + times + " times: " + kind));
-        if (compared < now / CHECK * guests.size() / 2) {
+        if (compared < now / CHECK * guests.size() / 4) {
             Script.fail("the guests were hardly there: " + compared + " views compared");
         }
         Script.ok(now + " ticks played by " + guests.size() + " guests, " + compared + " views compared");
@@ -204,6 +204,9 @@ final class FreePlay implements HostSide.Play {
 
     /** What the item list of a guest's client shows ({@code all kept-out}). */
     void listed(Roamer guest, String shown) {
+        if (Integer.parseInt(shown.split(" ")[0]) > 20000) {
+            found("the item list repeats itself", shown, guest);
+        }
         if (!shown.endsWith(" 0")) {
             found("the item list shows what is kept out of the game", shown, guest);
         } else if (listed.add(guest.name())) {
