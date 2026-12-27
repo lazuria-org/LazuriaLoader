@@ -1,0 +1,17 @@
+about BuildCraft lava in IC2: a tank filled by three lava buckets, a wooden liquid pipe on a redstone engine and a cobblestone liquid pipe feed IC2's geothermal generator, whose energy a BatBox beside it stores
+mods industrialcraft-2-client_1.97.jar buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip
+ticks 1600
+sample 50
+box -1 0 -1 5 1 1
+tolerate ^T [12],0,0 (center|side\[[0-5]\])/ # BuildCraft's liquid pipes share a tick's flow out by the world's random (PipeTransportLiquids)
+@2 tp 2.5 0 -2.5 0 30
+@4 use 0 -1 0 1 165
+@6 use 1 -1 0 1 4313
+@8 use 2 -1 0 1 4314
+@10 use 3 -1 0 1 246:1
+@12 use 4 -1 0 1 227
+@14 use 1 -1 1 1 161:0
+@16 set 2 0 1 76 5
+@20 use 0 0 0 2 327
+@24 use 0 0 0 2 327
+@28 use 0 0 0 2 327

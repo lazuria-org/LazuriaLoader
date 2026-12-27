@@ -1,0 +1,23 @@
+about BuildCraft pipes feeding IC2: a redstone-engine-driven wooden pipe takes iron ore out of a chest and a cobblestone pipe drops it into a macerator from above, which a generator beside it powers; a second wooden pipe takes the dust out of its side into a second chest
+mods industrialcraft-2-client_1.97.jar buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip
+ticks 2400
+sample 50
+box -1 0 -4 4 2 1
+tolerate ^B (0,0,0|2,0,-3)$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 set 2 0 -3 54 0
+@0 set -1 1 0 4 0
+@1 put 0 0 0 0 15*12
+@2 tp 3.5 0 -4.5 0 30
+@4 use 2 -1 0 1 250:3
+@5 use 3 -1 0 1 246
+@6 put 3 0 0 1 263*16
+@8 sneakuse 0 0 0 1 4306
+@10 use 0 1 0 5 4307
+@12 use 1 1 0 5 4307
+@14 use 0 1 0 1 161:0
+@16 set -1 2 0 76 5
+@20 use 2 -1 -1 1 4306
+@22 use 2 -1 -2 1 4307
+@24 use 1 -1 -1 1 161:0
+@26 set 0 0 -1 76 5

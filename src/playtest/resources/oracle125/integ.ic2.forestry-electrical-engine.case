@@ -1,0 +1,13 @@
+about Forestry with IC2: Forestry's electrical engine runs on a BatBox charged from redstone and powers a squeezer, which presses apples
+mods industrialcraft-2-client_1.97.jar buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip forestry-client-A-1.4.8.6.jar
+ticks 1600
+sample 50
+box -1 0 -1 4 1 1
+@2 tp 1.5 0 -2.5 0 30
+@4 use 0 -1 0 1 227
+@6 put 0 0 0 1 331*64
+@8 use 1 -1 0 1 204:2
+@9 use 1 -1 1 1 204:2
+@10 set 2 0 0 205 9
+@12 put 2 0 0 0 260*16
+@20 set 1 1 0 76 5

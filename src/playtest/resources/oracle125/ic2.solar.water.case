@@ -1,0 +1,12 @@
+about IC2's weather power: a solar panel fills a BatBox by day and rests at night, and a water mill burns water cells
+mods industrialcraft-2-client_1.97.jar
+ticks 1600
+sample 50
+box -1 0 -1 5 1 1
+@2 tp 2.5 0 -2.5 0 30
+@4 use 0 -1 0 1 246:3
+@5 use 1 -1 0 1 227
+@6 use 3 -1 0 1 246:2
+@7 use 4 -1 0 1 227
+@10 put 3 0 0 1 30218*4
+@900 time 14000
