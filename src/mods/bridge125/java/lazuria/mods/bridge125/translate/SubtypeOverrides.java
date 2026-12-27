@@ -81,7 +81,8 @@ public final class SubtypeOverrides {
                     m.visitVarInsn(arg.getOpcode(Opcodes.ILOAD), slot);
                     slot += arg.getSize();
                 }
-                m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, owner, target[1] + SUFFIX, target[2], false);
+                // its own, not a subclass's: that one may be calling this as its super
+                m.visitMethodInsn(Opcodes.INVOKESPECIAL, owner, target[1] + SUFFIX, target[2], false);
                 m.visitLabel(end);
                 m.visitInsn(Type.getReturnType(target[2]).getOpcode(Opcodes.IRETURN));
                 m.visitLabel(handler);
