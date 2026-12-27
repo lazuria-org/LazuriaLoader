@@ -18,7 +18,7 @@ final class VanillaClientInstaller {
                 "lazuria-loader-b1.7.3-client-" + DepsManifest.LOADER_VERSION + ".jar");
 
         Path versionDir = mcDir.resolve("versions").resolve(VERSION_ID);
-        Path localLaunchJar = mcDir.resolve("libraries/org/lazuria/loader-loader-launch")
+        Path localLaunchJar = mcDir.resolve("libraries/org/lazuria/lazuria-loader-launch")
                 .resolve(DepsManifest.LOADER_VERSION)
                 .resolve("lazuria-loader-launch-" + DepsManifest.LOADER_VERSION + ".jar");
         Path modsJar = mcDir.resolve("mods")
@@ -80,7 +80,7 @@ final class VanillaClientInstaller {
                 + "      \"name\": \"org.lazuria:lazuria-loader-launch:" + DepsManifest.LOADER_VERSION + "\",\n"
                 + "      \"downloads\": {\n"
                 + "        \"artifact\": {\n"
-                + "          \"path\": \"org/lazuria/loader-loader-launch/" + DepsManifest.LOADER_VERSION
+                + "          \"path\": \"org/lazuria/lazuria-loader-launch/" + DepsManifest.LOADER_VERSION
                 + "/lazuria-loader-launch-" + DepsManifest.LOADER_VERSION + ".jar\",\n"
                 + "          \"sha1\": \"" + launchSha1 + "\",\n"
                 + "          \"size\": " + launchSize + "\n"

@@ -24,7 +24,7 @@ final class PrismPackager {
         Map<String, byte[]> files = new LinkedHashMap<String, byte[]>();
         files.put("instance.cfg", ArchiveWriter.utf8(pack != null ? pack.instanceCfg() : instanceCfg()));
         files.put("mmc-pack.json", ArchiveWriter.utf8(mmcPackJson(pack != null ? PackInstance.LWJGL : "2.9.4-nightly-20150209")));
-        files.put("patches/org.lazuria.loader-loader.json", ArchiveWriter.utf8(loaderPatchJson(deps, pack)));
+        files.put("patches/org.lazuria.loader.json", ArchiveWriter.utf8(loaderPatchJson(deps, pack)));
         if (pack != null) {
             files.put("patches/org.lwjgl.json", ArchiveWriter.utf8(PackInstance.lwjglPatch()));
         }
@@ -73,7 +73,7 @@ final class PrismPackager {
                 + "      \"cachedName\": \"Lazuria Loader\",\n"
                 + "      \"cachedRequires\": [{\"equals\": \"b1.7.3\", \"uid\": \"net.minecraft\"}],\n"
                 + "      \"cachedVersion\": \"" + DepsManifest.LOADER_VERSION + "\",\n"
-                + "      \"uid\": \"org.lazuria.loader-loader\",\n"
+                + "      \"uid\": \"org.lazuria.loader\",\n"
                 + "      \"version\": \"" + DepsManifest.LOADER_VERSION + "\"\n"
                 + "    }\n"
                 + "  ],\n"
@@ -84,7 +84,7 @@ final class PrismPackager {
     private static String loaderPatchJson(DepsManifest deps, PackInstance pack) throws IOException {
         return "{\n"
                 + "  \"formatVersion\": 1,\n"
-                + "  \"uid\": \"org.lazuria.loader-loader\",\n"
+                + "  \"uid\": \"org.lazuria.loader\",\n"
                 + "  \"name\": \"Lazuria Loader\",\n"
                 + "  \"version\": \"" + DepsManifest.LOADER_VERSION + "\",\n"
                 + "  \"order\": 10,\n"
