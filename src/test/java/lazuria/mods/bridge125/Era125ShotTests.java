@@ -85,4 +85,19 @@ public final class Era125ShotTests {
             }
         }
     }
+
+    /** Beta's dispatcher finds no renderer for a block entity whose block is gone: a mod's asks for its block. */
+    public static void testABlockEntityOfABrokenBlockIsNotDrawn() throws Exception {
+        lazuria.mods.bridge125.sites.GoneEntitySite site = new lazuria.mods.bridge125.sites.GoneEntitySite(
+                Bridge125Tests.mappings("clientOfficial"));
+        String dispatcher = site.targets().iterator().next();
+        org.objectweb.asm.tree.ClassNode node = Bridge125Tests.fullNode(site.transform(dispatcher,
+                Bridge125Tests.game("clientOfficial").get(dispatcher)));
+        long asked = node.methods.stream().flatMap(m -> java.util.Arrays.stream(m.instructions.toArray()))
+                .filter(i -> i instanceof org.objectweb.asm.tree.MethodInsnNode
+                        && ((org.objectweb.asm.tree.MethodInsnNode) i).name.equals("unlessGone")).count();
+        if (asked != 2) {
+            throw new AssertionError("both ends of the search for a block entity's renderer ask whether it is gone: " + asked);
+        }
+    }
 }

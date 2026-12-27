@@ -108,6 +108,13 @@ public final class RenderFields {
         sprite(particle, sprite);
     }
 
+    /** The renderer of a block entity, or none once its block is gone ({@code GoneEntitySite}). */
+    public static net.minecraft.client.render.block.entity.BlockEntityRenderer unlessGone(
+            net.minecraft.client.render.block.entity.BlockEntityRenderer renderer,
+            net.minecraft.block.entity.BlockEntity entity) {
+        return entity != null && entity.isRemoved() ? null : renderer;
+    }
+
     /**
      * 1.2.5's {@code TileEntitySpecialRenderer.bindTextureByName}: binds nothing while the one dispatcher has no
      * texture manager, as before the first world frame, when Extra Bees draws its machines in the hotbar; Beta's fails there.
