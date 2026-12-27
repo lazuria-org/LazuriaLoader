@@ -143,6 +143,7 @@ final class Roamer {
             return;
         } else if (mate.player().health <= 0) {
             guarded("respawn", () -> mate.act("respawn"));
+            stand(); // it comes back at the world's spawn, which may be out of sight of the floor
             idle = 20;
             return;
         } else if (digging != null) {
@@ -252,20 +253,27 @@ final class Roamer {
                 int[] stack = play.stock.get(random.nextInt(play.stock.size()));
                 guarded("give", () -> game.give(9 + random.nextInt(27), stack));
             }
-            Map<String, Long> before = play.host.conservation.totals();
             int slot = random.nextInt(3) == 0 || menu.slots.size() <= held ? random.nextInt(menu.slots.size())
                     : random.nextInt(menu.slots.size() - held);
             int kind = random.nextInt(10);
             String what = kind == 0 ? "button " + random.nextInt(8) : "click " + (kind == 1 ? -999 : slot) + " "
                     + random.nextInt(2) + " " + (kind > 6);
-            say(what, () -> mate.act(what));
-            Map<String, Long> changed = Script.changed(before, play.host.conservation.totals());
-            boolean more = changed.values().stream().anyMatch(n -> n > 0);
-            if (!changed.isEmpty() && more != changed.values().stream().anyMatch(n -> n < 0)) {
-                play.found("a click " + (more ? "makes" : "loses") + " items in " + name, changed + " by " + what, this);
-            }
+            counted(what, name);
         }
-        say("closes", () -> mate.act("close"));
+        counted("close", name);
+    }
+
+    /** An act in a menu that must neither make nor lose an item; one thing for another is a craft. */
+    private void counted(String what, String menu) {
+        Map<String, Long> before = play.host.conservation.totals();
+        String cursor = HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem()));
+        say(what, () -> mate.act(what));
+        Map<String, Long> changed = Script.changed(before, play.host.conservation.totals());
+        boolean more = changed.values().stream().anyMatch(n -> n > 0);
+        if (!changed.isEmpty() && more != changed.values().stream().anyMatch(n -> n < 0)) {
+            play.found("a " + what.split(" ")[0] + " " + (more ? "makes" : "loses") + " items in " + menu, changed + " by " + what
+                    + ", the cursor held " + cursor, this);
+        }
     }
 
     private void dig() {
