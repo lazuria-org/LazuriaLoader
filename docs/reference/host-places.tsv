@@ -466,12 +466,12 @@ menus.close-invalid	file	src/multiplayer/game/lazuria/multiplayer/game/guest/Gue
 menus.close-invalid	pattern	new net.minecraft.network.packet.CloseInventoryMenuPacket(window)
 menus.wide-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuData.java
 menus.wide-data	pattern	value != (short) value
+menus.stack-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/StackData.java
+menus.stack-data	pattern	writeStackData(out, window
 menus.use-echo	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
 menus.use-echo	method	heldSlot
 menus.forge-open	file	src/multiplayer/game/lazuria/multiplayer/game/menus/ForgeMenus.java
 menus.forge-open	method	forgeMenuOf
-menus.stack-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/StackData.java
-menus.stack-data	pattern	writeStackData(out, window
 menus.forge-open	method	openForgeMenu
 menus.mod-screen	file	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java
 menus.mod-screen	method	heldMenu

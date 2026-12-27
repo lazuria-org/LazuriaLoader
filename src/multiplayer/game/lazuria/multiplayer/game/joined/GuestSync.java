@@ -130,7 +130,7 @@ public final class GuestSync {
             return;
         }
         if (existing != null) {
-            world.removeBlockEntity(x, y, z);
+            GuestWorld.retired(existing, () -> world.removeBlockEntity(x, y, z));
         }
         int id = world.getBlock(x, y, z);
         if (id > 0 && id < net.minecraft.block.Block.HAS_BLOCK_ENTITY.length

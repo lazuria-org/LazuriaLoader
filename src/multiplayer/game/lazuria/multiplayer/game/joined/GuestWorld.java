@@ -134,7 +134,26 @@ public final class GuestWorld {
         WorldChunk chunk = world.getChunkAt(x >> 4, z >> 4);
         Object old = chunk == null ? null : chunk.blockEntities.remove(new BlockPos(x & 15, y, z & 15));
         if (old instanceof BlockEntity) {
-            ((BlockEntity) old).markRemoved();
+            retired((BlockEntity) old, ((BlockEntity) old)::markRemoved);
+        }
+    }
+
+    /** Block entity classes whose removal failed here, each logged once. */
+    private static final java.util.Set<String> UNRETIRED = new java.util.HashSet<>();
+
+    /**
+     * Takes a block entity out of the guest's world, whose own code may fail at it (rule
+     * {@code guest.block-entity-retired}): the host's data can replace it before its first tick here, which single
+     * player never does (a Logistics pipe has no router to give up yet). The world let it go before that code runs.
+     */
+    static void retired(BlockEntity entity, Runnable removal) {
+        try {
+            removal.run();
+        } catch (RuntimeException error) {
+            if (UNRETIRED.add(entity.getClass().getName())) {
+                GuestSync.settings.diagnostics.log(Severity.WARNING, "the removal code of "
+                        + entity.getClass().getName() + " failed on this guest: " + error);
+            }
         }
     }
 
