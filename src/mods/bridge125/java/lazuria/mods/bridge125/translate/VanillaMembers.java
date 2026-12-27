@@ -84,6 +84,7 @@ final class VanillaMembers {
         redirects.put("pb.f(Lali;III)F", "Lights.ambient");
         redirects.put("pb.getLightValue(Lali;III)I", "Lights.lightValue");
         redirects.put("xd.u(III)V", "Lights.checkLight");
+        redirects.put("xd.g(IIIII)V", "Worlds.shownEvent");
         redirects.put("ali.b()I", "Lights.height");
         // a model drawn with the entity being drawn, and its texture size (api/era/EntityModels)
         redirects.put("ho.a(Lnn;FFFFFF)V", "EntityModels.render");

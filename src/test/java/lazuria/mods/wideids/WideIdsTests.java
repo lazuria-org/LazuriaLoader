@@ -68,6 +68,39 @@ public final class WideIdsTests {
         }
     }
 
+    public static void testABrokenBlocksNumberKeepsAWideId() {
+        for (int[] block : new int[][] {{1, 0}, {35, 14}, {255, 15}, {256, 3}, {4095, 15}, {31995, 9}}) {
+            int number = WideNumbers.broken(block[0], block[1]);
+            check(WideNumbers.brokenBlock(number) == block[0] && WideNumbers.brokenMetadata(number) == block[1],
+                    block[0] + ":" + block[1] + " reads back");
+        }
+        check(WideNumbers.broken(35, 14) == 35 + 14 * 256, "a game block keeps the game's number");
+        check(WideNumbers.onMap(3) == 3, "a map counts a game block as itself");
+    }
+
+    public static void testTheClientCountsAndShowsWideIds() throws Exception {
+        Map<String, byte[]> jar = Jars.read(Paths.get(RunTests.inputs[1])); // the client in intermediary names
+        byte[] fire = WideTransforms.widen(jar.get(Access.fire_flammable_ref[0] + ".class"));
+        check(tables(fire, 256) == 0 && tables(fire, WideStorage.CAPACITY) == 2, "fire's two tables are wide");
+        rewritten(NumberTransforms.breaks(jar.get(Access.mining_finish_ref[0] + ".class")), 1);
+        rewritten(NumberTransforms.broken(jar.get(Access.world_renderer_textures_ref[0] + ".class")), 3);
+        rewritten(NumberTransforms.map(jar.get(Access.map_update_ref[0] + ".class")), 1);
+    }
+
+    private static void rewritten(byte[] out, int calls) throws Exception {
+        ClassNode node = new ClassNode();
+        new ClassReader(out).accept(node, 0);
+        int found = 0;
+        for (MethodNode method : node.methods) {
+            for (AbstractInsnNode insn : method.instructions) {
+                found += insn instanceof org.objectweb.asm.tree.MethodInsnNode && ((org.objectweb.asm.tree.MethodInsnNode) insn)
+                        .owner.equals("lazuria/mods/wideids/WideNumbers") ? 1 : 0;
+            }
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name, method);
+        }
+        check(found == calls, node.name + " calls WideNumbers " + found + " times, not " + calls);
+    }
+
     public static void testChunkKeepsTheGameNamesAndVerifies() throws Exception {
         RuntimeMappings m = serverOfficial();
         String chunk = m.mapClass("intermediary", Access.chunk_get_ref[0]);

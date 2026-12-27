@@ -3,8 +3,10 @@ package lazuria.mods.wideids;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.UnaryOperator;
 import lazuria.hooks.b173.Access;
 import lazuria.api.Adapter;
 import lazuria.api.AdapterContext;
@@ -64,6 +66,9 @@ public final class WideIdsAdapter implements Adapter {
             tables(context, m, block);
         }
         WideStorage.own |= "loader".equals(storage);
+        if (context.environment().side() == Side.CLIENT) {
+            numbers(context, m);
+        }
         String chunk = m.mapClass("intermediary", Access.chunk_get_ref[0]);
         String[] get = runtime(m, Access.chunk_get_ref);
         String[] set = runtime(m, Access.chunk_set_ref);
@@ -96,6 +101,19 @@ public final class WideIdsAdapter implements Adapter {
                     WideStorage.own |= out != null && name.equals(block);
                     return out;
                 });
+    }
+
+    /** The client's tables and numbers outside the chunks: fire's chances, the break event, a map's tally. */
+    private static void numbers(AdapterContext context, Mappings m) {
+        String[] owners = {Access.fire_flammable_ref[0], Access.mining_finish_ref[0], Access.world_renderer_textures_ref[0],
+            Access.map_update_ref[0]};
+        List<UnaryOperator<byte[]>> rewrites = Arrays.asList(WideTransforms::widen, NumberTransforms::breaks,
+                NumberTransforms::broken, NumberTransforms::map);
+        for (int i = 0; i < owners.length; i++) {
+            UnaryOperator<byte[]> rewrite = rewrites.get(i);
+            context.transforms().register("numbers-" + i, ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.GAME,
+                    Collections.singleton(m.mapClass("intermediary", owners[i])), (name, bytes) -> rewrite.apply(bytes));
+        }
     }
 
     private static void listen(EventBus events, Side side, WideRegions regions) {

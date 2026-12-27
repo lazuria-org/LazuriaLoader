@@ -689,6 +689,19 @@ access world.multiplayer both
 access stats.blocks-mined both
   field net/minecraft/stat/Stats#BLOCKS_MINED
 
+# A wide block id where the game counts or carries a block by one byte (wideids WideNumbers)
+access block.material both
+  field net/minecraft/block/Block#material
+
+access material.map-color both
+  field net/minecraft/block/material/Material#color
+
+access mining.finish client
+  virtual net/minecraft/client/ClientPlayerInteractionManager#finishMiningBlock(IIII)Z
+
+access map.update client
+  virtual net/minecraft/item/MapItem#update(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;Lnet/minecraft/world/map/SavedMapData;)V
+
 access client.world client
   field net/minecraft/client/network/handler/ClientNetworkHandler#world
 

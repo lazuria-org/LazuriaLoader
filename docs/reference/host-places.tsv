@@ -255,6 +255,9 @@ wide-ids.pending	site	net.chunk-received
 wide-ids.stale-high-byte	file	src/mods/wideids/java/lazuria/mods/wideids/WideRegions.java
 wide-ids.stale-high-byte	method	clearStale
 wide-ids.stale-high-byte	method	settle
+wide-ids.one-byte-places	file	src/mods/wideids/java/lazuria/mods/wideids/WideNumbers.java
+wide-ids.one-byte-places	caller	src/mods/wideids/java/lazuria/mods/wideids/NumberTransforms.java
+wide-ids.one-byte-places	method	brokenBlock
 chunks.pacing	file	src/multiplayer/java/lazuria/multiplayer/rules/ChunkPacing.java
 chunks.pacing	caller	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkView.java
 chunks.pacing	pattern	MAX_IN_FLIGHT

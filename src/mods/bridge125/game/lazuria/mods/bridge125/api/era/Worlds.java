@@ -112,6 +112,15 @@ public final class Worlds {
         world.setBlockWithMetadataQuietly(x, y, z, id, metadata);
     }
 
+    /**
+     * 1.2.5's {@code World.playAuxSFX(event, x, y, z, number)}: a broken block's number (2001) holds the id in 12
+     * bits, then the metadata; Beta's holds the id in 8.
+     */
+    public static void shownEvent(World world, int event, int x, int y, int z, int number) {
+        world.doEvent(event, x, y, z, event == 2001 ? lazuria.mods.wideids.WideNumbers.broken(number & 4095, number >> 12 & 15)
+                : number);
+    }
+
     /** 1.2.5's {@code Minecraft.getVersion()}: the version the bridge stands in for. */
     public static String version() {
         return "1.2.5";

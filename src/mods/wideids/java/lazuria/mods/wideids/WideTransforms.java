@@ -252,13 +252,13 @@ final class WideTransforms {
         return w.toByteArray();
     }
 
-    private static ClassNode read(byte[] bytes) {
+    static ClassNode read(byte[] bytes) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         return node;
     }
 
-    private static byte[] write(ClassNode node) {
+    static byte[] write(ClassNode node) {
         ClassWriter writer = new ClassWriter(0);
         node.accept(writer);
         return writer.toByteArray();
