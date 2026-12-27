@@ -1,0 +1,13 @@
+about a candle, whose number is above 255: put out by hand it is a stump, and each drops itself when mined, or when the ground under it goes
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip forestry-client-A-1.4.8.6.jar
+ticks 60
+sample 4
+box -3 0 -3 3 2 2
+@0 tp 0.5 0 -2.5 0 30
+@1 use 0 -1 0 1 1378*4
+@6 use 0 0 0 1 268
+@10 mine 0 0 0 1 278
+@20 use 2 -1 0 1 1378*4
+@26 mine 2 0 0 1 278
+@36 use -2 -1 0 1 1378*4
+@42 set -2 -1 0 0 0

@@ -75,8 +75,19 @@ public final class WideStorage {
     /** The plain setter writes metadata 0, as the game's own does. */
     public static boolean setPlain(WideChunk chunk, int x, int y, int z, int id) {
         int full = fullId(chunk, x, y, z, id);
-        return !dropped(chunk, x, y, z, full) && (!own || prepare(chunk, x, y, z, full, 0))
-                && chunk.lazuria$setPlain(x, y, z, full);
+        if (dropped(chunk, x, y, z, full)) {
+            return false;
+        }
+        byte[] high = own ? chunk.lazuria$wide() : null;
+        boolean wide = high != null && high[index(x, y, z)] != 0;
+        if (wide && full == ((high[index(x, y, z)] & 0xff) << 8 | chunk.lazuria$low(x, y, z))) {
+            return false; // the block is there: this setter leaves its metadata, and its block entity
+        }
+        if (own && !prepare(chunk, x, y, z, full, 0)) {
+            return false;
+        }
+        // the wide block is gone by now, and this setter, which looks at no metadata, would find air over air
+        return wide && full == 0 ? chunk.lazuria$set(x, y, z, 0, 0) : chunk.lazuria$setPlain(x, y, z, full);
     }
 
     /**
