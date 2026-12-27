@@ -7,6 +7,7 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
@@ -18,12 +19,15 @@ final class NumberTransforms {
     private NumberTransforms() {
     }
 
-    /** A block broken by a player: {@code id + metadata * 256} becomes {@link WideNumbers#broken}. */
+    /**
+     * A block broken by a player: {@code id + metadata * 256} becomes {@link WideNumbers#broken}; so does a pack's
+     * {@code id + metadata * 65536}, its own room for wide ids, so a number reads the same from every sender.
+     */
     static byte[] breaks(byte[] bytes) {
         return rewrite(bytes, (code, insn) -> {
             AbstractInsnNode times = insn.getNext();
             AbstractInsnNode plus = times == null ? null : times.getNext();
-            if (!pushes(insn, 256) || plus == null || times.getOpcode() != Opcodes.IMUL || plus.getOpcode() != Opcodes.IADD) {
+            if (!pushes(insn, 256) && !pushes(insn, 65536) || plus == null || times.getOpcode() != Opcodes.IMUL || plus.getOpcode() != Opcodes.IADD) {
                 return false;
             }
             code.remove(times);
@@ -33,12 +37,23 @@ final class NumberTransforms {
         });
     }
 
-    /** The break event shown: {@code number & 255} and {@code number >> 8 & 255} become {@link WideNumbers}' reads. */
+    /**
+     * The break event shown: {@code number & 255} and {@code number >> 8 & 255} become {@link WideNumbers}' reads, as
+     * do a pack's {@code number & 65535} and {@code number >> 16 & 255}. What a pack calls to turn a server's number
+     * into its own ({@code number = own(world, number)}) goes: no number is in its own form any more.
+     */
     static byte[] broken(byte[] bytes) {
         return rewrite(bytes, (code, insn) -> {
             AbstractInsnNode mask = insn.getNext();
             AbstractInsnNode before = insn.getPrevious();
-            if (!pushes(insn, 255) || mask == null || mask.getOpcode() != Opcodes.IAND || before == null) {
+            if (insn.getOpcode() == Opcodes.INVOKESTATIC && ((MethodInsnNode) insn).desc.matches("\\(L[^;]+;I\\)I")
+                    && mask != null && mask.getOpcode() == Opcodes.ISTORE && before.getOpcode() == Opcodes.ILOAD
+                    && ((VarInsnNode) mask).var == ((VarInsnNode) before).var) {
+                code.insertBefore(insn, new org.objectweb.asm.tree.InsnNode(Opcodes.SWAP));
+                code.set(insn, new org.objectweb.asm.tree.InsnNode(Opcodes.POP));
+                return true;
+            }
+            if (!pushes(insn, 255) && !pushes(insn, 65535) || mask == null || mask.getOpcode() != Opcodes.IAND || before == null) {
                 return false;
             }
             boolean high = before.getOpcode() == Opcodes.ISHR;
@@ -127,7 +142,8 @@ final class NumberTransforms {
     }
 
     private static boolean pushes(AbstractInsnNode insn, int value) {
-        return insn.getOpcode() == Opcodes.SIPUSH && ((IntInsnNode) insn).operand == value;
+        return insn.getOpcode() == Opcodes.SIPUSH && ((IntInsnNode) insn).operand == value
+                || insn instanceof LdcInsnNode && Integer.valueOf(value).equals(((LdcInsnNode) insn).cst);
     }
 
     private static MethodInsnNode call(String name, String desc) {

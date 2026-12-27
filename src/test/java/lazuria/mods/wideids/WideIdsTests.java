@@ -17,10 +17,15 @@ import lazuria.hooks.b173.Access;
 import lazuria.api.Diagnostics;
 import lazuria.tests.RunTests;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.IntInsnNode;
+import org.objectweb.asm.tree.LdcInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.analysis.Analyzer;
@@ -96,6 +101,48 @@ public final class WideIdsTests {
         }
     }
 
+    /** A pack whose own classes keep 16 bits of id in a break event: its sender and its reader speak the loader's form. */
+    public static void testAPacksOwnWideBreakEventReadsBack() throws Exception {
+        Map<String, byte[]> jar = Jars.read(Paths.get(RunTests.inputs[1]));
+        rewritten(NumberTransforms.breaks(packs(jar.get(Access.mining_finish_ref[0] + ".class"), false)), 1);
+        byte[] shown = NumberTransforms.broken(packs(jar.get(Access.world_renderer_textures_ref[0] + ".class"), true));
+        rewritten(shown, 3);
+        called(shown, "PackEffects", 0);
+    }
+
+    /** The class as such a pack has it: 65536 for 256, 65535 for the id's 255, a shift of 16, a call on the number. */
+    private static byte[] packs(byte[] game, boolean reader) {
+        ClassNode node = new ClassNode();
+        new ClassReader(game).accept(node, 0);
+        for (MethodNode method : node.methods) {
+            boolean called = !reader || !method.desc.endsWith(";IIIII)V");
+            for (AbstractInsnNode insn : called && reader ? new AbstractInsnNode[0] : method.instructions.toArray()) {
+                int value = insn instanceof IntInsnNode
+                        ? ((IntInsnNode) insn).operand : -1;
+                boolean high = insn.getPrevious() != null && insn.getPrevious().getOpcode() == Opcodes.ISHR;
+                if (value == 256 && !reader || value == 255 && reader && !high) {
+                    if (!called) { // before the first read of the number: number = own(null, number)
+                        int number = ((VarInsnNode) insn.getPrevious()).var;
+                        InsnList own = new InsnList();
+                        own.add(new InsnNode(Opcodes.ACONST_NULL));
+                        own.add(new VarInsnNode(Opcodes.ILOAD, number));
+                        own.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "PackEffects", "own",
+                                "(Ljava/lang/Object;I)I", false));
+                        own.add(new VarInsnNode(Opcodes.ISTORE, number));
+                        method.instructions.insertBefore(insn.getPrevious(), own);
+                        called = true;
+                    }
+                    method.instructions.set(insn, new LdcInsnNode(value == 256 ? 65536 : 65535));
+                } else if (value == 8 && reader && insn.getNext().getOpcode() == Opcodes.ISHR) {
+                    ((IntInsnNode) insn).operand = 16;
+                }
+            }
+        }
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
     /** Rule {@code wide-ids.raw-reads}: a machine whose low byte is a leaves block's is not ticked as leaves. */
     public static void testTheGamesOwnReadsOfAChunkTakeTheHighByte() throws Exception {
         Map<String, byte[]> jar = Jars.read(Paths.get(RunTests.inputs[1]));
@@ -125,7 +172,7 @@ public final class WideIdsTests {
         int found = 0;
         for (MethodNode method : node.methods) {
             for (AbstractInsnNode insn : method.instructions) {
-                found += insn instanceof org.objectweb.asm.tree.MethodInsnNode && ((org.objectweb.asm.tree.MethodInsnNode) insn)
+                found += insn instanceof MethodInsnNode && ((MethodInsnNode) insn)
                         .owner.equals(owner) ? 1 : 0;
             }
             new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name, method);
