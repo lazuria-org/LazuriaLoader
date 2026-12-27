@@ -236,4 +236,18 @@ public final class CoreTests {
         next[0]++;
         return next;
     }
+
+    /** A derived archive's file has a name Windows takes: one with a {@code >} kept every 1.2.5 mod from loading there. */
+    public static void testADerivedFileHasANameOnAnySystem() throws Exception {
+        java.lang.reflect.Method name = Class.forName("lazuria.core.CoreContext").getDeclaredMethod("fileName", String.class);
+        name.setAccessible(true);
+        String[][] cases = {{"bridge-1.2.5-mod.zip@1.2.5>clientOfficial", "bridge-1.2.5-mod.zip@1.2.5_clientOfficial"},
+            {"a:b|c?d*e\"f<g/h\\i", "a_b_c_d_e_f_g_h_i"}, {"![Beta 1.7.3] Pack 2.0.jar", "![Beta 1.7.3] Pack 2.0.jar"},
+            {"ends. ", "ends"}};
+        for (String[] c : cases) {
+            if (!c[1].equals(name.invoke(null, c[0]))) {
+                throw new AssertionError(c[0] + " is kept as " + name.invoke(null, c[0]) + ", not " + c[1]);
+            }
+        }
+    }
 }

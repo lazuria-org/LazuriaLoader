@@ -112,12 +112,17 @@ final class CoreContext implements AdapterContext {
     public Archive derive(String fileName, SortedMap<String, byte[]> entries, Archive source, List<String> order) {
         try {
             TreeMap<String, byte[]> copy = new TreeMap<>(entries);
-            Path file = core.environment().cacheDir().resolve("derived").resolve(adapter.id() + "-" + fileName);
+            Path file = core.environment().cacheDir().resolve("derived").resolve(fileName(adapter.id() + "-" + fileName));
             Jars.write(file, copy, order);
             return new ArchiveFile(fileName, file, Jars.sha256(Files.readAllBytes(file)), Archive.Origin.DERIVED,
                     0, copy, source, order);
         } catch (IOException error) {
             throw new LoaderException("derive.io", fileName + ": " + error, error);
         }
+    }
+
+    /** The name of a file on any system: Windows takes no {@code < > : " / \\ | ? *}, nor a dot or space at the end. */
+    static String fileName(String name) {
+        return name.replaceAll("[<>:\"/\\\\|?*\\p{Cntrl}]", "_").replaceAll("[. ]+$", "");
     }
 }
