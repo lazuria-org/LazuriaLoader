@@ -348,7 +348,7 @@ game without 1.2.5 mods loads none of them.
 | `Explosion` | `forge-explosion-sites` (`ExplosionSites`) | the blast resistance of a block an explosion reaches is asked of `Blocks.blastResistance` with the world, the place and the centre |
 | `RedstoneWireBlock` | `forge-solid-sites` (`SolidSites`) | `shouldConnectTo` first asks `Blocks.connects` |
 | `World` | `forge-placement-sites` (`PlacementSites`) | `canPlace` reads the block in the way through `Blocks.placedOver` |
-| `FurnaceBlockEntity` | `forge-furnace-sites` (`FurnaceSites`) | `canCook` and `finishCooking` read the result of the stack they cook through `Smelting.cooking` |
+| `FurnaceBlockEntity` | `forge-furnace-sites` (`FurnaceSites`) | `canCook` and `finishCooking` read the result of the stack they cook through `Smelting.cooking`; the furnace is a Forge `ISidedInventory` (fuel below, input above, result at the sides), which mods' tubes and pipes ask |
 | `MobEntity` | `mob-health-sites` (`MobSites`) | `heal` stops at `Mobs.maxHealth(this)` instead of 20, which answers 20 for Beta's own mobs and players |
 | `PlayerEntity` | `forge-handler-sites` (`HandlerSites`) | `clearItemInHand` tells the destroy tool handlers of the stack that left (`ForgeEvents.toolDestroyed`) |
 | `ItemEntity` | `forge-handler-sites` (`HandlerSites`) | `onPlayerCollision` first asks the pickup handlers (`ForgeEvents.pickup`) and returns when one keeps the item; a pickup that went through tells the mods (`ForgeEvents.pickedUp`) |

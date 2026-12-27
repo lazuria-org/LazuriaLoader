@@ -184,6 +184,26 @@ public final class Era125HarvestTests {
         }
     }
 
+    /** Mods' tubes and pipes ask a furnace which slot a side reaches, as Forge 1.2.5's furnace answers. */
+    public static void testBetaFurnaceHasForgesSides() throws Exception {
+        FurnaceSites sites = new FurnaceSites(Bridge125Tests.mappings("clientOfficial"));
+        String target = sites.targets().iterator().next();
+        ClassLoader game = Bridge125Tests.client(java.util.Collections.singletonMap(target + ".class",
+                sites.transform(target, Bridge125Tests.game("clientOfficial").get(target))));
+        Object furnace = game.loadClass(target.replace('/', '.')).getConstructor().newInstance();
+        Class<?> sided = game.loadClass("lazuria.mods.bridge125.api.forge.ISidedInventory");
+        check(sided.isInstance(furnace), "the furnace is sided");
+        StringBuilder slots = new StringBuilder();
+        for (int side = 0; side < 6; side++) {
+            slots.append(sided.getMethod("getStartInventorySide", int.class).invoke(furnace, side));
+            slots.append(sided.getMethod("getSizeInventorySide", int.class).invoke(furnace, side));
+        }
+        check(slots.toString().equals("110121212121"), "fuel below, input above, result at the sides: " + slots);
+        byte[] twice = sites.transform(target, sites.transform(target, Bridge125Tests.game("clientOfficial").get(target)));
+        check(Bridge125Tests.fullNode(twice).methods.stream().filter(m -> m.name.equals("getStartInventorySide"))
+                .count() == 1, "a furnace that has its sides keeps them");
+    }
+
     public static void testPatchesBetaMiningAndTooltips() throws Exception {
         CallSites sites = new CallSites(Bridge125Tests.mappings("clientOfficial"));
         Set<String> asked = new TreeSet<>();

@@ -60,4 +60,9 @@ public final class Smelting {
         ItemStack input = furnace.getItem(0);
         return input != null && input.id == id ? result(manager, input) : manager.getResult(id);
     }
+
+    /** The furnace's slot at a side, as Forge 1.2.5 gives it: the fuel below, the input above, else the result. */
+    public static int slotAt(int side) {
+        return side == 0 ? 1 : side == 1 ? 0 : 2;
+    }
 }
