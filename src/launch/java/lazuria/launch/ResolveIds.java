@@ -16,6 +16,8 @@ final class ResolveIds {
     /** Where the launch tells the game to write the record of the numbers given at registration. */
     static final String RECORD = "lazuria.resolve.ids";
     static final String RECORD_FILE = "resolver-ids.txt";
+    /** The record of the launch before, from a start until that start writes its own. */
+    private static final String LAST_RECORD_FILE = "resolver-ids.last.txt";
     /** The settings the plan gives the wide-ids adapter when StationAPI's blocks share the game. */
     static final String WIDE = "ids.extend on, ids.extend.storage loader";
 
@@ -87,5 +89,25 @@ final class ResolveIds {
             lines.append("plan ids ").append(e[0]).append(' ').append(e[1]).append(' ').append(e[2]).append(": ")
                     .append(e[3]).append('\n');
         }
+    }
+
+    /** Sets the record aside for the start that writes a new one: a start that stops midway leaves the old to read. */
+    static void setAside(java.nio.file.Path gameDir) throws java.io.IOException {
+        java.nio.file.Path record = gameDir.resolve(RECORD_FILE);
+        if (java.nio.file.Files.isRegularFile(record)) {
+            java.nio.file.Files.move(record, gameDir.resolve(LAST_RECORD_FILE),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    /** The lines of the last record a start wrote whole; none before the first. */
+    static java.util.List<String> lastRecord(java.nio.file.Path gameDir) throws java.io.IOException {
+        for (String name : new String[] {RECORD_FILE, LAST_RECORD_FILE}) {
+            java.nio.file.Path record = gameDir.resolve(name);
+            if (java.nio.file.Files.isRegularFile(record)) {
+                return java.nio.file.Files.readAllLines(record, java.nio.charset.StandardCharsets.UTF_8);
+            }
+        }
+        return java.util.Collections.emptyList();
     }
 }

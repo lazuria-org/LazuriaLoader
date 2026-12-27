@@ -21,7 +21,8 @@ import java.util.TreeSet;
  * ids only one copy's classes spell as string literals, and no other archive of the game folder ({@code Bunny};
  * {@link ResolveSpelled}), a StationAPI copy's in a world StationAPI saved, a 1.2.5 copy's
  * where the record shows the bridge ran it; and the copy the last launch before the world's save ran
- * ({@link ResolveSettle#LAUNCHES}) or loaded ({@value #REPORT}). A number both a classic claim and the record's 1.2.5 entry name is the 1.2.5 copy's.
+ * ({@link ResolveSettle#LAUNCHES}) or loaded ({@value #REPORT}). A number the record gave any 1.2.5 mod is that
+ * mod's, whatever a classic claim says.
  */
 final class ResolveWorlds {
     /** The loader's report of the last launch: the archives it loaded, by SHA-256. */
@@ -38,7 +39,7 @@ final class ResolveWorlds {
             return out;
         }
         Map<String, String> recorded = recorded125(gameDir, groups);
-        Map<String, String> claimed = claimedClassic(gameDir, mods, groups, recorded);
+        Map<String, String> claimed = claimedClassic(gameDir, mods, groups);
         List<ResolveSettle.Launch> launches = ResolveSettle.launches(gameDir);
         Path report = gameDir.resolve(REPORT);
         Map<String, String> loaded = Files.isRegularFile(report) ? loaded(report, groups, gameDir) : null;
@@ -159,18 +160,22 @@ final class ResolveWorlds {
         groups.forEach((mod, copies) -> copies.stream().filter(c -> c.ecosystem.equals("bridge-1.2.5"))
                 .forEach(c -> c.modClasses.forEach(type -> owners.put(type, mod))));
         Map<String, String> out = new TreeMap<>();
-        Path record = gameDir.resolve(ResolveIds.RECORD_FILE);
-        if (owners.isEmpty() || !Files.isRegularFile(record)) {
-            return out;
-        }
-        for (String line : Files.readAllLines(record, StandardCharsets.UTF_8)) {
+        given125(gameDir).forEach((number, owner) -> {
+            if (owners.containsKey(owner)) {
+                out.put(number, owners.get(owner) + " bridge-1.2.5");
+            }
+        });
+        return out;
+    }
+
+    /** {@code <kind> <number>} to the mod class of each number the last launch's record gave a 1.2.5 mod. */
+    private static Map<String, String> given125(Path gameDir) throws IOException {
+        Map<String, String> out = new TreeMap<>();
+        for (String line : ResolveIds.lastRecord(gameDir)) {
             String[] part = line.split(" ");
             if (part.length == 3 && part[2].startsWith("bridge-1.2.5:") && part[1].matches("\\d+")) {
                 String owner = part[2].substring("bridge-1.2.5:".length());
-                owner = owner.substring(owner.lastIndexOf('.') + 1);
-                if (owners.containsKey(owner)) {
-                    out.put(part[0] + " " + part[1], owners.get(owner) + " bridge-1.2.5");
-                }
+                out.put(part[0] + " " + part[1], owner.substring(owner.lastIndexOf('.') + 1));
             }
         }
         return out;
@@ -178,7 +183,7 @@ final class ResolveWorlds {
 
     /** {@code <kind> <number>} to {@code <mod> classic} of each number a classic copy's mod class or config claims. */
     private static Map<String, String> claimedClassic(Path gameDir, ResolveMods mods,
-            Map<String, List<ResolveModFiles>> groups, Map<String, String> recorded) throws IOException {
+            Map<String, List<ResolveModFiles>> groups) throws IOException {
         Map<String, String> names = new TreeMap<>();
         groups.forEach((mod, copies) -> copies.stream().filter(c -> c.ecosystem.equals("classic"))
                 .forEach(c -> c.modClasses.forEach(type -> names.put(type, mod))));
@@ -186,6 +191,8 @@ final class ResolveWorlds {
         if (names.isEmpty()) {
             return out;
         }
+        // a mod with one copy (Railcraft) holds numbers a classic copy that does not run once claimed
+        Map<String, String> given = given125(gameDir);
         boolean idResolver = mods.files.stream().anyMatch(f -> f.classes.contains("IDResolver"));
         Map<String, List<String>> classic = new TreeMap<>();
         mods.files.stream().filter(f -> f.ecosystem.equals("classic"))
@@ -196,7 +203,7 @@ final class ResolveWorlds {
             }
             String mod = owner(c.owner, names);
             String key = c.kind + " " + c.number;
-            if (mod != null && !recorded.containsKey(key) && !ResolveCollisions.game(key)) {
+            if (mod != null && !given.containsKey(key) && !ResolveCollisions.game(key)) {
                 out.put(key, mod + " classic");
             }
         }

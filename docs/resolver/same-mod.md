@@ -76,7 +76,11 @@ named):
 | ids | entity, block entity and spawner ids that only one copy's classes pass as a string literal, and no other archive of the game folder does (a world of a combined pack holds every mod's ids: MineColony's `Builder` is no copy's evidence), besides the game's own; a StationAPI copy's only in a world StationAPI saved, a 1.2.5 copy's only where the record shows the bridge ran it | `id Macerator`, `id FireCreeper` |
 | the launch that saved it | a world saved after the launch whose record names the copy: `resolver-same-mod.txt` (the copies each launch ran, written as it starts) or the loader's report `lazuria-loader-report.tsv` (the archives the last launch loaded, by SHA-256) | `saved after the launch that loaded jarmods/0c733148-....jar (lazuria-loader-report.tsv)` |
 
-A number both a classic claim and the 1.2.5 record name is the 1.2.5 copy's.
+A number the record gave any 1.2.5 mod is that mod's, whatever a classic claim
+says: Railcraft's machines stand on a number ID Resolver's file still gives a
+classic IC2 that does not run. A start sets the record aside
+(`resolver-ids.last.txt`) until it writes its own, so one that is refused or
+stops midway leaves the last whole record to the next.
 A live classic world, with the StationAPI and the 1.2.5 copies of twelve of
 its mods added, settles all twelve to the classic copy by itself (Mineshaft, which
 saves only game blocks, by the loader's report).

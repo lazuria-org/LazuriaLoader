@@ -2,7 +2,6 @@ package lazuria.launch;
 
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -83,12 +82,11 @@ public final class Launch {
         String fingerprint = plan.write(gameDir);
         System.setProperty(Resolve.FINGERPRINT, fingerprint);
         System.setProperty(Resolve.AGREEMENT, plan.agreement());
+        plan.refuseIds(); // before the record moves: a refused start changes nothing the next one reads
         if (!plan.identity()) {
-            Path record = gameDir.resolve(ResolveIds.RECORD_FILE);
-            Files.deleteIfExists(record);
-            System.setProperty(ResolveIds.RECORD, record.toString());
+            ResolveIds.setAside(gameDir);
+            System.setProperty(ResolveIds.RECORD, gameDir.resolve(ResolveIds.RECORD_FILE).toString());
             System.setProperty(ResolveClaims.RECORD, gameDir.resolve(ResolveClaims.RECORD_FILE).toString());
-            plan.refuseIds();
             ResolveLastLaunch.stamp(gameDir, fingerprint);
             System.setProperty(ResolveSettle.HOST_PLAN_PROPERTY, gameDir.resolve(ResolveSettle.HOST_PLAN).toString());
             ResolveMods.carry(plan.blocked(gameDir));
@@ -96,8 +94,6 @@ public final class Launch {
             ResolveRecipes.carry(gameDir, plan.ecosystems, plan.blocked);
             ResolveIds.carry(plan.ids);
             plan.claimed.forEach((kind, ranges) -> System.setProperty(ResolveReserved.CLAIMED + kind, ranges));
-        } else {
-            plan.refuseIds(); // one ecosystem has no clash to settle but the order of its jar-mods
         }
         ResolveSettle.record(gameDir, plan.copies());
         PreDiscovery.run(gameDir, server);

@@ -71,6 +71,27 @@ public final class SameModWorldTests {
                 + " saves/world: classic (id Macerator, item 30000 (claimed))"), report);
     }
 
+    /** A number the record gave another 1.2.5 mod is no classic copy's, also after a start that stopped midway. */
+    public static void testANumberOfAnother125ModIsNoEvidence() throws Exception {
+        Path game = pack();
+        Files.createDirectories(game.resolve("config"));
+        Files.write(game.resolve("config/IDResolverknownIDs.properties"), "ItemID.ic2.ItemIC2|mod_IC2|30000=30000\n"
+                .getBytes(StandardCharsets.ISO_8859_1));
+        Path world = Files.createDirectories(game.resolve("saves/world"));
+        level(world, "\u0001\u0000\u0004Size\u0001".getBytes(StandardCharsets.ISO_8859_1));
+        Files.createDirectories(world.resolve("players"));
+        gzip(world.resolve("players/a.dat"), ("\u0002\u0000\u0002id" + (char) (30000 >> 8) + (char) (30000 & 255))
+                .getBytes(StandardCharsets.ISO_8859_1));
+        prefer(game, "ic2 = \"1.2.5\"");
+        check(Resolve.plan(game, false).report("f").contains("refused mods.same-mod-world ic2"), "no record: ic2's");
+        for (String record : new String[] {"resolver-ids.txt", "resolver-ids.last.txt"}) {
+            Files.write(game.resolve(record), "item 30000 bridge-1.2.5:mod_Railcraft\n".getBytes(StandardCharsets.UTF_8));
+            String report = Resolve.plan(game, false).report("f");
+            check(report.endsWith("0 unresolved\n"), record + ": " + report);
+            Files.delete(game.resolve(record));
+        }
+    }
+
     /**
      * An id that a copy spells only as a name, or that another archive spells too, is no evidence of that copy: a
      * combined pack's world holds ids of many mods (MineColony's {@code Builder}, which StationAPI copies name as
