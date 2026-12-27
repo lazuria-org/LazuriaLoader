@@ -241,6 +241,8 @@ final class Roamer {
         }
         InventoryMenu menu = mate.player().menu;
         String name = menu.getClass().getName();
+        boolean lent = name.contains("ContainerTransmutation"); // what lies in it lies nowhere else until it closes
+        Map<String, Long> opened = lent ? totals() : null;
         int[] shown = {menu.slots.size()};
         guarded("slots", () -> shown[0] = mate.act("slots").split(" ").length);
         if (shown[0] != menu.slots.size()) {
@@ -251,20 +253,30 @@ final class Roamer {
         }
         for (int clicks = 2 + random.nextInt(10); clicks > 0 && !away() && mate.player().menu == menu; clicks--) {
             int held = mate.player().inventory.items.length;
-            if (random.nextInt(6) == 0) {
+            if (random.nextInt(6) == 0 && !lent) {
                 int[] stack = play.stock.get(random.nextInt(play.stock.size()));
-                guarded("give", () -> game.give(9 + random.nextInt(27), stack));
+                guarded("give", () -> {
+                    game.give(9 + random.nextInt(27), stack);
+                    // told now: a slot filled under another menu and emptied within the tick is told of never
+                    mate.player().playerMenu.sendContentUpdates();
+                });
             }
             int slot = random.nextInt(3) == 0 || menu.slots.size() <= held ? random.nextInt(menu.slots.size())
                     : random.nextInt(menu.slots.size() - held);
             int kind = random.nextInt(10);
             String what = kind == 0 ? "button " + random.nextInt(8) : "click " + (kind == 1 ? -999 : slot) + " "
                     + random.nextInt(2) + " " + (kind > 6);
-            if (!what.startsWith("click -999") || !name.contains("EnderStorage")) { // what is thrown leaves that count
+            if (lent) {
+                say(what, () -> mate.act(what));
+            } else if (!what.startsWith("click -999") || !name.contains("EnderStorage")) { // thrown, it leaves that count
                 counted(what, name);
             }
         }
-        if (name.contains("EnderStorage")) {
+        if (lent) {
+            String cursor = HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem()));
+            say("close", () -> mate.act("close"));
+            compared(opened, "visit", name, cursor);
+        } else if (name.contains("EnderStorage")) {
             say("close", () -> mate.act("close"));
         } else {
             counted("close", name);
@@ -296,6 +308,10 @@ final class Roamer {
         Map<String, Long> before = totals();
         String cursor = HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem()));
         say(what, () -> mate.act(what));
+        compared(before, what, menu, cursor);
+    }
+
+    private void compared(Map<String, Long> before, String what, String menu, String cursor) {
         Map<String, Long> changed = Script.changed(before, totals());
         boolean more = changed.values().stream().anyMatch(n -> n > 0);
         if (!changed.isEmpty() && more != changed.values().stream().anyMatch(n -> n < 0)) {
