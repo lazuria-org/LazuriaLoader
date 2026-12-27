@@ -85,10 +85,12 @@ public final class SameModWorldTests {
         prefer(game, "ic2 = \"1.2.5\"");
         check(Resolve.plan(game, false).report("f").contains("refused mods.same-mod-world ic2"), "no record: ic2's");
         for (String record : new String[] {"resolver-ids.txt", "resolver-ids.last.txt"}) {
-            Files.write(game.resolve(record), "item 30000 bridge-1.2.5:mod_Railcraft\n".getBytes(StandardCharsets.UTF_8));
-            String report = Resolve.plan(game, false).report("f");
-            check(report.endsWith("0 unresolved\n"), record + ": " + report);
-            Files.delete(game.resolve(record));
+            for (String kind : new String[] {"item", "block"}) { // a block in a chest is the item of its number
+                Files.write(game.resolve(record), (kind + " 30000 bridge-1.2.5:mod_Railcraft\n").getBytes(StandardCharsets.UTF_8));
+                String report = Resolve.plan(game, false).report("f");
+                check(report.endsWith("0 unresolved\n"), record + ", " + kind + ": " + report);
+                Files.delete(game.resolve(record));
+            }
         }
     }
 

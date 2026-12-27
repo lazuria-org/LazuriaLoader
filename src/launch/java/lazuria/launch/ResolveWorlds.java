@@ -176,6 +176,9 @@ final class ResolveWorlds {
             if (part.length == 3 && part[2].startsWith("bridge-1.2.5:") && part[1].matches("\\d+")) {
                 String owner = part[2].substring("bridge-1.2.5:".length());
                 out.put(part[0] + " " + part[1], owner.substring(owner.lastIndexOf('.') + 1));
+                if (part[0].equals("block")) { // a chest holds the block as the item of its number
+                    out.put("item " + part[1], owner.substring(owner.lastIndexOf('.') + 1));
+                }
             }
         }
         return out;
