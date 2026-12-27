@@ -63,6 +63,8 @@ public final class GamePatches {
         patch(context, "forge-block-entity-sites", blockEntities.targets(), blockEntities);
         FireSites fire = new FireSites(m);
         patch(context, "forge-fire-sites", fire.targets(), fire);
+        DamageSites damage = new DamageSites(m);
+        patch(context, "forge-damage-sites", damage.targets(), damage);
         MountSites mounts = new MountSites(m);
         patch(context, "forge-mount-sites", mounts.targets(), mounts);
         MenuSites menus = new MenuSites(m);

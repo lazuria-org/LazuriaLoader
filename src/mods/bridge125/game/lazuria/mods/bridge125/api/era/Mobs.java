@@ -2,6 +2,7 @@ package lazuria.mods.bridge125.api.era;
 
 import java.lang.reflect.Method;
 import lazuria.mods.bridge125.api.ModLoader;
+import lazuria.mods.bridge125.api.era.damage.Causes;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -42,11 +43,11 @@ public final class Mobs {
         if (own != null) {
             return (Boolean) Overrides.call(own, entity, source, amount);
         }
-        Armors.SOURCE.set(source); // the cause a Forge special armor is told of (Armors)
+        Causes.SOURCE.set(source); // the cause a Forge special armor is told of (Armors)
         try {
             return entity.takeDamage((Entity) Overrides.call(attacker, source), amount);
         } finally {
-            Armors.SOURCE.remove();
+            Causes.SOURCE.remove();
         }
     }
 
@@ -61,14 +62,14 @@ public final class Mobs {
     public static boolean takeDamageSuper(Entity entity, Object source, int amount) {
         damages();
         Object before = PASSING.get();
-        Object named = Armors.SOURCE.get();
+        Object named = Causes.SOURCE.get();
         PASSING.set(entity);
-        Armors.SOURCE.set(source);
+        Causes.SOURCE.set(source);
         try {
             return entity.takeDamage((Entity) Overrides.call(attacker, source), amount);
         } finally {
             PASSING.set(before);
-            Armors.SOURCE.set(named);
+            Causes.SOURCE.set(named);
         }
     }
 
@@ -102,7 +103,7 @@ public final class Mobs {
      * or a mob's attack, else 1.2.5's generic damage (Beta's falls, fire, cactus and drowning have no attacker).
      */
     public static Object source(Entity attacker) {
-        Object named = Armors.SOURCE.get();
+        Object named = Causes.SOURCE.get();
         if (named != null) {
             return named;
         }
@@ -298,7 +299,7 @@ public final class Mobs {
      */
     public static synchronized int armored(MobEntity mob, int amount) {
         Method own = ARMOR.of(mob);
-        Object source = Armors.SOURCE.get();
+        Object source = Causes.SOURCE.get();
         if (own == null || source != null && bypasses(source)) {
             return amount;
         }

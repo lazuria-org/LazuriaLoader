@@ -8,6 +8,7 @@ import java.util.TreeSet;
 import lazuria.mods.bridge125.sites.BlockEntitySites;
 import lazuria.mods.bridge125.sites.CartSites;
 import lazuria.mods.bridge125.sites.EntitySites;
+import lazuria.mods.bridge125.sites.DamageSites;
 import lazuria.mods.bridge125.sites.FireSites;
 import lazuria.mods.bridge125.sites.MobSites;
 import lazuria.mods.bridge125.translate.CartMembers;
@@ -186,5 +187,25 @@ public final class Era125CartTests {
         check(asked.get("holds") == 1 && asked.get("has") == 1 && asked.get("chance") == 3
                 && asked.get("written") == 1 && asked.get("read") == 1 && asked.get("ladder") == 1,
                 "Beta's chunk, fire, entities and climbing ask the bridge: " + asked);
+    }
+
+    /** Each of Beta's own hits names 1.2.5's cause: seven kinds without an attacker and the explosion, missiles, strikes. */
+    public static void testBetasHitsNameTheirCause() throws Exception {
+        DamageSites sites = new DamageSites(Bridge125Tests.mappings("clientOfficial"));
+        Map<String, Integer> asked = new TreeMap<>();
+        for (String target : sites.targets()) {
+            ClassNode node = Bridge125Tests.fullNode(sites.transform(target,
+                    Bridge125Tests.game("clientOfficial").get(target)));
+            for (MethodNode m : node.methods) {
+                new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                        .analyze(node.name, m);
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.endsWith("/Causes")) {
+                        asked.merge(((MethodInsnNode) insn).name, 1, Integer::sum);
+                    }
+                }
+            }
+        }
+        check(asked.toString().equals("{hit=9, shot=5, struck=4}"), "Beta's hits name their cause: " + asked);
     }
 }

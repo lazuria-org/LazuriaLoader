@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import lazuria.mods.bridge125.api.era.damage.Causes;
 import lazuria.mods.bridge125.api.forge.ArmorProperties;
 import lazuria.mods.bridge125.api.forge.ISpecialArmor;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -23,13 +24,12 @@ import net.minecraft.item.ItemStack;
  * <p>Each piece takes its share in turn, higher priority first: Beta's armor its protection in 25ths, a
  * special piece what its {@code getProperties} answers. Shares of one priority above the whole are scaled
  * down to it, each piece takes at most its most, and the damage left goes on to the next priority. A
- * piece wears by its share in half hearts, at least 1. Beta passes no cause with a hit, so the pieces are
- * told 1.2.5's generic damage, or the source a 1.2.5 mod's {@code attackEntityFrom} named.
+ * piece wears by its share in half hearts, at least 1. The pieces are told the 1.2.5 damage source of the
+ * hit: the one Beta's code hits for ({@link Causes}) or a 1.2.5 mod's {@code attackEntityFrom} named, else 1.2.5's
+ * generic damage (a Beta mod's hit).
  */
 public final class Armors {
     private static final Map<PlayerEntity, Integer> CARRY = new WeakHashMap<>();
-    /** The 1.2.5 damage source of the hit under way, when a mod named one ({@code Mobs.takeDamage}). */
-    static final ThreadLocal<Object> SOURCE = new ThreadLocal<>();
 
     /** The armor texture names Beta's player renderer draws worn armor with, by sprite index ({@code PlayerSites}). */
     private static volatile String[] variants = {"cloth", "chain", "iron", "diamond", "gold"};
@@ -175,7 +175,7 @@ public final class Armors {
     private static final String DAMAGE_SOURCE = "C_83334639";
 
     private static Object source() {
-        Object named = SOURCE.get();
+        Object named = Causes.SOURCE.get();
         if (named != null) {
             return named;
         }

@@ -114,12 +114,12 @@ public final class EnchantEffects {
 
     /**
      * The damage the player's armor left, less its armor's protection enchantments against the damage's 1.2.5
-     * source, which carry what a part of a point leaves to the next damage, as 1.2.5's armor does. Beta gives no
-     * source for a fall, fire or drowning: only an attacker's damage (or one a 1.2.5 call named) has one.
+     * source, which carry what a part of a point leaves to the next damage, as 1.2.5's armor does. Beta's own
+     * hits name theirs ({@code damage/Causes}); a Beta mod's hit with no attacker has none.
      */
     public static int protect(int amount, PlayerEntity player) {
         Entity attacker = ATTACKER.get();
-        boolean named = Armors.SOURCE.get() != null;
+        boolean named = lazuria.mods.bridge125.api.era.damage.Causes.SOURCE.get() != null;
         if (amount <= 0 || attacker == null && !named || !armorEnchanted(player.inventory) || helper() == null) {
             return amount;
         }

@@ -135,7 +135,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.MinecraftForge.registerFuelHandler`, `forge.IFuelHandler` | asked first for an item's burn time, then the mods' `addFuel` |
 | `forge.MinecraftForge.registerHoeHandler`, `forge.IHoeHandler`, `ForgeHooks.onUseHoe` | kept, and asked when a mod calls `onUseHoe`; Beta's hoe does not ask them |
 | `forge.MinecraftForge.registerEntityInteractHandler`, `forge.IEntityInteractHandler` | asked before a player attacks or right-clicks an entity; one that answers false ends it (`PlayerSites`) |
-| `forge.ISpecialArmor`, `forge.ArmorProperties` | a player wearing such a piece takes the damage Forge's armor leaves, in Forge's priority groups, and its armor bar shows the pieces' `getArmorDisplay` (`PlayerSites`, `Armors`); Beta passes no damage source, so the pieces see a generic one |
+| `forge.ISpecialArmor`, `forge.ArmorProperties` | a player wearing such a piece takes the damage Forge's armor leaves, in Forge's priority groups, and its armor bar shows the pieces' `getArmorDisplay` (`PlayerSites`, `Armors`); the pieces are told 1.2.5's damage source of the hit: Beta's falls, fire, lava, drowning, suffocation, cactus, void, explosions, missiles and strikes name theirs (`DamageSites`, `Causes`), a Beta mod's hit is generic. Charged IC2 quantum boots take a fall |
 | `forge.DimensionManager` | the ids -1, 0 and those registered; each id's provider; the client's world when its dimension is that id |
 | `forge.IShearable`, `IThrowableEntity` | the interfaces; Beta's shears ask no block |
 | `forge.ForgeHooks.toolClasses`, `toolHarvestLevels`, read by reflection | the bridge's harvest tables, in Forge's map shapes (`Harvest`) |
