@@ -57,6 +57,11 @@ final class TraceHistory {
         left.forEach(seen::remove);
     }
 
+    /** Each value {@code from} reads {@code to}. */
+    void renamed(String from, String to) {
+        facts.values().forEach(changes -> changes.replaceAll((tick, value) -> from.equals(value) ? to : value));
+    }
+
     String at(String key, int tick) {
         TreeMap<Integer, String> changes = facts.get(key);
         Map.Entry<Integer, String> change = changes == null ? null : changes.floorEntry(tick);

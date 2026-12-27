@@ -35,6 +35,7 @@ final class GuestViews {
         TraceHistory host = new TraceHistory(trace);
         Map<Integer, Map<String, String>> truth = TraceCompare.read(original.resolve("a.txt"));
         Path near = trace.resolveSibling("host-near.txt");
+        host.renamed("\"" + Guests125.GUEST + "\"", "\"Solo\""); // the original's player; a machine keeps its owner's name
         int[] shifted = nearest(host, truth, near, trace, (key, tick) -> new int[] {tick - SHIFT, tick + SHIFT});
         TraceCompare compare = new TraceCompare(original.resolve("a.txt"), original.resolve("b.txt"), near, caseFile, pack);
         System.out.println("guests125: host against the original at " + truth.size() + " samples: " + shifted[0]

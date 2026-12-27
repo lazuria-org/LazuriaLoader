@@ -16,12 +16,12 @@ import java.util.TreeMap;
  * so starts with no file and takes free numbers; a case still names the original's. Each block and item of the two
  * files is told to the bridge as moved ({@code Ids.moved}), so a case and its trace are translated as for any mod.
  */
-final class OwnNumbers {
+public final class OwnNumbers {
     private OwnNumbers() {
     }
 
     /** {@code original}: the original's file ({@code accept.redpower}), or null when the case has no such mod. */
-    static void tell(String original, Path game) throws IOException {
+    public static void tell(String original, Path game) throws IOException {
         if (original == null) {
             return;
         }

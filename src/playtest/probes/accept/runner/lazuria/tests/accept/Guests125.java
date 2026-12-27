@@ -127,8 +127,12 @@ public final class Guests125 {
         Peer guest = new Peer(GUEST, dir.resolve("guest"));
         int port = MixedHost.freePort();
         Peer host = install(dir, List.of(guest), port, mods, originals.get(0).resolve("config"), pack, monsters);
-        List<String> properties = List.of("-Daccept.scenario=" + String.join(":", playing.stream().map(Path::toString)
-                .toList()), "-Daccept.trace=" + String.join(":", traces), "-Dscenario.origin=" + origin);
+        Path redpower = originals.get(0).resolve("config/redpower/redpower.cfg");
+        List<String> properties = new ArrayList<>(List.of("-Daccept.scenario=" + String.join(":", playing.stream().map(Path::toString)
+                .toList()), "-Daccept.trace=" + String.join(":", traces), "-Dscenario.origin=" + origin));
+        if (!pack.tag.isEmpty() && Files.exists(redpower)) { // beside a pack it numbers its own (OwnNumbers)
+            properties.add("-Daccept.redpower=" + redpower);
+        }
         int[] over = {0};
         try {
             together(host, List.of(guest), port, pack, properties, () -> {

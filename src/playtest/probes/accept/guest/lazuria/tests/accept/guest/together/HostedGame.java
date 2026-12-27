@@ -26,7 +26,7 @@ class HostedGame extends Relay {
         this.mate = mate;
     }
 
-    private GuestPlayer player() {
+    private GuestPlayer guest() {
         return mate.player();
     }
 
@@ -36,7 +36,7 @@ class HostedGame extends Relay {
      */
     @Override
     public void teleport(double x, double y, double z, float yaw, float pitch) {
-        GuestPlayer p = player();
+        GuestPlayer p = guest();
         PlayerDirectory.teleport(p, x, y, z, yaw, pitch);
         p.velocityX = 0.0;
         p.velocityY = 0.0;
@@ -47,7 +47,7 @@ class HostedGame extends Relay {
     @Override
     public void hold(int[] stack) {
         mate.act("hold " + text(stack));
-        player().inventory.items[player().inventory.selectedSlot] = stack(stack);
+        guest().inventory.items[guest().inventory.selectedSlot] = stack(stack);
     }
 
     /**
@@ -56,7 +56,7 @@ class HostedGame extends Relay {
      */
     @Override
     public boolean use(int x, int y, int z, int side) {
-        GuestPlayer p = player();
+        GuestPlayer p = guest();
         double[] at = {p.x, p.y, p.z};
         double dx = p.x - x - 0.5;
         double dy = p.y - y - 0.5;
@@ -79,6 +79,76 @@ class HostedGame extends Relay {
     }
 
     @Override
+    public void aim(double x, double y, double z) {
+        mate.act("aim " + x + " " + y + " " + z);
+        GuestPlayer p = guest();
+        double dx = x - p.x;
+        double dy = y - p.y - p.getEyeHeight();
+        double dz = z - p.z;
+        p.yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)); // the client's next move says the same
+        p.pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        p.lastYaw = p.yaw;
+        p.lastPitch = p.pitch;
+    }
+
+    @Override
+    public void select(int slot) {
+        mate.act("select " + slot);
+    }
+
+    @Override
+    public void stopMining() {
+        mate.act("stopmining");
+    }
+
+    @Override
+    public boolean mouse(int fromMiddleX, int fromMiddleY, int button) {
+        return Boolean.parseBoolean(mate.act("mouse " + fromMiddleX + " " + fromMiddleY + " " + button));
+    }
+
+    @Override
+    public boolean typeKey(int code, char typed) {
+        return Boolean.parseBoolean(mate.act("type " + code + " " + (int) typed));
+    }
+
+    @Override
+    public void key(int code, boolean down) {
+        mate.act("key " + code + " " + down);
+    }
+
+    @Override
+    public boolean attack(double x, double y, double z) {
+        return Boolean.parseBoolean(mate.act("attack " + x + " " + y + " " + z));
+    }
+
+    @Override
+    public void heal(int amount) {
+        guest().heal(amount);
+    }
+
+    @Override
+    public byte[] player() {
+        return asGuest(base::player);
+    }
+
+    @Override
+    public double[] feet() {
+        return new double[] {guest().x, guest().y, guest().z};
+    }
+
+    @Override
+    public byte[] carried(int slot) {
+        return asGuest(() -> base.carried(slot));
+    }
+
+    /** What the shared driver reads of its player, read of the guest. */
+    private <T> T asGuest(java.util.function.Supplier<T> read) {
+        List<T> out = new ArrayList<>();
+        host.as(guest(), () -> out.add(read.get()));
+        return out.get(0);
+    }
+
+    @Override
     public void startMining(int x, int y, int z, int side) {
         mate.act("startmining " + x + " " + y + " " + z + " " + side);
     }
@@ -95,16 +165,16 @@ class HostedGame extends Relay {
     public void give(int slot, int[] stack) {
         mate.act("give " + slot + " " + text(stack));
         if (slot < 36) {
-            player().inventory.items[slot] = stack(stack);
+            guest().inventory.items[slot] = stack(stack);
         } else {
-            player().inventory.armor[slot - 36] = stack(stack);
+            guest().inventory.armor[slot - 36] = stack(stack);
         }
     }
 
     @Override
     public void cursor(int[] stack) {
         mate.act("cursor " + text(stack));
-        player().inventory.setCursorItem(stack(stack));
+        guest().inventory.setCursorItem(stack(stack));
     }
 
     @Override
@@ -141,7 +211,7 @@ class HostedGame extends Relay {
     @Override
     public List<int[]> menu() {
         List<int[]> out = new ArrayList<>();
-        for (Object slot : player().menu.slots) {
+        for (Object slot : guest().menu.slots) {
             out.add(triple(((InventorySlot) slot).getItem()));
         }
         return out;
@@ -150,10 +220,10 @@ class HostedGame extends Relay {
     @Override
     public List<int[]> inventory() {
         List<int[]> out = new ArrayList<>();
-        for (ItemStack stack : player().inventory.items) {
+        for (ItemStack stack : guest().inventory.items) {
             out.add(triple(stack));
         }
-        for (ItemStack stack : player().inventory.armor) {
+        for (ItemStack stack : guest().inventory.armor) {
             out.add(triple(stack));
         }
         return out;
@@ -161,15 +231,13 @@ class HostedGame extends Relay {
 
     @Override
     public int[] cursorStack() {
-        return triple(player().inventory.getCursorItem());
+        return triple(guest().inventory.getCursorItem());
     }
 
     /** The world's entities but the guests themselves, as single player's trace leaves its own player out. */
     @Override
     public List<byte[]> entities(int x0, int y0, int z0, int x1, int y1, int z1) {
-        List<List<byte[]>> out = new ArrayList<>();
-        host.as(player(), () -> out.add(base.entities(x0, y0, z0, x1, y1, z1)));
-        return out.get(0);
+        return asGuest(() -> base.entities(x0, y0, z0, x1, y1, z1));
     }
 
     /** The host sets its worlds' difficulty itself, from {@code spawn-monsters}: the runner turned it on for such a case. */

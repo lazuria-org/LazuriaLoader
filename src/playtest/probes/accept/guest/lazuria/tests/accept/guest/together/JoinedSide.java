@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import lazuria.tests.accept.guest.scenario.NamedGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
+import net.minecraft.client.entity.mob.player.LocalClientPlayerEntity;
 import net.minecraft.network.packet.PlayerMovementActionPacket;
 
 /**
@@ -140,6 +141,25 @@ public final class JoinedSide {
             case "startmining":
                 game.startMining(i(f[1]), i(f[2]), i(f[3]), i(f[4]));
                 return "";
+            case "aim":
+                game.aim(d(f[1]), d(f[2]), d(f[3]));
+                ((LocalClientPlayerEntity) p).sendMovement(); // the host reads the look before the act that needs it
+                return "";
+            case "select":
+                game.select(i(f[1]));
+                return "";
+            case "stopmining":
+                game.stopMining();
+                return "";
+            case "mouse":
+                return String.valueOf(game.mouse(i(f[1]), i(f[2]), i(f[3])));
+            case "type":
+                return String.valueOf(game.typeKey(i(f[1]), (char) i(f[2])));
+            case "key":
+                game.key(i(f[1]), f[2].equals("true"));
+                return "";
+            case "attack":
+                return String.valueOf(game.attack(d(f[1]), d(f[2]), d(f[3])));
             case "mining":
                 return String.valueOf(game.mining(i(f[1]), i(f[2]), i(f[3]), i(f[4])));
             case "click":
@@ -151,8 +171,7 @@ public final class JoinedSide {
             case "button":
                 return String.valueOf(game.button(i(f[1])));
             case "interact":
-                return String.valueOf(game.interact(Double.parseDouble(f[1]), Double.parseDouble(f[2]),
-                        Double.parseDouble(f[3])));
+                return String.valueOf(game.interact(d(f[1]), d(f[2]), d(f[3])));
             case "sneak": // the client tells the host as its next tick moves it; here at once, as single player's is
                 p.input.sneaking = f[1].equals("true");
                 mc.getNetworkHandler().sendPacket(new PlayerMovementActionPacket(p, p.input.sneaking ? 1 : 2));
@@ -173,9 +192,9 @@ public final class JoinedSide {
             case "inventory":
                 return game.inventory().stream().map(HostedGame::text).collect(Collectors.joining(" ")) + " "
                         + HostedGame.text(game.cursorStack());
-            case "trace": // trace FILE x y z and the box: what this client shows there
+            case "trace": // trace FILE x y z, the box and whether the player too: what this client shows there
                 views = new Views(game, f[1], Arrays.stream(f, 2, 5).mapToInt(Integer::parseInt).toArray(),
-                        Arrays.stream(f, 5, 11).mapToInt(Integer::parseInt).toArray());
+                        Arrays.stream(f, 5, 11).mapToInt(Integer::parseInt).toArray(), f[11].equals("true"));
                 return "";
             case "sample":
                 views.sample(i(f[1]));
@@ -201,6 +220,10 @@ public final class JoinedSide {
             }
         }
         throw new IllegalStateException("a client with no connection");
+    }
+
+    private static double d(String s) {
+        return Double.parseDouble(s);
     }
 
     private static int i(String s) {

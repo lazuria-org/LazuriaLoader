@@ -8,6 +8,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import lazuria.multiplayer.game.server.Host;
+import lazuria.tests.accept.guest.OwnNumbers;
 import lazuria.tests.accept.guest.PackPlay;
 import lazuria.tests.accept.guest.scenario.Scenario;
 import net.minecraft.block.entity.BlockEntity;
@@ -38,6 +39,8 @@ final class CasePlay implements HostSide.Play {
     private final boolean again = Boolean.getBoolean("accept.again");
     private int sample = 20;
     private int pad = 6;
+    private int level = 100;
+    private boolean traced;
     private final String played;
     private Scenario scenario;
     private int[] origin;
@@ -57,6 +60,7 @@ final class CasePlay implements HostSide.Play {
         this.mate = mate;
         this.trace = trace;
         game = Boolean.getBoolean("accept.hand") ? new HandGame(host, mate) : new HostedGame(host, mate);
+        OwnNumbers.tell(System.getProperty("accept.redpower"), host.settings.gameDir);
         String file = PackPlay.translate(caseFile, trace);
         List<String> lines = new ArrayList<>();
         for (String line : Files.readAllLines(Paths.get(file), StandardCharsets.UTF_8)) {
@@ -66,7 +70,10 @@ final class CasePlay implements HostSide.Play {
             } else {
                 lines.add(line);
             }
-            if (f[0].equals("pad")) {
+            traced |= f[0].equals("player");
+            if (f[0].equals("level")) {
+                level = Integer.parseInt(f[1]);
+            } else if (f[0].equals("pad")) {
                 pad = Integer.parseInt(f[1]);
             } else if (f[0].equals("box")) {
                 for (int i = 0; i < 6; i++) {
@@ -120,7 +127,7 @@ final class CasePlay implements HostSide.Play {
                     ((Inventory) e).setItem(i, null);
                 }
             }
-            if (e.y >= 90 && host.world.getBlock(e.x, e.y, e.z) != 0) {
+            if (e.y >= level - 10 && host.world.getBlock(e.x, e.y, e.z) != 0) {
                 host.world.setBlock(e.x, e.y, e.z, 0);
             }
         }
@@ -149,7 +156,7 @@ final class CasePlay implements HostSide.Play {
         }
         scenario = new Scenario(game, played, trace);
         scenario.tick(); // the case finds its place and stands the player there
-        origin = new int[] {(int) Math.floor(mate.player().x), 100, (int) Math.floor(mate.player().z + 1.5)};
+        origin = new int[] {(int) Math.floor(mate.player().x), level, (int) Math.floor(mate.player().z + 1.5)};
         Files.write(Paths.get(trace + ".origin"), (origin[0] + " " + origin[1] + " " + origin[2]).getBytes(
                 StandardCharsets.UTF_8));
         next(() -> loading(this::started));
@@ -167,18 +174,18 @@ final class CasePlay implements HostSide.Play {
             int x = origin[0] + c[0];
             int z = origin[2] + c[1];
             if (!again && scenario != null && caseTick == -40) {
-                game.setBlock(x, 99, z, 1, 0);
+                game.setBlock(x, level - 1, z, 1, 0);
             }
             loaded &= mate.act("loaded " + x + " 0 " + z).equals("true"); // bedrock: the chunk is there
         }
         if (caseTick == -40 && !again) {
-            game.teleport(origin[0] + 0.5, 100.0, origin[2] - 1.5, 0.0F, 30.0F);
+            game.teleport(origin[0] + 0.5, level, origin[2] - 1.5, 0.0F, 30.0F);
         }
         return loaded && then.tick();
     }
 
     private boolean started() {
-        mate.act("trace " + trace + ".guest " + text(origin) + " " + text(box));
+        mate.act("trace " + trace + ".guest " + text(origin) + " " + text(box) + " " + traced);
         scenario.beforeTick();
         next(this::playing);
         return false;
@@ -230,8 +237,8 @@ final class CasePlay implements HostSide.Play {
 
     private boolean returned(int from) throws IOException {
         if (here == null) {
-            here = new Views(game, trace + ".back", origin, box);
-            mate.act("trace " + trace + ".back.guest " + text(origin) + " " + text(box));
+            here = new Views(game, trace + ".back", origin, box, traced);
+            mate.act("trace " + trace + ".back.guest " + text(origin) + " " + text(box) + " " + traced);
         }
         next(() -> {
             here.sample(from + ticks);

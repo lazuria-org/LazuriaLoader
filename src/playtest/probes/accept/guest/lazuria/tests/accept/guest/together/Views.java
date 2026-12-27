@@ -12,13 +12,14 @@ import lazuria.tests.accept.guest.scenario.Game;
 final class Views {
     private final Object recorder;
 
-    Views(Game game, String file, int[] origin, int[] box) {
+    Views(Game game, String file, int[] origin, int[] box, boolean player) {
         try {
             Class<?> type = Class.forName("lazuria.tests.accept.guest.scenario.Recorder", true,
                     Views.class.getClassLoader());
-            Constructor<?> make = type.getDeclaredConstructor(Game.class, int[].class, String.class);
+            Constructor<?> make = type.getDeclaredConstructor(Game.class, int[].class, boolean.class,
+                    String.class);
             make.setAccessible(true);
-            recorder = make.newInstance(game, box, file);
+            recorder = make.newInstance(game, box, player, file);
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException(error);
         }
