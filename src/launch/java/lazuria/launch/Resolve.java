@@ -217,17 +217,23 @@ public final class Resolve {
                 }
                 return text(zip, fabric).contains("\"stationapi\"") ? "stationapi" : "fabric";
             }
+            String found = null;
             for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
                 ZipEntry entry = e.nextElement();
                 String name = entry.getName();
-                if (name.startsWith("mod_") && name.endsWith(".class") && name.indexOf('/') < 0) {
-                    // the 1.2.5 BaseMod shape declares getVersion(); Beta's declares Version()
-                    return text(zip, entry).contains("getVersion") ? "bridge-1.2.5" : "classic";
+                String simple = name.substring(name.lastIndexOf('/') + 1);
+                if (simple.startsWith("mod_") && name.endsWith(".class") && !name.startsWith("META-INF/")) {
+                    // the 1.2.5 BaseMod shape declares getVersion(), in any package as Forge 1.2.5 finds a mod class
+                    // (Forestry's); Beta's declares Version(), at the archive's root
+                    if (text(zip, entry).contains("getVersion")) {
+                        return "bridge-1.2.5";
+                    }
+                    found = name.indexOf('/') < 0 ? "classic" : found;
                 }
             }
+            return found;
         } catch (java.util.zip.ZipException unreadable) {
-            return null;
-        }
+            }
         return null;
     }
 

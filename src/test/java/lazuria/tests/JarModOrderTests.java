@@ -89,6 +89,18 @@ public final class JarModOrderTests {
         expect(game, "mods/menu.zip", "mods/a-menu-patch.zip");
     }
 
+    /** A 1.2.5 mod is no jar-mod wherever its mod class is, and whatever the first one in its archive looks like. */
+    public static void testA125ModIsNoJarMod() throws Exception {
+        Path game = folder();
+        zip(game, "forestry.jar", "forestry/Plugin", type("Object"), "forestry/mod_Forestry", type("BaseMod", "getVersion"));
+        zip(game, "buildcraft.zip", "mod_Core$Index", type("Object"), "mod_Core", type("BaseMod", "getVersion"), "api/Pipe", type("Object", "one"));
+        zip(game, "pipes.zip", "mod_Pipes", type("BaseMod", "getVersion"), "api/Pipe", type("Object", "two"));
+        expect(game);
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ecosystem bridge-1.2.5 mods/buildcraft.zip mods/forestry.jar mods/pipes.zip\n")
+                && !report.contains("ecosystem classic"), report);
+    }
+
     /** With an order written down nothing is looked for, and a mod of another game version is no jar-mod. */
     public static void testAWrittenOrderAndAnotherVersionAreLeftAlone() throws Exception {
         Path game = folder();
