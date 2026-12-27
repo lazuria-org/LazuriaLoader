@@ -29,6 +29,7 @@ public final class JoinedSide {
     private final DataOutputStream out;
     private CountedQueues counted;
     private Views views;
+    private final HeldButton button = new HeldButton();
 
     public JoinedSide(Minecraft mc, Runnable gameTick) throws IOException {
         this.mc = mc;
@@ -145,6 +146,7 @@ public final class JoinedSide {
                 return "";
             case "startmining":
                 game.startMining(i(f[1]), i(f[2]), i(f[3]), i(f[4]));
+                button.hold(mc.interactionManager);
                 return "";
             case "aim":
                 game.aim(d(f[1]), d(f[2]), d(f[3]));
@@ -173,7 +175,10 @@ public final class JoinedSide {
             case "attack":
                 return String.valueOf(game.attack(d(f[1]), d(f[2]), d(f[3])));
             case "mining":
-                return String.valueOf(game.mining(i(f[1]), i(f[2]), i(f[3]), i(f[4])));
+                button.press(mc.interactionManager);
+                boolean gone = game.mining(i(f[1]), i(f[2]), i(f[3]), i(f[4]));
+                button.hold(mc.interactionManager);
+                return String.valueOf(gone);
             case "click":
                 game.click(i(f[1]), i(f[2]), f[3].equals("true"));
                 return "";
