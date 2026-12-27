@@ -111,9 +111,16 @@ public final class RenderSites implements ClassTransform {
         return writer.toByteArray();
     }
 
-    /** The end of a frame ticks the mods' per-frame hooks ({@code api/Callbacks.frame}). */
+    /** A frame's start and end tick the mods' per-frame hooks ({@code api/Callbacks.frameStart} and {@code frame}). */
     private static MethodVisitor frames(MethodVisitor next) {
         return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitCode() {
+                super.visitCode();
+                super.visitVarInsn(Opcodes.FLOAD, 1);
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, Api125.ROOT + "Callbacks", "frameStart", "(F)V", false);
+            }
+
             @Override
             public void visitInsn(int opcode) {
                 if (opcode == Opcodes.RETURN) {

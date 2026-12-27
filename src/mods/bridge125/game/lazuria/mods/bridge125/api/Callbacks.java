@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lazuria.hooks.b173.Access;
+import lazuria.mods.bridge125.api.fml.common.FMLCommonHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.TickTimer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -68,17 +69,29 @@ public final class Callbacks {
         Minecraft game = (Minecraft) client;
         if (game.world != null) {
             lazuria.mods.bridge125.api.era.Players.finishUses();
-            lazuria.mods.bridge125.api.fml.common.FMLCommonHandler.instance().gameTick(game.screen, game.world);
+            FMLCommonHandler.instance().gameTick(game.screen, game.world);
             Keys.tick();
         }
         hooks(game, ((TickTimer) Access.minecraft_timer(game)).partialTick, true);
     }
 
-    /** The end of a drawn frame (the bridge's patch of {@code GameRenderer.render}): the per-frame hooks. */
+    /** The start of a drawn frame: FML's handlers of {@code RENDER} and {@code GUI} start. */
+    public static void frameStart(float partialTick) {
+        Minecraft game = ModLoader.getMinecraftInstance();
+        if (game != null) {
+            FMLCommonHandler.instance().frame(true, partialTick, game.screen);
+        }
+    }
+
+    /**
+     * The end of a drawn frame (the bridge's patch of {@code GameRenderer.render}): the per-frame hooks, then FML's
+     * handlers of {@code RENDER} and {@code GUI} end.
+     */
     public static void frame(float partialTick) {
         Minecraft game = ModLoader.getMinecraftInstance();
         if (game != null) {
             hooks(game, partialTick, false);
+            FMLCommonHandler.instance().frame(false, partialTick, game.screen);
         }
     }
 

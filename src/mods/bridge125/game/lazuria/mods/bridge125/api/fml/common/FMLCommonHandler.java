@@ -85,6 +85,38 @@ public class FMLCommonHandler {
         }
     }
 
+    /** A dedicated host draws its frames on no screen, with no player: a handler that needs one is left out there. */
+    private static final boolean SCREENLESS = "dedicated".equals(System.getProperty("lazuria.host.mode"));
+
+    /**
+     * The bridge's: a drawn frame starts or ends ({@code api/Callbacks.frame}), with a world open or not. Forestry
+     * makes its mailbox's notice in its first one, and GraviSuite draws what its armor holds.
+     */
+    public void frame(boolean start, float partialTick, Object screen) {
+        Object[] data = {partialTick, screen};
+        for (ITickHandler handler : ticks) {
+            EnumSet<TickType> mine = common(handler, EnumSet.of(TickType.RENDER, TickType.GUI));
+            if (mine.isEmpty() || frameless.contains(handler)) {
+                continue;
+            }
+            try {
+                if (start) {
+                    handler.tickStart(mine, data);
+                } else {
+                    handler.tickEnd(mine, data);
+                }
+            } catch (RuntimeException | LinkageError error) {
+                if (!SCREENLESS) {
+                    throw error;
+                }
+                frameless.add(handler);
+                logger.info("1.2.5 bridge: " + handler.getLabel() + " draws no frame on this host: " + error);
+            }
+        }
+    }
+
+    private final java.util.Set<ITickHandler> frameless = new java.util.HashSet<>();
+
     /** The bridge's: a world was set ({@code client.world-set}); it loads at its first tick. */
     public void worldLoaded(Object world) {
         loading = world;
