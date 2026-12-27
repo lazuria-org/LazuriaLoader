@@ -1,0 +1,35 @@
+about four mods in one line for five minutes: BuildCraft pipes carry iron ore from a chest into IC2's macerator, the dust on into IC2's electric furnace, and the ingots into EE2's energy condenser, whose target is gold; a generator powers both machines
+mods EE2ClientV1.4.6.7.jar industrialcraft-2-client_1.97.jar buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip
+ticks 6000
+sample 100
+pad 12
+box -1 0 -2 10 2 2
+tolerate ^B 0,0,0$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 set -1 1 0 4 0
+@1 put 0 0 0 0 15*32
+@2 tp 4.5 0 -5.5 0 30
+@4 use 2 -1 0 1 250:3
+@6 use 2 -1 1 1 246
+@8 put 2 0 1 1 263*32
+@10 use 3 -1 1 1 30184
+@11 use 4 -1 1 1 30184
+@12 use 5 -1 1 1 30184
+@14 use 5 -1 0 1 250:2
+@20 sneakuse 0 0 0 1 4306
+@22 use 0 1 0 5 4307
+@24 use 1 1 0 5 4307
+@26 use 0 1 0 1 161:0
+@28 set -1 2 0 76 5
+@30 use 3 -1 0 1 4306
+@32 use 3 0 0 1 4308
+@34 use 3 1 0 5 4308
+@36 use 4 1 0 5 4308
+@40 use 3 -1 -1 1 161:0
+@42 set 2 0 -1 76 5
+@50 use 6 -1 0 1 4306
+@52 use 7 -1 0 1 4307
+@54 use 8 -1 0 1 177:1
+@56 use 6 -1 -1 1 161:0
+@58 set 7 0 -1 76 5
+@60 put 8 0 0 0 266
