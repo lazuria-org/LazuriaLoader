@@ -159,7 +159,7 @@ public final class Era125HarvestTests {
             }
         }
         check(asked.getOrDefault("solidFacing", 0) >= 12 && asked.get("emission") == 3 && asked.get("bucket") == 1
-                && asked.get("chunkUnloaded") == 1 && asked.get("chunkSaved") == 1 && asked.get("chunkRead") >= 1
+                && asked.get("chunkUnloaded") == 1 && asked.get("unloading") == 1 && asked.get("chunkSaved") == 1 && asked.get("chunkRead") >= 1
                 && asked.get("layer") == 1 && asked.get("end") >= 1 && asked.get("miningProgress") == 2
                 && asked.get("outline") == 2 && asked.get("blastResistance") == 1 && asked.get("connects") == 1
                 && asked.get("toolDestroying") == 1 && asked.get("toolDestroyed") >= 1

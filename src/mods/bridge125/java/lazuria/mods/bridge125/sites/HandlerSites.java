@@ -94,7 +94,7 @@ public final class HandlerSites implements ClassTransform {
                 String both = "(L" + chunk + ";L" + world + ";L" + nbt + ";)V";
                 String one = "(L" + player + ";)V";
                 if (name.equals(chunk) && method.equals(unload)) {
-                    return call(next, "chunkUnloaded", "(L" + chunk + ";)V", new int[] {0}, HEAD);
+                    return call(copied(next), "chunkUnloaded", "(L" + chunk + ";)V", new int[] {0}, HEAD);
                 } else if (name.equals(storage) && method.equals(save)) {
                     return call(next, "chunkSaved", both, new int[] {0, 1, 2}, HEAD);
                 } else if (name.equals(storage) && method.equals(load)) {
@@ -110,6 +110,23 @@ public final class HandlerSites implements ClassTransform {
             }
         }, 0);
         return writer.toByteArray();
+    }
+
+    /**
+     * The unload goes over a copy of the chunk's block entities ({@code ForgeEvents.unloading}): it tells each that it
+     * is removed, and a 1.2.5 machine then asks for its neighbours, which takes those told before it out of the chunk.
+     */
+    private static MethodVisitor copied(MethodVisitor next) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
+                super.visitMethodInsn(opcode, owner, name, desc, itf);
+                if (name.equals("values") && owner.equals("java/util/Map")) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, Era125Members.HELPERS + "ForgeEvents", "unloading",
+                            "(Ljava/util/Collection;)Ljava/util/Collection;", false);
+                }
+            }
+        };
     }
 
     private static final int HEAD = 0;

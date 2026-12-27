@@ -189,6 +189,11 @@ public final class ForgeEvents {
         }
     }
 
+    /** What a chunk's unload goes over ({@code HandlerSites}): its block entities as they are now, whatever leaves meanwhile. */
+    public static java.util.Collection<?> unloading(java.util.Collection<?> blockEntities) {
+        return new java.util.ArrayList<Object>(blockEntities);
+    }
+
     /** {@code AlphaChunkStorage.saveChunkToNbt}: the chunk's compound is written. */
     public static void chunkSaved(WorldChunk chunk, World world, NbtCompound data) {
         for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
