@@ -24,6 +24,8 @@ import net.minecraft.item.ItemStack;
 final class Gallery {
     private static final int SIDE = 8;
     private static final int GAP = 2;
+    /** Ticks after which nothing of the last page is drawn: a block entity is, until its chunk was built anew. */
+    private static final int CLEARED = 20;
     private static final int SETTLE = 60;
     private final Path out;
     private final List<int[]> icons = new ArrayList<>();
@@ -94,6 +96,8 @@ final class Gallery {
             mc.openScreen(new Page(mc, icons.subList(page * pageSize, Math.min(icons.size(), (page + 1) * pageSize)), columns));
         } else if (held == 0) {
             mc.openScreen(null);
+            clear(mc);
+        } else if (held == CLEARED && !icon) {
             stand(mc, page - iconPages);
         }
         if (!icon) {
@@ -120,8 +124,8 @@ final class Gallery {
         return scale;
     }
 
-    /** A page's blocks on a white floor, two apart; what the last page left is cleared first. */
-    private void stand(Minecraft mc, int number) {
+    /** A white floor with nothing on it. */
+    private void clear(Minecraft mc) {
         for (int x = -2; x < SIDE * GAP + 2; x++) {
             for (int z = -2; z < SIDE * GAP + 2; z++) {
                 for (int y = 4; y >= -1; y--) {
@@ -129,6 +133,10 @@ final class Gallery {
                 }
             }
         }
+    }
+
+    /** A page's blocks on the floor, two apart. */
+    private void stand(Minecraft mc, int number) {
         for (int i = 0; i < SIDE * SIDE && number * SIDE * SIDE + i < blocks.size(); i++) {
             int[] block = blocks.get(number * SIDE * SIDE + i);
             try {
