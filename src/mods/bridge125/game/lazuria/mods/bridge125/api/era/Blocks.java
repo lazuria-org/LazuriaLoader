@@ -93,11 +93,12 @@ public final class Blocks {
     /**
      * Beta's {@code world.isSolidBlock(qx, qy, qz)} in a method of the block at {@code x, y, z} that
      * Forge asks about the neighbour's side facing it ({@code SolidSites}): a neighbour whose class
-     * answers {@code isBlockSolidOnSide} decides for that side; any other answers as on Beta.
+     * answers {@code isBlockSolidOnSide} decides for that side; any other answers as on Beta. A torch asks
+     * about its ground in a method that takes the ground's own place, so there the side is the ground's top.
      */
     public static boolean solidFacing(World world, int qx, int qy, int qz, int x, int y, int z) {
         Block block = Block.BY_ID[world.getBlock(qx, qy, qz)];
-        int side = side(x - qx, y - qy, z - qz);
+        int side = x == qx && y == qy && z == qz ? 1 : side(x - qx, y - qy, z - qz);
         if (block == null || side < 0 || SOLID_ON_SIDE.of(block) == null) {
             return world.isSolidBlock(qx, qy, qz);
         }
