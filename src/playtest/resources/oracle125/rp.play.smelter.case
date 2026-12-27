@@ -1,10 +1,10 @@
-about a small workshop left to run: a timer drives a transposer that feeds iron and gold ore over tubes to a blulectric furnace on batteries, with cobblestone turned aside to its own chest, and another takes the ingots over more tubes to a chest
+about a small workshop left to run: a timer drives a transposer that feeds iron and gold ore over tubes to the top of a blulectric furnace on batteries, what the furnace cannot take goes down a restriction tube to a chest of its own, and another takes the ingots over more tubes to a chest
 mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
 biome Forest
 ticks 3200
 sample 40
 pad 12
-box -1 0 -4 9 1 4
+box -1 0 -4 9 2 4
 @0 set 0 0 0 54 0
 @0 set 8 0 3 54 0
 @0 set 5 0 -3 54 0
@@ -16,7 +16,9 @@ box -1 0 -4 9 1 4
 @5 use 2 -1 0 1 136:2048
 @6 use 3 -1 0 1 136:2048
 @7 use 4 -1 0 1 136:2048
+@8 use 4 0 0 1 136:2048
 @10 use 5 -1 0 1 137:1
+@10 sneakuse 5 0 0 1 136:2048
 @11 use 6 -1 0 1 150:2
 @12 use 7 -1 0 1 136:2048
 @13 use 8 -1 0 1 136:2048
@@ -28,8 +30,8 @@ box -1 0 -4 9 1 4
 @20 use 3 -1 1 1 150:6
 @21 put 3 0 1 1 1328:1
 @22 put 3 0 1 0 1326
-@24 use 4 -1 -1 1 136:2048
-@25 use 4 -1 -2 1 136:2048
+@24 use 4 -1 -1 1 136:2560
+@25 use 4 -1 -2 1 136:2560
 @27 use 5 -1 -2 1 136:2048
 @28 tp 1.5 0 -3.4 0 40
 @30 use 1 -1 -1 1 138:0
