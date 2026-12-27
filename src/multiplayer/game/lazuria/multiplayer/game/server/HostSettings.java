@@ -26,6 +26,8 @@ public final class HostSettings {
     public final int traceEvery;
     public final String traceBox;
     public final String script;
+    /** Proof hook: a {@code Runnable} class of a test, run at the end of each of this client's or host's ticks. */
+    public final String driver;
     /** Proof hook: a file the host writes its id tables to when it starts. */
     public final String ids;
     /** Chunks' data sent on each of a guest's moves; the official server's 1 by default. */
@@ -91,6 +93,7 @@ public final class HostSettings {
         traceEvery = Integer.parseInt(env.property("host.trace-every", "20"));
         traceBox = env.property("host.trace-box", "");
         script = env.property("host.script", "");
+        driver = env.property("host.driver", "");
         ids = env.property("host.ids", "");
         chunksPerMove = Math.max(1, Integer.parseInt(env.property("host.chunks-per-move", "1")));
         packet = Integer.parseInt(env.property("host.packet", "209"));

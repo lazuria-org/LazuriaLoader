@@ -33,11 +33,13 @@ import net.minecraft.world.World;
  * guest ({@code K}), and on a host the item count: in the whole loaded world, and ({@code S}) for
  * the box alone, items held by players, in block entities and dropped there, plus blocks of the same
  * id in the box, which a placement or a break moves between items and blocks. Traces of the three modes compare line by line
- * where the content does not depend on who played.
+ * where the content does not depend on who played. A test may bring a driver of its own ({@code host.driver}), run
+ * at each tick's end.
  */
 public final class Proof {
     private static HostSettings settings;
     private static ProofScript script;
+    private static Runnable driver;
     private static Writer trace;
     private static int[] box;
     private static long ticks;
@@ -55,7 +57,11 @@ public final class Proof {
                 trace = Files.newBufferedWriter(Paths.get(s.trace), StandardCharsets.UTF_8, StandardOpenOption.CREATE,
                         StandardOpenOption.APPEND);
             }
-        } catch (IOException error) {
+            if (!s.driver.isEmpty()) {
+                driver = (Runnable) Class.forName(s.driver, true, Thread.currentThread().getContextClassLoader())
+                        .getConstructor().newInstance();
+            }
+        } catch (IOException | ReflectiveOperationException error) {
             throw new IllegalStateException("proof hooks: " + error, error);
         }
         if (!s.traceBox.isEmpty()) {
@@ -97,6 +103,9 @@ public final class Proof {
     }
 
     public static void tick(Minecraft mc) {
+        if (driver != null) {
+            driver.run();
+        }
         if (mc.world == null || mc.player == null || (script == null && trace == null)) {
             return;
         }
