@@ -1,6 +1,7 @@
 package lazuria.mods.bridge125.api.era;
 
 import lazuria.mods.bridge125.api.Channels;
+import lazuria.mods.bridge125.api.ModPackets;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.network.packet.Packet;
@@ -21,30 +22,34 @@ public final class Packets {
     /**
      * 1.2.5's {@code NetClientHandler.addToSendQueue}: a custom payload goes to the Lazuria host this client
      * joined through its side channel ({@link Channels}), as Beta has no packet 250; another server has no
-     * such channel and gets nothing, as a 1.2.5 server ignores a channel it does not know. Any other packet
-     * is Beta's to send.
+     * such channel and gets nothing, as a 1.2.5 server ignores a channel it does not know. A mod's own packet
+     * goes the same way ({@link ModPackets}). Any other packet is Beta's to send.
      */
     public static void send(ClientNetworkHandler handler, Packet packet) {
-        if (!Channels.isPayload(packet)) {
-            handler.sendPacket(packet);
-        } else {
+        if (Channels.isPayload(packet)) {
             Channels.send(packet);
+        } else if (ModPackets.owns(packet)) {
+            ModPackets.send(packet);
+        } else {
+            handler.sendPacket(packet);
         }
     }
 
     /**
      * 1.2.5's {@code Packet.addIdClassMapping}. A packet number a classic mod's packet already holds (a classic pack's
      * RedPower and RedPower 1.2.5 both take 211) stays the classic mod's; the 1.2.5 packet takes the highest
-     * free number below 256 instead, named on the log. A Lazuria host carries 1.2.5 mods' custom payloads on its
-     * side channel, not their own packets, so the number never reaches a guest; host and guest choose alike.
+     * free number below 256 instead, named on the log. Host and guest choose alike, and a Lazuria host carries the
+     * packet on its side channel under that number ({@link ModPackets}).
      */
     public static void register(int id, boolean client, boolean server, Class<?> type) {
         try {
             lazuria.hooks.b173.Access.registry_packet(id, client, server, type);
+            ModPackets.numbered(id, type);
         } catch (IllegalArgumentException taken) {
             for (int free = 255; free > 0; free--) {
                 try {
                     lazuria.hooks.b173.Access.registry_packet(free, client, server, type);
+                    ModPackets.numbered(free, type);
                     lazuria.mods.bridge125.api.ModLoader.getLogger().warning("1.2.5 bridge: packet " + id
                             + " of " + type.getName() + " is a classic mod's; it takes " + free);
                     return;

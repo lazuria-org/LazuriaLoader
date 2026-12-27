@@ -60,6 +60,10 @@ public final class Channels {
             }
             return;
         }
+        if (channel.equals(ModPackets.CHANNEL)) {
+            ModPackets.received(data);
+            return;
+        }
         BaseMod mod = player == null ? ModLoader.channel(channel) : null;
         Method receive = mod == null ? null : receiver(mod.getClass());
         if (receive != null) {
@@ -70,7 +74,7 @@ public final class Channels {
 
     /**
      * {@code hosting.description}: a block entity's Forge {@code getDescriptionPacket()} payload, or its update
-     * packet on the bridge's channel ({@link TileUpdates}), or null.
+     * packet or its mod's own packet on the bridge's channels ({@link TileUpdates}, {@link ModPackets}), or null.
      */
     public static Object[] description(Object blockEntity) throws Exception {
         Method describe;
@@ -81,13 +85,16 @@ public final class Channels {
                 for (Method m : type.getMethods()) {
                     found = m.getName().equals("getDescriptionPacket") && m.getParameterTypes().length == 0 ? m : found;
                 }
+                if (found != null) {
+                    found.setAccessible(true);
+                }
                 DESCRIPTIONS.put(type, found);
             }
             describe = DESCRIPTIONS.get(type);
         }
         Object packet = describe == null ? null : describe.invoke(blockEntity);
         return packet instanceof Packet && isPayload((Packet) packet) ? payload((Packet) packet)
-                : TileUpdates.payload(packet);
+                : ModPackets.owns(packet) ? ModPackets.payload(packet) : TileUpdates.payload(packet);
     }
 
     /** {@code hosting.connected}: Forge's connection handlers; on a guest, ModLoader's {@code serverConnect}. */

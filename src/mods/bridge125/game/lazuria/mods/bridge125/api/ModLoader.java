@@ -201,11 +201,14 @@ public final class ModLoader {
 
     /**
      * Sends a packet to the server, as ModLoader 1.2.5 does on a multiplayer connection: a custom payload
-     * goes to the Lazuria host this client joined ({@link Channels}); single player sends nothing.
+     * goes to the Lazuria host this client joined ({@link Channels}), and so does a mod's own packet
+     * ({@link ModPackets}); single player sends nothing.
      */
     public static void sendPacket(net.minecraft.network.packet.Packet packet) {
         if (Channels.isPayload(packet)) {
             Channels.send(packet);
+        } else if (ModPackets.owns(packet)) {
+            ModPackets.send(packet);
         } else if (getMinecraftInstance().getNetworkHandler() != null) {
             getMinecraftInstance().getNetworkHandler().sendPacket(packet);
         }
