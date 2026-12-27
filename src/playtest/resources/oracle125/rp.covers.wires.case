@@ -1,0 +1,50 @@
+about covers laid by hand beside, under and over red alloy wire: one between two wires parts them, one in a wire's way refuses it, one mined lets the signal through again
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 180
+sample 4
+box -3 -1 -2 5 2 2
+tolerate ^B .* =tile.lever:[56]$ # a lever set on the floor lies along x or z by the world's random, drawn after each game's own tick
+tolerate ^B .* =tile.lever:1[34]$ # the same lever pulled
+@0 set 5 0 0 147 14
+@0 set 5 0 1 1 0
+@2 tp 1.5 0 -1.8 0 40
+@3 use -2 -1 0 1 69
+@4 aim -0.5 0 0.5
+@4 use -1 -1 0 1 136:256
+@5 aim 0.5 0 0.5
+@5 use 0 -1 0 1 136:256
+@6 aim 1.5 0 0.5
+@6 use 1 -1 0 1 136:256
+@7 aim 2.5 0 0.5
+@7 use 2 -1 0 1 136:256
+@8 aim 3.5 0 0.5
+@8 use 3 -1 0 1 136:256
+@9 aim 4.5 0 0.5
+@9 use 4 -1 0 1 136:256
+@12 hold -
+@14 use -2 0 0 1 -
+@20 aim 1.95 0.12 0.5
+@20 use 1 0 0 1 136:1
+@30 use -2 0 0 1 -
+@36 use -2 0 0 1 -
+@44 aim 3.5 0.12 0.5
+@44 use 3 0 0 1 136:1
+@52 aim 0.5 0.12 0.95
+@52 use 0 0 0 1 136:5377
+@60 aim 1.5 0 -0.5
+@60 use 1 -1 -1 1 136:1
+@64 aim 1.5 0.12 -0.5
+@64 use 1 0 -1 1 136:256
+@70 aim 0.5 0 1.95
+@70 use 0 -1 1 1 136:1
+@74 aim 0.5 0 1.5
+@74 use 0 -1 1 1 136:256
+@90 aim 1.9 0.6 0.5
+@90 mine 1 0 0 4 278
+@104 letgo
+@110 use -2 0 0 1 -
+@120 aim 3.5 0.1 0.5
+@120 mine 3 0 0 1 278
+@134 letgo
+@140 use -2 0 0 1 -

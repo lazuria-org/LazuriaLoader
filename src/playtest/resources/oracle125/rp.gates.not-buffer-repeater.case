@@ -1,0 +1,177 @@
+about the NOT gate, buffer and repeater placed by hand, a lever wired behind each and a lamp ahead; each is then turned round and set with the screwdriver, and the repeater takes each of its delays by hand
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 507
+sample 2
+pad 10
+box -7 -1 -2 7 0 2
+tolerate ^B .* =tile.lever:[56]$ # a lever set on the floor lies along x or z by the world's random, drawn after each game's own tick
+tolerate ^B .* =tile.lever:1[34]$ # the same lever pulled
+@2 tp 0.5 0 -1.8 0 30
+@3 tp -4.5 0 -0.7 0 40
+@5 aim -4.5 0 0.6
+@5 use -5 -1 0 1 138:265
+@6 tp 0.5 0 -0.7 0 40
+@8 aim 0.5 0 0.6
+@8 use 0 -1 0 1 138:266
+@9 tp 5.5 0 -0.7 0 40
+@11 aim 5.5 0 0.6
+@11 use 5 -1 0 1 138:268
+@12 tp 0.5 0 -1.8 0 30
+@13 use -5 -1 1 1 136:256
+@14 use -4 -1 0 1 136:256
+@15 use -6 -1 0 1 136:256
+@16 use -5 -1 -1 1 136:256
+@17 set -5 0 2 147 14
+@17 use -5 -1 -2 1 69
+@18 use 0 -1 1 1 136:256
+@19 use 1 -1 0 1 136:256
+@20 use -1 -1 0 1 136:256
+@21 use 0 -1 -1 1 136:256
+@22 set 0 0 2 147 14
+@22 use 0 -1 -2 1 69
+@23 use 5 -1 1 1 136:256
+@24 use 6 -1 0 1 136:256
+@25 use 4 -1 0 1 136:256
+@26 use 5 -1 -1 1 136:256
+@27 set 5 0 2 147 14
+@27 use 5 -1 -2 1 69
+@28 hold -
+@32 use -5 0 -2 1 -
+@32 use 0 0 -2 1 -
+@32 use 5 0 -2 1 -
+@42 use -5 0 -2 1 -
+@42 use 0 0 -2 1 -
+@42 use 5 0 -2 1 -
+@52 use -5 0 -2 1 -
+@52 use 0 0 -2 1 -
+@52 use 5 0 -2 1 -
+@70 aim -4.5 0.1 0.5
+@70 use -5 0 0 1 1262
+@72 aim 0.5 0.1 0.5
+@72 use 0 0 0 1 1262
+@74 aim 5.5 0.1 0.5
+@74 use 5 0 0 1 1262
+@76 hold -
+@78 use -5 0 -2 1 -
+@78 use 0 0 -2 1 -
+@78 use 5 0 -2 1 -
+@88 use -5 0 -2 1 -
+@88 use 0 0 -2 1 -
+@88 use 5 0 -2 1 -
+@100 aim -4.5 0.1 0.5
+@100 use -5 0 0 1 1262
+@102 aim 0.5 0.1 0.5
+@102 use 0 0 0 1 1262
+@104 aim 5.5 0.1 0.5
+@104 use 5 0 0 1 1262
+@106 hold -
+@108 use -5 0 -2 1 -
+@108 use 0 0 -2 1 -
+@108 use 5 0 -2 1 -
+@118 use -5 0 -2 1 -
+@118 use 0 0 -2 1 -
+@118 use 5 0 -2 1 -
+@130 aim -4.5 0.1 0.5
+@130 use -5 0 0 1 1262
+@131 use -5 0 0 1 1262
+@133 aim 0.5 0.1 0.5
+@133 use 0 0 0 1 1262
+@134 use 0 0 0 1 1262
+@136 aim 5.5 0.1 0.5
+@136 use 5 0 0 1 1262
+@137 use 5 0 0 1 1262
+@139 hold -
+@139 aim 5.5 0.1 0.5
+@139 use 5 0 0 1 -
+@141 use -5 0 -2 1 -
+@141 use 0 0 -2 1 -
+@141 use 5 0 -2 1 -
+@149 use -5 0 -2 1 -
+@149 use 0 0 -2 1 -
+@149 use 5 0 -2 1 -
+@159 hold -
+@159 aim 5.5 0.1 0.5
+@159 use 5 0 0 1 -
+@161 use -5 0 -2 1 -
+@161 use 0 0 -2 1 -
+@161 use 5 0 -2 1 -
+@169 use -5 0 -2 1 -
+@169 use 0 0 -2 1 -
+@169 use 5 0 -2 1 -
+@179 hold -
+@179 aim 5.5 0.1 0.5
+@179 use 5 0 0 1 -
+@181 use -5 0 -2 1 -
+@181 use 0 0 -2 1 -
+@181 use 5 0 -2 1 -
+@189 use -5 0 -2 1 -
+@189 use 0 0 -2 1 -
+@189 use 5 0 -2 1 -
+@199 hold -
+@199 aim 5.5 0.1 0.5
+@199 use 5 0 0 1 -
+@201 use -5 0 -2 1 -
+@201 use 0 0 -2 1 -
+@201 use 5 0 -2 1 -
+@209 use -5 0 -2 1 -
+@209 use 0 0 -2 1 -
+@209 use 5 0 -2 1 -
+@219 hold -
+@219 aim 5.5 0.1 0.5
+@219 use 5 0 0 1 -
+@221 use -5 0 -2 1 -
+@221 use 0 0 -2 1 -
+@221 use 5 0 -2 1 -
+@241 use -5 0 -2 1 -
+@241 use 0 0 -2 1 -
+@241 use 5 0 -2 1 -
+@269 hold -
+@269 aim 5.5 0.1 0.5
+@269 use 5 0 0 1 -
+@271 use -5 0 -2 1 -
+@271 use 0 0 -2 1 -
+@271 use 5 0 -2 1 -
+@291 use -5 0 -2 1 -
+@291 use 0 0 -2 1 -
+@291 use 5 0 -2 1 -
+@319 hold -
+@319 aim 5.5 0.1 0.5
+@319 use 5 0 0 1 -
+@321 use -5 0 -2 1 -
+@321 use 0 0 -2 1 -
+@321 use 5 0 -2 1 -
+@341 use -5 0 -2 1 -
+@341 use 0 0 -2 1 -
+@341 use 5 0 -2 1 -
+@369 hold -
+@369 aim 5.5 0.1 0.5
+@369 use 5 0 0 1 -
+@371 use -5 0 -2 1 -
+@371 use 0 0 -2 1 -
+@371 use 5 0 -2 1 -
+@391 use -5 0 -2 1 -
+@391 use 0 0 -2 1 -
+@391 use 5 0 -2 1 -
+@419 hold -
+@419 aim 5.5 0.1 0.5
+@419 use 5 0 0 1 -
+@421 use -5 0 -2 1 -
+@421 use 0 0 -2 1 -
+@421 use 5 0 -2 1 -
+@441 use -5 0 -2 1 -
+@441 use 0 0 -2 1 -
+@441 use 5 0 -2 1 -
+@469 aim -4.5 0.1 0.5
+@469 sneakuse -5 0 0 1 1262
+@471 aim 0.5 0.1 0.5
+@471 sneakuse 0 0 0 1 1262
+@473 aim 5.5 0.1 0.5
+@473 sneakuse 5 0 0 1 1262
+@475 hold -
+@477 use -5 0 -2 1 -
+@477 use 0 0 -2 1 -
+@477 use 5 0 -2 1 -
+@487 use -5 0 -2 1 -
+@487 use 0 0 -2 1 -
+@487 use 5 0 -2 1 -

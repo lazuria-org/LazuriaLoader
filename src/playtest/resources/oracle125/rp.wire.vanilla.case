@@ -1,0 +1,39 @@
+about red alloy wire carries a signal eighteen blocks undimmed between vanilla redstone dust, a torch inverter, a repeater and a piston, where dust alone would fade
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 140
+sample 5
+pad 24
+box -3 -1 -1 22 1 1
+@0 set 19 0 0 55 0
+@0 set 20 0 0 93 1
+@0 set 21 0 0 33 5
+@0 set -2 0 0 55 0
+@1 set -3 0 0 69 5
+@2 tp 1.5 0 -1.8 0 40
+@4 use -1 -1 0 1 136:256
+@5 use 0 -1 0 1 136:256
+@6 use 1 -1 0 1 136:256
+@7 use 2 -1 0 1 136:256
+@8 use 3 -1 0 1 136:256
+@9 use 4 -1 0 1 136:256
+@10 use 5 -1 0 1 136:256
+@11 use 6 -1 0 1 136:256
+@12 use 7 -1 0 1 136:256
+@13 use 8 -1 0 1 136:256
+@14 use 9 -1 0 1 136:256
+@15 use 10 -1 0 1 136:256
+@16 use 11 -1 0 1 136:256
+@17 use 12 -1 0 1 136:256
+@18 use 13 -1 0 1 136:256
+@19 use 14 -1 0 1 136:256
+@20 use 15 -1 0 1 136:256
+@21 use 16 -1 0 1 136:256
+@22 use 17 -1 0 1 136:256
+@23 use 18 -1 0 1 136:256
+@30 hold -
+@32 use -3 0 0 1 -
+@60 use -3 0 0 1 -
+@80 use -3 0 0 1 -
+@90 set 8 0 0 0 0
+@110 use 8 -1 0 1 136:256
