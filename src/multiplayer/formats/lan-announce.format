@@ -5,8 +5,8 @@ status stable
 versions 1
 kind text
 doc docs/HOST_CONTRACT.md#lan-announcement
-writer src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java announcement
-reader src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java ANNOUNCEMENT
+writer src/multiplayer/java/lazuria/multiplayer/HostWire.java announcement
+reader src/multiplayer/java/lazuria/multiplayer/HostWire.java ANNOUNCEMENT
 
 pattern /\[MOTD\](.*)\[\/MOTD\]\[AD\](\d+)\[\/AD\]/
 group 1 motd

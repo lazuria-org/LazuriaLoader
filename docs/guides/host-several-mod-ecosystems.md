@@ -1,6 +1,6 @@
 ---
 title: Host several mod packs on one server
-description: Run MangoPack, the Pitstop Pack and 1.2.5 mods from the Cross Era Pack in one world on a lazuli-loader host, choose which copy runs of a mod two packs share, and give friends an instance that joins it.
+description: Run MangoPack, the Pitstop Pack and 1.2.5 mods from the Cross Era Pack in one world on a lazuria-loader host, choose which copy runs of a mod two packs share, and give friends an instance that joins it.
 status: draft
 ---
 
@@ -8,7 +8,7 @@ status: draft
 
 At the end of this guide one world runs MangoPack's classic mods, the Pitstop Pack's StationAPI mods and 1.2.5
 mods from the Cross Era Pack together, and your friends join it from MultiMC or Prism. The host is Gold, a
-dedicated host: the game with lazuli-loader and no window, serving its world
+dedicated host: the game with lazuria-loader and no window, serving its world
 ([Choose a server](choose-a-server.md#gold-mods-on-java)).
 
 [Several mod ecosystems in one game](../concepts/mod-ecosystems.md) explains what the loader settles on its own and
@@ -18,7 +18,7 @@ why it asks you about shared mods.
 
 | What | Where it comes from |
 | --- | --- |
-| A Lazuli checkout | the loader is built from it below |
+| A Lazuria checkout | the loader is built from it below |
 | Your Beta 1.7.3 client and server JARs | from the official launcher, saved in the checkout as `local/game/minecraft-b1.7.3-client.jar` and `local/game/minecraft-b1.7.3-server.jar` |
 | A JDK 17 or later | `host.sh` stops on an older Java; your friends' instances use Java 21 |
 | Your MangoPack instance | its `.minecraft` folder, from your launcher |
@@ -32,7 +32,7 @@ Build the loader. `check` also builds the null-GL LWJGL, the stand-in graphics l
 on, and the installer that packs your friends' instance:
 
 ```bash
-cd ~/Projects/lazuli
+cd ~/Projects/lazuria
 java build/Build.java fetch   # download the pinned libraries
 java build/Build.java check   # build and test the loader into target/loader/dist
 ```
@@ -57,14 +57,14 @@ The Pitstop Pack's `host.sh` builds the host's game folder: your MangoPack insta
 then the archives in `EXTRA_MODS`. Point it at your files:
 
 ```bash
-export LAZULI=~/Projects/lazuli                    # the Lazuli checkout, loader built
+export LAZURIA=~/Projects/lazuria                    # the Lazuria checkout, loader built
 export JAVA=/path/to/jdk/bin/java                  # Java 17 or later
 export WITH=/path/to/MangoPack/.minecraft          # your MangoPack instance's game folder
 export EXTRA_MODS="$(echo ~/combo-125/*)"          # the 1.2.5 mods from step 1
 export EXTRA="--add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED"  # Java options the combined pack needs
 ```
 
-`host.sh` reads your Beta 1.7.3 client JAR from `local/game` in the Lazuli checkout and runs on the null-GL LWJGL
+`host.sh` reads your Beta 1.7.3 client JAR from `local/game` in the Lazuria checkout and runs on the null-GL LWJGL
 the build made. It keeps sound and music at 0, because the host has no audio device.
 
 Put your 1.2.5 client JAR where the 1.2.5 bridge looks for it, inside the host's game folder:
@@ -102,12 +102,12 @@ Tools read the same plan as JSON. `resolve --dry-run` writes nothing into the ga
 launch is refused:
 
 ```bash
-java -cp ~/Projects/lazuli/target/loader/dist/lazuli-loader-launch-0.1.0.jar lazuli.loader.launch.Launch \
+java -cp ~/Projects/lazuria/target/loader/dist/lazuria-loader-launch-0.1.0.jar lazuria.launch.Launch \
   resolve --dry-run --json --gameDir run/combo/.minecraft > run/combo/plan.json
 ```
 
 The `refusals` list holds each refusal with its `fixes`. The
-[resolver's design](../RESOLVER.md#schema-lazuliresolvev1) documents the format.
+[resolver's design](../RESOLVER.md#schema-lazuriaresolvev1) documents the format.
 
 ## 3. Choose a copy for each shared mod
 
@@ -214,7 +214,7 @@ address you gave `friend.sh` which copy of each shared mod to run, and keeps the
 `resolver-host-plan.txt`. The friend's log then shows one line per shared mod:
 
 ```text
-[lazuli-loader] mods.same-mod ic2: the classic copy, settled by the host (resolver-host-plan.txt)
+[lazuria-loader] mods.same-mod ic2: the classic copy, settled by the host (resolver-host-plan.txt)
 ```
 
 Build and send a new `friend.zip` whenever you add, remove or update a mod or change a configuration file: a

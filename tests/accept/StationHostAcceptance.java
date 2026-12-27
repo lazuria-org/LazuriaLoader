@@ -18,8 +18,8 @@ import javax.tools.ToolProvider;
  * </pre>
  *
  * <p>This single-file entry compiles the runner ({@code runner/} and {@code station/}) into
- * {@code target/loader/accept} and runs {@code lazuli.loader.accept.StationHost} in this JVM. Inputs are listed
- * in {@code AcceptInputs}, plus StationAPI's folder ({@code $LAZULI_STATIONAPI}, else {@code local/stationapi},
+ * {@code target/loader/accept} and runs {@code lazuria.tests.accept.StationHost} in this JVM. Inputs are listed
+ * in {@code AcceptInputs}, plus StationAPI's folder ({@code $LAZURIA_STATIONAPI}, else {@code local/stationapi},
  * as for {@code StationApiAudit.java}); the guests and the host run in this JVM's Java.
  */
 public final class StationHostAcceptance {
@@ -32,7 +32,7 @@ public final class StationHostAcceptance {
         if (!Files.isDirectory(accept.resolve("station"))) {
             throw new IllegalStateException("run from the repository root");
         }
-        Path deps = Path.of(System.getenv().getOrDefault("LAZULI_LOADER_DEPS", root.resolve("local/loader-deps")
+        Path deps = Path.of(System.getenv().getOrDefault("LAZURIA_LOADER_DEPS", root.resolve("local/loader-deps")
                 .toString()));
         // the null-GL generator of Build.java check (target/loader/classes/nullgl) completes the stand-ins
         List<Path> asm = List.of(deps.resolve("asm-9.10.1.jar"), deps.resolve("asm-tree-9.10.1.jar"),
@@ -55,7 +55,7 @@ public final class StationHostAcceptance {
         }
         try (URLClassLoader loader = new URLClassLoader(urls.toArray(new URL[0]),
                 StationHostAcceptance.class.getClassLoader())) {
-            loader.loadClass("lazuli.loader.accept.StationHost").getMethod("main", Path.class, String[].class)
+            loader.loadClass("lazuria.tests.accept.StationHost").getMethod("main", Path.class, String[].class)
                     .invoke(null, root, args);
         } catch (java.lang.reflect.InvocationTargetException error) {
             System.err.println("stationapi host acceptance: FAILED");

@@ -1,0 +1,193 @@
+package lazuria.mods.bridge125.api.era;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import java.util.Properties;
+import lazuria.mods.bridge125.api.ModLoader;
+import lazuria.api.Registries;
+import net.minecraft.block.Block;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+
+/**
+ * The 1.2.5-only blocks, items and other constants the mods read, built out of the player's 1.2.5
+ * JAR by their holder classes (the loader's {@code Content125}). They are built before the first mod
+ * loads, so their 1.2.5 ids are taken before a mod picks one. A block or item draws from the 1.2.5
+ * terrain or item sheet and is named from the 1.2.5 language file, both read from the same JAR; it
+ * is recorded in the registry facade, owned {@code bridge-1.2.5:minecraft-1.2.5}. With several ecosystems a
+ * constant built over another mod's block or item takes a free number instead ({@link Displaced}).
+ */
+public final class Vanilla {
+    public static final String OWNER = "bridge-1.2.5:minecraft-1.2.5";
+    private static final String FILES = "/lazuria/bridge125/v125/";
+    private static Registries registries;
+    private static boolean named;
+    /** The tables before the holder building now, with several ecosystems ({@link Displaced}). */
+    private static Displaced building;
+
+    private Vanilla() {
+    }
+
+    /**
+     * {@code mod.init}, before the mods: builds each holder's constant ({@code get()}), in the order given. A
+     * constant built of what Beta lacks stays unbuilt, and stops the game when a mod reads it.
+     */
+    public static void build(List<String> holders, Registries registries) throws ReflectiveOperationException {
+        Vanilla.registries = registries;
+        Harvest.betaBlocks();
+        Menus.betaItems();
+        for (String holder : holders) {
+            Class<?> type = Class.forName(holder.replace('/', '.'), true, Vanilla.class.getClassLoader());
+            try {
+                building = Displaced.before(true);
+                type.getMethod("get").invoke(null);
+            } catch (java.lang.reflect.InvocationTargetException error) {
+                if (!(error.getCause() instanceof Stop)) {
+                    throw error;
+                }
+                // built on Beta only up to what it lacks: left unbuilt, a mod's read of it stops the game then;
+                // a 1.2.5-only biome stands as a biome Beta's worlds never hold (Biomes.absent)
+                ModLoader.getLogger().info("1.2.5 bridge: left unbuilt: " + holder + ": " + error.getCause().getMessage());
+                if (net.minecraft.world.biome.Biome.class.isAssignableFrom(type.getMethod("get").getReturnType())) {
+                    java.lang.reflect.Field built = type.getDeclaredField("built");
+                    built.setAccessible(true);
+                    built.set(null, Biomes.absent(holder.substring(holder.lastIndexOf('$') + 1)));
+                }
+            } finally {
+                building = null;
+            }
+        }
+    }
+
+    /**
+     * A constant 1.2.5 adds to an enum both versions share (its sleep result {@code NOT_SAFE}), as its holder builds
+     * it: the enum's constructor of a name and a number is private to the enum, so it runs through the JVM's own
+     * accessor ({@link #newEnum}).
+     */
+    public static Object enumConstant(Class<?> type, String name, int ordinal) {
+        try {
+            java.lang.reflect.Constructor<?> make = type.getDeclaredConstructor(String.class, int.class);
+            return newEnum(make, name, ordinal);
+        } catch (NoSuchMethodException error) {
+            throw new IllegalStateException("1.2.5 bridge: the constant " + name + " of " + type, error);
+        }
+    }
+
+    /**
+     * An enum constant built by its own constructor through the JVM's accessor, as Forge's enum helper builds one.
+     * Java 9 and later have no such accessor outside {@code java.base}; there the constructor runs as a method
+     * handle with the enum's private access, which builds enum constants as well.
+     */
+    static Object newEnum(java.lang.reflect.Constructor<?> make, Object... args) {
+        try {
+            make.setAccessible(true);
+            java.lang.reflect.Method privateLookup = privateLookup();
+            if (privateLookup != null) {
+                java.lang.invoke.MethodHandles.Lookup lookup = (java.lang.invoke.MethodHandles.Lookup) privateLookup
+                        .invoke(null, make.getDeclaringClass(), java.lang.invoke.MethodHandles.lookup());
+                return lookup.unreflectConstructor(make).invokeWithArguments(args);
+            }
+            Object factory = Class.forName("sun.reflect.ReflectionFactory").getMethod("getReflectionFactory")
+                    .invoke(null);
+            Object accessor = factory.getClass().getMethod("newConstructorAccessor", java.lang.reflect.Constructor.class)
+                    .invoke(factory, make);
+            return Class.forName("sun.reflect.ConstructorAccessor").getMethod("newInstance", Object[].class)
+                    .invoke(accessor, (Object) args);
+        } catch (Error | RuntimeException error) {
+            throw error;
+        } catch (Throwable error) {
+            throw new IllegalStateException("1.2.5 bridge: the enum constant " + args[0], error);
+        }
+    }
+
+    /** {@code MethodHandles.privateLookupIn}, on Java 9 and later; null on Java 8, whose accessor builds the constant. */
+    private static java.lang.reflect.Method privateLookup() {
+        try {
+            return java.lang.invoke.MethodHandles.class.getMethod("privateLookupIn", Class.class,
+                    java.lang.invoke.MethodHandles.Lookup.class);
+        } catch (NoSuchMethodException error) {
+            return null;
+        }
+    }
+
+    /**
+     * Where a class translated from the 1.2.5 JAR uses what Beta lacks (the loader's {@code Stops125}): the
+     * game stops, naming it.
+     */
+    public static void stop(String what) {
+        throw new Stop("1.2.5 bridge: " + what);
+    }
+
+    /** The stop of {@link #stop}. */
+    static final class Stop extends IllegalStateException {
+        private static final long serialVersionUID = 1L;
+
+        Stop(String message) {
+            super(message);
+        }
+    }
+
+    /**
+     * A class translated from the 1.2.5 JAR, by its intermediary name: it sits in the game's own
+     * package (the package of Beta's {@code Block}).
+     */
+    public static Class<?> type(String intermediary) {
+        String block = Block.class.getName();
+        try {
+            return Class.forName(block.substring(0, block.lastIndexOf('.') + 1) + intermediary, true,
+                    Vanilla.class.getClassLoader());
+        } catch (ClassNotFoundException error) {
+            throw new IllegalStateException("1.2.5 bridge: the translated 1.2.5 class " + intermediary, error);
+        }
+    }
+
+    /** A holder's constant, the first time it is built. */
+    public static void created(Object constant) {
+        names();
+        if (building != null) {
+            building.move(constant);
+        }
+        if (constant instanceof Block) {
+            Block block = (Block) constant;
+            Textures.setBlock(block, FILES + "terrain.png");
+            if (Item.BY_ID[block.id] == null) {
+                Item.BY_ID[block.id] = new BlockItem(block.id - 256);
+            }
+            record(Registries.Kind.BLOCK, block.id, block);
+            RandomTicks.era125(block);
+        } else if (constant instanceof Item) {
+            Item item = (Item) constant;
+            Textures.setItem(item, FILES + "items.png");
+            record(Registries.Kind.ITEM, item.id, item);
+        }
+    }
+
+    private static void record(Registries.Kind kind, int id, Object handle) {
+        if (registries != null) {
+            registries.register(kind, OWNER, handle.getClass().getName() + "#" + id, id, handle);
+        }
+    }
+
+    /** The 1.2.5 language keys Beta's table lacks. */
+    private static void names() {
+        if (named) {
+            return;
+        }
+        named = true;
+        Properties table = ModLoader.translations();
+        Properties era = new Properties();
+        try (InputStream in = Vanilla.class.getResourceAsStream(FILES + "en_US.lang")) {
+            if (in != null) {
+                era.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (IOException error) {
+            throw new IllegalStateException("1.2.5 bridge: the 1.2.5 language file", error);
+        }
+        for (String key : era.stringPropertyNames()) {
+            if (!table.containsKey(key)) {
+                table.setProperty(key, era.getProperty(key));
+            }
+        }
+    }
+}

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "lazuli-loader",
+  "id": "lazuria-loader",
   "version": "@VERSION@",
-  "name": "lazuli-loader",
-  "description": "Runs ModLoader, ModLoaderMP and jar-mod archives through the lazuli-loader adapters.",
-  "license": "LicenseRef-Lazuli",
+  "name": "lazuria-loader",
+  "description": "Runs ModLoader, ModLoaderMP and jar-mod archives through the lazuria-loader adapters.",
+  "license": "LicenseRef-Lazuria",
   "environment": "@ENVIRONMENT@",
   "mixins": [
-    "lazuli-loader.mixins.json"
+    "lazuria-loader.mixins.json"
   ],
   "jars": [
     {

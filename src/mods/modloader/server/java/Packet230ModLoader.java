@@ -88,7 +88,7 @@ public class Packet230ModLoader extends Packet {
     @Override
     public void handle(PacketHandler handler) {
         ServerPlayerEntity player = handler instanceof ServerPlayNetworkHandler
-                ? lazuli.loader.adapter.modloader.server.Players.of((ServerPlayNetworkHandler) handler) : null;
+                ? lazuria.mods.modloader.server.Players.of((ServerPlayNetworkHandler) handler) : null;
         ModLoaderMp.HandleAllPackets(this, player);
     }
 

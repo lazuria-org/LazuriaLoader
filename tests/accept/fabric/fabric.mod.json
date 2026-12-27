@@ -5,7 +5,7 @@
   "name": "Mixed host fixture (Fabric)",
   "environment": "*",
   "entrypoints": {
-    "main": ["lazuli.loader.accept.fabric.FabricFixture"]
+    "main": ["lazuria.tests.accept.fabric.FabricFixture"]
   },
   "depends": {
     "fabricloader": "*"

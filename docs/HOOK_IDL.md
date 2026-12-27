@@ -6,10 +6,10 @@ private game members adapters reach. It is the single source of both hook backen
 
 | Backend | Output | Consumer |
 | --- | --- | --- |
-| Java | `lazuli/loader/hooks/<game>/Sites.java`, `SitePatches.java`, `Access.java` | the Java lazuli-loader on the official JAR |
-| Lazuli | `lazuli-hooks-<game>.tsv` | lazuli-recomp, which inserts the same dispatcher calls while translating (reader: stub) |
+| Java | `lazuria/hooks/<game>/Sites.java`, `SitePatches.java`, `Access.java` | the Java lazuria-loader on the official JAR |
+| Lazuria | `lazuria-hooks-<game>.tsv` | lazuria-recomp, which inserts the same dispatcher calls while translating (reader: stub) |
 
-`java lazuli.loader.idl.HookGen SPEC CALAMUS FEATHER SERVER_JAR CLIENT_JAR JAVA_OUT LAZULI_OUT`
+`java lazuria.hooks.gen.HookGen SPEC CALAMUS FEATHER SERVER_JAR CLIENT_JAR JAVA_OUT LAZURIA_OUT`
 generates both; the loader build runs it into `target/loader/gen/`. Nothing generated is committed.
 `<game>` is the version with punctuation removed (`b1.7.3` gives `b173`, `1.2.5` gives `v125`).
 
@@ -23,7 +23,7 @@ UTF-8 lines. `#` starts a comment line. A block starts in column 0; its statemen
 
 | Statement | Meaning |
 | --- | --- |
-| `hooks <name>` | the loader the spec belongs to (`lazuli-loader`) |
+| `hooks <name>` | the loader the spec belongs to (`lazuria-loader`) |
 | `version 0` | the spec grammar version |
 | `game <id>` | the game version (`b1.7.3`) |
 | `names <namespace>` | namespace of every name below (`named`: Feather gen2) |
@@ -96,8 +96,8 @@ time). Only `static` accessors are reachable through `SiteSet.access`. The core 
 
 - `Sites`: one `public static` dispatcher per site, named after the event id with punctuation
   replaced by `_`. References are passed as `Object`, primitives as themselves. Each calls
-  `lazuli.loader.core.Hooks.fire(id, args...)`.
-- `SitePatches implements lazuli.loader.core.hooks.SiteSet`: the site list (id, side, intermediary
+  `lazuria.core.Hooks.fire(id, args...)`.
+- `SitePatches implements lazuria.core.hooks.SiteSet`: the site list (id, side, intermediary
   owner) and one ASM tree patch per site, in intermediary names. A missing method or point is a
   `LoaderException` (`hooks.no-method`, `hooks.no-point`): the patch never applies partly.
 - `Access`: one accessor per `access` block.
@@ -106,17 +106,17 @@ The core injects a site only when its event id has a listener at the seal (see t
 external driver that replaces a method holding a site (the Worldline lockstep driver replaces
 `MinecraftServer.run`) calls the dispatcher itself when `Hooks.injected(id)` is true.
 
-## Lazuli site table
+## Lazuria site table
 
 ```text
-lazuli-hook-sites 0 <game>
+lazuria-hook-sites 0 <game>
 site    <id> <side> <owner> <method> <desc> <point> <target> <ordinal> <pass> <result> <dispatcher>
 access  <id> <side> <kind> <owner> <name> <desc>      # kind static, virtual or field
 ```
 
-Tab-separated, one row per site and side, in the side's official names (the names lazuli-recomp
+Tab-separated, one row per site and side, in the side's official names (the names lazuria-recomp
 reads from the user's JAR). `<target>` is `owner#name desc`, an opcode name, or `-`; `<pass>` is
 space-separated `this`, `receiver`, `arg:<n>` or `field:<name>:<desc>`; `<dispatcher>` is the
 `Sites` method, `owner#name desc`. The recompiler inserts a call to the dispatcher at the point,
 with the same values, so both sides run the same translated `Sites` and adapter bytecode. The
-reader in lazuli-recomp is not written yet; this format is its contract.
+reader in lazuria-recomp is not written yet; this format is its contract.

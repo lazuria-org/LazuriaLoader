@@ -1,0 +1,109 @@
+package lazuria.tests;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Runs every public static no-argument {@code test*} method of the test classes:
+ * {@code RunTests SERVER_INTERMEDIARY_JAR CLIENT_INTERMEDIARY_JAR LAZURIA_SITE_TABLE CLIENT_OFFICIAL_JAR
+ * CALAMUS_JAR SERVER_OFFICIAL_JAR CALAMUS_125_JAR LOADER_BUILD_DIR}.
+ */
+public final class RunTests {
+    public static String[] inputs;
+
+    private RunTests() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        inputs = args;
+        Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class, ConfigTests.class, CommandTests.class, StandInTests.class, ResolveTests.class, lazuria.launch.ResolveOrderTests.class, lazuria.launch.OldNamesTests.class, SameModTests.class, SameModRefsTests.class, SameModWorldTests.class,
+            Class.forName("lazuria.mods.jarmod.PrecedenceTests"),
+            Class.forName("lazuria.mods.jarmodagent.RefmapTests"),
+            Class.forName("lazuria.mods.wideids.WideIdsTests"),
+            Class.forName("lazuria.mods.bridge125.Bridge125Tests"),
+            Class.forName("lazuria.mods.bridge125.Era125ApiTests"),
+            Class.forName("lazuria.mods.bridge125.Era125HookTests"),
+            Class.forName("lazuria.mods.bridge125.Era125HarvestTests"),
+            Class.forName("lazuria.mods.bridge125.Era125EntityTests"),
+            Class.forName("lazuria.mods.bridge125.Era125ItemTests"),
+            Class.forName("lazuria.mods.bridge125.Era125ShotTests"),
+            Class.forName("lazuria.mods.bridge125.Era125CartTests"),
+            Class.forName("lazuria.mods.bridge125.Era125EnchantTests"),
+            Class.forName("lazuria.mods.bridge125.Era125MobAiTests"),
+            Class.forName("lazuria.mods.bridge125.Era125MountTests"),
+            Class.forName("lazuria.mods.bridge125.Era125ThaumcraftTests"),
+            Class.forName("lazuria.mods.bridge125.Era125IdTests"),
+            Class.forName("lazuria.mods.bridge125.Era125OrderTests"),
+            Class.forName("lazuria.mods.bridge125.Era125FolderTests"),
+            Class.forName("lazuria.mods.bridge125.Era125VanillaAiTests"),
+            Class.forName("lazuria.mods.bridge125.Era125ReachTests"),
+            Class.forName("lazuria.mods.stationapi.AdapterTests"),
+            Class.forName("lazuria.mods.stationapi.compat.CompatTests"),
+            Class.forName("lazuria.mods.stationapi.compat.ClassicDepthTests"),
+            Class.forName("lazuria.mods.stationapi.compat.GuestWorldTests"),
+            Class.forName("lazuria.mods.stationapi.compat.SheetTests"),
+            Class.forName("lazuria.mods.stationapi.compat.GameShapeTests"),
+            Class.forName("lazuria.mods.stationapi.compat.OwnerTests"),
+            Class.forName("lazuria.mods.stationapi.compat.RecipePlanTests"),
+            Class.forName("lazuria.mods.stationapi.bridge.RemapTests"),
+            Class.forName("lazuria.mods.stationapi.bridge.ArchiveTests"),
+            Class.forName("lazuria.mods.stationapi.bridge.StepTests"),
+            Class.forName("lazuria.core.mapping.ArrayCastsTests"),
+            Class.forName("lazuria.core.mapping.FinalFieldsTests"),
+            Class.forName("lazuria.core.mapping.ThreadTargetsTests"),
+            Class.forName("lazuria.multiplayer.HostTests"),
+            Class.forName("lazuria.multiplayer.WireFormatTests"),
+            Class.forName("lazuria.mods.patches.GridPatchTests"),
+            Class.forName("lazuria.mods.patches.ModPatchTests"),
+            Class.forName("lazuria.tools.worldkit.ClassOwnersTests"),
+            Class.forName("lazuria.tools.worldkit.StorageTests"),
+            Class.forName("lazuria.tools.worldkit.FlattenedTests")};
+        List<String> failures = new ArrayList<>();
+        int passed = 0;
+        for (Class<?> suite : suites) {
+            for (Method method : suite.getDeclaredMethods()) {
+                if (!method.getName().startsWith("test") || !Modifier.isStatic(method.getModifiers())) {
+                    continue;
+                }
+                try {
+                    method.invoke(null);
+                    passed++;
+                } catch (java.lang.reflect.InvocationTargetException error) {
+                    failures.add(suite.getSimpleName() + "." + method.getName() + ": " + trace(error.getCause()));
+                }
+            }
+        }
+        System.out.println("loader tests: " + passed + " passed, " + failures.size() + " failed");
+        if (!failures.isEmpty()) {
+            throw new AssertionError(String.join("\n", failures));
+        }
+    }
+
+    /** A failure with its stack trace, so the report names the line that failed. */
+    private static String trace(Throwable failure) {
+        if (failure == null) {
+            return "no cause";
+        }
+        java.io.StringWriter text = new java.io.StringWriter();
+        failure.printStackTrace(new java.io.PrintWriter(text, true));
+        return text.toString().trim();
+    }
+
+    static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    static void fails(Runnable action, String code) {
+        try {
+            action.run();
+        } catch (lazuria.api.LoaderException expected) {
+            check(expected.code().equals(code), "expected " + code + ", got " + expected.code());
+            return;
+        }
+        throw new AssertionError("expected LoaderException " + code);
+    }
+}

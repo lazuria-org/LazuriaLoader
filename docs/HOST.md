@@ -1,12 +1,12 @@
 # Hosting a client world (`hosting` adapter)
 
 Beta single player runs the world inside the client, so mods written only for single player carry
-all their logic there. The `hosting` adapter serves that world to other lazuli-loader clients: the
+all their logic there. The `hosting` adapter serves that world to other lazuria-loader clients: the
 host's world is the authority, guests are thin and untrusted. It is off by default; with every
 setting below at its default the adapter registers nothing and the game is unchanged.
 
 Settings come from two files in the game directory, one rule each, then from
-`config/lazuli-loader.properties`; a system property `lazuli.loader.<key>` overrides any of them.
+`config/lazuria-loader.properties`; a system property `lazuria.<key>` overrides any of them.
 
 - **`server.properties`** (dedicated host only) keeps every vanilla Beta key and is read as the
   official server reads it: a missing file or key gets the official default written back.
@@ -23,7 +23,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.mode` (`host.mode`) | `"off"` | `lan`: serve the single-player world this client opens. `dedicated`: the same, in a headless client started by `Launch host` |
 | `host.join` | `false` | this client may join a host (asks for the host side channel at login) |
 | `host.discover` | `false` | listen for LAN announcements; logs each host and fills the multiplayer address field |
-| `host.broadcast`, `host.motd` | `true`, `"A lazuli-loader world"` | LAN announcement, `[MOTD]motd[/MOTD][AD]port[/AD]` to UDP 4445 of 224.0.2.60, the LAN broadcast address and this machine, every 1.5 s |
+| `host.broadcast`, `host.motd` | `true`, `"A lazuria-loader world"` | LAN announcement, `[MOTD]motd[/MOTD][AD]port[/AD]` to UDP 4445 of 224.0.2.60, the LAN broadcast address and this machine, every 1.5 s |
 | `host.packet` | `209` | packet id of the host side channel; must be free on every peer |
 | `host.chunks_per_move` (`host.chunks-per-move`) | `1` | chunks' data sent to a guest on each of its moves (the official server sends one) |
 | `host.name` | `"Host"` | dedicated host: the client player's name |
@@ -191,7 +191,7 @@ The wire formats, the rules each part follows and the guard that proves each are
   motion and shape the host owns; items its death code drops are its own and leave its world.
 - **Storage.** The world saves in the single-player format; guests' players go to
   `players/<name>.dat` with the world, as an original server keeps them. A guest's network world
-  gets single-player storage of its own (`saves/lazuli-guest-<seed>`) for mods that keep per-world
+  gets single-player storage of its own (`saves/lazuria-guest-<seed>`) for mods that keep per-world
   files.
 - **Chunks** (`host.unload_chunks`, on by default). Single player never unloads a chunk in a
   session, and it random-ticks only chunks near a player. A chunk is unloaded (and saved, up to 100
@@ -270,8 +270,8 @@ blocks, fills a mod's box through its screen, uses a Forge item and picks a brok
 second guest joins afterwards, gets that state as chunk data and empties the box. It passes when each
 guest's own trace shows the host's blocks, block entity save data and its own inventory, and the host's
 log shows the mod's world-only tick hook ran once a world tick with both guests on. Its inputs are the
-player's own: `LAZULI_JAVA8` (a Java 8 home), `LAZULI_HEADLESS_LWJGL` (a null-GL LWJGL class path) and
-`LAZULI_JARMODS` (a folder holding ModLoader B1.7.3, ModLoaderMp 1.7.3 Unofficial v2 and Forge 1.0.7, found
+player's own: `LAZURIA_JAVA8` (a Java 8 home), `LAZURIA_HEADLESS_LWJGL` (a null-GL LWJGL class path) and
+`LAZURIA_JARMODS` (a folder holding ModLoader B1.7.3, ModLoaderMp 1.7.3 Unofficial v2 and Forge 1.0.7, found
 by SHA-256). Each run is in `target/loader/accept/run`.
 
 `java tests/accept/StationHostAcceptance.java` runs the same scene with StationAPI and Stone Walls in
@@ -279,15 +279,15 @@ place of the Fabric mod, on the host and both guests, in the JVM that runs it (J
 1.5 GB, each guest 1 GB). The host writes its id tables (`host.ids`), and the scene gives Stone Walls' item by
 the number StationAPI gave it. A guest places two walls, the box and the charger, uses the box and the wrench
 and breaks one wall with a pickaxe; each guest must see the other wall, the box and the charger. Besides the
-classic inputs it takes StationAPI's folder (`LAZULI_STATIONAPI`, as the StationAPI audit) and completes the
+classic inputs it takes StationAPI's folder (`LAZURIA_STATIONAPI`, as the StationAPI audit) and completes the
 null-GL LWJGL with the real LWJGL's missing GL calls as no-ops; each run is in
 `target/loader/accept/station-run`.
 
 ## Known limits
 
 - The dedicated host is a client with no window: it needs a null-GL LWJGL on the class path, ahead
-  of the real LWJGL. `java build/Build.java check` builds it from Lazuli's stand-ins
-  (`src/tools/nullgl`) and the pinned LWJGL: put `target/loader/dist/lazuli-loader-nullgl-0.1.0.jar`
+  of the real LWJGL. `java build/Build.java check` builds it from Lazuria's stand-ins
+  (`src/tools/nullgl`) and the pinned LWJGL: put `target/loader/dist/lazuria-loader-nullgl-0.1.0.jar`
   then `local/loader-deps/lwjgl-2.9.3.jar` first on the host's class path. The host has no OpenAL
   either: keep sound and music at 0 in its `options.txt`. A mod that replaces or patches LWJGL's
   `Display` cannot run on it: the pack leaves it out of the host and a player's windowed client keeps it

@@ -17,7 +17,7 @@ import javax.tools.ToolProvider;
  *
  * <p>The options are listed in {@code Rendered}, the script's commands in {@code EyeScript}. A crash, a closed
  * window, a game that stops drawing or a script that waits in vain fails the run and prints the stacks. Needs
- * {@code kwin_wayland}, {@code dbus-run-session}, a GPU and the launcher's LWJGL 2 ({@code LAZULI_LWJGL}, default
+ * {@code kwin_wayland}, {@code dbus-run-session}, a GPU and the launcher's LWJGL 2 ({@code LAZURIA_LWJGL}, default
  * Prism Launcher's downloads).
  *
  * <p>This single-file JDK 21 entry compiles {@code rendered/} into {@code target/loader/accept/rendered}.
@@ -54,7 +54,7 @@ public final class RenderedClient {
         compile("8", eye, deps, classes); // the eye runs in the game, which may run on Java 8
         try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL(), deps.resolve(
                 "asm-9.10.1.jar").toUri().toURL()}, RenderedClient.class.getClassLoader())) {
-            loader.loadClass("lazuli.loader.accept.rendered.Rendered").getMethod("main", Path.class, Path.class,
+            loader.loadClass("lazuria.tests.accept.rendered.Rendered").getMethod("main", Path.class, Path.class,
                     String[].class).invoke(null, root, classes, args);
         }
     }

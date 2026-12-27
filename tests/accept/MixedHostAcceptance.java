@@ -23,7 +23,7 @@ import javax.tools.ToolProvider;
  * and on the bridge and compares them ({@code Oracle125}).
  *
  * <p>This single-file JDK 21 entry compiles the runner ({@code runner/}) into {@code target/loader/accept}
- * and runs {@code lazuli.loader.accept.MixedHost} in this JVM. Inputs are listed in {@code AcceptInputs}.
+ * and runs {@code lazuria.tests.accept.MixedHost} in this JVM. Inputs are listed in {@code AcceptInputs}.
  */
 public final class MixedHostAcceptance {
     private MixedHostAcceptance() {
@@ -50,9 +50,9 @@ public final class MixedHostAcceptance {
                 MixedHostAcceptance.class.getClassLoader())) {
             String mode = args.length > 0 ? args[0] : "";
             boolean bridge = mode.equals("bridge125-solo") || mode.equals("bridge125-host") || mode.equals("oracle125");
-            String main = mode.equals("bridge125-solo") ? "lazuli.loader.accept.Bridge125Solo"
-                    : mode.equals("bridge125-host") ? "lazuli.loader.accept.Bridge125Host"
-                    : mode.equals("oracle125") ? "lazuli.loader.accept.Oracle125" : "lazuli.loader.accept.MixedHost";
+            String main = mode.equals("bridge125-solo") ? "lazuria.tests.accept.Bridge125Solo"
+                    : mode.equals("bridge125-host") ? "lazuria.tests.accept.Bridge125Host"
+                    : mode.equals("oracle125") ? "lazuria.tests.accept.Oracle125" : "lazuria.tests.accept.MixedHost";
             loader.loadClass(main).getMethod("main", Path.class, String[].class)
                     .invoke(null, root, bridge ? java.util.Arrays.copyOfRange(args, 1, args.length) : args);
         } catch (java.lang.reflect.InvocationTargetException error) {

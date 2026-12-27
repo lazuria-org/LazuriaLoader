@@ -1,8 +1,8 @@
-Lazuli Loader -- Third-Party Notices
+Lazuria Loader -- Third-Party Notices
 =====================================
 Upstream licenses checked: 2026-12-06 UTC.
 
-1. Lazuli & lazuli-loader (Project Lazuria)
+1. Lazuria & lazuria-loader (Project Lazuria)
    License: MIT (see LICENSE)
 
 2. OW2 ASM 9.10.1 (asm, asm-tree, asm-commons, asm-analysis, asm-util)
@@ -42,14 +42,14 @@ Upstream licenses checked: 2026-12-06 UTC.
 
 8. User-Supplied Game Binaries
    Minecraft Beta 1.7.3 client and server JARs are proprietary software of Mojang AB / Microsoft
-   and are never bundled or redistributed by Lazuli. Users supply their own official JARs, which
+   and are never bundled or redistributed by Lazuria. Users supply their own official JARs, which
    are verified by SHA-256 before launch.
 
-8. LWJGL 2.9.3 (in the null-GL LWJGL, lazuli-loader-nullgl-0.1.0.jar, only)
+8. LWJGL 2.9.3 (in the null-GL LWJGL, lazuria-loader-nullgl-0.1.0.jar, only)
    License: BSD-3-Clause
    Upstream: https://github.com/LWJGL/lwjgl
    License checked (2026-12-15): https://github.com/LWJGL/lwjgl/blob/master/doc/LICENSE
-   The null-GL LWJGL of the dedicated host is built from Lazuli's own stand-ins and holds LWJGL 2's
+   The null-GL LWJGL of the dedicated host is built from Lazuria's own stand-ins and holds LWJGL 2's
    constants and method signatures, generated from the pinned lwjgl-2.9.3.jar; no LWJGL code runs in it.
 
    Copyright (c) 2002-2008 Lightweight Java Game Library Project

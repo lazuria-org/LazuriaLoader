@@ -6,7 +6,7 @@ or the hosting adapter's dedicated host), so mods that only run in single player
 their own blocks. Nothing in it names a mod: what a world holds comes from the registries and from
 data files.
 
-| Setting (`lazuli.loader.<key>`) | Meaning |
+| Setting (`lazuria.<key>`) | Meaning |
 | --- | --- |
 | `worldkit.export=DIR` | Write the registry snapshot to `DIR` once a world is open |
 | `worldkit.city=FILE` | Build the layout `FILE` into the open world, once (a marker in the world's `data/` folder keeps it from building twice) |
@@ -218,7 +218,7 @@ and saves the world the same way and changes nothing: the control for the layout
 
 ## Layout check
 
-`java -cp LOADER_CLIENT_JAR lazuli.loader.tool.worldkit.LayoutCheck LOTS BEFORE AFTER [SCENES] [--strict]`
+`java -cp LOADER_CLIENT_JAR lazuria.tools.worldkit.LayoutCheck LOTS BEFORE AFTER [SCENES] [--strict]`
 compares two saves of one layout, read from their region files outside the game, and exits 1 on any
 difference in a lot box (bounds, fixture boundary, and every `observe` box of the scenes in `SCENES`):
 a block id or metadata, or a block entity appearing, going or changing kind. It also compares each
@@ -240,7 +240,7 @@ and a fixture's `expect`, `conserve`, `boundary`, `notes`), `failures` (first 50
 
 ## Scenes and station plans
 
-`java -cp LOADER_CLIENT_JAR lazuli.loader.tool.worldkit.Scenes LOTS OUT [WORLD]` writes, per lot:
+`java -cp LOADER_CLIENT_JAR lazuria.tools.worldkit.Scenes LOTS OUT [WORLD]` writes, per lot:
 
 - `OUT/scenes/<lot>.twin`: a twin scene (`twin-scene 1`). The driver keys (`ticks`, `time`,
   `frames-every`, `kit`, the timeline) are the twin driver's. Lot scenes add keys for the runner and
@@ -248,7 +248,7 @@ and a fixture's `expect`, `conserve`, `boundary`, `notes`), `failures` (first 50
   pose at tick 0), `observe CHANNEL BOX` (`blocks`, `block-entities`, `items`, `entities`) and
   `pass RULE` (`same CHANNEL`, `conserve-items`, `menu-opens N X Y Z`, `expect JSON`). The timeline
   walks from post to post along the street, opens each station, takes a frame and closes it.
-- `OUT/plans/<lot>.json`: a `lazuli-loadbot stations --plan` plan, one bot per station, with the
+- `OUT/plans/<lot>.json`: a `lazuria-loadbot stations --plan` plan, one bot per station, with the
   lot's road path as `via` waypoints and a `give` setup line for each feeding bot.
 - `OUT/index.tsv`.
 

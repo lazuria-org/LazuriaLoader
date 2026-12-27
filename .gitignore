@@ -1,6 +1,6 @@
 /target/
 /local
-/.lazuli/
+/.lazuria/
 **/*.spv
 **/*.rs.bk
 *.swp

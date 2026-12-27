@@ -1,6 +1,6 @@
-# Installing Lazuli Loader (Minecraft Beta 1.7.3)
+# Installing Lazuria Loader (Minecraft Beta 1.7.3)
 
-Lazuli never redistributes Mojang game binaries. You must supply your own official Minecraft Beta
+Lazuria never redistributes Mojang game binaries. You must supply your own official Minecraft Beta
 1.7.3 client or server JAR, which is verified by SHA-256 before loading.
 
 ## 1. Prism Launcher / MultiMC (Client)
@@ -8,11 +8,11 @@ Lazuli never redistributes Mojang game binaries. You must supply your own offici
 1. Build the Prism/MultiMC instance zip with the Java 8 installer:
 
    ```sh
-   java -jar lazuli-loader-installer-0.1.0.jar prism --out lazuli-loader-b1.7.3-prism-0.1.0.zip
+   java -jar lazuria-loader-installer-0.1.0.jar prism --out lazuria-loader-b1.7.3-prism-0.1.0.zip
    ```
 
 2. Open Prism Launcher (or MultiMC), choose **Add Instance -> Import**, and select
-   `lazuli-loader-b1.7.3-prism-0.1.0.zip`.
+   `lazuria-loader-b1.7.3-prism-0.1.0.zip`.
 3. Sign in with your Mojang/Microsoft account so Prism downloads official Minecraft `b1.7.3` and
    pinned Ornithe Calamus gen2 / Fabric Loader `0.19.3` / ASM `9.10.1` libraries.
 4. Launch the instance. Notices are included in `NOTICES` and `LICENSE`.
@@ -23,7 +23,7 @@ To join a host that runs several mod packs together (MangoPack's jar-mods, Stati
 host's game folder, without its world, as an instance:
 
 ```sh
-java -jar lazuli-loader-installer-0.1.0.jar prism --out friend.zip \
+java -jar lazuria-loader-installer-0.1.0.jar prism --out friend.zip \
   --pack <game folder> --libs <folder of extra JARs> --name "<instance name>"
 ```
 
@@ -46,10 +46,10 @@ own Minecraft 1.2.5 client JAR at `.minecraft/versions/1.2.5/1.2.5.jar` inside t
 2. Run the installer against your `.minecraft` directory:
 
    ```sh
-   java -jar lazuli-loader-installer-0.1.0.jar client --mc-dir ~/.minecraft
+   java -jar lazuria-loader-installer-0.1.0.jar client --mc-dir ~/.minecraft
    ```
 
-3. Select version `lazuli-loader-b1.7.3` in a launcher installation and start the game.
+3. Select version `lazuria-loader-b1.7.3` in a launcher installation and start the game.
 
 ## 3. Dedicated Server
 
@@ -59,8 +59,8 @@ own Minecraft 1.2.5 client JAR at `.minecraft/versions/1.2.5/1.2.5.jar` inside t
    libraries if not provided via `--deps-dir`):
 
    ```sh
-   java -jar lazuli-loader-installer-0.1.0.jar server \
-     --dir ./lazuli-b173-server \
+   java -jar lazuria-loader-installer-0.1.0.jar server \
+     --dir ./lazuria-b173-server \
      --server-jar /path/to/minecraft_server.jar \
      --fetch
    ```

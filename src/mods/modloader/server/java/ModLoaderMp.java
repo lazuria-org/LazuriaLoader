@@ -3,7 +3,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import lazuli.loader.adapter.modloader.server.Network;
+import lazuria.mods.modloader.server.Network;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.handler.CommandHandler;
 import net.minecraft.command.source.CommandSource;
@@ -17,10 +17,10 @@ import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
-/** ModLoaderMP's server API, reimplemented from its behaviour by the lazuli-loader. */
+/** ModLoaderMP's server API, reimplemented from its behaviour by the lazuria-loader. */
 public class ModLoaderMp {
     public static final String NAME = "ModLoaderMP";
-    public static final String VERSION = "Beta 1.6.6v4 (lazuli-loader)";
+    public static final String VERSION = "Beta 1.6.6v4 (lazuria-loader)";
     /** Iterated when an entity starts being tracked: registration order, every run. */
     private static final LinkedHashMap<Class<?>, Pair> TRACKERS = new LinkedHashMap<>();
     private static final Map<Class<?>, EntityTrackerEntry2> ENTRIES = new HashMap<>();
@@ -78,9 +78,9 @@ public class ModLoaderMp {
         InitModLoaderMp();
         if (packet.modId == NAME.hashCode()) {
             if (packet.packetType == 0) {
-                LazuliModCheck.response(packet, player);
+                LazuriaModCheck.response(packet, player);
             } else if (packet.packetType == 1) {
-                LazuliModCheck.sendKey(packet, player);
+                LazuriaModCheck.sendKey(packet, player);
             }
             return;
         }

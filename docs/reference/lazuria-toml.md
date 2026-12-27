@@ -98,7 +98,7 @@ its blocks from 256.
 | Set on | the host and each guest |
 
 A host with wide block ids turns away a guest without them, with `This host uses block ids above 255: join with
-the lazuli-loader and ids.extend=on`. Add `extend = true` under `[ids]` in the guest's `lazuria.toml`.
+the lazuria-loader and ids.extend=on`. Add `extend = true` under `[ids]` in the guest's `lazuria.toml`.
 
 ## `[ids]` `extend_storage`
 
@@ -117,5 +117,5 @@ pack never uses it. Leave it unset.
 
 ## `[host]` `join`
 
-Lets this game join a lazuli-loader host. Set `join = true` in each guest's `lazuria.toml`; a game without it is
+Lets this game join a lazuria-loader host. Set `join = true` in each guest's `lazuria.toml`; a game without it is
 turned away at login.

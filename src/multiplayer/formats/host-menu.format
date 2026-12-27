@@ -9,8 +9,8 @@ kind binary
 frame side-frame
 channel host.packet 209
 doc docs/HOST_CONTRACT.md#menus
-writer src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java menu
-reader src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java Menu
+writer src/multiplayer/java/lazuria/multiplayer/HostWire.java menu
+reader src/multiplayer/java/lazuria/multiplayer/HostWire.java Menu
 
 message 3 menu host-to-guest
   window i32

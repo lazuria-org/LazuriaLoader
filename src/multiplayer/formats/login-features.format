@@ -1,15 +1,15 @@
 # The login request's seed field (Packet1Login, long), which the original server ignores: a
-# lazuli-loader client writes "Lazuli" in its high 48 bits and one bit per feature it asks for.
+# lazuria-loader client writes "Lazuria" in its high 48 bits and one bit per feature it asks for.
 # A seed without the prefix asks for nothing.
 format login-features
 status stable
 versions 1
 kind bits
 doc docs/HOST_CONTRACT.md#login-negotiation
-writer src/launch/java/lazuli/loader/core/net/LoginFeatures.java request
-reader src/launch/java/lazuli/loader/core/net/LoginFeatures.java asked
+writer src/launch/java/lazuria/launch/LoginFeatures.java request
+reader src/launch/java/lazuria/launch/LoginFeatures.java asked
 
-bits 63..16 const 4C617A756C69
+bits 63..16 const 4C617A757269
 bit 0 wide-ids
 bit 1 host-sync
 bit 2 plan-query

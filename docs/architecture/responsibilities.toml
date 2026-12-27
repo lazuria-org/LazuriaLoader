@@ -1,4 +1,4 @@
-# Responsibility map of the Java lazuli-loader (loader/), enforced fail-closed by `cargo gate`
+# Responsibility map of the Java lazuria-loader (loader/), enforced fail-closed by `cargo gate`
 # (stage "java loader responsibilities"). The loader's counterpart of responsibilities.toml.
 #
 # Rules:
@@ -30,687 +30,688 @@ test_roots = [
 [owner.core]
 summary = "Loader core: SPI, launch, discovery, mappings, hook IDL and generated sites"
 files = [
-    "src/core/java/lazuli/loader/core/Classifier.java",
-    "src/core/java/lazuli/loader/core/CoreContext.java",
-    "src/core/java/lazuli/loader/core/GamePackages.java",
-    "src/core/java/lazuli/loader/core/Hooks.java",
-    "src/core/java/lazuli/loader/core/Host.java",
-    "src/core/java/lazuli/loader/core/LoaderCore.java",
-    "src/core/java/lazuli/loader/core/Registrar.java",
-    "src/core/java/lazuli/loader/core/RuntimeNames.java",
-    "src/core/java/lazuli/loader/core/SiteInjector.java",
-    "src/core/java/lazuli/loader/core/archive/Jars.java",
-    "src/core/java/lazuli/loader/core/config/ConfigKeys.java",
-    "src/core/java/lazuli/loader/core/config/ConfiguredEnvironment.java",
-    "src/core/java/lazuli/loader/core/config/ServerPropertiesFile.java",
-    "src/core/java/lazuli/loader/core/config/TomlFile.java",
-    "src/core/java/lazuli/loader/core/discovery/ArchiveFile.java",
-    "src/core/java/lazuli/loader/core/discovery/Discovery.java",
-    "src/core/java/lazuli/loader/core/events/Bus.java",
-    "src/core/java/lazuli/loader/core/events/FiredEvent.java",
-    "src/core/java/lazuli/loader/core/hooks/Patching.java",
-    "src/core/java/lazuli/loader/core/hooks/Reflect.java",
-    "src/core/java/lazuli/loader/core/hooks/SiteInfo.java",
-    "src/core/java/lazuli/loader/core/hooks/SiteSet.java",
-    "src/core/java/lazuli/loader/core/mapping/ArchiveRemap.java",
-    "src/core/java/lazuli/loader/core/mapping/ArrayCasts.java",
-    "src/core/java/lazuli/loader/core/mapping/DescriptorMapper.java",
-    "src/core/java/lazuli/loader/core/mapping/FinalFields.java",
-    "src/core/java/lazuli/loader/core/mapping/Hierarchy.java",
-    "src/core/java/lazuli/loader/core/mapping/MappingModel.java",
-    "src/core/java/lazuli/loader/core/mapping/Names.java",
-    "src/core/java/lazuli/loader/core/mapping/ReflectNames.java",
-    "src/core/java/lazuli/loader/core/mapping/ReflectRedirect.java",
-    "src/core/java/lazuli/loader/core/mapping/RemapTool.java",
-    "src/core/java/lazuli/loader/core/mapping/RuntimeMappings.java",
-    "src/core/java/lazuli/loader/core/mapping/ThreadTargets.java",
-    "src/core/java/lazuli/loader/core/mapping/TreeRemapper.java",
-    "src/core/java/lazuli/loader/core/mapping/Widen.java",
-    "src/core/java/lazuli/loader/core/pipeline/JarModSuper.java",
-    "src/core/java/lazuli/loader/core/pipeline/MixinAbstracts.java",
-    "src/core/java/lazuli/loader/core/pipeline/TransformTable.java",
-    "src/core/java/lazuli/loader/core/registry/BlockIds.java",
-    "src/core/java/lazuli/loader/core/registry/RegistryTable.java",
-    "src/core/java/lazuli/loader/core/report/Report.java",
-    "src/hooks/java/lazuli/loader/idl/HookGen.java",
-    "src/hooks/java/lazuli/loader/idl/HookParser.java",
-    "src/hooks/java/lazuli/loader/idl/HookSpec.java",
-    "src/hooks/java/lazuli/loader/idl/JavaBackend.java",
-    "src/hooks/java/lazuli/loader/idl/LazuliBackend.java",
-    "src/hooks/java/lazuli/loader/idl/PatchEmitter.java",
-    "src/hooks/java/lazuli/loader/idl/Resolver.java",
-    "src/hooks/java/lazuli/loader/idl/Sides.java",
-    "src/hooks/java/lazuli/loader/idl/Types.java",
-    "src/launch/java/lazuli/loader/launch/AgentSpecialMods.java",
-    "src/launch/java/lazuli/loader/launch/Launch.java",
-    "src/launch/java/lazuli/loader/launch/NameMode.java",
-    "src/launch/java/lazuli/loader/launch/PreDiscovery.java",
-    "src/launch/java/lazuli/loader/launch/Resolve.java",
-    "src/launch/java/lazuli/loader/launch/ResolveAsk.java",
-    "src/launch/java/lazuli/loader/launch/ResolveChoices.java",
-    "src/launch/java/lazuli/loader/launch/ResolveClaims.java",
-    "src/launch/java/lazuli/loader/launch/ResolveCode.java",
-    "src/launch/java/lazuli/loader/launch/ResolveCollisions.java",
-    "src/launch/java/lazuli/loader/launch/ResolveDependents.java",
-    "src/launch/java/lazuli/loader/launch/ResolveExtenders.java",
-    "src/launch/java/lazuli/loader/launch/ResolveHeld.java",
-    "src/launch/java/lazuli/loader/launch/ResolveIds.java",
-    "src/launch/java/lazuli/loader/launch/ResolveJson.java",
-    "src/launch/java/lazuli/loader/launch/ResolveLastLaunch.java",
-    "src/launch/java/lazuli/loader/launch/ResolveLines.java",
-    "src/launch/java/lazuli/loader/launch/ResolveModFiles.java",
-    "src/launch/java/lazuli/loader/launch/ResolveMods.java",
-    "src/launch/java/lazuli/loader/launch/ResolveNames.java",
-    "src/launch/java/lazuli/loader/launch/ResolveOwners.java",
-    "src/launch/java/lazuli/loader/launch/ResolvePrefs.java",
-    "src/launch/java/lazuli/loader/launch/ResolveRecipes.java",
-    "src/launch/java/lazuli/loader/launch/ResolveRefs.java",
-    "src/launch/java/lazuli/loader/launch/ResolveReserved.java",
-    "src/launch/java/lazuli/loader/launch/ResolveSameId.java",
-    "src/launch/java/lazuli/loader/launch/ResolveSettle.java",
-    "src/launch/java/lazuli/loader/launch/ResolveFolders.java",
-    "src/launch/java/lazuli/loader/launch/ResolveSpelled.java",
-    "src/launch/java/lazuli/loader/launch/ResolveWorlds.java",
-    "src/api/java/lazuli/loader/spi/Adapter.java",
-    "src/api/java/lazuli/loader/spi/AdapterContext.java",
-    "src/api/java/lazuli/loader/spi/Archive.java",
-    "src/api/java/lazuli/loader/spi/Claim.java",
-    "src/api/java/lazuli/loader/spi/ClassPath.java",
-    "src/api/java/lazuli/loader/spi/ClassTransform.java",
-    "src/api/java/lazuli/loader/spi/Diagnostics.java",
-    "src/api/java/lazuli/loader/spi/Environment.java",
-    "src/api/java/lazuli/loader/spi/Event.java",
-    "src/api/java/lazuli/loader/spi/EventBus.java",
-    "src/api/java/lazuli/loader/spi/Lifecycle.java",
-    "src/api/java/lazuli/loader/spi/LoaderException.java",
-    "src/api/java/lazuli/loader/spi/Mappings.java",
-    "src/api/java/lazuli/loader/spi/Registries.java",
-    "src/api/java/lazuli/loader/spi/RemapHook.java",
-    "src/api/java/lazuli/loader/spi/Severity.java",
-    "src/api/java/lazuli/loader/spi/Side.java",
-    "src/api/java/lazuli/loader/spi/Transforms.java",
+    "src/core/java/lazuria/core/Classifier.java",
+    "src/core/java/lazuria/core/CoreContext.java",
+    "src/core/java/lazuria/core/GamePackages.java",
+    "src/core/java/lazuria/core/Hooks.java",
+    "src/core/java/lazuria/core/Host.java",
+    "src/core/java/lazuria/core/LoaderCore.java",
+    "src/core/java/lazuria/core/Registrar.java",
+    "src/core/java/lazuria/core/RuntimeNames.java",
+    "src/core/java/lazuria/core/SiteInjector.java",
+    "src/core/java/lazuria/core/archive/Jars.java",
+    "src/core/java/lazuria/core/config/ConfigKeys.java",
+    "src/core/java/lazuria/core/config/ConfiguredEnvironment.java",
+    "src/core/java/lazuria/core/config/ServerPropertiesFile.java",
+    "src/core/java/lazuria/core/config/TomlFile.java",
+    "src/core/java/lazuria/core/discovery/ArchiveFile.java",
+    "src/core/java/lazuria/core/discovery/Discovery.java",
+    "src/core/java/lazuria/core/events/Bus.java",
+    "src/core/java/lazuria/core/events/FiredEvent.java",
+    "src/core/java/lazuria/core/hooks/Patching.java",
+    "src/core/java/lazuria/core/hooks/Reflect.java",
+    "src/core/java/lazuria/core/hooks/SiteInfo.java",
+    "src/core/java/lazuria/core/hooks/SiteSet.java",
+    "src/core/java/lazuria/core/mapping/ArchiveRemap.java",
+    "src/core/java/lazuria/core/mapping/ArrayCasts.java",
+    "src/core/java/lazuria/core/mapping/DescriptorMapper.java",
+    "src/core/java/lazuria/core/mapping/FinalFields.java",
+    "src/core/java/lazuria/core/mapping/Hierarchy.java",
+    "src/core/java/lazuria/core/mapping/MappingModel.java",
+    "src/core/java/lazuria/core/mapping/Names.java",
+    "src/core/java/lazuria/core/mapping/ReflectNames.java",
+    "src/core/java/lazuria/core/mapping/ReflectRedirect.java",
+    "src/core/java/lazuria/core/mapping/RemapTool.java",
+    "src/core/java/lazuria/core/mapping/RuntimeMappings.java",
+    "src/core/java/lazuria/core/mapping/ThreadTargets.java",
+    "src/core/java/lazuria/core/mapping/TreeRemapper.java",
+    "src/core/java/lazuria/core/mapping/Widen.java",
+    "src/core/java/lazuria/core/pipeline/JarModSuper.java",
+    "src/core/java/lazuria/core/pipeline/MixinAbstracts.java",
+    "src/core/java/lazuria/core/pipeline/TransformTable.java",
+    "src/core/java/lazuria/core/registry/BlockIds.java",
+    "src/core/java/lazuria/core/registry/RegistryTable.java",
+    "src/core/java/lazuria/core/report/Report.java",
+    "src/hooks/java/lazuria/hooks/gen/HookGen.java",
+    "src/hooks/java/lazuria/hooks/gen/HookParser.java",
+    "src/hooks/java/lazuria/hooks/gen/HookSpec.java",
+    "src/hooks/java/lazuria/hooks/gen/JavaBackend.java",
+    "src/hooks/java/lazuria/hooks/gen/LazuriaBackend.java",
+    "src/hooks/java/lazuria/hooks/gen/PatchEmitter.java",
+    "src/hooks/java/lazuria/hooks/gen/Resolver.java",
+    "src/hooks/java/lazuria/hooks/gen/Sides.java",
+    "src/hooks/java/lazuria/hooks/gen/Types.java",
+    "src/launch/java/lazuria/launch/AgentSpecialMods.java",
+    "src/launch/java/lazuria/launch/Launch.java",
+    "src/launch/java/lazuria/launch/NameMode.java",
+    "src/launch/java/lazuria/launch/OldNames.java",
+    "src/launch/java/lazuria/launch/PreDiscovery.java",
+    "src/launch/java/lazuria/launch/Resolve.java",
+    "src/launch/java/lazuria/launch/ResolveAsk.java",
+    "src/launch/java/lazuria/launch/ResolveChoices.java",
+    "src/launch/java/lazuria/launch/ResolveClaims.java",
+    "src/launch/java/lazuria/launch/ResolveCode.java",
+    "src/launch/java/lazuria/launch/ResolveCollisions.java",
+    "src/launch/java/lazuria/launch/ResolveDependents.java",
+    "src/launch/java/lazuria/launch/ResolveExtenders.java",
+    "src/launch/java/lazuria/launch/ResolveHeld.java",
+    "src/launch/java/lazuria/launch/ResolveIds.java",
+    "src/launch/java/lazuria/launch/ResolveJson.java",
+    "src/launch/java/lazuria/launch/ResolveLastLaunch.java",
+    "src/launch/java/lazuria/launch/ResolveLines.java",
+    "src/launch/java/lazuria/launch/ResolveModFiles.java",
+    "src/launch/java/lazuria/launch/ResolveMods.java",
+    "src/launch/java/lazuria/launch/ResolveNames.java",
+    "src/launch/java/lazuria/launch/ResolveOwners.java",
+    "src/launch/java/lazuria/launch/ResolvePrefs.java",
+    "src/launch/java/lazuria/launch/ResolveRecipes.java",
+    "src/launch/java/lazuria/launch/ResolveRefs.java",
+    "src/launch/java/lazuria/launch/ResolveReserved.java",
+    "src/launch/java/lazuria/launch/ResolveSameId.java",
+    "src/launch/java/lazuria/launch/ResolveSettle.java",
+    "src/launch/java/lazuria/launch/ResolveFolders.java",
+    "src/launch/java/lazuria/launch/ResolveSpelled.java",
+    "src/launch/java/lazuria/launch/ResolveWorlds.java",
+    "src/api/java/lazuria/api/Adapter.java",
+    "src/api/java/lazuria/api/AdapterContext.java",
+    "src/api/java/lazuria/api/Archive.java",
+    "src/api/java/lazuria/api/Claim.java",
+    "src/api/java/lazuria/api/ClassPath.java",
+    "src/api/java/lazuria/api/ClassTransform.java",
+    "src/api/java/lazuria/api/Diagnostics.java",
+    "src/api/java/lazuria/api/Environment.java",
+    "src/api/java/lazuria/api/Event.java",
+    "src/api/java/lazuria/api/EventBus.java",
+    "src/api/java/lazuria/api/Lifecycle.java",
+    "src/api/java/lazuria/api/LoaderException.java",
+    "src/api/java/lazuria/api/Mappings.java",
+    "src/api/java/lazuria/api/Registries.java",
+    "src/api/java/lazuria/api/RemapHook.java",
+    "src/api/java/lazuria/api/Severity.java",
+    "src/api/java/lazuria/api/Side.java",
+    "src/api/java/lazuria/api/Transforms.java",
 ]
 
 [owner.wire]
 summary = "The loader's side-channel bytes: login features, the side frame, the host's messages"
 files = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/SyncPacket.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/FieldValues.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java",
-    "src/core/java/lazuli/loader/core/net/SideFrame.java",
-    "src/launch/java/lazuli/loader/core/net/LoginFeatures.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/SyncPacket.java",
+    "src/multiplayer/java/lazuria/multiplayer/FieldValues.java",
+    "src/multiplayer/java/lazuria/multiplayer/HostWire.java",
+    "src/core/java/lazuria/core/net/SideFrame.java",
+    "src/launch/java/lazuria/launch/LoginFeatures.java",
 ]
 
 [owner.ornithe]
 summary = "The Ornithe/Fabric bridge that boots the loader inside the game"
 files = [
-    "src/fabric/java/lazuli/loader/host/ornithe/AchievementsOwner.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/BridgePlugin.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/ClassicContainer.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/FabricStart.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/ForeignEntrypoints.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/JarModInjections.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/MixinNodes.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/MixinStateFirst.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/NodeCopy.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/OrnitheEnvironment.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/OrnitheHost.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/OverwriteOwners.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/PacketSides.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/PipelineExtension.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/RedirectOwners.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/ReplaceFirst.java",
-    "src/fabric/java/lazuli/loader/host/ornithe/ReplacedClassInfo.java",
-    "src/fabric/tools/lazuli/loader/host/ornithe/tools/MixinTargets.java",
+    "src/fabric/java/lazuria/fabric/AchievementsOwner.java",
+    "src/fabric/java/lazuria/fabric/BridgePlugin.java",
+    "src/fabric/java/lazuria/fabric/ClassicContainer.java",
+    "src/fabric/java/lazuria/fabric/FabricStart.java",
+    "src/fabric/java/lazuria/fabric/ForeignEntrypoints.java",
+    "src/fabric/java/lazuria/fabric/JarModInjections.java",
+    "src/fabric/java/lazuria/fabric/MixinNodes.java",
+    "src/fabric/java/lazuria/fabric/MixinStateFirst.java",
+    "src/fabric/java/lazuria/fabric/NodeCopy.java",
+    "src/fabric/java/lazuria/fabric/OrnitheEnvironment.java",
+    "src/fabric/java/lazuria/fabric/OrnitheHost.java",
+    "src/fabric/java/lazuria/fabric/OverwriteOwners.java",
+    "src/fabric/java/lazuria/fabric/PacketSides.java",
+    "src/fabric/java/lazuria/fabric/PipelineExtension.java",
+    "src/fabric/java/lazuria/fabric/RedirectOwners.java",
+    "src/fabric/java/lazuria/fabric/ReplaceFirst.java",
+    "src/fabric/java/lazuria/fabric/ReplacedClassInfo.java",
+    "src/fabric/tools/lazuria/fabric/tools/MixinTargets.java",
 ]
 
 [owner.installer]
 summary = "Installers and packagers"
 files = [
-    "src/tools/installer/java/lazuli/loader/installer/ArchiveWriter.java",
-    "src/tools/installer/java/lazuli/loader/installer/DepsManifest.java",
-    "src/tools/installer/java/lazuli/loader/installer/InstallerBuilder.java",
-    "src/tools/installer/java/lazuli/loader/installer/InstallerCli.java",
-    "src/tools/installer/java/lazuli/loader/installer/PackInstance.java",
-    "src/tools/installer/java/lazuli/loader/installer/PrismPackager.java",
-    "src/tools/installer/java/lazuli/loader/installer/ServerInstaller.java",
-    "src/tools/installer/java/lazuli/loader/installer/VanillaClientInstaller.java",
+    "src/tools/installer/java/lazuria/tools/installer/ArchiveWriter.java",
+    "src/tools/installer/java/lazuria/tools/installer/DepsManifest.java",
+    "src/tools/installer/java/lazuria/tools/installer/InstallerBuilder.java",
+    "src/tools/installer/java/lazuria/tools/installer/InstallerCli.java",
+    "src/tools/installer/java/lazuria/tools/installer/PackInstance.java",
+    "src/tools/installer/java/lazuria/tools/installer/PrismPackager.java",
+    "src/tools/installer/java/lazuria/tools/installer/ServerInstaller.java",
+    "src/tools/installer/java/lazuria/tools/installer/VanillaClientInstaller.java",
 ]
 
 [owner.jarmod]
 summary = "Jar-mod and jar-mod agent adapters"
 files = [
-    "src/mods/jarmod/java/lazuli/loader/adapter/jarmod/BlockedMods.java",
-    "src/mods/jarmod/java/lazuli/loader/adapter/jarmod/ClassPrecedence.java",
-    "src/mods/jarmod/java/lazuli/loader/adapter/jarmod/JarModAdapter.java",
-    "src/mods/jarmod/java/lazuli/loader/adapter/jarmod/JarModResources.java",
-    "src/mods/jarmod/java/lazuli/loader/adapter/jarmod/JarModSource.java",
-    "src/mods/jarmodagent/java/lazuli/loader/adapter/jarmodagent/AgentLibrary.java",
-    "src/mods/jarmodagent/java/lazuli/loader/adapter/jarmodagent/JarModAgentAdapter.java",
-    "src/mods/jarmodagent/java/lazuli/loader/adapter/jarmodagent/Refmap.java",
-    "src/mods/jarmodagent/java/lazuli/loader/adapter/jarmodagent/SpecialArchives.java",
-    "src/mods/jarmodagent/java/lazuli/loader/adapter/jarmodagent/Translation.java",
+    "src/mods/jarmod/java/lazuria/mods/jarmod/BlockedMods.java",
+    "src/mods/jarmod/java/lazuria/mods/jarmod/ClassPrecedence.java",
+    "src/mods/jarmod/java/lazuria/mods/jarmod/JarModAdapter.java",
+    "src/mods/jarmod/java/lazuria/mods/jarmod/JarModResources.java",
+    "src/mods/jarmod/java/lazuria/mods/jarmod/JarModSource.java",
+    "src/mods/jarmodagent/java/lazuria/mods/jarmodagent/AgentLibrary.java",
+    "src/mods/jarmodagent/java/lazuria/mods/jarmodagent/JarModAgentAdapter.java",
+    "src/mods/jarmodagent/java/lazuria/mods/jarmodagent/Refmap.java",
+    "src/mods/jarmodagent/java/lazuria/mods/jarmodagent/SpecialArchives.java",
+    "src/mods/jarmodagent/java/lazuria/mods/jarmodagent/Translation.java",
 ]
 
 [owner.stationapi]
 summary = "The StationAPI bridge: Babric-named Fabric mods remapped for the Ornithe host, and their adapter"
 files = [
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/ArchiveRemapper.java",
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/BridgeException.java",
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/BridgeMappings.java",
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/BridgeStep.java",
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/ClassFileRemapper.java",
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/ClassLayout.java",
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/ConstantPool.java",
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/ModsBridge.java",
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/NameRemapper.java",
-    "src/mods/stationapi/launch/lazuli/loader/adapter/stationapi/bridge/TinyFile.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/StationApiAdapter.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/AchievementPages.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/Alignment.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ChunkReads.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ChunkWrites.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassShape.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicAir.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicBlockItems.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicDepth.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicCells.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicSmelting.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicSprites.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/CoveredButtons.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/CreativeInventory.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/MissingSounds.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/DimensionChoice.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/SheetSites.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/SheetQuad.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/SheetPlaces.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/OwnSheets.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/OwnImages.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ForgeMining.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ForgeTessellator.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/FurnaceCounts.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/GameCalls.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/GuestChunks.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/GuestStates.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicAnimals.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/GuestWorlds.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/IntLocals.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/JarModCompat.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/LaunchFindings.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/LocalLayout.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/Members.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ModLoaderTiming.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipeConflicts.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipeGrids.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipeList.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipeOwners.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipePlan.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipeReaders.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipeSites.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipeView.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ResourceNames.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/SmeltingExamples.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/SmeltingPlan.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/SmeltingTable.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StartEnd.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StaticAccessors.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StationBlocks.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StationIds.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StationReserved.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StationSync.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/Webs.java",
-    "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/WidthSites.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/ArchiveRemapper.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/BridgeException.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/BridgeMappings.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/BridgeStep.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/ClassFileRemapper.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/ClassLayout.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/ConstantPool.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/ModsBridge.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/NameRemapper.java",
+    "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/TinyFile.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/StationApiAdapter.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/AchievementPages.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/Alignment.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ChunkReads.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ChunkWrites.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassShape.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicAir.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicBlockItems.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicDepth.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicCells.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicEntries.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicSmelting.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicSprites.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicTextures.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/AtlasRenderers.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CoveredButtons.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CreativeInventory.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/MissingSounds.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/DimensionChoice.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/DimensionOwners.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SheetSites.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SheetQuad.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SheetPlaces.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/OwnSheets.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/OwnImages.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ForgeMining.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ForgeTessellator.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/FurnaceCounts.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GameCalls.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestChunks.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestStates.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicAnimals.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestWorlds.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/IntLocals.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/JarModCompat.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/LaunchFindings.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/LocalLayout.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/Members.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderEarly.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderTiming.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeConflicts.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeGrids.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeList.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeOwners.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipePlan.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeReaders.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeSites.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeView.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ResourceNames.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SmeltingExamples.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SmeltingPlan.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SmeltingTable.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StartEnd.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StaticAccessors.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationBlocks.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationIds.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationReserved.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationSync.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/Webs.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/WidthSites.java",
 ]
 
 [owner.modloader]
 summary = "ModLoader and ModLoaderMP adapters (client and server)"
 files = [
-    "src/mods/modloader/client/java/lazuli/loader/adapter/modloader/client/ClientAdapter.java",
-    "src/mods/modloader/common/java/lazuli/loader/adapter/modloader/ModArchives.java",
+    "src/mods/modloader/client/java/lazuria/mods/modloader/client/ClientAdapter.java",
+    "src/mods/modloader/common/java/lazuria/mods/modloader/ModArchives.java",
     "src/mods/modloader/server/java/BaseMod.java",
     "src/mods/modloader/server/java/BaseModMp.java",
     "src/mods/modloader/server/java/EntityTrackerEntry2.java",
     "src/mods/modloader/server/java/ISpawnable.java",
-    "src/mods/modloader/server/java/LazuliModCheck.java",
-    "src/mods/modloader/server/java/LazuliModLoaderHooks.java",
+    "src/mods/modloader/server/java/LazuriaModCheck.java",
+    "src/mods/modloader/server/java/LazuriaModLoaderHooks.java",
     "src/mods/modloader/server/java/MLProp.java",
     "src/mods/modloader/server/java/ModLoader.java",
     "src/mods/modloader/server/java/ModLoaderMp.java",
     "src/mods/modloader/server/java/Packet230ModLoader.java",
     "src/mods/modloader/server/java/Pair.java",
-    "src/mods/modloader/server/java/lazuli/loader/adapter/modloader/server/Content.java",
-    "src/mods/modloader/server/java/lazuli/loader/adapter/modloader/server/Network.java",
-    "src/mods/modloader/server/java/lazuli/loader/adapter/modloader/server/Players.java",
-    "src/mods/modloader/server/java/lazuli/loader/adapter/modloader/server/PrivateFields.java",
-    "src/mods/modloader/server/java/lazuli/loader/adapter/modloader/server/Props.java",
-    "src/mods/modloader/server/java/lazuli/loader/adapter/modloader/server/ServerAdapter.java",
-    "src/mods/modloader/server/java/lazuli/loader/adapter/modloader/server/SiteHandler.java",
-    "src/mods/modloader/server/java/lazuli/loader/adapter/modloader/server/Spawns.java",
-    "src/mods/modloader/server/java/lazuli/loader/adapter/modloader/server/Stats.java",
+    "src/mods/modloader/server/java/lazuria/mods/modloader/server/Content.java",
+    "src/mods/modloader/server/java/lazuria/mods/modloader/server/Network.java",
+    "src/mods/modloader/server/java/lazuria/mods/modloader/server/Players.java",
+    "src/mods/modloader/server/java/lazuria/mods/modloader/server/PrivateFields.java",
+    "src/mods/modloader/server/java/lazuria/mods/modloader/server/Props.java",
+    "src/mods/modloader/server/java/lazuria/mods/modloader/server/ServerAdapter.java",
+    "src/mods/modloader/server/java/lazuria/mods/modloader/server/SiteHandler.java",
+    "src/mods/modloader/server/java/lazuria/mods/modloader/server/Spawns.java",
+    "src/mods/modloader/server/java/lazuria/mods/modloader/server/Stats.java",
 ]
 
 [owner.bridge125]
 summary = "The 1.2.5 bridge: 1.2.5 ModLoader and Forge mods translated onto Beta 1.7.3 and its relocated 1.2.5 API"
 files = [
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/BaseMod.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/Callbacks.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/Channels.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/FixedIds.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/Ids.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/Keys.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/MLProp.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/ModLoader.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/ModOrder.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/OwnFolders.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/VanillaAi.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/PrivateReach.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Bundled125.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/ModProps.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/ModTextureStatic.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/Mods.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/SidedProxy.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/TileUpdates.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ArmorTiers.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Armors.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Arrows.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Biomes.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/BlockEntities.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Blocks.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CartEvents.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CartForces.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CartItems.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CartSpeeds.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Carts.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/CodeSources.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Creative.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Displaced.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Drops.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/DungeonLoot.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/EnchantEffects.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Enchants.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/EntityData.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/EntityModels.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Experience.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Fires.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ForgeEvents.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ForgeMethods.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Grass.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Guis.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Harvest.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Inventories.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ItemModels.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ItemProbes.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ItemStacks.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Items.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Layers.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Lights.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Materials.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Maths.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Menus.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/MobAi.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/MobEffects.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/MobTargets.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Mobs.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/ModelPiece.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Models.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Mounts.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Nbts.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Overrides.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Packets.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Passes.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Paths.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Pieces.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Players.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Rails.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/RandomTicks.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/RenderContexts.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/RenderFields.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Screens.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Shears.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Skies.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Smelting.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/SoundPools.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Subtypes.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Tesselators.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Textures.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Tooltips.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Vanilla.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Views.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Worlds.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/client/FMLClientHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/client/FMLTextureFX.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/FMLCommonHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/ITickHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/IWorldGenerator.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/Loader.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/ModContainer.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/ModMetadata.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/PrivateFields.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/TickType.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/modloader/BaseMod.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/modloader/ModLoaderModContainer.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/fml/common/registry/FMLRegistry.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/AchievementPage.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ArmorProperties.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Configuration.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/DimensionManager.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Enums.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ForgeHooks.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ForgeHooksClient.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IArmorTextureProvider.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IArrowLooseHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IBonemealHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IBucketHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IChunkLoadHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IConnectRedstone.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IConnectionHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ICraftingHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IDestroyToolHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IEntityInteractHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IFuelHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IGuiHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IHighlightHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IHoeHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IItemRenderer.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IMinecartCollisionHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IMinecartHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IMultipassRender.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IOreHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IPacketHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IPickupHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IRenderContextHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISaveEventHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IShearable.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISidedInventory.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISleepHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISoundHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISpawnHandler.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISpecialArmor.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ISpecialResistance.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/ITextureProvider.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/IThrowableEntity.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/MessageManager.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/MinecraftForge.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/MinecraftForgeClient.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/NetworkMod.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Property.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/adaptors/SoundHandlerAdaptor.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/oredict/OreDictionary.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/oredict/ShapedOreRecipe.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/oredict/ShapelessOreRecipe.java",
-    "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/packets/ForgePacket.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Api125.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/BlockEntitySites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/BlockModels.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/BlockSearches.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/BonemealSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Bridge125Adapter.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/CallSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/CartMembers.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/CartMethods.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/CartSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/CatchGuards.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Climates125.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Content125.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Ctors.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/DamageOverrides.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/EnchantSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/EntitySites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Era125Members.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Era125Names.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/ExplosionSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/FireSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/FixedItemAsks.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Fml.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/ForgeHookNames.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/ForgeSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/FurnaceSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Game125.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/GameCall.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/GamePatches.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/HandlerSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/ItemModelSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/ItemProbeSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/LightSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/MenuSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/MobAiMembers.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/MobArmor.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/MobSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/ModTranslation.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/MountMembers.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/MountSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Namespace125.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Optional125.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/OverrideAdapters.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/PlacementSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/PlatformClasses.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/PlayerSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/RandomTickSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Reach125.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Redirects.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/ReferenceCheck.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/RenderSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/RuntimeMembers.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/SolidSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/StackTags.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Stops125.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/SubtypeOverrides.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/TextureSites.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/TextureUnits.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/ThaumcraftMembers.java",
-    "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/VanillaMembers.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125ItemTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125MobAiTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125MountTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125ShotTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125ThaumcraftTests.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/BaseMod.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/Callbacks.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/Channels.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/FixedIds.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/Ids.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/Keys.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/MLProp.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/ModLoader.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/ModOrder.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/OwnFolders.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/VanillaAi.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/PrivateReach.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Bundled125.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/ModProps.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/ModTextureStatic.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/Mods.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/SidedProxy.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/TileUpdates.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ArmorTiers.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Armors.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Arrows.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Biomes.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/BlockEntities.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Blocks.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/CartEvents.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/CartForces.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/CartItems.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/CartSpeeds.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Carts.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/CodeSources.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Creative.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Displaced.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Drops.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/DungeonLoot.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/EnchantEffects.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Enchants.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/EntityData.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/EntityModels.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Experience.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Fires.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ForgeEvents.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ForgeMethods.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Grass.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Guis.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Harvest.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Inventories.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ItemModels.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ItemProbes.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ItemStacks.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Items.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Layers.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Lights.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Materials.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Maths.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Menus.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/MobAi.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/MobEffects.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/MobTargets.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Mobs.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ModelPiece.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Models.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Mounts.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Nbts.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Overrides.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Packets.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Passes.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Paths.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Pieces.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Players.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Rails.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/RandomTicks.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/RenderContexts.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/RenderFields.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Screens.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Shears.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Skies.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Smelting.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/SoundPools.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Subtypes.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Tesselators.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Textures.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Tooltips.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Vanilla.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Views.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Worlds.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/client/FMLClientHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/client/FMLTextureFX.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/FMLCommonHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/ITickHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/IWorldGenerator.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/Loader.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/ModContainer.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/ModMetadata.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/PrivateFields.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/TickType.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/modloader/BaseMod.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/modloader/ModLoaderModContainer.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/fml/common/registry/FMLRegistry.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/AchievementPage.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ArmorProperties.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/Configuration.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/DimensionManager.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/Enums.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ForgeHooks.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ForgeHooksClient.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IArmorTextureProvider.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IArrowLooseHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IBonemealHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IBucketHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IChunkLoadHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IConnectRedstone.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IConnectionHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ICraftingHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IDestroyToolHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IEntityInteractHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IFuelHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IGuiHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IHighlightHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IHoeHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IItemRenderer.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IMinecartCollisionHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IMinecartHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IMultipassRender.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IOreHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IPacketHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IPickupHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IRenderContextHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ISaveEventHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IShearable.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ISidedInventory.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ISleepHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ISoundHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ISpawnHandler.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ISpecialArmor.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ISpecialResistance.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/ITextureProvider.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/IThrowableEntity.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/MessageManager.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/MinecraftForge.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/MinecraftForgeClient.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/NetworkMod.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/Property.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/adaptors/SoundHandlerAdaptor.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/oredict/OreDictionary.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/oredict/ShapedOreRecipe.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/oredict/ShapelessOreRecipe.java",
+    "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/packets/ForgePacket.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Api125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/BlockEntitySites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/BlockModels.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/BlockSearches.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/BonemealSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Bridge125Adapter.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/CallSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/CartMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/CartMethods.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/CartSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/CatchGuards.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Climates125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Content125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Ctors.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/DamageOverrides.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/EnchantSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/EntitySites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Era125Members.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Era125Names.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/ExplosionSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/FireSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/FixedItemAsks.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Fml.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/ForgeHookNames.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/ForgeSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/FurnaceSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Game125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/GameCall.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/GamePatches.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/HandlerSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/ItemModelSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/ItemProbeSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/LightSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/MenuSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/MobAiMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/MobArmor.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/MobSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/ModTranslation.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/MountMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/MountSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Namespace125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Optional125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/OverrideAdapters.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/PlacementSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/PlatformClasses.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/PlayerSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/RandomTickSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Reach125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Redirects.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/ReferenceCheck.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/RenderSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/RuntimeMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/SolidSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/StackTags.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/Stops125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/SubtypeOverrides.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/TextureSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/TextureUnits.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/ThaumcraftMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/VanillaMembers.java",
+    "tests/unit/lazuria/mods/bridge125/Era125ItemTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125MobAiTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125MountTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125ShotTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125ThaumcraftTests.java",
 ]
 
 [owner.wideids]
 summary = "Wide block ids: storage, transforms and the wide-id channel"
 files = [
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/ForeignHigh.java",
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideChunk.java",
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideIdsAdapter.java",
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideRegions.java",
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideStorage.java",
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideTransforms.java",
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideWire.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/ForeignHigh.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideChunk.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideIdsAdapter.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideRegions.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideStorage.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideTransforms.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideWire.java",
 ]
 
 [owner.host]
 summary = "The host: serves a single-player world to guests (LAN and dedicated)"
 files = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/AccessCommands.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/AccessLists.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/BlockContact.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/BlockEntityFields.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ChangedBlocks.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ChatCommands.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/BlockStates.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ChunkData.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ChunkResidency.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ChunkUnloader.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ChunkView.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/CommandSource.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Conservation.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ConsoleCommands.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/DedicatedHost.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Descriptions.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/DimensionTravel.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/EntityViews.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestActions.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestBody.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestHandler.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestInput.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMaps.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ForgeMenus.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMenus.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMotion.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestReplay.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestTextures.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Host.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostBridge.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostCommands.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostConsole.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostExplosions.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostNet.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostSettings.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostSounds.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostStats.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Logins.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/MessageRoute.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/MenuData.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ModState.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/NearestPlayer.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/OnlineMode.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Payloads.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/PlainFields.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/PlayerDirectory.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/PlayerFiles.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Proof.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ProofScript.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Rcon.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Realms.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Registry.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ReplayMask.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ServerLog.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/SideSplit.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ClientHalves.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Signs.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/SpawnPackets.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Stacks.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/TickThread.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/TrackedEntity.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Use.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Weather.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/WireStacks.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/WorldChanges.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/CallSplit.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/EdgeTicks.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/RandomTickEdge.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/ChatCommandScan.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/ChunkPacing.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/ClickRange.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/CommandRoutes.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/ConsoleTerminal.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/DeathFaults.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/HeldSocket.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/HookSurvey.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/HostAdapter.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/HostHooks.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/LineEditor.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/ListSnapshot.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/LoginWait.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/LoginWorld.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/ModFaults.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/ModLocalPlayer.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/ModMessages.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/ModPlayerY.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/MoveChecks.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/MovedFields.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/NameCheck.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/NetworkWorldTest.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/OwnLoads.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/Placement.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/PlayerHealth.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/PlayerOwnFiles.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/PlayerTicks.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/QuitLine.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/RenderProbe.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/SendQueues.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/SpawnProtection.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/TimeSync.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/UnchangedSave.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/WorldDraw.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/AccessCommands.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/AccessLists.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/BlockContact.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/BlockEntityFields.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ChangedBlocks.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ChatCommands.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/BlockStates.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ChunkData.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ChunkResidency.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ChunkUnloader.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ChunkView.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/CommandSource.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Conservation.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ConsoleCommands.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Descriptions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/DimensionTravel.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestHandler.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestInput.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestMaps.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ForgeMenus.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestTextures.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Host.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostCommands.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostConsole.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostExplosions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostNet.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostSettings.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostSounds.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostStats.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Logins.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/MessageRoute.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/MenuData.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ModState.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/NearestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/OnlineMode.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Payloads.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/PlainFields.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/PlayerDirectory.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/PlayerFiles.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Proof.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ProofScript.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Rcon.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Realms.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Registry.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ReplayMask.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ServerLog.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/SideSplit.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ClientHalves.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Signs.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/SpawnPackets.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Stacks.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/TickThread.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/TrackedEntity.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Use.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Weather.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/WireStacks.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java",
+    "src/multiplayer/java/lazuria/multiplayer/CallSplit.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/EdgeTicks.java",
+    "src/multiplayer/java/lazuria/multiplayer/RandomTickEdge.java",
+    "src/multiplayer/java/lazuria/multiplayer/ChatCommandScan.java",
+    "src/multiplayer/java/lazuria/multiplayer/ChunkPacing.java",
+    "src/multiplayer/java/lazuria/multiplayer/ClickRange.java",
+    "src/multiplayer/java/lazuria/multiplayer/CommandRoutes.java",
+    "src/multiplayer/java/lazuria/multiplayer/ConsoleTerminal.java",
+    "src/multiplayer/java/lazuria/multiplayer/DeathFaults.java",
+    "src/multiplayer/java/lazuria/multiplayer/HeldSocket.java",
+    "src/multiplayer/java/lazuria/multiplayer/HookSurvey.java",
+    "src/multiplayer/java/lazuria/multiplayer/HostAdapter.java",
+    "src/multiplayer/java/lazuria/multiplayer/HostHooks.java",
+    "src/multiplayer/java/lazuria/multiplayer/LineEditor.java",
+    "src/multiplayer/java/lazuria/multiplayer/ListSnapshot.java",
+    "src/multiplayer/java/lazuria/multiplayer/LoginWait.java",
+    "src/multiplayer/java/lazuria/multiplayer/LoginWorld.java",
+    "src/multiplayer/java/lazuria/multiplayer/ModFaults.java",
+    "src/multiplayer/java/lazuria/multiplayer/ModLocalPlayer.java",
+    "src/multiplayer/java/lazuria/multiplayer/ModMessages.java",
+    "src/multiplayer/java/lazuria/multiplayer/ModPlayerY.java",
+    "src/multiplayer/java/lazuria/multiplayer/MoveChecks.java",
+    "src/multiplayer/java/lazuria/multiplayer/MovedFields.java",
+    "src/multiplayer/java/lazuria/multiplayer/NameCheck.java",
+    "src/multiplayer/java/lazuria/multiplayer/NetworkWorldTest.java",
+    "src/multiplayer/java/lazuria/multiplayer/OwnLoads.java",
+    "src/multiplayer/java/lazuria/multiplayer/Placement.java",
+    "src/multiplayer/java/lazuria/multiplayer/PlayerHealth.java",
+    "src/multiplayer/java/lazuria/multiplayer/PlayerOwnFiles.java",
+    "src/multiplayer/java/lazuria/multiplayer/PlayerTicks.java",
+    "src/multiplayer/java/lazuria/multiplayer/QuitLine.java",
+    "src/multiplayer/java/lazuria/multiplayer/RenderProbe.java",
+    "src/multiplayer/java/lazuria/multiplayer/SendQueues.java",
+    "src/multiplayer/java/lazuria/multiplayer/SpawnProtection.java",
+    "src/multiplayer/java/lazuria/multiplayer/TimeSync.java",
+    "src/multiplayer/java/lazuria/multiplayer/UnchangedSave.java",
+    "src/multiplayer/java/lazuria/multiplayer/WorldDraw.java",
 ]
 
 [owner.guest]
 summary = "A joined client's side of a host: applies the host's sync and keeps the world the host's"
 files = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/EarlyStacks.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestDeath.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestSync.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestWorld.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostPlans.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/LanDiscovery.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/RemotePlayer.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/KeptBlockEntity.java",
-    "src/multiplayer/java/lazuli/loader/adapter/host/OwnDeath.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/EarlyStacks.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestDeath.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestSync.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostPlans.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/LanDiscovery.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/RemotePlayer.java",
+    "src/multiplayer/java/lazuria/multiplayer/KeptBlockEntity.java",
+    "src/multiplayer/java/lazuria/multiplayer/OwnDeath.java",
 ]
 
 [owner.mod-patch]
 summary = "Per-mod patches that plug in through the host's public hooks"
 files = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HiddenStacks.java",
-    "src/mods/patches/common/java/lazuli/loader/modpatch/GuestTickPatch.java",
-    "src/mods/patches/hmi/java/lazuli/loader/modpatch/hmi/HmiSubtypesPatch.java",
-    "src/mods/patches/idresolver/java/lazuli/loader/modpatch/idresolver/IdResolverHostPatch.java",
-    "src/mods/patches/mangotweaks/java/lazuli/loader/modpatch/mangotweaks/MangoTweaksGridPatch.java",
-    "src/mods/patches/millenaire/java/lazuli/loader/modpatch/millenaire/MillenaireBlockCheckPatch.java",
-    "src/mods/patches/redpower/java/lazuli/loader/modpatch/redpower/RedPowerItemIdsPatch.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HiddenStacks.java",
+    "src/mods/patches/common/java/lazuria/mods/patches/GuestTickPatch.java",
+    "src/mods/patches/hmi/java/lazuria/mods/patches/hmi/HmiSubtypesPatch.java",
+    "src/mods/patches/idresolver/java/lazuria/mods/patches/idresolver/IdResolverHostPatch.java",
+    "src/mods/patches/mangotweaks/java/lazuria/mods/patches/mangotweaks/MangoTweaksGridPatch.java",
+    "src/mods/patches/millenaire/java/lazuria/mods/patches/millenaire/MillenaireBlockCheckPatch.java",
+    "src/mods/patches/redpower/java/lazuria/mods/patches/redpower/RedPowerItemIdsPatch.java",
 ]
 
 [owner.worldkit]
 summary = "The world-building tool (worldkit)"
 files = [
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Attribution.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/BlockEntityMetas.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Board.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Catalog.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/City.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Export.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Fixtures.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Frames.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Greens.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Ground.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Guard.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Ingredients.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Keep.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Landscape.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Lighting.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Lot.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Lots.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Museum.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Nightlight.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Pens.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Plan.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Recipes.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Refs.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Scenery.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Shots.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Showcase.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Site.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Stamp.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Survey.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/Watch.java",
-    "src/tools/worldkit/game/lazuli/loader/tool/worldkit/game/WorldKit.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/ClassOwners.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/Flattened.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/Json.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/LayoutCheck.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/Node.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/PlanText.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/Region.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/SceneText.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/Scenes.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/StandIns.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/Storage.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/WorldKitAdapter.java",
-    "src/tools/worldkit/java/lazuli/loader/tool/worldkit/WorldKitHooks.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Attribution.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/BlockEntityMetas.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Board.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Catalog.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/City.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Export.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Fixtures.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Frames.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Greens.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Ground.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Guard.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Ingredients.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Keep.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Landscape.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Lighting.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Lot.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Lots.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Museum.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Nightlight.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Pens.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Plan.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Recipes.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Refs.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Scenery.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Shots.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Showcase.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Site.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Stamp.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Survey.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/Watch.java",
+    "src/tools/worldkit/game/lazuria/tools/worldkit/game/WorldKit.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/ClassOwners.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/Flattened.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/Json.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/LayoutCheck.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/Node.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/PlanText.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/Region.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/SceneText.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/Scenes.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/StandIns.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/Storage.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/WorldKitAdapter.java",
+    "src/tools/worldkit/java/lazuria/tools/worldkit/WorldKitHooks.java",
 ]
 
 [owner.nullgl]
 summary = "The dedicated host's null-GL LWJGL: hand-written stand-ins and the generator that completes them"
 files = [
-    "src/tools/nullgl/java/lazuli/loader/tool/nullgl/NullGl.java",
+    "src/tools/nullgl/java/lazuria/tools/nullgl/NullGl.java",
     "src/tools/nullgl/stubs/org/lwjgl/input/Controllers.java",
     "src/tools/nullgl/stubs/org/lwjgl/input/Cursor.java",
     "src/tools/nullgl/stubs/org/lwjgl/input/Keyboard.java",
@@ -733,66 +734,66 @@ summary = "Loader tests"
 files = [
     "tests/accept/MixedHostAcceptance.java",
     "tests/accept/RenderedClient.java",
-    "tests/accept/rendered/lazuli/loader/accept/rendered/LwjglEyes.java",
-    "tests/accept/rendered/lazuli/loader/accept/rendered/Rendered.java",
-    "tests/accept/rendered/lazuli/loader/accept/rendered/eye/Eye.java",
-    "tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeGame.java",
-    "tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeInput.java",
-    "tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeNames.java",
-    "tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeScript.java",
-    "tests/accept/rendered/lazuli/loader/accept/rendered/eye/EyeWorld.java",
+    "tests/accept/rendered/lazuria/tests/accept/rendered/LwjglEyes.java",
+    "tests/accept/rendered/lazuria/tests/accept/rendered/Rendered.java",
+    "tests/accept/rendered/lazuria/tests/accept/rendered/eye/Eye.java",
+    "tests/accept/rendered/lazuria/tests/accept/rendered/eye/EyeGame.java",
+    "tests/accept/rendered/lazuria/tests/accept/rendered/eye/EyeInput.java",
+    "tests/accept/rendered/lazuria/tests/accept/rendered/eye/EyeNames.java",
+    "tests/accept/rendered/lazuria/tests/accept/rendered/eye/EyeScript.java",
+    "tests/accept/rendered/lazuria/tests/accept/rendered/eye/EyeWorld.java",
     "tests/accept/StationApiAudit.java",
     "tests/accept/StationHostAcceptance.java",
-    "tests/accept/audit/lazuli/loader/accept/audit/AuditGame.java",
-    "tests/accept/audit/lazuli/loader/accept/audit/AuditLog.java",
-    "tests/accept/audit/lazuli/loader/accept/audit/AuditRun.java",
-    "tests/accept/audit/lazuli/loader/accept/audit/Injections.java",
-    "tests/accept/audit/lazuli/loader/accept/audit/MixinPatch.java",
-    "tests/accept/fabric/lazuli/loader/accept/fabric/FabricFixture.java",
+    "tests/accept/audit/lazuria/tests/accept/audit/AuditGame.java",
+    "tests/accept/audit/lazuria/tests/accept/audit/AuditLog.java",
+    "tests/accept/audit/lazuria/tests/accept/audit/AuditRun.java",
+    "tests/accept/audit/lazuria/tests/accept/audit/Injections.java",
+    "tests/accept/audit/lazuria/tests/accept/audit/MixinPatch.java",
+    "tests/accept/fabric/lazuria/tests/accept/fabric/FabricFixture.java",
     "tests/accept/forge/LzCharger.java",
     "tests/accept/forge/LzChargerBlock.java",
     "tests/accept/forge/LzWrench.java",
     "tests/accept/forge/mod_LzForge.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/AcceptGuest.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/GuestBoot.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/PackPlay.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/scenario/Game.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/scenario/NamedEntities.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/scenario/NamedGame.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/scenario/NamedScreens.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/scenario/Nbt.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/scenario/Recorder.java",
-    "tests/accept/guest/lazuli/loader/accept/guest/scenario/Scenario.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/AcceptGuest.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/GuestBoot.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/PackPlay.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/scenario/Game.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/scenario/NamedEntities.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/scenario/NamedGame.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/scenario/NamedScreens.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/scenario/Nbt.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/scenario/Recorder.java",
+    "tests/accept/guest/lazuria/tests/accept/guest/scenario/Scenario.java",
     "tests/accept/modloader/LzBox.java",
     "tests/accept/modloader/LzBoxBlock.java",
     "tests/accept/modloader/LzBoxMenu.java",
     "tests/accept/modloader/LzBoxScreen.java",
     "tests/accept/modloader/mod_LzMl.java",
-    "tests/accept/runner/lazuli/loader/accept/AcceptInputs.java",
-    "tests/accept/runner/lazuli/loader/accept/Bridge125AsPlayed.java",
-    "tests/accept/runner/lazuli/loader/accept/Bridge125Case.java",
-    "tests/accept/runner/lazuli/loader/accept/Bridge125CaseCheck.java",
-    "tests/accept/runner/lazuli/loader/accept/Bridge125Chain.java",
-    "tests/accept/runner/lazuli/loader/accept/Bridge125Host.java",
-    "tests/accept/runner/lazuli/loader/accept/Bridge125Machine.java",
-    "tests/accept/runner/lazuli/loader/accept/Bridge125Scenes.java",
-    "tests/accept/runner/lazuli/loader/accept/Bridge125Solo.java",
-    "tests/accept/runner/lazuli/loader/accept/CaseLedger.java",
-    "tests/accept/runner/lazuli/loader/accept/FixtureBuild.java",
-    "tests/accept/runner/lazuli/loader/accept/MixedHost.java",
-    "tests/accept/runner/lazuli/loader/accept/Oracle125.java",
-    "tests/accept/runner/lazuli/loader/accept/OracleBase.java",
-    "tests/accept/runner/lazuli/loader/accept/OracleInputs.java",
-    "tests/accept/runner/lazuli/loader/accept/PackNames.java",
-    "tests/accept/runner/lazuli/loader/accept/Peer.java",
-    "tests/accept/runner/lazuli/loader/accept/PlayerFile.java",
-    "tests/accept/runner/lazuli/loader/accept/TraceCompare.java",
-    "tests/accept/runner/lazuli/loader/accept/TraceRecord.java",
-    "tests/accept/runner/lazuli/loader/accept/TraceSummary.java",
-    "tests/accept/station/lazuli/loader/accept/StationHost.java",
-    "tests/fixtures/mod125/mod/LazuliRubyBlock.java",
-    "tests/fixtures/mod125/mod/LazuliRubyItem.java",
-    "tests/fixtures/mod125/mod/mod_LazuliRuby.java",
+    "tests/accept/runner/lazuria/tests/accept/AcceptInputs.java",
+    "tests/accept/runner/lazuria/tests/accept/Bridge125AsPlayed.java",
+    "tests/accept/runner/lazuria/tests/accept/Bridge125Case.java",
+    "tests/accept/runner/lazuria/tests/accept/Bridge125CaseCheck.java",
+    "tests/accept/runner/lazuria/tests/accept/Bridge125Chain.java",
+    "tests/accept/runner/lazuria/tests/accept/Bridge125Host.java",
+    "tests/accept/runner/lazuria/tests/accept/Bridge125Machine.java",
+    "tests/accept/runner/lazuria/tests/accept/Bridge125Scenes.java",
+    "tests/accept/runner/lazuria/tests/accept/Bridge125Solo.java",
+    "tests/accept/runner/lazuria/tests/accept/CaseLedger.java",
+    "tests/accept/runner/lazuria/tests/accept/FixtureBuild.java",
+    "tests/accept/runner/lazuria/tests/accept/MixedHost.java",
+    "tests/accept/runner/lazuria/tests/accept/Oracle125.java",
+    "tests/accept/runner/lazuria/tests/accept/OracleBase.java",
+    "tests/accept/runner/lazuria/tests/accept/OracleInputs.java",
+    "tests/accept/runner/lazuria/tests/accept/PackNames.java",
+    "tests/accept/runner/lazuria/tests/accept/Peer.java",
+    "tests/accept/runner/lazuria/tests/accept/PlayerFile.java",
+    "tests/accept/runner/lazuria/tests/accept/TraceCompare.java",
+    "tests/accept/runner/lazuria/tests/accept/TraceRecord.java",
+    "tests/accept/runner/lazuria/tests/accept/TraceSummary.java",
+    "tests/accept/station/lazuria/tests/accept/StationHost.java",
+    "tests/fixtures/mod125/mod/LazuriaRubyBlock.java",
+    "tests/fixtures/mod125/mod/LazuriaRubyItem.java",
+    "tests/fixtures/mod125/mod/mod_LazuriaRuby.java",
     "tests/fixtures/mod125/stubs/BaseMod.java",
     "tests/fixtures/mod125/stubs/ModLoader.java",
     "tests/fixtures/mod125/stubs/aan.java",
@@ -800,91 +801,91 @@ files = [
     "tests/fixtures/mod125/stubs/pb.java",
     "tests/fixtures/mod125/stubs/yr.java",
     "tests/fixtures/mod125/stubs/yw.java",
-    "tests/oracle125/driver/lazuli/loader/oracle125/OracleClient.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Bridge125Tests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125ApiTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125CartTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125EnchantTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125EntityTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125HarvestTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125HookTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125IdTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125OrderTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125FolderTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125VanillaAiTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Era125ReachTests.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/ForgeFixture.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/Refusals.java",
-    "tests/unit/lazuli/loader/adapter/bridge125/StandIn125.java",
-    "tests/unit/lazuli/loader/adapter/host/ForeignMod.java",
-    "tests/unit/lazuli/loader/adapter/host/HostTests.java",
-    "tests/unit/lazuli/loader/adapter/host/ReplayMod.java",
-    "tests/unit/lazuli/loader/adapter/host/SplitGame.java",
-    "tests/unit/lazuli/loader/adapter/host/SplitMod.java",
-    "tests/unit/lazuli/loader/adapter/host/WireFormatTests.java",
-    "tests/unit/lazuli/loader/adapter/host/WorldMod.java",
-    "tests/unit/lazuli/loader/adapter/jarmod/PrecedenceTests.java",
-    "tests/unit/lazuli/loader/adapter/jarmodagent/RefmapTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/AdapterTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/bridge/ArchiveTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/bridge/Fixtures.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/bridge/RemapTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/bridge/StepTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/compat/CompatTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/compat/ClassicDepthTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/compat/GameShapeTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/compat/GuestWorldTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/compat/OwnerTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/compat/RecipePlanTests.java",
-    "tests/unit/lazuli/loader/adapter/stationapi/compat/SheetTests.java",
-    "tests/unit/lazuli/loader/adapter/wideids/WideIdsTests.java",
-    "tests/unit/lazuli/loader/core/mapping/ArrayCastsTests.java",
-    "tests/unit/lazuli/loader/core/mapping/FinalFieldsTests.java",
-    "tests/unit/lazuli/loader/core/mapping/ThreadTargetsTests.java",
-    "tests/unit/lazuli/loader/modpatch/GridPatchTests.java",
-    "tests/unit/lazuli/loader/modpatch/ModPatchTests.java",
-    "tests/unit/lazuli/loader/tests/BlockIdTests.java",
-    "tests/unit/lazuli/loader/tests/CommandTests.java",
-    "tests/unit/lazuli/loader/tests/ConfigTests.java",
-    "tests/unit/lazuli/loader/tests/CoreTests.java",
-    "tests/unit/lazuli/loader/tests/DiscoveryTests.java",
-    "tests/unit/lazuli/loader/tests/Formats.java",
-    "tests/unit/lazuli/loader/tests/HookTests.java",
-    "tests/unit/lazuli/loader/tests/OfficialNamesTests.java",
-    "tests/unit/lazuli/loader/tests/PassThroughTests.java",
-    "tests/unit/lazuli/loader/tests/ResolveTests.java",
-    "tests/unit/lazuli/loader/launch/ResolveOrderTests.java",
-    "tests/unit/lazuli/loader/tests/RunTests.java",
-    "tests/unit/lazuli/loader/tests/SameModRefsTests.java",
-    "tests/unit/lazuli/loader/tests/SameModTests.java",
-    "tests/unit/lazuli/loader/tests/SameModWorldTests.java",
-    "tests/unit/lazuli/loader/tests/StandInTests.java",
-    "tests/unit/lazuli/loader/tool/worldkit/ClassOwnersTests.java",
-    "tests/unit/lazuli/loader/tool/worldkit/FlattenedTests.java",
-    "tests/unit/lazuli/loader/tool/worldkit/StorageTests.java",
+    "tests/oracle125/driver/lazuria/oracle125/OracleClient.java",
+    "tests/unit/lazuria/mods/bridge125/Bridge125Tests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125ApiTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125CartTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125EnchantTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125EntityTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125HarvestTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125HookTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125IdTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125OrderTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125FolderTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125VanillaAiTests.java",
+    "tests/unit/lazuria/mods/bridge125/Era125ReachTests.java",
+    "tests/unit/lazuria/mods/bridge125/ForgeFixture.java",
+    "tests/unit/lazuria/mods/bridge125/Refusals.java",
+    "tests/unit/lazuria/mods/bridge125/StandIn125.java",
+    "tests/unit/lazuria/multiplayer/ForeignMod.java",
+    "tests/unit/lazuria/multiplayer/HostTests.java",
+    "tests/unit/lazuria/multiplayer/ReplayMod.java",
+    "tests/unit/lazuria/multiplayer/SplitGame.java",
+    "tests/unit/lazuria/multiplayer/SplitMod.java",
+    "tests/unit/lazuria/multiplayer/WireFormatTests.java",
+    "tests/unit/lazuria/multiplayer/WorldMod.java",
+    "tests/unit/lazuria/mods/jarmod/PrecedenceTests.java",
+    "tests/unit/lazuria/mods/jarmodagent/RefmapTests.java",
+    "tests/unit/lazuria/mods/stationapi/AdapterTests.java",
+    "tests/unit/lazuria/mods/stationapi/bridge/ArchiveTests.java",
+    "tests/unit/lazuria/mods/stationapi/bridge/Fixtures.java",
+    "tests/unit/lazuria/mods/stationapi/bridge/RemapTests.java",
+    "tests/unit/lazuria/mods/stationapi/bridge/StepTests.java",
+    "tests/unit/lazuria/mods/stationapi/compat/CompatTests.java",
+    "tests/unit/lazuria/mods/stationapi/compat/ClassicDepthTests.java",
+    "tests/unit/lazuria/mods/stationapi/compat/GameShapeTests.java",
+    "tests/unit/lazuria/mods/stationapi/compat/GuestWorldTests.java",
+    "tests/unit/lazuria/mods/stationapi/compat/OwnerTests.java",
+    "tests/unit/lazuria/mods/stationapi/compat/RecipePlanTests.java",
+    "tests/unit/lazuria/mods/stationapi/compat/SheetTests.java",
+    "tests/unit/lazuria/mods/wideids/WideIdsTests.java",
+    "tests/unit/lazuria/core/mapping/ArrayCastsTests.java",
+    "tests/unit/lazuria/core/mapping/FinalFieldsTests.java",
+    "tests/unit/lazuria/core/mapping/ThreadTargetsTests.java",
+    "tests/unit/lazuria/mods/patches/GridPatchTests.java",
+    "tests/unit/lazuria/mods/patches/ModPatchTests.java",
+    "tests/unit/lazuria/tests/BlockIdTests.java",
+    "tests/unit/lazuria/tests/CommandTests.java",
+    "tests/unit/lazuria/tests/ConfigTests.java",
+    "tests/unit/lazuria/tests/CoreTests.java",
+    "tests/unit/lazuria/tests/DiscoveryTests.java",
+    "tests/unit/lazuria/tests/Formats.java",
+    "tests/unit/lazuria/tests/HookTests.java",
+    "tests/unit/lazuria/tests/OfficialNamesTests.java",
+    "tests/unit/lazuria/tests/PassThroughTests.java",
+    "tests/unit/lazuria/tests/ResolveTests.java",
+    "tests/unit/lazuria/launch/ResolveOrderTests.java",
+    "tests/unit/lazuria/tests/RunTests.java",
+    "tests/unit/lazuria/tests/SameModRefsTests.java",
+    "tests/unit/lazuria/tests/SameModTests.java",
+    "tests/unit/lazuria/tests/SameModWorldTests.java",
+    "tests/unit/lazuria/tests/StandInTests.java",
+    "tests/unit/lazuria/tools/worldkit/ClassOwnersTests.java",
+    "tests/unit/lazuria/tools/worldkit/FlattenedTests.java",
+    "tests/unit/lazuria/tools/worldkit/StorageTests.java",
 ]
 
 [responsibility.login.features]
 owner = "wire"
-file = "src/launch/java/lazuli/loader/core/net/LoginFeatures.java"
+file = "src/launch/java/lazuria/launch/LoginFeatures.java"
 methods = [
     "request",
     "asked",
 ]
 patterns = [
-    "0x4C617A756C69",
+    "0x4C617A757269",
 ]
 
 [responsibility.login.refusal]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
 patterns = [
     "host.join=on",
 ]
 
 [responsibility.login.order]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
 methods = [
     "sendWorldState",
     "placeAtSpawn",
@@ -896,21 +897,21 @@ patterns = [
 
 [responsibility.ids.same-tables]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Registry.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Registry.java"
 methods = [
     "differences",
 ]
 
 [responsibility.ids.same-plan]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/Resolve.java"
+file = "src/launch/java/lazuria/launch/Resolve.java"
 methods = [
     "agreement",
 ]
 
 [responsibility.ids.dimension-owner]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/DimensionOwners.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/DimensionOwners.java"
 methods = [
     "stationDimensions",
     "classicDimensions",
@@ -918,14 +919,14 @@ methods = [
 
 [responsibility.ids.one-block-store]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ChunkReads.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ChunkReads.java"
 patterns = [
     "MangoBlockIds.blockId(",
 ]
 
 [responsibility.textures.owner]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicTextures.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicTextures.java"
 methods = [
     "atlasSprite",
     "patchManager",
@@ -933,7 +934,7 @@ methods = [
 
 [responsibility.textures.classic-cells]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicCells.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicCells.java"
 methods = [
     "sheetSources",
     "placedSprites",
@@ -941,7 +942,7 @@ methods = [
 
 [responsibility.textures.classic-sprites]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicSprites.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicSprites.java"
 methods = [
     "classicIndices",
     "registered",
@@ -949,35 +950,35 @@ methods = [
 
 [responsibility.textures.atlas-renderers]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/AtlasRenderers.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/AtlasRenderers.java"
 patterns = [
     "net/mine_diver/infsprites/",
 ]
 
 [responsibility.textures.own-image]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/OwnImages.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/OwnImages.java"
 methods = [
     "replacesBind",
 ]
 
 [responsibility.textures.own-sheet]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/OwnSheets.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/OwnSheets.java"
 methods = [
     "rebind",
 ]
 
 [responsibility.textures.sheet-places]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/SheetQuad.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SheetQuad.java"
 patterns = [
     "* ROW + column",
 ]
 
 [responsibility.payloads.carry]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Payloads.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Payloads.java"
 methods = [
     "fromGuest",
     "fromHost",
@@ -985,7 +986,7 @@ methods = [
 
 [responsibility.start.end]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StartEnd.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StartEnd.java"
 methods = [
     "openings",
     "ended",
@@ -993,42 +994,42 @@ methods = [
 
 [responsibility.blocks.generator-arrays]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ChunkWrites.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ChunkWrites.java"
 methods = [
     "made",
 ]
 
 [responsibility.blocks.air-slot]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicAir.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicAir.java"
 methods = [
     "emptiesAir",
 ]
 
 [responsibility.blocks.classic-depth]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicDepth.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicDepth.java"
 methods = [
     "readsChunk",
 ]
 
 [responsibility.resources.jar-mod-files]
 owner = "jarmod"
-file = "src/mods/jarmod/java/lazuli/loader/adapter/jarmod/JarModResources.java"
+file = "src/mods/jarmod/java/lazuria/mods/jarmod/JarModResources.java"
 methods = [
     "differing",
 ]
 
 [responsibility.classes.merged-code-source]
 owner = "jarmod"
-file = "src/mods/jarmod/java/lazuli/loader/adapter/jarmod/JarModSource.java"
+file = "src/mods/jarmod/java/lazuria/mods/jarmod/JarModSource.java"
 methods = [
     "seenFromMods",
 ]
 
 [responsibility.entities.classic-animals]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicAnimals.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicAnimals.java"
 methods = [
     "answers",
     "feeds",
@@ -1036,77 +1037,77 @@ methods = [
 
 [responsibility.packets.host-mods]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/GuestWorlds.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestWorlds.java"
 patterns = [
     "hostMods(Map<?, ?> own",
 ]
 
 [responsibility.blocks.guest-chunks]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/GuestWorlds.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestWorlds.java"
 methods = [
     "modded",
 ]
 
 [responsibility.blocks.states]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/GuestStates.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestStates.java"
 methods = [
     "varied",
 ]
 
 [responsibility.classes.replaced-wideners]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/ReplaceFirst.java"
+file = "src/fabric/java/lazuria/fabric/ReplaceFirst.java"
 methods = [
     "fabricTransforms",
 ]
 
 [responsibility.classes.replaced-fabric-start]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/FabricStart.java"
+file = "src/fabric/java/lazuria/fabric/FabricStart.java"
 methods = [
     "startsFabric",
 ]
 
 [responsibility.classes.jar-mod-code]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/JarModInjections.java"
+file = "src/fabric/java/lazuria/fabric/JarModInjections.java"
 methods = [
     "relax",
 ]
 
 [responsibility.ids.host-numbered-stacks]
 owner = "guest"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/EarlyStacks.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/EarlyStacks.java"
 methods = [
     "readNotHandled",
 ]
 
 [responsibility.classes.redirect-owner]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/RedirectOwners.java"
+file = "src/fabric/java/lazuria/fabric/RedirectOwners.java"
 methods = [
     "withoutOwner",
 ]
 
 [responsibility.classes.overwrite-owner]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/OverwriteOwners.java"
+file = "src/fabric/java/lazuria/fabric/OverwriteOwners.java"
 methods = [
     "overwrites",
 ]
 
 [responsibility.packets.client-half]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/ClientHalves.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/ClientHalves.java"
 patterns = [
     "instanceof ClassCastException",
 ]
 
 [responsibility.packets.side-split]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/PacketSides.java"
+file = "src/fabric/java/lazuria/fabric/PacketSides.java"
 methods = [
     "speaksHostWire",
     "sided",
@@ -1114,7 +1115,7 @@ methods = [
 
 [responsibility.classes.jar-mod-super]
 owner = "core"
-file = "src/core/java/lazuli/loader/core/pipeline/JarModSuper.java"
+file = "src/core/java/lazuria/core/pipeline/JarModSuper.java"
 methods = [
     "noteAdded",
     "callsKept",
@@ -1122,7 +1123,7 @@ methods = [
 
 [responsibility.classes.mixin-abstract]
 owner = "core"
-file = "src/core/java/lazuli/loader/core/pipeline/MixinAbstracts.java"
+file = "src/core/java/lazuria/core/pipeline/MixinAbstracts.java"
 methods = [
     "answerNothing",
     "emptyOf",
@@ -1130,7 +1131,7 @@ methods = [
 
 [responsibility.classes.mixin-state-first]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/MixinStateFirst.java"
+file = "src/fabric/java/lazuria/fabric/MixinStateFirst.java"
 methods = [
     "stateOnly",
     "callStart",
@@ -1138,7 +1139,7 @@ methods = [
 
 [responsibility.classes.achievements-owner]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/AchievementsOwner.java"
+file = "src/fabric/java/lazuria/fabric/AchievementsOwner.java"
 methods = [
     "keepOut",
     "keepsShockahPages",
@@ -1146,7 +1147,7 @@ methods = [
 
 [responsibility.classes.achievements-pages]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/AchievementPages.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/AchievementPages.java"
 methods = [
     "joinStationPages",
     "backgroundTile",
@@ -1154,84 +1155,84 @@ methods = [
 
 [responsibility.screens.new-world-buttons]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/CoveredButtons.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CoveredButtons.java"
 methods = [
     "uncover",
 ]
 
 [responsibility.screens.halved-button]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/CoveredButtons.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CoveredButtons.java"
 methods = [
     "whole",
 ]
 
 [responsibility.resources.missing-sounds]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/MissingSounds.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/MissingSounds.java"
 methods = [
     "soundThere",
 ]
 
 [responsibility.screens.creative-inventory]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/CreativeInventory.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CreativeInventory.java"
 methods = [
     "givesWay",
 ]
 
 [responsibility.ids.station-around-reserved]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StationReserved.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationReserved.java"
 methods = [
     "nextUnreserved",
 ]
 
 [responsibility.ids.era125-choice]
 owner = "bridge125"
-file = "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/Ids.java"
+file = "src/mods/bridge125/game/lazuria/mods/bridge125/api/Ids.java"
 methods = [
     "highestItem",
 ]
 
 [responsibility.ids.era125-neighbours]
 owner = "bridge125"
-file = "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/forge/Configuration.java"
+file = "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/Configuration.java"
 methods = [
     "besideLast",
 ]
 
 [responsibility.ids.era125-search]
 owner = "bridge125"
-file = "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/BlockSearches.java"
+file = "src/mods/bridge125/java/lazuria/mods/bridge125/BlockSearches.java"
 methods = [
     "widenSearch",
 ]
 
 [responsibility.ids.era125-fixed]
 owner = "bridge125"
-file = "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/FixedIds.java"
+file = "src/mods/bridge125/game/lazuria/mods/bridge125/api/FixedIds.java"
 methods = [
     "fixedItem",
 ]
 
 [responsibility.ids.era125-vanilla]
 owner = "bridge125"
-file = "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Displaced.java"
+file = "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Displaced.java"
 methods = [
     "idField",
 ]
 
 [responsibility.mods.same-mod]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/ResolveMods.java"
+file = "src/launch/java/lazuria/launch/ResolveMods.java"
 methods = [
     "keepOneCopy",
 ]
 
 [responsibility.mods.same-id]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/ResolveSameId.java"
+file = "src/launch/java/lazuria/launch/ResolveSameId.java"
 methods = [
     "sameIdGroups",
     "settleSameId",
@@ -1239,14 +1240,14 @@ methods = [
 
 [responsibility.mods.same-mod-entrypoints]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/ForeignEntrypoints.java"
+file = "src/fabric/java/lazuria/fabric/ForeignEntrypoints.java"
 methods = [
     "leaveOut",
 ]
 
 [responsibility.mods.classic-container]
 owner = "ornithe"
-file = "src/fabric/java/lazuli/loader/host/ornithe/ClassicContainer.java"
+file = "src/fabric/java/lazuria/fabric/ClassicContainer.java"
 methods = [
     "addClassicMod",
     "classicMod",
@@ -1254,91 +1255,91 @@ methods = [
 
 [responsibility.mods.same-mod-unsettled]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/ResolveChoices.java"
+file = "src/launch/java/lazuria/launch/ResolveChoices.java"
 methods = [
     "refuseUnsettled",
 ]
 
 [responsibility.mods.same-mod-references]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/ResolveRefs.java"
+file = "src/launch/java/lazuria/launch/ResolveRefs.java"
 methods = [
     "hardReference",
 ]
 
 [responsibility.mods.same-mod-dependents-world]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/ResolveDependents.java"
+file = "src/launch/java/lazuria/launch/ResolveDependents.java"
 methods = [
     "refuseHeldDependents",
 ]
 
 [responsibility.mods.same-mod-world]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/ResolveSettle.java"
+file = "src/launch/java/lazuria/launch/ResolveSettle.java"
 methods = [
     "settleCopy",
 ]
 
 [responsibility.login.plan-query]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
 methods = [
     "answeredPlan",
 ]
 
 [responsibility.mods.copy-files]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/ResolveFolders.java"
+file = "src/launch/java/lazuria/launch/ResolveFolders.java"
 methods = [
     "copyFolders",
 ]
 
 [responsibility.mods.same-mod-host]
 owner = "guest"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/HostPlans.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/HostPlans.java"
 methods = [
     "keepHostCopies",
 ]
 
 [responsibility.mods.blocked-listing]
 owner = "jarmod"
-file = "src/mods/jarmod/java/lazuli/loader/adapter/jarmod/BlockedMods.java"
+file = "src/mods/jarmod/java/lazuria/mods/jarmod/BlockedMods.java"
 methods = [
     "listLoaded",
 ]
 
 [responsibility.recipes.plan]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipePlan.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipePlan.java"
 methods = [
     "planChoice",
 ]
 
 [responsibility.recipes.readers]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/RecipeReaders.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeReaders.java"
 methods = [
     "reorder",
 ]
 
 [responsibility.resolve.launch-findings]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/LaunchFindings.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/LaunchFindings.java"
 methods = [
     "recordFinding",
 ]
 
 [responsibility.resolve.owners-before-game]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/ResolveOwners.java"
+file = "src/launch/java/lazuria/launch/ResolveOwners.java"
 methods = [
     "ownersBeforeGame",
 ]
 
 [responsibility.recipes.classic-smelting]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicSmelting.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicSmelting.java"
 methods = [
     "smeltingById",
     "recipesById",
@@ -1346,56 +1347,56 @@ methods = [
 
 [responsibility.recipes.smelting]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/SmeltingPlan.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SmeltingPlan.java"
 methods = [
     "keepSmelting",
 ]
 
 [responsibility.classes.era125-namespace]
 owner = "bridge125"
-file = "src/mods/bridge125/java/lazuli/loader/adapter/bridge125/Namespace125.java"
+file = "src/mods/bridge125/java/lazuria/mods/bridge125/Namespace125.java"
 methods = [
     "moves",
 ]
 
 [responsibility.classes.agent-after-mixins]
 owner = "jarmod"
-file = "src/mods/jarmodagent/java/lazuli/loader/adapter/jarmodagent/AgentLibrary.java"
+file = "src/mods/jarmodagent/java/lazuria/mods/jarmodagent/AgentLibrary.java"
 methods = [
     "continueAfterMixins",
 ]
 
 [responsibility.ids.classic-files]
 owner = "core"
-file = "src/launch/java/lazuli/loader/launch/ResolveClaims.java"
+file = "src/launch/java/lazuria/launch/ResolveClaims.java"
 methods = [
     "loose",
 ]
 
 [responsibility.ids.classic-current]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicEntries.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicEntries.java"
 methods = [
     "indexed",
 ]
 
 [responsibility.blocks.classic-items]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ClassicBlockItems.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicBlockItems.java"
 methods = [
     "link",
 ]
 
 [responsibility.start.registries-open]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderEarly.java"
 methods = [
     "openRegistries",
 ]
 
 [responsibility.start.mods-renderer]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderEarly.java"
 methods = [
     "keepRenderer",
     "again",
@@ -1403,49 +1404,49 @@ methods = [
 
 [responsibility.start.text-renderer]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/ModLoaderEarly.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderEarly.java"
 methods = [
     "textRenderer",
 ]
 
 [responsibility.reflect.thread-target]
 owner = "core"
-file = "src/core/java/lazuli/loader/core/mapping/ThreadTargets.java"
+file = "src/core/java/lazuria/core/mapping/ThreadTargets.java"
 methods = [
     "task",
 ]
 
 [responsibility.reflect.agent-mods]
 owner = "jarmod"
-file = "src/mods/jarmodagent/java/lazuli/loader/adapter/jarmodagent/JarModAgentAdapter.java"
+file = "src/mods/jarmodagent/java/lazuria/mods/jarmodagent/JarModAgentAdapter.java"
 methods = [
     "officialReflection",
 ]
 
 [responsibility.models.one-counter]
 owner = "bridge125"
-file = "src/mods/bridge125/game/lazuli/loader/adapter/bridge125/api/era/Models.java"
+file = "src/mods/bridge125/game/lazuria/mods/bridge125/api/era/Models.java"
 methods = [
     "sharedType",
 ]
 
 [responsibility.ids.renumbered-agreement]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StationIds.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationIds.java"
 methods = [
     "renumbered",
 ]
 
 [responsibility.ids.station-classic-stats]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuli/loader/adapter/stationapi/compat/StationSync.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationSync.java"
 methods = [
     "perProcessStat",
 ]
 
 [responsibility.side-frame.bounds]
 owner = "wire"
-file = "src/core/java/lazuli/loader/core/net/SideFrame.java"
+file = "src/core/java/lazuria/core/net/SideFrame.java"
 methods = [
     "readBytes",
     "writeBytes",
@@ -1458,14 +1459,14 @@ patterns = [
 
 [responsibility.side-frame.one-pass]
 owner = "wire"
-file = "src/core/java/lazuli/loader/core/net/SideFrame.java"
+file = "src/core/java/lazuria/core/net/SideFrame.java"
 patterns = [
     "Deflater.BEST_SPEED",
 ]
 
 [responsibility.host-wire.codec]
 owner = "wire"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java"
+file = "src/multiplayer/java/lazuria/multiplayer/HostWire.java"
 methods = [
     "readPlace",
     "writePlace",
@@ -1475,27 +1476,27 @@ methods = [
 
 [responsibility.wide-ids.precede]
 owner = "wideids"
-file = "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideWire.java"
+file = "src/mods/wideids/java/lazuria/mods/wideids/WideWire.java"
 methods = [
     "precede",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
 ]
 
 [responsibility.wide-ids.height]
 owner = "wideids"
-file = "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideTransforms.java"
+file = "src/mods/wideids/java/lazuria/mods/wideids/WideTransforms.java"
 methods = [
     "airOutsideHeight",
 ]
 callers = [
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideTransforms.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideTransforms.java",
 ]
 
 [responsibility.wide-ids.arrival]
 owner = "wideids"
-file = "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideWire.java"
+file = "src/mods/wideids/java/lazuria/mods/wideids/WideWire.java"
 methods = [
     "arrived",
 ]
@@ -1503,13 +1504,13 @@ sites = [
     "net.block-id",
 ]
 callers = [
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideIdsAdapter.java",
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideStorage.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideIdsAdapter.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideStorage.java",
 ]
 
 [responsibility.wide-ids.pending]
 owner = "wideids"
-file = "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideWire.java"
+file = "src/mods/wideids/java/lazuria/mods/wideids/WideWire.java"
 methods = [
     "applyPending",
 ]
@@ -1517,12 +1518,12 @@ sites = [
     "net.chunk-received",
 ]
 callers = [
-    "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideIdsAdapter.java",
+    "src/mods/wideids/java/lazuria/mods/wideids/WideIdsAdapter.java",
 ]
 
 [responsibility.wide-ids.stale-high-byte]
 owner = "wideids"
-file = "src/mods/wideids/java/lazuli/loader/adapter/wideids/WideRegions.java"
+file = "src/mods/wideids/java/lazuria/mods/wideids/WideRegions.java"
 methods = [
     "clearStale",
     "settle",
@@ -1530,19 +1531,19 @@ methods = [
 
 [responsibility.chunks.pacing]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/ChunkPacing.java"
+file = "src/multiplayer/java/lazuria/multiplayer/ChunkPacing.java"
 patterns = [
     "MAX_IN_FLIGHT",
     "new ChunkPacing(",
     "new LoadWorldChunkPacket(",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/ChunkView.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/ChunkView.java",
 ]
 
 [responsibility.chunks.unload]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/ChunkUnloader.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/ChunkUnloader.java"
 methods = [
     "wanted",
     "sweep",
@@ -1550,7 +1551,7 @@ methods = [
 
 [responsibility.block-entities.save-data]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/WorldChanges.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java"
 methods = [
     "syncIfChanged",
     "sendBlockEntity",
@@ -1561,7 +1562,7 @@ patterns = [
 
 [responsibility.block-entities.fields]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/BlockEntityFields.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/BlockEntityFields.java"
 methods = [
     "compare",
     "sendMoved",
@@ -1573,7 +1574,7 @@ patterns = [
 
 [responsibility.block-entities.redraw]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/WorldChanges.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java"
 methods = [
     "notifyRegionChanged",
 ]
@@ -1583,92 +1584,92 @@ patterns = [
 
 [responsibility.sounds.positional]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/HostSounds.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/HostSounds.java"
 patterns = [
     "SyncPacket.sound(",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestReplay.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java",
 ]
 
 [responsibility.entities.spawn-data]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/SpawnPackets.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/SpawnPackets.java"
 patterns = [
     "SyncPacket.spawn(",
 ]
 
 [responsibility.entities.save-unchanged]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/SpawnPackets.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/SpawnPackets.java"
 patterns = [
     "UnchangedSave.call(",
 ]
 
 [responsibility.net.mod-messages]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/MessageRoute.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/MessageRoute.java"
 patterns = [
     "guest.send((Packet) message)",
 ]
 
 [responsibility.guest.world-owned]
 owner = "guest"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestWorld.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java"
 patterns = [
     "GuestWorld.refuse(",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
 ]
 
 [responsibility.guest.block-entity-kept]
 owner = "guest"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/KeptBlockEntity.java"
+file = "src/multiplayer/java/lazuria/multiplayer/KeptBlockEntity.java"
 patterns = [
     "KeptBlockEntity.decide(",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestWorld.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java",
 ]
 
 [responsibility.guest.block-entity-rebuilt]
 owner = "guest"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestWorld.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java"
 patterns = [
     "static boolean rebuilds(",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestSync.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestSync.java",
 ]
 
 [responsibility.guest.items-owned]
 owner = "guest"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestSync.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestSync.java"
 patterns = [
     "ItemEntity && world.getEntity(",
 ]
 
 [responsibility.guest.entities-owned]
 owner = "guest"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestWorld.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestWorld.java"
 methods = [
     "refuseSpawn",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
 ]
 
 [responsibility.guest.own-death]
 owner = "guest"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestDeath.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestDeath.java"
 patterns = [
     "watch.died(",
 ]
 
 [responsibility.time.sync]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
 methods = [
     "sendTime",
 ]
@@ -1678,7 +1679,7 @@ patterns = [
 
 [responsibility.spawn.protection]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/SpawnProtection.java"
+file = "src/multiplayer/java/lazuria/multiplayer/SpawnProtection.java"
 methods = [
     "refusesAction",
     "refusesBucket",
@@ -1689,7 +1690,7 @@ sites = [
 
 [responsibility.motion.checks]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/MoveChecks.java"
+file = "src/multiplayer/java/lazuria/multiplayer/MoveChecks.java"
 methods = [
     "judge",
 ]
@@ -1699,46 +1700,46 @@ patterns = [
 
 [responsibility.health.carried]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/PlayerHealth.java"
+file = "src/multiplayer/java/lazuria/multiplayer/PlayerHealth.java"
 methods = [
     "carried",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/PlayerFiles.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/PlayerFiles.java",
 ]
 
 [responsibility.death.completed]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/DeathFaults.java"
+file = "src/multiplayer/java/lazuria/multiplayer/DeathFaults.java"
 patterns = [
-    "new lazuli.loader.adapter.host.DeathFaults(",
+    "new lazuria.multiplayer.DeathFaults(",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Logins.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/MessageRoute.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Logins.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/MessageRoute.java",
 ]
 
 [responsibility.respawn.entity-id]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
 patterns = [
     "player.networkId = old.networkId",
 ]
 
 [responsibility.faults.isolated]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/ModFaults.java"
+file = "src/multiplayer/java/lazuria/multiplayer/ModFaults.java"
 patterns = [
-    "new lazuli.loader.adapter.host.ModFaults(",
+    "new lazuria.multiplayer.ModFaults(",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Host.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Host.java",
 ]
 
 [responsibility.side-split.muted-replay]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestReplay.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java"
 methods = [
     "sandboxed",
     "spawnMuted",
@@ -1752,7 +1753,7 @@ sites = [
 
 [responsibility.lan.announce]
 owner = "wire"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java"
+file = "src/multiplayer/java/lazuria/multiplayer/HostWire.java"
 methods = [
     "announcement",
 ]
@@ -1762,7 +1763,7 @@ patterns = [
 
 [responsibility.dedicated.server-tick]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/DedicatedHost.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java"
 methods = [
     "serverTick",
     "loadStartRegion",
@@ -1770,169 +1771,169 @@ methods = [
 
 [responsibility.dedicated.no-own-player]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/DedicatedHost.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java"
 methods = [
     "withdraw",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
 ]
 
 [responsibility.dedicated.solid-leaves]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/DedicatedHost.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java"
 methods = [
     "solidLeaves",
 ]
 
 [responsibility.players.pvp]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
 methods = [
     "pvpRefused",
 ]
 
 [responsibility.items.maps]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMaps.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMaps.java"
 methods = [
     "sendCarriedMaps",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
 ]
 
 [responsibility.block-entities.description]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Descriptions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Descriptions.java"
 methods = [
     "afterChanges",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/WorldChanges.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java",
 ]
 
 [responsibility.players.swing]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
 methods = [
     "swung",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java",
 ]
 
 [responsibility.vehicles.rider-tick]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/HostAdapter.java"
+file = "src/multiplayer/java/lazuria/multiplayer/HostAdapter.java"
 sites = [
     "world.tick-entity",
 ]
 
 [responsibility.players.use-entity]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
 patterns = [
     "!p.canSee(target)",
 ]
 
 [responsibility.dimensions.portal-order]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Realms.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Realms.java"
 patterns = [
     "g.view.reset(from);",
 ]
 
 [responsibility.guests.quit]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Logins.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Logins.java"
 patterns = [
     "if (g.quitting && !g.gone) {",
 ]
 
 [responsibility.signs.edit-once]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Signs.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Signs.java"
 methods = [
     "editable",
     "lock",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestActions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java",
 ]
 
 [responsibility.dig.client-break]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
 patterns = [
     "if (distanceSq(p, x + 0.5, y + 0.5, z + 0.5) < 256.0) {",
 ]
 
 [responsibility.guests.built-before-read]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/HeldSocket.java"
+file = "src/multiplayer/java/lazuria/multiplayer/HeldSocket.java"
 methods = [
     "markBuilt",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
 ]
 
 [responsibility.guests.login-first]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Host.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Host.java"
 patterns = [
     "all.sort(java.util.Comparator.comparing(g -> g.player != null));",
 ]
 
 [responsibility.dimensions.portal-menu]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
 methods = [
     "closeInPortal",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
 ]
 
 [responsibility.weather.changes]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Weather.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Weather.java"
 methods = [
     "ticked",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Host.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Realms.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Host.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Realms.java",
 ]
 
 [responsibility.entities.teleport-snap]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/TrackedEntity.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/TrackedEntity.java"
 patterns = [
     "entity.x = now[0] / 32.0;",
 ]
 
 [responsibility.players.dead-motion]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java"
 patterns = [
     "GuestReplay.living(guest.host, this, () -> super.mobTick(), () -> { });",
 ]
 
 [responsibility.players.move-tick]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java"
 methods = [
     "movedTick",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMotion.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java",
 ]
 
 [responsibility.items.pickup-once]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestReplay.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java"
 methods = [
     "pickupMuted",
     "hitMuted",
@@ -1943,132 +1944,132 @@ sites = [
     "replay.collide-end",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/EntityViews.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostBridge.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java",
 ]
 
 [responsibility.players.sleep-move]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMotion.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java"
 methods = [
     "sleeping",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMotion.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java",
 ]
 
 [responsibility.dig.fire-fizz]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
 patterns = [
     "p.world.extinguishFire(null, x, y, z, face);",
 ]
 
 [responsibility.dig.late-break]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
 patterns = [
     "g.lateBreak = new int[] {x, y, z, face, (int) g.digStart};",
 ]
 
 [responsibility.dimensions.tick-order]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Host.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Host.java"
 patterns = [
     "realms.tick();",
 ]
 
 [responsibility.players.use-block]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
 patterns = [
     "if (!g.placement.pending() && dx * dx + dy * dy + dz * dz < 64.0 && !protectedSpawn(g, x, z)) {",
 ]
 
 [responsibility.entities.sleeper-spawn]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/EntityViews.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java"
 patterns = [
     "g.send(GuestBody.sleep(p, (int) Math.floor(p.x), (int) Math.floor(wireY(p)), (int) Math.floor(p.z)));",
 ]
 
 [responsibility.mods.hidden-stacks]
 owner = "mod-patch"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/HiddenStacks.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/HiddenStacks.java"
 methods = [
     "like",
 ]
 
 [responsibility.chunks.edge-ticks]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/EdgeTicks.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/EdgeTicks.java"
 patterns = [
     "SideSplit.modBlock(",
 ]
 
 [responsibility.dedicated.stop]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Host.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Host.java"
 patterns = [
     "stopAt = ticks;",
 ]
 
 [responsibility.dimensions.nether-start]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Realms.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Realms.java"
 methods = [
     "keepsNether",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Realms.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Realms.java",
 ]
 
 [responsibility.dimensions.lighting]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Realms.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Realms.java"
 patterns = [
     "host.settings.dedicated() && r.world.doLightUpdates()",
 ]
 
 [responsibility.world.explosion]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/HostExplosions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/HostExplosions.java"
 patterns = [
     "new ExplosionPacket()",
 ]
 
 [responsibility.commands.queue]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/HostConsole.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/HostConsole.java"
 methods = [
     "later",
 ]
 
 [responsibility.commands.mod-move]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/HostCommands.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/HostCommands.java"
 patterns = [
     "source.guest.place()",
 ]
 
 [responsibility.blocks.changes]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/ChangedBlocks.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/ChangedBlocks.java"
 patterns = [
     "static final int LIST = 10;",
 ]
 
 [responsibility.entities.tracking]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/EntityViews.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java"
 methods = [
     "unwatchAll",
 ]
 
 [responsibility.health.sync]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
 methods = [
     "afterMoveTick",
 ]
@@ -2078,86 +2079,86 @@ patterns = [
 
 [responsibility.mods.local-player]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/ModLocalPlayer.java"
+file = "src/multiplayer/java/lazuria/multiplayer/ModLocalPlayer.java"
 patterns = [
     "ModLocalPlayer.register(",
 ]
 callers = [
-    "src/multiplayer/java/lazuli/loader/adapter/host/HostAdapter.java",
+    "src/multiplayer/java/lazuria/multiplayer/HostAdapter.java",
 ]
 
 [responsibility.mods.player-eye-y]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/ModPlayerY.java"
+file = "src/multiplayer/java/lazuria/multiplayer/ModPlayerY.java"
 patterns = [
     "ModPlayerY.register(",
 ]
 callers = [
-    "src/multiplayer/java/lazuli/loader/adapter/host/HostAdapter.java",
+    "src/multiplayer/java/lazuria/multiplayer/HostAdapter.java",
 ]
 
 [responsibility.players.own-mod-files]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/PlayerOwnFiles.java"
+file = "src/multiplayer/java/lazuria/multiplayer/PlayerOwnFiles.java"
 patterns = [
     "PlayerOwnFiles.register(",
 ]
 callers = [
-    "src/multiplayer/java/lazuli/loader/adapter/host/HostAdapter.java",
+    "src/multiplayer/java/lazuria/multiplayer/HostAdapter.java",
 ]
 
 [responsibility.menus.open-order]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMenus.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java"
 patterns = [
     "p.sent.forget(opened)",
 ]
 
 [responsibility.entities.riders]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/EntityViews.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java"
 patterns = [
     "host.settings.showRiders",
 ]
 
 [responsibility.menus.close-invalid]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
 patterns = [
     "new net.minecraft.network.packet.CloseInventoryMenuPacket(window)",
 ]
 
 [responsibility.commands.guest-original]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/CommandRoutes.java"
+file = "src/multiplayer/java/lazuria/multiplayer/CommandRoutes.java"
 patterns = [
     "public String winner(String name, boolean guest)",
 ]
 
 [responsibility.client.game-dir]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/HostAdapter.java"
+file = "src/multiplayer/java/lazuria/multiplayer/HostAdapter.java"
 sites = [
     "client.working-directory",
 ]
 
 [responsibility.keep-alive.quiet]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
 patterns = [
     "new net.minecraft.network.packet.PingHostPacket()",
 ]
 
 [responsibility.guest.server-player]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java"
 patterns = [
     "SERVER_EYE_HEIGHT = 1.62f",
 ]
 
 [responsibility.players.step-kept]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestReplay.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestReplay.java"
 methods = [
     "stepKept",
 ]
@@ -2168,42 +2169,42 @@ sites = [
 
 [responsibility.motion.wrong]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMotion.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMotion.java"
 methods = [
     "refused",
 ]
 
 [responsibility.stats.sync]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestBody.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestBody.java"
 patterns = [
     "new net.minecraft.network.packet.StatPacket()",
 ]
 
 [responsibility.chat.translated]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestPlayer.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java"
 patterns = [
     "net.minecraft.locale.Language.getInstance().translate(",
 ]
 
 [responsibility.menus.wide-data]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/MenuData.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/MenuData.java"
 patterns = [
     "value != (short) value",
 ]
 
 [responsibility.menus.use-echo]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
 methods = [
     "heldSlot",
 ]
 
 [responsibility.menus.forge-open]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/ForgeMenus.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/ForgeMenus.java"
 methods = [
     "forgeMenuOf",
     "openForgeMenu",
@@ -2211,177 +2212,177 @@ methods = [
 
 [responsibility.menus.mod-screen]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMenus.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java"
 methods = [
     "heldMenu",
 ]
 
 [responsibility.dig.harvest-echo]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestActions.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestActions.java"
 methods = [
     "breaking",
 ]
 
 [responsibility.time.command]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/ConsoleCommands.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/ConsoleCommands.java"
 methods = [
     "shiftTime",
 ]
 
 [responsibility.console.startup]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/HostNet.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/HostNet.java"
 patterns = [
     "For help, type",
 ]
 
 [responsibility.files.one-folder]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/HostSettings.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/HostSettings.java"
 patterns = [
     "serverProperties().folder()",
 ]
 
 [responsibility.whitelist.at-start]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/AccessLists.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/AccessLists.java"
 patterns = [
     "if (live) {",
 ]
 
 [responsibility.chunks.residency]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/ChunkResidency.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/ChunkResidency.java"
 patterns = [
     "Access.chunk_cache_empty(",
 ]
 
 [responsibility.dedicated.mob-settings]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/DedicatedHost.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/DedicatedHost.java"
 methods = [
     "cull",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/HostBridge.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/HostBridge.java",
 ]
 
 [responsibility.blocks.event-after]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/WorldChanges.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java"
 patterns = [
     "new BlockEventPacket()",
 ]
 
 [responsibility.logout.on-kick]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
 patterns = [
     "host.logins.left(this, reason)",
 ]
 
 [responsibility.login.wait]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/LoginWait.java"
+file = "src/multiplayer/java/lazuria/multiplayer/LoginWait.java"
 methods = [
     "expired",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
 ]
 
 [responsibility.login.log]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/LoginWait.java"
+file = "src/multiplayer/java/lazuria/multiplayer/LoginWait.java"
 methods = [
     "disconnecting",
     "lost",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Logins.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/MessageRoute.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Guest.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Logins.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/MessageRoute.java",
 ]
 
 [responsibility.login.name-check]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/NameCheck.java"
+file = "src/multiplayer/java/lazuria/multiplayer/NameCheck.java"
 methods = [
     "admits",
     "failedCheck",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/OnlineMode.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/OnlineMode.java",
 ]
 
 [responsibility.guests.quit-line]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/QuitLine.java"
+file = "src/multiplayer/java/lazuria/multiplayer/QuitLine.java"
 patterns = [
     "\" lost connection: \"",
 ]
 
 [responsibility.guests.packet-error]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/Guest.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/Guest.java"
 methods = [
     "failPacket",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMenus.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java",
 ]
 
 [responsibility.menus.screen-slots]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMenus.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java"
 methods = [
     "screenMenu",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestPlayer.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestPlayer.java",
 ]
 
 [responsibility.menus.click-range]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/ClickRange.java"
+file = "src/multiplayer/java/lazuria/multiplayer/ClickRange.java"
 methods = [
     "outside",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/GuestMenus.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/GuestMenus.java",
 ]
 
 [responsibility.host.count-snapshot]
 owner = "host"
-file = "src/multiplayer/java/lazuli/loader/adapter/host/ListSnapshot.java"
+file = "src/multiplayer/java/lazuria/multiplayer/ListSnapshot.java"
 methods = [
     "taken",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/BlockEntityFields.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Conservation.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Descriptions.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Host.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/Realms.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/TickThread.java",
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/WorldChanges.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/BlockEntityFields.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Conservation.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Descriptions.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Host.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/Realms.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/TickThread.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/WorldChanges.java",
 ]
 
 [responsibility.entities.tracker-pass]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/EntityViews.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java"
 patterns = [
     "List<TrackedEntity> pass = new ArrayList<>(tracked);",
 ]
 
 [responsibility.entities.tick-thread]
 owner = "host"
-file = "src/multiplayer/game/lazuli/loader/adapter/host/game/TickThread.java"
+file = "src/multiplayer/game/lazuria/multiplayer/game/TickThread.java"
 methods = [
     "defer",
 ]
 callers = [
-    "src/multiplayer/game/lazuli/loader/adapter/host/game/EntityViews.java",
+    "src/multiplayer/game/lazuria/multiplayer/game/EntityViews.java",
 ]

@@ -4,7 +4,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.World;
 
-/** ModLoader's mod base class (server API), reimplemented by the lazuli-loader modloader adapter. */
+/** ModLoader's mod base class (server API), reimplemented by the lazuria-loader modloader adapter. */
 public abstract class BaseMod {
     public int AddFuel(int itemId) {
         return 0;

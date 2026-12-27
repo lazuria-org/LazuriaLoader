@@ -1,0 +1,201 @@
+package lazuria.multiplayer.game;
+
+import java.io.DataInputStream;
+import java.io.IOException;
+import lazuria.multiplayer.HostWire;
+import lazuria.multiplayer.KeptBlockEntity;
+import lazuria.hooks.b173.Access;
+import lazuria.api.Severity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.world.MultiplayerWorld;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.chunk.WorldChunk;
+
+/**
+ * A joined client's world belongs to the host, as the original multiplayer client's does. The
+ * original client changes blocks only from the server's packets, and from its own player's actions,
+ * which it predicts and resets 80 ticks later unless the server confirms them; its blocks and block
+ * entities leave the rest to the server ({@code World.isMultiplayer}). Mods written for single player
+ * do not: their block entities, neighbour updates and tick hooks change blocks on the guest's copy
+ * too, which then fights the host's (a lamp lit on the host and unlit here every tick, a machine
+ * state recomputed from neighbours the host never resends). So on a joined client a block changes
+ * only from a packet, during the local player's own mining or use (the original prediction, reset as
+ * the original resets it) or during a block event the host sent (pistons move their blocks on the
+ * client too); every other change is refused. The host's positional sounds and its requests to
+ * redraw a block arrive here too ({@link HostWire#SOUND}, {@link HostWire#REDRAW}).
+ */
+final class GuestWorld {
+    /**
+     * Set by the 1.2.5 bridge once it claims a 1.2.5 archive: a mod block entity the host's data
+     * changes is then built anew from that data, as a chunk load builds it. A Forge 1.2.5 block entity
+     * sets its parts up once from the world it is placed in (BuildCraft's pipe), and re-reading its
+     * data in place leaves the parts that data builds without a world.
+     */
+    static final String REBUILD = "lazuria.host.rebuild-mod-block-entities";
+    /** Depth of the local player's actions and of block events now running. */
+    private static int predicting;
+    /** Depth of the host's block packets now applying. */
+    private static int applying;
+    private static int refused;
+    private static int spawns;
+    private static String firstSpawn;
+    private static long lastReport;
+    private static String first;
+
+    private GuestWorld() {
+    }
+
+    static void predicting(boolean begin) {
+        predicting = Math.max(0, predicting + (begin ? 1 : -1));
+    }
+
+    static boolean predicting() {
+        return predicting > 0;
+    }
+
+    /** True when the change must not happen: a joined world, outside a prediction. */
+    static boolean refuse(Object world, int x, int y, int z) {
+        if (predicting > 0 || !GuestSync.joined() || !(world instanceof MultiplayerWorld)) {
+            return false;
+        }
+        if (refused++ == 0) {
+            MultiplayerWorld w = (MultiplayerWorld) world;
+            first = w.getBlock(x, y, z) + ":" + w.getBlockMetadata(x, y, z) + " at " + x + " " + y + " " + z;
+        }
+        return true;
+    }
+
+    /**
+     * True when a joined world must not take an entity: one its own code spawns, not the host's. The
+     * host runs the same code (a player's use, an entity's tick) and sends what it spawned; the original
+     * client's own code spawns nothing on a network world, but a single-player mod's code spawns on any
+     * world, so the guest saw such an entity twice: its own and the host's (rule guest.entities-owned).
+     * Players pass, and the host's spawns: a packet's entity joins the world's forced set before the
+     * world takes it, and stays there for the world's retries.
+     */
+    static boolean refuseSpawn(Object world, Object entity) {
+        if (!GuestSync.joined() || !(world instanceof MultiplayerWorld) || entity instanceof PlayerEntity
+                || forced(world, entity)) {
+            return false;
+        }
+        if (spawns++ == 0) {
+            firstSpawn = entity.getClass().getName();
+        }
+        return true;
+    }
+
+    /**
+     * Whether the world's forced set holds this very entity. Searched by identity: an entity's hash is
+     * its id, and the packet's id is set after the entity joined the set, so a hashed lookup misses it.
+     */
+    private static boolean forced(Object world, Object entity) {
+        for (Object e : (java.util.Set<?>) Access.world_forced_entities(world)) {
+            if (e == entity) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void blockPacket(boolean begin) {
+        applying = Math.max(0, applying + (begin ? 1 : -1));
+    }
+
+    /**
+     * True when a block entity must not be set at a place of a joined world: the one already there
+     * stays through a host's block change ({@link KeptBlockEntity}).
+     */
+    static boolean keepBlockEntity(Object world, int x, int y, int z, Object incoming) {
+        if (applying == 0 || !(incoming instanceof BlockEntity) || !(world instanceof MultiplayerWorld)
+                || !GuestSync.joined()) {
+            return false;
+        }
+        WorldChunk chunk = ((MultiplayerWorld) world).getChunkAt(x >> 4, z >> 4);
+        Object old = chunk == null ? null : chunk.blockEntities.get(new BlockPos(x & 15, y, z & 15));
+        BlockEntity existing = old instanceof BlockEntity ? (BlockEntity) old : null;
+        switch (KeptBlockEntity.decide(true, existing, existing != null && existing.isRemoved(), incoming)) {
+            case KEEP:
+                return true;
+            case REPLACE:
+                existing.markRemoved();
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /** Each tick: an action that threw left no depth behind; a count of what was refused, once a minute. */
+    static void tick(long ticks) {
+        predicting = 0;
+        applying = 0;
+        if ((refused > 0 || spawns > 0) && ticks - lastReport >= 1200 && GuestSync.settings != null) {
+            lastReport = ticks;
+            GuestSync.settings.diagnostics.log(Severity.INFO, "kept the host's world: refused " + refused
+                    + " local block changes (first " + first + ") and " + spawns
+                    + " local spawns (first " + firstSpawn + ") in the last minute");
+            refused = 0;
+            spawns = 0;
+        }
+    }
+
+    /** A sound the host played at a place near this guest. */
+    static void sound(MultiplayerWorld world, DataInputStream in) throws IOException {
+        HostWire.Sound sound = new HostWire.Sound(in);
+        world.playSound(sound.x, sound.y, sound.z, sound.name, sound.volume, sound.pitch);
+    }
+
+    /** A block the host's code asked to redraw (its block entity's state changed, not its block). */
+    static void redraw(MultiplayerWorld world, DataInputStream in) throws IOException {
+        int[] at = HostWire.readPlace(in);
+        world.notifyRegionChanged(at[0], at[1], at[2], at[0], at[1], at[2]);
+    }
+
+    /** Whether a block entity is of the kind the host's save data names (its {@code id}). */
+    static boolean sameKind(BlockEntity existing, net.minecraft.nbt.NbtCompound nbt) {
+        net.minecraft.nbt.NbtCompound own = new net.minecraft.nbt.NbtCompound();
+        try {
+            existing.writeNbt(own);
+        } catch (RuntimeException error) {
+            return true; // a block entity that cannot save itself keeps what it is
+        }
+        return own.getString("id").equals(nbt.getString("id"));
+    }
+
+    /**
+     * Whether the host's data for a block entity builds it anew ({@link #REBUILD}): a mod's, but the one the
+     * guest's open menu shows, so a menu keeps the block entity it shows.
+     */
+    static boolean rebuilds(PlayerEntity player, BlockEntity existing) {
+        if (System.getProperty(REBUILD) == null || player == null
+                || player.menu != player.playerMenu && shown(player.menu, existing)) {
+            return false;
+        }
+        java.security.CodeSource game = BlockEntity.class.getProtectionDomain().getCodeSource();
+        java.security.CodeSource own = existing.getClass().getProtectionDomain().getCodeSource();
+        return game != null && own != null && own.getLocation() != null
+                && !String.valueOf(game.getLocation()).equals(own.getLocation().toString());
+    }
+
+    /** Whether a slot of the menu shows the block entity: the inventory its slots keep private. */
+    private static boolean shown(net.minecraft.inventory.menu.InventoryMenu menu, BlockEntity entity) {
+        java.lang.reflect.Field inventory = null;
+        for (java.lang.reflect.Field field : net.minecraft.inventory.slot.InventorySlot.class.getDeclaredFields()) {
+            inventory = field.getType() == net.minecraft.inventory.Inventory.class ? field : inventory;
+        }
+        if (inventory == null) {
+            return true; // no way to tell: the menu keeps what it has
+        }
+        inventory.setAccessible(true);
+        for (Object slot : menu.slots) {
+            try {
+                if (inventory.get(slot) == entity) {
+                    return true;
+                }
+            } catch (IllegalAccessException error) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

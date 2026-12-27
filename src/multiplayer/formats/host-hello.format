@@ -8,8 +8,8 @@ kind binary
 frame side-frame
 channel host.packet 209
 doc docs/HOST_CONTRACT.md#id-tables
-writer src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java hello
-reader src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java readHello
+writer src/multiplayer/java/lazuria/multiplayer/HostWire.java hello
+reader src/multiplayer/java/lazuria/multiplayer/HostWire.java readHello
 
 message 0 hello host-to-guest
   version i32

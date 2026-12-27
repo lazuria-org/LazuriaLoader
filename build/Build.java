@@ -23,7 +23,7 @@ import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 
 /**
- * Builds the Java lazuli-loader: {@code java build/Build.java fetch|check}. {@code fetch}
+ * Builds the Java lazuria-loader: {@code java build/Build.java fetch|check}. {@code fetch}
  * downloads the pinned dependencies; {@code check} (offline) generates the hook code, compiles every
  * module to Java 8 bytecode with warnings as errors, runs the tests and writes the loader
  * archives, the dedicated host's null-GL LWJGL and the installer to {@code target/loader/dist/}.
@@ -45,8 +45,8 @@ public final class Build {
                 deps.put(line.substring(0, line.indexOf('=')), line.substring(line.indexOf('=') + 1).split(" "));
             }
         }
-        depDir = Paths.get(env("LAZULI_LOADER_DEPS", root.resolve("local/loader-deps").toString()));
-        gameDir = Paths.get(env("LAZULI_GAME_JARS", root.resolve("local/game").toString()));
+        depDir = Paths.get(env("LAZURIA_LOADER_DEPS", root.resolve("local/loader-deps").toString()));
+        gameDir = Paths.get(env("LAZURIA_GAME_JARS", root.resolve("local/game").toString()));
     }
 
     public static void main(String[] args) throws Exception {
@@ -83,7 +83,7 @@ public final class Build {
         Path file = (d[2].equals("-") ? gameDir : depDir).resolve(d[0]);
         if (!Files.isRegularFile(file) || !sha256(file).equals(d[1])) {
             throw new IOException(file + " is missing or does not hash to " + d[1] + (d[2].equals("-")
-                    ? " (set LAZULI_GAME_JARS to the official JARs)" : " (run: java build/Build.java fetch)"));
+                    ? " (set LAZURIA_GAME_JARS to the official JARs)" : " (run: java build/Build.java fetch)"));
         }
         return file;
     }
@@ -94,7 +94,7 @@ public final class Build {
         Path launch = compile("launch", new ArrayList<>(), "src/launch/java");
         // the same-mod rule's curated names: per-mod knowledge, kept with the mod patches
         Files.copy(root.resolve("src/mods/patches/samemod/same-mod.txt"),
-                launch.resolve("lazuli/loader/launch/same-mod.txt"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                launch.resolve("lazuria/launch/same-mod.txt"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Path stationLaunch = compile("stationapi-launch", cp(launch), "src/mods/stationapi/launch");
         Path core = compile("core", cp(asm, spi, launch), "src/core/java");
         Path idl = compile("idl", cp(asm, spi, core), "src/hooks/java");
@@ -106,16 +106,16 @@ public final class Build {
             Path game = dep("game-" + side);
             named.put(side, out.resolve("game/" + side + "-named.jar"));
             inter.put(side, out.resolve("game/" + side + "-intermediary.jar"));
-            run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
+            run(tools, "lazuria.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
                     dep("feather").toString(), "--from", ns, "--to", "named", "--in", game.toString(), "--out",
                     named.get(side).toString(), "--widen");
-            run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(), "--from", ns,
+            run(tools, "lazuria.core.mapping.RemapTool", "--tiny", dep("calamus").toString(), "--from", ns,
                     "--to", "intermediary", "--in", game.toString(), "--out", inter.get(side).toString());
         }
         Path gen = out.resolve("gen");
-        run(tools, "lazuli.loader.idl.HookGen", "src/hooks/b1.7.3.hooks", dep("calamus").toString(),
+        run(tools, "lazuria.hooks.gen.HookGen", "src/hooks/b1.7.3.hooks", dep("calamus").toString(),
                 dep("feather").toString(), dep("game-server").toString(), dep("game-client").toString(),
-                gen.resolve("java").toString(), gen.resolve("lazuli-hooks-b1.7.3.tsv").toString());
+                gen.resolve("java").toString(), gen.resolve("lazuria-hooks-b1.7.3.tsv").toString());
         Path hooks = compile("hooks", cp(asm, spi, launch, core), gen.resolve("java").toString());
         List<Path> fabric = Arrays.asList(dep("fabric-loader"), dep("mixin"));
         Path host = compile("host", cp(asm, fabric, spi, launch, core), "src/fabric/java");
@@ -131,10 +131,10 @@ public final class Build {
         Path mlJar = out.resolve("classes/modloader-server-named.jar");
         jar(mlJar, tree(mlNamed));
         Path ml = out.resolve("classes/modloader-server-intermediary.jar");
-        run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
+        run(tools, "lazuria.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
                 dep("feather").toString(), "--from", "named", "--to", "intermediary", "--in", mlJar.toString(),
                 "--out", ml.toString(), "--cp", named.get("server").toString());
-        // the host adapter and the per-mod patches that run at its guests' ticks (lazuli.loader.modpatch.<mod>.*Patch)
+        // the host adapter and the per-mod patches that run at its guests' ticks (lazuria.mods.patches.<mod>.*Patch)
         Path hostSpi = compile("host-adapter", cp(asm, spi, core, hooks), "src/multiplayer/java:src/mods/patches");
         Map<String, byte[]> hostGame = gameHalf("host-game", "src/multiplayer/game", tools, cp(asm, spi, launch,
                 core, hooks, wideIds, hostSpi, named.get("client")), named.get("client"));
@@ -148,11 +148,11 @@ public final class Build {
         List<Path> testPath = cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient,
                 hostSpi, worldKit, stationLaunch, stationApi, bridge);
         testPath.add(compile("tests", testPath, "tests/unit"));
-        run(testPath, "lazuli.loader.tests.RunTests", inter.get("server").toString(), inter.get("client").toString(),
-                gen.resolve("lazuli-hooks-b1.7.3.tsv").toString(), dep("game-client").toString(), dep("calamus")
+        run(testPath, "lazuria.tests.RunTests", inter.get("server").toString(), inter.get("client").toString(),
+                gen.resolve("lazuria-hooks-b1.7.3.tsv").toString(), dep("game-client").toString(), dep("calamus")
                         .toString(), dep("game-server").toString(), dep("calamus-125").toString(), out.toString());
         for (String side : Arrays.asList("server", "client")) {
-            Path mixins = out.resolve("classes/mixin-" + side + "/lazuli/loader/host/ornithe");
+            Path mixins = out.resolve("classes/mixin-" + side + "/lazuria/fabric");
             deleteTree(mixins);
             for (String ns : Arrays.asList("intermediary", "official")) {
                 String game = (ns.equals("official") ? dep("game-" + side) : inter.get(side)).toString();
@@ -161,7 +161,7 @@ public final class Build {
                 if (side.equals("server")) {
                     targets.add(ml.toString());
                 }
-                run(cp(asm, spi, launch, core, hostTools), "lazuli.loader.host.ornithe.tools.MixinTargets",
+                run(cp(asm, spi, launch, core, hostTools), "lazuria.fabric.tools.MixinTargets",
                         targets.toArray(new String[0]));
             }
             Map<String, byte[]> entries = new TreeMap<>();
@@ -172,54 +172,54 @@ public final class Build {
             entries.putAll(tree(root.resolve("src/fabric/resources")));
             // MixinExtras newer than Fabric Loader's own: Fabric runs the newest copy (docs/RESOLVER.md)
             entries.put("META-INF/jars/" + deps.get("mixinextras")[0], Files.readAllBytes(dep("mixinextras")));
-            String services = "lazuli.loader.adapter.jarmod.JarModAdapter\n"
-                    + "lazuli.loader.adapter.jarmodagent.JarModAgentAdapter\n"
-                    + "lazuli.loader.adapter.wideids.WideIdsAdapter\nlazuli.loader.adapter.bridge125.Bridge125Adapter\n"
-                    + "lazuli.loader.adapter.stationapi.StationApiAdapter\n";
+            String services = "lazuria.mods.jarmod.JarModAdapter\n"
+                    + "lazuria.mods.jarmodagent.JarModAgentAdapter\n"
+                    + "lazuria.mods.wideids.WideIdsAdapter\nlazuria.mods.bridge125.Bridge125Adapter\n"
+                    + "lazuria.mods.stationapi.StationApiAdapter\n";
             if (side.equals("server")) {
                 entries.putAll(unjar(ml));
-                services += "lazuli.loader.adapter.modloader.server.ServerAdapter\n";
+                services += "lazuria.mods.modloader.server.ServerAdapter\n";
             } else {
                 entries.putAll(tree(mlClient));
                 entries.putAll(bridgeGame);
-                entries.put("lazuli/bridge125/calamus-1.2.5.tiny", unjar(dep("calamus-125")).get("mappings/mappings.tiny"));
+                entries.put("lazuria/bridge125/calamus-1.2.5.tiny", unjar(dep("calamus-125")).get("mappings/mappings.tiny"));
                 entries.putAll(tree(hostSpi));
                 entries.putAll(hostGame);
                 entries.putAll(tree(worldKit));
                 entries.putAll(worldKitGame);
-                services += "lazuli.loader.adapter.modloader.client.ClientAdapter\n"
-                        + "lazuli.loader.adapter.host.HostAdapter\n"
-                        + "lazuli.loader.tool.worldkit.WorldKitAdapter\n" + tree(hostSpi).keySet().stream().filter(k -> k
-                        .matches("lazuli/loader/modpatch/\\w+/\\w+Patch\\.class")).map(k -> k.replace(".class", "\n")
+                services += "lazuria.mods.modloader.client.ClientAdapter\n"
+                        + "lazuria.multiplayer.HostAdapter\n"
+                        + "lazuria.tools.worldkit.WorldKitAdapter\n" + tree(hostSpi).keySet().stream().filter(k -> k
+                        .matches("lazuria/mods/patches/\\w+/\\w+Patch\\.class")).map(k -> k.replace(".class", "\n")
                         .replace('/', '.')).collect(Collectors.joining());
             }
             entries.remove("fabric.mod.json.template");
             entries.put("fabric.mod.json", new String(Files.readAllBytes(root.resolve(
                     "src/fabric/resources/fabric.mod.json.template")), StandardCharsets.UTF_8)
                     .replace("@VERSION@", VERSION).replace("@ENVIRONMENT@", side).getBytes(StandardCharsets.UTF_8));
-            entries.put("META-INF/services/lazuli.loader.spi.Adapter", services.getBytes(StandardCharsets.UTF_8));
-            Path dist = out.resolve("dist/lazuli-loader-b1.7.3-" + side + "-" + VERSION + ".jar");
+            entries.put("META-INF/services/lazuria.api.Adapter", services.getBytes(StandardCharsets.UTF_8));
+            Path dist = out.resolve("dist/lazuria-loader-b1.7.3-" + side + "-" + VERSION + ".jar");
             jar(dist, entries);
             System.out.println(dist + " " + sha256(dist));
         }
-        Path launchJar = out.resolve("dist/lazuli-loader-launch-" + VERSION + ".jar");
+        Path launchJar = out.resolve("dist/lazuria-loader-launch-" + VERSION + ".jar");
         Map<String, byte[]> launchEntries = tree(launch);
         launchEntries.putAll(tree(stationLaunch));
-        launchEntries.put("META-INF/services/lazuli.loader.launch.PreDiscovery",
-                "lazuli.loader.adapter.stationapi.bridge.BridgeStep\n".getBytes(StandardCharsets.UTF_8));
-        launchEntries.put("META-INF/MANIFEST.MF", ("Manifest-Version: 1.0\nMain-Class: lazuli.loader.launch.Launch\n")
+        launchEntries.put("META-INF/services/lazuria.launch.PreDiscovery",
+                "lazuria.mods.stationapi.bridge.BridgeStep\n".getBytes(StandardCharsets.UTF_8));
+        launchEntries.put("META-INF/MANIFEST.MF", ("Manifest-Version: 1.0\nMain-Class: lazuria.launch.Launch\n")
                 .getBytes(StandardCharsets.UTF_8));
         jar(launchJar, launchEntries);
         System.out.println(launchJar + " " + sha256(launchJar));
         // the dedicated host's null-GL LWJGL (stand-ins completed from the real LWJGL), then the installer
-        run(cp(asm, compile("nullgl", cp(asm), "src/tools/nullgl/java")), "lazuli.loader.tool.nullgl.NullGl",
+        run(cp(asm, compile("nullgl", cp(asm), "src/tools/nullgl/java")), "lazuria.tools.nullgl.NullGl",
                 dep("lwjgl").toString(), compile("nullgl-stubs", cp(dep("lwjgl")), "src/tools/nullgl/stubs").toString(),
-                out.resolve("dist/lazuli-loader-nullgl-" + VERSION + ".jar").toString(), "src/tools/installer/NOTICES");
-        run(cp(compile("installer", cp(), "src/tools/installer/java")), "lazuli.loader.installer.InstallerBuilder");
+                out.resolve("dist/lazuria-loader-nullgl-" + VERSION + ".jar").toString(), "src/tools/installer/NOTICES");
+        run(cp(compile("installer", cp(), "src/tools/installer/java")), "lazuria.tools.installer.InstallerBuilder");
     }
 
     /**
-     * A module's game-linked classes ({@code host-game}: {@code lazuli/host/game-NS.jar}): compiled
+     * A module's game-linked classes ({@code host-game}: {@code lazuria/host/game-NS.jar}): compiled
      * against the named client, then remapped once per runtime namespace into nested archives the
      * module's adapter picks from at run time.
      */
@@ -230,10 +230,10 @@ public final class Build {
         Map<String, byte[]> nested = new TreeMap<>();
         for (String ns : Arrays.asList("intermediary", "clientOfficial")) {
             Path mapped = out.resolve("classes/" + module + "-" + ns + ".jar");
-            run(tools, "lazuli.loader.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
+            run(tools, "lazuria.core.mapping.RemapTool", "--tiny", dep("calamus").toString(),
                     dep("feather").toString(), "--from", "named", "--to", ns, "--in", named.toString(), "--out",
                     mapped.toString(), "--cp", client.toString());
-            nested.put("lazuli/" + module.substring(0, module.indexOf("-game")) + "/game-" + ns + ".jar",
+            nested.put("lazuria/" + module.substring(0, module.indexOf("-game")) + "/game-" + ns + ".jar",
                     Files.readAllBytes(mapped));
         }
         return nested;
@@ -298,7 +298,20 @@ public final class Build {
     }
 
     /** A reproducible archive: sorted entries, fixed timestamps. */
+    /** Fails when a service file names a class the archive does not hold: the game would stop at its start. */
+    private static void named(Path archive, Map<String, byte[]> entries) {
+        entries.forEach((name, bytes) -> {
+            for (String provider : name.startsWith("META-INF/services/") ? new String(bytes, StandardCharsets.UTF_8)
+                    .trim().split("\\s+") : new String[0]) {
+                if (!entries.containsKey(provider.replace('.', '/') + ".class")) {
+                    throw new IllegalStateException(archive + ": " + name + " names " + provider + ", which is not in it");
+                }
+            }
+        });
+    }
+
     private static void jar(Path file, Map<String, byte[]> entries) throws IOException {
+        named(file, entries);
         Files.createDirectories(file.getParent());
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file))) {
             for (Map.Entry<String, byte[]> entry : new TreeMap<>(entries).entrySet()) {

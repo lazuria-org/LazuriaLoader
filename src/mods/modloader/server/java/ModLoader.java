@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import lazuli.loader.adapter.modloader.server.Content;
-import lazuli.loader.adapter.modloader.server.Props;
-import lazuli.loader.adapter.modloader.server.PrivateFields;
-import lazuli.loader.adapter.modloader.server.Spawns;
-import lazuli.loader.spi.AdapterContext;
+import lazuria.mods.modloader.server.Content;
+import lazuria.mods.modloader.server.Props;
+import lazuria.mods.modloader.server.PrivateFields;
+import lazuria.mods.modloader.server.Spawns;
+import lazuria.api.AdapterContext;
 import net.minecraft.block.Block;
 import net.minecraft.entity.mob.MobCategory;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -27,12 +27,12 @@ import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.gen.chunk.NetherChunkGenerator;
 import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 
-/** ModLoader's server API (Beta 1.7.3), reimplemented from its behaviour by the lazuli-loader. */
+/** ModLoader's server API (Beta 1.7.3), reimplemented from its behaviour by the lazuria-loader. */
 public final class ModLoader {
     public static Level cfgLoggingLevel = Level.FINER;
     public static final boolean DEBUG = false;
     public static final Properties props = new Properties();
-    public static final String VERSION = "ModLoader Server Beta 1.6.6v4 (lazuli-loader)";
+    public static final String VERSION = "ModLoader Server Beta 1.6.6v4 (lazuria-loader)";
     private static final Logger LOGGER = Logger.getLogger("ModLoader");
     static final List<BaseMod> MODS = new ArrayList<>();
     /** Iterated by OnTick; insertion order keeps two hooked mods in a fixed order. */
@@ -55,7 +55,7 @@ public final class ModLoader {
 
     /** Loads one mod class by its entry name; private, as in ModLoader, where mods reach it by reflection. */
     private static void addMod(ClassLoader loader, String entry) {
-        LazuliModLoaderHooks.addMod(loader, entry);
+        LazuriaModLoaderHooks.addMod(loader, entry);
     }
 
 

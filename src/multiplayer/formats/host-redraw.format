@@ -7,8 +7,8 @@ kind binary
 frame side-frame
 channel host.packet 209
 doc docs/HOST_CONTRACT.md#redraw-requests
-writer src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java redraw
-reader src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java readPlace
+writer src/multiplayer/java/lazuria/multiplayer/HostWire.java redraw
+reader src/multiplayer/java/lazuria/multiplayer/HostWire.java readPlace
 
 message 5 redraw host-to-guest
   x i32

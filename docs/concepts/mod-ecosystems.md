@@ -1,12 +1,12 @@
 ---
 title: Several mod ecosystems in one game
-description: How lazuli-loader runs classic jar-mods, StationAPI mods and 1.2.5 mods together, and which choices it leaves to you.
+description: How lazuria-loader runs classic jar-mods, StationAPI mods and 1.2.5 mods together, and which choices it leaves to you.
 status: draft
 ---
 
 # Several mod ecosystems in one game
 
-lazuli-loader can run mods from three ecosystems in one Beta 1.7.3 game. Each ecosystem was written as if it owned
+lazuria-loader can run mods from three ecosystems in one Beta 1.7.3 game. Each ecosystem was written as if it owned
 the game, so before the game starts the loader reads every installed mod and settles where they overlap into one
 plan. Most overlaps it settles by fixed rules; one choice is yours.
 
@@ -75,7 +75,7 @@ world uses, or move that world out of `saves/`.
 
 A friend who joins needs the same mods as the host, and never chooses a copy. Before the friend's game starts, it
 asks the host which copy of each shared mod runs. The host's address comes from the Java option
-`-Dlazuli.loader.host.server=host:port`, else from the last server in `options.txt`. The game keeps the answer in
+`-Dlazuria.host.server=host:port`, else from the last server in `options.txt`. The game keeps the answer in
 `resolver-host-plan.txt` and plays it, so the first join needs no restart.
 
 If the host later runs another copy, the friend leaves at login with a request to restart, and the next start
@@ -84,7 +84,7 @@ mismatch never shows up later as a missing block.
 
 ## Limits
 
-- 1.2.5 mods run as their client builds, on a lazuli-loader host. Beta's own server does not load them.
+- 1.2.5 mods run as their client builds, on a lazuria-loader host. Beta's own server does not load them.
 - A MangoPack world saved before StationAPI was installed keeps its blocks numbered above 255 in a form StationAPI
   does not read yet. Start a new world for the combined pack, or keep a backup.
 - 1.2.5 mods have known gaps on Beta (no potions, enchantments kept but not applied): see the

@@ -18,7 +18,7 @@ import javax.tools.ToolProvider;
  * </pre>
  *
  * <p>This single-file JDK 21 entry compiles the runner ({@code audit/}) into {@code target/loader/accept}
- * and runs {@code lazuli.loader.accept.audit.AuditRun}. Inputs and the exit status are described there.
+ * and runs {@code lazuria.tests.accept.audit.AuditRun}. Inputs and the exit status are described there.
  */
 public final class StationApiAudit {
     private StationApiAudit() {
@@ -30,7 +30,7 @@ public final class StationApiAudit {
         if (!Files.isDirectory(sources)) {
             throw new IllegalStateException("run from the repository root");
         }
-        Path deps = Path.of(System.getenv().getOrDefault("LAZULI_LOADER_DEPS", root.resolve("local/loader-deps")
+        Path deps = Path.of(System.getenv().getOrDefault("LAZURIA_LOADER_DEPS", root.resolve("local/loader-deps")
                 .toString()));
         List<Path> classPath = new ArrayList<>();
         for (String jar : List.of("asm-9.10.1.jar", "asm-tree-9.10.1.jar", "sponge-mixin-0.17.3+mixin.0.8.7.jar",
@@ -53,7 +53,7 @@ public final class StationApiAudit {
         }
         try (URLClassLoader loader = new URLClassLoader(urls.toArray(new URL[0]),
                 StationApiAudit.class.getClassLoader())) {
-            int failing = (int) loader.loadClass("lazuli.loader.accept.audit.AuditRun").getMethod("main", Path.class,
+            int failing = (int) loader.loadClass("lazuria.tests.accept.audit.AuditRun").getMethod("main", Path.class,
                     String[].class).invoke(null, root, args);
             System.exit(failing == 0 ? 0 : 1);
         } catch (java.lang.reflect.InvocationTargetException error) {

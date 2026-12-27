@@ -1,6 +1,6 @@
 # Host contract
 
-What the lazuli-loader host decides, what a guest may predict, and every byte and rule the host adds
+What the lazuria-loader host decides, what a guest may predict, and every byte and rule the host adds
 to the Beta 1.7.3 protocol. Read it before you fix or extend the host or the guest side, and cite its
 rule ids in every host fix commit ([Citing a rule](#citing-a-rule-in-a-fix)).
 
@@ -49,15 +49,15 @@ whose first byte is the message kind. A length below 0 or above 2,097,152 ends t
 stream's own errors do. A payload is written whole into memory, then deflated in one pass at the fastest
 level, and read back through a buffer: written field by field into the deflater, a chunk's wide ids cost
 the sending thread one deflate call per field (29 ms for a chunk full of them, 2.4 ms now). Format: [side-frame.format](../src/multiplayer/formats/side-frame.format). Code: `SideFrame` in
-`src/core/java/lazuli/loader/core/net`.
+`src/core/java/lazuria/core/net`.
 
 ### Login negotiation
 
-The original login request has a `long` seed the server ignores. A lazuli-loader client writes
-`Lazuli` (`0x4C617A756C69`) into its high 48 bits and one bit per feature into the low 16: bit 0
+The original login request has a `long` seed the server ignores. A lazuria-loader client writes
+`Lazuria` (`0x4C617A756C69`) into its high 48 bits and one bit per feature into the low 16: bit 0
 `wide-ids`, bit 1 `host-sync`, bit 2 `plan-query`. A seed without the prefix asks for nothing. A
 login asking for `plan-query` is a launch asking, before its game starts, which copy of each mod in
-several ecosystems the host runs: the host answers, before any online check, with `lazuli-plan` and
+several ecosystems the host runs: the host answers, before any online check, with `lazuria-plan` and
 its plan's `plan conflict mods.same-mod` lines as the disconnect reason, and plays nothing
 (docs/RESOLVER.md, "The same mod"). Format:
 [login-features.format](../src/multiplayer/formats/login-features.format). Code: `LoginFeatures`.
@@ -291,7 +291,7 @@ fills the address field. Format: [lan-announce.format](../src/multiplayer/format
 Each rule has one implementing place, registered in `docs/architecture/responsibilities.toml`
 and enforced by the gate stage `java loader responsibilities`. A guard is the test or twin scene that
 fails when the rule breaks; "gap" means none exists yet. The same stage holds the number of rules
-with a gap to <!-- lazuli:value host_fixes.guard_gaps -->10<!-- /lazuli:value --> (`guard_gaps` in `docs/architecture/discipline.toml`): the
+with a gap to <!-- lazuria:value host_fixes.guard_gaps -->10<!-- /lazuria:value --> (`guard_gaps` in `docs/architecture/discipline.toml`): the
 number only falls, so a new rule comes with its guard.
 
 | Rule | The host or guest must | Implemented in | Guard |
@@ -489,7 +489,7 @@ Scenes are Worldline twin scenes, listed in Worldline's `docs/reference/twin-ses
 ## Citing a rule in a fix
 
 A `fix` commit that touches the host (`src/multiplayer`, `src/mods/wideids`,
-`src/core/java/lazuli/loader/core/net`, or a `host`, `guest` or `wideids` scope) names the rule it
+`src/core/java/lazuria/core/net`, or a `host`, `guest` or `wideids` scope) names the rule it
 restores and the guard that proves it, as trailers in the body:
 
 ```text

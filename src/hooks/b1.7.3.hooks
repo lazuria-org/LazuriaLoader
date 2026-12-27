@@ -1,10 +1,10 @@
-# Hook sites of the lazuli-loader for Beta 1.7.3: where the host fires each event of the hook
+# Hook sites of the lazuria-loader for Beta 1.7.3: where the host fires each event of the hook
 # surface, and the private game members adapters reach. One spec, two generated backends: ASM
-# patches for the Java loader, and a site table lazuli-recomp inserts hooks from.
+# patches for the Java loader, and a site table lazuria-recomp inserts hooks from.
 # Grammar: docs/HOOK_IDL.md. Names are Feather gen2 ("named"); the generator maps them.
 # `from` records which loader behaviour seeded a site: names only, as in Worldline's surface.idl.
 
-hooks lazuli-loader
+hooks lazuria-loader
 version 0
 game b1.7.3
 names named
@@ -42,7 +42,7 @@ site worldgen.chunk-populate server
   at after-invoke net/minecraft/world/chunk/ChunkSource#populateChunk(Lnet/minecraft/world/chunk/ChunkSource;II)V 0
   pass field world field generator arg 2 arg 3
 
-# the same point in the client's own chunk cache (single player and a Lazuli host)
+# the same point in the client's own chunk cache (single player and a Lazuria host)
 site worldgen.local-populate client
   from basemod:GenerateSurface from basemod:GenerateNether
   in net/minecraft/world/chunk/ChunkCache#populateChunk(Lnet/minecraft/world/chunk/ChunkSource;II)V
@@ -119,44 +119,44 @@ site registry.item-id both
 
 # Wide block ids (ids.extend): negotiation at login, the side channel, chunk storage and its sidecar
 site net.login-request client
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/network/packet/LoginPacket#<init>(Ljava/lang/String;I)V
   at return
   pass this
 
 site net.login-accept server
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/server/network/handler/ServerLoginNetworkHandler#acceptLogin(Lnet/minecraft/network/packet/LoginPacket;)V
   at head
   pass field connection arg 1
 
 site net.packet-sending server
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/server/network/handler/ServerPlayNetworkHandler#sendPacket(Lnet/minecraft/network/packet/Packet;)V
   at head
   pass this arg 1
 
 site net.chunk-received client
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleWorldChunk(Lnet/minecraft/network/packet/WorldChunkPacket;)V
   at return
   pass this arg 1
 
 site net.slot-received client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleInventoryMenuSlotContent(Lnet/minecraft/network/packet/InventoryMenuSlotContentPacket;)V
   at head
   pass this arg 1
   result cancel
 
 site net.block-received client
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlockUpdate(Lnet/minecraft/network/packet/BlockUpdatePacket;)V
   at return
   pass this
 
 site net.blocks-received client
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlocksUpdate(Lnet/minecraft/network/packet/BlocksUpdatePacket;)V
   at return
   pass this
@@ -164,46 +164,46 @@ site net.blocks-received client
 # A block or blocks packet's id, before the client's world writes it: the full id when its entry waits,
 # so the block's own callback (a block entity it builds) never runs for the low byte alone
 site net.block-id client
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/client/world/MultiplayerWorld#setBlockWithMetadataFromPacket(IIIII)Z
   at head
   pass arg 4 this arg 1 arg 2 arg 3
   result int-arg
 
 site world.chunk-unpacked client
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/world/chunk/WorldChunk#unpackChunkData([BIIIIIII)I
   at head
   pass this arg 2 arg 3 arg 4 arg 5 arg 6 arg 7
 
 site world.chunk-loaded both
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/world/chunk/WorldChunk#load()V
   at head
   pass this
 
 site world.chunk-read both
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/world/chunk/storage/RegionChunkStorage#loadChunk(Lnet/minecraft/world/World;II)Lnet/minecraft/world/chunk/WorldChunk;
   at head
   pass field dir arg 1 arg 2 arg 3
 
 site world.chunk-saved both
-  from lazuli:wide-ids
+  from lazuria:wide-ids
   in net/minecraft/world/chunk/storage/RegionChunkStorage#saveChunk(Lnet/minecraft/world/World;Lnet/minecraft/world/chunk/WorldChunk;)V
   at head
   pass field dir arg 2
 
 # Hosting a world for guests (host.mode): menus a guest's action opens, saves, events guests see
 site client.screen-open client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/Minecraft#openScreen(Lnet/minecraft/client/gui/screen/Screen;)V
   at head
   pass this arg 1
   result cancel
 
 site world.mob-spawns client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#setAllowedMobSpawns(ZZ)V
   at return
   pass this
@@ -211,14 +211,14 @@ site world.mob-spawns client
 # A vehicle a guest rides is not ticked by the world: the official server skips an entity a player rides
 # and ticks it in that player's move (rule vehicles.rider-tick)
 site world.tick-entity client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#tickEntity(Lnet/minecraft/entity/Entity;Z)V
   at head
   pass this arg 1
   result cancel
 
 site world.saving client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#save(ZLnet/minecraft/util/ProgressListener;)V
   at head
   pass this
@@ -227,46 +227,46 @@ site world.saving client
 # An explosion's block half: a host sends the explosion to guests nearby as the official server does,
 # and a dedicated host shows no particles (whose positions draw from the world's generator)
 site world.explosion-blocks client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#explode(Lnet/minecraft/entity/Entity;DDDFZ)Lnet/minecraft/world/explosion/Explosion;
   at wrap-invoke net/minecraft/world/explosion/Explosion#damageBlocks(Z)V
   pass this
 
 # The save is over: the host takes its own player back out of the players it lent the save
 site world.saved client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#save(ZLnet/minecraft/util/ProgressListener;)V
   at return
   pass this
 
 site world.entity-event client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#doEntityEvent(Lnet/minecraft/entity/Entity;B)V
   at head
   pass this arg 1 arg 2
 
 site world.block-event client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#addBlockEvent(IIIII)V
   at head
   pass this arg 1 arg 2 arg 3 arg 4 arg 5
 
 site client.world-set client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/Minecraft#setWorld(Lnet/minecraft/world/World;Ljava/lang/String;Lnet/minecraft/entity/mob/player/PlayerEntity;)V
   at head
   pass this arg 1 arg 2 arg 3
   result cancel
 
 site net.add-player client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleAddPlayer(Lnet/minecraft/network/packet/AddPlayerPacket;)V
   at head
   pass this arg 1
   result cancel
 
 site client.mining-stop client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/Minecraft#handleMouseDown(IZ)V
   at wrap-invoke net/minecraft/client/ClientPlayerInteractionManager#stopMiningBlock()V
   pass this
@@ -275,7 +275,7 @@ site client.mining-stop client
 # At the warm-up's own head: a mod that replaces setWorld (BetterScreenshots cancels it at its head and
 # runs its own copy) still calls it
 site client.world-prepare client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/Minecraft#prepareWorld(Ljava/lang/String;)V
   at head
   pass this
@@ -283,7 +283,7 @@ site client.world-prepare client
 
 # A dedicated host lights its world in its tick only, as the official server, not between frames
 site world.light-updates client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#doLightUpdates()Z
   at head
   pass this
@@ -291,7 +291,7 @@ site world.light-updates client
 
 # A dedicated host answers a chunk nobody loaded with the empty chunk, as the official server's cache
 site world.chunk-get client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/chunk/ChunkCache#getChunk(II)Lnet/minecraft/world/chunk/WorldChunk;
   at head
   pass this arg 1 arg 2
@@ -300,20 +300,20 @@ site world.chunk-get client
 # A dedicated host draws no world: the frame skips the world and its entities (mods' renderers would
 # run on the null GL for every guest in view); the rest of the frame (the loader's tick call) runs
 site client.world-render client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/render/GameRenderer#render(F)V
   at wrap-invoke net/minecraft/client/render/GameRenderer#renderWorld(FJ)V
   pass this
 
 # Render probe (host.render-probe, off by default): a tesselator begun while it is already drawing
 site client.tesselator-begin client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/render/vertex/Tesselator#begin(I)V
   at head
   pass this field tesselating
 
 site client.tesselator-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/render/vertex/Tesselator#end()V
   at return
   pass this
@@ -322,77 +322,77 @@ site client.tesselator-end client
 # keep nothing it writes; a spawn is kept when the new entity is the replayed player's own; the
 # player's sounds go to that guest only
 site replay.set-block client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#setBlockQuietly(IIII)Z
   at head
   pass this
   result cancel
 
 site replay.set-metadata client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#setBlockMetadataQuietly(IIII)Z
   at head
   pass this
   result cancel
 
 site replay.set-block-metadata client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#setBlockWithMetadataQuietly(IIIII)Z
   at head
   pass this
   result cancel
 
 site replay.set-block-entity client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#setBlockEntity(IIILnet/minecraft/block/entity/BlockEntity;)V
   at head
   pass this
   result cancel
 
 site replay.remove-block-entity client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#removeBlockEntity(III)V
   at head
   pass this
   result cancel
 
 site replay.schedule-tick client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#scheduleTick(IIIII)V
   at head
   pass this
   result cancel
 
 site replay.block-event client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#addBlockEvent(IIIII)V
   at head
   pass this
   result cancel
 
 site replay.particle client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#addParticle(Ljava/lang/String;DDDDDD)V
   at head
   pass this
   result cancel
 
 site replay.add-entity client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#addEntity(Lnet/minecraft/entity/Entity;)Z
   at head
   pass this arg 1
   result cancel
 
 site replay.entity-remove client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/entity/Entity#remove()V
   at head
   pass this
   result cancel
 
 site replay.entity-sound client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#playSound(Lnet/minecraft/entity/Entity;Ljava/lang/String;FF)V
   at head
   pass this arg 1 arg 2 arg 3 arg 4
@@ -400,26 +400,26 @@ site replay.entity-sound client
 
 # A step on a block (farmland trampled) is the world's own work, as the official server's player's
 site replay.step client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/entity/Entity#move(DDD)V
   at before-invoke net/minecraft/block/Block#onSteppedOn(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;)V 0
   pass this
 
 site replay.step-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/entity/Entity#move(DDD)V
   at after-invoke net/minecraft/block/Block#onSteppedOn(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;)V 0
   pass this
 
 # A player's touch of an entity (an item it picks up) is the world's own work, in the player's order
 site replay.collide client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/entity/mob/player/PlayerEntity#onEntityCollision(Lnet/minecraft/entity/Entity;)V
   at head
   pass this
 
 site replay.collide-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/entity/mob/player/PlayerEntity#onEntityCollision(Lnet/minecraft/entity/Entity;)V
   at return
   pass this
@@ -427,21 +427,21 @@ site replay.collide-end client
 # A joined client's world (host.join): blocks change only from the host's packets, the local
 # player's own actions (predicted, reset as the original client resets them) and block events
 site guest.set-block client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/world/MultiplayerWorld#setBlockQuietly(IIII)Z
   at head
   pass this arg 1 arg 2 arg 3
   result cancel
 
 site guest.set-metadata client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/world/MultiplayerWorld#setBlockMetadataQuietly(IIII)Z
   at head
   pass this arg 1 arg 2 arg 3
   result cancel
 
 site guest.set-block-metadata client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/world/MultiplayerWorld#setBlockWithMetadataQuietly(IIIII)Z
   at head
   pass this arg 1 arg 2 arg 3
@@ -450,7 +450,7 @@ site guest.set-block-metadata client
 # A joined client's world takes no entity its own code spawns: the host runs that code too and sends
 # what it spawned. An entity the host's packet forces in (the world's forced set) passes
 site guest.add-entity client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/world/MultiplayerWorld#addEntity(Lnet/minecraft/entity/Entity;)Z
   at head
   pass this arg 1
@@ -459,80 +459,80 @@ site guest.add-entity client
 # The host's block and blocks packets while the client's world applies them: a block entity the
 # new block builds there meets the one the host kept through the change (a machine's on/off swap)
 site guest.block-packet client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlockUpdate(Lnet/minecraft/network/packet/BlockUpdatePacket;)V
   at head
   pass this
 
 site guest.block-packet-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlockUpdate(Lnet/minecraft/network/packet/BlockUpdatePacket;)V
   at return
   pass this
 
 site guest.blocks-packet client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlocksUpdate(Lnet/minecraft/network/packet/BlocksUpdatePacket;)V
   at head
   pass this
 
 site guest.blocks-packet-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlocksUpdate(Lnet/minecraft/network/packet/BlocksUpdatePacket;)V
   at return
   pass this
 
 site guest.set-block-entity client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#setBlockEntity(IIILnet/minecraft/block/entity/BlockEntity;)V
   at head
   pass this arg 1 arg 2 arg 3 arg 4
   result cancel
 
 site client.predict.mining-start client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/MultiplayerInteractionManager#startMiningBlock(IIII)V
   at head
   pass this
 
 site client.predict.mining-start-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/MultiplayerInteractionManager#startMiningBlock(IIII)V
   at return
   pass this
 
 site client.predict.break client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/ClientPlayerInteractionManager#finishMiningBlock(IIII)Z
   at head
   pass this
 
 site client.predict.break-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/ClientPlayerInteractionManager#finishMiningBlock(IIII)Z
   at return
   pass this
 
 site client.predict.use-block client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/ClientPlayerInteractionManager#useBlock(Lnet/minecraft/entity/mob/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;IIII)Z
   at head
   pass this
 
 site client.predict.use-block-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/ClientPlayerInteractionManager#useBlock(Lnet/minecraft/entity/mob/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;IIII)Z
   at return
   pass this
 
 site client.predict.use-item client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/ClientPlayerInteractionManager#useItem(Lnet/minecraft/entity/mob/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;)Z
   at head
   pass this
 
 site client.predict.use-item-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/ClientPlayerInteractionManager#useItem(Lnet/minecraft/entity/mob/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;)Z
   at return
   pass this
@@ -540,14 +540,14 @@ site client.predict.use-item-end client
 # A bucket asks the world whether the player may change a block: the official server answers with
 # its spawn protection, the client always allows it
 site world.can-modify client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#canModify(Lnet/minecraft/entity/mob/player/PlayerEntity;III)Z
   at head
   pass this arg 1 arg 2 arg 4
   result cancel
 
 site world.block-event-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#addBlockEvent(IIIII)V
   at return
   pass this arg 1 arg 2 arg 3 arg 4 arg 5
@@ -555,20 +555,20 @@ site world.block-event-end client
 # A host's positional sounds (block entities, blocks, explosions) reach guests nearby; the client's
 # own random display ticks (ambient sounds every client plays itself) do not
 site world.sound client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#playSound(DDDLjava/lang/String;FF)V
   at head
   pass this arg 1 arg 2 arg 3 arg 4 arg 5 arg 6
   result cancel
 
 site world.display-tick client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#doRandomDisplayTicks(III)V
   at head
   pass this
 
 site world.display-tick-end client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/world/World#doRandomDisplayTicks(III)V
   at return
   pass this
@@ -576,20 +576,20 @@ site world.display-tick-end client
 # The launcher's --gameDir is the game's folder: Beta's getWorkingDirectory() otherwise picks the OS
 # default (%APPDATA%/.minecraft on Windows), so mods read another install's files (rule client.game-dir)
 site client.working-directory client
-  from lazuli:launch
+  from lazuria:launch
   in net/minecraft/client/Minecraft#getWorkingDirectory()Ljava/io/File;
   at head
   result object-if-set
 
 site client.chat-send client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/entity/mob/player/ClientPlayerEntity#sendChat(Ljava/lang/String;)V
   at head
   pass this arg 1
   result cancel
 
 site client.chat-line client
-  from lazuli:host
+  from lazuria:host
   in net/minecraft/client/gui/GameGui#addChatMessage(Ljava/lang/String;)V
   at head
   pass this arg 1

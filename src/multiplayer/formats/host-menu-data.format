@@ -6,8 +6,8 @@ kind binary
 frame side-frame
 channel host.packet 209
 doc docs/HOST_CONTRACT.md#menu-numbers
-writer src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java writeMenuData
-reader src/multiplayer/game/lazuli/loader/adapter/host/game/MenuData.java received
+writer src/multiplayer/java/lazuria/multiplayer/HostWire.java writeMenuData
+reader src/multiplayer/game/lazuria/multiplayer/game/MenuData.java received
 
 message 9 menu-data host-to-guest
   window i32

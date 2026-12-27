@@ -1,18 +1,18 @@
-# lazuli-loader adapter SPI (version 1)
+# lazuria-loader adapter SPI (version 1)
 
-The lazuli-loader core finds mod archives, hands each one to the adapter that claims it, runs a
+The lazuria-loader core finds mod archives, hands each one to the adapter that claims it, runs a
 class transform pipeline, and fires lifecycle and game events. An adapter teaches the core one
 mod ecosystem: ModLoader and ModLoaderMP, jar-mods, StationAPI through the bridge, 1.2.5 mods
 through the cross-era bridge.
 
-The SPI is the package `lazuli.loader.spi` (`src/api/java`). It is compiled to Java 8 bytecode
+The SPI is the package `lazuria.api` (`src/api/java`). It is compiled to Java 8 bytecode
 (`--release 8`), depends on the JDK only, and is the same on every host:
 
 | Host | Runs the core on | Runtime namespace |
 | --- | --- | --- |
 | `ornithe` (default) | Fabric Loader + Calamus gen2 intermediary, official JAR | `intermediary`, or the side's official names for classic packs (below) |
 | `babric` (fallback) | Fabric Loader + Babric intermediary | `babric-intermediary` |
-| `lazuli` | the recompiled core; adapter bytecode is translated with the game | `official` |
+| `lazuria` | the recompiled core; adapter bytecode is translated with the game | `official` |
 
 An adapter never names its host. It reads the runtime namespace from `Mappings` and names game
 classes through it.
@@ -20,8 +20,8 @@ classes through it.
 ### Runtime names on Ornithe
 
 Classic packs run under the names their code was written against. The setting `runtime-names`
-(`auto`, `official`, `intermediary`; system property `lazuli.loader.runtime-names`, else
-`config/lazuli-loader.properties`) picks the namespace before Knot starts:
+(`auto`, `official`, `intermediary`; system property `lazuria.runtime-names`, else
+`config/lazuria-loader.properties`) picks the namespace before Knot starts:
 
 | `auto` finds | Runtime namespace |
 | --- | --- |
@@ -31,7 +31,7 @@ Classic packs run under the names their code was written against. The setting `r
 | anything else | `intermediary` |
 
 Knot reads its namespace before any mod loads, so the choice is made by the launch entry
-`lazuli.loader.launch.Launch client|server [game arguments]` (`lazuli-loader-launch-<version>.jar`
+`lazuria.launch.Launch client|server [game arguments]` (`lazuria-loader-launch-<version>.jar`
 on the class path, in place of `KnotClient`/`KnotServer`). It sets
 `fabric.runtimeMappingNamespace`, `fabric.fixPackageAccess=true`, and for official names or a game
 folder with a `jarmods.list` `fabric.loader.useCompatibilityClassLoader=true`; a value given on the
@@ -57,7 +57,7 @@ server without a jar-mod ModLoader keeps `intermediary` under `auto`.
 ## Packaging and registration
 
 An adapter archive lists its implementation in
-`META-INF/services/lazuli.loader.spi.Adapter` (`java.util.ServiceLoader`). On the Ornithe host
+`META-INF/services/lazuria.api.Adapter` (`java.util.ServiceLoader`). On the Ornithe host
 an adapter archive is also a Fabric mod (a `fabric.mod.json` with no entrypoints), so Knot puts it
 on the game class path. Built-in adapters (`modloader`, `jarmod`) ship inside the loader archive.
 
@@ -106,11 +106,11 @@ Sources, in this order:
 3. Host-owned archives (Fabric mods with a `fabric.mod.json`) are listed with origin `HOST`. They
    are never offered to `classify`; adapters may read them through `AdapterContext.archives()`.
 
-Pre-discovery: before Knot discovers Fabric mods, the launch entry runs `lazuli.loader.launch.PreDiscovery`
+Pre-discovery: before Knot discovers Fabric mods, the launch entry runs `lazuria.launch.PreDiscovery`
 steps (its own, then any `ServiceLoader` provider on the launch class path). A step may withhold a
 `mods/` archive that an adapter starts itself, not as a Fabric mod: Fabric skips it by its
 `fabric.mod.json` id (`fabric.debug.disableModIds`), the system property
-`lazuli.loader.launch.withheld` lists it as `owner=path`, and the core offers it to `classify` with
+`lazuria.launch.withheld` lists it as `owner=path`, and the core offers it to `classify` with
 origin `MODS` even though it has a `fabric.mod.json`. The launch entry's own step asks the player's
 JarModAgent (`SpecialPatcher.handleSpecialMod`) which archives the agent starts itself.
 
@@ -241,11 +241,11 @@ The launch entry remaps them before Fabric looks. With no archive that names Bab
 | Need | Why |
 | --- | --- |
 | Java 17 or later | StationAPI's classes are Java 17 bytecode |
-| `intermediary-upstream-b1.7.3-v2.jar` in the game directory (or `-Dlazuli.loader.stationapi.mappings=PATH`) | Babric's mappings, from `maven.glass-launcher.net/babric`; kept off the class path, where Fabric would read them as the host's |
+| `intermediary-upstream-b1.7.3-v2.jar` in the game directory (or `-Dlazuria.stationapi.mappings=PATH`) | Babric's mappings, from `maven.glass-launcher.net/babric`; kept off the class path, where Fabric would read them as the host's |
 | Babric's instance libraries on the class path: log4j-api and log4j-core 2.16.0, slf4j-api 1.8.0-beta4, gson 2.8.9, guava 31.0.1-jre, failureaccess 1.0.1, commons-lang3 3.12.0, commons-io 2.11.0, commons-codec 1.15 | StationAPI calls them; Babric's launcher profile provides them |
 | `--add-opens java.base/java.net=ALL-UNNAMED`, only with jar-mods | ModLoader opens `URLClassLoader.addURL`, which Java 17 refuses |
 
-**What the launch step does.** Every Fabric archive of `mods/` goes to `.lazuli/stationapi/mods/`
+**What the launch step does.** Every Fabric archive of `mods/` goes to `.lazuria/stationapi/mods/`
 under its own name; the step sets `fabric.modsFolder` to that folder. An archive that names Babric
 classes is remapped: class files through their constant pool (names, descriptors, strings, mixin
 annotation values), `fabric.mod.json`, mixin configs, refmaps and access wideners, and the archives
@@ -363,7 +363,7 @@ Lifecycle and game events share one bus. Ids are the event names of the hook-sur
 | `client.started` | client: at the end of `Minecraft.init`, before the first frame |
 | `client.tick` | client: once per game tick, after the vanilla tick |
 | `worldgen.chunk-populate` | server: after a chunk's vanilla population (world, generator, chunk x, chunk z) |
-| `worldgen.local-populate` | client: the same point in the client's own chunk cache (single player, a Lazuli host) |
+| `worldgen.local-populate` | client: the same point in the client's own chunk cache (single player, a Lazuria host) |
 | `player.login` | server: after a player is added to the world at login |
 | `network.packet` | a packet whose id an adapter registered was received |
 
@@ -410,7 +410,7 @@ id (`modloader:mod_Foo`), `key` the name the mod gave (or its class name).
 Beta stores one byte per block. With `ids.remap` on, the core listens on the
 `registry.block-id` site (the head of the game's block constructor): a block constructed with an id
 above 255 gets the highest Beta id (1-255) no block holds yet, the rule Forge uses for an id it has
-to choose, and the choice is kept in `<gameDir>/lazuli/block-ids.txt` (`block <requested> <id>`) so
+to choose, and the choice is kept in `<gameDir>/lazuria/block-ids.txt` (`block <requested> <id>`) so
 the next start and the worlds saved with it keep it. Ids at or below 255 are never changed.
 It fails closed: `ids.block-full` when no Beta id is free, `ids.block-taken` when a block asks for an
 id the table gave away. Item ids need no remap: Beta items already reach 32,000.
@@ -437,11 +437,11 @@ stays the fallback for packs that fit, and is off while wide ids are on.
   whose own worlds use flattened chunks that keep their blocks themselves; a guest's world that is not StationAPI's uses the
   game's chunks). A chunk of a subclass with storage of its own is read through the game's getter.
   Known limit: a block above 255 gets the light opacity of its low byte's block when placed.
-- **Saves.** The high bytes go to a sidecar next to the region files, `<world>/lazuli-wide/c.<x>.<z>.dat`
+- **Saves.** The high bytes go to a sidecar next to the region files, `<world>/lazuria-wide/c.<x>.<z>.dat`
   (gzip, 32,768 bytes), written with the chunk and removed when no id above 255 is left; region
   files keep the low byte, readable by the original game. The game's load-time cleanup keeps a
   position whose full id has a block.
-- **Negotiation.** A client with `ids.extend=on` puts `0x4C617A756C690001` in its login request's
+- **Negotiation.** A client with `ids.extend=on` puts `0x4C617A7572690001` in its login request's
   seed field (the original server ignores it). A server with `ids.extend=on` answers that client
   with a hello on packet id 211 and refuses any other client at login, since it would see only low
   bytes (fail closed).
@@ -470,10 +470,10 @@ d.report(Severity.WARNING, "modloader.prop-range", "mod_Foo.cfg", "probeId=999 i
 throw d.fatal("jarmod.zip-unreadable", archive.fileName(), cause.toString());
 ```
 
-- `log` lines go to `<gameDir>/lazuli-loader.log`, prefixed with the adapter id. Nothing is
+- `log` lines go to `<gameDir>/lazuria-loader.log`, prefixed with the adapter id. Nothing is
   written to the game's standard output, so the game's own log stays unchanged.
 - `report` adds a finding with a stable `code`; the core writes every finding to
-  `<gameDir>/lazuli-loader-report.tsv` (`severity code adapter subject message`, in report order)
+  `<gameDir>/lazuria-loader-report.tsv` (`severity code adapter subject message`, in report order)
   when the init site finishes and when the boot fails.
 - The report also holds the archive table (file, SHA-256, origin, owner, kind), the transform order
   and the per-class transform hashes, and the registry snapshot.
@@ -493,7 +493,7 @@ throw d.fatal("jarmod.zip-unreadable", archive.fileName(), cause.toString());
 ## Credits
 
 - Apron was the first project to run legacy ModLoader and Forge mods alongside Fabric and
-  StationAPI on Beta 1.7.3. The lazuli-loader is written from scratch and shares no code with it.
+  StationAPI on Beta 1.7.3. The lazuria-loader is written from scratch and shares no code with it.
 - The Ornithe project's Calamus (intermediary) and Feather (named) mappings are CC0; the loader
   reads them as data. Fabric Loader (Apache-2.0), Sponge Mixin (MIT) and ASM (BSD-3-Clause) are the
   host's own libraries: the loader runs on them and ships none of their code.

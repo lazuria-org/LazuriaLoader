@@ -39,7 +39,7 @@ and recipes twice, and one blocks the other, so the plan keeps one copy and
 does not load the others (`ResolveMods`, rule `mods.same-mod`).
 
 A mod is known across ecosystems only by evidence, each match logged with it
-(`[lazuli-loader] mods.same-mod <mod>: <archive> (<ecosystem>, <evidence>); ...`
+(`[lazuria-loader] mods.same-mod <mod>: <archive> (<ecosystem>, <evidence>); ...`
 and an `evidence` line of the report):
 
 | Evidence | Read from | Example |
@@ -105,7 +105,7 @@ named):
 | 1.2.5 numbers | the numbers the last launch's record (`resolver-ids.txt`) gave a 1.2.5 copy's mod class, as `modloader:<kind>_<number>` in a StationAPI world, as blocks and stacks in another | `modloader:item_31743 (1.2.5 record)` |
 | classic numbers | the numbers a classic copy's mod class (ID Resolver's lines) or its config file claims, as `modloader:<kind>_<number>` in a StationAPI world; in another, chunk blocks (with MangoPack's `UpperBlocks` or the wide-ids sidecar for the high byte) and stack ids | `block 250 (claimed)`, `item 30216 (claimed)` |
 | ids | entity, block entity and spawner ids that only one copy's classes pass as a string literal, and no other archive of the game folder does (a world of a combined pack holds every mod's ids: MineColony's `Builder` is no copy's evidence), besides the game's own; a StationAPI copy's only in a world StationAPI saved, a 1.2.5 copy's only where the record shows the bridge ran it | `id Macerator`, `id FireCreeper` |
-| the launch that saved it | a world saved after the launch whose record names the copy: `resolver-same-mod.txt` (the copies each launch ran, written as it starts) or the loader's report `lazuli-loader-report.tsv` (the archives the last launch loaded, by SHA-256) | `saved after the launch that loaded jarmods/0c733148-....jar (lazuli-loader-report.tsv)` |
+| the launch that saved it | a world saved after the launch whose record names the copy: `resolver-same-mod.txt` (the copies each launch ran, written as it starts) or the loader's report `lazuria-loader-report.tsv` (the archives the last launch loaded, by SHA-256) | `saved after the launch that loaded jarmods/0c733148-....jar (lazuria-loader-report.tsv)` |
 
 A number both a classic claim and the 1.2.5 record name is the 1.2.5 copy's.
 The live MangoPack world, copied with the Pitstop Pack's and the 1.2.5 copies
@@ -202,7 +202,7 @@ any game class loads (`ResolveAsk`): the original handshake, then a login
 asking for the `plan-query` feature (HOST_CONTRACT.md, "Login negotiation"),
 which the host answers with its plan's same-mod lines (`plan conflict
 mods.same-mod <mod>: ...: the <ecosystem> copy runs`) as the disconnect
-reason, and plays nothing. The host is `lazuli.loader.host.server`
+reason, and plays nothing. The host is `lazuria.host.server`
 (`host:port`), else `options.txt`'s last server. The answer is kept in
 `resolver-host-plan.txt`, which later launches read first; no host named or
 none answering leaves the mod unsettled, refused as above. At each login the
@@ -1175,7 +1175,7 @@ Each launch writes two files into the game folder before Fabric starts:
 them without starting the game:
 
 ```sh
-java -cp lazuli-loader-launch-0.1.0.jar lazuli.loader.launch.Launch resolve --dry-run [--json] --gameDir <dir> [--server]
+java -cp lazuria-loader-launch-0.1.0.jar lazuria.launch.Launch resolve --dry-run [--json] --gameDir <dir> [--server]
 ```
 
 It prints the report, or with `--json` the JSON plan, and exits 1 when
@@ -1188,7 +1188,7 @@ computing a plan of their own.**
 The report, one decision per line:
 
 ```
-lazuli.resolve.v1 resolved 64268e43...
+lazuria.resolve.v1 resolved 64268e43...
 ecosystem classic jarmods/forge.zip jarmods/mlmp.zip jarmods/modloader.zip
 ecosystem stationapi mods/StationAPI-2.0.0-alpha.6.5.jar mods/stonewall-1.3.0.jar
 conflict class MLProp: replaced by several jar-mods -> the last in jarmods.list wins: jarmods/modloader.zip
@@ -1200,11 +1200,11 @@ A conflict the resolver cannot settle is a named refusal, not a crash halfway
 through the game's start. **The count of unresolved lines is the scoreboard:
 the goal is 0 with all three packs installed.**
 
-### Schema `lazuli.resolve.v1`
+### Schema `lazuria.resolve.v1`
 
 | Key | Value |
 | --- | --- |
-| `schema` | `"lazuli.resolve.v1"` |
+| `schema` | `"lazuria.resolve.v1"` |
 | `identity` | `true` when at most one ecosystem is installed: the plan changes nothing |
 | `ecosystems` | ecosystem (`classic`, `stationapi`, `bridge-1.2.5`, `fabric`) to its archives, relative to the game folder |
 | `ids` | `planned` (true when the plan is not the identity) and `entries`: `kind`, `id` (a range), `owner` (space-separated ecosystems), `status` (`asked`, `planned`, `recorded`) |
@@ -1230,7 +1230,7 @@ before a game class loads is the plan's own (rule `resolve.owners-before-game`,
 screen's arrangement with the StationAPI pages that join it.
 
 The plan's fingerprint is the SHA-256 of the JSON without `last_launch`. The
-launch puts it in the system property `lazuli.loader.resolve.fingerprint`.
+launch puts it in the system property `lazuria.resolve.fingerprint`.
 
 ### Host and guest
 
@@ -1505,7 +1505,7 @@ block table's static start (`Block` → `ItemSlab` → StationAPI's failsafe
 texture → `bwo_getOldTextureSlab`), builds its world properties and with them
 the game's biomes; MangoPack's biome table makes NetherCraft's Hell biome,
 whose `mod_Nether` calls `ModLoader.AddArmor` before ModLoader has started,
-and the game stops (as it would without Lazuli). Starting ModLoader that early
+and the game stops (as it would without Lazuria). Starting ModLoader that early
 would move the game's own start for every MangoPack launch.
 
 Translated Legacy stays parked: on a combo guest its `ButtonWidget` render

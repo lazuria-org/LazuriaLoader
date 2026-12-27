@@ -7,8 +7,8 @@ kind binary
 frame side-frame
 channel host.packet 209
 doc docs/HOST_CONTRACT.md#positional-sounds
-writer src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java sound
-reader src/multiplayer/java/lazuli/loader/adapter/host/HostWire.java Sound
+writer src/multiplayer/java/lazuria/multiplayer/HostWire.java sound
+reader src/multiplayer/java/lazuria/multiplayer/HostWire.java Sound
 
 message 4 sound host-to-guest
   name utf
