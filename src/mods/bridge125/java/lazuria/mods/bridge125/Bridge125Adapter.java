@@ -159,6 +159,9 @@ public final class Bridge125Adapter implements Adapter {
                 new GameCall(context, "lazuria.mods.bridge125.api.era.Biomes").call("climates",
                         (Object) Climates125.read(game125));
                 start(context, "content", holders);
+                if (!context.environment().property("bridge125.sources", "on").equals("off")) {
+                    new GameCall(context, "lazuria.mods.bridge125.api.GameSources").call("add");
+                }
                 start(context, "load", mods);
             }
         };

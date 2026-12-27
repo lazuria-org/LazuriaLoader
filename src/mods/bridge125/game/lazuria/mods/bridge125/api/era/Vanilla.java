@@ -162,8 +162,23 @@ public final class Vanilla {
         }
     }
 
+    private static final List<Object> BUILT = new java.util.ArrayList<>();
+
+    /** The number of the block or item built here that 1.2.5 names so ({@code tile.fenceIron}), or 0. */
+    public static int number(String name) {
+        for (Object built : BUILT) {
+            if (built instanceof Block && name.equals(((Block) built).getTranslationKey())) {
+                return ((Block) built).id;
+            } else if (built instanceof Item && name.equals(((Item) built).getTranslationKey())) {
+                return ((Item) built).id;
+            }
+        }
+        return 0;
+    }
+
     /** A holder's constant, the first time it is built. */
     public static void created(Object constant) {
+        BUILT.add(constant);
         names();
         if (building != null) {
             building.move(constant);

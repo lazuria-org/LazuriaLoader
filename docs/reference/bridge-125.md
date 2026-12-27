@@ -438,6 +438,17 @@ the running game instead, because they depend on a value: a configured block id 
   thrown or opened. A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once:
   Forge's `onUsingItemTick` is told of that one tick, and an item that only overrides
   `onPlayerStoppedUsing` (a bow) is let go with no time left, a full draw.
+- **Where 1.2.5's own items come from** (`GameSources`, on unless `[bridge125] sources = false`). A mod's recipe asks
+  for iron bars or an ender pearl, which Beta's world does not give: RedPower's coils, Thaumcraft's crucible and all of
+  Ender Storage could not be made. Each 1.2.5 item a mod reads has 1.2.5's own crafting recipe, where there is one:
+  iron bars, glass pane, fence gate, stone brick, brick, stone brick and nether brick stairs, nether brick fence, melon,
+  melon and pumpkin seeds, redstone lamp, glass bottle, cauldron, gold nugget and back, blaze powder, magma cream,
+  glistering melon, fermented spider eye. A mob that a player kills drops as in 1.2.5 beside its Beta items: a ghast a
+  tear, a zombie pigman a gold nugget, a spider an eye. What 1.2.5 gives by what Beta lacks comes from what Beta has:
+  a blaze rod from a ghast (1 in 2) or a zombie pigman (1 in 8), nether wart from a zombie pigman (1 in 4), an ender
+  pearl from a monster of the overworld (1 in 25), melon seeds from tall grass (1 seed in 11), and four nether bricks
+  from two netherrack and two bricks in a chequer. No recipe for a brewing stand, an enchanting table or an eye of
+  ender: they stop the game when used (above).
 - **Enchantments** a mod puts on a stack are kept in its tag (`ench`, as 1.2.5 keeps them) and act through
   1.2.5's own `EnchantmentHelper` (translated from the player's JAR, `EnchantEffects`): sharpness, smite and
   bane of arthropods add to the player's attack, knockback and fire aspect act on a hit, efficiency adds to the
