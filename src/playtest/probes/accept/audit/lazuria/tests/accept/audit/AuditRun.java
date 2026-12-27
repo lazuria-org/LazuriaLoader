@@ -107,7 +107,7 @@ public final class AuditRun {
         Path log = run.resolve("audit.log");
         Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Xmx2g", "-Djava.awt.headless=true", "-Duser.home=" + run, "-Dfabric.gameVersion=b1.7.3",
-                "-Dmixin.debug.export=true",
+                "-Dlazuria.launch.unplanned=true", "-Dmixin.debug.export=true",
                 "--add-opens", "java.base/java.net=ALL-UNNAMED", "-cp", String.join(java.io.File.pathSeparator, classPath),
                 "lazuria.tests.accept.audit.AuditGame", game.toString()).directory(run.toFile()).redirectErrorStream(true)
                 .redirectOutput(log.toFile()).start();

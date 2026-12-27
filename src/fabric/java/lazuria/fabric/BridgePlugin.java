@@ -22,6 +22,7 @@ public final class BridgePlugin implements IMixinConfigPlugin {
     @Override
     public void onLoad(String mixinPackage) {
         OrnitheHost host = new OrnitheHost();
+        StartedFirst.check(host.environment().modsDir());
         try {
             core = LoaderCore.boot(host);
         } catch (lazuria.api.LoaderException refused) {
