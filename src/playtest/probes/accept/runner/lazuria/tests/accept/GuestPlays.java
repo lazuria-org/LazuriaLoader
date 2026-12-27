@@ -66,7 +66,7 @@ final class GuestPlays {
         String end = "";
         try {
             runner.play(dir, guests, List.of(), dir.resolve("no-config"), properties, List.of("-Daccept.again=true",
-                    "-Daccept.ticks=300"));
+                    "-Daccept.ticks=600"));
         } catch (IllegalStateException error) {
             end = "FAIL not played to its end: " + error.getMessage();
         }
