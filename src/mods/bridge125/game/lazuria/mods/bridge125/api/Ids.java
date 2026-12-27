@@ -36,14 +36,15 @@ public final class Ids {
     }
 
     /**
-     * A new block id property: the default when free, else the highest free id. Alone, free is Forge's: no block
-     * and no other property of the same configuration holds it.
+     * A new block id property: the default when free, and with several ecosystems its neighbours too ({@link #open}),
+     * else the highest free id. Alone, free is Forge's: no block and no other property of the same configuration holds
+     * it.
      *
      * @param claimed the ids the configuration's block properties hold
      * @throws RuntimeException when Beta has no free id, with Forge's message
      */
     public static int newBlock(String key, int wanted, boolean[] claimed) {
-        if (freeBlock(wanted, claimed)) {
+        if (freeBlock(wanted, claimed) && (!shared() || open(wanted - 1, claimed) && open(wanted + 1, claimed))) {
             return hand(wanted);
         }
         for (int id = shared() ? roomy(claimed) : highest(claimed); id >= 0; id--) {
@@ -87,20 +88,18 @@ public final class Ids {
         return highest(claimed);
     }
 
-    /** The id {@code step} beside a block id given before, when it is free, else -1. */
-    public static int beside(int given, int step, boolean[] claimed) {
-        return freeBlock(given + step, claimed) ? hand(given + step) : -1;
+    /**
+     * Whether the mod's next ask can have the number beside its default, or it holds that one itself. When another's
+     * block is there the default is not given: a mod reads a number as it gets it, so it cannot be moved to a pair of
+     * free ones once the neighbour is asked for (Railcraft's elevator stood at 207 and at 4095 at the next launch).
+     */
+    private static boolean open(int id, boolean[] claimed) {
+        return id > 0 && id < claimed.length && claimed[id] || freeBlock(id, claimed);
     }
 
-    /** The highest id whose neighbour {@code step} away is free too, both handed out; -1 when none. */
-    public static int pair(int step, boolean[] claimed) {
-        for (int id = highest(claimed); id > 0; id--) {
-            if (freeBlock(id, claimed) && freeBlock(id + step, claimed)) {
-                hand(id + step);
-                return hand(id);
-            }
-        }
-        return -1;
+    /** The id {@code step} beside a block id given before, when it is free and no wider than Forge's, else -1. */
+    public static int beside(int given, int step, boolean[] claimed) {
+        return given + step < FORGE_BLOCKS && freeBlock(given + step, claimed) ? hand(given + step) : -1;
     }
 
     /** Notes that a 1.2.5 object asking {@code asked} got {@code given} (an item's number, or a block's id). */
@@ -126,12 +125,6 @@ public final class Ids {
             }
         }
         return number;
-    }
-
-    /** Gives a handed id back, when a pair took its place. */
-    public static void release(int id) {
-        HANDED.clear(id);
-        HANDED_BLOCKS.clear(id);
     }
 
     /**

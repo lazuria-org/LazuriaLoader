@@ -79,9 +79,9 @@ public class Configuration {
 
     /**
      * With several ecosystems, a new block asked next to the one asked just before (BuildCraft's still oil, then its
-     * moving oil, one number below) keeps that neighbour when the default moved: the number beside the earlier one,
-     * else, when the earlier one got its own default, the highest free pair, the earlier block moved there while it is
-     * not made yet. An earlier one that had moved already stays: its mod may have read it. -1 otherwise.
+     * moving oil, one number below) keeps that neighbour when the default moved: the number beside the earlier one, which
+     * was given with room for it ({@link Ids#newBlock}). The earlier one never moves: its mod may have read it. -1
+     * when that number is gone or the default can stand.
      */
     private int besideLast(int wanted) {
         int step = wanted - lastWanted;
@@ -90,22 +90,7 @@ public class Configuration {
                 || earlier == lastWanted && Ids.freeBlock(wanted, claimedBlocks)) {
             return -1;
         }
-        int id = Ids.beside(earlier, step, claimedBlocks);
-        if (id >= 0 || earlier != lastWanted || Block.BY_ID[earlier] != null) {
-            return id;
-        }
-        claimedBlocks[earlier] = false;
-        Ids.release(earlier);
-        int pair = Ids.pair(step, claimedBlocks);
-        if (pair < 0) {
-            claimedBlocks[Ids.configuredBlock(last.name, earlier)] = true;
-            return -1;
-        }
-        claimedBlocks[pair] = true;
-        last.value = Integer.toString(pair);
-        ModLoader.getLogger().warning("1.2.5 bridge: block ids of " + last.name + " and the next ask keep their"
-                + " neighbours: " + pair + " and " + (pair + step));
-        return pair + step;
+        return Ids.beside(earlier, step, claimedBlocks);
     }
 
     /** An int property; with several ecosystems a new block or item id in it is the plan's choice ({@link Ids}). */

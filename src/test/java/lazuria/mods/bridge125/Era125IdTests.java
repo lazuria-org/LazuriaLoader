@@ -137,6 +137,14 @@ public final class Era125IdTests {
                     "a number a mod has read stays its number: " + hive);
             check(Integer.parseInt(machine) == Integer.parseInt(hive) + 1, "the next ask is its neighbour: " + hive
                     + " " + machine);
+            // Railcraft: the elevator's free default, 97, lies beside a block of the game's, which its next ask wants
+            Object rails = type.getConstructor(java.io.File.class).newInstance(file.resolveSibling("Rails.cfg").toFile());
+            String elevator = value(type, rails, "getOrCreateBlockIdProperty", "elevator", 97);
+            String structure = value(type, rails, "getOrCreateBlockIdProperty", "structure", 96);
+            check(value(type, rails, "getOrCreateBlockIdProperty", "elevator", 97).equals(elevator),
+                    "a number given is not moved for the next ask: " + elevator);
+            check(Integer.parseInt(structure) == Integer.parseInt(elevator) - 1, "and has room beside it: " + elevator
+                    + " " + structure);
         } finally {
             restore(before);
         }
