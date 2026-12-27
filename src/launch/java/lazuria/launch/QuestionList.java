@@ -10,22 +10,27 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Many questions on one screen, as the game lists its worlds: a line and a row of buttons for each, a bar when they do
- * not fit, and a button that starts the game once each has its answer.
+ * The questions on one screen: for each a line that says what the mods share and a card for each answer, side by side,
+ * in one column that the head and the buttons keep to. It scrolls when the questions do not fit, and the game starts
+ * once each has its answer.
  */
 final class QuestionList extends GamePage {
-    private static final int TOP = 32;
-    private static final int FOOT = 64;
-    private static final int ROW = 38;
+    private static final int TOP = 44;
+    private static final int FOOT = 52;
+    private static final int ROW = 50;
+    private static final int GAP = 4;
     private final List<Question> questions;
     private final Question.Answer[] chosen;
+    private final Runnable folder;
     private int scroll;
     private int most;
     private Rectangle bar = new Rectangle();
 
-    QuestionList(List<Question> questions, Consumer<List<Question.Answer>> done) {
+    /** {@code folder} opens the mods folder; null when it cannot be opened. */
+    QuestionList(List<Question> questions, Runnable folder, Consumer<List<Question.Answer>> done) {
         super(null, done);
         this.questions = questions;
+        this.folder = folder;
         this.chosen = new Question.Answer[questions.size()];
     }
 
@@ -34,47 +39,66 @@ final class QuestionList extends GamePage {
         Rectangle list = new Rectangle(0, TOP, width, height - TOP - FOOT);
         look.dirt(on, new Rectangle(0, 0, width, height), 64);
         look.dirt(on, list, 32);
-        most = Math.max(0, questions.size() * ROW + 4 - list.height);
+        int column = Math.min(width - 40, 340) / 6 * 6;
+        int left = (width - column) / 2;
+        int tall = questions.size() * ROW + 6;
+        most = Math.max(0, tall - list.height);
         scroll = Math.max(0, Math.min(scroll, most));
-        int wide = Math.min(width - 30, 380);
-        int left = (width - wide) / 2;
+        int first = TOP + (most > 0 ? 6 - scroll : (list.height - tall) / 2 + 6);
         Point inside = list.contains(mouse) ? mouse : new Point(-1, -1);
-        String about = "Click the one that should run. Your answers are kept in lazuria.toml, in the game folder.";
+        String note = "Your picks are kept in lazuria.toml.";
         java.awt.Shape before = on.getClip();
         on.clip(list);
         for (int i = 0; i < questions.size(); i++) {
-            int y = TOP + 4 + i * ROW - scroll;
+            int y = first + i * ROW;
             if (y + ROW < TOP || y > height - FOOT) {
                 continue;
             }
             Question question = questions.get(i);
-            look.font.draw(on, look.font.fit(question.brief, wide), left, y, chosen[i] == null ? GameLook.WHITE : GameLook.DARK);
+            look.font.draw(on, look.font.fit(question.text, column), left, y, GameLook.GREY);
             int count = question.answers.size();
-            int each = Math.min(200, (wide - 4 * (count - 1)) / count);
             for (int j = 0; j < count; j++) {
                 Question.Answer answer = question.answers.get(j);
-                Rectangle at = new Rectangle(left + j * (each + 4), y + 11, each, 20);
+                int from = left + j * (column + GAP) / count;
+                Rectangle card = new Rectangle(from, y + 11, left + (j + 1) * (column + GAP) / count - GAP - from, 30);
                 int row = i;
-                button(on, look, at, answer.label, inside, state(answer, chosen[i]), () -> chosen[row] = answer);
-                about = at.contains(inside) && !detail(answer).isEmpty() ? detail(answer) : about;
+                card(on, look, card, answer, inside, chosen[i], () -> chosen[row] = answer);
+                note = !card.contains(inside) ? note : answer.refused != null ? answer.refused : question.other;
             }
         }
         on.setClip(before);
         edges(on, list);
-        bar(on, list, left + wide + 5);
-        look.center(on, questions.size() + " choices before the game starts", width / 2, 12, GameLook.WHITE);
-        List<String> note = look.font.wrap(about, width - 20);
-        for (int i = 0; i < Math.min(2, note.size()); i++) {
-            look.center(on, note.get(i), width / 2, height - FOOT + 9 + i * GameFont.LINE, GameLook.GREY);
-        }
+        bar(on, list, left + column + 6);
+        look.center(on, questions.size() == 1 ? "Two mods clash" : "Some mods clash", width / 2, 12, GameLook.WHITE);
+        look.center(on, questions.size() == 1 ? "Pick the one to keep" : "Pick the one to keep in each row",
+                width / 2, 26, GameLook.DARK);
+        look.center(on, look.font.fit(note, column), width / 2, height - FOOT + 9, GameLook.DARK);
+        foot(on, look, new Rectangle(left, height - 28, column, 20), mouse);
+    }
+
+    /** Three buttons of one width under the column: start, open the folder, close. */
+    private void foot(Graphics2D on, GameLook look, Rectangle column, Point mouse) {
+        int wide = (column.width - 2 * GAP) / 3;
         long open = open();
-        button(on, look, new Rectangle(width / 2 - 154, height - 28, 150, 20), open == 0 ? "Start the Game" : open + " left to choose",
-                mouse, open == 0 ? GameLook.State.IDLE : GameLook.State.OFF, () -> {
+        button(on, look, new Rectangle(column.x, column.y, wide, 20), open == 0 ? "Play" : open + " to pick", mouse,
+                open == 0 ? GameLook.State.IDLE : GameLook.State.OFF, () -> {
                     List<Question.Answer> all = new ArrayList<>(Arrays.asList(chosen));
                     all.removeIf(java.util.Objects::isNull);
                     done.accept(all);
                 });
-        button(on, look, new Rectangle(width / 2 + 4, height - 28, 150, 20), CLOSE, mouse, GameLook.State.IDLE, () -> done.accept(null));
+        button(on, look, new Rectangle(column.x + wide + GAP, column.y, column.width - 2 * (wide + GAP), 20), "Mods Folder", mouse,
+                folder == null ? GameLook.State.OFF : GameLook.State.IDLE, folder);
+        button(on, look, new Rectangle(column.x + column.width - wide, column.y, wide, 20), "Quit", mouse, GameLook.State.IDLE,
+                () -> done.accept(null));
+    }
+
+    private void card(Graphics2D on, GameLook look, Rectangle at, Question.Answer answer, Point mouse, Question.Answer picked, Runnable click) {
+        GameLook.State state = answer.refused != null ? GameLook.State.OFF : answer == picked ? GameLook.State.CHOSEN : GameLook.State.IDLE;
+        boolean faded = state == GameLook.State.OFF || picked != null && answer != picked;
+        look.card(on, at, answer, state, state != GameLook.State.OFF && at.contains(mouse), faded);
+        if (state != GameLook.State.OFF) {
+            place(at, click);
+        }
     }
 
     /** The questions with no answer yet, but those none of whose answers can be taken. */

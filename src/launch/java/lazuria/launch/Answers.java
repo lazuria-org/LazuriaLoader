@@ -22,7 +22,7 @@ final class Answers {
     static Resolve plan(Path gameDir, boolean server) throws IOException {
         Resolve plan = Resolve.plan(gameDir, server);
         List<Question> open = Question.of(plan);
-        GameScreen screen = server || open.isEmpty() ? null : GameScreen.open();
+        GameScreen screen = server || open.isEmpty() ? null : GameScreen.open(gameDir);
         Set<String> given = new HashSet<>();
         while (screen != null && !open.isEmpty()) {
             List<Question.Answer> answers = screen.ask(open);

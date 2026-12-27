@@ -11,8 +11,8 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.SynchronousQueue;
 import java.util.function.Function;
@@ -22,7 +22,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * A screen that looks like the game's before the game is there, in a window of its size. It asks the player what the
- * plan cannot decide ({@link Question}), one on its own ({@link GamePage}) or many in a list ({@link QuestionList}).
+ * plan cannot decide ({@link QuestionList}) or tells what stopped the game ({@link GamePage}).
  */
 public final class GameScreen extends JComponent {
     private static final long serialVersionUID = 1L;
@@ -32,9 +32,11 @@ public final class GameScreen extends JComponent {
     private transient GamePage page = new GamePage(Question.notice("", ""), this::finish);
     private transient Point mouse = new Point(-1, -1);
     private transient JFrame window;
+    private final transient Path folder;
 
-    GameScreen(File game) throws IOException {
-        look = new GameLook(game);
+    GameScreen(File game, Path folder) throws IOException {
+        look = new GameLook(game, folder);
+        this.folder = folder;
         setPreferredSize(new Dimension(854, 480));
         MouseAdapter input = new MouseAdapter() {
             @Override
@@ -73,14 +75,14 @@ public final class GameScreen extends JComponent {
      * Opens the window; null when there is no one to see it (no screen, a dedicated host, a test that turned it off with
      * {@code -Dlazuria.launch.ask=off}) or no game to draw it with.
      */
-    static GameScreen open() {
+    static GameScreen open(Path folder) {
         File game = JarModFinder.gameJar();
         if (GraphicsEnvironment.isHeadless() || "off".equals(System.getProperty("lazuria.launch.ask"))
                 || "dedicated".equals(System.getProperty("lazuria.host.mode")) || game == null) {
             return null;
         }
         try {
-            GameScreen out = new GameScreen(game);
+            GameScreen out = new GameScreen(game, folder);
             SwingUtilities.invokeAndWait(out::openWindow);
             return out;
         } catch (InterruptedException stopped) {
@@ -93,11 +95,11 @@ public final class GameScreen extends JComponent {
 
     /** Shows a text until the player closes it; false when there is no one to see it. */
     public static boolean notice(String title, String text) {
-        GameScreen screen = open();
+        GameScreen screen = open(null);
         if (screen == null) {
             return false;
         }
-        screen.ask(Collections.singletonList(Question.notice(title, text)));
+        screen.waitFor(done -> new GamePage(Question.notice(title, text), done));
         screen.close();
         return true;
     }
@@ -132,7 +134,19 @@ public final class GameScreen extends JComponent {
 
     /** Shows the questions and waits for the answers; null when the player closed the game. */
     List<Question.Answer> ask(List<Question> questions) {
-        SwingUtilities.invokeLater(() -> show(done -> GamePage.of(questions, done)));
+        return waitFor(done -> new QuestionList(questions, java.awt.Desktop.isDesktopSupported() ? this::openMods : null, done));
+    }
+
+    private void openMods() {
+        try {
+            java.awt.Desktop.getDesktop().open(folder.resolve("mods").toFile());
+        } catch (IOException | UnsupportedOperationException none) {
+            System.err.println("[lazuria-loader] the mods folder could not be opened: " + none);
+        }
+    }
+
+    private List<Question.Answer> waitFor(Function<java.util.function.Consumer<List<Question.Answer>>, GamePage> next) {
+        SwingUtilities.invokeLater(() -> show(next));
         try {
             List<Question.Answer> answers = answered.take();
             return answers == CLOSED ? null : answers;

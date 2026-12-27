@@ -25,14 +25,17 @@ public final class QuestionTests {
         zip(game.resolve("mods/ic2-125.zip"), "mod_IC2.class", "getVersion load");
         List<Question> asked = Question.of(Resolve.plan(game, false));
         check(asked.size() == 1 && asked.get(0).answers.size() == 2, asked.size() + " questions");
-        check(asked.get(0).answers.get(0).label.equals("The Minecraft 1.2.5 version")
-                && asked.get(0).answers.get(0).detail.equals("ic2-125.zip"), asked.get(0).answers.get(0).detail);
-        GameLook look = new GameLook(textures(game.resolve("game.jar")));
+        Question.Answer first = asked.get(0).answers.get(0);
+        check(first.name.equals("ic2-125") && first.note.equals("for Minecraft 1.2.5"), first.name + ", " + first.note);
+        GameLook look = new GameLook(textures(game.resolve("game.jar")), game);
         List<List<Question.Answer>> given = new ArrayList<>();
-        GamePage one = GamePage.of(asked, given::add);
-        click(one, look, 213, 0, 240);
-        check(given.size() == 3 && given.get(0).equals(asked.get(0).answers.subList(0, 1)) && given.get(2) == null,
-                "one question gives each answer and closes: " + given.size());
+        GamePage page = new QuestionList(asked, null, given::add);
+        click(page, look, 80, 44, 230);
+        click(page, look, 260, 44, 188);
+        click(page, look, 80, 212, 232);
+        click(page, look, 340, 212, 232);
+        check(given.size() == 3 && given.get(0).get(0) == first && given.get(1).get(0) == asked.get(0).answers.get(1)
+                && given.get(2) == null, "each card, then the game closed: " + given.size());
         Answers.keep(game.resolve("lazuria.toml"), given.get(1).get(0).line);
         Resolve settled = Resolve.plan(game, false);
         check(settled.refusals.isEmpty() && settled.copies().toString().equals("{ic2=classic}"), settled.copies().toString());
@@ -40,24 +43,24 @@ public final class QuestionTests {
 
     /** Many questions are a list: the game starts once each has its answer, and a row out of sight takes no click. */
     public static void testManyQuestionsAreOneList() throws Exception {
-        GameLook look = new GameLook(textures(Files.createTempDirectory("question").resolve("game.jar")));
+        GameLook look = new GameLook(textures(Files.createTempDirectory("question").resolve("game.jar")), null);
         List<Question> many = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
             Question question = Question.notice("q" + i, "");
-            question.answers.add(new Question.Answer("a", "", "a" + i, null));
-            question.answers.add(new Question.Answer("b", "", "b" + i, null));
+            question.answers.add(new Question.Answer("a", "", "", "a" + i, null));
+            question.answers.add(new Question.Answer("b", "", "", "b" + i, null));
             many.add(question);
         }
         List<List<Question.Answer>> given = new ArrayList<>();
-        GamePage list = GamePage.of(many, given::add);
-        click(list, look, 100, 32, 176);
-        click(list, look, 100, 212, 232);
+        GamePage list = new QuestionList(many, null, given::add);
+        click(list, look, 80, 44, 188);
+        click(list, look, 80, 212, 232);
         check(given.isEmpty(), "the game started with questions open");
         for (int turn = 0; turn < 30; turn++) {
             list.wheel(1);
-            click(list, look, 100, 32, 176);
+            click(list, look, 80, 44, 188);
         }
-        click(list, look, 100, 212, 232);
+        click(list, look, 80, 212, 232);
         check(given.size() > 0 && given.get(0).size() == 12 && given.get(0).get(11).line.equals("a11"), "answers: " + given);
     }
 

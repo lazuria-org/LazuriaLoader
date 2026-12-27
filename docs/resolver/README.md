@@ -32,8 +32,9 @@ no mods and a classic pack alone behave exactly as without the resolver.
 
 Some choices are the player's: which copy of a mod runs, which of two jar-mods has a class. `Answers` asks them before
 any game class loads, on a screen drawn with the dirt, the letters and the buttons of the player's own game JAR
-(`GameScreen`, `GameLook`). One question has the screen to itself; more are a list that scrolls, with the answers side by
-side in each row, and the game starts once each row has one. The answers go to `lazuria.toml` and the plan is made again,
+(`GameScreen`, `GameLook`). `QuestionList` has a row for each question: a line that says what the mods share, and a card
+for each answer with the mod's picture, its name and one line that tells it from the other. Nothing is said twice, and the
+rows and the buttons keep to one column. The list scrolls, and the game starts once each row has its answer. The answers go to `lazuria.toml` and the plan is made again,
 since an answer can raise another question.
 
 **Nothing is asked where no one can answer**: on a server, a dedicated host or a machine with no screen, and with

@@ -44,14 +44,14 @@ final class JarModOrder {
                             d[1] + " goes over it: " + d[2]});
                 }
             }
-            found.open.forEach((pair, types) -> refuse(plan, pair.get(0), pair.get(1), types));
+            found.open.forEach((pair, types) -> found.refuse(plan, pair.get(0), pair.get(1), types));
         }
         List<String> out = new ArrayList<>(JarMods.of(gameDir));
         out.removeIf(entry -> !java.nio.file.Files.isRegularFile(gameDir.resolve(entry)));
         return out;
     }
 
-    private static void refuse(Resolve plan, String a, String b, Set<String> types) {
+    private void refuse(Resolve plan, String a, String b, Set<String> types) {
         String subject = a + " " + b;
         plan.refusals.add(new String[] {CODE, subject, "both change " + some(types) + ", only one copy can run, and their"
                 + " files do not say which was made over the other; choose in lazuria.toml: " + line(b, a) + " runs "
@@ -60,8 +60,15 @@ final class JarModOrder {
         extra.put("claims", subject);
         extra.put("archives", new ArrayList<Object>(Arrays.asList(a, b)));
         extra.put("classes", new ArrayList<Object>(types));
+        extra.put("changes", new ArrayList<Object>(Arrays.asList(changes(a), changes(b))));
         extra.put("fixes", new ArrayList<Object>(Arrays.asList(line(b, a).replace("] ", "]\n"), line(a, b).replace("] ", "]\n"))));
         plan.refusalFields.put(CODE + " " + subject, extra);
+    }
+
+    /** How many files of the game or of another mod a jar-mod changes. */
+    private int changes(String mod) {
+        return (int) mods.found.get(mod).keySet().stream().filter(type -> mods.game.containsKey(type)
+                || mods.found.entrySet().stream().anyMatch(o -> !o.getKey().equals(mod) && o.getValue().containsKey(type))).count();
     }
 
     private static String line(String over, String under) {
