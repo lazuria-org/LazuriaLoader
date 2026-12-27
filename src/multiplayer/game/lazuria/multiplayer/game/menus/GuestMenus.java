@@ -162,7 +162,7 @@ public final class GuestMenus {
         for (int i = 0; i < content.items.length; i++) {
             content.items[i] = ItemStack.copyOf(((net.minecraft.inventory.slot.InventorySlot) opened.slots.get(i)).getItem());
         }
-        p.guest.send(content);
+        StackData.send(p.guest, content);
         // what went out as single slots stays the record: the original's next pass compares against its own
         // memory, which a whole window leaves as it was (a refused click's resend echoes its slots next tick)
         sendCursor(p);
@@ -187,7 +187,7 @@ public final class GuestMenus {
     }
 
     static void sendCursor(GuestPlayer p) {
-        p.guest.send(slotPacket(-1, -1, p.inventory.getCursorItem()));
+        StackData.send(p.guest, slotPacket(-1, -1, p.inventory.getCursorItem()));
     }
 
     @SuppressWarnings("unchecked")

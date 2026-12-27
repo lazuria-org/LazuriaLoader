@@ -10,6 +10,7 @@ import lazuria.multiplayer.game.entities.SpawnPackets;
 import lazuria.multiplayer.game.guest.Use;
 import lazuria.multiplayer.game.menus.ForgeMenus;
 import lazuria.multiplayer.game.menus.MenuData;
+import lazuria.multiplayer.game.menus.StackData;
 import lazuria.multiplayer.game.server.HostSettings;
 import lazuria.multiplayer.game.server.Registry;
 import lazuria.multiplayer.game.wire.Payloads;
@@ -76,6 +77,9 @@ public final class GuestSync {
                 return;
             case SyncPacket.MENU_DATA:
                 MenuData.received(minecraft.player, in);
+                return;
+            case SyncPacket.STACK_DATA:
+                StackData.received(minecraft.player, in);
                 return;
             case SyncPacket.PAYLOAD:
                 Payloads.fromHost(in);

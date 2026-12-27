@@ -157,6 +157,17 @@ directions.
 | Ordering | The original packet's queue |
 | Evidence | `WireFormatTests`; rendered mixed guest (IC2 BatBox, 40000) |
 
+### Stack data
+
+| | |
+| --- | --- |
+| Purpose | What a stack carries beyond its item, count and damage (a 1.2.5 tag: a bee's genes, a backpack's content), which the original slot and window packets do not hold |
+| Format | [host-stack-data.format](../../src/multiplayer/formats/host-stack-data.format): kind 10, window, a list of slot and the stack's save data; window 0 is the player's own menu, window -1 the cursor |
+| When | Behind each slot or window packet with such a stack; a slot whose stack changed only in that data is sent too |
+| Not carried | StationAPI's own stack data, which StationAPI's packets carry; the data of an item on the ground or in another player's hand, which no client shows |
+| Ordering | The original packet's queue, right after it |
+| Evidence | `WireFormatTests`; `guests125` compares each stack's data at each sample |
+
 ### Block states
 
 | | |
@@ -481,6 +492,7 @@ number only falls, so a new rule comes with its guard.
 | `menus.wide-data` | send a menu's number a short does not hold on the side channel, whole: a single-player mod gives its menu an int (IC2's BatBox showed -25536 for 40000) | `MenuData` | `WireFormatTests`; rendered mixed guest (BatBox) |
 | `menus.use-echo` | after a guest's use (an item, a block) or an accepted click, echo none of the slot or cursor changes its client predicted; after a use, send the held stack only when it is not the one the client said it held | `GuestActions.use` | lockstep `players-actions` (ticks 96 and 110) |
 | `menus.mod-screen` | take the menu a mod's own container screen holds (a screen that is not a menu screen, keeping its menu in a field and making it the player's as it opens, as Forestry's machines do) as the guest's menu when the screen opens during the guest's action | `GuestMenus.captured` | `MixedHostAcceptance bridge125-host <Forestry> scene=forestry` |
+| `menus.stack-data` | send what a stack carries beyond item, count and damage behind each slot or window packet that holds it, and a slot whose stack changed only in that: a guest's bees had no genes, its backpack opened empty | `StackData` | `WireFormatTests`; `guests125` (`forestry.apiary.offspring`) |
 | `menus.forge-open` | carry a Forge 1.2.5 menu (a mod's `openGui(mod, id, world, x, y, z)` on the host) to the guest as 1.2.5's server carries it: the mod, the menu id and the place in the menu message, with which the guest's own handler builds the screen before any replay of the guest's action; a replay cannot pass a mod's check of what only the host knows (Railcraft's coke oven asks for its multiblock's master) | `ForgeMenus` | mixed host probe (the guest opens `GuiCokeOven` as single player does) |
 | `menus.screen-slots` | build each vanilla menu a guest opens (chest, crafting table, furnace, dispenser) through its menu screen, as the guest's client builds it when the open arrives, so slots a mod adds while a menu screen is built (Tam's Backpacks' 18 backpack slots) are on both sides | `GuestMenus` | mixed guest clicking each of its furnace's 57 slots, then smelting |
 | `menus.click-range` | fail a click with button 0 or 1 at a slot index its menu lacks (other than -999, outside the window) as a packet error (`guests.packet-error`) before the game's menu code runs, as the official menu fails reading its slot list there | `ClickRange` | `HostTests.testAClickPastTheMenusSlotsFailsBeforeTheMenuRuns` |

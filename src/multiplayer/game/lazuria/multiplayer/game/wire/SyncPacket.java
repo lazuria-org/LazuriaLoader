@@ -32,6 +32,7 @@ public final class SyncPacket extends Packet {
     public static final int FIELDS = HostWire.FIELDS;
     public static final int STATES = HostWire.STATES;
     public static final int MENU_DATA = HostWire.MENU_DATA;
+    public static final int STACK_DATA = HostWire.STACK_DATA;
     public static final int DECLARE = HostWire.DECLARE;
     public static final int PAYLOAD = HostWire.PAYLOAD;
     public byte[] payload = new byte[0];

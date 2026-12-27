@@ -37,6 +37,8 @@ public final class HostWire {
     public static final int STATES = 8;
     /** A menu's number that does not fit the original packet's short ({@code host-menu-data.format}). */
     public static final int MENU_DATA = 9;
+    /** Host to guest: the data a menu's stacks carry ({@code host-stack-data.format}). */
+    public static final int STACK_DATA = 10;
     /** Guest to host: the menu class the guest's client has open ({@code host-declare.format}). */
     public static final int DECLARE = 16;
     /** The hello's version; a guest refuses any other. */
@@ -164,6 +166,26 @@ public final class HostWire {
     }
 
     /** The fields message's head; {@code count} pairs of {@code short index} and a {@link FieldValues} value follow. */
+    /** The save data of the stacks in {@code slots} of a window (-1: the cursor, slot -1). */
+    public static void writeStackData(DataOutputStream out, int window, java.util.Map<Integer, byte[]> slots)
+            throws IOException {
+        out.writeInt(window);
+        out.writeInt(slots.size());
+        for (java.util.Map.Entry<Integer, byte[]> slot : slots.entrySet()) {
+            out.writeInt(slot.getKey());
+            SideFrame.writeBytes(out, slot.getValue());
+        }
+    }
+
+    /** The slots of a stack data message after its window. */
+    public static java.util.Map<Integer, byte[]> readStackData(DataInputStream in) throws IOException {
+        java.util.Map<Integer, byte[]> slots = new java.util.LinkedHashMap<>();
+        for (int left = in.readInt(); left > 0; left--) {
+            slots.put(in.readInt(), readNbt(in));
+        }
+        return slots;
+    }
+
     public static void writeFieldsHead(DataOutputStream out, int x, int y, int z, String type, int count)
             throws IOException {
         writePlace(out, x, y, z);

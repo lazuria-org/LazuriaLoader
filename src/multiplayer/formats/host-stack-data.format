@@ -1,0 +1,18 @@
+# The save data of a menu's stacks that carry more than an item, a count and a damage, behind the slot or window
+# packet that carries those three. Window 0 is the player's own menu; window -1, slot -1 is the cursor.
+format host-stack-data
+status stable
+versions 1
+kind binary
+frame side-frame
+channel host.packet 209
+doc docs/reference/host-contract.md#stack-data
+writer src/multiplayer/java/lazuria/multiplayer/HostWire.java writeStackData
+reader src/multiplayer/java/lazuria/multiplayer/HostWire.java readStackData
+
+message 10 stack-data host-to-guest
+  window i32
+  count i32
+  each count
+    slot i32
+    nbt bytes

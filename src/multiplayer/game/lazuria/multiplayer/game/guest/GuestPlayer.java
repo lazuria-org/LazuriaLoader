@@ -5,6 +5,7 @@ import lazuria.core.Hooks;
 import lazuria.multiplayer.game.entities.EntityViews;
 import lazuria.multiplayer.game.menus.GuestMenus;
 import lazuria.multiplayer.game.menus.MenuData;
+import lazuria.multiplayer.game.menus.StackData;
 import lazuria.multiplayer.game.menus.WireStacks;
 import lazuria.multiplayer.game.modcode.GuestReplay;
 import lazuria.multiplayer.game.world.ChunkResidency;
@@ -335,7 +336,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
                 || GuestMenus.beyond(guest, changed, slot)) {
             return;
         }
-        guest.send(GuestMenus.slotPacket(changed.networkId, slot, stack));
+        StackData.send(guest, GuestMenus.slotPacket(changed.networkId, slot, stack));
     }
 
     @Override

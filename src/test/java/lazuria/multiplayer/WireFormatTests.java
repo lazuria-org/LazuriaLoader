@@ -147,6 +147,14 @@ public final class WireFormatTests {
             case "menu-data":
                 return SideFrame.deflate(HostWire.MENU_DATA, out -> HostWire.writeMenuData(out, i(v, "window"), i(v, "id"),
                         i(v, "value")));
+            case "stack-data": {
+                Map<Integer, byte[]> slots = new LinkedHashMap<>();
+                for (Object o : (List<Object>) v.get("each")) {
+                    Map<String, Object> row = (Map<String, Object>) o;
+                    slots.put(i(row, "slot"), (byte[]) row.get("nbt"));
+                }
+                return SideFrame.deflate(HostWire.STACK_DATA, out -> HostWire.writeStackData(out, i(v, "window"), slots));
+            }
             case "states": {
                 List<int[]> entries = new ArrayList<>();
                 for (Object o : (List<Object>) v.get("each")) {
@@ -232,6 +240,19 @@ public final class WireFormatTests {
                     v.put(field, in.readInt());
                 }
                 return v;
+            case "stack-data": {
+                v.put("window", in.readInt());
+                List<Object> rows = new ArrayList<>();
+                for (Map.Entry<Integer, byte[]> slot : HostWire.readStackData(in).entrySet()) {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("slot", slot.getKey());
+                    row.put("nbt", slot.getValue());
+                    rows.add(row);
+                }
+                v.put("count", rows.size());
+                v.put("each", rows);
+                return v;
+            }
             case "states": {
                 List<Object> rows = new ArrayList<>();
                 for (int[] e : GuestStates.decode(in)) {

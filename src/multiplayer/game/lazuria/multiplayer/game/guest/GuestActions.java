@@ -1,6 +1,7 @@
 package lazuria.multiplayer.game.guest;
 
 import lazuria.multiplayer.game.menus.GuestMenus;
+import lazuria.multiplayer.game.menus.StackData;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.world.ChangedBlocks;
@@ -187,7 +188,7 @@ public final class GuestActions {
         }
         ItemStack now = p.inventory.items[slot];
         if (!ItemStack.matches(now, predicted)) {
-            g.send(GuestMenus.slotPacket(p.menu.networkId, heldSlot(p, slot), now));
+            StackData.send(g, GuestMenus.slotPacket(p.menu.networkId, heldSlot(p, slot), now));
         }
     }
 

@@ -1,6 +1,8 @@
 package lazuria.multiplayer.game.menus;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
@@ -10,11 +12,12 @@ import net.minecraft.item.ItemStack;
  * stacks another equality (a jar-mod adding item data compares that data, inverted in the pack this
  * was found in: equal stacks with data compare unequal), and the game's menu code uses it to decide
  * what changed. The official server compares the protocol's three numbers, so the host does too: a
- * guest's click whose expected stack has them is accepted, and a slot is sent only when they change.
+ * guest's click whose expected stack has them is accepted, and a slot is sent only when they change, or the data the
+ * stack carries beside them does (rule {@code menus.stack-data}).
  */
 public final class WireStacks {
-    /** The last stack sent per menu window and slot, as id, count and damage. */
-    private final Map<Long, Long> sent = new HashMap<>();
+    /** The last stack sent per menu window and slot: id, count and damage, then the hash of the data it carries. */
+    private final Map<Long, List<Long>> sent = new HashMap<>();
 
     static boolean same(ItemStack a, ItemStack b) {
         return a == null || b == null ? a == b : key(a) == key(b);
@@ -27,9 +30,10 @@ public final class WireStacks {
     /** True when the slot's stack differs from the last one sent for it; records it as sent. */
     public boolean changed(InventoryMenu menu, int slot, ItemStack stack) {
         long at = (long) menu.networkId << 32 | slot & 0xFFFFFFFFL;
-        Long now = stack == null ? null : Long.valueOf(key(stack));
+        List<Long> now = stack == null ? null : Arrays.asList(key(stack),
+                (long) Arrays.hashCode(StackData.of(stack)));
         boolean known = sent.containsKey(at);
-        Long before = sent.put(at, now);
+        List<Long> before = sent.put(at, now);
         return !known || (before == null ? now != null : !before.equals(now));
     }
 
