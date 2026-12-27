@@ -92,7 +92,14 @@ final class Roamer {
                 stand();
             }
         } else if (idle > 0 && --idle == 0) {
-            guarded("close", () -> mate.act("close"));
+            guarded("close", () -> {
+                mate.act("close");
+                idle = there() ? 0 : 10;
+                if (idle > 0 && (waited += 10) == 400) { // the official server sends a chunk a tick: 121 of them
+                    play.found("a guest's client is long without the floor", "400 ticks", this);
+                }
+            });
+            waited = idle > 0 ? waited : 0;
         }
     }
 
@@ -105,6 +112,17 @@ final class Roamer {
 
     String sees() {
         return Script.seesOther(mate);
+    }
+
+    /** Whether its client has the chunks the floor lies in. */
+    private boolean there() {
+        boolean all = true;
+        for (int x = -1; x <= 1; x += 2) {
+            for (int z = -1; z <= 1; z += 2) {
+                all &= mate.act("loaded " + x * FreePlay.REACH + " 0 " + z * FreePlay.REACH).equals("true");
+            }
+        }
+        return all;
     }
 
     private void stand() {
@@ -204,25 +222,38 @@ final class Roamer {
     /** Opens a block, or its own inventory, and clicks about in it; each click is counted. */
     private void look() {
         int[] at = target();
-        say("opens " + at(at), () -> {
+        boolean own = at[1] < FreePlay.Y;
+        say(own ? "opens its inventory" : "opens " + at(at), () -> {
             game.hold(null);
-            game.use(at[0], at[1], at[2], 1);
+            if (own) {
+                mate.act("own");
+            } else {
+                game.use(at[0], at[1], at[2], 1);
+            }
+            mate.act("declare");
         });
-        if (away()) {
-            return;
+        if (away() || !own && mate.player().menu == mate.player().playerMenu) {
+            return; // no screen, or one without slots
         }
         InventoryMenu menu = mate.player().menu;
         String name = menu.getClass().getName();
-        guarded("declare", () -> mate.act("declare"));
+        int[] shown = {menu.slots.size()};
+        guarded("slots", () -> shown[0] = mate.act("slots").split(" ").length);
+        if (shown[0] != menu.slots.size()) {
+            guarded("why", () -> play.found("a guest has another menu open than the host: " + name, menu.slots.size()
+                    + " slots, the guest " + shown[0] + " in " + mate.act("why"), this));
+            say("closes", () -> mate.act("close"));
+            return;
+        }
         for (int clicks = 2 + random.nextInt(10); clicks > 0 && !away() && mate.player().menu == menu; clicks--) {
-            int own = mate.player().inventory.items.length;
+            int held = mate.player().inventory.items.length;
             if (random.nextInt(6) == 0) {
                 int[] stack = play.stock.get(random.nextInt(play.stock.size()));
                 guarded("give", () -> game.give(9 + random.nextInt(27), stack));
             }
             Map<String, Long> before = play.host.conservation.totals();
-            int slot = random.nextInt(3) == 0 || menu.slots.size() <= own ? random.nextInt(menu.slots.size())
-                    : random.nextInt(menu.slots.size() - own);
+            int slot = random.nextInt(3) == 0 || menu.slots.size() <= held ? random.nextInt(menu.slots.size())
+                    : random.nextInt(menu.slots.size() - held);
             int kind = random.nextInt(10);
             String what = kind == 0 ? "button " + random.nextInt(8) : "click " + (kind == 1 ? -999 : slot) + " "
                     + random.nextInt(2) + " " + (kind > 6);

@@ -222,6 +222,9 @@ public final class JoinedSide {
                     }
                 }
                 return layer.toString();
+            case "own": // its own inventory's screen, as the inventory key opens it
+                mc.openScreen(new net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen(p));
+                return "";
             case "why": // the open screen and what it says: why this client is not in the world
                 return said(mc.screen);
             case "slots":
