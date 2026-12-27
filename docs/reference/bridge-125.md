@@ -203,7 +203,7 @@ Redirected game members (`Era125Members`):
 | `EntityPlayer.addExhaustion(amount)` | nothing: Beta has no hunger |
 | `EntityPlayer.dropPlayerItem(stack)` | Beta's drop, answering the item entity it spawned |
 | `EntityPlayer.setItemInUse(stack, ticks)` | Beta uses an item at once: at the next game tick the item's 1.2.5 `onFoodEaten` answers the stack the hand holds next, while the player still holds the stack or one of the same item, damage and size (a host's copy after a guest's use; `Players.finishUses`) |
-| `EntityPlayer.capabilities` | one translated `PlayerCapabilities` per player, a survival player's |
+| `EntityPlayer.capabilities` | one translated `PlayerCapabilities` per player, a survival player's; a player a mod lets fly (`allowFlying`) flies and falls as 1.2.5's does (`era/moves/Flight`), but for the wider view |
 | `EntityPlayer.displayGUIBrewingStand`, `displayGUIEnchantment` | stops the game, naming the block: Beta has no brewing or enchanting |
 | `Item.getMovingObjectPositionFromPlayer(world, player, liquids)` | Beta's ray trace from the player's eyes, 5 blocks along where the player looks |
 | `Item.setPotionEffect(name)`, `getPotionEffect()`, `isPotionIngredient()` | kept per item by the bridge; Beta's own items have none |
@@ -364,6 +364,7 @@ game without 1.2.5 mods loads none of them.
 | `World` | `forge-placement-sites` (`PlacementSites`) | `isSolidBlock` first asks `Blocks.normalCube` |
 | `WheatSeedsItem` | `forge-placement-sites` (`PlacementSites`) | `useOn` first asks `Items.plant`, which plants 1.2.5 seeds of another soil |
 | `PlayerEntity` | `forge-player-sites` (`PlayerSites`) | `attack` and `interact` first ask the entity interaction handlers; `applyDamage` first asks `Armors.applied` |
+| `PlayerEntity` | `era125-flight` (`FlightSites`) | its own tick, its movement by its keys and its fall ask `era/moves/Flight`: the double jump, the lift, the glide, no hurt |
 | `PlayerInventory` | `forge-player-sites` (`PlayerSites`) | `getArmorProtection` first asks `Armors.display` |
 | `PlayerRenderer` | `forge-player-sites` (`PlayerSites`) | `bindTexture` reads the armor texture names from `Armors.variants`, and binds the file `Armors.texture` answers (a Forge `IArmorTextureProvider` piece's own) |
 | `DyeItem` | `forge-bonemeal-sites` (`BonemealSites`) | `useOn` first asks the bonemeal handlers (`Grass.bonemeal`); its flower pick and placement while bonemeal grows grass ask `Grass.flowerChoice` and `Grass.flower` |

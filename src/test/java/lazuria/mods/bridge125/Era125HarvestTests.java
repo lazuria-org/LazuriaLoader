@@ -9,6 +9,7 @@ import lazuria.mods.bridge125.sites.BonemealSites;
 import lazuria.mods.bridge125.sites.CallSites;
 import lazuria.mods.bridge125.sites.ExplosionSites;
 import lazuria.mods.bridge125.sites.FurnaceSites;
+import lazuria.mods.bridge125.sites.FlightSites;
 import lazuria.mods.bridge125.sites.HandlerSites;
 import lazuria.mods.bridge125.sites.ItemModelSites;
 import lazuria.mods.bridge125.sites.LightSites;
@@ -165,6 +166,25 @@ public final class Era125HarvestTests {
                 && asked.get("toolDestroying") == 1 && asked.get("toolDestroyed") >= 1
                 && asked.get("pickup") == 1 && asked.get("pickedUp") == 1,
                 "Beta's solid side, light, render and handler sites ask the bridge: " + asked);
+    }
+
+    /** Beta's player asks for a 1.2.5 mod's flight in its tick, its movement and its fall, and still verifies. */
+    public static void testBetaPlayerFliesWhereAModLetsIt() throws Exception {
+        FlightSites sites = new FlightSites(Bridge125Tests.mappings("clientOfficial"));
+        String target = sites.targets().iterator().next();
+        java.util.List<String> asked = new java.util.ArrayList<>();
+        for (MethodNode m : Bridge125Tests.fullNode(sites.transform(target,
+                Bridge125Tests.game("clientOfficial").get(target))).methods) {
+            new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                    .analyze(target, m);
+            for (AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.endsWith("/Flight")) {
+                    asked.add(((MethodInsnNode) insn).name);
+                }
+            }
+        }
+        java.util.Collections.sort(asked);
+        check(asked.equals(java.util.Arrays.asList("after", "before", "fallsSoftly", "glide", "push")), "" + asked);
     }
 
     /** {@code World.canPlace} reads the block in the way through {@code Blocks.placedOver}, and still verifies. */

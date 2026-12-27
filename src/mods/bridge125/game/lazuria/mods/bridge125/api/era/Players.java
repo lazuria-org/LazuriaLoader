@@ -193,7 +193,7 @@ public final class Players {
 
     /**
      * 1.2.5's {@code EntityPlayer.capabilities}: one per player, translated from the player's 1.2.5
-     * JAR, as a survival player has them (Beta has no other game mode).
+     * JAR, as a survival player has them (Beta has no other game mode); {@code moves/Flight} flies one a mod lets.
      */
     public static synchronized Object abilities(PlayerEntity player) {
         Object abilities = ABILITIES.get(player);
@@ -206,6 +206,11 @@ public final class Players {
             ABILITIES.put(player, abilities);
         }
         return abilities;
+    }
+
+    /** The abilities of a player some mod asked for before; null for one no mod did, who has a new player's. */
+    public static synchronized Object knownAbilities(PlayerEntity player) {
+        return ABILITIES.get(player);
     }
 
     private static final Map<PlayerEntity, Object> HUNGER = new WeakHashMap<>();
