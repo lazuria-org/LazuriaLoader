@@ -213,6 +213,7 @@ public final class Bridge125Adapter implements Adapter {
             }
         });
         context.events().on("hosting.tick-start", 0, e -> callbacks.call("tickStart", e.arg(0)));
+        context.events().on("hosting.world-tick", 0, e -> callbacks.call("worldTick", e.arg(0), e.arg(1)));
         context.events().on("hosting.description", 0, e -> e.result(channels.call("description", e.arg(0))));
         GameCall digs = new GameCall(context, "lazuria.mods.bridge125.api.Digs");
         context.events().on("hosting.mining-speed", 0, e -> {

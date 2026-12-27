@@ -87,6 +87,11 @@ public final class Callbacks {
         }
     }
 
+    /** A host's world of another dimension starts or ends its tick, which FML tells the handlers of each world. */
+    public static void worldTick(Object world, Object start) {
+        FMLCommonHandler.instance().worldTick((Boolean) start, world);
+    }
+
     /** The start of a drawn frame: FML's handlers of {@code RENDER} and {@code GUI} start. */
     public static void frameStart(float partialTick) {
         Minecraft game = ModLoader.getMinecraftInstance();

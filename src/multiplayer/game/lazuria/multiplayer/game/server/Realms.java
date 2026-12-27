@@ -160,10 +160,14 @@ public final class Realms {
         }
     }
 
+    /** A world the game does not tick (world, whether it starts): the mods' tick handlers are told of each world. */
+    private static final String WORLD_TICK = "hosting.world-tick";
+
     private void tickWorld(Realm r) {
         if (host.settings.dedicated()) {
             r.world.difficulty = host.settings.spawnMonsters ? 1 : 0;
         }
+        lazuria.core.Hooks.fire(WORLD_TICK, r.world, true);
         r.world.setAllowedMobSpawns((host.settings.dedicated() ? r.world.difficulty : host.mc.options.difficulty) > 0, true);
         r.world.tick();
         Weather.ticked(host, r.world);
@@ -172,6 +176,7 @@ public final class Realms {
             continue;
         }
         r.world.tickEntities();
+        lazuria.core.Hooks.fire(WORLD_TICK, r.world, false);
     }
 
     private void close(Realm r) {

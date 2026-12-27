@@ -70,6 +70,15 @@ public class FMLCommonHandler {
         }
         EnumSet<TickType> kinds = screen == null ? EnumSet.of(TickType.WORLD, TickType.GAME)
                 : EnumSet.of(TickType.WORLD, TickType.GAME, TickType.WORLDGUI);
+        tick(start, kinds, screen, world);
+    }
+
+    /** The bridge's: a world a host ticks beside the game's own starts or ends its tick; the game's tick is not its own. */
+    public void worldTick(boolean start, Object world) {
+        tick(start, EnumSet.of(TickType.WORLD), null, world);
+    }
+
+    private void tick(boolean start, EnumSet<TickType> kinds, Object screen, Object world) {
         Object[] data = {0.0f, screen, world};
         for (ITickHandler handler : ticks) {
             EnumSet<TickType> mine = common(handler, kinds);
