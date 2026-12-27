@@ -94,8 +94,16 @@ public final class Era125IdTests {
             Object config = type.getConstructor(java.io.File.class).newInstance(file.toFile());
             String still = value(type, config, "getOrCreateBlockIdProperty", "still.id", 1);
             String moving = value(type, config, "getOrCreateBlockIdProperty", "moving.id", 0);
-            check(still.equals("255") && moving.equals("254"), "moving oil stays still oil's neighbour: " + still
+            check(still.equals("254") && moving.equals("253"), "moving oil stays still oil's neighbour: " + still
                     + " " + moving);
+            // Extra Bees: the hive's number is read, and its block made, before the next block is asked
+            Object bees = type.getConstructor(java.io.File.class).newInstance(file.resolveSibling("Bees.cfg").toFile());
+            String hive = value(type, bees, "getOrCreateBlockIdProperty", "hive", 4000);
+            String machine = value(type, bees, "getOrCreateBlockIdProperty", "machine", 4001);
+            check(value(type, bees, "getOrCreateBlockIdProperty", "hive", 4000).equals(hive),
+                    "a number a mod has read stays its number: " + hive);
+            check(Integer.parseInt(machine) == Integer.parseInt(hive) + 1, "the next ask is its neighbour: " + hive
+                    + " " + machine);
         } finally {
             restore(before);
         }

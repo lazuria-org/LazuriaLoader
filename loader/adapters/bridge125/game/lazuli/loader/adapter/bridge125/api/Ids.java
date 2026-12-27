@@ -43,7 +43,7 @@ public final class Ids {
         if (freeBlock(wanted, claimed)) {
             return hand(wanted);
         }
-        for (int id = Block.BY_ID.length - 1; id >= 0; id--) {
+        for (int id = shared() ? roomy(claimed) : Block.BY_ID.length - 1; id >= 0; id--) {
             if (freeBlock(id, claimed)) {
                 if (wanted >= Block.BY_ID.length || shared()) {
                     ModLoader.getLogger().warning("1.2.5 bridge: block id " + wanted + " of " + key
@@ -54,6 +54,21 @@ public final class Ids {
             }
         }
         throw new RuntimeException("No more block ids available for " + key);
+    }
+
+    /**
+     * Where the search for a free id starts with several ecosystems: the highest free id with both neighbours free,
+     * so a block asked next to this one gets its neighbour and this number never has to move. A mod may have read it
+     * already: Extra Bees builds its hive before it asks its next block, and a hive moved in the file alone was
+     * another block's number at the next launch. The top of the table when no id has that room.
+     */
+    private static int roomy(boolean[] claimed) {
+        for (int id = Block.BY_ID.length - 2; id > 1; id--) {
+            if (freeBlock(id, claimed) && freeBlock(id - 1, claimed) && freeBlock(id + 1, claimed)) {
+                return id;
+            }
+        }
+        return Block.BY_ID.length - 1;
     }
 
     /** The id {@code step} beside a block id given before, when it is free, else -1. */

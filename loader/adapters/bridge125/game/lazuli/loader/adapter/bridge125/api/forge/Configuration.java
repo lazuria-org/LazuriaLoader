@@ -80,7 +80,8 @@ public class Configuration {
     /**
      * With several ecosystems, a new block asked next to the one asked just before (BuildCraft's still oil, then its
      * moving oil, one number below) keeps that neighbour when the default moved: the number beside the earlier one,
-     * else the highest free pair, the earlier block moved there while it is not made yet. -1 otherwise.
+     * else, when the earlier one got its own default, the highest free pair, the earlier block moved there while it is
+     * not made yet. An earlier one that had moved already stays: its mod may have read it. -1 otherwise.
      */
     private int besideLast(int wanted) {
         int step = wanted - lastWanted;
@@ -90,7 +91,7 @@ public class Configuration {
             return -1;
         }
         int id = Ids.beside(earlier, step, claimedBlocks);
-        if (id >= 0 || Block.BY_ID[earlier] != null) {
+        if (id >= 0 || earlier != lastWanted || Block.BY_ID[earlier] != null) {
             return id;
         }
         claimedBlocks[earlier] = false;

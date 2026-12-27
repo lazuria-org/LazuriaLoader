@@ -533,12 +533,16 @@ crash later.** At registration:
   record yet, the bridge gives each new 1.2.5 number one no ecosystem holds:
   its block and item slots empty, not reserved by the plan, not handed out
   before. A configuration's new block or item id keeps its default when that
-  is so, else takes the highest such number, wide when StationAPI widens the
-  tables (`Ids`, rule `ids.era125-choice`); Forge's file saves it, and the
+  is so, else takes the highest such number whose two neighbours are free too
+  (the highest such number when none has that room), wide when StationAPI widens
+  the tables (`Ids`, rule `ids.era125-choice`); Forge's file saves it, and the
   next launch's plan reads the file (`era125/` and `config/`, above) and
   reserves it before StationAPI numbers. A block asked next to the one asked
   just before keeps that neighbour (BuildCraft's still and moving oil:
-  moving = still − 1), the earlier moved while it is not made yet
+  moving = still − 1), the earlier moved while it is not made yet when it got
+  its own default; one that had moved already stays, since its mod may have
+  read it (Extra Bees' hive, saved in a world under a number its file no
+  longer held)
   (`Configuration`, rule `ids.era125-neighbours`). A mod's own search for a
   free block number, a loop over the block table bounded by 255
   (CodeChickenCore's `getFreeBlockID`, RedPower's `Config.getBlockID`),
