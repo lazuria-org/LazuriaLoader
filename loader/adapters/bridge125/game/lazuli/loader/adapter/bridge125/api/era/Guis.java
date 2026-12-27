@@ -78,17 +78,29 @@ public final class Guis {
      * 1.2.5's client on the server's open message: the named mod's handler builds the screen for this client's
      * player at that place, and the client shows it. The server checked the block (a multiblock's master, which only
      * the server knows); the client does not ask its block again. False when no such mod or screen.
+     * So is a screen the mod fails to build: the host's open can come before the block's chunk, and Tube Stuff's buffer
+     * with no block entity stopped the guest's game. The guest then answers as to any menu it does not have.
      */
     public static boolean openNamed(String modClass, int id, int x, int y, int z) {
         net.minecraft.client.Minecraft mc = ModLoader.getMinecraftInstance();
         for (BaseMod mod : lazuli.loader.adapter.bridge125.api.Mods.loadedMods()) {
             IGuiHandler handler = mod.getClass().getName().equals(modClass) ? MinecraftForge.getGuiHandler(mod) : null;
-            Object screen = handler == null ? null : handler.getGuiElement(id, mc.player, mc.world, x, y, z);
+            Object screen = handler == null ? null : screen(handler, id, mc, x, y, z);
             if (screen != null) {
                 mc.openScreen((Screen) screen);
                 return true;
             }
         }
         return false;
+    }
+
+    private static Object screen(IGuiHandler handler, int id, net.minecraft.client.Minecraft mc, int x, int y, int z) {
+        try {
+            return handler.getGuiElement(id, mc.player, mc.world, x, y, z);
+        } catch (RuntimeException error) {
+            ModLoader.getLogger().warning("1.2.5 bridge: " + handler.getClass().getName() + " built no screen " + id
+                    + " at " + x + " " + y + " " + z + " (block " + mc.world.getBlock(x, y, z) + "): " + error);
+            return null;
+        }
     }
 }
