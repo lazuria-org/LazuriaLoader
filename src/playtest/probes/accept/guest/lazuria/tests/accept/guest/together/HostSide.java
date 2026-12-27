@@ -1,0 +1,83 @@
+package lazuria.tests.accept.guest.together;
+
+import java.io.IOException;
+import java.io.PrintStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.util.ArrayList;
+import java.util.List;
+import lazuria.multiplayer.game.server.Host;
+
+/**
+ * The dedicated host's side of a play with guests: at the end of each host tick it lets each guest's client run one
+ * tick of its own, then the play acts ({@link Play}). The two games so run in step, as fast as the machine allows, and
+ * a play is the same each time. Named to the host by {@code lazuria.host.driver}.
+ */
+public final class HostSide implements Runnable {
+    private static final PrintStream OUT = System.out;
+    private final ServerSocket door;
+    private final java.util.ArrayDeque<Opening> plays = new java.util.ArrayDeque<>();
+    private Play play;
+    private int over;
+
+    public HostSide() throws IOException {
+        door = new ServerSocket(Integer.getInteger("accept.together"), 8, InetAddress.getLoopbackAddress());
+    }
+
+    /** One host tick of a play; true once it is over. */
+    interface Play {
+        boolean tick() throws IOException;
+    }
+
+    /** A play not begun yet: it reads the world as it opens. */
+    private interface Opening {
+        Play open() throws IOException;
+    }
+
+    @Override
+    public void run() {
+        Host host = Host.running;
+        if (host == null) {
+            return;
+        }
+        try {
+            if (play == null) {
+                List<Mate> mates = new ArrayList<>();
+                for (int i = 0; i < Integer.getInteger("accept.guests", 1); i++) {
+                    mates.add(new Mate(host, door.accept()));
+                }
+                mates.sort(java.util.Comparator.comparing(mate -> mate.name));
+                String[] cases = System.getProperty("accept.scenario").split(":");
+                String[] traces = System.getProperty("accept.trace").split(":");
+                String kind = System.getProperty("accept.play", "cases");
+                for (int i = 0; kind.equals("cases") && i < cases.length; i++) {
+                    String file = cases[i];
+                    String trace = traces[i];
+                    plays.add(() -> new CasePlay(host, mates.get(0), file, trace));
+                }
+                if (kind.equals("machines")) {
+                    plays.add(() -> new MachinesPlay(host, mates));
+                } else if (kind.equals("death")) {
+                    plays.add(() -> new DeathPlay(host, mates));
+                }
+                play = plays.remove().open();
+            }
+            if (play.tick()) {
+                OUT.println("TOGETHER over " + ++over);
+                if (plays.isEmpty()) {
+                    OUT.println("TOGETHER done");
+                    host.requestStop();
+                    play = () -> false;
+                } else {
+                    play = plays.remove().open();
+                }
+                OUT.flush();
+            }
+        } catch (IOException | RuntimeException | LinkageError error) {
+            OUT.println("TOGETHER failed: " + error);
+            error.printStackTrace(OUT);
+            OUT.flush();
+            Runtime.getRuntime().halt(7);
+        }
+    }
+}

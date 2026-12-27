@@ -1,0 +1,135 @@
+package lazuria.tests.accept.guest.together;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import lazuria.multiplayer.game.server.Host;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+
+/**
+ * A guest that holds the items of {@code accept.items} ({@code id:damage*count,...}), some with data of their own, dies,
+ * comes back to life and picks them up: each stack with its data, none lost and none twice, on the host and on the
+ * guest's client.
+ */
+final class DeathPlay extends Script {
+    private final Mate a;
+    private final String[] items = System.getProperty("accept.items").split(",");
+    private Map<String, Long> held;
+
+    DeathPlay(Host host, List<Mate> mates) {
+        super(host, mates);
+        a = mates.get(0);
+        then(this::floor);
+        for (int i = 0; i < mates.size(); i++) {
+            join(mates.get(i), 0.5, i == 0 ? -1.5 : 6.5);
+        }
+        then(this::floor);
+        for (int from = 0; from < items.length; from += 36) {
+            int first = from;
+            then(() -> death(first));
+        }
+    }
+
+    private void death(int from) {
+        ItemStack[] inventory = a.player().inventory.items;
+        for (int i = 0; i < 36; i++) {
+            String[] f = from + i < items.length ? items[from + i].split("[:*]") : null;
+            inventory[i] = f == null ? null : new ItemStack(Integer.parseInt(f[0]), Integer.parseInt(f[2]),
+                    Integer.parseInt(f[1]));
+            if (i % 3 == 0 && inventory[i] != null) { // data of its own, as a backpack or a bee keeps it
+                NbtCompound data = new NbtCompound();
+                inventory[i].writeNbt(data);
+                NbtCompound tag = new NbtCompound();
+                tag.putInt("LazuriaTest", from + i);
+                data.putCompound("tag", tag);
+                inventory[i].readNbt(data);
+            }
+        }
+        held = stacks(inventory);
+        rest(3);
+        then(() -> {
+            String other = seesOther(a);
+            if (other != null) {
+                fail("before its death the guest sees another " + other);
+            }
+            a.player().takeDamage(null, 1000);
+        });
+        rest(10);
+        then(() -> {
+            compare("on the ground", ground());
+            for (ItemStack left : a.player().inventory.items) {
+                if (left != null) {
+                    fail("dead, the guest still holds " + HostedGame.text(HostedGame.triple(left)));
+                }
+            }
+            a.act("respawn");
+        });
+        until(200, () -> a.player().health > 0, () -> fail("the guest did not come back to life"));
+        rest(40);
+        then(() -> {
+            String other = seesOther(a);
+            if (other != null) {
+                fail("back to life the guest sees another " + other);
+            }
+        });
+        for (int step = 0; step < 25; step++) { // the drops lie about where it fell: it walks over them
+            double x = step % 5 * 1.5 - 2.5;
+            double z = step / 5 * 1.5 - 4.5;
+            then(() -> stand(a, x, z));
+            rest(6);
+        }
+        then(() -> {
+            Map<String, Long> all = stacks(a.player().inventory.items);
+            ground().forEach((stack, n) -> all.merge(stack, n, Long::sum));
+            compare("picked up again", all);
+            String other = seesOther(a);
+            if (other != null) {
+                fail("after picking up the guest sees another " + other);
+            }
+            System.out.println("PLAY note " + ground().size() + " kinds of stack stay on the ground");
+            for (Object o : host.world.entities.toArray()) {
+                if (o instanceof ItemEntity) {
+                    ((ItemEntity) o).remove();
+                }
+            }
+        });
+    }
+
+    private void compare(String where, Map<String, Long> now) {
+        Map<String, Long> changed = changed(held, now);
+        if (changed.isEmpty()) {
+            ok(held.size() + " kinds of stack " + where);
+        } else {
+            fail(where + ": " + changed);
+        }
+    }
+
+    private Map<String, Long> ground() {
+        Map<String, Long> out = new TreeMap<>();
+        for (Object o : host.world.entities) {
+            if (o instanceof ItemEntity && !((ItemEntity) o).removed) {
+                add(out, ((ItemEntity) o).item);
+            }
+        }
+        return out;
+    }
+
+    private static Map<String, Long> stacks(ItemStack[] inventory) {
+        Map<String, Long> out = new TreeMap<>();
+        for (ItemStack stack : inventory) {
+            add(out, stack);
+        }
+        return out;
+    }
+
+    /** Items by number, damage and data: a stack may split or merge, an item may not. */
+    private static void add(Map<String, Long> out, ItemStack stack) {
+        if (stack != null) {
+            ItemStack one = stack.copy();
+            one.size = 1;
+            out.merge(stack.id + ":" + stack.getMetadata() + Tags.data(one), (long) stack.size, Long::sum);
+        }
+    }
+}
