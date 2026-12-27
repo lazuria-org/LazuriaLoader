@@ -143,14 +143,17 @@ Leaving classic mods out changes what the kept ones meet. Per-mod
 patches, each matched by the code it changes (a pack's download repacks its jar-
 mods, so an archive's hash misses them) and applied only with several
 ecosystems, keep the choices that do so starting:
-- ID Resolver's dialog on a dedicated host (`IdResolverHostPatch`): Millenaire
-  numbers its items with ModLoader's entity counter, which moves when the rule
-  leaves classic mods out, onto numbers StationAPI's items hold; ID Resolver
-  then asks the player, and a host has no window (the dialog's renderer stopped
-  on the null-GL LWJGL). On a dedicated host an item ask gets the highest free
-  item number, as the dialog's "automatic, from the top" button gives, saved in
-  ID Resolver's file, which guests are given. Block asks, a block's own item
-  and a client with a window keep the dialog.
+- ID Resolver's saved numbers and its dialog (`IdResolverPatch`): MineColony and
+  Millenaire number their items with ModLoader's entity counter, which moves when
+  the rule leaves classic mods out. ID Resolver keeps each number under the one
+  asked for, so it knew none of them any more: MineColony's coins got numbers of
+  their own, its caliper the dialog on a client and another number on a host,
+  which then turned every guest away. A class of a mod whose first ask the file
+  does not know is matched to the file's asks of that class in their order, and
+  keeps the numbers it had without the other ecosystem. A held number with none
+  to match gets the highest free one, as the dialog's "automatic, from the top"
+  button gives, on a client and a host alike, saved in ID Resolver's file. Block
+  asks and a block's own item keep the dialog.
 - Millenaire's building block check (`MillenaireBlockCheckPatch`): it reads the
   block at its configured number, where a classic pack's ID Resolver put IC2's
   rubber leaves, and stopped on the empty slot with classic IC2 left out; an
