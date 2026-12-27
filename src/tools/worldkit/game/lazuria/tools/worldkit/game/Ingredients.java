@@ -52,15 +52,16 @@ final class Ingredients {
 
     /**
      * Whether a field value holds Forge ore-dictionary cells (1.2.5's {@code ShapedOreRecipe} and
-     * {@code ShapelessOreRecipe}): an object array or list of stacks and stack lists (at least one cell), a list
-     * standing for any of its stacks.
+     * {@code ShapelessOreRecipe}): an object array or list of stacks, stack lists and ore names (at least one cell),
+     * a list or name standing for any of its stacks.
      */
     static boolean ore(Object value) {
         Iterable<?> cells = value instanceof Object[] && !(value instanceof ItemStack[])
                 ? java.util.Arrays.asList((Object[]) value) : value instanceof List ? (List<?>) value : null;
         boolean any = false;
         for (Object cell : cells == null ? java.util.Collections.emptyList() : cells) {
-            if (cell != null && !(cell instanceof ItemStack) && !(cell instanceof List)) {
+            if (cell != null && !(cell instanceof ItemStack) && !(cell instanceof List)
+                    && !(cell instanceof String)) {
                 return false;
             }
             any |= cell != null;
@@ -73,12 +74,44 @@ final class Ingredients {
         if (cell == null || cell instanceof ItemStack) {
             return (ItemStack) cell;
         }
-        for (Object o : (List<?>) cell) {
+        for (Object o : cell instanceof String ? named((String) cell) : (List<?>) cell) {
             if (o instanceof ItemStack) {
                 return (ItemStack) o;
             }
         }
         return UNREAD;
+    }
+
+    /** The stacks the 1.2.5 bridge's ore dictionary keeps under a name. */
+    private static List<?> named(String ore) {
+        try {
+            return (List<?>) Class.forName("lazuria.mods.bridge125.api.forge.oredict.OreDictionary", true,
+                    Ingredients.class.getClassLoader()).getMethod("getOres", String.class).invoke(null, ore);
+        } catch (ReflectiveOperationException | LinkageError error) {
+            return java.util.Collections.emptyList();
+        }
+    }
+
+    /**
+     * How many cells a row of the recipe's {@code cells} holds: its first number from 1 to 3 that divides them, the
+     * width a shaped recipe declares before its height; 0 for a recipe with none, a shapeless one.
+     */
+    static int width(Object recipe, int cells) {
+        for (Class<?> type = recipe.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (java.lang.reflect.Field f : type.getDeclaredFields()) {
+                try {
+                    f.setAccessible(true);
+                    int n = f.getType() == int.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers())
+                            ? f.getInt(recipe) : 0;
+                    if (n >= 1 && n <= 3 && cells % n == 0) {
+                        return n;
+                    }
+                } catch (ReflectiveOperationException | RuntimeException error) {
+                    // a field no one can read is no width
+                }
+            }
+        }
+        return 0;
     }
 
     private static boolean either(Object cell) {

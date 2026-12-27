@@ -110,6 +110,10 @@ final class Catalog {
         }
         Map<String, Class<?>> types = new TreeMap<>();
         for (Map.Entry<?, ?> e : ((Map<?, ?>) Access.block_entities_by_type(null)).entrySet()) {
+            if (e.getKey() == null) { // a mod registered a name for no class
+                System.out.println("[worldkit] block entity " + e.getValue() + " has no class");
+                continue;
+            }
             types.put(String.valueOf(e.getValue()), (Class<?>) e.getKey());
         }
         for (Map.Entry<String, Class<?>> e : types.entrySet()) {

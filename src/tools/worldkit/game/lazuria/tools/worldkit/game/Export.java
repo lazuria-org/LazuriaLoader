@@ -80,7 +80,7 @@ final class Export {
 
     private static void recipes(Catalog c, Path dir, Map<String, int[]> mods) throws IOException {
         List<String> rows = new ArrayList<>();
-        rows.add("mod\tresult\tinputs\tclass\tclass_owner");
+        rows.add("mod\tresult\tinputs\tclass\tclass_owner\twidth");
         for (Object o : CraftingManager.getInstance().getRecipes()) {
             String result = "?";
             String owner = "unknown";
@@ -94,8 +94,9 @@ final class Export {
                 result = "error:" + error.getClass().getSimpleName();
             }
             count(mods, owner, 5, 1);
-            rows.add(Catalog.mod(owner) + "\t" + result + "\t" + inputs(o) + "\t" + o.getClass().getName() + "\t"
-                    + c.attribution.ofClass(o.getClass()));
+            String cells = inputs(o);
+            rows.add(Catalog.mod(owner) + "\t" + result + "\t" + cells + "\t" + o.getClass().getName() + "\t"
+                    + c.attribution.ofClass(o.getClass()) + "\t" + Ingredients.width(o, cells.split(" ").length));
         }
         write(dir.resolve("recipes.tsv"), rows);
         rows = new ArrayList<>();

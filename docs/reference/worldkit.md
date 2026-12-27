@@ -41,11 +41,12 @@ static field.
 | `blocks.tsv` | block id and distinct metadata value: a value counts when its six face sprites, dropped metadata or item name differ from every lower value's. Columns: class, translation key, item name, material class (`liquid`, `fire`, `portal`, `explosive`, `plant`, `air`, `solid`), block entity key and class |
 | `items.tsv` | item id and distinct damage value (by name, for items with subtypes) |
 | `entities.tsv`, `block-entities.tsv` | registered key |
-| `recipes.tsv`, `smelting.tsv` | recipe; attributed to the result's owner, plus the recipe class's owner |
+| `recipes.tsv`, `smelting.tsv` | recipe; attributed to the result's owner, plus the recipe class's owner and the cells in a row (0 for a shapeless recipe) |
 
 A recipe row's `inputs` are its cells as `id:damage xcount`, `_` for an empty cell. A StationAPI cell holds a
 tag or a stack: a tag reads as the lowest-numbered item in it. A Forge ore-dictionary cell (1.2.5's
-`ShapedOreRecipe` and `ShapelessOreRecipe`) holds a stack or a list of stacks: a list reads as its first stack.
+`ShapedOreRecipe` and `ShapelessOreRecipe`, and IndustrialCraft's) holds a stack, a list of stacks or an ore's name:
+a list or name reads as its first stack.
 A tag with no item found and an empty list read as `?`, never as an empty cell; `-` means no cells were read.
 | `mods.tsv` | archive, with its counts |
 
