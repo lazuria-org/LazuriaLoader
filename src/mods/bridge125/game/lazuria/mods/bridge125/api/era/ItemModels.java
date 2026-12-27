@@ -60,7 +60,7 @@ public final class ItemModels {
             GL11.glTranslatef(0, -bob, 0);
         }
         boolean model = renderer.shouldUseRenderHelper(ItemRenderType.ENTITY, stack, ItemRendererHelper.BLOCK_3D);
-        float scale = model && stack.id < 256 && Block.BY_ID[stack.id] != null && Block.BY_ID[stack.id].isCube()
+        float scale = model && stack.id < Block.BY_ID.length && Block.BY_ID[stack.id] != null && Block.BY_ID[stack.id].isCube()
                 ? 0.25F : 0.5F;
         GL11.glScalef(scale, scale, scale);
         int copies = !model ? 1 : stack.size > 20 ? 4 : stack.size > 5 ? 3 : stack.size > 1 ? 2 : 1;
@@ -104,7 +104,7 @@ public final class ItemModels {
             renderer.renderItem(ItemRenderType.INVENTORY, stack, BLOCKS);
         } else {
             GL11.glDisable(GL11.GL_LIGHTING);
-            GL11.glTranslatef(x, y, -3);
+            GL11.glTranslatef(x, y, 0); // on the slot, as Beta's own: 1.2.5 lifts its slots by 100 first, then takes 3
             renderer.renderItem(ItemRenderType.INVENTORY, stack, BLOCKS);
             GL11.glEnable(GL11.GL_LIGHTING);
         }

@@ -81,11 +81,40 @@ public final class Models {
         int type = block.getRenderType();
         if (OWNERS.containsKey(type)) {
             renderInventory(renderer, block, metadata, type);
+        } else if (type == CHEST && chests() != null) {
+            try {
+                Object helper = chests().getDeclaringClass().getField("f_06535474").get(null);
+                chests().invoke(helper, block, metadata, 1.0F);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("1.2.5 bridge: a chest drawn as an item", error);
+            }
+            org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL12.GL_RESCALE_NORMAL);
         }
+    }
+
+    /** 1.2.5's render type of a chest, which Beta draws as a cube of its own type. */
+    private static final int CHEST = 22;
+    private static java.lang.reflect.Method chests;
+    private static boolean asked;
+
+    /**
+     * 1.2.5's {@code ChestItemRenderHelper.renderChest(block, metadata, brightness)}, which draws a chest's item by its
+     * block entity's model and which a mod replaces with its own (Iron Chests): there when a mod reaches the class.
+     */
+    private static java.lang.reflect.Method chests() {
+        if (!asked) {
+            asked = true;
+            try {
+                chests = Vanilla.type("C_76184537").getMethod("m_15650289", Block.class, int.class, float.class);
+            } catch (IllegalStateException | NoSuchMethodException absent) {
+                chests = null;
+            }
+        }
+        return chests;
     }
 
     /** End of Beta's {@code isItem3d}. */
     public static boolean item3d(boolean item3d, int type) {
-        return OWNERS.containsKey(type) ? full3d(type) : item3d;
+        return OWNERS.containsKey(type) ? full3d(type) : item3d || type == CHEST && chests() != null;
     }
 }
