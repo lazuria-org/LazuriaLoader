@@ -272,6 +272,16 @@ public final class Items {
     public static void saturation(float saturation) {
     }
 
+    /** Whether wolves eat a 1.2.5 food item: as Beta's. */
+    public static boolean wolfFood(boolean wolves) {
+        return wolves;
+    }
+
+    /** A 1.2.5 food item just built: 64 stack, as 1.2.5's food, where Beta's constructor lets one. */
+    public static void stacked(Object food) {
+        ((Item) food).maxStackSize = 64;
+    }
+
     /** Seeds for a soil other than farmland, with their crop and soil, which Beta's seeds plant on. */
     private static final java.util.Map<Item, int[]> SOILS = new java.util.IdentityHashMap<>();
     private static int[] pending;

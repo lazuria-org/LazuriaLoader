@@ -265,7 +265,8 @@ public final class Era125HookTests {
         }
         check(calls.contains("Items.saturation(F)V") && calls.toString().contains("RenderFields.north("),
                 "the saturation is taken and the rotation read through the accessor: " + calls);
-        check(calls.toString().contains(".<init>(IIZ)V"), "the food is built with Beta's constructor: " + calls);
+        check(calls.toString().contains(".<init>(IIZ)V") && calls.contains("Items.stacked(Ljava/lang/Object;)V"),
+                "the food is built with Beta's constructor, then stacks as in 1.2.5: " + calls);
         check(calls.contains("Nbts.name(Ljava/lang/String;)V") && calls.toString().contains(".<init>(D)V")
                 && calls.toString().contains("Nbts.named("), "a named NBT element is built then named: " + calls);
         check(calls.contains("PrivateFields.getDeclaredFields(Ljava/lang/Class;)[Ljava/lang/reflect/Field;"),

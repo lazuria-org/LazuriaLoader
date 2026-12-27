@@ -13,8 +13,9 @@ import org.objectweb.asm.Opcodes;
  * naming it. Keys are in the 1.2.5 client's names, as {@link Era125Members}.
  *
  * <ul>
- *   <li>{@code ItemFood(id, heal, saturation, wolfFood)}: Beta's {@code (id, heal, wolfFood)}; Beta
- *       has no hunger, so no saturation ({@code Items.saturation});
+ *   <li>{@code ItemFood(id, heal, saturation, wolfFood)}: Beta's {@code (id, heal, wolfFood)}, as its own
+ *       {@code (id, heal, wolfFood)}; Beta has no hunger, so no saturation ({@code Items.saturation}), and its
+ *       food stacks alone, where 1.2.5's stacks as any item ({@code Items.stacked});
  *   <li>{@code ItemSeeds(id, crop, soil)}: Beta's {@code (id, crop)}, whose seeds go on farmland only;
  *       seeds for another soil are kept with their crop and soil ({@code Items.seedSoil}, {@code seeded}),
  *       which Beta's seeds then plant on ({@code PlacementSites});
@@ -52,6 +53,7 @@ public final class Ctors {
 
     static {
         SHAPES.put("amm(IIFZ)V", new String[] {"(IIZ)V", "Items.saturation(F)V", "under"});
+        SHAPES.put("amm(IIZ)V", new String[] {"(IIZ)V", "Items.wolfFood(Z)Z", "top"});
         SHAPES.put("mt(III)V", new String[] {"(II)V", "Items.seedSoil(II)V", "seeds"});
         SHAPES.put("qo(Lbo;)V", new String[] {"(III)V", "Worlds.floorX(Lbo;)I", "vector"});
         SHAPES.put("abn(I)V", new String[] {"()V", "Biomes.taking(I)V", "top"});
@@ -143,13 +145,14 @@ public final class Ctors {
 
     /**
      * After the Beta constructor, gives the built object to the helper that took what Beta has no place for:
-     * a named NBT element its name, seeds their soil, a biome its number. The object is the copy {@code new}
+     * a named NBT element its name, seeds their soil, a biome its number, a food its stack size. The object is the copy {@code new}
      * left ({@code made}), else the {@code this} a constructor's {@code super(...)} call built.
      */
     static void after(MethodVisitor out, String owner, String desc, boolean made) {
         String[] shape = SHAPES.get(owner + desc);
         String[] to = shape[1].startsWith("Nbts.name(") ? new String[] {"Nbts", "named", "(Lgh;)V"}
                 : shape[2].equals("seeds") ? new String[] {"Items", "seeded", "(Ljava/lang/Object;)V"}
+                : owner.equals("amm") ? new String[] {"Items", "stacked", "(Ljava/lang/Object;)V"}
                 : shape[1].startsWith("Biomes.") ? new String[] {"Biomes", "numbered", "(Ljava/lang/Object;)V"}
                 : shape[1].startsWith("Materials.") ? new String[] {"Materials", "fenced", "(Ljava/lang/Object;)V"}
                 : shape[1].startsWith("Pieces.quad") ? new String[] {"Pieces", "quadMade", "(Ljava/lang/Object;)V"}
