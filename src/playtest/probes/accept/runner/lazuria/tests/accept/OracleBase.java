@@ -209,7 +209,8 @@ final class OracleBase {
         List<String> flags = java.isEmpty() ? List.of() : List.of("--add-opens", "java.base/java.net=ALL-UNNAMED",
                 "--add-opens", "java.base/java.lang=ALL-UNNAMED", "--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED",
                 "--add-opens", "java.base/java.util=ALL-UNNAMED", "--add-exports",
-                "java.base/sun.net.www.protocol.http=ALL-UNNAMED");
+                "java.base/sun.net.www.protocol.http=ALL-UNNAMED", "--add-exports",
+                "java.base/sun.net.www.protocol.https=ALL-UNNAMED");
         Path binary = java.isEmpty() ? in.java8().java() : Path.of(java, "bin", "java");
         return new Peer.Jvm(binary, "-Xmx1536m", flags, path);
     }

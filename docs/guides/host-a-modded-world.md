@@ -98,6 +98,7 @@ options an instance for them has:
 --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED
 --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED
 --add-exports java.base/sun.net.www.protocol.http=ALL-UNNAMED
+--add-exports java.base/sun.net.www.protocol.https=ALL-UNNAMED
 ```
 
 The host is up when it prints a line like this one:

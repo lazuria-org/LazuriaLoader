@@ -22,12 +22,14 @@ final class PackInstance {
     /**
      * The JVM options of a combined pack on Java 17 and later: ModLoader opens {@code URLClassLoader.addURL}
      * ({@code java.net}) and jar-mods read private fields of {@code java.lang}; InfSprites reaches into
-     * {@code java.lang.invoke} and mods into {@code java.util}; Agenta uses the JDK's HTTP handler, as Babric
+     * {@code java.lang.invoke} and mods into {@code java.util}; Agenta and a classic pack's LegacyFix use the JDK's
+     * HTTP and HTTPS handlers, as Babric
      * launcher profiles export it.
      */
     static final String JVM_OPTIONS = "--add-opens java.base/java.net=ALL-UNNAMED"
             + " --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED"
-            + " --add-opens java.base/java.util=ALL-UNNAMED --add-exports java.base/sun.net.www.protocol.http=ALL-UNNAMED";
+            + " --add-opens java.base/java.util=ALL-UNNAMED --add-exports java.base/sun.net.www.protocol.http=ALL-UNNAMED"
+            + " --add-exports java.base/sun.net.www.protocol.https=ALL-UNNAMED";
 
     /**
      * The LWJGL 2 the instance runs on: Legacy Fabric's build, as Babric's instance does. The launchers' own
