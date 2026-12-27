@@ -236,4 +236,45 @@ public final class ModPatchTests {
         }
         check(found[0] == 2 && asked.toString().equals("[ic2, 0, ic2, 0, ic2, 1, ic2, 1]"), "asked: " + asked);
     }
+
+    /** A Logistics pipe destroyed before it had a router asks for one, as its other methods do. */
+    public static void testAPipeWithNoRouterYetCanBeDestroyed() throws Exception {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, 1, "Pipe", null, "java/lang/Object", null);
+        w.visitField(1, "router", "Ljava/lang/StringBuilder;", null, null).visitEnd();
+        String[][] methods = {{"<init>", "()V"}, {"getRouter", "()Ljava/lang/StringBuilder;"}, {"destroy", "()V"}};
+        for (String[] method : methods) {
+            org.objectweb.asm.MethodVisitor m = w.visitMethod(1, method[0], method[1], null, null);
+            m.visitCode();
+            m.visitVarInsn(25, 0);
+            if (method[0].equals("<init>")) {
+                m.visitMethodInsn(183, "java/lang/Object", "<init>", "()V", false);
+                m.visitInsn(177);
+            } else if (method[0].equals("getRouter")) {
+                m.visitTypeInsn(187, "java/lang/StringBuilder");
+                m.visitInsn(89);
+                m.visitMethodInsn(183, "java/lang/StringBuilder", "<init>", "()V", false);
+                m.visitFieldInsn(181, "Pipe", "router", "Ljava/lang/StringBuilder;");
+                m.visitVarInsn(25, 0);
+                m.visitFieldInsn(180, "Pipe", "router", "Ljava/lang/StringBuilder;");
+                m.visitInsn(176);
+            } else {
+                m.visitFieldInsn(180, "Pipe", "router", "Ljava/lang/StringBuilder;");
+                m.visitMethodInsn(182, "java/lang/StringBuilder", "length", "()I", false);
+                m.visitInsn(87);
+                m.visitInsn(177);
+            }
+            m.visitMaxs(0, 0);
+            m.visitEnd();
+        }
+        w.visitEnd();
+        byte[] patched = lazuria.mods.patches.logisticspipes.RouterPatch.patch(w.toByteArray());
+        Object pipe = new ClassLoader(null) {
+            Class<?> type() {
+                return defineClass("Pipe", patched, 0, patched.length);
+            }
+        }.type().getConstructor().newInstance();
+        pipe.getClass().getMethod("destroy").invoke(pipe); // threw a NullPointerException
+        check(pipe.getClass().getField("router").get(pipe) != null, "the router it ended was made for it");
+    }
 }
