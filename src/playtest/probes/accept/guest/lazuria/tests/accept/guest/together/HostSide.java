@@ -67,6 +67,8 @@ public final class HostSide implements Runnable {
                 }
                 if (kind.equals("far")) {
                     plays.add(() -> new FarPlay(host, mates));
+                } else if (kind.equals("watched")) {
+                    plays.add(() -> new WatchedPlay(host, mates));
                 }
                 play = plays.remove().open();
             }

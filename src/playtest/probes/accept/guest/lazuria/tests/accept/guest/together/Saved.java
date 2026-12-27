@@ -1,0 +1,47 @@
+package lazuria.tests.accept.guest.together;
+
+import java.lang.reflect.Field;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.nbt.NbtCompound;
+
+/** One value of what a block entity saves, as a mod keeps it: {@code b:mode} a byte, {@code a:cols} a byte array. */
+final class Saved {
+    private Saved() {
+    }
+
+    static String value(BlockEntity entity, String key) {
+        if (entity == null) {
+            return "none";
+        }
+        NbtCompound data = new NbtCompound();
+        entity.writeNbt(data);
+        String name = key.substring(2);
+        if (key.charAt(0) == 'b') {
+            return String.valueOf(data.getByte(name));
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte each : data.getByteArray(name)) {
+            hex.append(Character.forDigit(each >> 4 & 15, 16)).append(Character.forDigit(each & 15, 16));
+        }
+        return hex.toString();
+    }
+
+    /** The block entity a mod's open screen draws from, which need not be the one the world holds now; null for none. */
+    static BlockEntity drawn(Screen screen) {
+        for (Class<?> type = screen == null ? null : screen.getClass(); type != null; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                field.setAccessible(true);
+                try {
+                    Object held = field.get(screen);
+                    if (held instanceof BlockEntity) {
+                        return (BlockEntity) held;
+                    }
+                } catch (IllegalAccessException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+        }
+        return null;
+    }
+}

@@ -200,6 +200,10 @@ public final class JoinedSide {
                     mc.screen.render(0, 0, 0.0F);
                 }
                 return "";
+            case "saved":
+                return Saved.value(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3])), f[4]);
+            case "drawn":
+                return Saved.value(Saved.drawn(mc.screen), f[1]);
             case "screen":
                 return game.screen() == null ? "" : game.screen();
             case "tags":
