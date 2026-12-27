@@ -23,6 +23,7 @@ import net.minecraft.nbt.NbtElement;
  */
 public final class NamedGame implements Game {
     private final Minecraft mc;
+    private int mined;
 
     public NamedGame(Minecraft mc) {
         this.mc = mc;
@@ -97,6 +98,17 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public void aim(double x, double y, double z) {
+        double dx = x - mc.player.x;
+        double dy = y - mc.player.y; // a client's own player counts its height at the eyes
+        double dz = z - mc.player.z;
+        mc.player.yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        mc.player.pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        mc.player.lastYaw = mc.player.yaw;
+        mc.player.lastPitch = mc.player.pitch;
+    }
+
+    @Override
     public void hold(int[] stack) {
         mc.player.inventory.items[mc.player.inventory.selectedSlot] = stack(stack);
     }
@@ -121,7 +133,13 @@ public final class NamedGame implements Game {
 
     @Override
     public void startMining(int x, int y, int z, int side) {
+        mined = 0;
         mc.interactionManager.startMiningBlock(x, y, z, side);
+    }
+
+    @Override
+    public void stopMining() {
+        mc.interactionManager.stopMiningBlock();
     }
 
     @Override
@@ -129,7 +147,10 @@ public final class NamedGame implements Game {
         if (mc.world.getBlock(x, y, z) == 0) {
             return true;
         }
-        mc.interactionManager.tickBlockMining(x, y, z, side);
+        // with no mouse button down the game's own tick ends the mining, so single player takes all its ticks again
+        for (int again = mc.world.isMultiplayer ? 0 : mined++; again >= 0; again--) {
+            mc.interactionManager.tickBlockMining(x, y, z, side);
+        }
         return mc.world.getBlock(x, y, z) == 0;
     }
 
@@ -174,6 +195,16 @@ public final class NamedGame implements Game {
     @Override
     public boolean button(int id) {
         return NamedScreens.button(mc, id);
+    }
+
+    @Override
+    public boolean mouse(int fromMiddleX, int fromMiddleY, int button) {
+        return NamedScreens.mouse(mc, fromMiddleX, fromMiddleY, button);
+    }
+
+    @Override
+    public boolean typeKey(int code, char typed) {
+        return NamedScreens.key(mc, code, typed);
     }
 
     @Override

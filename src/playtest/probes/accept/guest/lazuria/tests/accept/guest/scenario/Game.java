@@ -29,6 +29,9 @@ public interface Game {
 
     void teleport(double x, double y, double z, float yaw, float pitch);
 
+    /** Turns the player where it stands, so its eyes look at the place. */
+    void aim(double x, double y, double z);
+
     /** Puts the stack in the player's selected hotbar slot. */
     void hold(int[] stack);
 
@@ -39,6 +42,9 @@ public interface Game {
     void useItem();
 
     void startMining(int x, int y, int z, int side);
+
+    /** Lets go of the mining button. */
+    void stopMining();
 
     /** One tick of mining; true once the block is gone. */
     boolean mining(int x, int y, int z, int side);
@@ -58,6 +64,12 @@ public interface Game {
 
     /** Presses the open screen's button of that id, as a click on it does; false when it has none. */
     boolean button(int id);
+
+    /** Clicks the open screen that far from its middle, in its own pixels; false when none is open. */
+    boolean mouse(int fromMiddleX, int fromMiddleY, int button);
+
+    /** Types a key, by its number and character, on the open screen; false when none is open. */
+    boolean typeKey(int code, char typed);
 
     /** The open screen's class, or null. */
     String screen();

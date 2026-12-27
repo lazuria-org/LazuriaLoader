@@ -23,8 +23,14 @@ import java.util.List;
  *                           never dries, so a random block tick, which the games do not share, cannot turn it to dirt
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
- * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, hold, use, sneakuse, useitem, interact, mine, put, give,
- *                           cursor, click, close, button, drop, spawn, push, seed, time, difficulty
+ * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, aim, hold, use, sneakuse, useitem, interact, mine, letgo,
+ *                           put, give, cursor, click, close, button, mouse, key, type, drop, spawn, push, seed, time,
+ *                           difficulty
+ * &#64;3 aim 1.5 0.1 0.5        turns the player's eyes to a place: a mod that traces the look again (RedPower's
+ *                           covers, wires and gates) finds what a player points at there
+ * &#64;9 letgo                 lets go of the mining button, so a block of several parts loses one
+ * &#64;9 mouse -80 12 0        a click on the open screen, from its middle; key 28 13: a key by number and
+ *                           character; type dir%20a: the characters, %0D for the return key
  * &#64;4 spawn Brainy%20Zombie 0.5 0 3.5   an entity by its registered name, %20 for a space
  * </pre>
  *
@@ -230,6 +236,8 @@ public final class Scenario {
                 game.teleport(origin[0] + Double.parseDouble(f[2]), origin[1] + Double.parseDouble(f[3]),
                         origin[2] + Double.parseDouble(f[4]), Float.parseFloat(f[5]), Float.parseFloat(f[6]));
                 break;
+            case "aim": game.aim(origin[0] + Double.parseDouble(f[2]), origin[1] + Double.parseDouble(f[3]),
+                    origin[2] + Double.parseDouble(f[4])); break;
             case "hold": game.hold(stack(f[2])); break;
             case "use":
                 if (f.length > 6) {
@@ -263,6 +271,7 @@ public final class Scenario {
                 mining = new int[] {x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5])};
                 game.startMining(mining[0], mining[1], mining[2], mining[3]);
                 break;
+            case "letgo": mining = null; game.stopMining(); break;
             case "put": said.append(' ').append(game.put(x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5]), stack(f[6])));
                 break;
             case "give": game.give(Integer.parseInt(f[2]), stack(f[3])); break;
@@ -270,6 +279,14 @@ public final class Scenario {
             case "click": game.click(Integer.parseInt(f[2]), Integer.parseInt(f[3]), f.length > 4 && f[4].equals("1")); break;
             case "close": game.closeScreen(); break;
             case "button": said.append(' ').append(game.button(Integer.parseInt(f[2]))); break;
+            case "mouse": said.append(' ').append(game.mouse(Integer.parseInt(f[2]), Integer.parseInt(f[3]),
+                    Integer.parseInt(f[4]))); break;
+            case "key": said.append(' ').append(game.typeKey(Integer.parseInt(f[2]), (char) Integer.parseInt(f[3]))); break;
+            case "type":
+                for (char c : f[2].replace("%20", " ").replace("%0D", "\r").toCharArray()) {
+                    said.append(' ').append(game.typeKey(c == '\r' ? 28 : 0, c));
+                }
+                break;
             case "push":
                 said.append(' ').append(game.push(origin[0] + Double.parseDouble(f[2]), origin[1] + Double.parseDouble(f[3]),
                         origin[2] + Double.parseDouble(f[4]), Double.parseDouble(f[5]), Double.parseDouble(f[6]),
