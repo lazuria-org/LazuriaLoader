@@ -94,6 +94,11 @@ public final class ItemStacks {
     }
 
     /** 1.2.5's {@code areItemStackTagsEqual}. */
+    /** Whether two stacks of Beta's inventories and menus may become one: of one item, and with the same tag. */
+    public static boolean mergeable(ItemStack a, ItemStack b) {
+        return a.id == b.id && tagsEqual(a, b);
+    }
+
     public static boolean tagsEqual(ItemStack a, ItemStack b) {
         if (a == null || b == null) {
             return a == b;

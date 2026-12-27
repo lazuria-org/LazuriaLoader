@@ -24,6 +24,7 @@ import lazuria.mods.bridge125.sites.BlockModels;
 import lazuria.mods.bridge125.sites.CallSites;
 import lazuria.mods.bridge125.sites.ForgeSites;
 import lazuria.mods.bridge125.sites.ItemModelSites;
+import lazuria.mods.bridge125.sites.StackMerges;
 import lazuria.mods.bridge125.sites.StackTags;
 import lazuria.mods.bridge125.sites.TextureSites;
 import lazuria.mods.bridge125.translate.Api125;
@@ -194,6 +195,10 @@ public final class Bridge125Tests {
         classes.putAll(translated);
         StackTags tags = new StackTags(mappings("clientOfficial"));
         classes.computeIfPresent(tags.target() + ".class", tags::transform);
+        StackMerges merges = new StackMerges(mappings("clientOfficial"));
+        for (String target : merges.targets()) {
+            classes.computeIfPresent(target + ".class", (name, bytes) -> merges.transform(target, bytes));
+        }
         BlockModels models = new BlockModels(mappings("clientOfficial"));
         classes.computeIfPresent(models.target() + ".class", models::transform);
         ForgeSites forge = new ForgeSites(mappings("clientOfficial"));

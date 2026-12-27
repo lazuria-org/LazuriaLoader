@@ -332,6 +332,7 @@ game without 1.2.5 mods loads none of them.
 | --- | --- | --- |
 | `ItemStack` | `item-stack-tags` (`StackTags`) | a tag field, saved, loaded, copied, split and compared |
 | InfSprites, in a classic pack | a render hook of its own (`SheetHook`) | its item and chunk renderers, which stand in for the game's, bind a 1.2.5 block's or item's own texture file |
+| `PlayerInventory`, `InventoryMenu` | `item-stack-merges` (`StackMerges`) | a picked up stack keeps its tag; two stacks join only with equal tags (`ItemStacks.mergeable`) |
 | `BlockRenderer` | `block-models` (`BlockModels`), `forge-texture-files` (`TextureSites`) | mod render types drawn by their mod; a block's own texture file in chunks |
 | `ItemInHandRenderer`, `entity.ItemRenderer`, `RenderChunk` | `forge-texture-files` (`TextureSites`) | the block's or item's own texture file |
 | `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` makes the block entity through `getBlockEntity(metadata)`; a block event reaches the block entity's 1.2.5 `receiveClientEvent` |
@@ -422,9 +423,9 @@ the running game instead, because they depend on a value: a configured block id 
   a 1.2.5 class's tesselator colours are drawn times that level's brightness (`Lights`, `Tesselators`),
   so a block lit by 1.2.5's light map is shaded as Beta shades its own blocks, not with the light
   map's colours or flicker.
-- **Item stack tags**: Beta's copy, split, save, load and `matches` keep the tag, and
-  `mergeItemStack` compares it. Beta's own inventory and cursor merging do not: two stacks of the
-  same item with different tags can merge there (1.2.5 keeps them apart).
+- **Item stack tags**: Beta's copy, split, save, load and `matches` keep the tag, an item picked up keeps it
+  (`StackMerges`), and the player's inventory and every menu put two stacks together only when their tags are equal,
+  as 1.2.5 does. A mod's or a game block's own code that builds a stack from another's id, count and damage loses it.
 - **1.2.5-only content** translates only as far as Beta has what it uses. 1.2.5's mob AI (goal
   selectors, path navigation, look, movement and jump controls, translated from the player's JAR) runs for a
   mod mob whose `isAIEnabled()` answers true; Beta's own mobs keep Beta's AI. A mod mob built on a game mob whose

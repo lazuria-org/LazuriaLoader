@@ -216,6 +216,43 @@ public final class Era125ItemTests {
      * The stand-in for a screen's null menu stays open: 1.2.5's player closes a menu that answers it is out of reach,
      * never a null one, and the host closed Extra Bees' databank on a guest a tick after it opened.
      */
+    /** An item picked off the ground keeps its tag, and joins only a stack of the same one: a bee lost its genes so. */
+    public static void testAnItemPickedUpKeepsItsTag() throws Exception {
+        ClassLoader game = Bridge125Tests.client(Collections.emptyMap());
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        beta.staticField("C_81592558", "f_44428008"); // the game's blocks are made before its items, as it starts
+        Class<?> stack = beta.type("C_88708284");
+        Class<?> compound = beta.type("C_74087615");
+        Class<?> tags = game.loadClass("lazuria.mods.bridge125.api.era.ItemStacks");
+        Method set = tags.getMethod("setNbt", stack, compound);
+        Method equal = tags.getMethod("tagsEqual", stack, stack);
+        Object inventory = beta.type("C_87542771").getConstructors()[0].newInstance((Object) null);
+        Method add = beta.method("C_87542771", "m_21544200", "(Lnet/minecraft/unmapped/C_88708284;)Z");
+        Object genes = compound.getConstructor().newInstance();
+        Object[] picked = {beta.stack(4, 8), beta.stack(4, 5), beta.stack(4, 3)};
+        set.invoke(null, picked[0], genes);
+        set.invoke(null, picked[2], compound.getConstructor().newInstance());
+        Object tagged = beta.stack(4, 1);
+        set.invoke(null, tagged, genes);
+        Object plain = beta.stack(4, 1);
+        for (Object item : picked) {
+            check((Boolean) add.invoke(inventory, item), "picked up");
+        }
+        int withTag = 0;
+        int without = 0;
+        for (java.lang.reflect.Field field : inventory.getClass().getDeclaredFields()) {
+            if (field.getType().isArray() && field.getType().getComponentType() == stack) {
+                field.setAccessible(true);
+                for (Object held : (Object[]) field.get(inventory)) {
+                    int size = held == null ? 0 : beta.sizeOf(held);
+                    withTag += held != null && (Boolean) equal.invoke(null, held, tagged) ? size : 0;
+                    without += held != null && (Boolean) equal.invoke(null, held, plain) ? size : 0;
+                }
+            }
+        }
+        check(withTag == 11 && without == 5, "11 of the tagged and 5 of the plain, apart: " + withTag + " and " + without);
+    }
+
     public static void testAStandInMenuStaysOpen() throws Exception {
         ClassLoader game = Bridge125Tests.client(Collections.emptyMap());
         Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);

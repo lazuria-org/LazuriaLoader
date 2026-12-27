@@ -24,6 +24,8 @@ public final class GamePatches {
         Mappings m = context.mappings();
         StackTags tags = new StackTags(m);
         patch(context, "item-stack-tags", Collections.singleton(tags.target()), tags);
+        StackMerges merges = new StackMerges(m);
+        patch(context, "item-stack-merges", merges.targets(), merges);
         BlockModels models = new BlockModels(m);
         patch(context, "block-models", Collections.singleton(models.target()), models);
         TextureSites textures = new TextureSites(m);
