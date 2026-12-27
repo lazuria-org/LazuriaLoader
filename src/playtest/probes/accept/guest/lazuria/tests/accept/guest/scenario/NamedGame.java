@@ -284,6 +284,11 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public void heal(int amount) {
+        mc.player.heal(amount);
+    }
+
+    @Override
     public byte[] player() {
         NbtCompound data = new NbtCompound();
         mc.player.writeNbtWithoutId(data);

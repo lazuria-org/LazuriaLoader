@@ -26,7 +26,7 @@ import java.util.List;
  * tolerate REGEX # why      (read by the comparator only)
  * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, aim, hold, use, sneakuse, useitem, interact, mine, letgo,
  *                           put, give, cursor, click, close, button, mouse, key, type, drop, spawn, push, seed, time,
- *                           difficulty, select (a hotbar slot), press and release (a key by its LWJGL number, held
+ *                           difficulty, heal, select (a hotbar slot), press and release (a key by its LWJGL number, held
  *                           in between, as the player's own keyboard)
  * &#64;3 aim 1.5 0.1 0.5        turns the player's eyes to a place: a mod that traces the look again (RedPower's
  *                           covers, wires and gates) finds what a player points at there
@@ -307,6 +307,7 @@ public final class Scenario {
                         origin[1] + Double.parseDouble(f[4]), origin[2] + Double.parseDouble(f[5])));
                 break;
             case "select": game.select(Integer.parseInt(f[2])); break;
+            case "heal": game.heal(Integer.parseInt(f[2])); break;
             case "press": game.key(Integer.parseInt(f[2]), true); break;
             case "release": game.key(Integer.parseInt(f[2]), false); break;
             case "seed": seed = Long.parseLong(f[2]); game.seed(seed); break;

@@ -106,6 +106,9 @@ public interface Game {
     /** Presses a key of the keyboard, by its LWJGL number, or lets it go: it stays down in between. */
     void key(int code, boolean down);
 
+    /** Heals the player by that many half hearts, up to its most. */
+    void heal(int amount);
+
     /** The player's save data as NBT bytes. */
     byte[] player();
 
