@@ -136,6 +136,9 @@ final class WideRegions {
      * block, which the game's renderers fail on, or another block). Each cell of the box above 255
      * gets what the packet's entries say: an entry's id where one waits for that cell (a cell that
      * already shows it is left alone, with its block entity), else the low byte the packet carried.
+     * The cells that wait for an id are air until every other cell is right: a block's callback, as it is
+     * set, asks its neighbours, and a low byte alone may have no block (an IC2 dynamite beside a wide
+     * block stopped the game of a guest who came back to it).
      */
     void clearStale(Object handler, Object packet) {
         int[] box = WideStorage.own ? null : box(packet);
@@ -144,29 +147,40 @@ final class WideRegions {
             return;
         }
         Map<Long, int[]> latest = WideWire.latest();
+        List<int[]> waiting = new ArrayList<>();
         for (int cx = box[0] >> 4; cx <= box[3] - 1 >> 4; cx++) {
             for (int cz = box[2] >> 4; cz <= box[5] - 1 >> 4; cz++) {
                 Object chunk = Access.world_chunk(world, cx, cz);
                 for (int x = Math.max(box[0], cx * 16); x < Math.min(box[3], cx * 16 + 16); x++) {
                     for (int z = Math.max(box[2], cz * 16); z < Math.min(box[5], cz * 16 + 16); z++) {
                         for (int y = Math.max(0, box[1]); y < Math.min(128, box[4]); y++) {
-                            settle(world, chunk, x, y, z, latest.get(pos(x, y, z)));
+                            if (settle(chunk, x, y, z, latest.get(pos(x, y, z)))) {
+                                waiting.add(latest.get(pos(x, y, z)));
+                            }
                         }
                     }
                 }
             }
         }
+        for (int[] entry : waiting) {
+            Access.world_packet_block(world, entry[0], entry[1], entry[2], entry[3], entry[4]);
+        }
     }
 
-    private static void settle(Object world, Object chunk, int x, int y, int z, int[] entry) {
+    /** Clears a cell of what the packet did not say; true when it is air now and waits for the entry's block. */
+    private static boolean settle(Object chunk, int x, int y, int z, int[] entry) {
         int id = (Integer) Access.chunk_get(chunk, x & 15, y, z & 15);
-        if (entry != null && (entry[3] & 0xFF) == (id & 0xFF)) {
-            if (id != entry[3]) {
-                Access.world_packet_block(world, x, y, z, entry[3], entry[4]);
-            }
-        } else if (id > 255) {
+        boolean named = entry != null && (entry[3] & 0xFF) == (id & 0xFF);
+        if (named && id == entry[3]) {
+            return false;
+        }
+        if (id > 255) {
             lowOnly(chunk, x, y, z, id);
         }
+        if (named) {
+            ((byte[]) Access.chunk_blocks(chunk))[WideStorage.index(x & 15, y, z & 15)] = 0;
+        }
+        return named;
     }
 
     /**
