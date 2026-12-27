@@ -1,0 +1,55 @@
+about covers, a panel, a slab, a hollow cover, a corner, a strip and a post placed by hand on the faces, edges and corners a player points at, several in one block, then broken one by one by the part pointed at
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 200
+sample 4
+box -3 -1 -2 4 2 2
+@0 set 3 0 1 1 0
+@2 tp 0.5 0 -1.8 0 40
+@4 aim 0.5 0 0.5
+@4 use 0 -1 0 1 136:1
+@8 aim 0.95 0.125 0.5
+@8 use 0 0 0 1 136:0
+@12 aim 0.05 0.125 0.5
+@12 use 0 0 0 1 136:4097
+@16 aim 0.5 0.125 0.95
+@16 use 0 0 0 1 136:4353
+@20 aim -1.5 0 0.5
+@20 use -2 -1 0 1 136:6145
+@24 aim -1.05 0.125 0.05
+@24 use -2 0 0 1 136:4609
+@28 aim -1.95 0.125 0.5
+@28 use -2 0 0 1 136:5377
+@32 aim -1.5 0 1.5
+@32 use -2 -1 1 1 136:11009
+@36 aim 3.5 0.5 1
+@36 use 3 0 1 2 136:2
+@40 aim 3.95 0.5 1
+@40 use 3 0 1 2 136:20
+@44 aim 3.5 0.95 1
+@44 use 3 0 1 2 136:35
+@48 aim 3.5 0.5 1
+@48 use 3 0 1 2 136:1
+@52 aim 0.5 0.125 0.4
+@52 use 0 0 0 1 136:1
+@60 aim 0.5 0.125 0.5
+@60 mine 0 0 0 1 278
+@75 letgo
+@80 aim 0.5 0.4 1.0
+@80 mine 0 0 0 2 278
+@100 letgo
+@104 aim -1.5 0.125 0.1
+@104 mine -2 0 0 1 278
+@120 letgo
+@124 aim -1.05 0.6 0.05
+@124 mine -2 0 0 2 278
+@140 letgo
+@144 aim -1.5 0.5 1.5
+@144 mine -2 0 1 2 278
+@160 letgo
+@164 aim 3.5 0.5 1
+@164 mine 3 0 0 2 279
+@180 letgo
+@184 aim 0.1 0.9 0.5
+@184 mine 0 0 0 5 278
+@200 letgo

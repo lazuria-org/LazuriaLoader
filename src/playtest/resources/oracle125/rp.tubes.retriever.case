@@ -1,0 +1,44 @@
+about a retriever on blulectric power calls diamonds out of the chests along its tubes into the chest behind it, and leaves the rest
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 540
+sample 5
+box -1 0 -2 7 1 4
+tolerate ^B .* =tile.lever:[56]$ # a lever set on the floor lies along x or z by the world's random, drawn after each game's own tick
+tolerate ^B .* =tile.lever:1[34]$ # the same lever pulled
+@0 set 6 0 0 54 0
+@0 set 4 0 3 54 0
+@1 put 6 0 0 0 4*30
+@1 put 6 0 0 4 264*5
+@1 put 4 0 3 2 264*9
+@1 put 4 0 3 3 3*7
+@2 tp 4.0 0 0.5 90 30
+@3 use 1 -1 0 1 150:8
+@4 use 2 -1 0 1 136:2048
+@5 use 3 -1 0 1 136:2048
+@6 use 4 -1 0 1 136:2048
+@7 use 5 -1 0 1 136:2048
+@8 use 4 -1 1 1 136:2048
+@9 use 4 -1 2 1 136:2048
+@11 set 0 0 0 54 0
+@12 tp 1.5 0 -2.6 0 30
+@12 use 1 -1 -1 1 69
+@13 use 1 -1 1 1 136:1280
+@14 use 0 -1 1 1 150:6
+@15 put 0 0 1 1 1328:1
+@18 hold -
+@20 use 1 0 0 1 -
+@22 cursor 264*3
+@24 click 0 0 0
+@26 cursor -
+@30 close
+@100 use 1 0 -1 1 -
+@140 use 1 0 -1 1 -
+@180 use 1 0 -1 1 -
+@220 use 1 0 -1 1 -
+@260 use 1 0 -1 1 -
+@300 use 1 0 -1 1 -
+@340 use 1 0 -1 1 -
+@380 use 1 0 -1 1 -
+@420 use 1 0 -1 1 -
+@460 use 1 0 -1 1 -

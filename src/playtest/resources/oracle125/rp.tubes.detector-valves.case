@@ -1,0 +1,81 @@
+about an item detector counts what passes to a lamp in each of its modes, a redstone tube lights another, a restriction tube is the last way taken and magnetic tubes carry faster
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 500
+sample 4
+box -1 -1 -2 9 1 4
+tolerate ^B .* =tile.lever:[56]$ # a lever set on the floor lies along x or z by the world's random, drawn after each game's own tick
+tolerate ^B .* =tile.lever:1[34]$ # the same lever pulled
+@0 set 0 0 0 54 0
+@0 set 9 0 0 54 0
+@0 set 6 0 3 54 0
+@0 set 3 0 1 147 1
+@0 set 4 0 -1 147 2
+@1 put 0 0 0 0 4*30
+@1 put 9 0 0 0 4*1
+@1 put 9 0 0 2 1*64
+@1 put 9 0 0 3 1*64
+@1 put 9 0 0 4 1*64
+@1 put 9 0 0 5 1*64
+@1 put 9 0 0 6 1*64
+@1 put 9 0 0 7 1*64
+@1 put 9 0 0 8 1*64
+@1 put 9 0 0 9 1*64
+@1 put 9 0 0 10 1*64
+@1 put 9 0 0 11 1*64
+@1 put 9 0 0 12 1*64
+@1 put 9 0 0 13 1*64
+@1 put 9 0 0 14 1*64
+@1 put 9 0 0 15 1*64
+@1 put 9 0 0 16 1*64
+@1 put 9 0 0 17 1*64
+@1 put 9 0 0 18 1*64
+@1 put 9 0 0 19 1*64
+@1 put 9 0 0 20 1*64
+@1 put 9 0 0 21 1*64
+@1 put 9 0 0 22 1*64
+@1 put 9 0 0 23 1*64
+@1 put 9 0 0 24 1*64
+@1 put 9 0 0 25 1*64
+@1 put 9 0 0 26 1*64
+@2 tp -1.3 0 0.5 -90 30
+@3 use 1 -1 0 1 150:3
+@4 use 3 -1 0 1 150:4
+@5 use 2 -1 0 1 136:2048
+@6 use 4 -1 0 1 136:2304
+@7 use 5 -1 0 1 136:2048
+@8 use 6 -1 0 1 136:2048
+@9 use 6 -1 1 1 136:2048
+@10 use 6 -1 2 1 136:2560
+@11 use 7 -1 0 1 136:2816
+@12 use 8 -1 0 1 136:2816
+@14 use 1 -1 -1 1 69
+@16 hold -
+@18 use 1 0 0 1 -
+@20 cursor 4*7
+@22 click 0 0 0
+@24 cursor -
+@26 close
+@28 use 3 0 0 1 -
+@30 cursor 4*3
+@32 click 0 0 0
+@34 cursor -
+@36 close
+@40 use 1 0 -1 1 -
+@70 use 1 0 -1 1 -
+@100 use 1 0 -1 1 -
+@130 use 1 0 -1 1 -
+@170 use 3 0 0 1 -
+@172 mouse 36 -22 0
+@174 close
+@180 use 1 0 -1 1 -
+@210 use 1 0 -1 1 -
+@240 use 1 0 -1 1 -
+@270 use 1 0 -1 1 -
+@310 use 3 0 0 1 -
+@312 mouse 36 -22 0
+@314 close
+@320 use 1 0 -1 1 -
+@350 use 1 0 -1 1 -
+@380 use 1 0 -1 1 -
+@410 use 1 0 -1 1 -

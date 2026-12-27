@@ -1,0 +1,70 @@
+about a filter set in its menu to coal, painting it blue, sends it down the branch brushed blue and leaves the rest; the colour taken off, it takes the nearest chest
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 360
+sample 5
+box -1 -1 -2 6 1 4
+tolerate ^B .* =tile.lever:[56]$ # a lever set on the floor lies along x or z by the world's random, drawn after each game's own tick
+tolerate ^B .* =tile.lever:1[34]$ # the same lever pulled
+@0 set 0 0 0 54 0
+@0 set 5 0 0 54 0
+@0 set 3 0 3 54 0
+@1 put 0 0 0 0 4*8
+@1 put 0 0 0 1 263*20
+@1 put 0 0 0 2 265*4
+@2 tp -1.3 0 0.5 -90 30
+@4 use 1 -1 0 1 150:3
+@5 use 2 -1 0 1 136:2048
+@6 use 3 -1 0 1 136:2048
+@7 use 4 -1 0 1 136:2048
+@8 use 3 -1 1 1 136:2048
+@9 use 3 -1 2 1 136:2048
+@12 use 1 -1 -1 1 69
+@14 use 3 0 1 1 1320
+@16 use 4 0 0 1 1323
+@18 hold -
+@20 use 1 0 0 1 -
+@22 cursor 263*4
+@24 click 0 0 0
+@26 cursor -
+@28 mouse 35 -23 0
+@30 mouse 35 -23 0
+@32 mouse 35 -23 0
+@34 mouse 35 -23 0
+@36 mouse 35 -23 0
+@38 mouse 35 -23 0
+@40 mouse 35 -23 0
+@42 mouse 35 -23 0
+@44 mouse 35 -23 0
+@46 mouse 35 -23 0
+@48 mouse 35 -23 0
+@50 mouse 35 -23 0
+@56 close
+@60 use 1 0 -1 1 -
+@80 use 1 0 -1 1 -
+@100 use 1 0 -1 1 -
+@120 use 1 0 -1 1 -
+@140 use 1 0 -1 1 -
+@160 use 1 0 -1 1 -
+@180 use 1 0 0 1 -
+@182 mouse 35 -23 1
+@184 mouse 35 -23 1
+@186 mouse 35 -23 1
+@188 mouse 35 -23 1
+@190 mouse 35 -23 1
+@192 mouse 35 -23 1
+@194 mouse 35 -23 1
+@196 mouse 35 -23 1
+@198 mouse 35 -23 1
+@200 mouse 35 -23 1
+@202 mouse 35 -23 1
+@204 mouse 35 -23 1
+@208 click 0 0 0
+@210 cursor -
+@212 close
+@220 use 1 0 -1 1 -
+@240 use 1 0 -1 1 -
+@260 use 1 0 -1 1 -
+@280 use 1 0 -1 1 -
+@300 use 1 0 -1 1 -
+@320 use 1 0 -1 1 -
