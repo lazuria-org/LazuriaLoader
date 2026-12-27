@@ -1,0 +1,18 @@
+about IC2's limits: a generator burns an ultra-low-current cable, and an MFE charged from redstone sends its 128 EU packets into a macerator in front of it, which explodes
+mods industrialcraft-2-client_1.97.jar
+ticks 500
+sample 10
+box -2 -1 -1 4 2 6
+player
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 246
+@6 use 1 -1 0 1 30184:10
+@7 use 2 -1 0 1 30184:10
+@10 use 3 -1 0 1 227
+@14 put 0 0 0 1 263*4
+@60 tp 0.5 0 2.5 0 30
+@62 use 0 -1 5 1 227:1
+@64 use 0 -1 4 1 250:3
+@66 put 0 0 4 0 15*4
+@68 tp 4.5 0 -4.5 0 30
+@70 put 0 0 5 1 331*8

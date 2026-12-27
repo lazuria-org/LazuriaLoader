@@ -1,0 +1,27 @@
+about IC2's rubber tree: a treetap on the wet resin spots of three logs gives resin and dries them, on a plain face it does nothing, and a rubber sapling grows into a tree under bonemeal
+mods industrialcraft-2-client_1.97.jar
+ticks 300
+sample 10
+box -3 0 -3 6 9 6
+player
+@0 set -1 0 0 243 2
+@0 set -1 1 0 243 2
+@0 set -1 2 0 243 4
+@0 set -1 3 0 243 1
+@0 set 3 -1 3 3 0
+@4 tp 0.5 0 -5.5 0 30
+@6 seed 7
+@6 use -1 0 0 2 30212
+@20 seed 8
+@20 use -1 1 0 2 30212
+@34 seed 9
+@34 use -1 2 0 4 30212
+@48 use -1 3 0 2 30212
+@60 use -1 2 0 2 30212
+@80 use 3 -1 3 1 241
+@90 seed 10
+@90 use 3 0 3 1 351:15*4
+@100 seed 11
+@100 use 3 0 3 1 351:15*4
+@110 use 3 0 3 1 351:15*4
+@120 use 3 0 3 1 351:15*4

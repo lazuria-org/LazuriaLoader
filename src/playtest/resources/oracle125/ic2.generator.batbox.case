@@ -1,0 +1,23 @@
+about IC2's generator, placed by hand and fed coal through its menu, sends its energy down three copper cables into a BatBox: the fuel, the energy of both and the menus
+mods industrialcraft-2-client_1.97.jar
+ticks 900
+sample 50
+box -1 -1 -1 5 1 1
+player
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 246
+@6 use 1 -1 0 1 30184
+@8 use 2 -1 0 1 30184
+@10 use 3 -1 0 1 30184
+@12 tp 4.5 0 -1.5 0 30
+@14 use 4 -1 0 1 227
+@16 give 9 263*8
+@18 use 0 0 0 1 -
+@22 click 2 0
+@24 click 1 0
+@50 close
+@30 give 10 331*2
+@400 use 4 0 0 1 -
+@404 click 3 0
+@406 click 1 0
+@460 close

@@ -1,0 +1,14 @@
+about IC2's nuke lit by a redstone torch: it counts down, then takes the ground, the walls and the player's life around it
+mods industrialcraft-2-client_1.97.jar
+ticks 500
+sample 20
+player
+pad 12
+box -8 -1 -8 8 4 8
+@0 set 5 0 5 4 0
+@0 set -5 0 5 49 0
+@0 set 0 0 6 7 0
+@2 tp 0.5 0 -8.5 0 10
+@4 use 0 -1 0 1 237
+@20 use 1 -1 0 1 76
+@30 tp 0.5 0 -11.5 0 10

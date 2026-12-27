@@ -1,0 +1,37 @@
+about IC2's electric tools charged in a BatBox through its menu: the mining drill digs stone, the diamond drill a block of iron and the chainsaw a log, each block taking its energy
+mods industrialcraft-2-client_1.97.jar
+ticks 900
+sample 10
+box -2 0 -4 9 2 5
+player
+@0 set 3 0 1 1 0
+@0 set 4 0 1 1 0
+@0 set 5 0 1 42 0
+@0 set 6 0 1 17 0
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 227
+@6 put 0 0 0 1 331*40
+@8 give 9 30235
+@8 give 10 30234
+@8 give 11 30233
+@10 use 0 0 0 1 -
+@14 click 2 0
+@15 click 0 0
+@120 click 0 0
+@121 click 29 0
+@122 click 3 0
+@123 click 0 0
+@230 click 0 0
+@231 click 30 0
+@232 click 4 0
+@233 click 0 0
+@340 click 0 0
+@341 click 31 0
+@344 close
+@350 tp 4.5 0 -3.5 0 30
+@360 mine 3 0 1 2 =
+@420 mine 4 0 1 2 =
+@500 select 1
+@505 mine 5 0 1 2 =
+@700 select 2
+@705 mine 6 0 1 2 =

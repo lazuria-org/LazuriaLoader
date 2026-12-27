@@ -1,0 +1,57 @@
+about IC2's electric armour charged in an MFSU: a fall in charged quantum boots and leggings costs energy and no health, the nano suit takes part of it, plain rubber boots wear, and with none the player is hurt
+mods industrialcraft-2-client_1.97.jar
+ticks 780
+sample 20
+player
+box -2 0 -2 2 2 2
+@0 difficulty 1
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 227:2
+@6 put 0 0 0 1 331*64
+@8 give 9 30171
+@8 give 10 30172
+@8 give 11 30175
+@8 give 12 30176
+@10 use 0 0 0 1 -
+@14 click 2 0
+@15 click 0 0
+@70 put 0 0 0 1 331*64
+@140 put 0 0 0 1 331*64
+@220 put 0 0 0 1 331*64
+@80 click 0 0
+@81 click 2 0
+@82 click 3 0
+@83 click 0 0
+@150 click 0 0
+@151 click 3 0
+@152 click 4 0
+@153 click 0 0
+@230 click 0 0
+@231 click 4 0
+@232 click 5 0
+@233 click 0 0
+@310 click 0 0
+@311 click 5 0
+@314 close
+@320 click 9 0
+@321 click 8 0
+@324 click 10 0
+@325 click 7 0
+@340 tp 0.5 14 -3.5 0 30
+@440 click 8 0
+@441 click 9 0
+@442 click 7 0
+@443 click 10 0
+@444 click 11 0
+@445 click 8 0
+@446 click 12 0
+@447 click 7 0
+@455 heal 20
+@460 tp 0.5 14 -3.5 0 30
+@560 give 36 30211
+@560 give 37 -
+@575 heal 20
+@580 tp 0.5 9 -3.5 0 30
+@700 give 36 -
+@715 heal 20
+@720 tp 0.5 9 -3.5 0 30

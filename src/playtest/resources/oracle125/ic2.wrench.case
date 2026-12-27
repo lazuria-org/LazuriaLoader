@@ -1,0 +1,19 @@
+about IC2's wrench: it turns a generator and a BatBox to the face clicked, then takes them down with a click on their front, and a pickaxe breaks a macerator into a machine block
+mods industrialcraft-2-client_1.97.jar
+ticks 400
+sample 5
+box -2 0 -2 5 2 2
+player
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 246
+@6 use 2 -1 0 1 227
+@8 use 4 -1 0 1 250:3
+@10 put 2 0 0 1 331*4
+@12 tp 2.5 0 -5.5 0 30
+@20 seed 7
+@20 use 0 0 0 5 30183
+@30 use 2 0 0 1 30183
+@40 use 2 0 0 5 30183
+@80 seed 8
+@80 use 2 0 0 5 30183
+@100 mine 4 0 0 2 257

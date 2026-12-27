@@ -1,0 +1,58 @@
+about an IC2 power network played for ten minutes: two generators fill a BatBox, whose line runs past a lever-cut splitter cable to a macerator and an electric furnace and through a low-voltage transformer into an MFE; the player moves ore to dust to ingots by hand through each menu, breaks a cable, mends it, and wrenches the BatBox down at the end
+mods industrialcraft-2-client_1.97.jar
+ticks 6000
+sample 100
+player
+pad 10
+box -2 0 -2 9 1 3
+@2 tp 3.5 0 -2.5 0 30
+@4 use 0 -1 0 1 246
+@5 use 0 -1 1 1 246
+@6 use 1 -1 1 1 30184
+@7 use 1 -1 0 1 30184
+@8 use 2 -1 0 1 227
+@9 use 3 -1 0 1 30184
+@10 use 3 -1 1 1 30184
+@11 use 4 -1 1 1 30184:12
+@12 use 5 -1 1 1 30184
+@13 use 5 -1 0 1 250:3
+@14 use 6 -1 1 1 30184
+@15 use 6 -1 0 1 250:2
+@16 use 7 -1 1 1 227:3
+@17 use 8 -1 1 1 227:1
+@20 give 9 263*32
+@21 give 10 263*32
+@22 give 11 15*16
+@30 use 0 0 0 1 -
+@34 click 2 0
+@35 click 1 0
+@38 close
+@40 use 0 0 1 1 -
+@44 click 3 0
+@45 click 1 0
+@48 close
+@600 use 5 0 0 1 -
+@604 click 9 0
+@605 click 0 0
+@608 close
+@1500 set 4 0 0 69 5
+@1504 use 4 0 0 1 -
+@1900 use 4 0 0 1 -
+@3000 use 5 0 0 1 -
+@3004 click 2 0
+@3006 click 7 0
+@3010 close
+@3012 use 6 0 0 1 -
+@3016 click 7 0
+@3018 click 0 0
+@3022 close
+@3600 tp 3.5 0 -5.5 0 30
+@3602 seed 7
+@3602 mine 3 0 1 1 257
+@3900 use 3 -1 1 1 30184
+@5000 use 6 0 0 1 -
+@5004 click 2 0
+@5006 click 8 0
+@5010 close
+@5800 seed 8
+@5800 use 2 0 0 2 30183

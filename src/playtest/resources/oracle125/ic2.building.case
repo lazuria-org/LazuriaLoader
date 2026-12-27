@@ -1,0 +1,25 @@
+about IC2's building blocks and hand tools: foam sprayed over a scaffold hardens under sand, a painter colours a cable, the cutter bares it, a luminator lights from a cable, a personal safe opens, an iron fence and reinforced stone stand
+mods industrialcraft-2-client_1.97.jar
+ticks 160
+sample 10
+player
+box -2 0 -2 6 3 3
+@2 tp 2.5 0 -1.5 0 30
+@4 use 0 -1 0 1 220
+@5 use 0 0 0 2 220
+@8 use 1 -1 1 1 222
+@10 use 1 0 1 1 12
+@14 use 2 -1 0 1 30184:0
+@16 use 2 0 0 2 30168
+@20 use 2 0 0 2 30170
+@24 use 3 -1 0 1 30184:1
+@26 use 3 0 0 2 30216
+@28 use 2 0 0 2 30153
+@32 use 4 -1 0 1 225:0
+@34 use 4 0 0 1 -
+@38 close
+@42 use 5 -1 0 1 232
+@44 use 5 -1 1 1 231
+@46 use 5 -1 2 1 230
+@50 use 0 -1 2 1 234
+@60 use 6 -1 0 1 226

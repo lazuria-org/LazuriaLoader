@@ -1,0 +1,25 @@
+about IC2's crops: wheat seeds and reeds planted on crop sticks over farmland, fed fertilizer and water, grow; a cropnalyzer's use and a click harvest them
+mods industrialcraft-2-client_1.97.jar
+ticks 6000
+sample 200
+player
+box -2 -1 -2 4 1 4
+tolerate ^B .*farmland # a random block tick dries a farmland
+@0 set 0 -1 0 60 7
+@0 set 1 -1 0 60 7
+@0 set 2 -1 0 60 7
+@0 set 0 -1 1 8 0
+@0 set 1 -1 1 8 0
+@0 set 2 -1 1 8 0
+@2 tp 1.5 0 -1.5 0 30
+@4 use 0 -1 0 1 218
+@6 use 1 -1 0 1 218
+@8 use 2 -1 0 1 218
+@20 use 0 0 0 1 295
+@22 use 1 0 0 1 338
+@24 use 2 0 0 1 361
+@30 use 0 0 0 1 30121*4
+@32 use 1 0 0 1 30121*4
+@3000 use 0 0 0 1 30121*4
+@5900 use 0 0 0 1 -
+@5910 mine 1 0 0 1 -
