@@ -4,6 +4,7 @@ import java.util.List;
 import lazuria.core.Hooks;
 import lazuria.multiplayer.game.entities.EntityViews;
 import lazuria.multiplayer.game.menus.GuestMenus;
+import lazuria.multiplayer.game.menus.MenuUpdates;
 import lazuria.multiplayer.game.menus.MenuData;
 import lazuria.multiplayer.game.menus.StackData;
 import lazuria.multiplayer.game.menus.WireStacks;
@@ -98,7 +99,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     @Override
     public void tick() {
         spawnShield = Math.max(0, spawnShield - 1);
-        menu.updateListeners();
+        MenuUpdates.tell(this, menu);
         GuestBody.equipment(this, shownEquipment);
     }
 

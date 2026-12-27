@@ -1,6 +1,7 @@
 package lazuria.multiplayer.game.guest;
 
 import lazuria.multiplayer.game.menus.GuestMenus;
+import lazuria.multiplayer.game.menus.MenuUpdates;
 import lazuria.multiplayer.game.menus.StackData;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.server.Host;
@@ -188,7 +189,7 @@ public final class GuestActions {
         // what its use changed goes out (rule menus.mod-use-echo)
         p.quantityOnly = held == null || !SideSplit.modClass(held.getItem().getClass());
         try {
-            p.menu.updateListeners();
+            MenuUpdates.tell(p, p.menu);
         } finally {
             p.quantityOnly = false;
         }

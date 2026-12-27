@@ -56,7 +56,7 @@ public final class GuestMenus {
             g.send(new InventoryMenuConfirmPacket(window, packet.interactionId, true));
             // the client predicted the click: neither its slots nor its cursor are echoed (rule menus.use-echo)
             p.quantityOnly = true;
-            menu.updateListeners();
+            MenuUpdates.tell(p, menu);
             p.quantityOnly = false;
         } else {
             refuse(g, packet, window);
@@ -156,7 +156,7 @@ public final class GuestMenus {
         // the original's menu remembers no stack yet when its listener is added, so the pass that follows
         // the whole window sends each stack the window holds once more (rule menus.open-order)
         p.sent.forget(opened);
-        opened.updateListeners();
+        MenuUpdates.tell(p, opened);
     }
 
     public static void sendContent(GuestPlayer p, InventoryMenu opened) {

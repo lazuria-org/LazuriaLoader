@@ -273,7 +273,7 @@ public final class EntityViews {
         packet.id = item.networkId;
         packet.collectorId = player.networkId;
         toWatchers(item, packet, false);
-        player.menu.updateListeners();
+        lazuria.multiplayer.game.menus.MenuUpdates.tell(player, player.menu);
     }
 
     public void entityEvent(Entity e, byte event) {
