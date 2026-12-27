@@ -74,6 +74,7 @@ final class VanillaMembers {
         redirects.put("ahg.a(Laan;)I", "BlockEntities.fuelTime");
         // 1.2.5's light map values and colours drawn as Beta draws light (api/era/Lights, Tesselators)
         redirects.put("adz.b(I)V", "Tesselators.brightness");
+        redirects.put("adz.b(FFF)V", "Tesselators.normal");
         redirects.put("adz.b()V", "Tesselators.begin");
         redirects.put("adz.a(I)V", "Tesselators.begin");
         for (String color : new String[] {"a(FFF)V", "a(FFFF)V", "a(II)V", "a(III)V", "a(IIII)V", "c(I)V"}) {

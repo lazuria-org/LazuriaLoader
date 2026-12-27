@@ -36,6 +36,22 @@ public final class Tesselators {
         }
     }
 
+    /**
+     * 1.2.5's {@code setNormal(x, y, z)}. Beta packs the three as signed bytes: a full x overflows to its opposite, and
+     * a negative one covers those after it, so a surface facing that way is dark (a RedPower timer's torches).
+     */
+    public static void normal(Tesselator tesselator, float x, float y, float z) {
+        tesselator.normal(x, y, z);
+        int packed = packed(x, y, z);
+        if (x != 0 || (packed & 0x808080) != 0) {
+            Access.tesselator_normals_set(tesselator, packed);
+        }
+    }
+
+    static int packed(float x, float y, float z) {
+        return (byte) (int) (x * 127.0F) & 255 | ((byte) (int) (y * 127.0F) & 255) << 8 | ((byte) (int) (z * 127.0F) & 255) << 16;
+    }
+
     public static void begin(Tesselator tesselator) {
         light = 1.0F;
         colored = false;
