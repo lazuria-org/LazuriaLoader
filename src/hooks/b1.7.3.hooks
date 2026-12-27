@@ -472,6 +472,11 @@ site guest.screen-key client
   in net/minecraft/client/gui/screen/Screen#handleKeyboard()V
   at wrap-invoke net/minecraft/client/gui/screen/Screen#keyPressed(CI)V
 
+site guest.screen-removed client
+  from lazuria:host
+  in net/minecraft/client/Minecraft#openScreen(Lnet/minecraft/client/gui/screen/Screen;)V
+  at wrap-invoke net/minecraft/client/gui/screen/Screen#removed()V
+
 # The host's block and blocks packets while the client's world applies them: a block entity the
 # new block builds there meets the one the host kept through the change (a machine's on/off swap)
 site guest.block-packet client

@@ -47,7 +47,7 @@ public final class Payloads {
      */
     public static void fromGuest(Guest g, DataInputStream in) throws IOException {
         HostWire.Payload payload = read(in);
-        if (g.player == null || g.loggedOut) {
+        if (lazuria.multiplayer.game.menus.HostScreens.drops(g) || g.player == null || g.loggedOut) {
             return;
         }
         first("from guests", payload.channel, g.host::log);
@@ -80,6 +80,7 @@ public final class Payloads {
             return false;
         }
         first("to the host", channel, Payloads::guestLog);
+        lazuria.multiplayer.game.menus.HostScreens.mark();
         GuestSync.minecraft.getNetworkHandler().sendPacket(packet(channel, data, false));
         return true;
     }

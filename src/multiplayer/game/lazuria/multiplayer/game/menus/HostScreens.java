@@ -8,6 +8,7 @@ import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestPlayer;
 import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.wire.SyncPacket;
+import lazuria.multiplayer.rules.ScreenActs;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
@@ -20,7 +21,8 @@ import net.minecraft.item.ItemStack;
  * applies the settings or lets the machine go on. On a guest that code changed the guest's copy alone: a Logistics
  * supplier pipe, which waits while its screen is open, waited for good. The host builds the screen as the guest's
  * action opens it, keeps it, and gives it the guest's clicks, keys and closing, as that guest's action. The slots'
- * clicks stay the menu's own packets.
+ * clicks stay the menu's own packets. A message the guest's screen sends during an input the host replayed is dropped
+ * ({@link ScreenActs}): RedPower's display pushed each typed key twice.
  */
 public final class HostScreens {
     /** Asked with a class name: true when a 1.2.5 mod's. */
@@ -29,9 +31,11 @@ public final class HostScreens {
     public static final int RELEASED = 1;
     public static final int KEY = 2;
     private static final int CLOSED = 3;
+    private static final int MARK = 4;
     private static final int ESCAPE = 1;
-    /** Guest: the screen whose class the host was told of last. */
-    private static Screen told;
+    /** Guest: the number of the last input told of, and of the one running now (0: none). */
+    private static int inputs;
+    private static int running;
 
     private HostScreens() {
     }
@@ -53,53 +57,77 @@ public final class HostScreens {
     public static void closed(Guest g) {
         Screen screen = g.screen;
         g.screen = null;
-        if (screen != null && g.player != null) {
-            run(g, screen, screen::removed);
+        if (screen != null && g.player != null && run(g, screen, screen::removed)) {
+            g.screenActs.closed(screen.getClass().getName());
         }
+    }
+
+    /** Host: whether a message of the guest's is the second copy of an act the host's screen did. */
+    public static boolean drops(Guest g) {
+        return g.screenActs.drops();
     }
 
     /** Host: what the guest did in its screen, done in the host's. */
     public static void received(Guest g, DataInputStream in) throws IOException {
         HostWire.ScreenInput input = new HostWire.ScreenInput(in);
+        if (input.kind == MARK) {
+            g.screenActs.mark(input.number);
+            return;
+        }
         Screen screen = g.screen;
-        if (screen == null || g.player == null || !screen.getClass().getName().equals(input.screenClass)) {
-            return;
-        }
+        boolean open = screen != null && g.player != null && screen.getClass().getName().equals(input.screenClass);
         if (input.kind == CLOSED) {
-            closed(g);
-            return;
-        }
-        run(g, screen, () -> {
+            if (open) {
+                closed(g);
+            }
+            g.screenActs.closing(input.number, input.screenClass);
+        } else if (open && run(g, screen, () -> {
             if (screen.width != input.width || screen.height != input.height) {
                 screen.init(g.host.mc, input.width, input.height);
             }
-            if (input.kind == PRESSED) {
-                screen.mouseClicked(input.a, input.b, input.c);
-            } else if (input.kind == RELEASED) {
-                screen.mouseReleased(input.a, input.b, input.c);
-            } else if (input.kind == KEY) {
-                screen.keyPressed((char) input.a, input.b);
-            }
-        });
+            give(screen, input.kind, input.a, input.b, input.c);
+        })) {
+            g.screenActs.replayed(input.number);
+        }
     }
 
-    /** As the guest's action, with its screen open and no click of a slot; a screen's own error fails that alone. */
-    private static void run(Guest g, Screen screen, Runnable act) {
+    private static void give(Screen screen, int kind, int a, int b, int c) {
+        if (kind == PRESSED) {
+            screen.mouseClicked(a, b, c);
+        } else if (kind == RELEASED) {
+            screen.mouseReleased(a, b, c);
+        } else if (kind == KEY) {
+            screen.keyPressed((char) a, b);
+        }
+    }
+
+    /** The screens' errors named in the log, once each. */
+    private static final java.util.Set<String> FAILED = new java.util.HashSet<>();
+
+    /**
+     * As the guest's action, with its screen open and no click of a slot. A screen's own error fails that input alone:
+     * the next one, another guest's too, is given as if it had not been. False when it failed.
+     */
+    private static boolean run(Guest g, Screen screen, Runnable act) {
         Minecraft mc = g.host.mc;
-        String name = screen.getClass().getName();
-        g.host.faults.call(name, "the screen " + name, g.host.ticks, () -> {
-            ClientPlayerInteractionManager manager = mc.interactionManager;
-            Screen shown = mc.screen;
-            mc.interactionManager = new NoClicks(mc);
-            mc.screen = screen;
-            try {
-                g.host.as(g.player, act);
-            } finally {
-                mc.interactionManager = manager;
-                mc.screen = shown;
+        ClientPlayerInteractionManager manager = mc.interactionManager;
+        Screen shown = mc.screen;
+        mc.interactionManager = new NoClicks(mc);
+        mc.screen = screen;
+        try {
+            g.host.as(g.player, act);
+            return true;
+        } catch (RuntimeException | LinkageError error) {
+            StackTraceElement[] at = error.getStackTrace();
+            if (FAILED.add(screen.getClass().getName() + error + (at.length == 0 ? "" : at[0]))) {
+                g.host.log("the screen " + screen.getClass().getName() + " failed on the host for " + g.name + ": " + error
+                        + (at.length == 0 ? "" : " at " + at[0]));
             }
-            return Boolean.TRUE;
-        });
+            return false;
+        } finally {
+            mc.interactionManager = manager;
+            mc.screen = shown;
+        }
     }
 
     /** A slot's click and the menu's closing reach the host as the original packets: not twice. */
@@ -118,30 +146,48 @@ public final class HostScreens {
         }
     }
 
-    /** Guest: a click or a key its open screen is about to take; the host hears of it before what it leads to. */
-    public static void tell(Screen screen, int kind, int a, int b, int c) {
+    /**
+     * Guest: a click, a key or the closing its mod's screen takes. The host hears of it first, before what it leads to;
+     * then {@code own}, the client's own handling, runs, and what it sends is marked with it. False, and nothing run,
+     * for another screen.
+     */
+    public static boolean input(Screen screen, int kind, int a, int b, int c, Runnable own) {
         Minecraft mc = GuestSync.minecraft;
-        if (!GuestSync.joined() || mc == null || mc.getNetworkHandler() == null || kind == KEY && b == ESCAPE
-                || !ofMod(screen)) {
-            return;
+        if (!GuestSync.joined() || mc == null || mc.getNetworkHandler() == null || !ofMod(screen)) {
+            return false;
         }
-        told = screen;
-        send(mc, screen, kind, a, b, c);
+        int before = running;
+        if (kind != KEY || b != ESCAPE) { // escape only closes, which is told of as the screen goes
+            running = ++inputs;
+            send(mc, screen.getClass().getName(), kind, running, a, b, c, screen.width, screen.height);
+        }
+        try {
+            own.run();
+        } finally {
+            running = before;
+        }
+        return true;
     }
 
-    /** Guest: each tick, a mod's screen that opened is remembered, and one that is gone told of. */
-    public static void tick(Minecraft mc) {
-        if (told != null && mc.screen != told) {
-            send(mc, told, CLOSED, 0, 0, 0);
-            told = null;
-        }
-        if (told == null && mc.screen != null && ofMod(mc.screen)) {
-            told = mc.screen;
+    /** Guest: a click or a key from the game's own mouse and keyboard. */
+    public static boolean input(Screen screen, int kind, int a, int b, int c) {
+        return input(screen, kind, a, b, c, () -> give(screen, kind, a, b, c));
+    }
+
+    /** Guest: its open screen goes. */
+    public static boolean closing(Screen screen) {
+        return input(screen, CLOSED, 0, 0, 0, screen::removed);
+    }
+
+    /** Guest: a mod's message is about to go to the host. */
+    public static void mark() {
+        if (running != 0) {
+            send(GuestSync.minecraft, "", MARK, running, 0, 0, 0, 0, 0);
         }
     }
 
-    private static void send(Minecraft mc, Screen screen, int kind, int a, int b, int c) {
+    private static void send(Minecraft mc, String screenClass, int kind, int... numbers) {
         mc.getNetworkHandler().sendPacket(SyncPacket.of(SyncPacket.SCREEN, out -> HostWire.writeScreenInput(out,
-                screen.getClass().getName(), kind, new int[] {a, b, c, screen.width, screen.height})));
+                screenClass, kind, numbers)));
     }
 }

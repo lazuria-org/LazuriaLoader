@@ -168,7 +168,7 @@ public final class HostWire {
     }
 
     /** The fields message's head; {@code count} pairs of {@code short index} and a {@link FieldValues} value follow. */
-    /** {@code numbers}: the input's three (a click's place and button, a key's character and number) and the screen's size. */
+    /** {@code numbers}: the input's number, its three (a click's place and button, a key's character and number) and the screen's size. */
     public static void writeScreenInput(DataOutputStream out, String screenClass, int kind, int[] numbers)
             throws IOException {
         out.writeUTF(screenClass);
@@ -182,6 +182,7 @@ public final class HostWire {
     public static final class ScreenInput {
         public final String screenClass;
         public final int kind;
+        public final int number;
         public final int a;
         public final int b;
         public final int c;
@@ -191,6 +192,7 @@ public final class HostWire {
         public ScreenInput(DataInputStream in) throws IOException {
             screenClass = in.readUTF();
             kind = in.readUnsignedByte();
+            number = in.readInt();
             a = in.readInt();
             b = in.readInt();
             c = in.readInt();

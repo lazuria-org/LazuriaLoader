@@ -18,6 +18,7 @@ import lazuria.multiplayer.rules.ChunkPacing;
 import lazuria.multiplayer.rules.ClickRange;
 import lazuria.multiplayer.rules.DeathFaults;
 import lazuria.multiplayer.rules.KeptBlockEntity;
+import lazuria.multiplayer.rules.ScreenActs;
 import lazuria.multiplayer.rules.ListSnapshot;
 import lazuria.multiplayer.rules.LoginWait;
 import lazuria.multiplayer.rules.LoginWorld;
@@ -288,6 +289,39 @@ public final class HostTests {
     }
 
     private static final class Chest {
+    }
+
+    public static void testAScreensMessageIsDroppedOnlyForAnInputTheHostReplayed() {
+        ScreenActs acts = new ScreenActs();
+        check(!acts.drops(), "a message outside an input acts");
+        acts.replayed(1);
+        acts.mark(1);
+        check(acts.drops(), "the message of a replayed click is its second copy");
+        check(!acts.drops(), "the mark is for one message: the next, unmarked, acts");
+        acts.mark(2);
+        check(!acts.drops(), "an input the host did not replay (no screen, another class, an error) leaves its message");
+        acts.replayed(3);
+        acts.replayed(4);
+        acts.mark(4);
+        check(acts.drops(), "the inner input's message");
+        acts.mark(3);
+        check(acts.drops(), "a message sent by the outer input after an inner one ended (a key that closes the screen)");
+        acts.closed("mod.Screen");
+        check(acts.closing(5, "mod.Screen"), "the menu's packet closed the host's screen before the guest told of it");
+        acts.mark(5);
+        check(acts.drops(), "the closing code ran here: its message is the second copy");
+        check(!acts.closing(6, "mod.Screen"), "a closing is claimed once");
+        acts.mark(6);
+        check(!acts.drops(), "a closing the host never ran leaves its message");
+        acts.closed("mod.Screen");
+        check(!acts.closing(7, "mod.Other"), "another screen's closing is not that one");
+        for (int input = 10; input < 40; input++) {
+            acts.replayed(input);
+        }
+        acts.mark(39);
+        check(acts.drops(), "the last input is known");
+        acts.mark(3);
+        check(!acts.drops(), "one long past is forgotten");
     }
 
     public static void testAJoinedClientKeepsTheBlockEntityTheHostKeptThroughASwap() {

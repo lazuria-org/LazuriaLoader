@@ -9,7 +9,6 @@ import lazuria.multiplayer.HostWire;
 import lazuria.multiplayer.game.entities.SpawnPackets;
 import lazuria.multiplayer.game.guest.Use;
 import lazuria.multiplayer.game.menus.ForgeMenus;
-import lazuria.multiplayer.game.menus.HostScreens;
 import lazuria.multiplayer.game.menus.MenuData;
 import lazuria.multiplayer.game.menus.StackData;
 import lazuria.multiplayer.game.server.HostSettings;
@@ -310,7 +309,6 @@ public final class GuestSync {
                 world.removeEntity(e);
             }
         }
-        HostScreens.tick(mc);
         InventoryMenu open = mc.player.menu;
         if (open != declared) {
             declared = open;

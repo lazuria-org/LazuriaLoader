@@ -16,6 +16,7 @@ import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.joined.GuestWorld;
 import lazuria.multiplayer.game.joined.LanDiscovery;
 import lazuria.multiplayer.game.menus.GuestMenus;
+import lazuria.multiplayer.game.menus.HostScreens;
 import lazuria.multiplayer.game.modcode.GuestReplay;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.proof.Proof;
@@ -81,8 +82,13 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
-    public void screenInput(Object screen, int kind, int a, int b, int c) {
-        lazuria.multiplayer.game.menus.HostScreens.tell((Screen) screen, kind, a, b, c);
+    public boolean screenInput(Object screen, int kind, int a, int b, int c) {
+        return HostScreens.input((Screen) screen, kind, a, b, c);
+    }
+
+    @Override
+    public boolean screenRemoved(Object screen) {
+        return HostScreens.closing((Screen) screen);
     }
 
     @Override

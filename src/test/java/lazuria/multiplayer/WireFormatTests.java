@@ -149,7 +149,7 @@ public final class WireFormatTests {
                         i(v, "value")));
             case "screen":
                 return SideFrame.deflate(HostWire.SCREEN, out -> HostWire.writeScreenInput(out,
-                        (String) v.get("screen-class"), i(v, "input"), new int[] {i(v, "a"), i(v, "b"), i(v, "c"),
+                        (String) v.get("screen-class"), i(v, "input"), new int[] {i(v, "number"), i(v, "a"), i(v, "b"), i(v, "c"),
                             i(v, "width"), i(v, "height")}));
             case "stack-data": {
                 Map<Integer, byte[]> slots = new LinkedHashMap<>();
@@ -248,6 +248,7 @@ public final class WireFormatTests {
                 HostWire.ScreenInput input = new HostWire.ScreenInput(in);
                 v.put("screen-class", input.screenClass);
                 v.put("input", input.kind);
+                v.put("number", input.number);
                 v.put("a", input.a);
                 v.put("b", input.b);
                 v.put("c", input.c);

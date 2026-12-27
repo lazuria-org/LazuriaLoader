@@ -116,6 +116,7 @@ public final class GuestBody {
             dying = false;
             p.name = name;
         }
+        lazuria.multiplayer.game.menus.HostScreens.closed(p.guest); // the death screen takes its place, as in single player
         p.setSize(0.6f, 1.8f);
         p.eyeHeight = 0.0f;
         p.setPosition(motion[3], motion[4], motion[5]);

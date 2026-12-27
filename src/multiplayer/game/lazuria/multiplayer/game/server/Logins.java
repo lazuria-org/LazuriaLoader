@@ -299,6 +299,7 @@ public final class Logins {
         if (p.menu != p.playerMenu) {
             host.as(p, p::closeMenu);
         }
+        lazuria.multiplayer.game.menus.HostScreens.closed(g); // one with no menu of its own too
         host.files.save(p);
         p.world.removeEntity(p);
         host.files.left(p);

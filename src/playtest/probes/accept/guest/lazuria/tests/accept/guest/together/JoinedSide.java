@@ -159,16 +159,11 @@ public final class JoinedSide {
                 game.stopMining();
                 return "";
             case "mouse":
-                if (mc.screen != null) {
-                    HostScreens.tell(mc.screen, HostScreens.PRESSED, mc.screen.width / 2 + i(f[1]), mc.screen.height / 2
-                            + i(f[2]), i(f[3]));
-                }
-                return String.valueOf(game.mouse(i(f[1]), i(f[2]), i(f[3])));
+                return String.valueOf(mc.screen != null && taken(HostScreens.PRESSED, mc.screen.width / 2 + i(f[1]),
+                        mc.screen.height / 2 + i(f[2]), i(f[3]), () -> game.mouse(i(f[1]), i(f[2]), i(f[3]))));
             case "type":
-                if (mc.screen != null) {
-                    HostScreens.tell(mc.screen, HostScreens.KEY, i(f[2]), i(f[1]), 0);
-                }
-                return String.valueOf(game.typeKey(i(f[1]), (char) i(f[2])));
+                return String.valueOf(mc.screen != null && taken(HostScreens.KEY, i(f[2]), i(f[1]), 0,
+                        () -> game.typeKey(i(f[1]), (char) i(f[2]))));
             case "key":
                 game.key(i(f[1]), f[2].equals("true"));
                 return "";
@@ -186,8 +181,7 @@ public final class JoinedSide {
                 game.closeScreen();
                 return "";
             case "button":
-                told(i(f[1]));
-                return String.valueOf(game.button(i(f[1])));
+                return String.valueOf(button(i(f[1])));
             case "interact":
                 return String.valueOf(game.interact(d(f[1]), d(f[2]), d(f[3])));
             case "sneak": // the client tells the host as its next tick moves it; here at once, as single player's is
@@ -200,6 +194,11 @@ public final class JoinedSide {
             case "respawn":
                 p.respawn();
                 mc.openScreen(null);
+                return "";
+            case "sample-screen": // draws what is open, as the client's frame does
+                if (mc.screen != null) {
+                    mc.screen.render(0, 0, 0.0F);
+                }
                 return "";
             case "screen":
                 return game.screen() == null ? "" : game.screen();
@@ -245,15 +244,24 @@ public final class JoinedSide {
         }
     }
 
-    /** The host hears of a button as of the mouse's click on it: the driver presses it without the mouse. */
-    private void told(int id) {
+    /** The driver presses a button without the mouse; the host hears of it as of the mouse's click on it. */
+    private boolean button(int id) {
         for (Object o : mc.screen == null ? java.util.Collections.emptyList() : mc.screen.buttons) {
             ButtonWidget button = (ButtonWidget) o;
             if (button.id == id) {
-                HostScreens.tell(mc.screen, HostScreens.PRESSED, button.x + 2, button.y + 2, 0);
-                return;
+                return taken(HostScreens.PRESSED, button.x + 2, button.y + 2, 0, () -> game.button(id));
             }
         }
+        return game.button(id);
+    }
+
+    /** The act on the open screen, done as the client's own input to it is. */
+    private boolean taken(int kind, int a, int b, int c, java.util.function.BooleanSupplier act) {
+        boolean[] answer = new boolean[1];
+        if (!HostScreens.input(mc.screen, kind, a, b, c, () -> answer[0] = act.getAsBoolean())) {
+            answer[0] = act.getAsBoolean();
+        }
+        return answer[0];
     }
 
     /** The screen's class and each line of text it holds. */

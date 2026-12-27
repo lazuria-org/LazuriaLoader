@@ -244,9 +244,11 @@ directions.
 | Purpose | A 1.2.5 mod's screen is part of its machine: its buttons, text fields and closing code change the block entity. Run on the guest alone they changed the guest's copy |
 | Format | [host-screen.format](../../src/multiplayer/formats/host-screen.format): kind 17, the screen's class, the input and the screen's size |
 | On the host | The screen the guest's action built is kept, and takes each click, key and the closing as that guest's action, before the packets they lead to. A click of a slot stays the original packet's |
+| Once | The replay is the act. A mod's message (a payload, a packet of its own) the guest's screen sends during an input is marked with the input's number, and dropped when the host's screen took that input without an error; one sent at any other time, or during an input the host could not replay, acts ([`ScreenActs`](../../src/multiplayer/java/lazuria/multiplayer/rules/ScreenActs.java)) |
 | Not carried | The escape key; what a screen changes only as it is drawn or by the mouse wheel. Another ecosystem's screens: their mods bring their own messages |
-| Failure | A screen's own error fails that input alone ([mod faults](#mod-faults)) |
-| Evidence | `WireFormatTests`; `guests125` (`lp.supplier-provider`) |
+| End | The guest closes it, opens another, dies or leaves: its closing code runs once and the host lets it go. Two guests at one machine have a screen each |
+| Failure | A screen's own error fails that input alone, logged once; the next input is given as before |
+| Evidence | `WireFormatTests`; `guests125` (`lp.supplier-provider`, `--play=screens`) |
 
 ### Chunk pacing
 
@@ -505,7 +507,7 @@ number only falls, so a new rule comes with its guard.
 | `start.before-title` | open a dedicated host's world only once the game's start has ended, with the 1.2.5 mods' blocks in: beside a mod that runs the game inside the title screen (BetaTweaks), the bridge ends the start before that screen opens (docs/resolver/start.md, "The start's end") | `StartSite`, `DedicatedHost.begun` | full silver host (Thaumcraft's first tick; it stopped there) |
 | `menus.open-order` | open a menu as the official server: its whole window and the cursor, then each stack it holds once more as single slots, then a furnace's three bars; a window sent again (a refused click) leaves the record of single slots as it was, so the next pass echoes what changed | `GuestMenus.listen`, `GuestMenus.openFurnace` | lockstep `mp-blocks-containers-world` (tick 56) |
 | `menus.wide-data` | send a menu's number a short does not hold on the side channel, whole: a single-player mod gives its menu an int (IC2's BatBox showed -25536 for 40000) | `MenuData` | `WireFormatTests`; rendered mixed guest (BatBox) |
-| `menus.host-screen` | keep the screen a guest's action opens when a 1.2.5 mod's, give it the guest's clicks and keys, and run its closing code as the guest's menu closes: a Logistics supplier pipe waits while its screen is open and waited for good | `HostScreens` | `guests125` (`lp.supplier-provider`) |
+| `menus.host-screen` | keep the screen a guest's action opens when a 1.2.5 mod's, give it the guest's clicks and keys, and run its closing code as the guest's menu closes: a Logistics supplier pipe waits while its screen is open and waited for good; drop the message the guest's screen sends for an act the host's did | `HostScreens` | `testAScreensMessageIsDroppedOnlyForAnInputTheHostReplayed`; `guests125` (`lp.supplier-provider`, `--play=screens`) |
 | `menus.stack-data` | send what a stack carries beyond item, count and damage behind each slot or window packet that holds it, and a slot whose stack changed only in that: a guest's bees had no genes, its backpack opened empty | `StackData` | `WireFormatTests`; `guests125` (`forestry.apiary.offspring`) |
 | `menus.use-echo` | after a guest's use (an item, a block) or an accepted click, echo none of the slot or cursor changes its client predicted; after a use, send the held stack only when it is not the one the client said it held | `GuestActions.use` | lockstep `players-actions` (ticks 96 and 110) |
 | `menus.mod-screen` | take the menu a mod's own container screen holds (a screen that is not a menu screen, keeping its menu in a field and making it the player's as it opens, as Forestry's machines do) as the guest's menu when the screen opens during the guest's action | `GuestMenus.captured` | `MixedHostAcceptance bridge125-host <Forestry> scene=forestry` |

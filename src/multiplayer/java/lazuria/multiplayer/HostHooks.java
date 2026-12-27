@@ -19,8 +19,11 @@ public interface HostHooks {
     /** A screen about to open; true when it must not open (a menu a guest's action opened). */
     boolean screen(Object minecraft, Object screen);
 
-    /** A joined client's screen is about to take a click pressed (0) or let go (1), or a key (2). */
-    void screenInput(Object screen, int kind, int a, int b, int c);
+    /** A joined client's screen is about to take a click pressed (0) or let go (1), or a key (2): true when it took it here. */
+    boolean screenInput(Object screen, int kind, int a, int b, int c);
+
+    /** A client's open screen goes: true when its closing code ran here. */
+    boolean screenRemoved(Object screen);
 
     /** A guest's slot packet: true when the loader applied it itself. */
     boolean slotReceived(Object handler, Object packet);

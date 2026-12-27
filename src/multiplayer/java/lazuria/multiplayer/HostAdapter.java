@@ -167,12 +167,13 @@ public final class HostAdapter implements Adapter {
                     }
                 });
             }
-            events.on("guest.screen-pressed", 0, e -> hooks(context).screenInput(e.arg(0), 0, (Integer) e.arg(1),
+            cancelWhen(events, "guest.screen-pressed", e -> hooks(context).screenInput(e.arg(0), 0, (Integer) e.arg(1),
                     (Integer) e.arg(2), (Integer) e.arg(3)));
-            events.on("guest.screen-released", 0, e -> hooks(context).screenInput(e.arg(0), 1, (Integer) e.arg(1),
+            cancelWhen(events, "guest.screen-released", e -> hooks(context).screenInput(e.arg(0), 1, (Integer) e.arg(1),
                     (Integer) e.arg(2), (Integer) e.arg(3)));
-            events.on("guest.screen-key", 0, e -> hooks(context).screenInput(e.arg(0), 2, (Character) e.arg(1),
+            cancelWhen(events, "guest.screen-key", e -> hooks(context).screenInput(e.arg(0), 2, (Character) e.arg(1),
                     (Integer) e.arg(2), 0));
+            cancelWhen(events, "guest.screen-removed", e -> hooks(context).screenRemoved(e.arg(0)));
             cancelWhen(events, "guest.add-entity", e -> hooks(context).localSpawn(e.arg(0), e.arg(1)));
             for (String packet : new String[] {"guest.block-packet", "guest.blocks-packet"}) {
                 events.on(packet, 0, e -> hooks(context).blockPacket(true));
