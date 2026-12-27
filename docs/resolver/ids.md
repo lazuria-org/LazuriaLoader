@@ -187,7 +187,8 @@ crash later.** At registration:
   back and takes the number `config/bridge-1.2.5.cfg` gave it before, else
   the highest free one, saved there as `minecraft125.<kind>.<asked>` (Forge keys are letters, digits and dots)
   (`Displaced`, rule `ids.era125-vanilla`). A new item property whose default
-  a game item holds keeps the default, as alone: the number is no item's
+  is a number of the game's own items (1.2.5's, 256 to 385 and the records)
+  keeps the default, as alone: the number is no item's
   (Extra Bees keeps its first bee species, 65, among its item ids; moved to
   the highest free item number, it ran past Forestry's allele table). A
   Forge-format `.conf` file (Forestry's `config/forestry/base.conf`) is read

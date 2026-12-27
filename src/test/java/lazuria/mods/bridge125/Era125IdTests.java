@@ -123,6 +123,8 @@ public final class Era125IdTests {
         String before = System.setProperty(SHARED, "resolver-ids.txt");
         try {
             Object config = type.getConstructor(java.io.File.class).newInstance(file.toFile());
+            check(value(type, config, "getOrCreateIntProperty", "display.corner", "item", 1).equals("1"),
+                    "a setting among the item ids, on the iron pickaxe's number, is no item's");
             String still = value(type, config, "getOrCreateBlockIdProperty", "still.id", 1);
             String moving = value(type, config, "getOrCreateBlockIdProperty", "moving.id", 0);
             check(still.equals("254") && moving.equals("253"), "moving oil stays still oil's neighbour: " + still
