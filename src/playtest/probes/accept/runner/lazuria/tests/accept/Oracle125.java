@@ -160,8 +160,8 @@ public final class Oracle125 {
             process.descendants().forEach(ProcessHandle::destroyForcibly);
             process.destroyForcibly();
         }
-        if (run.equals("a")) { // the mods' configuration, wherever a mod keeps it (BuildCraft: buildcraft/config)
-            for (String kept : List.of("config", "buildcraft")) {
+        if (run.equals("a")) { // the mods' configuration, wherever a mod keeps it (buildcraft/config, redpower/redpower.cfg)
+            for (String kept : List.of("config", "buildcraft", "redpower")) {
                 OracleInputs.copyTree(game.resolve(kept), traces.resolve("config/" + kept));
             }
             // where it played, for the bridge to play there too

@@ -142,7 +142,7 @@ final class OracleBase {
     }
 
     /**
-     * The original's configuration ({@code from}: its {@code config} and {@code buildcraft} folders) laid over the
+     * The original's configuration ({@code from}: its {@code config}, {@code buildcraft} and {@code redpower} folders) laid over the
      * game, so the 1.2.5 mods take the original's ids. A file of a mod the pack holds another copy of is the 1.2.5
      * copy's when the pack's {@code [mods.prefer]} plays that copy, and goes to {@code era125/}, the copy's own folder
      * beside another copy (rule {@code mods.copy-files}); it is left out when the pack plays another copy
