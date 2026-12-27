@@ -1,0 +1,51 @@
+about each RedPower ore, stone and gem block mined with a pickaxe good enough for it (stone, iron, ruby, emerald, sapphire) drops what it should
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+biome Forest
+ticks 580
+sample 4
+box -5 0 -1 4 1 3
+@0 set -4 0 0 140 0
+@0 set -3 0 0 140 1
+@0 set -2 0 0 140 2
+@0 set -1 0 0 140 3
+@0 set 0 0 0 140 4
+@0 set 1 0 0 140 5
+@0 set 2 0 0 140 6
+@0 set 3 0 0 140 7
+@0 set -3 0 2 142 0
+@0 set -2 0 2 142 1
+@0 set -1 0 2 142 3
+@0 set 0 0 2 142 4
+@0 set 1 0 2 145 0
+@0 set 2 0 2 145 1
+@0 set 3 0 2 145 2
+@2 tp -3.5 0 -3.5 0 30
+@4 mine -4 0 0 2 1282
+@38 tp -2.5 0 -3.5 0 30
+@40 mine -3 0 0 2 257
+@74 tp -1.5 0 -3.5 0 30
+@76 mine -2 0 0 2 274
+@110 tp -0.5 0 -3.5 0 30
+@112 mine -1 0 0 2 274
+@146 tp 0.5 0 -3.5 0 30
+@148 mine 0 0 0 2 274
+@182 tp 1.5 0 -3.5 0 30
+@184 mine 1 0 0 2 274
+@218 tp 2.5 0 -3.5 0 30
+@220 mine 2 0 0 2 1281
+@254 tp 3.5 0 -3.5 0 30
+@256 mine 3 0 0 2 1283
+@290 tp -2.5 0 5.5 180 30
+@292 mine -3 0 2 2 274
+@330 tp -1.5 0 5.5 180 30
+@332 mine -2 0 2 2 274
+@370 tp -0.5 0 5.5 180 30
+@372 mine -1 0 2 2 274
+@410 tp 0.5 0 5.5 180 30
+@412 mine 0 0 2 2 274
+@450 tp 1.5 0 5.5 180 30
+@452 mine 1 0 2 2 1281
+@490 tp 2.5 0 5.5 180 30
+@492 mine 2 0 2 2 1282
+@530 tp 3.5 0 5.5 180 30
+@532 mine 3 0 2 2 1283

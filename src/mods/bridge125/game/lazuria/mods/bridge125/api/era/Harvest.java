@@ -107,8 +107,8 @@ public final class Harvest {
     }
 
     /**
-     * Forge's item {@code getStrVsBlock(stack, block, metadata)}: the item's override; a Beta tool
-     * mines at its tier's speed where its class is effective; else Beta's speed for the block.
+     * Forge's item {@code getStrVsBlock(stack, block, metadata)}: the item's override; a tool mines at its own
+     * speed, its tier's unless its mod set another, where its class is effective; else Beta's speed for the block.
      */
     public static float itemSpeed(Item item, ItemStack stack, Block block, int metadata) {
         Method own = ITEM_SPEED.of(item);
@@ -118,7 +118,7 @@ public final class Harvest {
 
     public static float itemSpeedSuper(Item item, ItemStack stack, Block block, int metadata) {
         if (item instanceof ToolItem && (effective(stack, block, metadata) || byMaterial(item, block))) {
-            return ((ToolItem) item).tier.getMiningSpeed();
+            return Items.miningSpeed((ToolItem) item);
         }
         return item.getMiningSpeed(stack, block);
     }
