@@ -13,12 +13,15 @@ import java.util.TreeMap;
  * The player's choices the resolver reads from {@code lazuria.toml} before the loader's own configuration is
  * read: {@code [mods.prefer]}, the ecosystem whose copy of a mod runs ({@code ic2 = "1.2.5"}), and
  * {@code [recipes] first}, the mods whose recipe wins a clash ({@code first = ["ic2", "buildcraft"]}), and
- * {@code [host] join}, whether this client joins hosts. A key of
+ * {@code [host] join}, whether this client joins hosts, and {@code [mods.over]}, the jar-mods one goes over
+ * ({@code "Arrows.zip" = "BetterThanWolves.zip"}, or a list). A key of
  * another table is left to the loader's configuration.
  */
 final class ResolvePrefs {
     final Map<String, String> prefer = new TreeMap<>();
     final List<String> recipesFirst = new ArrayList<>();
+    /** A jar-mod's file to the files of those it goes over ({@link JarModOrder}). */
+    final Map<String, List<String>> over = new TreeMap<>();
     /** A client that joins hosts ({@code [host] join}, {@code lazuria.host.join}): its host settles a copy. */
     boolean join = "on".equals(System.getProperty("lazuria.host.join"));
 
@@ -49,11 +52,19 @@ final class ResolvePrefs {
             } else if (table.equals("mods.prefer")) {
                 out.prefer.put(key, unquote(value));
             } else if (table.equals("recipes") && key.equals("first")) {
-                for (String item : value.replaceAll("^\\[|\\]$", "").split(",")) {
-                    if (!item.trim().isEmpty()) {
-                        out.recipesFirst.add(unquote(item.trim()));
-                    }
-                }
+                out.recipesFirst.addAll(items(value));
+            } else if (table.equals("mods.over")) {
+                out.over.put(key, items(value));
+            }
+        }
+        return out;
+    }
+
+    private static List<String> items(String value) {
+        List<String> out = new ArrayList<>();
+        for (String item : value.replaceAll("^\\[|\\]$", "").split(",")) {
+            if (!item.trim().isEmpty()) {
+                out.add(unquote(item.trim()));
             }
         }
         return out;

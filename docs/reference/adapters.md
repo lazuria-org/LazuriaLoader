@@ -26,14 +26,14 @@ Classic packs run under the names their code was written against. The setting `r
 | --- | --- |
 | a Fabric mod that names `stationapi` | `intermediary` |
 | any other Fabric mod in `mods/` (not an adapter archive, not one a pre-discovery step withholds) | `intermediary`: Fabric Loader remaps a mod's intermediary names only in development, so under official names its first game class would not load |
-| an archive in `jarmods.list`, or (client) a `mods/` archive with a root `mod_*` class | `clientOfficial` / `serverOfficial` |
+| a jar-mod, or (client) a `mods/` archive with a root `mod_*` class | `clientOfficial` / `serverOfficial` |
 | anything else | `intermediary` |
 
 Knot reads its namespace before any mod loads, so the choice is made by the launch entry
 `lazuria.launch.Launch client|server [game arguments]` (`lazuria-loader-launch-<version>.jar`
 on the class path, in place of `KnotClient`/`KnotServer`). It sets
 `fabric.runtimeMappingNamespace`, `fabric.fixPackageAccess=true`, and for official names or a game
-folder with a `jarmods.list` `fabric.loader.useCompatibilityClassLoader=true`; a value given on the
+folder with jar-mods `fabric.loader.useCompatibilityClassLoader=true`; a value given on the
 command line wins. The
 core checks the choice again at boot: a mismatch is a `names.mode` warning under `auto` and fatal
 when the setting is explicit. Under official names the bridge mixin targets the official classes,
@@ -96,10 +96,11 @@ Mixin config plugin, the first loader code Knot executes.
 
 Sources, in this order:
 
-1. `<gameDir>/jarmods.list`: one archive path per line, relative to `gameDir`, in install order
+1. The jar-mods. `<gameDir>/jarmods.list` names them: one archive path per line, relative to `gameDir`, in install order
    (MultiMC's jar-mod order; the last listed archive wins a class both contain). Blank lines and
-   lines starting with `#` are skipped. Origin `JARMODS`.
-2. `<gameDir>/mods/`: every regular file ending in `.jar` or `.zip`, sorted by file name in
+   lines starting with `#` are skipped. With no such file they are the ones the plan found in `mods/`, in
+   the order it settled ([jar-mods.md](../resolver/jar-mods.md)). Origin `JARMODS`.
+2. `<gameDir>/mods/`: every other regular file ending in `.jar` or `.zip`, sorted by file name in
    `String.compareTo` order (never `File.listFiles` order). Origin `MODS`. Directories are not
    archives in version 1.
 3. Host-owned archives (Fabric mods with a `fabric.mod.json`) are listed with origin `HOST`. They
@@ -171,7 +172,7 @@ report, so a Worldline run can show which transforms touched what.
 
 Jar-mods are applied as the player installed them, the original loaders included:
 
-- `jarmod` merges every archive `jarmods.list` names, in order, ModLoader, ModLoaderMP and Forge
+- `jarmod` merges every jar-mod in order, ModLoader, ModLoaderMP and Forge
   jar-mods too. A jar-mod copy of a class the loader itself ships (the server's reimplemented
   ModLoader API) replaces that class, so the player's own class runs.
 - `modloader` on the **client** reimplements nothing. It claims `mods/` archives with a Beta
@@ -224,7 +225,7 @@ into it sees the members it really has.
 
 Launch setting: some jar-mods cast the game class loader to `URLClassLoader`. The launch entry
 sets `-Dfabric.loader.useCompatibilityClassLoader=true` for official names and whenever the game folder
-has a `jarmods.list` (a classic pack with StationAPI runs under intermediary names); started another way,
+has a jar-mod (a classic pack with StationAPI runs under intermediary names); started another way,
 pass it to Knot, since Knot reads it before the loader boots.
 
 ## StationAPI (`stationapi-bridge`)

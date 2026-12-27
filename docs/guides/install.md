@@ -15,7 +15,10 @@ Lazuria never redistributes Mojang game binaries. You must supply your own offic
    `lazuria-loader-b1.7.3-prism-0.1.0.zip`.
 3. Sign in with your Mojang/Microsoft account so Prism downloads official Minecraft `b1.7.3` and
    pinned Ornithe Calamus gen2 / Fabric Loader `0.19.3` / ASM `9.10.1` libraries.
-4. Launch the instance. Notices are included in `NOTICES` and `LICENSE`.
+4. Put your mods in the instance's `mods` folder: ModLoader, Forge and other jar-mods too. The loader finds out what
+   each one is. Your mods go into this instance: Lazuria has to start before Fabric Loader, and an instance made for
+   Fabric or Babric starts Fabric first.
+5. Launch the instance. Notices are included in `NOTICES` and `LICENSE`.
 
 ### A combined mod pack (joining a host)
 

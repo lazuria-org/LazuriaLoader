@@ -43,19 +43,23 @@ final class Peer {
 
     /**
      * Lays out the game directory with the acceptance's jar-mods and ModLoader mod, the loader, {@code mods}
-     * (the other archives of {@code mods/}) and {@code files} (copied into the game directory).
+     * (the other archives of {@code mods/}) and {@code files} (copied into the game directory). With
+     * {@code -Daccept.layout=mods} the jar-mods are in {@code mods/} too, with no order written down.
      */
     void install(AcceptInputs in, FixtureBuild fixtures, List<Path> mods, List<Path> files) throws IOException {
-        Files.createDirectories(game.resolve("jarmods"));
+        String folder = "mods".equals(System.getProperty("accept.layout")) ? "mods/" : "jarmods/";
+        Files.createDirectories(game.resolve(folder));
         Files.createDirectories(game.resolve("mods"));
         StringBuilder list = new StringBuilder("# MultiMC component order\n");
         for (Map.Entry<String, Path> jarMod : in.jarMods.entrySet()) {
-            Files.copy(jarMod.getValue(), game.resolve("jarmods/" + jarMod.getKey() + ".zip"));
+            Files.copy(jarMod.getValue(), game.resolve(folder + jarMod.getKey() + ".zip"));
             list.append("jarmods/").append(jarMod.getKey()).append(".zip\n");
         }
-        Files.copy(fixtures.forgeJarMod, game.resolve("jarmods/lzfix-forge.zip"));
+        Files.copy(fixtures.forgeJarMod, game.resolve(folder + "lzfix-forge.zip"));
         list.append("jarmods/lzfix-forge.zip\n");
-        Files.writeString(game.resolve("jarmods.list"), list.toString());
+        if (folder.equals("jarmods/")) {
+            Files.writeString(game.resolve("jarmods.list"), list.toString());
+        }
         Files.copy(in.loader.resolve("dist/lazuria-loader-b1.7.3-client-0.1.0.jar"),
                 game.resolve("mods/lazuria-loader-b1.7.3-client-0.1.0.jar"));
         Files.copy(fixtures.modLoaderMod, game.resolve("mods/lzfix-modloader.zip"));

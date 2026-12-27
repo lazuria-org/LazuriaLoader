@@ -96,6 +96,8 @@ public final class Launch {
             ResolveRecipes.carry(gameDir, plan.ecosystems, plan.blocked);
             ResolveIds.carry(plan.ids);
             plan.claimed.forEach((kind, ranges) -> System.setProperty(ResolveReserved.CLAIMED + kind, ranges));
+        } else {
+            plan.refuseIds(); // one ecosystem has no clash to settle but the order of its jar-mods
         }
         ResolveSettle.record(gameDir, plan.copies());
         PreDiscovery.run(gameDir, server);
@@ -105,7 +107,7 @@ public final class Launch {
             System.setProperty("fabric.runtimeMappingNamespace", namespace);
         }
         // some jar-mods cast the game class loader to URLClassLoader (OverrideAPI), under any names
-        boolean jarMods = Files.exists(gameDir.resolve("jarmods.list"));
+        boolean jarMods = JarMods.listed(gameDir) || !JarMods.of(gameDir).isEmpty();
         if ((choice.mode.equals(NameMode.OFFICIAL) || jarMods)
                 && System.getProperty("fabric.loader.useCompatibilityClassLoader") == null) {
             System.setProperty("fabric.loader.useCompatibilityClassLoader", "true");

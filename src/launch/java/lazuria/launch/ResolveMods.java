@@ -84,7 +84,9 @@ public final class ResolveMods {
         ResolveMods out = new ResolveMods();
         ResolveHeld.forget();
         for (String archive : jarMods) {
-            out.files.add(ResolveModFiles.read(gameDir, archive, "classic"));
+            ResolveModFiles file = ResolveModFiles.read(gameDir, archive, "classic");
+            file.jarMod = true;
+            out.files.add(file);
         }
         Path folder = gameDir.resolve("mods");
         if (java.nio.file.Files.isDirectory(folder)) {
@@ -96,7 +98,8 @@ public final class ResolveMods {
             }
             archives.sort(java.util.Comparator.comparing(p -> p.getFileName().toString()));
             for (Path path : archives) {
-                ResolveModFiles file = ResolveModFiles.mods(gameDir, "mods/" + path.getFileName());
+                String name = "mods/" + path.getFileName();
+                ResolveModFiles file = jarMods.contains(name) ? null : ResolveModFiles.mods(gameDir, name);
                 if (file != null) {
                     out.files.add(file);
                 }

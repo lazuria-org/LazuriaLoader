@@ -66,16 +66,7 @@ public final class Resolve {
     /** The plan for the game folder on the given side. */
     public static Resolve plan(Path gameDir, boolean server) throws IOException {
         Resolve plan = new Resolve();
-        List<String> jarMods = new ArrayList<>();
-        Path list = gameDir.resolve("jarmods.list");
-        if (Files.isRegularFile(list)) {
-            for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
-                String entry = line.trim();
-                if (!entry.isEmpty() && !entry.startsWith("#") && Files.isRegularFile(gameDir.resolve(entry))) {
-                    jarMods.add(entry);
-                }
-            }
-        }
+        List<String> jarMods = JarModOrder.plan(gameDir, plan);
         jarMods.forEach(entry -> plan.add("classic", entry));
         Path mods = gameDir.resolve("mods");
         if (Files.isDirectory(mods)) {
@@ -86,7 +77,7 @@ public final class Resolve {
             listed.sort(java.util.Comparator.comparing(p -> p.getFileName().toString())); // as ResolveMods.find
             for (Path path : listed) {
                 String name = path.getFileName().toString();
-                String kind = Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))
+                String kind = !jarMods.contains("mods/" + name) && Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))
                         ? kind(path) : null;
                 if (kind != null) {
                     plan.add(kind, "mods/" + name);
@@ -182,7 +173,8 @@ public final class Resolve {
             List<String> owners = owned.getValue();
             if (owners.size() > 1) {
                 conflicts.add(new String[] {"class", owned.getKey(), String.join(" ", owners),
-                        "replaced by several jar-mods", "the last in jarmods.list wins: " + owners.get(owners.size() - 1)});
+                        "replaced by several jar-mods", (JarMods.listed(gameDir) ? "the last in jarmods.list wins: "
+                        : "the last to go in wins: ") + owners.get(owners.size() - 1)});
             }
         }
         if (station && !classOwners.isEmpty()) {

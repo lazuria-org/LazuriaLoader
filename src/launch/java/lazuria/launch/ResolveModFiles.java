@@ -23,6 +23,8 @@ final class ResolveModFiles {
     /** The archive, relative to the game folder. */
     final String archive;
     final String ecosystem;
+    /** Whether it goes into the game itself ({@link JarMods}). */
+    boolean jarMod;
     /** {@code mod_} class simple names. */
     final TreeSet<String> modClasses = new TreeSet<>();
     String fabricId;

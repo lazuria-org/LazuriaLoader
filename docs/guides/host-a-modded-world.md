@@ -19,8 +19,8 @@ You need a JDK 21 and a checkout with the loader built: `./lazuria fetch`, then 
 
 | Path in the folder | What goes there |
 | --- | --- |
-| `mods/` | `lazuria-loader-b1.7.3-client-0.1.0.jar` from `target/loader/dist`, and the ModLoader, StationAPI and 1.2.5 mods |
-| `jarmods.list` | the jar-mods, one path a line, in the order they go into the game: a later one wins |
+| `mods/` | `lazuria-loader-b1.7.3-client-0.1.0.jar` from `target/loader/dist`, and every mod: ModLoader, Forge and other jar-mods, ModLoader mods, StationAPI and its mods, 1.2.5 mods |
+| `jarmods.list` | only to order the jar-mods yourself: one path a line, a later one over an earlier |
 | `config/` and other mod files | as each mod asks |
 | `versions/1.2.5/1.2.5.jar` | with 1.2.5 mods, your own Minecraft 1.2.5 client JAR |
 | `server.properties` | `server-port`, `level-name`, `view-distance` and the other settings of the official server |
@@ -36,7 +36,8 @@ The plan is the loader's decision for this folder, one line for each; the
 
 ```bash
 LOADER=~/Projects/LazuriaLoader HOST=~/my-host
-java -cp $LOADER/target/loader/dist/lazuria-loader-launch-0.1.0.jar lazuria.launch.Launch \
+java -Dlazuria.game.jar=$LOADER/local/game/minecraft-b1.7.3-client.jar \
+  -cp $LOADER/target/loader/dist/lazuria-loader-launch-0.1.0.jar lazuria.launch.Launch \
   resolve --dry-run --gameDir $HOST > plan.txt
 tail -n 1 plan.txt                   # how many lines you must fix
 grep -E '^(refused|fix) ' plan.txt   # what refuses the launch, and the lines that settle it
@@ -69,6 +70,14 @@ The [`lazuria.toml` reference](../reference/lazuria-toml.md#modsprefer) lists th
 it ends with `0 unresolved`. Mods that only extend a copy left out do not load either. When recipes of several mods
 match one crafting grid, classic mods win, then StationAPI's, then the 1.2.5 ones; `[recipes] first` in
 [`lazuria.toml`](../reference/lazuria-toml.md#recipes-first) puts mods ahead.
+
+Two jar-mods that change the same class are ordered by what their files show. When they do not show it, the plan asks
+in the same way, with a line for each answer ([how it decides](../resolver/jar-mods.md)):
+
+```text
+fix mods.jar-mod-order mods/Arrows.zip mods/Wolves.zip: [mods.over] "Wolves.zip" = "Arrows.zip"
+fix mods.jar-mod-order mods/Arrows.zip mods/Wolves.zip: [mods.over] "Arrows.zip" = "Wolves.zip"
+```
 
 ## 4. Start the host
 
@@ -105,7 +114,8 @@ names a copy the world does not hold refuses the launch, so the world keeps its 
 
 Copy the host's folder without its world, `server.properties`, `lazuria.toml`, `ops.txt`, `versions/`, `.lazuria/`,
 `.fabric/`, logs, the `resolver-*` files and the loader's own JAR. In the copy, write `options.txt` with your address,
-an underscore in place of the colon: `lastServer:your-address_25565`. Then pack it:
+an underscore in place of the colon: `lastServer:your-address_25565`. If your `lazuria.toml` has a `[mods.over]` table,
+write a `lazuria.toml` with that table alone in the copy. Then pack it:
 
 ```bash
 java -jar $DIST/lazuria-loader-installer-0.1.0.jar prism --out friend.zip \

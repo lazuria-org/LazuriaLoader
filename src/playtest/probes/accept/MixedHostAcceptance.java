@@ -17,6 +17,8 @@ import javax.tools.ToolProvider;
  * java src/playtest/probes/accept/MixedHostAcceptance.java
  * </pre>
  *
+ * <p>With {@code -Daccept.layout=mods} each game folder has every mod in {@code mods/} and no {@code jarmods.list}.
+ *
  * <p>{@code MixedHostAcceptance.java bridge125-solo [1.2.5 mods folder]} runs the 1.2.5 bridge's single-player
  * acceptance instead ({@code Bridge125Solo}); {@code bridge125-host <1.2.5 mods folder>} a host and a guest with
  * those 1.2.5 mods ({@code Bridge125Host}); {@code oracle125 <cases>} plays oracle cases on the original 1.2.5 game

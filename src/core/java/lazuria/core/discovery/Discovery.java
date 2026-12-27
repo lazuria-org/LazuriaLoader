@@ -1,7 +1,6 @@
 package lazuria.core.discovery;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,38 +10,32 @@ import java.util.List;
 import lazuria.api.Archive;
 import lazuria.api.Environment;
 import lazuria.api.LoaderException;
+import lazuria.launch.JarMods;
 
 /**
- * Lists the archives of a game directory: {@code jarmods.list} in install order, then
- * {@code mods/} sorted by file name, without those the resolver's plan does not load (the same mod in another
+ * Lists the archives of a game directory: the jar-mods in install order ({@link lazuria.launch.JarMods}), then the
+ * others of {@code mods/} sorted by file name, without those the resolver's plan does not load (the same mod in another
  * ecosystem). Archives with a {@code fabric.mod.json} belong to the host, unless a pre-discovery step withheld
  * them from it.
  */
 public final class Discovery {
-    public static final String JARMODS_LIST = "jarmods.list";
-
     private Discovery() {
     }
 
     public static List<ArchiveFile> discover(Environment environment) throws IOException {
         List<ArchiveFile> out = new ArrayList<>();
-        Path list = environment.gameDir().resolve(JARMODS_LIST);
-        if (Files.isRegularFile(list)) {
-            int order = 0;
-            for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
-                String entry = line.trim();
-                if (entry.isEmpty() || entry.startsWith("#")) {
-                    continue;
-                }
-                Path archive = environment.gameDir().resolve(entry).normalize();
-                if (!Files.isRegularFile(archive)) {
-                    throw new LoaderException("discover.jarmod-missing", entry + " listed in " + JARMODS_LIST);
-                }
-                if (lazuria.launch.ResolveMods.isBlocked(archive)) {
-                    continue; // the same mod in another ecosystem runs instead (docs/resolver/README.md)
-                }
-                out.add(ArchiveFile.open(archive, Archive.Origin.JARMODS, order++));
+        java.util.Set<Path> jarMods = new java.util.HashSet<>();
+        int order = 0;
+        for (String entry : JarMods.of(environment.gameDir())) {
+            Path archive = environment.gameDir().resolve(entry).normalize();
+            if (!Files.isRegularFile(archive)) {
+                throw new LoaderException("discover.jarmod-missing", entry + " listed in " + JarMods.LIST);
             }
+            jarMods.add(archive);
+            if (lazuria.launch.ResolveMods.isBlocked(archive)) {
+                continue; // the same mod in another ecosystem runs instead (docs/resolver/README.md)
+            }
+            out.add(ArchiveFile.open(archive, Archive.Origin.JARMODS, order++));
         }
         List<Path> mods = new ArrayList<>();
         Path dir = environment.modsDir();
@@ -51,7 +44,7 @@ public final class Discovery {
                 for (Path path : stream) {
                     String name = path.getFileName().toString();
                     if (Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))
-                            && !lazuria.launch.ResolveMods.isBlocked(path)) {
+                            && !jarMods.contains(path.normalize()) && !lazuria.launch.ResolveMods.isBlocked(path)) {
                         mods.add(path);
                     }
                 }

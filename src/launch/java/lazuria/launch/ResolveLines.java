@@ -38,7 +38,7 @@ final class ResolveLines {
         // the 1.2.5 custom payload channel exists only for this mod set (bridge-125.md, "Multiplayer")
         plan.mods125.forEach(mod -> lines.append(Resolve.MODS_125).append(mod).append('\n'));
         for (String[] c : plan.conflicts) {
-            if (c[0].equals(ResolveCollisions.CONFLICT)) {
+            if (c[0].equals(ResolveCollisions.CONFLICT) || c[0].equals(JarModOrder.CODE)) {
                 continue; // read from each machine's own files; the id tables compare the numbers themselves
             }
             lines.append("plan conflict ").append(c[0]).append(' ').append(c[1]).append(": ").append(c[3]).append('\n');

@@ -53,26 +53,23 @@ final class ResolveSpelled {
         return false;
     }
 
-    /** The jar-mods {@code jarmods.list} names and the archives in {@code mods/}. */
+    /** The jar-mods and the other archives in {@code mods/}. */
     private List<Path> archives() throws IOException {
         if (archives != null) {
             return archives;
         }
         archives = new ArrayList<>();
-        Path list = gameDir.resolve("jarmods.list");
-        if (Files.isRegularFile(list)) {
-            for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
-                Path p = gameDir.resolve(line.trim()).normalize();
-                if (!line.trim().isEmpty() && !line.trim().startsWith("#") && Files.isRegularFile(p)) {
-                    archives.add(p);
-                }
+        for (String entry : JarMods.of(gameDir)) {
+            Path p = gameDir.resolve(entry).normalize();
+            if (Files.isRegularFile(p)) {
+                archives.add(p);
             }
         }
         if (Files.isDirectory(gameDir.resolve("mods"))) {
             try (DirectoryStream<Path> mods = Files.newDirectoryStream(gameDir.resolve("mods"))) {
                 for (Path p : mods) {
                     String name = p.getFileName().toString();
-                    if (Files.isRegularFile(p) && (name.endsWith(".jar") || name.endsWith(".zip"))) {
+                    if (!archives.contains(p.normalize()) && Files.isRegularFile(p) && (name.endsWith(".jar") || name.endsWith(".zip"))) {
                         archives.add(p.normalize());
                     }
                 }

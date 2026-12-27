@@ -30,7 +30,7 @@ public final class DiscoveryTests {
         archive(game.resolve("mods/A.jar"), "mod_A.class");
         archive(game.resolve("mods/fabric.jar"), "fabric.mod.json");
         Files.write(game.resolve("mods/notes.txt"), new byte[] {1});
-        Files.write(game.resolve(Discovery.JARMODS_LIST),
+        Files.write(game.resolve(lazuria.launch.JarMods.LIST),
                 Arrays.asList("# install order", "jarmods/z.zip", "", "jarmods/a.zip"), StandardCharsets.UTF_8);
         List<ArchiveFile> found = Discovery.discover(environment(game));
         String names = "";
@@ -78,7 +78,7 @@ public final class DiscoveryTests {
         Files.createDirectories(game.resolve("mods"));
         Files.createDirectories(game.resolve("jarmods"));
         archive(game.resolve("jarmods/forge.zip"), "forge/ForgeHooks.class");
-        Files.write(game.resolve(Discovery.JARMODS_LIST), Arrays.asList("jarmods/forge.zip"), StandardCharsets.UTF_8);
+        Files.write(game.resolve(lazuria.launch.JarMods.LIST), Arrays.asList("jarmods/forge.zip"), StandardCharsets.UTF_8);
         archive(game.resolve("mods/loader.jar"), "fabric.mod.json", "META-INF/services/lazuria.api.Adapter");
         String withheld = System.getProperty(lazuria.launch.PreDiscovery.WITHHELD);
         try {

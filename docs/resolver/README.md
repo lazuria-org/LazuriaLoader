@@ -139,6 +139,7 @@ wire to any server.
 
 | Subject | File |
 | --- | --- |
+| Jar-mods in `mods/` and their order | [jar-mods.md](jar-mods.md) |
 | One mod in several ecosystems | [same-mod.md](same-mod.md) |
 | Recipes | [recipes.md](recipes.md) |
 | Block and item numbers | [ids.md](ids.md) |

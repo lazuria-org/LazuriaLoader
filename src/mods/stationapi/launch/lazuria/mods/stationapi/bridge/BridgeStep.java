@@ -151,18 +151,9 @@ public final class BridgeStep implements PreDiscovery {
         }
     }
 
-    /** Whether {@code jarmods.list} names an archive (a comment or blank line names none). */
+    /** Whether the game has a jar-mod. */
     static boolean jarMods(Path gameDir) throws IOException {
-        Path list = gameDir.resolve("jarmods.list");
-        if (!Files.isRegularFile(list)) {
-            return false;
-        }
-        for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
-            if (!line.trim().isEmpty() && !line.trim().startsWith("#")) {
-                return true;
-            }
-        }
-        return false;
+        return !lazuria.launch.JarMods.of(gameDir).isEmpty();
     }
 
     /** Whether {@code java.net} is open to class-path code: always on Java 8, by {@code --add-opens} later. */

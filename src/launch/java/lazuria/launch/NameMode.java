@@ -91,20 +91,9 @@ public final class NameMode {
         return settings.getProperty(KEY, "auto").trim();
     }
 
-    /** The archives {@code jarmods.list} names that exist. */
+    /** The jar-mods that exist ({@link JarMods}). */
     static int jarMods(Path gameDir) throws IOException {
-        Path list = gameDir.resolve("jarmods.list");
-        if (!Files.isRegularFile(list)) {
-            return 0;
-        }
-        int count = 0;
-        for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
-            String entry = line.trim();
-            if (!entry.isEmpty() && !entry.startsWith("#") && Files.isRegularFile(gameDir.resolve(entry))) {
-                count++;
-            }
-        }
-        return count;
+        return (int) JarMods.of(gameDir).stream().filter(entry -> Files.isRegularFile(gameDir.resolve(entry))).count();
     }
 
     private static final class Scan {

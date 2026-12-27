@@ -13,6 +13,7 @@ classic, StationAPI and 1.2.5 mods share one game. The host keys (port, MOTD, sp
 | Key | Values | Default | Set on |
 | --- | --- | --- | --- |
 | [`[mods.prefer]` `<mod>`](#modsprefer) | `"classic"`, `"stationapi"`, `"fabric"`, `"1.2.5"` | none: the world chooses, else the launch is refused | the host |
+| [`[mods.over]` `"<file>"`](#modsover) | a file, or a list of files | what the jar-mods' files show, else the launch is refused | host and guests, the same |
 | [`[recipes]` `first`](#recipes-first) | list of mod names | ecosystem order: classic, StationAPI, 1.2.5 | the host |
 | [`[ids]` `extend`](#ids-extend) | `true`, `false` | on when StationAPI mods add blocks | host and guests |
 | [`[ids]` `extend_storage`](#ids-extend_storage) | `"game"`, `"loader"` | chosen by the plan | leave unset |
@@ -61,6 +62,18 @@ Refusals this key causes or fixes:
 | `mods.prefer` | the line names an ecosystem the mod has no copy in | use an ecosystem the refusal lists |
 | `mods.same-mod-world` | a world under `saves/` holds content of the copy left out | choose the copy the world holds, or move the world out of `saves/` |
 | `mods.same-mod-needs` | the copy kept needs another mod whose copy in its ecosystem is left out | choose the same ecosystem for both mods |
+
+## `[mods.over]`
+
+Says which of two jar-mods in `mods/` has a class both change. One line: the file that goes over, then the file, or the
+list of files, it goes over. The loader settles most pairs itself ([how](../resolver/jar-mods.md)) and prints both lines
+of a pair it cannot (`mods.jar-mod-order`). With a `jarmods.list` its order counts and this table is not read.
+
+```toml title="lazuria.toml"
+[mods.over]
+"Arrows.zip" = "BetterThanWolves.zip"
+"BoatFix.zip" = ["BetterThanWolves.zip", "Carts.zip"]
+```
 
 ## `[recipes]` `first`
 
