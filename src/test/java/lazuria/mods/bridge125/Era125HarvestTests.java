@@ -237,6 +237,59 @@ public final class Era125HarvestTests {
                 .count() == 1, "a furnace that has its sides keeps them");
     }
 
+    private static int calls(byte[] patched, String helper) throws Exception {
+        int calls = 0;
+        for (MethodNode m : Bridge125Tests.fullNode(patched).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                calls += insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals(helper) ? 1 : 0;
+            }
+        }
+        return calls;
+    }
+
+    /** A guest's own dig, its start and each tick of it, asks Forge's tools as single player's does. */
+    public static void testAGuestsMiningAsksForgesTools() throws Exception {
+        CallSites sites = new CallSites(Bridge125Tests.mappings("clientOfficial"));
+        for (String manager : new String[] {"os", "xk"}) { // single player's interaction manager and a guest's
+            check(calls(sites.transform(manager, Bridge125Tests.game("clientOfficial").get(manager)), "mined") == 2,
+                    manager + " asks Harvest.mined as a dig starts and goes on");
+        }
+    }
+
+    /** A jar-mod's Forge answers a 1.2.5 block by the bridge's tools, in each of its three methods; Beta has none. */
+    public static void testAJarModsForgeAsksTheBridgeOf125Blocks() throws Exception {
+        lazuria.mods.bridge125.sites.JarModForge sites = new lazuria.mods.bridge125.sites.JarModForge(
+                Bridge125Tests.mappings("clientOfficial"));
+        String block = sites.targets().iterator().next();
+        byte[] beta = Bridge125Tests.game("clientOfficial").get(block);
+        check(calls(sites.transform(block, beta), "jarModStrength") == 0, "Beta's block class is as it was");
+        org.objectweb.asm.ClassWriter forge = new org.objectweb.asm.ClassWriter(0);
+        new org.objectweb.asm.ClassReader(beta).accept(new org.objectweb.asm.ClassVisitor(Opcodes.ASM9, forge) {
+            private void answer(String name, String desc, int constant, int give, int locals) {
+                MethodVisitor m = super.visitMethod(Opcodes.ACC_PUBLIC, name, desc, null, null);
+                m.visitCode();
+                m.visitInsn(constant);
+                m.visitInsn(give);
+                m.visitMaxs(1, locals);
+                m.visitEnd();
+            }
+
+            @Override
+            public void visitEnd() {
+                answer("blockStrength", "(Lfd;Lgs;III)F", Opcodes.FCONST_2, Opcodes.FRETURN, 6);
+                answer("blockStrength", "(Lgs;I)F", Opcodes.FCONST_2, Opcodes.FRETURN, 3);
+                answer("canHarvestBlock", "(Lgs;I)Z", Opcodes.ICONST_1, Opcodes.IRETURN, 3);
+                super.visitEnd();
+            }
+        }, 0);
+        byte[] patched = sites.transform(block, forge.toByteArray());
+        check(calls(patched, "jarModStrength") == 2 && calls(patched, "jarModHarvest") == 1, "each asks the bridge first");
+        for (MethodNode m : Bridge125Tests.fullNode(patched).methods) {
+            new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                    .analyze(block, m);
+        }
+    }
+
     public static void testPatchesBetaMiningAndTooltips() throws Exception {
         CallSites sites = new CallSites(Bridge125Tests.mappings("clientOfficial"));
         Set<String> asked = new TreeSet<>();

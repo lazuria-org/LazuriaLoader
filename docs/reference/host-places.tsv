@@ -447,6 +447,8 @@ signs.edit-once	method	editable
 signs.edit-once	method	lock
 dig.client-break	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
 dig.client-break	pattern	if (distanceSq(p, x + 0.5, y + 0.5, z + 0.5) < 256.0) {
+dig.era125-speed	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
+dig.era125-speed	pattern	lazuria.core.Hooks.fire("hosting.mining-speed", block, p, x, y, z)
 dig.fire-fizz	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
 dig.fire-fizz	pattern	p.world.extinguishFire(null, x, y, z, face);
 dig.late-break	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java

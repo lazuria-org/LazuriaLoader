@@ -1,0 +1,79 @@
+about how many ticks a block takes to mine, traced at every tick: RedPower's machines and bundled cable, a BuildCraft tank and pipe, an iron chest, a Railcraft loader with two pickaxes, an IndustrialCraft machine and construction foam, and stone, iron ore and a log beside them
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip mod_ironchests-client-3.8.0.40.zip Railcraft_Client_5.4.7b.zip industrialcraft-2-client_1.97.jar
+biome Forest
+ticks 946
+sample 1
+pad 9
+box -6 0 0 7 0 0
+@0 tp 0.5 0 -3.5 0 30
+@1 set -6 0 0 137 2
+@1 set -5 0 0 137 0
+@1 set -4 0 0 150 2
+@1 set -3 0 0 165 0
+@4 use -2 -1 0 1 4308
+@4 use -1 -1 0 1 136:768
+@1 set 0 0 0 181 0
+@1 set 1 0 0 204 0
+@1 set 2 0 0 204 0
+@1 set 3 0 0 250 3
+@1 set 4 0 0 1 0
+@1 set 5 0 0 15 0
+@1 set 6 0 0 17 0
+@1 set 7 0 0 222 0
+@10 tp -5.5 0 -2.6 0 30
+@30 aim -5.5 0.5 0.5
+@30 mine -6 0 0 2 278
+@70 letgo
+@74 tp -4.5 0 -2.6 0 30
+@94 aim -4.5 0.5 0.5
+@94 mine -5 0 0 2 270
+@154 letgo
+@158 tp -3.5 0 -2.6 0 30
+@178 aim -3.5 0.5 0.5
+@178 mine -4 0 0 2 257
+@218 letgo
+@222 tp -2.5 0 -2.6 0 30
+@242 aim -2.5 0.5 0.5
+@242 mine -3 0 0 2 278
+@272 letgo
+@276 tp -1.5 0 -2.6 0 30
+@296 aim -1.5 0.5 0.5
+@296 mine -2 0 0 2 -
+@326 letgo
+@330 tp -0.5 0 -2.6 0 30
+@350 aim -0.5 0.1 0.5
+@350 mine -1 0 0 1 -
+@380 letgo
+@384 tp 0.5 0 -2.6 0 30
+@404 aim 0.5 0.5 0.5
+@404 mine 0 0 0 2 278
+@464 letgo
+@468 tp 1.5 0 -2.6 0 30
+@488 aim 1.5 0.5 0.5
+@488 mine 1 0 0 2 257
+@548 letgo
+@552 tp 2.5 0 -2.6 0 30
+@572 aim 2.5 0.5 0.5
+@572 mine 2 0 0 2 278
+@612 letgo
+@616 tp 3.5 0 -2.6 0 30
+@636 aim 3.5 0.5 0.5
+@636 mine 3 0 0 2 278
+@696 letgo
+@700 tp 4.5 0 -2.6 0 30
+@720 aim 4.5 0.5 0.5
+@720 mine 4 0 0 2 278
+@750 letgo
+@754 tp 5.5 0 -2.6 0 30
+@774 aim 5.5 0.5 0.5
+@774 mine 5 0 0 2 274
+@824 letgo
+@828 tp 6.5 0 -2.6 0 30
+@848 aim 6.5 0.5 0.5
+@848 mine 6 0 0 2 258
+@888 letgo
+@892 tp 7.5 0 -2.6 0 30
+@912 aim 7.5 0.5 0.5
+@912 mine 7 0 0 2 278
+@942 letgo
+tolerate ^E Item# # how a dug block's drop flies, and so when the player picks it up, differs between two plays of the original

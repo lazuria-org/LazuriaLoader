@@ -40,6 +40,9 @@ public final class Harvest {
             int.class);
     private static final Map<Class<?>, Boolean> OWN_SPEED = new java.util.concurrent.ConcurrentHashMap<>();
     private static boolean vanilla;
+    /** The game's own item classes: a method of theirs is a jar-mod's Forge's, no mod's override of 1.2.5's. */
+    private static final java.util.List<Class<?>> GAMES = java.util.Arrays.asList(Item.class, ToolItem.class,
+            PickaxeItem.class, ShovelItem.class, AxeItem.class, net.minecraft.item.SwordItem.class);
 
     private Harvest() {
     }
@@ -112,7 +115,7 @@ public final class Harvest {
      */
     public static float itemSpeed(Item item, ItemStack stack, Block block, int metadata) {
         Method own = ITEM_SPEED.of(item);
-        return own != null ? (Float) Overrides.call(own, item, stack, block, metadata)
+        return own != null && !(GAMES.contains(own.getDeclaringClass()) && RandomTicks.isEra125(block)) ? (Float) Overrides.call(own, item, stack, block, metadata)
                 : itemSpeedSuper(item, stack, block, metadata);
     }
 

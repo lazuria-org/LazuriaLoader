@@ -34,6 +34,8 @@ public final class GamePatches {
         patch(context, "forge-hook-sites", forge.targets(), forge);
         CallSites calls = new CallSites(m);
         patch(context, "forge-call-sites", calls.targets(), calls);
+        JarModForge jarMod = new JarModForge(m);
+        patch(context, "forge-jar-mod-mining", jarMod.targets(), jarMod);
         ItemModelSites itemModels = new ItemModelSites(m);
         patch(context, "forge-item-renderers", itemModels.targets(), itemModels);
         SolidSites solid = new SolidSites(m);

@@ -59,7 +59,7 @@ public final class GuestActions {
             Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
             // only a start that breaks at once harvests; a click that changes the block (redstone ore lights)
             // reaches the guest with the tick's changes, as on the official server
-            boolean instant = block != null && block.getMiningSpeed(p) >= 1.0f;
+            boolean instant = block != null && miningSpeed(block, p, x, y, z) >= 1.0f;
             // the official start puts out a fire with no player, so its fizz reaches the digger too (rule dig.fire-fizz)
             p.world.extinguishFire(null, x, y, z, face);
             breaking(g, x, y, z, () -> manager.startMiningBlock(x, y, z, face), instant);
@@ -67,7 +67,7 @@ public final class GuestActions {
             boolean same = g.digX == x && g.digY == y && g.digZ == z;
             int id = p.world.getBlock(x, y, z);
             Block block = id > 0 && id < Block.BY_ID.length ? Block.BY_ID[id] : null;
-            float speed = block == null ? 1.0f : block.getMiningSpeed(p);
+            float speed = block == null ? 1.0f : miningSpeed(block, p, x, y, z);
             if (same && block != null && speed * (host.ticks - g.digStart + 1) >= 0.7f) {
                 breaking(g, x, y, z, () -> manager.finishMiningBlock(x, y, z, face), true);
                 if (p.world.getBlock(x, y, z) != 0) {
@@ -121,6 +121,12 @@ public final class GuestActions {
                 spawn.x, spawn.z);
     }
 
+    /** How much of the block the guest mines in a tick: a 1.2.5 mod's by Forge's tools (hook), else as the official. */
+    private static float miningSpeed(Block block, GuestPlayer p, int x, int y, int z) {
+        Object speed = lazuria.core.Hooks.fire("hosting.mining-speed", block, p, x, y, z).result();
+        return speed instanceof Float ? (Float) speed : block.getMiningSpeed(p);
+    }
+
     /**
      * Each tick: a dig the guest finished too early breaks once the block's mining time from the
      * dig's start is up, as the official server completes it ({@code ItemInWorldManager}'s delayed
@@ -143,7 +149,7 @@ public final class GuestActions {
             g.lateBreak = null;
             return;
         }
-        if (Block.BY_ID[id].getMiningSpeed(p) * (g.host.ticks - b[4] + 1) >= 1.0f) {
+        if (miningSpeed(Block.BY_ID[id], p, b[0], b[1], b[2]) * (g.host.ticks - b[4] + 1) >= 1.0f) {
             g.lateBreak = null;
             SurvivalInteractionManager manager = manager(g);
             breaking(g, b[0], b[1], b[2], () -> manager.finishMiningBlock(b[0], b[1], b[2], b[3]), true);

@@ -65,8 +65,10 @@ public final class CallSites implements ClassTransform {
         metadata = call(U + "C_64041439", "m_06541281", "(III)I");
         String survival = U + "C_54765678";
         for (String mining : new String[] {"m_60676490", "m_16761237"}) {
-            site(survival, MINER, mining, "(IIII)V", U + "C_81592558", "m_04780401", "(" + PLAYER + ")F", "Harvest",
-                    "mined", "(" + BLOCK + PLAYER + "III)F", "1 2 3");
+            for (String manager : new String[] {survival, U + "C_45175654"}) { // a guest's own mining too
+                site(manager, MINER, mining, "(IIII)V", U + "C_81592558", "m_04780401", "(" + PLAYER + ")F", "Harvest",
+                        "mined", "(" + BLOCK + PLAYER + "III)F", "1 2 3");
+            }
         }
         site(survival, MINER, "m_30410395", "(IIII)Z", U + "C_57778754@" + U + "C_40996800", "m_32006461", "(" + BLOCK + ")Z", "Harvest",
                 "canHarvest", "(" + PLAYER + BLOCK + "I)Z", "meta");
