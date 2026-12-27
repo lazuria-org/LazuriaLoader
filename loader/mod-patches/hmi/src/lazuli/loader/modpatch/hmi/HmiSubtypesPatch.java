@@ -13,11 +13,13 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.IincInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
@@ -28,10 +30,16 @@ import org.objectweb.asm.tree.VarInsnNode;
  * never repeats: IC2 1.2.5's upgrade module (its icon is its base plus its damage, its name null past its few
  * kinds), which a combo holds with the same-mod rule choosing IC2 1.2.5, filled a guest's heap with millions of
  * stacks and stopped it as its first furnace screen opened. With several ecosystems this patch ends an item's count
- * past 32767, the highest damage a stack keeps in a save or a packet. Alone the mod is unchanged.
+ * past 32767, the highest damage a stack keeps in a save or a packet.
+ *
+ * <p>For each of those stacks the mod also walks its whole list of hidden stacks. With three packs that held a guest's
+ * first screen for over half a minute, and its host dropped it for its silence. The patch hands each walk only the hidden
+ * stacks of the same item and damage ({@code HiddenStacks}), in their order: the mod's own comparison still decides,
+ * and could match no other. Alone the mod is unchanged.
  */
 public final class HmiSubtypesPatch implements Adapter {
     private static final String UTILS = "hmi/Utils";
+    private static final String HIDDEN_STACKS = "lazuli/loader/adapter/host/game/HiddenStacks";
     private static final int HIGHEST_DAMAGE = 32767;
 
     @Override
@@ -99,10 +107,32 @@ public final class HmiSubtypesPatch implements Adapter {
             bound.add(new IntInsnNode(Opcodes.SIPUSH, HIGHEST_DAMAGE));
             bound.add(new JumpInsnNode(Opcodes.IF_ICMPGT, nextItem));
             method.instructions.insert(inner, bound);
+            narrowHiddenWalks(method);
             ClassWriter writer = new ClassWriter(0);
             node.accept(writer);
             return writer.toByteArray();
         }
         return null;
+    }
+
+    /** Each {@code stack = ...; GuiOverlay.hiddenItems.iterator()} walks the hidden stacks like {@code stack} only. */
+    private static void narrowHiddenWalks(MethodNode method) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (!(insn instanceof FieldInsnNode) || !((FieldInsnNode) insn).name.equals("hiddenItems")) {
+                continue;
+            }
+            AbstractInsnNode stored = insn.getPrevious();
+            while (stored != null && stored.getOpcode() < 0) {
+                stored = stored.getPrevious();
+            }
+            if (stored == null || stored.getOpcode() != Opcodes.ASTORE) {
+                continue;
+            }
+            InsnList narrow = new InsnList();
+            narrow.add(new VarInsnNode(Opcodes.ALOAD, ((VarInsnNode) stored).var));
+            narrow.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HIDDEN_STACKS, "like",
+                    "(Ljava/util/ArrayList;Ljava/lang/Object;)Ljava/util/ArrayList;", false));
+            method.instructions.insert(insn, narrow);
+        }
     }
 }

@@ -647,6 +647,7 @@ files = [
 [owner.mod-patch]
 summary = "Per-mod patches that plug in through the host's public hooks"
 files = [
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/HiddenStacks.java",
     "loader/mod-patches/common/src/lazuli/loader/modpatch/GuestTickPatch.java",
     "loader/mod-patches/hmi/src/lazuli/loader/modpatch/hmi/HmiSubtypesPatch.java",
     "loader/mod-patches/idresolver/src/lazuli/loader/modpatch/idresolver/IdResolverHostPatch.java",
@@ -1988,6 +1989,13 @@ owner = "host"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EntityViews.java"
 patterns = [
     "g.send(GuestBody.sleep(p, (int) Math.floor(p.x), (int) Math.floor(wireY(p)), (int) Math.floor(p.z)));",
+]
+
+[responsibility.mods.hidden-stacks]
+owner = "mod-patch"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HiddenStacks.java"
+methods = [
+    "like",
 ]
 
 [responsibility.dedicated.stop]

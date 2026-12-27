@@ -628,6 +628,45 @@ public final class HostTests {
      * {@code instanceof} the network world, and the rewrite looked for that class in the archive on disk,
      * where a jar-mod keeps its official names. The class is now found as it loads, in runtime names.
      */
+    /** Rule {@code mods.hidden-stacks}: How Many Items walks the hidden stacks of the stack it just made. */
+    public static void testHowManyItemsComparesAStackWithHiddenOnesOfItsKind() {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+        w.visit(org.objectweb.asm.Opcodes.V1_5, 1, "hmi/Utils", null, "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor m = w.visitMethod(9, "itemList", "()Ljava/util/ArrayList;", null, null);
+        org.objectweb.asm.Label item = new org.objectweb.asm.Label();
+        org.objectweb.asm.Label damage = new org.objectweb.asm.Label();
+        org.objectweb.asm.Label nextItem = new org.objectweb.asm.Label();
+        m.visitLabel(item);
+        m.visitLabel(damage);
+        m.visitInsn(org.objectweb.asm.Opcodes.ACONST_NULL);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ASTORE, 5);
+        m.visitFieldInsn(org.objectweb.asm.Opcodes.GETSTATIC, "hmi/GuiOverlay", "hiddenItems", "Ljava/util/ArrayList;");
+        m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "iterator",
+                "()Ljava/util/Iterator;", false);
+        m.visitJumpInsn(org.objectweb.asm.Opcodes.IFNULL, nextItem);
+        m.visitIincInsn(4, 1);
+        m.visitJumpInsn(org.objectweb.asm.Opcodes.GOTO, damage);
+        m.visitLabel(nextItem);
+        m.visitIincInsn(1, 1);
+        m.visitJumpInsn(org.objectweb.asm.Opcodes.GOTO, item);
+        m.visitMaxs(2, 6);
+        w.visitEnd();
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(lazuli.loader.modpatch.hmi.HmiSubtypesPatch.patch(w.toByteArray()))
+                .accept(node, 0);
+        java.util.List<String> walk = new java.util.ArrayList<>();
+        for (org.objectweb.asm.tree.AbstractInsnNode i : node.methods.get(0).instructions) {
+            if (i instanceof org.objectweb.asm.tree.FieldInsnNode) {
+                walk.add(((org.objectweb.asm.tree.FieldInsnNode) i).name);
+            } else if (i instanceof org.objectweb.asm.tree.MethodInsnNode) {
+                walk.add(((org.objectweb.asm.tree.MethodInsnNode) i).name);
+            } else if (i.getOpcode() == org.objectweb.asm.Opcodes.ALOAD) {
+                walk.add("stack " + ((org.objectweb.asm.tree.VarInsnNode) i).var);
+            }
+        }
+        check(walk.equals(java.util.Arrays.asList("hiddenItems", "stack 5", "like", "iterator")), "the walk: " + walk);
+    }
+
     public static void testAModsNetworkWorldTestIsFoundInTheClassAsItLoads() throws Exception {
         org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
         w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "buildcraft/api/APIProxy", null,

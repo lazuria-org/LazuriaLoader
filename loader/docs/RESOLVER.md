@@ -190,7 +190,10 @@ ecosystems, keep the choices that do so starting:
   item's damage values until a name and icon repeat; IC2 1.2.5's upgrade module
   never repeats (its icon is its base plus its damage), and a guest's heap
   filled with millions of stacks as its first screen opened. The count ends past
-  32767, the highest damage a stack keeps in a save or a packet.
+  32767, the highest damage a stack keeps in a save or a packet. Each stack it
+  makes is compared only with the hidden stacks of its item and damage
+  (`HiddenStacks`): walking the whole hidden list held a three-pack guest's
+  first screen until its host dropped it.
 
 **A guest runs its host's copies.** A guest has no world of its own to settle
 with and never needs its own `[mods.prefer]`. A client that joins hosts
