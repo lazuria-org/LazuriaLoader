@@ -16,6 +16,7 @@ final class JarModClues {
     /** The clues, the strongest first. */
     enum Clue {
         BASE("is a loader other mods are made over"),
+        NEEDED("has what other classes use of %s, and the other has not"),
         CARRIES("carries its own changed copy of the other, whole"),
         PATCH("only changes classes of the other"),
         HOLDS("holds what the other adds to %s, and more"),
@@ -30,6 +31,8 @@ final class JarModClues {
 
     private final JarModFinder mods;
     private final Map<String, ClassNames> read = new HashMap<>();
+    /** By class and member, the jar-mods' classes that use it, but the class itself. */
+    private Map<String, Map<String, Set<String>>> uses;
 
     JarModClues(JarModFinder mods) {
         this.mods = mods;
@@ -54,6 +57,9 @@ final class JarModClues {
                 continue;
             }
             differ |= !mods.game.containsKey(type);
+            if (needed(type, names(over, type).members, names(under, type).members, low.keySet())) {
+                out.putIfAbsent(Clue.NEEDED, type);
+            }
             Set<String> more = added(over, type);
             Set<String> less = added(under, type);
             if (!less.isEmpty() && more.size() > less.size() && more.containsAll(less)) {
@@ -77,6 +83,50 @@ final class JarModClues {
             }
         }
         return out;
+    }
+
+    /**
+     * Whether some class uses a member of a class that one copy declares and the other neither declares nor inherits.
+     * A class the other mod replaces does not count: with that mod over this one it would be gone.
+     */
+    private boolean needed(String type, Set<String> has, Set<String> lacks, Set<String> replaced) throws IOException {
+        if (uses == null) {
+            uses = new HashMap<>();
+            for (Map.Entry<String, Map<String, byte[]>> mod : mods.found.entrySet()) {
+                for (String user : mod.getValue().keySet()) {
+                    for (String use : names(mod.getKey(), user).uses) {
+                        String owner = use.substring(0, use.indexOf('\n'));
+                        if (!owner.equals(user)) {
+                            uses.computeIfAbsent(owner, k -> new HashMap<>()).computeIfAbsent(use.substring(owner.length() + 1),
+                                    k -> new HashSet<>()).add(user);
+                        }
+                    }
+                }
+            }
+        }
+        for (Map.Entry<String, Set<String>> use : uses.getOrDefault(type, new HashMap<>()).entrySet()) {
+            String member = use.getKey();
+            if (has.contains(member) && !lacks.contains(member) && !replaced.containsAll(use.getValue()) && !inherited(type, member)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a class above declares the member; true too when one above is not known here. */
+    private boolean inherited(String type, String member) throws IOException {
+        byte[] file = mods.game.get(type);
+        while (file != null) {
+            ClassNames names = ClassNames.read(file);
+            if (names.parent.equals("java/lang/Object")) {
+                return false;
+            }
+            file = mods.above.get(names.parent);
+            if (file != null && ClassNames.read(file).members.contains(member)) {
+                return true;
+            }
+        }
+        return true;
     }
 
     /** The loaders go under every mod: ModLoaderMP, then ModLoader, whose copies win, then Forge. */

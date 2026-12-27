@@ -30,6 +30,7 @@ settles each pair, and the report says how (`conflict mods.jar-mod-order`):
 
 | Clue that B goes over A | Read from |
 | --- | --- |
+| Without B's copy the game stops | a class uses a field or a method that B's copy of the contested class has and A's has not; it decides alone, whatever the others say |
 | B carries A whole, changed | all of A's classes are in B, A has a mod class and needs nothing of B |
 | B is a patch of A | all of B's classes are in A, and B has no mod class |
 | B holds what A added, and more | the classes, members, texts and numbers A's copy names and the game's does not are all in B's copy, with others |
@@ -40,8 +41,11 @@ settles each pair, and the report says how (`conflict mods.jar-mod-order`):
    other is a question too.
 
 **A wrong guess is worse than a question**: a copy left out breaks its mod with no word of why. A pack of 177 jar-mods
-with a known order is the measure. 170 classes there have different copies; the order found gives 128 of them to the
-same archive as the pack, asks about 33 and differs on 9, six of them two copies of one shader mod.
+with a known order is the measure. 170 classes there have different copies; the order found gives 129 of them to the same
+archive as the pack, asks about 30 and differs on 11, six of them two copies of one shader mod.
+
+ModLoader lists `mods/` itself. The jar-mods are left out of that listing (`BlockedMods`): their mod classes are in the
+game already, and each would start twice.
 
 ## Lazuria starts first
 

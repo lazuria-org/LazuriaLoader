@@ -17,40 +17,41 @@ import org.objectweb.asm.Opcodes;
  * never defined, and ModLoader never asks for them. So is each archive the 1.2.5 bridge claims, which it starts
  * from its translated copy: listed, Beta's ModLoader loaded the archive's own untranslated {@code mod_} class when no
  * jar-mod class has its name (Thaumcraft's {@code mod_ThaumCraft} named Forge 1.2.5's interfaces and stopped the
- * start). The listing is filtered after ModLoader reads it, so a mod that redirects that read (ModLoaderFix's
+ * start). So is each jar-mod the player put in {@code mods/}, whose mod class ModLoader finds in the game itself: it
+ * would start twice. The listing is filtered after ModLoader reads it, so a mod that redirects that read (ModLoaderFix's
  * sorted listing) keeps its redirect; with neither set the listing is left alone.
  */
 public final class BlockedMods {
     static final String PROPERTY = "lazuria.resolve.blocked";
-    /** The archives the 1.2.5 bridge claims, absolute paths separated by the path separator. */
-    static final String BRIDGE125 = "lazuria.jarmod.bridge125-archives";
+    /** The archives the 1.2.5 bridge claims and the jar-mods, absolute paths separated by the path separator. */
+    static final String ELSEWHERE = "lazuria.jarmod.started-elsewhere";
     private static final String LISTING = "(Ljava/io/File;)[Ljava/io/File;";
 
     private BlockedMods() {
     }
 
     /**
-     * Keeps the archives the 1.2.5 bridge claims for {@link #listLoaded}; whether the plan blocks an archive or the
-     * bridge claims one: only then is the listing changed.
+     * Keeps the archives something else starts for {@link #listLoaded}; whether the plan blocks an archive or there is
+     * one of those: only then is the listing changed.
      */
-    static boolean carry(java.util.Collection<java.nio.file.Path> bridge125) {
+    static boolean carry(java.util.Collection<java.nio.file.Path> elsewhere) {
         StringBuilder value = new StringBuilder();
-        for (java.nio.file.Path path : bridge125) {
+        for (java.nio.file.Path path : elsewhere) {
             value.append(value.length() == 0 ? "" : File.pathSeparator).append(path.toAbsolutePath().normalize());
         }
         if (value.length() > 0) {
-            System.setProperty(BRIDGE125, value.toString());
+            System.setProperty(ELSEWHERE, value.toString());
         }
         return value.length() > 0 || !System.getProperty(PROPERTY, "").isEmpty();
     }
 
-    /** ModLoader's listing of {@code mods/} without the archives the plan does not load or the 1.2.5 bridge claims. */
+    /** ModLoader's listing of {@code mods/} without the archives the plan does not load or something else starts. */
     public static File[] listLoaded(File[] all) {
         if (all == null) {
             return null;
         }
         List<String> left = new ArrayList<>(Arrays.asList(System.getProperty(PROPERTY, "").split(File.pathSeparator)));
-        left.addAll(Arrays.asList(System.getProperty(BRIDGE125, "").split(File.pathSeparator)));
+        left.addAll(Arrays.asList(System.getProperty(ELSEWHERE, "").split(File.pathSeparator)));
         List<File> out = new ArrayList<>();
         for (File file : all) {
             if (!left.contains(file.toPath().toAbsolutePath().normalize().toString())) {

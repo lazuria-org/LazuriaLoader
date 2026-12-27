@@ -106,16 +106,20 @@ final class JarModOrder {
             for (int j = i + 1; j < names.size(); j++) {
                 Map<JarModClues.Clue, String> a = clues.over(names.get(i), names.get(j));
                 Map<JarModClues.Clue, String> b = clues.over(names.get(j), names.get(i));
+                boolean loader = a.containsKey(JarModClues.Clue.BASE) || b.containsKey(JarModClues.Clue.BASE);
+                if (!loader && a.containsKey(JarModClues.Clue.NEEDED) != b.containsKey(JarModClues.Clue.NEEDED)) {
+                    (a.containsKey(JarModClues.Clue.NEEDED) ? b : a).clear(); // the other order would stop the game
+                }
                 if (patch(names.get(i)) && a.containsKey(JarModClues.Clue.PATCH)) {
                     b.remove(JarModClues.Clue.HOLDS); // a patch may take out what it does not want
                 } else if (patch(names.get(j)) && b.containsKey(JarModClues.Clue.PATCH)) {
                     a.remove(JarModClues.Clue.HOLDS);
                 }
-                if (a.isEmpty() == b.isEmpty() && !a.containsKey(JarModClues.Clue.BASE) && !b.containsKey(JarModClues.Clue.BASE)) {
+                if (a.isEmpty() == b.isEmpty() && !loader) {
                     continue; // no clue, or clues for both orders
                 }
                 boolean first = a.containsKey(JarModClues.Clue.BASE) || b.isEmpty();
-                if (!(first ? a : b).containsKey(JarModClues.Clue.BASE) && patch(names.get(first ? j : i)) && !patch(names.get(first ? i : j))) {
+                if (!(first ? a : b).containsKey(JarModClues.Clue.BASE) && !(first ? a : b).containsKey(JarModClues.Clue.NEEDED) && patch(names.get(first ? j : i)) && !patch(names.get(first ? i : j))) {
                     continue; // its name says it was made for the other, its files that the other holds more
                 }
                 Map.Entry<JarModClues.Clue, String> best = (first ? a : b).entrySet().iterator().next();

@@ -29,6 +29,8 @@ final class JarModFinder {
     final Map<String, Map<String, byte[]>> found = new TreeMap<>();
     /** The game's own copy of each class a jar-mod carries. */
     final Map<String, byte[]> game = new TreeMap<>();
+    /** The classes of the game those extend, up to the first that is not the game's. */
+    final Map<String, byte[]> above = new TreeMap<>();
     /** The ModLoader mods that change no class of the game. */
     private final Map<String, Map<String, byte[]>> plain = new TreeMap<>();
 
@@ -48,6 +50,15 @@ final class JarModFinder {
             for (Path archive : archives) {
                 if (Files.isRegularFile(archive)) {
                     out.look("mods/" + archive.getFileName(), archive, original);
+                }
+            }
+            for (byte[] file : new ArrayList<>(out.game.values())) {
+                String parent = ClassNames.read(file).parent;
+                ZipEntry entry = original.getEntry(parent + ".class");
+                while (entry != null && !out.above.containsKey(parent)) {
+                    out.above.put(parent, read(original, entry));
+                    parent = ClassNames.read(out.above.get(parent)).parent;
+                    entry = original.getEntry(parent + ".class");
                 }
             }
         }

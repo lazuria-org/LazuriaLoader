@@ -41,6 +41,26 @@ public final class JarModOrderTests {
                 + " it: it holds what the other adds to aa, and more\n"), report);
     }
 
+    /** A copy with a field another of its mod's classes uses goes over one without it: the other order stops the game. */
+    public static void testACopyOtherClassesNeedGoesOver() throws Exception {
+        Path game = folder();
+        org.objectweb.asm.ClassWriter living = new org.objectweb.asm.ClassWriter(0);
+        living.visit(49, 1, "aa", null, "java/lang/Object", null);
+        living.visitField(1, "sickness", "I", null, null);
+        org.objectweb.asm.ClassWriter drawing = new org.objectweb.asm.ClassWriter(0);
+        drawing.visit(49, 1, "Drawing", null, "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor code = drawing.visitMethod(9, "draw", "(Laa;)I", null, null);
+        code.visitVarInsn(25, 0);
+        code.visitFieldInsn(180, "aa", "sickness", "I");
+        code.visitInsn(172);
+        code.visitMaxs(1, 1);
+        zip(game, "a.zip", "aa", living.toByteArray(), "Drawing", drawing.toByteArray());
+        zip(game, "b-patch.zip", "aa", type("java/lang/Object", "game", "second"));
+        zip(game, "../game.jar", "aa", type("java/lang/Object", "game"));
+        expect(game, "mods/b-patch.zip", "mods/a.zip");
+        check(Resolve.plan(game, false).report("f").endsWith("0 unresolved\n"), "a question whose one answer stops the game");
+    }
+
     /** Two unrelated changes to one class are a question, with a line for each answer; the answer is followed. */
     public static void testTwoUnrelatedChangesAreAsked() throws Exception {
         Path game = folder();

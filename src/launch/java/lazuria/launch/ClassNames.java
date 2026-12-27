@@ -16,6 +16,10 @@ final class ClassNames {
     final Set<String> all = new HashSet<>();
     /** The classes among them. */
     final Set<String> classes = new HashSet<>();
+    /** The members it declares, each name with its descriptor. */
+    final Set<String> members = new HashSet<>();
+    /** The members of other classes it uses: the class, a line end, the name with its descriptor. */
+    final Set<String> uses = new HashSet<>();
     String parent = "";
 
     static ClassNames read(byte[] file) throws IOException {
@@ -56,6 +60,7 @@ final class ClassNames {
             } else if (tags[i] >= 9 && tags[i] <= 11) {
                 int[] member = links[links[i][1]];
                 out.all.add("use " + text[links[links[i][0]][0]] + '.' + text[member[0]] + text[member[1]]);
+                out.uses.add(text[links[links[i][0]][0]] + '\n' + text[member[0]] + text[member[1]]);
             }
         }
         in.readUnsignedShort();
@@ -66,7 +71,10 @@ final class ClassNames {
         for (String kind : Arrays.asList("field ", "method ")) {
             for (int members = in.readUnsignedShort(); members > 0; members--) {
                 in.readUnsignedShort();
-                out.all.add(kind + text[in.readUnsignedShort()] + ' ' + text[in.readUnsignedShort()]);
+                String name = text[in.readUnsignedShort()];
+                String type = text[in.readUnsignedShort()];
+                out.all.add(kind + name + ' ' + type);
+                out.members.add(name + type);
                 for (int attributes = in.readUnsignedShort(); attributes > 0; attributes--) {
                     in.readUnsignedShort();
                     for (int left = in.readInt(); left > 0; ) {
