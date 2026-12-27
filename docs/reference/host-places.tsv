@@ -270,6 +270,8 @@ chunks.pacing	caller	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkVi
 chunks.pacing	pattern	MAX_IN_FLIGHT
 chunks.pacing	pattern	new ChunkPacing(
 chunks.pacing	pattern	new LoadWorldChunkPacket(
+chunks.keep-player	file	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkView.java
+chunks.keep-player	method	keepPlayer
 chunks.unload	file	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkUnloader.java
 chunks.unload	method	wanted
 chunks.unload	method	sweep

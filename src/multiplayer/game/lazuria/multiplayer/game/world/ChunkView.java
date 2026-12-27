@@ -82,6 +82,22 @@ public final class ChunkView implements ChunkPacing.Link {
             join();
         } else {
             send(pacing.move(guest.player.x, guest.player.z));
+            keepPlayer(guest.player);
+        }
+    }
+
+    /**
+     * A player placed far off is still in the entity list of the chunk it left until the world ticks it. When that
+     * chunk was let go it unloads first, and took the player out of the world with it: nothing ticked the player any
+     * more, so its menus and slots stood still, and no one saw it, until it joined again. It goes into the chunk it
+     * stands in at once (rule {@code chunks.keep-player}).
+     */
+    private void keepPlayer(net.minecraft.entity.Entity player) {
+        int x = net.minecraft.util.math.MathHelper.floor(player.x / 16.0);
+        int z = net.minecraft.util.math.MathHelper.floor(player.z / 16.0);
+        if (player.inChunk && !pacing.has(key(player.chunkX, player.chunkZ)) && pacing.has(key(x, z))) {
+            player.world.getChunkAt(player.chunkX, player.chunkZ).removeEntity(player);
+            player.world.getChunkAt(x, z).addEntity(player);
         }
     }
 
