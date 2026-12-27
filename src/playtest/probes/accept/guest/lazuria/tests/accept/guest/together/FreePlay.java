@@ -44,6 +44,7 @@ final class FreePlay implements HostSide.Play {
     private final Map<String, Integer> told = new LinkedHashMap<>();
     private final Map<String, String> suspects = new TreeMap<>();
     private final Map<String, String> held = new TreeMap<>();
+    private final Set<String> listed = new HashSet<>();
     private final long ticks = Long.getLong("accept.ticks", 6000);
     private long now;
     private int compared;
@@ -196,6 +197,15 @@ final class FreePlay implements HostSide.Play {
         before.removeAll(Files.readAllLines(folder.resolve("resolver-ids.txt"), StandardCharsets.UTF_8));
         before.forEach(number -> found("opened again, a number is no longer its mod's", number, null));
         System.out.println("PLAY note opened again: " + same + " blocks as they were");
+    }
+
+    /** What the item list of a guest's client shows ({@code all kept-out}). */
+    void listed(Roamer guest, String shown) {
+        if (!shown.endsWith(" 0")) {
+            found("the item list shows what is kept out of the game", shown, guest);
+        } else if (listed.add(guest.name())) {
+            System.out.println("PLAY note " + guest.name() + "'s item list shows " + shown.split(" ")[0] + " items, none kept out");
+        }
     }
 
     /** A guest came into the world opened again: it holds what it left with. */

@@ -229,6 +229,8 @@ public final class JoinedSide {
             case "own": // its own inventory's screen, as the inventory key opens it
                 mc.openScreen(new net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen(p));
                 return "";
+            case "listed": // how many items How Many Items lists, and how many of them are kept out of the game
+                return listed();
             case "why": // the open screen and what it says: why this client is not in the world
                 return said(mc.screen);
             case "slots":
@@ -269,6 +271,18 @@ public final class JoinedSide {
             answer[0] = act.getAsBoolean();
         }
         return answer[0];
+    }
+
+    private static String listed() {
+        try {
+            java.util.List<?> all = (java.util.List<?>) Class.forName("hmi.Utils").getMethod("itemList").invoke(null);
+            long out = all.stream().filter(s -> lazuria.core.KeptOut.contains(((net.minecraft.item.ItemStack) s).id)).count();
+            return all.size() + " " + out;
+        } catch (ClassNotFoundException none) {
+            return "0 0";
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     /** The screen's class and each line of text it holds. */

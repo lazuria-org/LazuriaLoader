@@ -89,6 +89,7 @@ final class Roamer {
                 waited = 0;
                 outside = 0;
                 idle = 40;
+                guarded("listed", () -> play.listed(this, mate.act("listed")));
                 play.back(this);
                 stand();
             }
