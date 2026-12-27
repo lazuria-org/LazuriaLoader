@@ -261,7 +261,7 @@ final class Roamer {
                 guarded("give", () -> {
                     game.give(9 + random.nextInt(27), stack);
                     // told now: a slot filled under another menu and emptied within the tick is told of never
-                    mate.player().playerMenu.sendContentUpdates();
+                    mate.player().playerMenu.updateListeners();
                 });
             }
             int slot = random.nextInt(3) == 0 || menu.slots.size() <= held ? random.nextInt(menu.slots.size())
