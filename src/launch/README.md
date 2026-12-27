@@ -1,0 +1,11 @@
+# Launch and mod plan
+
+Runs before any game class loads. It reads the installed mods, decides which copy of a shared mod runs and who owns each contested class, recipe or number, and refuses to start when a choice is yours.
+
+**Not here:** It changes no class: the plan is data the later parts read.
+
+| | |
+| --- | --- |
+| Starts at | `Launch`, then `Resolve` |
+| Uses | nothing |
+| Rules | [RESOLVER.md](../../docs/RESOLVER.md) |

@@ -5,7 +5,8 @@ A mod loader for the original Minecraft Beta 1.7.3. It runs mods from three ecos
 bridge. It can also host a modded world for other players.
 
 Part of the [Lazuria](https://lazuria.org) ecosystem. The code comes from the `loader/` folder of `lazuli-mc`, with
-its history, and still uses the old name `lazuli-loader` in packages, settings and archive names.
+its history. Until then it was called `lazuli-loader`; a game folder from that time is moved to the new names at the
+next start.
 
 ## Build and test
 
@@ -31,17 +32,28 @@ mkdir -p local/game                        # copy minecraft-b1.7.3-client.jar an
 
 ## Where things are
 
-| Folder | What it holds |
+Each part has a card that says what it is, what is not there, where it starts and what it uses.
+
+| Folder | Part |
 | --- | --- |
-| `src/api` | the contract an adapter follows |
-| `src/launch` | reads the mods and settles the plan before the game starts |
-| `src/core` | transforms classes and fires events |
-| `src/hooks` | the places in the game the loader listens to, and their generator |
-| `src/fabric` | the entry through Fabric Loader |
-| `src/multiplayer` | the host and its guests, and their wire formats |
-| `src/mods` | one folder per ecosystem, and `patches` for single mods |
-| `src/tools` | the world kit, the installer and the LWJGL with no window |
+| [`src/api`](src/api/README.md) | Adapter contract |
+| [`src/launch`](src/launch/README.md) | Launch and mod plan |
+| [`src/core`](src/core/README.md) | Core |
+| [`src/hooks`](src/hooks/README.md) | Game hooks |
+| [`src/fabric`](src/fabric/README.md) | Fabric entry |
+| [`src/multiplayer`](src/multiplayer/README.md) | Multiplayer |
+| [`src/mods/jarmod`](src/mods/jarmod/README.md) | Jar-mods |
+| [`src/mods/jarmodagent`](src/mods/jarmodagent/README.md) | JarModAgent mods |
+| [`src/mods/modloader`](src/mods/modloader/README.md) | ModLoader |
+| [`src/mods/stationapi`](src/mods/stationapi/README.md) | StationAPI and Babric |
+| [`src/mods/bridge125`](src/mods/bridge125/README.md) | Minecraft 1.2.5 mods |
+| [`src/mods/wideids`](src/mods/wideids/README.md) | Wide block numbers |
+| [`src/mods/patches`](src/mods/patches/README.md) | Single-mod patches |
+| [`src/tools/worldkit`](src/tools/worldkit/README.md) | World kit |
+| [`src/tools/installer`](src/tools/installer/README.md) | Installer |
+| [`src/tools/nullgl`](src/tools/nullgl/README.md) | LWJGL with no window |
 | `tests` | unit tests, acceptance runs, the comparison with 1.2.5 and round records |
+| `docs` | the rules, and guides for players |
 
 In each part, `java` holds the loader's side and `game` the classes that touch the game's own.
 

@@ -1,6 +1,6 @@
 # Loader wire formats
 
-One `.format` file per extension the lazuli-loader adds to the Beta 1.7.3 protocol. `FormatTests`
+One `.format` file per extension the lazuria-loader adds to the Beta 1.7.3 protocol. `FormatTests`
 (loader tests) encodes and decodes every message against these files in both directions, with the
 production writer and reader, and fails when a message kind exists in code without a format.
 
