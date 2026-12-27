@@ -221,31 +221,87 @@ public final class Harvest {
 
     /**
      * Forge's {@code ForgeHooks.toolClasses} ({@code true}) or {@code toolHarvestLevels}, which a mod reads
-     * by reflection: a live view in Forge's shape, item to {@code [tool class, level]}, and
-     * {@code [block id, metadata, tool class]} to the level.
+     * by reflection and casts to the {@code HashMap} it is in Forge: a live view in Forge's shape, item id to
+     * {@code [tool class, level]}, and {@code [block id, metadata, tool class]} to the level.
      */
-    public static Map<Object, Object> forgeView(boolean tools) {
-        return new java.util.AbstractMap<Object, Object>() {
-            @Override
-            public Set<Map.Entry<Object, Object>> entrySet() {
-                vanilla();
-                Map<Object, Object> now = new HashMap<>();
-                synchronized (Harvest.class) {
-                    if (tools) {
-                        for (Map.Entry<Integer, Object[]> e : TOOLS.entrySet()) {
-                            now.put(Item.BY_ID[e.getKey()], java.util.Arrays.asList(e.getValue()));
-                        }
-                    } else {
-                        for (Map.Entry<String, Integer> e : LEVELS.entrySet()) {
-                            String[] key = e.getKey().split(":", 3);
-                            now.put(java.util.Arrays.asList(Integer.valueOf(key[0]), Integer.valueOf(key[1]), key[2]),
-                                    e.getValue());
-                        }
+    public static HashMap<Object, Object> forgeView(boolean tools) {
+        return new View(tools);
+    }
+
+    /** What the view shows is read from the tables each time; what a mod puts in it goes to them. */
+    @SuppressWarnings("serial") // never written out
+    private static final class View extends HashMap<Object, Object> {
+        private final transient boolean tools;
+
+        View(boolean tools) {
+            this.tools = tools;
+        }
+
+        private Map<Object, Object> now() {
+            vanilla();
+            Map<Object, Object> now = new HashMap<>();
+            synchronized (Harvest.class) {
+                if (tools) {
+                    for (Map.Entry<Integer, Object[]> e : TOOLS.entrySet()) {
+                        now.put(e.getKey(), java.util.Arrays.asList(e.getValue()));
+                    }
+                } else {
+                    for (Map.Entry<String, Integer> e : LEVELS.entrySet()) {
+                        String[] key = e.getKey().split(":", 3);
+                        now.put(java.util.Arrays.asList(Integer.valueOf(key[0]), Integer.valueOf(key[1]), key[2]),
+                                e.getValue());
                     }
                 }
-                return now.entrySet();
             }
-        };
+            return now;
+        }
+
+        @Override
+        public Object get(Object key) {
+            return now().get(key);
+        }
+
+        @Override
+        public boolean containsKey(Object key) {
+            return now().containsKey(key);
+        }
+
+        @Override
+        public Object put(Object key, Object value) {
+            Object before = get(key);
+            if (tools) {
+                TOOLS.put((Integer) key, ((java.util.List<?>) value).toArray());
+            } else {
+                java.util.List<?> at = (java.util.List<?>) key;
+                LEVELS.put(key((Integer) at.get(0), (Integer) at.get(1), (String) at.get(2)), (Integer) value);
+            }
+            return before;
+        }
+
+        @Override
+        public Set<Map.Entry<Object, Object>> entrySet() {
+            return now().entrySet();
+        }
+
+        @Override
+        public Set<Object> keySet() {
+            return now().keySet();
+        }
+
+        @Override
+        public java.util.Collection<Object> values() {
+            return now().values();
+        }
+
+        @Override
+        public int size() {
+            return now().size();
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return now().isEmpty();
+        }
     }
 
     /** Beta's tools with Forge's classes and levels, once, before the first question or change. */

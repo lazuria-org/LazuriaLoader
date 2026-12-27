@@ -54,6 +54,39 @@ public final class Era125HarvestTests {
                 "Beta's dropItems calls 1.2.5's dropBlockAsItemWithChance: " + calls(result, "ChanceBlock", dropItems));
     }
 
+    /** Forge's harvest tables are {@code HashMap}s by item id, which IC2's miner reads by reflection and casts. */
+    public static void testAModReadsForgesHarvestMaps() throws Exception {
+        ClassLoader game = Bridge125Tests.client(Collections.<String, byte[]>emptyMap());
+        Class<?> block = Class.forName("uu", true, game); // Beta's blocks before its items, as the game starts them
+        Class<?> item = game.loadClass("gm");
+        Class<?> harvest = game.loadClass("lazuria.mods.bridge125.api.era.Harvest");
+        java.lang.reflect.Field filled = harvest.getDeclaredField("vanilla"); // Beta's own tools need the game's access
+        filled.setAccessible(true);
+        filled.set(null, true);
+        harvest.getMethod("setToolClass", item, String.class, int.class).invoke(null, of(item, 257),
+                "pickaxe", 2);
+        harvest.getMethod("setLevel", block, int.class, String.class, int.class).invoke(null, of(block, 56), 0,
+                "pickaxe", 2);
+        java.lang.reflect.Method read = game.loadClass("lazuria.mods.bridge125.api.ModLoader").getMethod(
+                "getPrivateValue", Class.class, Object.class, String.class);
+        Class<?> hooks = game.loadClass("lazuria.mods.bridge125.api.forge.ForgeHooks");
+        java.util.HashMap<?, ?> tools = (java.util.HashMap<?, ?>) read.invoke(null, hooks, null, "toolClasses");
+        check(java.util.Arrays.asList("pickaxe", 2).equals(tools.get(257)), "an iron pickaxe: " + tools.get(257));
+        java.util.HashMap<?, ?> levels = (java.util.HashMap<?, ?>) read.invoke(null, hooks, null, "toolHarvestLevels");
+        Object diamond = levels.get(java.util.Arrays.asList(56, 0, "pickaxe"));
+        check(Integer.valueOf(2).equals(diamond), "diamond ore: " + diamond);
+    }
+
+    /** The block or item of that number, out of the class's own table of them. */
+    private static Object of(Class<?> type, int id) throws Exception {
+        for (java.lang.reflect.Field field : type.getFields()) {
+            if (field.getType().isArray() && field.getType().getComponentType() == type) {
+                return java.lang.reflect.Array.get(field.get(null), id);
+            }
+        }
+        throw new IllegalStateException("no table in " + type);
+    }
+
     public static void testRedirectsTheForgeHarvestMembers() throws Exception {
         ClassWriter user = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         user.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "HarvestUser", null, "java/lang/Object", null);

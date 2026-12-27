@@ -21,8 +21,8 @@ public class ForgeHooks {
     static final List<ICraftingHandler> CRAFTING_HANDLERS = new ArrayList<>();
     static final List<IPickupHandler> PICKUP_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
     /** Forge's tables of tool classes and harvest levels, which mods read by reflection ({@link Harvest#forgeView}). */
-    static final java.util.Map<Object, Object> toolClasses = Harvest.forgeView(true);
-    static final java.util.Map<Object, Object> toolHarvestLevels = Harvest.forgeView(false);
+    static final java.util.HashMap<Object, Object> toolClasses = Harvest.forgeView(true);
+    static final java.util.HashMap<Object, Object> toolHarvestLevels = Harvest.forgeView(false);
     static final List<IFuelHandler> FUEL_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
     static final List<IHoeHandler> HOE_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
     static final List<IEntityInteractHandler> INTERACT_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
