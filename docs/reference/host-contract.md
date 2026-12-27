@@ -227,6 +227,11 @@ directions.
 | Failure | Spawn data that throws leaves that entity out ([mod faults](#mod-faults)) |
 | Evidence | Scenes `swing-tracker`, `projectiles`, `entities-vanish`, `camera-others` |
 
+Known behaviour, kept on purpose: a player placed far off (a teleport, a mod's travel) is not shown to the guests near
+its new place until it has moved 4 blocks more. The official tracker works a player's watchers out by the last place it
+sent, before it sends the new one, and again only once the player moved that far, so Beta's own server hides it too. The
+player itself sees everyone at once. The play `guests125 --play=far` notes it (`does not see ... until it walks`).
+
 ### Menus
 
 | | |
