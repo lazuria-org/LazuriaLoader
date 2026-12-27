@@ -162,6 +162,9 @@ ecosystems, keep the choices that do so starting:
   block at its configured number, where a classic pack's ID Resolver put IC2's
   rubber leaves, and stopped on the empty slot with classic IC2 left out; an
   empty slot now reads as the clash it logs with IC2 there.
+- Millenaire's look at a village's ground (`MillenaireHeightPatch`, with any
+  ecosystems): it counts heights in a byte up to 127, and over ground at 102 or
+  higher never ended, so a world stopped as it was made. It counts to 126.
 - How Many Items' damage count (`HmiSubtypesPatch`): its item list counts each
   item's damage values until a name and icon repeat; IC2 1.2.5's upgrade module
   never repeats (its icon is its base plus its damage), and a guest's heap
