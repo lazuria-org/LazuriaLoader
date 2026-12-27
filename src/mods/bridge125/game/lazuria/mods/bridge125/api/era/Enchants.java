@@ -109,10 +109,8 @@ public final class Enchants {
     public static Item__Tier addToolMaterial(String name, int level, int durability, float speed, int damage,
             int enchantability) {
         try {
-            java.lang.reflect.Constructor<Item__Tier> make = Item__Tier.class.getDeclaredConstructor(String.class,
-                    int.class, int.class, int.class, float.class, int.class);
-            Item__Tier tier = (Item__Tier) Vanilla.newEnum(make, name, Item__Tier.values().length, level, durability,
-                    speed, damage);
+            Item__Tier tier = (Item__Tier) Vanilla.newConstant(Item__Tier.class, name, Item__Tier.values().length,
+                    new Class<?>[] {int.class, int.class, float.class, int.class}, level, durability, speed, damage);
             ADDED.put(tier, enchantability);
             return tier;
         } catch (NoSuchMethodException error) {

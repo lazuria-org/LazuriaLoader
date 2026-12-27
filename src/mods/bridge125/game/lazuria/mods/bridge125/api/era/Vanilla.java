@@ -67,10 +67,30 @@ public final class Vanilla {
      */
     public static Object enumConstant(Class<?> type, String name, int ordinal) {
         try {
-            java.lang.reflect.Constructor<?> make = type.getDeclaredConstructor(String.class, int.class);
-            return newEnum(make, name, ordinal);
+            return newConstant(type, name, ordinal, new Class<?>[0]);
         } catch (NoSuchMethodException error) {
             throw new IllegalStateException("1.2.5 bridge: the constant " + name + " of " + type, error);
+        }
+    }
+
+    /**
+     * An enum constant with fields of its own. The game's constructor takes the name, the number and the fields; a
+     * jar-mod's copy made from decompiled source (Paxels for Aether's tool tiers) takes the name and the number twice.
+     */
+    static Object newConstant(Class<?> type, String name, int ordinal, Class<?>[] types, Object... fields)
+            throws NoSuchMethodException {
+        java.util.List<Class<?>> takes = new java.util.ArrayList<>(java.util.Arrays.asList(types));
+        java.util.List<Object> gives = new java.util.ArrayList<>(java.util.Arrays.asList(fields));
+        for (int times = 1; ; times++) {
+            takes.addAll(0, java.util.Arrays.asList(String.class, int.class));
+            gives.addAll(0, java.util.Arrays.asList(name, ordinal));
+            try {
+                return newEnum(type.getDeclaredConstructor(takes.toArray(new Class<?>[0])), gives.toArray());
+            } catch (NoSuchMethodException other) {
+                if (times == 2) {
+                    throw other;
+                }
+            }
         }
     }
 
