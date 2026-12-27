@@ -2,6 +2,9 @@ package lazuria.mods.bridge125;
 
 import java.util.HashMap;
 import java.util.Map;
+import lazuria.mods.bridge125.jar125.Game125;
+import lazuria.mods.bridge125.sites.PrivateReach;
+import lazuria.mods.bridge125.translate.ModTranslation;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;

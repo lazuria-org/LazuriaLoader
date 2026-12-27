@@ -1,5 +1,6 @@
 package lazuria.mods.stationapi.compat;
 
+import lazuria.mods.stationapi.compat.blocks.ClassicDepth;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;

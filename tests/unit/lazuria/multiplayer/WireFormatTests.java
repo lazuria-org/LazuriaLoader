@@ -19,7 +19,7 @@ import java.util.function.IntFunction;
 import java.util.regex.Matcher;
 import lazuria.core.net.SideFrame;
 import lazuria.launch.LoginFeatures;
-import lazuria.mods.stationapi.compat.GuestStates;
+import lazuria.mods.stationapi.compat.guests.GuestStates;
 import lazuria.multiplayer.rules.FieldValues;
 import lazuria.tests.Formats;
 

@@ -2,6 +2,11 @@ package lazuria.mods.stationapi.compat;
 
 import java.util.ArrayList;
 import java.util.List;
+import lazuria.mods.stationapi.compat.blocks.StationBlocks;
+import lazuria.mods.stationapi.compat.guests.GuestChunks;
+import lazuria.mods.stationapi.compat.guests.GuestWorlds;
+import lazuria.mods.stationapi.compat.guests.StationSync;
+import lazuria.mods.stationapi.compat.worlds.ClassicAnimals;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;

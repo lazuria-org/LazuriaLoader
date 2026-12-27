@@ -207,65 +207,65 @@ files = [
     "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/NameRemapper.java",
     "src/mods/stationapi/launch/lazuria/mods/stationapi/bridge/TinyFile.java",
     "src/mods/stationapi/java/lazuria/mods/stationapi/StationApiAdapter.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/AchievementPages.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/Alignment.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ChunkReads.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ChunkWrites.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassShape.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicAir.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicBlockItems.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicDepth.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicCells.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicEntries.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicSmelting.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicSprites.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicTextures.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/AtlasRenderers.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CoveredButtons.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CreativeInventory.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/MissingSounds.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/DimensionChoice.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/DimensionOwners.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SheetSites.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SheetQuad.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SheetPlaces.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/OwnSheets.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/OwnImages.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ForgeMining.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ForgeTessellator.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/FurnaceCounts.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GameCalls.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestChunks.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestStates.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicAnimals.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestWorlds.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/IntLocals.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/screens/AchievementPages.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/shape/Alignment.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ChunkReads.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ChunkWrites.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/shape/ClassShape.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ClassicAir.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ClassicBlockItems.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ClassicDepth.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/ClassicCells.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ClassicEntries.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/ClassicSmelting.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/ClassicSprites.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/ClassicTextures.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/AtlasRenderers.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/screens/CoveredButtons.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/screens/CreativeInventory.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/MissingSounds.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/worlds/DimensionChoice.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/worlds/DimensionOwners.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/SheetSites.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/SheetQuad.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/SheetPlaces.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/OwnSheets.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/OwnImages.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ForgeMining.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/shape/ForgeTessellator.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/FurnaceCounts.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/shape/GameCalls.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestChunks.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestStates.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/worlds/ClassicAnimals.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestWorlds.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/shape/IntLocals.java",
     "src/mods/stationapi/java/lazuria/mods/stationapi/compat/JarModCompat.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/LaunchFindings.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/LocalLayout.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/Members.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderEarly.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderTiming.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeConflicts.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeGrids.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeList.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeOwners.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipePlan.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeReaders.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeSites.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeView.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ResourceNames.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SmeltingExamples.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SmeltingPlan.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SmeltingTable.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StartEnd.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StaticAccessors.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationBlocks.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationIds.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationReserved.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationSync.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/Webs.java",
-    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/WidthSites.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/LaunchFindings.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/shape/LocalLayout.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/shape/Members.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/ModLoaderEarly.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/ModLoaderTiming.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipeConflicts.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipeGrids.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipeList.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipeOwners.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipePlan.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipeReaders.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipeSites.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipeView.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/ResourceNames.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/SmeltingExamples.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/SmeltingPlan.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/SmeltingTable.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/StartEnd.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/shape/StaticAccessors.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/StationBlocks.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/StationIds.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/StationReserved.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/StationSync.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/shape/Webs.java",
+    "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/WidthSites.java",
 ]
 
 [owner.modloader]
@@ -308,9 +308,9 @@ files = [
     "src/mods/bridge125/game/lazuria/mods/bridge125/api/ModLoader.java",
     "src/mods/bridge125/game/lazuria/mods/bridge125/api/ModOrder.java",
     "src/mods/bridge125/java/lazuria/mods/bridge125/OwnFolders.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/VanillaAi.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/PrivateReach.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Bundled125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/jar125/VanillaAi.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/PrivateReach.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/jar125/Bundled125.java",
     "src/mods/bridge125/game/lazuria/mods/bridge125/api/ModProps.java",
     "src/mods/bridge125/game/lazuria/mods/bridge125/api/ModTextureStatic.java",
     "src/mods/bridge125/game/lazuria/mods/bridge125/api/Mods.java",
@@ -445,66 +445,66 @@ files = [
     "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/oredict/ShapedOreRecipe.java",
     "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/oredict/ShapelessOreRecipe.java",
     "src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/packets/ForgePacket.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Api125.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/BlockEntitySites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/BlockModels.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/BlockSearches.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/BonemealSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Api125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/BlockEntitySites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/BlockModels.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/BlockSearches.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/BonemealSites.java",
     "src/mods/bridge125/java/lazuria/mods/bridge125/Bridge125Adapter.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/CallSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/CartMembers.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/CartMethods.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/CartSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/CatchGuards.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Climates125.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Content125.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Ctors.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/DamageOverrides.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/EnchantSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/EntitySites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Era125Members.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Era125Names.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/ExplosionSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/FireSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/FixedItemAsks.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Fml.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/ForgeHookNames.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/ForgeSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/FurnaceSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Game125.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/GameCall.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/GamePatches.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/HandlerSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/ItemModelSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/ItemProbeSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/LightSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/MenuSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/MobAiMembers.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/MobArmor.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/MobSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/ModTranslation.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/MountMembers.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/MountSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Namespace125.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Optional125.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/OverrideAdapters.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/PlacementSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/PlatformClasses.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/PlayerSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/RandomTickSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Reach125.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Redirects.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/ReferenceCheck.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/RenderSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/RuntimeMembers.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/SolidSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/StackTags.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/Stops125.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/SubtypeOverrides.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/TextureSites.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/TextureUnits.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/ThaumcraftMembers.java",
-    "src/mods/bridge125/java/lazuria/mods/bridge125/VanillaMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/CallSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/CartMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/CartMethods.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/CartSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/CatchGuards.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/jar125/Climates125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Content125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Ctors.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/DamageOverrides.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/EnchantSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/EntitySites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Era125Members.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Era125Names.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/ExplosionSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/FireSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/FixedItemAsks.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Fml.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/ForgeHookNames.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/ForgeSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/FurnaceSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/jar125/Game125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/GameCall.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/GamePatches.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/HandlerSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/ItemModelSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/ItemProbeSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/LightSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/MenuSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/MobAiMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/MobArmor.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/MobSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/ModTranslation.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/MountMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/MountSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Namespace125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Optional125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/OverrideAdapters.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/PlacementSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/PlatformClasses.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/PlayerSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/RandomTickSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Reach125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Redirects.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/ReferenceCheck.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/RenderSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/RuntimeMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/SolidSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/StackTags.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Stops125.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/SubtypeOverrides.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/TextureSites.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/sites/TextureUnits.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/ThaumcraftMembers.java",
+    "src/mods/bridge125/java/lazuria/mods/bridge125/translate/VanillaMembers.java",
     "tests/unit/lazuria/mods/bridge125/Era125ItemTests.java",
     "tests/unit/lazuria/mods/bridge125/Era125MobAiTests.java",
     "tests/unit/lazuria/mods/bridge125/Era125MountTests.java",
@@ -911,7 +911,7 @@ methods = [
 
 [responsibility.ids.dimension-owner]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/DimensionOwners.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/worlds/DimensionOwners.java"
 methods = [
     "stationDimensions",
     "classicDimensions",
@@ -919,14 +919,14 @@ methods = [
 
 [responsibility.ids.one-block-store]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ChunkReads.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ChunkReads.java"
 patterns = [
     "MangoBlockIds.blockId(",
 ]
 
 [responsibility.textures.owner]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicTextures.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/ClassicTextures.java"
 methods = [
     "atlasSprite",
     "patchManager",
@@ -934,7 +934,7 @@ methods = [
 
 [responsibility.textures.classic-cells]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicCells.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/ClassicCells.java"
 methods = [
     "sheetSources",
     "placedSprites",
@@ -942,7 +942,7 @@ methods = [
 
 [responsibility.textures.classic-sprites]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicSprites.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/ClassicSprites.java"
 methods = [
     "classicIndices",
     "registered",
@@ -950,28 +950,28 @@ methods = [
 
 [responsibility.textures.atlas-renderers]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/AtlasRenderers.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/AtlasRenderers.java"
 patterns = [
     "net/mine_diver/infsprites/",
 ]
 
 [responsibility.textures.own-image]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/OwnImages.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/OwnImages.java"
 methods = [
     "replacesBind",
 ]
 
 [responsibility.textures.own-sheet]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/OwnSheets.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/OwnSheets.java"
 methods = [
     "rebind",
 ]
 
 [responsibility.textures.sheet-places]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SheetQuad.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/textures/SheetQuad.java"
 patterns = [
     "* ROW + column",
 ]
@@ -986,7 +986,7 @@ methods = [
 
 [responsibility.start.end]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StartEnd.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/StartEnd.java"
 methods = [
     "openings",
     "ended",
@@ -994,21 +994,21 @@ methods = [
 
 [responsibility.blocks.generator-arrays]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ChunkWrites.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ChunkWrites.java"
 methods = [
     "made",
 ]
 
 [responsibility.blocks.air-slot]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicAir.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ClassicAir.java"
 methods = [
     "emptiesAir",
 ]
 
 [responsibility.blocks.classic-depth]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicDepth.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ClassicDepth.java"
 methods = [
     "readsChunk",
 ]
@@ -1029,7 +1029,7 @@ methods = [
 
 [responsibility.entities.classic-animals]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicAnimals.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/worlds/ClassicAnimals.java"
 methods = [
     "answers",
     "feeds",
@@ -1037,21 +1037,21 @@ methods = [
 
 [responsibility.packets.host-mods]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestWorlds.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestWorlds.java"
 patterns = [
     "hostMods(Map<?, ?> own",
 ]
 
 [responsibility.blocks.guest-chunks]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestWorlds.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestWorlds.java"
 methods = [
     "modded",
 ]
 
 [responsibility.blocks.states]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestStates.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestStates.java"
 methods = [
     "varied",
 ]
@@ -1147,7 +1147,7 @@ methods = [
 
 [responsibility.classes.achievements-pages]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/AchievementPages.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/screens/AchievementPages.java"
 methods = [
     "joinStationPages",
     "backgroundTile",
@@ -1155,35 +1155,35 @@ methods = [
 
 [responsibility.screens.new-world-buttons]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CoveredButtons.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/screens/CoveredButtons.java"
 methods = [
     "uncover",
 ]
 
 [responsibility.screens.halved-button]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CoveredButtons.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/screens/CoveredButtons.java"
 methods = [
     "whole",
 ]
 
 [responsibility.resources.missing-sounds]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/MissingSounds.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/MissingSounds.java"
 methods = [
     "soundThere",
 ]
 
 [responsibility.screens.creative-inventory]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/CreativeInventory.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/screens/CreativeInventory.java"
 methods = [
     "givesWay",
 ]
 
 [responsibility.ids.station-around-reserved]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationReserved.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/StationReserved.java"
 methods = [
     "nextUnreserved",
 ]
@@ -1204,7 +1204,7 @@ methods = [
 
 [responsibility.ids.era125-search]
 owner = "bridge125"
-file = "src/mods/bridge125/java/lazuria/mods/bridge125/BlockSearches.java"
+file = "src/mods/bridge125/java/lazuria/mods/bridge125/translate/BlockSearches.java"
 methods = [
     "widenSearch",
 ]
@@ -1311,21 +1311,21 @@ methods = [
 
 [responsibility.recipes.plan]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipePlan.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipePlan.java"
 methods = [
     "planChoice",
 ]
 
 [responsibility.recipes.readers]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/RecipeReaders.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipeReaders.java"
 methods = [
     "reorder",
 ]
 
 [responsibility.resolve.launch-findings]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/LaunchFindings.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/LaunchFindings.java"
 methods = [
     "recordFinding",
 ]
@@ -1339,7 +1339,7 @@ methods = [
 
 [responsibility.recipes.classic-smelting]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicSmelting.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/ClassicSmelting.java"
 methods = [
     "smeltingById",
     "recipesById",
@@ -1347,14 +1347,14 @@ methods = [
 
 [responsibility.recipes.smelting]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/SmeltingPlan.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/SmeltingPlan.java"
 methods = [
     "keepSmelting",
 ]
 
 [responsibility.classes.era125-namespace]
 owner = "bridge125"
-file = "src/mods/bridge125/java/lazuria/mods/bridge125/Namespace125.java"
+file = "src/mods/bridge125/java/lazuria/mods/bridge125/translate/Namespace125.java"
 methods = [
     "moves",
 ]
@@ -1375,28 +1375,28 @@ methods = [
 
 [responsibility.ids.classic-current]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicEntries.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ClassicEntries.java"
 methods = [
     "indexed",
 ]
 
 [responsibility.blocks.classic-items]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ClassicBlockItems.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/ClassicBlockItems.java"
 methods = [
     "link",
 ]
 
 [responsibility.start.registries-open]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderEarly.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/ModLoaderEarly.java"
 methods = [
     "openRegistries",
 ]
 
 [responsibility.start.mods-renderer]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderEarly.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/ModLoaderEarly.java"
 methods = [
     "keepRenderer",
     "again",
@@ -1404,7 +1404,7 @@ methods = [
 
 [responsibility.start.text-renderer]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/ModLoaderEarly.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/ModLoaderEarly.java"
 methods = [
     "textRenderer",
 ]
@@ -1432,14 +1432,14 @@ methods = [
 
 [responsibility.ids.renumbered-agreement]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationIds.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/blocks/StationIds.java"
 methods = [
     "renumbered",
 ]
 
 [responsibility.ids.station-classic-stats]
 owner = "stationapi"
-file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/StationSync.java"
+file = "src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/StationSync.java"
 methods = [
     "perProcessStat",
 ]

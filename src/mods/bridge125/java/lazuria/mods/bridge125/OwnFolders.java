@@ -3,6 +3,7 @@ package lazuria.mods.bridge125;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Map;
+import lazuria.mods.bridge125.translate.Api125;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;

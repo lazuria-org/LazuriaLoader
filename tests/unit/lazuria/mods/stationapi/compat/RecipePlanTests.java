@@ -3,6 +3,13 @@ package lazuria.mods.stationapi.compat;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import lazuria.mods.stationapi.compat.recipes.ClassicSmelting;
+import lazuria.mods.stationapi.compat.recipes.RecipeGrids;
+import lazuria.mods.stationapi.compat.recipes.RecipeList;
+import lazuria.mods.stationapi.compat.recipes.RecipePlan;
+import lazuria.mods.stationapi.compat.recipes.RecipeReaders;
+import lazuria.mods.stationapi.compat.recipes.SmeltingPlan;
+import lazuria.mods.stationapi.compat.recipes.SmeltingTable;
 
 /** The recipe plan's choice among the recipes one grid matches (docs/RESOLVER.md, "Recipes"). */
 public final class RecipePlanTests {

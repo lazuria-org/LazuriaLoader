@@ -9,3 +9,9 @@
 | Starts at | `Bridge125Adapter` |
 | Uses | `api`, `core`, `mods/modloader` |
 | Rules | [BRIDGE_125.md](../../../docs/BRIDGE_125.md) |
+
+| `java/` folder | What it does |
+| --- | --- |
+| `translate` | rewrites a 1.2.5 mod's classes for Beta, after checking that all they name exists |
+| `sites` | changes game classes where Forge 1.2.5's own code asked the mods |
+| `jar125` | reads the player's 1.2.5 JAR |

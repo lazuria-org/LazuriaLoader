@@ -7,8 +7,8 @@ kind binary
 frame side-frame
 channel host.packet 209
 doc docs/HOST_CONTRACT.md#block-states
-writer src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestStates.java encode
-reader src/mods/stationapi/java/lazuria/mods/stationapi/compat/GuestStates.java decode
+writer src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestStates.java encode
+reader src/mods/stationapi/java/lazuria/mods/stationapi/compat/guests/GuestStates.java decode
 
 message 8 states host-to-guest
   count i32

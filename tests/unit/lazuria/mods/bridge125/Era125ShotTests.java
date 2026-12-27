@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import lazuria.mods.bridge125.jar125.Game125;
+import lazuria.mods.bridge125.translate.ModTranslation;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;

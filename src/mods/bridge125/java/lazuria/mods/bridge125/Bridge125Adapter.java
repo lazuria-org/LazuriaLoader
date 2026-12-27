@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import lazuria.mods.modloader.ModArchives;
 import lazuria.api.Adapter;
 import lazuria.api.AdapterContext;
 import lazuria.api.Archive;
@@ -17,6 +16,17 @@ import lazuria.api.Environment;
 import lazuria.api.Lifecycle;
 import lazuria.api.Severity;
 import lazuria.api.Side;
+import lazuria.mods.bridge125.jar125.Bundled125;
+import lazuria.mods.bridge125.jar125.Climates125;
+import lazuria.mods.bridge125.jar125.Game125;
+import lazuria.mods.bridge125.jar125.VanillaAi;
+import lazuria.mods.bridge125.sites.GamePatches;
+import lazuria.mods.bridge125.sites.PrivateReach;
+import lazuria.mods.bridge125.translate.Era125Names;
+import lazuria.mods.bridge125.translate.GameCall;
+import lazuria.mods.bridge125.translate.ModTranslation;
+import lazuria.mods.bridge125.translate.Namespace125;
+import lazuria.mods.modloader.ModArchives;
 
 /**
  * Minecraft 1.2.5 ModLoader mods on Beta 1.7.3 ({@code docs/BRIDGE_125.md}). It claims a
@@ -215,7 +225,7 @@ public final class Bridge125Adapter implements Adapter {
     }
 
     /** Entries in 1.2.5 names (after the namespace's moves), with the 1.2.5 archives' classes beside them. */
-    static ModTranslation.Result translate(AdapterContext context, SortedMap<String, byte[]> entries,
+    public static ModTranslation.Result translate(AdapterContext context, SortedMap<String, byte[]> entries,
             List<String> modClasses, SortedMap<String, byte[]> api, java.util.Map<String, byte[]> together,
             Game125 game125) {
         try (InputStream tiny = Bundled125.resource(TINY)) {

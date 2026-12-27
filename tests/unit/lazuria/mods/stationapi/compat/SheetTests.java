@@ -1,5 +1,12 @@
 package lazuria.mods.stationapi.compat;
 
+import lazuria.mods.stationapi.compat.screens.AchievementPages;
+import lazuria.mods.stationapi.compat.textures.AtlasRenderers;
+import lazuria.mods.stationapi.compat.textures.ClassicTextures;
+import lazuria.mods.stationapi.compat.textures.OwnImages;
+import lazuria.mods.stationapi.compat.textures.OwnSheets;
+import lazuria.mods.stationapi.compat.textures.SheetQuad;
+import lazuria.mods.stationapi.compat.textures.SheetSites;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
