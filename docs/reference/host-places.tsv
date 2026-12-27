@@ -482,6 +482,9 @@ menus.stack-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/StackD
 menus.stack-data	pattern	writeStackData(out, window
 menus.update-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuUpdates.java
 menus.update-isolated	pattern	failed to tell its guest what changed
+menus.pending-first	file	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java
+menus.pending-first	method	tellPending
+menus.pending-first	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
 menus.use-echo	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
 menus.use-echo	method	heldSlot
 menus.forge-open	file	src/multiplayer/game/lazuria/multiplayer/game/menus/ForgeMenus.java

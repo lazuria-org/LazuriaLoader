@@ -37,7 +37,7 @@ public final class Payloads {
     }
 
     /** Whether the plan carries 1.2.5 mods, so the channel exists. */
-    static boolean on() {
+    public static boolean on() {
         return ON;
     }
 

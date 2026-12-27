@@ -47,6 +47,7 @@ public final class GuestMenus {
             g.failPacket(ClickRange.error(packet.slot, menu.slots.size()));
             return;
         }
+        tellPending(p);
         long before = g.host.conservation.count();
         boolean crafting = packet.slot >= 0 && packet.slot < menu.slots.size()
                 && menu.getSlot(packet.slot) instanceof CraftingResultSlot;
@@ -62,6 +63,18 @@ public final class GuestMenus {
             refuse(g, packet, window);
         }
         g.host.conservation.moved(g.name + " click " + packet.slot, before, crafting);
+    }
+
+    /**
+     * What the host changed in the guest's menu since its last look goes out before the guest's own act (rule
+     * {@code menus.pending-first}). The act's changes are not echoed, and the look that hides them hid these too: an
+     * item picked up, or a machine's product, in the tick of a click never showed. The official server has the same
+     * gap, so without 1.2.5 mods, whose machines change menus every tick, the packets stay its own.
+     */
+    public static void tellPending(GuestPlayer p) {
+        if (lazuria.multiplayer.game.wire.Payloads.on()) {
+            MenuUpdates.tell(p, p.menu);
+        }
     }
 
     /**

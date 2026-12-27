@@ -163,6 +163,7 @@ public final class GuestActions {
         World world = p.world;
         ItemStack held = p.inventory.getSelectedItem();
         SurvivalInteractionManager manager = manager(g);
+        GuestMenus.tellPending(p);
         g.lastUse = face == 255 ? Use.item(p.inventory.selectedSlot) : Use.block(x, y, z);
         if (face == 255) {
             if (held != null) {
