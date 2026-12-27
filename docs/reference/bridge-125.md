@@ -330,6 +330,7 @@ game without 1.2.5 mods loads none of them.
 | Game class (Feather name) | Patch | What changes |
 | --- | --- | --- |
 | `ItemStack` | `item-stack-tags` (`StackTags`) | a tag field, saved, loaded, copied, split and compared |
+| InfSprites, in a classic pack | a render hook of its own (`SheetHook`) | its item and chunk renderers, which stand in for the game's, bind a 1.2.5 block's or item's own texture file |
 | `BlockRenderer` | `block-models` (`BlockModels`), `forge-texture-files` (`TextureSites`) | mod render types drawn by their mod; a block's own texture file in chunks |
 | `ItemInHandRenderer`, `entity.ItemRenderer`, `RenderChunk` | `forge-texture-files` (`TextureSites`) | the block's or item's own texture file |
 | `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` makes the block entity through `getBlockEntity(metadata)`; a block event reaches the block entity's 1.2.5 `receiveClientEvent` |

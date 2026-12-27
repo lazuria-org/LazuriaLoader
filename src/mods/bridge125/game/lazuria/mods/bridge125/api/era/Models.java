@@ -117,6 +117,19 @@ public final class Models {
         return chests;
     }
 
+    /** Whether a classic pack's InfSprites draws, which binds its own sheet before each face it draws in no world. */
+    public static boolean rebound;
+
+    /** The start of each face of a block: in a slot or a hand, the block's own file again. */
+    public static void face(WorldView world, Block block) {
+        if (rebound && world == null) {
+            String file = Textures.block(block);
+            if (!Textures.TERRAIN.equals(file)) {
+                Textures.bind(file);
+            }
+        }
+    }
+
     /** End of Beta's {@code isItem3d}. */
     public static boolean item3d(boolean item3d, int type) {
         return OWNERS.containsKey(type) ? full3d(type) : item3d || type == CHEST && chests() != null

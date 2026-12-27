@@ -27,6 +27,7 @@ public final class BlockModels implements ClassTransform {
     private final String tesselate;
     private final String item;
     private final String item3d;
+    private final java.util.Set<String> faces = new java.util.HashSet<>();
 
     public BlockModels(Mappings mappings) {
         renderer = mappings.mapClass("intermediary", OWNER);
@@ -36,6 +37,9 @@ public final class BlockModels implements ClassTransform {
         tesselate = key(mappings, "m_99270071", "(L" + U + "C_81592558;III)Z");
         item = key(mappings, "m_96377958", "(L" + U + "C_81592558;IF)V");
         item3d = key(mappings, "m_23090332", "(I)Z");
+        for (String face : new String[] {"m_52572467", "m_53051530", "m_01007294", "m_11750528", "m_46310987", "m_13161429"}) {
+            faces.add(key(mappings, face, "(L" + U + "C_81592558;DDDI)V"));
+        }
     }
 
     private static String key(Mappings mappings, String name, String desc) {
@@ -61,11 +65,32 @@ public final class BlockModels implements ClassTransform {
                     return returns(next, Opcodes.RETURN, false);
                 } else if (key.equals(item3d)) {
                     return returns(next, Opcodes.IRETURN, false);
+                } else if (faces.contains(key)) {
+                    return face(next);
                 }
                 return next;
             }
         }, 0);
         return writer.toByteArray();
+    }
+
+    /** A face first tells {@code Models.face(world, block)}, which binds the block's own file again in a slot. */
+    private MethodVisitor face(MethodVisitor next) {
+        return new MethodVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visitCode() {
+                super.visitCode();
+                super.visitVarInsn(Opcodes.ALOAD, 0);
+                super.visitFieldInsn(Opcodes.GETFIELD, renderer, world, worldView);
+                super.visitVarInsn(Opcodes.ALOAD, 1);
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, HELPERS, "face", "(" + worldView + block + ")V", false);
+            }
+
+            @Override
+            public void visitMaxs(int stack, int locals) {
+                super.visitMaxs(Math.max(stack, 2), locals);
+            }
+        };
     }
 
     /**

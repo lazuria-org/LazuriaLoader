@@ -52,6 +52,7 @@ public final class Callbacks {
      * {@code registerAnimation} adds its animated textures.
      */
     public static void textures() {
+        SheetHook.add();
         Minecraft game = ModLoader.getMinecraftInstance();
         if (game != null) {
             lazuria.mods.bridge125.api.era.Textures.preload();

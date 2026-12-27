@@ -549,8 +549,8 @@ public final class Bridge125Tests {
                 }
             }
         }
-        check(helpers.equals(new java.util.TreeSet<>(Arrays.asList("world", "inventory", "item3d"))),
-                "the block renderer's three returns reach the helper: " + helpers);
+        check(helpers.equals(new java.util.TreeSet<>(Arrays.asList("face", "world", "inventory", "item3d"))),
+                "the block renderer's faces and three returns reach the helper: " + helpers);
     }
 
     public static void testRefusesAForgeHookBetaNeverCalls() throws Exception {
