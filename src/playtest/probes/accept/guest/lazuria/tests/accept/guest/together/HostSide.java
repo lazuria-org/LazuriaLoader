@@ -60,6 +60,9 @@ public final class HostSide implements Runnable {
                 } else if (kind.equals("death")) {
                     plays.add(() -> new DeathPlay(host, mates));
                 }
+                if (kind.equals("far")) {
+                    plays.add(() -> new FarPlay(host, mates));
+                }
                 play = plays.remove().open();
             }
             if (play.tick()) {

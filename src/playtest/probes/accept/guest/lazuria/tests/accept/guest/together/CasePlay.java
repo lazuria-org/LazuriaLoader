@@ -226,8 +226,14 @@ final class CasePlay implements HostSide.Play {
         PackPlay.traced(trace, game::itemName);
         PackPlay.traced(trace + ".guest", game::itemName);
         game.print("TOGETHER played " + caseTick + " ticks; the guest leaves");
-        mate.leave();
-        next(this::leaving);
+        GaugeCheck gauges = new GaugeCheck(host, mate, game, trace + ".gauges", origin, box);
+        next(() -> {
+            if (gauges.tick()) {
+                mate.leave();
+                next(this::leaving);
+            }
+            return false;
+        });
         return false;
     }
 

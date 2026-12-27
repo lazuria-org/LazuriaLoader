@@ -14,7 +14,7 @@ import java.util.List;
  *
  * <pre>
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 [--again] [--hand] CASE...
- * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|death CASE...
+ * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|death|far CASE...
  * </pre>
  *
  * <p>Host and guest are two processes that run in step ({@code guest/together/HostSide}): the case's world side acts in
@@ -157,6 +157,7 @@ public final class Guests125 {
         List<String> out = new ArrayList<>(views.host(trace));
         out.addAll(views.guest("guest", trace, beside(trace, ".guest")));
         out.addAll(views.tags("guest", beside(trace, ".tags")));
+        out.addAll(views.gauges(beside(trace, ".gauges")));
         out.addAll(views.guest("back", beside(trace, ".back"), beside(trace, ".back.guest")));
         out.addAll(views.kept("back", trace, beside(trace, ".back")));
         out.addAll(views.tags("back", beside(trace, ".back.tags")));
@@ -245,6 +246,7 @@ public final class Guests125 {
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary,
                 "-Dlazuria.bridge125.client-jar=" + oracle.home.resolve(oracle.pins.getProperty("minecraft.file")),
+                "-Dlazuria.bridge125.beta-only=off", // 1.2.5's own content and recipes, on both sides
                 "-Dlazuria.ids.extend=on"));
         List<String> hosting = new ArrayList<>(properties);
         hosting.add("-Dlazuria.host.driver=lazuria.tests.accept.guest.together.HostSide");

@@ -84,6 +84,22 @@ final class GuestViews {
         return out;
     }
 
+    /** The bars and gauges of the open screens ({@code guest/together/GaugeCheck}). */
+    List<String> gauges(Path gauges) throws IOException {
+        List<String> out = new ArrayList<>();
+        int ok = 0;
+        for (String line : Files.exists(gauges) ? Files.readAllLines(gauges, StandardCharsets.UTF_8) : List.<String>of()) {
+            if (line.startsWith("FAIL ")) {
+                out.add("screen: " + line.substring(5));
+            } else {
+                ok++;
+            }
+        }
+        System.out.println("guests125: screen: " + (ok + out.size()) + " numbers behind open screens, " + out.size()
+                + " wrong");
+        return out;
+    }
+
     /** What the guest held as it left against what it holds back in the world. */
     List<String> kept(String what, Path before, Path after) throws IOException {
         TraceHistory left = new TraceHistory(before);

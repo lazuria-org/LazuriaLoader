@@ -8,10 +8,12 @@ import java.net.InetAddress;
 import java.net.Socket;
 import java.util.Arrays;
 import java.util.stream.Collectors;
+import lazuria.multiplayer.game.menus.HostScreens;
 import lazuria.tests.accept.guest.scenario.NamedGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.client.entity.mob.player.LocalClientPlayerEntity;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.network.packet.PlayerMovementActionPacket;
 
 /**
@@ -155,8 +157,15 @@ public final class JoinedSide {
                 game.stopMining();
                 return "";
             case "mouse":
+                if (mc.screen != null) {
+                    HostScreens.tell(mc.screen, HostScreens.PRESSED, mc.screen.width / 2 + i(f[1]), mc.screen.height / 2
+                            + i(f[2]), i(f[3]));
+                }
                 return String.valueOf(game.mouse(i(f[1]), i(f[2]), i(f[3])));
             case "type":
+                if (mc.screen != null) {
+                    HostScreens.tell(mc.screen, HostScreens.KEY, i(f[2]), i(f[1]), 0);
+                }
                 return String.valueOf(game.typeKey(i(f[1]), (char) i(f[2])));
             case "key":
                 game.key(i(f[1]), f[2].equals("true"));
@@ -172,6 +181,7 @@ public final class JoinedSide {
                 game.closeScreen();
                 return "";
             case "button":
+                told(i(f[1]));
                 return String.valueOf(game.button(i(f[1])));
             case "interact":
                 return String.valueOf(game.interact(d(f[1]), d(f[2]), d(f[3])));
@@ -190,6 +200,15 @@ public final class JoinedSide {
                 return game.screen() == null ? "" : game.screen();
             case "tags":
                 return Tags.of(p);
+            case "gauges":
+                return Gauges.of(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3]))).entrySet().stream()
+                        .map(gauge -> gauge.getKey() + "=" + gauge.getValue()).collect(Collectors.joining(" "));
+            case "entities": // each entity but this player, by class and block
+                return ((java.util.List<?>) mc.world.entities).stream().map(e -> (net.minecraft.entity.Entity) e)
+                        .filter(e -> e != p).map(e -> (e instanceof net.minecraft.entity.mob.player.PlayerEntity
+                                ? "player:" + ((net.minecraft.entity.mob.player.PlayerEntity) e).name
+                                : e.getClass().getName()) + "@" + (int) Math.floor(e.x) + "," + (int) Math.floor(e.z))
+                        .collect(Collectors.joining(" "));
             case "slots":
                 return game.menu().stream().map(HostedGame::text).collect(Collectors.joining(" "));
             case "inventory":
@@ -207,6 +226,17 @@ public final class JoinedSide {
                 return "";
             default:
                 throw new IllegalArgumentException(String.join(" ", f));
+        }
+    }
+
+    /** The host hears of a button as of the mouse's click on it: the driver presses it without the mouse. */
+    private void told(int id) {
+        for (Object o : mc.screen == null ? java.util.Collections.emptyList() : mc.screen.buttons) {
+            ButtonWidget button = (ButtonWidget) o;
+            if (button.id == id) {
+                HostScreens.tell(mc.screen, HostScreens.PRESSED, button.x + 2, button.y + 2, 0);
+                return;
+            }
         }
     }
 

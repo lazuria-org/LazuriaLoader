@@ -40,9 +40,11 @@ final class GuestCompare {
     /**
      * An item in a BuildCraft pipe the guest's copy lost at the pipe's middle: the copy built anew from the host's data
      * does not know its neighbour yet, and shows the item again with the next data, within {@link #LAG} ticks. Counted
-     * and printed, not a difference: the pipe on the host carries it on.
+     * and printed, not a difference: the pipe on the host carries it on. A Logistics pipe's buffer likewise: the copy
+     * puts an item there by itself for some ticks.
      */
     private static final Pattern TRAVELLING = Pattern.compile("^T \\S+ travelingEntities\\b");
+    private static final Pattern BUFFER = Pattern.compile("^T \\S+ buffercontents\\b");
     final Map<String, String> firsts = new TreeMap<>();
     final Map<String, Integer> samples = new TreeMap<>();
     int compared;
@@ -73,7 +75,7 @@ final class GuestCompare {
                     late++;
                     continue;
                 }
-                if (TRAVELLING.matcher(key).find() && (seen == null || seen.equals("[]"))) {
+                if (TRAVELLING.matcher(key).find() && (seen == null || seen.equals("[]")) || BUFFER.matcher(key).find()) {
                     lost.add(tick + " " + key.split(" ")[1]);
                     continue;
                 }

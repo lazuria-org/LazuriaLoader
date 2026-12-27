@@ -10,10 +10,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The plays of two guests that single player has no original of ({@code guests125 --play=machines|death CASE...}):
+ * The plays of two guests that single player has no original of ({@code guests125 --play=machines|death|far CASE...}):
  * the blocks, or the items, the named cases use, with the mods and the original's configuration of the first.
  * {@code machines}: two guests at each block that holds items ({@code guest/together/MachinesPlay}). {@code death}: a
- * guest dies with the items and picks them up ({@code guest/together/DeathPlay}). A play fails when a line of it says
+ * guest dies with the items and picks them up ({@code guest/together/DeathPlay}). {@code far}: a guest is
+ * placed far off and comes back, beside one that stayed ({@code guest/together/FarPlay}). A play fails when a line of it says
  * {@code PLAY FAIL}, or it does not come to its end.
  */
 final class GuestPlays {
