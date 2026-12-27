@@ -1,6 +1,7 @@
 package lazuria.mods.bridge125.api.era;
 
 import java.lang.reflect.Method;
+import lazuria.mods.bridge125.api.era.drops.Fortune;
 import lazuria.mods.bridge125.api.forge.IConnectRedstone;
 import lazuria.mods.bridge125.api.forge.ISpecialResistance;
 import net.minecraft.block.Block;
@@ -258,8 +259,8 @@ public final class Blocks {
     }
 
     /**
-     * 1.2.5's {@code dropBlockAsItem(world, x, y, z, metadata, fortune)}: Beta's drop. Beta has no
-     * fortune enchantment, so a fortune other than 0 stops the game rather than drop as if it were 0.
+     * 1.2.5's {@code dropBlockAsItem(world, x, y, z, metadata, fortune)}: Beta's drop, or with a fortune the
+     * stacks 1.2.5's rules give ({@link Fortune}).
      */
     public static void dropItems(Block block, World world, int x, int y, int z, int metadata, int fortune) {
         dropItems(block, world, x, y, z, metadata, 1.0F, fortune);
@@ -272,30 +273,23 @@ public final class Blocks {
     /** 1.2.5's {@code dropBlockAsItemWithChance(..., chance, fortune)}: Beta's, as above. */
     public static void dropItems(Block block, World world, int x, int y, int z, int metadata, float chance,
             int fortune) {
-        noFortune(block, fortune);
-        block.dropItems(world, x, y, z, metadata, chance);
-    }
-
-    private static void noFortune(Block block, int fortune) {
-        if (fortune != 0) {
-            throw new IllegalStateException("1.2.5 bridge: " + block + " drops with fortune " + fortune
-                    + ", which Beta 1.7.3 does not have");
+        if (fortune > 0 && Drops.rolls(block)) {
+            Drops.dropAll(block, world, x, y, z, metadata, chance, fortune);
+        } else {
+            block.dropItems(world, x, y, z, metadata, chance);
         }
     }
 
     /**
      * 1.2.5's {@code idDropped(metadata, random, fortune)}: Beta's {@code getDropItem(metadata, random)},
-     * which a 1.2.5 block's own override answers ({@code OverrideAdapters}); a fortune other than 0 stops
-     * the game, as above.
+     * which a 1.2.5 block's own override answers ({@code OverrideAdapters}); a fortune counts as 1.2.5 counts it.
      */
     public static int dropId(Block block, int metadata, java.util.Random random, int fortune) {
-        noFortune(block, fortune);
-        return block.getDropItem(metadata, random);
+        return Fortune.item(block, metadata, random, fortune);
     }
 
     /** A {@code super} call: 1.2.5's default, the block's own id. */
     public static int dropIdSuper(Block block, int metadata, java.util.Random random, int fortune) {
-        noFortune(block, fortune);
         return block.id;
     }
 

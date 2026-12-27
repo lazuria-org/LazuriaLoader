@@ -4,6 +4,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Random;
 import lazuria.mods.bridge125.api.ModLoader;
+import lazuria.mods.bridge125.api.era.drops.Fortune;
 import net.minecraft.block.Block;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -13,7 +14,8 @@ import net.minecraft.world.World;
  * Forge 1.2.5's block drops on Beta: the stacks a block drops ({@code getBlockDropped}), how many
  * ({@code quantityDropped(metadata, fortune, random)}) and the removal by a player
  * ({@code removeBlockByPlayer}). A mod block's override is called; else Forge's default runs on
- * Beta's own members. Beta has no fortune, so the game asks with a fortune of 0.
+ * Beta's own members. Beta has no fortune, so the game asks with a fortune of 0; a mod may ask with
+ * one ({@link Fortune}).
  */
 public final class Drops {
     private static final Overrides DROPPED = new Overrides("getBlockDropped", World.class, int.class, int.class,
@@ -45,6 +47,7 @@ public final class Drops {
                 stacks.add(new ItemStack(id, 1, block.getDropItemMetadata(metadata)));
             }
         }
+        Fortune.seeds(block, world, metadata, fortune, stacks);
         return stacks;
     }
 
@@ -52,11 +55,11 @@ public final class Drops {
     public static int quantity(Block block, int metadata, int fortune, Random random) {
         Method own = QUANTITY.of(block);
         return own != null ? (Integer) Overrides.call(own, block, metadata, fortune, random)
-                : block.getBaseDropCount(random);
+                : Fortune.count(block, metadata, fortune, random);
     }
 
     public static int quantitySuper(Block block, int metadata, int fortune, Random random) {
-        return block.getBaseDropCount(random);
+        return Fortune.count(block, metadata, fortune, random);
     }
 
     /**
@@ -65,14 +68,23 @@ public final class Drops {
      * on the world that owns the blocks (a multiplayer client's world drops nothing).
      */
     public static void dropAll(Block block, World world, int x, int y, int z, int metadata, float chance) {
+        dropAll(block, world, x, y, z, metadata, chance, 0);
+    }
+
+    static void dropAll(Block block, World world, int x, int y, int z, int metadata, float chance, int fortune) {
         if (world.isMultiplayer) {
             return;
         }
-        for (ItemStack stack : dropped(block, world, x, y, z, metadata, 0)) {
+        for (ItemStack stack : dropped(block, world, x, y, z, metadata, fortune)) {
             if (world.random.nextFloat() <= chance) {
                 block.dropItem(world, x, y, z, stack);
             }
         }
+    }
+
+    /** Whether the block answers for a fortune: a 1.2.5 mod's that gives its stacks, or Beta's that 1.2.5's rules name. */
+    static boolean rolls(Block block) {
+        return DROPPED.of(block) != null || QUANTITY.of(block) != null || Fortune.BLOCKS.contains(block.getClass());
     }
 
     /**
