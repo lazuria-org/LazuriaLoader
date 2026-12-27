@@ -667,6 +667,46 @@ public final class HostTests {
         check(walk.equals(java.util.Arrays.asList("hiddenItems", "stack 5", "like", "iterator")), "the walk: " + walk);
     }
 
+    /** Rule {@code chunks.edge-ticks}: the random tick's block is asked of EdgeTicks, the game's call or the bridge's. */
+    public static void testAModBlocksRandomTickAsksForTheChunksAroundIt() {
+        for (boolean bridge : new boolean[] {false, true}) {
+            org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+            w.visit(org.objectweb.asm.Opcodes.V1_5, 1, "t/World", null, "java/lang/Object", null);
+            for (String method : new String[] {"tickChunks", "scheduled"}) {
+                org.objectweb.asm.MethodVisitor m = w.visitMethod(1, method, "()V", null, null);
+                m.visitInsn(org.objectweb.asm.Opcodes.ACONST_NULL);
+                m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+                m.visitInsn(org.objectweb.asm.Opcodes.ICONST_1);
+                m.visitInsn(org.objectweb.asm.Opcodes.ICONST_2);
+                m.visitInsn(org.objectweb.asm.Opcodes.ICONST_3);
+                m.visitInsn(org.objectweb.asm.Opcodes.ACONST_NULL);
+                String desc = "Lt/World;IIILjava/util/Random;)V";
+                if (bridge) {
+                    m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC, "t/Bridge", "tick", "(Lt/Block;" + desc, false);
+                } else {
+                    m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "t/Block", "tick", "(" + desc, false);
+                }
+                m.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+                m.visitMaxs(6, 1);
+            }
+            w.visitEnd();
+            org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+            new org.objectweb.asm.ClassReader(new RandomTickEdge("t/World", "tickChunks", "t/Block", "tick")
+                    .transform("t/World", w.toByteArray())).accept(node, 0);
+            for (org.objectweb.asm.tree.MethodNode m : node.methods) {
+                java.util.List<String> calls = new java.util.ArrayList<>();
+                for (org.objectweb.asm.tree.AbstractInsnNode i : m.instructions) {
+                    if (i instanceof org.objectweb.asm.tree.MethodInsnNode) {
+                        calls.add(((org.objectweb.asm.tree.MethodInsnNode) i).owner);
+                    }
+                }
+                String call = bridge ? "t/Bridge" : "t/Block";
+                check(calls.equals(m.name.equals("tickChunks") ? java.util.Arrays.asList(RandomTickEdge.EDGE_TICKS, call)
+                        : java.util.Collections.singletonList(call)), m.name + " calls " + calls);
+            }
+        }
+    }
+
     public static void testAModsNetworkWorldTestIsFoundInTheClassAsItLoads() throws Exception {
         org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
         w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "buildcraft/api/APIProxy", null,

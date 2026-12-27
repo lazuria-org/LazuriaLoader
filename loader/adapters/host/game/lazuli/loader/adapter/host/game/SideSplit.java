@@ -105,6 +105,11 @@ final class SideSplit {
         return marked;
     }
 
+    /** Whether a mod, not the game, made the block. */
+    static boolean modBlock(net.minecraft.block.Block block) {
+        return !game(block.getClass().getName().replace('.', '/'));
+    }
+
     private static boolean game(String runtimeName) {
         try {
             return context != null && context.gameClassBytes(runtimeName) != null;

@@ -78,10 +78,9 @@ public final class HostAdapter implements Adapter {
             context.events().on("client.tesselator-begin", 0, e -> probe.begin((Boolean) e.arg(1)));
             context.events().on("client.tesselator-end", 0, e -> probe.end());
         }
-        if (!WorldDraw.drawsWorld(mode)) {
-            context.events().on("client.world-render", 0, e -> e.result(Boolean.TRUE));
-        }
+        WorldDraw.register(context, mode);
         if (mode.equals("dedicated")) {
+            RandomTickEdge.register(context); // a mod block's random tick waits for the chunks around it
             context.events().on("client.world-prepare", 0, e -> e.result(hooks(context).prepareWorld(e.arg(0))));
             context.events().on("world.light-updates", 0, e -> e.result(hooks(context).lightsBetweenTicks()));
             context.events().on("world.chunk-get", 0,

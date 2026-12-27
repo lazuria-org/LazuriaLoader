@@ -594,6 +594,8 @@ files = [
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/WireStacks.java",
     "loader/adapters/host/game/lazuli/loader/adapter/host/game/WorldChanges.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/CallSplit.java",
+    "loader/adapters/host/game/lazuli/loader/adapter/host/game/EdgeTicks.java",
+    "loader/adapters/host/src/lazuli/loader/adapter/host/RandomTickEdge.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ChatCommandScan.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ChunkPacing.java",
     "loader/adapters/host/src/lazuli/loader/adapter/host/ClickRange.java",
@@ -1996,6 +1998,13 @@ owner = "mod-patch"
 file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/HiddenStacks.java"
 methods = [
     "like",
+]
+
+[responsibility.chunks.edge-ticks]
+owner = "host"
+file = "loader/adapters/host/game/lazuli/loader/adapter/host/game/EdgeTicks.java"
+patterns = [
+    "SideSplit.modBlock(",
 ]
 
 [responsibility.dedicated.stop]
