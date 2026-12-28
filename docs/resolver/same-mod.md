@@ -201,6 +201,12 @@ ecosystems, keep the choices that do so starting:
   (`HiddenStacks`): walking the whole hidden list held a three-pack guest's
   first screen until its host dropped it.
 
+**A mod's block that cannot be drawn** (`DrawFaultsPatch`, on every client): one
+whose drawing throws is left out of its chunk's picture and named in the log
+once. It ended the game while the chunk was drawn, and again at each start near
+it: one of IC2's Advanced Machines without its block entity, which a command had
+set, kept everybody away from its place.
+
 **A guest runs its host's copies.** A guest has no world of its own to settle
 with and never needs its own `[mods.prefer]`. A client that joins hosts
 (`[host] join = true`) and has a mod no choice settles asks its host before

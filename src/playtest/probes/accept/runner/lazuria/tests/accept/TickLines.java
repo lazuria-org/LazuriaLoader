@@ -2,27 +2,37 @@ package lazuria.tests.accept;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * What a host's log tells of mods' block entities and entities that threw in their tick (rule
- * {@code faults.tick-isolated}). The host goes on without them, which is for its players' sake: to a play each is a failure.
+ * What a log tells of mods' machines that threw in their tick on a host (rule {@code faults.tick-isolated}) and of mods'
+ * blocks that threw as a client drew them ({@code DrawFaultsPatch}). The game goes on without them, which is for its
+ * players' sake: to a play each is a failure.
  */
 final class TickLines {
-    /** The host's own words, {@code TickFaults.MARK}: this program runs without its classes. */
-    static final String MARK = " failed in its tick, left out for 5 s at a time: ";
-    private int read;
+    /** The loader's own words ({@code TickFaults.MARK}, {@code DrawFaultsPatch.MARK}): this program runs without its classes. */
+    private static final List<String> MARKS = List.of(" failed in its tick, left out for 5 s at a time: ",
+            " could not be drawn, left out of its chunk's picture: ");
+    private final Map<Peer, Integer> read = new HashMap<>();
 
-    /** Each such line of the host's log since the last look, with its stack. */
-    List<String> next(Peer host) throws IOException {
-        String[] lines = host.logText().split("\n");
+    static boolean tells(String line) {
+        return MARKS.stream().anyMatch(line::contains);
+    }
+
+    /** Each such line of the logs since the last look, with its stack. */
+    List<String> next(Peer... peers) throws IOException {
         List<String> out = new ArrayList<>();
-        for (int i = Math.min(read, lines.length); i < lines.length; i++) {
-            if (lines[i].contains(MARK)) {
-                out.add("fault: " + withStack(lines, i));
+        for (Peer peer : peers) {
+            String[] lines = peer.logText().split("\n");
+            for (int i = Math.min(read.getOrDefault(peer, 0), lines.length); i < lines.length; i++) {
+                if (tells(lines[i])) {
+                    out.add("fault: " + peer.name + ": " + withStack(lines, i));
+                }
             }
+            read.put(peer, lines.length);
         }
-        read = lines.length;
         return out;
     }
 

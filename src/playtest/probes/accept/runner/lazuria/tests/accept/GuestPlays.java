@@ -51,15 +51,24 @@ final class GuestPlays {
                 System.out.println("  FAIL " + line);
                 failed++;
             }
-            if (line.contains(TickLines.MARK)) {
-                System.out.println("  FAIL " + line);
-                failed++;
-            }
             if (line.startsWith("PLAY ")) {
                 System.out.println("  " + line.substring(5));
                 failed += line.startsWith("PLAY FAIL") ? 1 : 0;
                 ok += line.startsWith("PLAY ok") ? 1 : 0;
             }
+        }
+        List<Peer> all = new ArrayList<>(List.of(host));
+        guests.forEach(name -> all.add(new Peer(name, dir.resolve(name))));
+        for (Peer peer : all) {
+            List<String> faults = new TickLines().next(peer);
+            if (kind.equals("drawn")) { // a block no client can draw stands there: each says so, and goes on
+                boolean told = peer == host ? faults.isEmpty() : faults.size() == 1;
+                System.out.println((told ? "  ok " : "  FAIL ") + peer.name + " tells of " + faults);
+                failed += told ? 0 : 1;
+                continue;
+            }
+            failed += faults.size();
+            faults.forEach(fault -> System.out.println("  FAIL " + fault));
         }
         boolean over = host.logText().contains("TOGETHER done");
         System.out.println("guests125: " + kind + (over && failed == 0 && ok > 0 ? " HOLDS" : " FAILS") + ": " + ok
@@ -106,7 +115,7 @@ final class GuestPlays {
             for (int i = 0; i < lines.length; i++) {
                 if (lines[i].startsWith("PLAY ")) {
                     found.add(lines[i].substring(5));
-                } else if (lines[i].contains(TickLines.MARK)) {
+                } else if (TickLines.tells(lines[i])) {
                     found.add("FAIL " + TickLines.withStack(lines, i));
                 } else if (i + 1 < lines.length && lines[i + 1].startsWith("\tat ") && !lines[i].startsWith("\tat ")) {
                     threw.merge(lines[i].replaceAll("[0-9]+", "#") + " " + lines[i + 1].trim(), 1, Integer::sum);
