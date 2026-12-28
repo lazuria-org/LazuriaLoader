@@ -38,6 +38,7 @@ final class ThaumPlay extends Script {
                 join(mate, mate == a ? 0.5 : 2.5, -1.5);
                 learns(mate, "and once it left and came back: " + mate.name);
             }
+            dead(b);
             return;
         }
         tables();
@@ -178,7 +179,11 @@ final class ThaumPlay extends Script {
             stand(b, AWAY + 0.5, -1.5);
             give(b, b.player().inventory.selectedSlot, 2745, 0, 1);
         });
-        rest(100); // its client gets the land there
+        until(1200, () -> { // it stands in the air until its client has the land there
+            stand(b, AWAY + 0.5, -1.5);
+            return b.act("loaded " + AWAY + " " + (Y - 1) + " 0").equals("true");
+        }, () -> fail("the far guest's client never got the land there"));
+        rest(20);
         then(() -> b.act("aim " + (AWAY + 0.5) + " " + (Y + 0.2) + " 1.5"));
         rest(3);
         then(() -> {
@@ -473,6 +478,24 @@ final class ThaumPlay extends Script {
         join(b, 2.5, -1.5);
         rest(40);
         then(() -> knows(b, "one that left and came back knows it still"));
+    }
+
+    /** One that died, left dead and came back is told nothing until it lives again, and then all. */
+    private void dead(Mate mate) {
+        then(() -> mate.player().takeDamage(null, 100));
+        rest(40);
+        then(mate::leave);
+        rest(20);
+        then(() -> mate.ask("join"));
+        until(1200, mate::arrived, () -> fail(mate.name + " did not come back dead"));
+        rest(40);
+        then(() -> {
+            told(mate.player().health <= 0, "a guest that died comes back dead: health " + mate.player().health);
+            mate.act("respawn");
+        });
+        rest(5);
+        learns(mate, "and once it lives again: " + mate.name);
+        then(() -> mate.player().health = 20);
     }
 
     /**
