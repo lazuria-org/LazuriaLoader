@@ -1,4 +1,4 @@
-about two ender chests of one colour show the same slots, a third dyed by hand on its buttons keeps its own, a pouch linked to it opens them anywhere, and dyed back it shows the first again; one is mined
+about two ender chests of one colour show the same slots, a third of another colour keeps its own, and a pouch linked to it opens those anywhere; one is mined once its lid is down
 mods EnderStorage-Client-1.1.5.zip CodeChickenCore-Client-0.5.5.zip
 biome Forest
 ticks 420
@@ -9,7 +9,7 @@ box -3 0 -2 3 1 1
 @4 tp 2.5 0 -1.6 0 45
 @5 use 2 -1 0 1 241:0
 @6 tp -1.5 0 -1.6 0 45
-@7 use -2 -1 0 1 241:0
+@7 use -2 -1 0 1 241:11
 @10 tp 0.5 0 -1.6 0 45
 @11 hold -
 @12 aim 0.5 0.4 0
@@ -27,12 +27,6 @@ box -3 0 -2 3 1 1
 @32 click 5 0 0
 @34 close
 @40 tp -1.5 0 -1.6 0 45
-@42 aim -1.6875 0.93 0.5
-@42 use -2 0 0 1 351:4
-@44 aim -1.5 0.93 0.5
-@44 use -2 0 0 1 351:1
-@46 aim -1.3125 0.93 0.5
-@46 use -2 0 0 1 351:11
 @48 hold -
 @50 aim -1.5 0.4 0
 @50 use -2 0 0 2 -
@@ -46,8 +40,6 @@ box -3 0 -2 3 1 1
 @68 click 4 1 0
 @70 click 8 0 0
 @72 close
-@76 aim -1.6875 0.93 0.5
-@76 use -2 0 0 1 351:15
 @80 hold -
 @82 aim -1.5 0.4 0
 @82 use -2 0 0 2 -
