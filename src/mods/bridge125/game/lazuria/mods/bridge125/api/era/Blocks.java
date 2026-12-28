@@ -246,6 +246,12 @@ public final class Blocks {
         return block.material.isSolidBlocking() && block.isCube();
     }
 
+    /** 1.2.5's {@code BlockDoor.func_48213_h}: whether the door stands open. Beta keeps it in both of a door's halves. */
+    public static boolean doorOpen(net.minecraft.block.DoorBlock door, net.minecraft.world.WorldView view, int x, int y,
+            int z) {
+        return (view.getBlockMetadata(x, y, z) & 4) != 0;
+    }
+
     /** 1.2.5's {@code IBlockAccess.isAirBlock}: no block there, as Beta's {@code World.isAir} answers. */
     public static boolean isAir(net.minecraft.world.WorldView view, int x, int y, int z) {
         Method own = VIEW_AIR.of(view); // a mod's own view of the world (RedPower's moving frames)

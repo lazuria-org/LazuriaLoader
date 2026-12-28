@@ -54,6 +54,8 @@ final class VanillaMembers {
         redirects.put("ali.a(II)Labn;", "Worlds.biome");
         redirects.put("abn.l()I", "Worlds.foliageColor");
         redirects.put("pb.a(ILjava/util/Random;I)I", "Blocks.dropId");
+        // whether a door stands open, which a zombie's AI asks before it beats on one (api/era/Blocks)
+        redirects.put("acb.h(Lali;III)Z", "Blocks.doorOpen");
         // Forge's dimension save folder (api/era/Worlds)
         redirects.put("alb.getSaveFolder()Ljava/lang/String;", "Worlds.saveFolder");
         // material setters 1.2.5 builds its materials with, private on Beta (api/era/Materials)
