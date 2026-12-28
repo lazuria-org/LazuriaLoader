@@ -321,8 +321,16 @@ final class Roamer {
     /** Whether the menu shows a store that lies in no block: an Ender Chest's, or the bag of Equivalent Exchange's. */
     private static boolean apart(InventoryMenu menu) {
         String name = menu.getClass().getName();
-        return name.contains("EnderStorage") || name.contains("ContainerAlchChest") && !(lazuria.hooks.b173.Access
-                .slot_inventory(menu.slots.get(0)) instanceof net.minecraft.block.entity.BlockEntity);
+        if (!name.contains("ContainerAlchChest")) {
+            return name.contains("EnderStorage");
+        }
+        try {
+            Object store = Class.forName("lazuria.hooks.b173.Access", true, Thread.currentThread().getContextClassLoader())
+                    .getMethod("slot_inventory", Object.class).invoke(null, menu.slots.get(0));
+            return !(store instanceof net.minecraft.block.entity.BlockEntity);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     /** Every item of the loaded world, or of the open menu alone when its store is {@link #apart}, which that misses. */
