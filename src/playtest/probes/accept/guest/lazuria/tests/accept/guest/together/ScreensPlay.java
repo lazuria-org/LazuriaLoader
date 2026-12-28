@@ -38,9 +38,14 @@ final class ScreensPlay extends Script {
         then(() -> System.out.println("PLAY note " + seen.size() + " screens: " + seen));
     }
 
+    private boolean many;
+
     private void machine(int id, int meta) {
         a.act("close");
         b.act("close");
+        if (many) { // the rest of the machine before it
+            floor();
+        }
         world.setBlock(0, Y, 0, 0, 0);
         stand(a, 0.5, -1.5);
         stand(b, 0.5, 2.5);
@@ -51,6 +56,11 @@ final class ScreensPlay extends Script {
         a.act("use 0 " + (Y - 1) + " 0 1");
         if (world.block(0, Y, 0) != id) {
             world.setBlock(0, Y, 0, id, meta);
+        }
+        many = structure(id, meta);
+        if (many) {
+            stand(b, 0.5, 4.5); // the machine stands where it stood
+            rest(40);
         }
         rest(5);
         then(() -> use(a));

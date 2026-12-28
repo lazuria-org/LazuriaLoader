@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import lazuria.multiplayer.game.server.Host;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
@@ -146,6 +147,29 @@ abstract class Script implements HostSide.Play {
             }
         }
         return out;
+    }
+
+    /**
+     * The rest of a machine that many of its blocks form (Railcraft's coke oven, blast furnace, water tank and rock
+     * crusher), about the one at the start of the floor; true when the block is one of those.
+     */
+    final boolean structure(int id, int meta) {
+        BlockEntity entity = host.world.getBlockEntity(0, Y, 0);
+        String type = entity == null ? "" : entity.getClass().getSimpleName();
+        int high = type.equals("TileCokeOven") || type.equals("TileWaterTank") ? 3 : type.equals("TileBlastFurnace") ? 4
+                : type.equals("TileRockCrusher") ? 2 : 0;
+        int deep = high == 2 ? 2 : 3;
+        for (int x = -1; high > 0 && x <= 1; x++) {
+            for (int y = 0; y < high; y++) {
+                for (int z = 0; z < deep; z++) {
+                    boolean core = deep == 3 && x == 0 && z == 1 && y > 0 && y < high - 1;
+                    if (!core && (x != 0 || y != 0 || z != 0)) {
+                        world.setBlock(x, Y + y, z, id, meta);
+                    }
+                }
+            }
+        }
+        return high > 0;
     }
 
     /** A number and damage no player can hold, which stop the game as they are placed, in single player too. */

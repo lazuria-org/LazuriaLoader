@@ -53,6 +53,10 @@ final class MachinesPlay extends Script {
             if (world.block(0, Y, 0) != id) {
                 world.setBlock(0, Y, 0, id, meta);
             }
+            if (structure(id, meta)) {
+                stand(b, 0.5, 4.5); // the machine stands where it stood
+                rest(40);
+            }
         });
         rest(5);
         then(() -> {
