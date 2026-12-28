@@ -1,0 +1,25 @@
+about Thaumcraft: a crucible of melted diamonds feeds, through conduits, a valve the player opens and shuts, a tank, a filter, a three way valve and a purifier: the vis and taint of each over time
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1100
+sample 50
+pad 10
+box -1 0 -1 9 1 1
+@2 tp 0.5 0 -4.5 0 30
+
+@0 set 0 0 0 242 0
+@0 set 1 0 0 243 0
+@0 set 2 0 0 243 5
+@0 set 3 0 0 243 0
+@0 set 4 0 0 243 3
+@0 set 5 0 0 243 8
+@0 set 6 0 0 243 1
+@0 set 7 0 0 243 0
+@4 use 8 -1 0 1 243:6
+@20 drop 0.5 1.2 0.5 264*4
+@200 use 2 0 0 2 -
+@400 use 5 0 0 2 -
+@600 use 5 0 0 2 -
+@800 use 2 0 0 2 -
+@900 use 2 0 0 2 -
+@920 set 2 0 1 76 5

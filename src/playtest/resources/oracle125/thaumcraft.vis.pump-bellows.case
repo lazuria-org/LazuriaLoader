@@ -1,0 +1,18 @@
+about Thaumcraft: a conduit pump lifts vis from a tank below into a tank above, with bellows beside it, and stops under redstone power
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 800
+sample 50
+pad 10
+box -1 0 -1 6 1 1
+@2 tp 0.5 0 -4.5 0 30
+
+@0 set 0 0 0 242 0
+@0 set 1 0 0 243 0
+@0 set 2 0 0 242 10
+@0 set 3 0 0 243 0
+@4 use 4 -1 0 1 243:9
+@4 use 4 -1 1 1 243:2
+@6 set 5 0 0 243 3
+@20 drop 0.5 1.2 0.5 264*4
+@600 set 4 0 -1 76 5
