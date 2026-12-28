@@ -10,7 +10,7 @@ box -1 0 -1 2 1 1
 tolerate ^E Item#[0-9]+ # where a block's drop falls the world's random says
 @0 set 0 0 0 1 0
 @0 set 1 0 0 3 0
-@2 tp 0.5 0 -2.5 0 20
+@2 tp 0.5 -1.6 -2.5 0 20
 @3 give 20 35*5
 @4 useitem 13260
 @10 useitem 13263
