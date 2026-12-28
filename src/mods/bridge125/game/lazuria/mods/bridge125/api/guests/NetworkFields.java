@@ -7,7 +7,9 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import lazuria.mods.bridge125.api.ModLoader;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.world.World;
@@ -34,7 +36,9 @@ public final class NetworkFields {
         out.writeInt(entity.x);
         out.writeInt(entity.y);
         out.writeInt(entity.z);
-        for (Object name : (List<?>) named.invoke(entity)) {
+        Set<Object> names = new LinkedHashSet<>((List<?>) named.invoke(entity));
+        names.add("active"); // the mass fabricator leaves out that it works, and sends it by name as it changes
+        for (Object name : names) {
             Field field = field(entity, (String) name);
             Object value = field == null ? null : field.get(entity);
             if (value instanceof Boolean || value instanceof Number || value instanceof String) {
