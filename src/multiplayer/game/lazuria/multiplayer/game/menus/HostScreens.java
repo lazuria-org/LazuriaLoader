@@ -183,7 +183,7 @@ public final class HostScreens {
     public static boolean closing(Screen screen) {
         Minecraft mc = GuestSync.minecraft;
         if (mc == null || mc.player != null || !ofMod(screen)) {
-            return input(screen, CLOSED, 0, 0, 0, screen::removed);
+            return input(screen, CLOSED, 0, 0, 0, () -> removed(screen, mc.player));
         }
         try {
             screen.removed();
@@ -192,6 +192,16 @@ public final class HostScreens {
                     + error);
         }
         return true;
+    }
+
+    /** The guest's half of {@code menus.close-isolated}: its game goes on with its own inventory's menu. */
+    private static void removed(Screen screen, PlayerEntity player) {
+        try {
+            screen.removed();
+        } catch (RuntimeException | LinkageError error) {
+            player.menu = player.playerMenu;
+            System.out.println("[guest] the closing code of " + screen.getClass().getName() + " failed: " + error);
+        }
     }
 
     /** Guest: a mod's message is about to go to the host. */

@@ -37,7 +37,8 @@ final class GuestPlays {
         int failed = 0;
         int ok = 0;
         for (String line : host.logText().split("\n")) {
-            if (line.contains("] the screen ") && line.contains(" failed on the host ")) {
+            // a screen whose item went away may fail as it closes, which must not reach the guest
+            if (!kind.equals("death") && line.contains("] the screen ") && line.contains(" failed on the host ")) {
                 System.out.println("  FAIL " + line);
                 failed++;
             }

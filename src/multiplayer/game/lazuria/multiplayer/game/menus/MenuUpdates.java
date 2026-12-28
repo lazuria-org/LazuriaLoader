@@ -5,13 +5,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import lazuria.api.Severity;
 import lazuria.multiplayer.game.guest.GuestPlayer;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.item.ItemStack;
 
 /**
- * The look of a guest's menu for what changed in it, which single player never takes at a mod's machine (rule
- * {@code menus.update-isolated}). A 1.2.5 mod's own part of it may never have run: ThaumCraft's arcane furnace,
- * crystallizer, duplicator and infusers go through their slots there as if they were the players looking on, and
- * the error put every guest that opened one out of the world. Such a part fails alone, logged once: the game's own
- * part before it has told the guest of the slots, and the machine's numbers reach it with its block entity.
+ * What of a guest's menu may fail alone: its closing (rule {@code menus.close-isolated}), and the look of it for what
+ * changed in it, which single player never takes at a mod's machine (rule {@code menus.update-isolated}). A 1.2.5
+ * mod's own part of that look may never have run: ThaumCraft's arcane furnace, crystallizer, duplicator and infusers go
+ * through their slots there as if they were the players looking on, and the error put every guest that opened one out
+ * of the world. Such a part fails alone, logged once: the game's own part before it has told the guest of the slots, and
+ * the machine's numbers reach it with its block entity.
  */
 public final class MenuUpdates {
     private static final Set<String> FAILED = ConcurrentHashMap.newKeySet();
@@ -31,6 +33,30 @@ public final class MenuUpdates {
                 player.guest.host.settings.diagnostics.log(Severity.WARNING, "the menu " + type
                         + " failed to tell its guest what changed; its slots still show: " + error);
             }
+        }
+    }
+
+    /**
+     * Closes the guest's menu, whatever its mod's closing code does. Forestry's letter asks for the letter in the
+     * inventory: a guest that died with one open was put out of the world by the error, and as it left the menu closed
+     * once more, which stopped the host. What the cursor holds falls to the ground, as when the menu closes well.
+     */
+    public static void close(GuestPlayer player) {
+        InventoryMenu menu = player.menu;
+        try {
+            menu.close(player);
+        } catch (RuntimeException | LinkageError error) {
+            ItemStack cursor = player.inventory.getCursorItem();
+            player.inventory.setCursorItem(null);
+            if (cursor != null) {
+                player.dropItem(cursor);
+            }
+            if (FAILED.add(menu.getClass().getName() + " closing")) {
+                player.guest.host.settings.diagnostics.log(Severity.WARNING, "the menu " + menu.getClass().getName()
+                        + " failed as it closed; it is closed all the same: " + error);
+            }
+        } finally {
+            player.menu = player.playerMenu;
         }
     }
 }

@@ -12,12 +12,14 @@ import net.minecraft.nbt.NbtCompound;
 /**
  * A guest that holds the items of {@code accept.items} ({@code id:damage*count,...}), some with data of their own, dies,
  * comes back to life and picks them up: each stack with its data, none lost and none twice, on the host and on the
- * guest's client.
+ * guest's client. Then each item whose use opens a screen goes away with its screen open, as when its owner dies: the
+ * guest closes it and is still in the world.
  */
 final class DeathPlay extends Script {
     private final Mate a;
     private final String[] items = System.getProperty("accept.items").split(",");
     private Map<String, Long> held;
+    private int opened;
     /** What fell as the guest died: some of it rolls off the floor, and is not lost for that. */
     private final List<ItemEntity> fell = new java.util.ArrayList<>();
 
@@ -34,6 +36,30 @@ final class DeathPlay extends Script {
             int first = from;
             then(() -> death(first));
         }
+        for (String item : new java.util.LinkedHashSet<>(java.util.Arrays.asList(items))) {
+            then(() -> goneWhileOpen(item.split("[:*]")));
+        }
+        then(() -> System.out.println("PLAY note " + opened + " items opened a screen and went away under it"));
+    }
+
+    private void goneWhileOpen(String[] f) {
+        int[] stack = {PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]), 1};
+        new HostedGame(host, a).hold(stack);
+        a.act("useitem");
+        if (a.player().menu == a.player().playerMenu && a.player().guest.screen == null) {
+            return;
+        }
+        opened++;
+        java.util.Arrays.fill(a.player().inventory.items, null);
+        rest(2);
+        then(() -> a.act("close"));
+        rest(2);
+        then(() -> {
+            if (a.gone() || a.player().menu != a.player().playerMenu) {
+                fail("the screen of " + HostedGame.text(stack) + " does not close once it is gone");
+            }
+            a.act("hold -");
+        });
     }
 
     private void death(int from) {
