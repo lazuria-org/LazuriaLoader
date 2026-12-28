@@ -81,7 +81,7 @@ public final class HostScreens {
                 closed(g);
             }
             g.screenActs.closing(input.number, input.screenClass);
-        } else if (open && run(g, screen, () -> {
+        } else if (open && !MenuBlock.machineGone(g.player) && run(g, screen, () -> {
             if (screen.width != input.width || screen.height != input.height) {
                 screen.init(g.host.mc, input.width, input.height);
             }

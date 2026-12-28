@@ -31,6 +31,9 @@ public final class GuestMenus {
 
     public static void click(Guest g, InventoryMenuClickSlotPacket packet) {
         GuestPlayer p = g.player;
+        if (MenuBlock.machineGone(p)) {
+            return; // the menu closes as the player ticks; no click may take from it before
+        }
         InventoryMenu menu = p.menu;
         int window = packet.menuId; // replies name the window as the guest knows it
         if (!pending(g, window, menu) && window != menu.networkId || g.refused.containsKey(menu)) {
@@ -247,6 +250,7 @@ public final class GuestMenus {
         opened.networkId = p.nextWindowId();
         p.menu = opened;
         p.guest.menuBlock = p.guest.lastUse[0] == Use.BLOCK ? p.guest.lastUse : null;
+        p.guest.menuMachine = MenuBlock.of(p);
         p.guest.send(SyncPacket.menu(opened.networkId, opened.getClass().getName(), p.guest.lastUse,
                 ForgeMenus.forgeMenuOf(p)));
         p.listen(opened);

@@ -269,6 +269,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         lazuria.multiplayer.game.menus.HostScreens.closed(guest); // its screen's closing code first, as single player's
         MenuUpdates.close(this);
         guest.menuBlock = null;
+        guest.menuMachine = null;
     }
 
     @Override

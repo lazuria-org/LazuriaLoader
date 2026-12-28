@@ -81,6 +81,8 @@ public final class Guest {
     public final lazuria.multiplayer.rules.ScreenActs screenActs = new lazuria.multiplayer.rules.ScreenActs();
     /** The block of the open menu, when a block opened it: its block entity is synced every tick. */
     public int[] menuBlock;
+    /** That block's machine, for a mod's menu (rule menus.block-gone). */
+    public lazuria.multiplayer.game.menus.MenuBlock menuMachine;
     /** The last place the host put this guest at, until its client confirms it. */
     final Placement placement = new Placement();
     /** The host tick at which a packet last went to this guest (the keep-alive's silence). */

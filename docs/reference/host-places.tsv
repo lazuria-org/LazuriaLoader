@@ -489,6 +489,11 @@ menus.update-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/M
 menus.update-isolated	pattern	failed to tell its guest what changed
 menus.close-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuUpdates.java
 menus.close-isolated	pattern	failed as it closed
+menus.block-gone	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuBlock.java
+menus.block-gone	method	machineGone
+menus.block-gone	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java
+menus.block-gone	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java
+menus.block-gone	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
 menus.pending-first	file	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java
 menus.pending-first	method	tellPending
 menus.pending-first	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java

@@ -17,7 +17,8 @@ public final class GuestBody {
 
     /** The official player's own tick, after the world's: a window it can no longer use closes by its id. */
     static void closeInvalidMenu(GuestPlayer p) {
-        if (p.menu != p.playerMenu && !p.menu.isValid(p)) {
+        if (p.menu != p.playerMenu && (lazuria.multiplayer.game.menus.MenuBlock.machineGone(p)
+                || !p.menu.isValid(p))) {
             int window = p.menu.networkId;
             p.closeMenu();
             p.guest.send(new net.minecraft.network.packet.CloseInventoryMenuPacket(window));
