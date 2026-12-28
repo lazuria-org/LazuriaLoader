@@ -932,6 +932,38 @@ public final class HostTests {
         check(!stood.moved(10.5, 101, 0.5), "told once");
     }
 
+    /**
+     * Thaumcraft's portal places a guest by the setter that adds the eye offset itself: lowered as well, the guest came
+     * out 1.62 under the floor and fell to its death. Each of the game's setters of a place and a look that adds the
+     * offset takes the feet, and is not lowered; each that does not takes the eyes, and is.
+     */
+    public static void testASetterThatAddsTheEyeOffsetTakesTheFeet() throws Exception {
+        org.objectweb.asm.tree.ClassNode entity = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(lazuria.core.archive.Jars.read(java.nio.file.Paths.get(lazuria.tests.RunTests.inputs[3]))
+                .get("sn.class")).accept(entity, 0);
+        int seen = 0;
+        for (org.objectweb.asm.tree.MethodNode method : entity.methods) {
+            if (!method.desc.equals("(DDDFF)V")) {
+                continue;
+            }
+            boolean adds = false;
+            boolean sets = false;
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {
+                if (insn instanceof org.objectweb.asm.tree.FieldInsnNode) {
+                    String field = ((org.objectweb.asm.tree.FieldInsnNode) insn).name;
+                    adds |= !sets && field.equals("bf");
+                    sets |= insn.getOpcode() == org.objectweb.asm.Opcodes.PUTFIELD && field.equals("aN");
+                }
+            }
+            if (sets) {
+                seen++;
+                check(ModPlayerY.takesEyes(method.name + method.desc) != adds, method.name + (adds ? " takes the feet"
+                        : " takes the eyes"));
+            }
+        }
+        check(seen == 2, "both setters of a place and a look were read: " + seen);
+    }
+
     /** A player as the game measures it, for the test below: at its feet, but for a mod's question. */
     public static class Measured implements lazuria.multiplayer.modcode.ModPlayerSight.Body {
         public double y = 64.0;

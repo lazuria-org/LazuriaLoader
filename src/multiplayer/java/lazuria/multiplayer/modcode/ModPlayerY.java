@@ -37,6 +37,18 @@ public final class ModPlayerY {
 
     private static final String SELF = "lazuria/multiplayer/modcode/ModPlayerY";
 
+    /**
+     * The game's setters of a place that take the y as the field keeps it, by their official names. The third of its
+     * kind ({@code setLocationAndAngles}) takes the feet and adds the eye offset itself: a guest's is none on the host, so
+     * the y it is given is the guest's already. Lowered too, it put a guest under the floor of where a mod sent it.
+     */
+    static final String[][] SETTERS = {{"e", "(DDD)V"}, {"b", "(DDDFF)V"}};
+
+    /** Whether a setter of the game, by its official name and descriptor, is told of the eyes. */
+    public static boolean takesEyes(String setter) {
+        return java.util.Arrays.stream(SETTERS).anyMatch(known -> (known[0] + known[1]).equals(setter));
+    }
+
     private ModPlayerY() {
     }
 
@@ -77,9 +89,9 @@ public final class ModPlayerY {
         String eyes = names.mapMethod("official", "sn", "w", "()F");
         String ride = names.mapMethod("official", "sn", "I", "()D");
         java.util.Set<String> setters = new java.util.HashSet<>();
-        setters.add(names.mapMethod("official", "sn", "e", "(DDD)V") + "(DDD)V");
-        setters.add(names.mapMethod("official", "sn", "b", "(DDDFF)V") + "(DDDFF)V");
-        setters.add(names.mapMethod("official", "sn", "c", "(DDDFF)V") + "(DDDFF)V");
+        for (String[] setter : SETTERS) {
+            setters.add(names.mapMethod("official", "sn", setter[0], setter[1]) + setter[1]);
+        }
         // a mod reads the y of a living entity or a player as often as an entity's: the member names choose
         NetworkWorldTest.register(context, "mod-player-eye-y", (name, bytes) -> rewrite(bytes, field, offset, eyes,
                 ride, setters), entity, field, offset, eyes, ride);
