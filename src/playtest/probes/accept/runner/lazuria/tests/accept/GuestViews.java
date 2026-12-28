@@ -36,8 +36,8 @@ final class GuestViews {
         int[] shifted = nearest(host, truth, near, trace, (key, tick) -> new int[] {tick - shift, tick + shift});
         TraceCompare compare = new TraceCompare(original.resolve("a.txt"), original.resolve("b.txt"), near, caseFile, pack);
         System.out.println("guests125: host against the original at " + truth.size() + " samples: " + shifted[0]
-                + " facts, " + shifted[1] + " of them within " + shift + " ticks and not at the tick, "
-                + compare.random.size() + " left to the original's own chance");
+                + " facts, " + shifted[1] + " of them within " + shift + " ticks and not at the tick"
+                + compare.chance());
         return named("host", compare, "the original", "the host");
     }
 

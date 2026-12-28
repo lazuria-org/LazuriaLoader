@@ -28,6 +28,8 @@ final class TraceCompare {
     private final Map<Integer, Map<String, String>> bridge;
     private final List<Pattern> tolerated = new ArrayList<>();
     final Set<String> random = new TreeSet<>();
+    /** Every fact of the original's two runs, the random ones too. */
+    private final Set<String> facts = new TreeSet<>();
     /** In a pack: the bridge's facts that only other mods of the pack write (see {@link #extra}). */
     final Set<String> extras = new TreeSet<>();
     final List<String> differences = new ArrayList<>();
@@ -56,6 +58,7 @@ final class TraceCompare {
             Map<String, String> a = this.oracle.getOrDefault(tick, Map.of());
             Map<String, String> b = this.again.getOrDefault(tick, Map.of());
             for (String key : union(a.keySet(), b.keySet())) {
+                facts.add(key);
                 if (!String.valueOf(a.get(key)).equals(String.valueOf(b.get(key)))) {
                     random.add(key);
                 }
@@ -90,6 +93,17 @@ final class TraceCompare {
                 }
             }
         }
+    }
+
+    /**
+     * How much of the case the original leaves to chance, for the verdict's line, or nothing. What an entity does is told
+     * apart: a drop flies another way each time, but blocks, machines and stacks that differ from run to run may be the
+     * whole of the case (a click between two frames, after which a request pipe ordered in one of the two runs).
+     */
+    String chance() {
+        long things = random.stream().filter(key -> !key.startsWith("E ")).count();
+        return random.isEmpty() ? "" : " (" + random.size() + " of " + facts.size() + " facts random in the original, "
+                + things + " of them blocks, machines or stacks)";
     }
 
     /**

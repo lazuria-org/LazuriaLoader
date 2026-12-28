@@ -120,8 +120,7 @@ public final class Oracle125 {
             verdict = second.matches() ? "FLAKY" : verdict;
         }
         ledger.record(oracleKey, bridgeKey, verdict, compare);
-        System.out.println("oracle125: " + pack.name(name) + " " + verdict + (compare.random.isEmpty() ? ""
-                : " (" + compare.random.size() + " facts random in the original)"));
+        System.out.println("oracle125: " + pack.name(name) + " " + verdict + compare.chance());
         compare.differences.forEach(d -> System.out.println("  " + d));
         if (!compare.extras.isEmpty()) {
             System.out.println("  the pack's own data, not compared: " + String.join(", ", compare.extras));

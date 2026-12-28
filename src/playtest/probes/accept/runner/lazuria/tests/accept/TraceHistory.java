@@ -42,6 +42,7 @@ final class TraceHistory {
                 seen.put(key, at);
             }
         }
+        gone(seen, tick, tick); // the last tick's too: a stack used up there was told as lost
         last = tick;
     }
 
