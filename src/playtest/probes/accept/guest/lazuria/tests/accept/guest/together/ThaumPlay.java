@@ -80,8 +80,8 @@ final class ThaumPlay extends Script {
             then(() -> {
                 int at = (int) Math.floor(a.player().x);
                 String seen = b.act("entities");
-                told(at == -from && seen.contains("player:" + a.name + "@" + -from + ","), "a guest that walks into the portal at "
-                        + from + " stands at " + at + " after three seconds, and the other sees it: " + seen);
+                told(at == -from && a.player().health > 0 && seen.contains("player:" + a.name + "@" + -from + ","), "a guest that walks into the portal at "
+                        + from + " stands at " + at + " after three seconds, its health " + a.player().health + ", and the other sees it: " + seen);
             });
         }
         then(() -> told(a.act("screen").isEmpty() && !a.gone() && !b.gone(), "both guests are still in the world"));
@@ -170,8 +170,8 @@ final class ThaumPlay extends Script {
                 int projects = ((List<?>) api.getField("researchProjects").get(null)).size();
                 java.util.Set<Integer> souls = new java.util.TreeSet<>();
                 for (int i = 0; i < projects; i++) {
-                    ItemStack result = (ItemStack) api.getMethod("getProjectResult", int.class).invoke(null, i);
-                    if (result != null && result.id == SOULS) {
+                    Object[] teaches = (Object[]) ((List<?>) ((List<?>) api.getField("researchProjects").get(null)).get(i)).get(3);
+                    if (teaches[0] instanceof ItemStack && ((ItemStack) teaches[0]).id == SOULS) {
                         souls.add(i);
                     }
                 }
