@@ -105,10 +105,17 @@ final class ThaumPlay extends Script {
             }
             for (int x : new int[] {-4, 4}) {
                 nether[0].setBlock(x, Y, 1, 1);
-                nether[0].setBlockWithMetadata(x, Y, 0, 244, 0);
-                net.minecraft.nbt.NbtCompound seal = new net.minecraft.nbt.NbtCompound();
-                host.world.getBlockEntity(x, Y, 0).writeNbt(seal);
-                nether[0].getBlockEntity(x, Y, 0).readNbt(seal);
+                nether[0].setBlockWithMetadata(x, Y, 0, 244, host.world.getBlockMetadata(x, Y, 0));
+                net.minecraft.block.entity.BlockEntity seal = host.world.getBlockEntity(x, Y, 0);
+                net.minecraft.nbt.NbtCompound runes = new net.minecraft.nbt.NbtCompound();
+                seal.writeNbt(runes);
+                try { // the same seal, built as the game reads one from its save
+                    net.minecraft.block.entity.BlockEntity twin = seal.getClass().getConstructor().newInstance();
+                    twin.readNbt(runes);
+                    nether[0].setBlockEntity(x, Y, 0, twin);
+                } catch (ReflectiveOperationException error) {
+                    throw new IllegalStateException(error);
+                }
             }
         });
         rest(60);
