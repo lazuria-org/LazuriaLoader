@@ -1,0 +1,26 @@
+about Railcraft's crowbar on its tracks: it turns the one-way, control and boarding tracks around, and opens the launcher's and the priming track's screens, whose buttons set their force and fuse: the tracks and what they keep
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 200
+sample 5
+pad 10
+player
+box -1 0 -1 11 1 1
+@2 tp 4.5 0 -2.5 0 30
+@3 give 20 35*5
+@4 use 0 -1 0 1 4093:2
+@5 use 2 -1 0 1 4093:3
+@6 use 4 -1 0 1 4093:0
+@7 use 6 -1 0 1 4093:4
+@8 use 8 -1 0 1 4093:5
+@20 use 0 0 0 1 7278
+@24 use 2 0 0 1
+@28 use 4 0 0 1
+@34 use 6 0 0 1
+@40 button 1
+@44 close
+@50 use 8 0 0 1
+@56 button 1
+@60 close
+@80 use 0 0 0 1

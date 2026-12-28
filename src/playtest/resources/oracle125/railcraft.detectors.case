@@ -1,0 +1,46 @@
+about Railcraft's cart detectors, each beside a rail of its own with a cart on it: any, storage, powered, explosive, tank, advanced, train; the dust behind each tells whether it saw its cart: the detectors, the dust and the carts
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 160
+sample 10
+pad 20
+player
+box -1 0 -1 16 1 2
+@0 set 0 0 0 66 1
+@0 set 0 0 2 55 0
+@1 set 0 0 1 4095 1
+@0 set 2 0 0 66 1
+@0 set 2 0 2 55 0
+@1 set 2 0 1 4095 0
+@0 set 4 0 0 66 1
+@0 set 4 0 2 55 0
+@1 set 4 0 1 4095 4
+@0 set 6 0 0 66 1
+@0 set 6 0 2 55 0
+@1 set 6 0 1 4095 6
+@0 set 8 0 0 66 1
+@0 set 8 0 2 55 0
+@1 set 8 0 1 4095 8
+@0 set 10 0 0 66 1
+@0 set 10 0 2 55 0
+@1 set 10 0 1 4095 9
+@0 set 12 0 0 66 1
+@0 set 12 0 2 55 0
+@1 set 12 0 1 4095 12
+@2 tp 6.5 0 -2 0 30
+@3 give 20 35*5
+@6 use 0 0 0 1 328
+@12 use 2 0 0 1 342
+@18 use 4 0 0 1 343
+@24 use 6 0 0 1 7265
+@30 use 8 0 0 1 7264
+@36 use 10 0 0 1 328
+@42 use 12 0 0 1 328
+@70 use 10 0 1 1 -
+@90 close
+@98 use 8 0 1 1 -
+@104 cursor 326
+@106 click 0 0
+@108 cursor -
+@120 close

@@ -1,0 +1,34 @@
+about a Railcraft switch track with a lever beside it: a cart pushed along goes straight on, and once the player throws the lever the next one takes the branch: the switch, the lever and the carts
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 500
+sample 5
+pad 12
+player
+box -1 0 -4 11 1 4
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 2 0 0 66 1
+@0 set 3 0 0 66 1
+@0 set 4 0 0 66 1
+@0 set 6 0 0 66 1
+@0 set 7 0 0 66 1
+@0 set 8 0 0 66 1
+@0 set 9 0 0 66 1
+@0 set 10 0 0 66 1
+@0 set 5 0 1 66 0
+@0 set 5 0 2 66 0
+@0 set 5 0 3 66 0
+@2 tp 5.5 0 -2.5 0 30
+@3 give 20 35*5
+@4 use 5 -1 0 1 4093:7
+@6 use 5 -1 -1 1 4092:4
+@20 tp 1.5 0 -2.5 0 30
+@22 use 1 0 0 1 328
+@30 push 1.5 0 0.5 0.3 0 0
+@120 tp 5.5 0 -3 0 30
+@124 use 5 0 -1 1 -
+@140 tp 1.5 0 -2.5 0 30
+@142 use 1 0 0 1 328
+@150 push 1.5 0 0.5 0.3 0 0

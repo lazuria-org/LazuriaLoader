@@ -1,0 +1,43 @@
+about Railcraft's water tank: 26 of its blocks around an air core form it, the player pours in a bucket of water by hand, opens its screen and takes a bucket out: the tank, its menu and the bucket
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 400
+sample 20
+pad 8
+player
+tolerate ^T [-0-9,]+ .*(quantity|Amount|amount)$ # it gathers a little water when its own tick count, started at an unseeded random number, comes round
+box -2 0 -2 2 3 2
+@0 set -1 0 -1 4094 14
+@0 set 0 0 -1 4094 14
+@0 set 1 0 -1 4094 14
+@0 set -1 0 0 4094 14
+@0 set 0 0 0 4094 14
+@0 set 1 0 0 4094 14
+@0 set -1 0 1 4094 14
+@0 set 0 0 1 4094 14
+@0 set 1 0 1 4094 14
+@0 set -1 1 -1 4094 14
+@0 set 0 1 -1 4094 14
+@0 set 1 1 -1 4094 14
+@0 set -1 1 0 4094 14
+@0 set 1 1 0 4094 14
+@0 set -1 1 1 4094 14
+@0 set 0 1 1 4094 14
+@0 set 1 1 1 4094 14
+@0 set -1 2 -1 4094 14
+@0 set 0 2 -1 4094 14
+@0 set 1 2 -1 4094 14
+@0 set -1 2 0 4094 14
+@0 set 0 2 0 4094 14
+@0 set 1 2 0 4094 14
+@0 set -1 2 1 4094 14
+@0 set 0 2 1 4094 14
+@0 set 1 2 1 4094 14
+@2 tp 0.5 0 -3 0 10
+@3 give 20 35*5
+@20 use 0 1 -1 2 326
+@40 use 0 1 -1 2 -
+@80 close
+@100 use 0 1 -1 2 325
+@120 use 0 1 -1 2 325

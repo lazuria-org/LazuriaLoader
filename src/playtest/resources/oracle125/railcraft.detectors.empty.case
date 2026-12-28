@@ -1,0 +1,20 @@
+about Railcraft's empty and storage detectors, each beside a rail with a chest cart: the first tells of its cart until the player lays a stack in it: the detectors, the dust and the cart
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 120
+sample 5
+pad 8
+player
+box -1 0 -1 3 1 2
+@0 set 1 0 0 66 1
+@0 set 1 0 2 55 0
+@1 set 1 0 1 4095 2
+@2 tp 1.5 0 -2 0 30
+@3 give 20 35*5
+@6 use 1 0 0 1 342
+@40 interact 1.5 0.3 0.5 -
+@44 cursor 4*8
+@46 click 0 0
+@48 cursor -
+@60 close

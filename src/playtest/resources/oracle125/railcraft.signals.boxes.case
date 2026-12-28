@@ -1,0 +1,26 @@
+about Railcraft's signal controller box and receiver box, paired with the tuner: a lever beside the controller changes its aspect, and the receiver gives redstone for it; both screens are opened: the boxes and the dust
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 400
+sample 5
+pad 10
+player
+tolerate ^T [-0-9,]+ [A-Za-z]*[XYZ]$ # a box keeps the place of its pair in the world's own numbers
+box -1 0 -1 9 1 1
+@2 tp 3.5 0 -2.5 0 30
+@3 give 20 35*5
+@4 use 1 -1 0 1 4092:9
+@6 use 6 -1 0 1 4092:8
+@8 use 7 -1 0 1 331
+@10 use 0 -1 0 1 69
+@20 use 1 0 0 1 7281
+@30 use 6 0 0 1
+@60 use 0 0 0 1 -
+@120 use 1 0 0 2 -
+@126 button 0
+@130 close
+@140 use 6 0 0 2 -
+@146 button 0
+@150 close
+@200 use 0 0 0 1 -
