@@ -107,6 +107,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("beams")) {
                     plays.add(() -> new BeamsPlay(host, mates));
                 }
+                if (kind.equals("elsewhere")) {
+                    plays.add(() -> new ElsewherePlay(host, mates));
+                }
                 if (kind.equals("worlds")) {
                     plays.add(() -> new WorldsPlay(host, mates));
                 }

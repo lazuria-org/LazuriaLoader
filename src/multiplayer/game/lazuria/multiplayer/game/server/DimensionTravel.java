@@ -1,6 +1,7 @@
 package lazuria.multiplayer.game.server;
 
 import lazuria.multiplayer.game.guest.GuestPlayer;
+import lazuria.multiplayer.game.world.ChunkResidency;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -36,6 +37,7 @@ public final class DimensionTravel {
         }
         if (target != p.world) {
             leave(host, p, p.world);
+            ChunkResidency.tripBegins();
         }
         host.mc.world = target;
         p.world = target;

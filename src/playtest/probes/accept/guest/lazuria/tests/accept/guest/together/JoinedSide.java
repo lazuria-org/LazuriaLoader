@@ -145,6 +145,9 @@ public final class JoinedSide {
                 return Beams.of(mc.world);
             case "draw-beams":
                 return Beams.draw(mc.world);
+            case "dimension":
+                return String.valueOf(p.dimension == mc.world.dimension.id ? p.dimension : "itself " + p.dimension + ", its world "
+                        + mc.world.dimension.id);
             case "where": // the client's own place, and the screen before it
                 return p.x + "," + p.y + "," + p.z + " health " + p.health + " screen " + (mc.screen == null ? "none"
                         : mc.screen.getClass().getName());

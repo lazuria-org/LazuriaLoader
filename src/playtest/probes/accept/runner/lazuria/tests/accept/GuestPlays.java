@@ -41,7 +41,9 @@ final class GuestPlays {
             properties.add("-Daccept.kept=" + dir.resolveSibling("leave.kept"));
         }
         boolean again = leaves || kind.equals("thaumcraft"); // and once more on the world it saved
-        Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)), original.resolve("config"), properties,
+        Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)),
+                // a play that asks for no number has the pack's own: the original's files put two mods on one
+                kind.equals("elsewhere") ? dir.resolve("no-config") : original.resolve("config"), properties,
                 again ? List.of("-Daccept.again=true") : null);
         int failed = 0;
         int ok = 0;

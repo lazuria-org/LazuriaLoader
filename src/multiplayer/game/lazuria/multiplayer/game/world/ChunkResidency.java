@@ -91,6 +91,31 @@ public final class ChunkResidency {
         }
     }
 
+    /** The trips begun in the guest's act that runs, on the game's own thread. */
+    private static int trips;
+
+    /**
+     * A guest's act sends it to another dimension, whoever asked for it: from here to the act's end the chunks it asks
+     * for load, as in a portal's trip (rule {@code chunks.any-trip}). A mod that sends a player itself, as the Aether
+     * does with one that falls out of it, searches for a place to arrive too, and in chunks that read as air it never
+     * ended: the host stood still.
+     */
+    public static void tripBegins() {
+        LOADS.beginKeeping();
+        trips++;
+    }
+
+    public static int trips() {
+        return trips;
+    }
+
+    /** The act is over: its trips are too. */
+    public static void tripsEnd(int before) {
+        for (; trips > before; trips--) {
+            LOADS.end();
+        }
+    }
+
     /** Loads a chunk on the host's own behalf (a square, a login's place). */
     public static void load(World world, int x, int z) {
         LOADS.begin(ChunkView.key(x, z));

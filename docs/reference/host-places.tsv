@@ -298,6 +298,9 @@ chunks.kept-by-mod	file	src/multiplayer/game/lazuria/multiplayer/game/world/Kept
 chunks.kept-by-mod	pattern	LEFT.computeIfAbsent(world
 chunks.residency	file	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkResidency.java
 chunks.residency	pattern	Access.chunk_cache_empty(
+chunks.any-trip	file	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkResidency.java
+chunks.any-trip	caller	src/multiplayer/game/lazuria/multiplayer/game/server/DimensionTravel.java
+chunks.any-trip	method	tripBegins
 block-entities.save-data	file	src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java
 block-entities.save-data	caller	src/multiplayer/game/lazuria/multiplayer/game/world/SentEntities.java
 block-entities.save-data	caller	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkView.java

@@ -195,9 +195,11 @@ public final class Host {
         mc.world = player.world;
         mc.textureManager = GuestTextures.forGuests(mc);
         context = player;
+        int trips = lazuria.multiplayer.game.world.ChunkResidency.trips();
         try {
             action.run();
         } finally {
+            lazuria.multiplayer.game.world.ChunkResidency.tripsEnd(trips);
             mc.player = previous;
             mc.world = previousWorld;
             mc.textureManager = textures;
