@@ -2,8 +2,8 @@
 # whose byte array "lazuria:fields" holds, for each, its number (one byte, its place in both sides' field list: the
 # mod's own classes among the entity's class and its superclasses, each class's sorted by name and type, at most 64)
 # and its value (field-value). A spawn message's compound carries all of them under the same name.
-# For a creature a Beta mod registered the compound holds instead a compound "lazuria:creature": what the host's saves now,
-# without its place and motion and the counters each side runs (CreatureState).
+# For a creature a Beta mod registered the compound holds instead a compound "lazuria:creature": what of the host's save data
+# changed, without its place and motion and the counters each side runs (CreatureState).
 format host-entity-fields
 status stable
 versions 1

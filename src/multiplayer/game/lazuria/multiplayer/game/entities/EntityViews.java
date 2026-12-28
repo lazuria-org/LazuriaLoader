@@ -103,6 +103,14 @@ public final class EntityViews {
         return t == null ? null : t.entity;
     }
 
+    /** A guest's act on it: its client did the same to its own copy, so all of it is told again, taken or not. */
+    public void touched(Entity e) {
+        TrackedEntity t = byId.get(e.networkId);
+        if (t != null) {
+            t.state.forget();
+        }
+    }
+
     /** The guest leaves this world's tracker: it stops watching every entity, without packets. */
     public void forget(Guest guest) {
         for (TrackedEntity t : tracked) {

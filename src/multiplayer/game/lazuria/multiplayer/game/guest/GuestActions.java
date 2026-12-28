@@ -253,6 +253,7 @@ public final class GuestActions {
         if (target == null || target == p || !inReach(p, target)) {
             return;
         }
+        g.realm().entities.touched(target);
         SurvivalInteractionManager manager = manager(g);
         if (action == 1) { // with pvp off the target refuses the damage, not the attack (rule players.pvp)
             g.host.as(p, () -> manager.attackEntity(p, target));
