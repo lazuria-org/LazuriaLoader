@@ -194,17 +194,25 @@ final class FreePlay implements HostSide.Play {
         for (String line : floor()) {
             String[] f = line.split(" ", 5);
             String before = was.remove(f[1] + " " + f[2] + " " + f[3]);
-            same += f[4].equals(before) ? 1 : 0;
-            if (!f[4].equals(before)) {
+            boolean kept = f[4].equals(before) || liquid(f[4]) && before != null && liquid(before);
+            same += kept ? 1 : 0;
+            if (!kept) {
                 found("opened again, a block is another", f[1] + " " + f[2] + " " + f[3] + ": " + before + ", now " + f[4], null);
             }
         }
+        was.values().removeIf(FreePlay::liquid);
         was.forEach((at, before) -> found("opened again, a block is gone", at + ": " + before, null));
         java.nio.file.Path folder = host.settings.gameDir;
         Set<String> before = new java.util.TreeSet<>(Files.readAllLines(folder.resolve("resolver-ids.last.txt"), StandardCharsets.UTF_8));
         before.removeAll(Files.readAllLines(folder.resolve("resolver-ids.txt"), StandardCharsets.UTF_8));
         before.forEach(number -> found("opened again, a number is no longer its mod's", number, null));
         System.out.println("PLAY note opened again: " + same + " blocks as they were");
+    }
+
+    /** Water or lava, which flows on until the host stops. */
+    private static boolean liquid(String block) {
+        int id = Integer.parseInt(block.substring(0, block.indexOf(':')));
+        return id >= 8 && id <= 11;
     }
 
     /** What the item list of a guest's client shows ({@code all kept-out}). */
