@@ -116,7 +116,7 @@ final class FreePlay implements HostSide.Play {
             guest.tick();
         }
         world.calm();
-        if (now % SCENE == 0) {
+        if (now % SCENE == 0 && now + SCENE / 2 < ticks) { // what stands at the end is asked for once the world is opened again
             guests.forEach(Roamer::rest);
             clear();
         }
@@ -207,6 +207,9 @@ final class FreePlay implements HostSide.Play {
         before.removeAll(Files.readAllLines(folder.resolve("resolver-ids.txt"), StandardCharsets.UTF_8));
         before.forEach(number -> found("opened again, a number is no longer its mod's", number, null));
         System.out.println("PLAY note opened again: " + same + " blocks as they were");
+        if (same == 0) {
+            found("opened again, nothing stood there to compare", "the floor was empty", null);
+        }
     }
 
     /** Water or lava, which flows on until the host stops. */
