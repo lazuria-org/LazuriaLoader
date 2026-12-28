@@ -249,7 +249,7 @@ public final class Host {
     }
 
     private void finishStop() {
-        logins.savePlayers();
+        logins.putDown();
         log("Saving chunks");
         world.save(true, null);
         realms.saveOthers();

@@ -405,6 +405,8 @@ dedicated.solid-leaves	file	src/multiplayer/game/lazuria/multiplayer/game/server
 dedicated.solid-leaves	method	solidLeaves
 dedicated.stop	file	src/multiplayer/game/lazuria/multiplayer/game/server/Host.java
 dedicated.stop	pattern	stopAt = ticks;
+dedicated.stop-puts-down	file	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
+dedicated.stop-puts-down	pattern	void putDown()
 dedicated.mob-settings	file	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
 dedicated.mob-settings	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
 dedicated.mob-settings	method	cull

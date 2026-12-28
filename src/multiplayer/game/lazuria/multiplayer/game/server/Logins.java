@@ -277,6 +277,24 @@ public final class Logins {
         }
     }
 
+    /**
+     * A dedicated host stops: every guest's screen closes as the guest's leaving closes it, and its file is saved (rule
+     * {@code dedicated.stop-puts-down}). What it has on its cursor or in a crafting grid is in no file: the official
+     * server's stop loses it, where single player closes the screen as its world does. It falls to the ground, which is
+     * saved after.
+     */
+    void putDown() {
+        for (Guest g : host.playing()) {
+            GuestPlayer p = g.player;
+            if (p.menu != p.playerMenu) {
+                host.as(p, p::closeMenu);
+            }
+            lazuria.multiplayer.game.menus.HostScreens.closed(g);
+            host.files.save(p);
+            host.as(p, () -> lazuria.multiplayer.game.menus.MenuUpdates.close(p)); // its own inventory's, as it leaves the world
+        }
+    }
+
     public void left(Guest g, String reason) {
         if (g.player == null && !g.closed && !g.loggedOut) {
             // the official login handler logs a connection that ended while it waited, without the reason (rule login.log)
