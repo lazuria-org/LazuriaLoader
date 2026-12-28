@@ -1,0 +1,13 @@
+about Thaumcraft: the pickaxe of the core smelts the ore it digs
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 160
+sample 10
+pad 6
+box -1 0 -1 2 1 1
+@2 tp 0.5 0 -4.5 0 30
+@1 set 0 0 0 15 0
+@1 set 1 0 0 4 0
+@3 tp 0.5 0 -1.5 0 10
+@10 mine 0 0 0 2 2713
+@80 mine 1 0 0 2 2713
