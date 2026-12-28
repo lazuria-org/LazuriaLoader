@@ -197,6 +197,7 @@ public final class Bridge125Adapter implements Adapter {
                 e.arg(2), e.arg(3)));
         GameCall events = new GameCall(context, "lazuria.mods.bridge125.api.era.ForgeEvents");
         context.events().on("client.world-set", 0, e -> events.call("worldSet", e.arg(1)));
+        context.events().on("hosting.world-left", 0, e -> events.call("worldLeft", e.arg(0)));
         context.events().on("world.saved", 0, e -> events.call("worldSaved", e.arg(0)));
         context.events().on("world.chunk-loaded", 0, e -> events.call("chunkLoaded", e.arg(0)));
         java.util.Set<String> names = new java.util.HashSet<>(together.keySet());

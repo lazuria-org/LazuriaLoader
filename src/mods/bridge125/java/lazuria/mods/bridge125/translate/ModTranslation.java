@@ -192,7 +192,7 @@ public final class ModTranslation {
         if (stops == null && BlockSearches.shared()) {
             chain = new BlockSearches(new FixedItemAsks(names, new OwnFileAsks(new MovedNameAsks(chain))));
         }
-        new ClassReader(bytes).accept(stops == null ? new BetaStandIns(chain) : stops.into(chain), 0);
+        new ClassReader(bytes).accept(stops == null ? new BetaStandIns(new StaticMaps(chain)) : stops.into(chain), 0);
         return writer.toByteArray();
     }
 

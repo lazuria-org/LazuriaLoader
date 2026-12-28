@@ -183,6 +183,7 @@ public final class Realms {
         save(r.world);
         r.world.removeEventListener(r.changes);
         others.values().remove(r);
+        lazuria.core.Hooks.fire("hosting.world-left", r.world); // what mods keep of it goes (rule worlds.left-forgotten)
         host.log("dimension " + r.world.dimension.id + " closed: nobody there");
     }
 

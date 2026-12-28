@@ -140,4 +140,6 @@ public interface HostHooks {
     /** The client's random display ticks around its player start ({@code true}) or end. */
     void displayTicks(boolean begin);
 
+    /** Whether a running host keeps this world, for its guests or as its own. */
+    boolean keepsWorld(Object world);
 }

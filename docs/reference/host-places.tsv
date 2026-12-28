@@ -349,6 +349,8 @@ guest.left-asleep	file	src/multiplayer/game/lazuria/multiplayer/game/guest/Guest
 guest.left-asleep	pattern	p.guest.player == p && p.isSleeping()
 guest.nothing-saved	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ForgeEvents.java
 guest.nothing-saved	method	worldSaved
+worlds.left-forgotten	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/era/worlds/LeftWorlds.java
+worlds.left-forgotten	pattern	HOLDERS.add(
 guest.dead-stays	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestDeath.java
 guest.dead-stays	pattern	dead % STILL_HERE == 0
 guest.own-death	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestDeath.java

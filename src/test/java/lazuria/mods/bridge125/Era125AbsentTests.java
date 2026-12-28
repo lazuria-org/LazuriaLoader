@@ -5,9 +5,13 @@ import java.io.StringWriter;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import lazuria.core.archive.Jars;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -41,6 +45,52 @@ public final class Era125AbsentTests {
     private static final String HOLDER = API + "era/moves/Flight$Known.class";
 
     private Era125AbsentTests() {
+    }
+
+    /** A mod's static map by the world, as IC2 keeps its work: the world that was left goes out of it, the other stays. */
+    @SuppressWarnings("unchecked")
+    public static void testAWorldThatWasLeftIsForgotten() throws Exception {
+        ClassWriter mod = new ClassWriter(0);
+        mod.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "KeepsWorlds", null, "java/lang/Object", null);
+        mod.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "work", "Ljava/util/Map;", null, null).visitEnd();
+        MethodVisitor start = mod.visitMethod(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
+        start.visitCode();
+        start.visitTypeInsn(Opcodes.NEW, "java/util/HashMap");
+        start.visitInsn(Opcodes.DUP);
+        start.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/util/HashMap", "<init>", "()V", false);
+        start.visitFieldInsn(Opcodes.PUTSTATIC, "KeepsWorlds", "work", "Ljava/util/Map;");
+        start.visitInsn(Opcodes.RETURN);
+        start.visitMaxs(2, 0);
+        start.visitEnd();
+        mod.visitEnd();
+        ClassWriter late = new ClassWriter(0); // one whose map is made later, with no initializer of its own
+        late.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "KeepsLater", null, "java/lang/Object", null);
+        late.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "work", "Ljava/util/HashMap;", null, null).visitEnd();
+        late.visitEnd();
+        TreeMap<String, byte[]> archive = new TreeMap<>();
+        archive.put("KeepsWorlds.class", mod.toByteArray());
+        archive.put("KeepsLater.class", late.toByteArray());
+        ClassLoader game = Bridge125Tests.client(Bridge125Tests.translate("clientOfficial", archive).entries);
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        java.lang.reflect.Field unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        unsafe.setAccessible(true);
+        java.lang.reflect.Method bare = Class.forName("sun.misc.Unsafe").getMethod("allocateInstance", Class.class);
+        Object left = bare.invoke(unsafe.get(null), beta.type("C_64041439"));
+        Object stays = bare.invoke(unsafe.get(null), beta.type("C_64041439"));
+        Map<Object, Object> work = (Map<Object, Object>) game.loadClass("KeepsWorlds").getField("work").get(null);
+        game.loadClass("KeepsLater").getField("work").set(null, new java.util.HashMap<Object, Object>());
+        Map<Object, Object> later = (Map<Object, Object>) game.loadClass("KeepsLater").getField("work").get(null);
+        for (Map<Object, Object> map : Arrays.asList(work, later)) {
+            map.put(left, "waiting");
+            map.put(stays, "waiting");
+            map.put("no world", 1);
+        }
+        game.loadClass("lazuria.mods.bridge125.api.era.worlds.LeftWorlds").getMethod("left", Object.class).invoke(null, left);
+        for (Map<Object, Object> map : Arrays.asList(work, later)) {
+            if (map.containsKey(left) || !map.containsKey(stays) || map.size() != 2) {
+                throw new AssertionError("only the world that was left goes: " + map.size());
+            }
+        }
     }
 
     /** Each class of the bridge starts where no mod refers to 1.2.5's: what it looks up as it loads is there for all. */

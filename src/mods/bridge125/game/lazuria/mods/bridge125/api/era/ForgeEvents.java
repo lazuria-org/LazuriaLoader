@@ -124,6 +124,7 @@ public final class ForgeEvents {
      * save handlers when a world is built (single player sets each world it builds).
      */
     public static void worldSet(Object world) {
+        lazuria.mods.bridge125.api.era.worlds.LeftWorlds.entered(world);
         if (world == null) {
             return;
         }
@@ -136,6 +137,11 @@ public final class ForgeEvents {
             handler.onWorldLoad((World) world);
         }
         lazuria.mods.bridge125.api.fml.common.FMLCommonHandler.instance().worldLoaded(world);
+    }
+
+    /** {@code hosting.world-left}: a host let a dimension go. */
+    public static void worldLeft(Object world) {
+        lazuria.mods.bridge125.api.era.worlds.LeftWorlds.left(world);
     }
 
     /**

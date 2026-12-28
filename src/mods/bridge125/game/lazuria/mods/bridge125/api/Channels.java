@@ -151,6 +151,7 @@ public final class Channels {
         }
         if (player instanceof net.minecraft.entity.mob.player.PlayerEntity) {
             GuestKeys.left((net.minecraft.entity.mob.player.PlayerEntity) player);
+            lazuria.mods.bridge125.api.era.worlds.LeftWorlds.leftBy(player);
         }
         if (player == null) {
             for (BaseMod mod : Mods.LOADED) {
