@@ -112,6 +112,7 @@ public final class Guests125 {
         List<String> traces = new ArrayList<>();
         String origin = "";
         boolean monsters = false;
+        boolean betaOnly = Oracle125.betaOnly(cases.get(0));
         Path dir = run.resolve("session" + ++sessions);
         MixedHost.delete(dir);
         for (Path caseFile : cases) {
@@ -129,8 +130,8 @@ public final class Guests125 {
             boolean mobs = Files.readAllLines(caseFile, StandardCharsets.UTF_8).stream()
                     .anyMatch(line -> line.startsWith("@") && line.contains(" difficulty "));
             if (!originals.isEmpty() && (!Oracle125.mods(caseFile).equals(mods) || !place.equals(origin)
-                    || mobs != monsters)) {
-                break; // other mods, another place or a host with monsters: the next session's
+                    || mobs != monsters || Oracle125.betaOnly(caseFile) != betaOnly)) {
+                break; // other mods, another place, a host with monsters or other content: the next session's
             }
             origin = place;
             monsters = mobs;
@@ -145,6 +146,9 @@ public final class Guests125 {
         Peer host = install(dir, List.of(guest), port, mods, originals.get(0).resolve("config"), pack, monsters);
         List<String> properties = new ArrayList<>(List.of("-Daccept.scenario=" + String.join(":", playing.stream().map(Path::toString)
                 .toList()), "-Daccept.trace=" + String.join(":", traces), "-Dscenario.origin=" + origin));
+        if (betaOnly) {
+            properties.add("-Dlazuria.bridge125.beta-only=on");
+        }
         if (!pack.tag.isEmpty()) { // beside a pack some mods number their own (OwnNumbers)
             properties.add("-Daccept.original=" + originals.get(0).resolve("config"));
         }

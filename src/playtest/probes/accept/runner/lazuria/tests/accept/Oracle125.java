@@ -213,7 +213,8 @@ public final class Oracle125 {
                 "-Daccept.driver.clientOfficial=" + fixtures.guestDriver,
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary,
                 "-Dlazuria.bridge125.client-jar=" + oracle.home.resolve(oracle.pins.getProperty("minecraft.file")),
-                "-Dlazuria.ids.extend=on", "-Dlazuria.bridge125.beta-only=off")); // the mods as they were made
+                "-Dlazuria.ids.extend=on", "-Dlazuria.bridge125.beta-only="
+                + (betaOnly(caseFile) ? "on" : "off"))); // off: the mods as they were made
         if (!pack.tag.isEmpty()) { // beside a pack some mods number their own (OwnNumbers)
             properties.add("-Daccept.original=" + traces.resolve("config"));
         }
@@ -226,6 +227,11 @@ public final class Oracle125 {
             client.stop();
         }
         return trace;
+    }
+
+    /** Whether the case plays with 1.2.5's own content kept out ({@code beta-only}), as people play. */
+    static boolean betaOnly(Path caseFile) throws IOException {
+        return Files.readAllLines(caseFile, StandardCharsets.UTF_8).contains("beta-only");
     }
 
     /** The archives the case's {@code mods} line names, found under {@code $ORACLE125_MODS}. */

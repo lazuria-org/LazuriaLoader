@@ -25,6 +25,7 @@ import java.util.List;
  * rain                      it rains all along (no thunder), else the sky stays clear: a farmland under rain
  *                           never dries, so a random block tick, which the games do not share, cannot turn it to dirt
  * mods ARCHIVE...           the 1.2.5 archives it needs, by file name (read by the runner only)
+ * beta-only                 Beta plays it with 1.2.5's own content kept out, as people play (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
  * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, aim, hold, use, sneakuse, useitem, interact, attack, mine, letgo,
  *                           put, give, cursor, click, close, button, mouse, key, type, drop, spawn, push, seed, time,
@@ -65,7 +66,8 @@ public final class Scenario {
         for (String raw : Files.readAllLines(Paths.get(caseFile), StandardCharsets.UTF_8)) {
             String line = raw.contains("#") && !raw.startsWith("tolerate") ? raw.substring(0, raw.indexOf('#')) : raw;
             String[] f = line.trim().split("\\s+");
-            if (f[0].isEmpty() || f[0].equals("tolerate") || f[0].equals("mods") || f[0].equals("about")) {
+            if (f[0].isEmpty() || f[0].equals("tolerate") || f[0].equals("mods") || f[0].equals("about")
+                    || f[0].equals("beta-only")) {
                 continue;
             }
             switch (f[0]) {
