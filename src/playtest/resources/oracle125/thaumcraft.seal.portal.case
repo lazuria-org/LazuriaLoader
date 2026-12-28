@@ -1,0 +1,24 @@
+about Thaumcraft: two portal seals of one rune: a diamond dropped into the first comes out of the second, then the player walks into it
+mods ThaumCraft-2.1.6d.zip
+player
+biome Forest
+ticks 340
+sample 10
+pad 12
+box -1 0 -3 9 2 1
+@2 tp 0.5 0 -4.5 0 30
+@1 set 0 0 1 1 0
+@1 set 8 0 1 1 0
+@4 use 0 0 1 2 2658
+@6 use 0 0 0 1 2659:0
+@8 use 0 0 0 1 2659:1
+@10 use 0 0 0 1 2659:2
+@12 use 8 0 1 2 2658
+@14 use 8 0 0 1 2659:0
+@16 use 8 0 0 1 2659:1
+@18 use 8 0 0 1 2659:2
+@20 tp 0.5 0 -2.5 0 30
+@90 push 0.5 0.2 0.5 0 0 0
+@80 drop 0.5 0.3 0.5 264
+@160 tp 0.5 0 0.5 0 0
+@260 tp 8.5 0 0.5 180 0

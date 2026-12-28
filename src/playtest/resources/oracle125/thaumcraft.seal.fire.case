@@ -1,0 +1,14 @@
+about Thaumcraft: a fire seal burns the tainted tree before it, a mob that stands still: its health and its fire
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 200
+sample 5
+pad 8
+box -1 0 -1 5 8 1
+@1 difficulty 1
+@2 tp 0.5 0 -4.5 0 30
+@2 set -1 0 0 1 0
+@4 use -1 0 0 5 2658
+@6 use 0 0 0 1 2659:4
+@8 use 0 0 0 1 2659:4
+@20 spawn Tainted%20Tree 3.5 0 0.5
