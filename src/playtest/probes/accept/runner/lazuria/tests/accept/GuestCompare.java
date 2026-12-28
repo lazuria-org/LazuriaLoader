@@ -16,8 +16,10 @@ import java.util.regex.Pattern;
  *   <li>a block entity's saved value is one the host's had in the {@link #LAG} ticks before it or the tick after
  *       (the host sends its data at least every 10 ticks, and the guest's copy ticks on by itself meanwhile), a
  *       number at most one of the host's own steps past those;
- *   <li>an entity is there with its kind and what it holds, within {@link #NEAR} blocks of the host's. Its motion,
- *       age and other counters are each client's own, and no packet carries them.
+ *   <li>an entity is there with its kind and what it holds, within {@link #NEAR} blocks of a place the host's had in the
+ *       {@link #LAG} ticks before: Beta's server tells of a cart's move every fifth tick, and the client takes three more
+ *       to show it. Of several of one kind each is the one nearest. Its motion, age and other counters are each
+ *       client's own, and no packet carries them.
  * </ul>
  *
  * A value a block entity saves as its default ({@code ""}, 0, none) equals no value: a client reads a missing key so.
@@ -31,6 +33,7 @@ final class GuestCompare {
     private static final Pattern HELD = Pattern.compile("^E \\S+ (id$|Item/|Items|.*/(id|Count|Damage)$)");
     /** Facts the guest's client cannot have, each with why. */
     private static final Map<Pattern, String> OWN = Map.of(
+            Pattern.compile("^E \\S+ Items(/|$)"), "what lies in a cart: Beta's server tells it in the cart's open menu alone",
             Pattern.compile("^T \\S+ Owner$"), "Forestry's machines write their owner and never read it back",
             Pattern.compile("^T \\S+ (internal(Next)?Power|(next)?[pP]owerQuery)\\[\\d\\]$"),
             "a power pipe's flow of one tick, which its copy on the guest takes from its own neighbours",
@@ -61,10 +64,11 @@ final class GuestCompare {
         for (Map.Entry<Integer, Map<String, String>> view : guest.entrySet()) {
             int tick = view.getKey();
             Map<String, String> truth = host.all(tick);
+            Map<String, String> shown = EntityPairs.renamed(truth, view.getValue());
             TreeSet<String> keys = new TreeSet<>(truth.keySet());
-            keys.addAll(view.getValue().keySet());
+            keys.addAll(shown.keySet());
             for (String key : keys) {
-                String seen = view.getValue().get(key);
+                String seen = shown.get(key);
                 String real = truth.get(key);
                 if (key.startsWith("E ") && !HELD.matcher(key).find() && !PLACE.matcher(key).find()
                         || OWN.keySet().stream().anyMatch(p -> p.matcher(key).find())
@@ -78,7 +82,7 @@ final class GuestCompare {
                     continue;
                 }
                 if (key.startsWith("T ") && lately(host, key, seen, tick)
-                        || PLACE.matcher(key).find() && near(seen, real)) {
+                        || PLACE.matcher(key).find() && (near(seen, real) || EntityPairs.passed(host, shown, key, tick, LAG, NEAR))) {
                     late++;
                     continue;
                 }
@@ -132,7 +136,7 @@ final class GuestCompare {
         return a != null && b != null && Math.abs(a - b) <= NEAR;
     }
 
-    private static Double number(String value) {
+    static Double number(String value) {
         java.util.regex.Matcher m = value == null ? null : NUMBER.matcher(value);
         return m == null || !m.matches() ? null : Double.valueOf(m.group(1));
     }

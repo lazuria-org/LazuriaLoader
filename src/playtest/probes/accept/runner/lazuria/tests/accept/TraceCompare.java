@@ -133,7 +133,7 @@ final class TraceCompare {
      */
     private static boolean extra(String key, Set<String> named) {
         String[] f = key.split(" ", 3);
-        if (f.length < 3 || !(f[0].equals("T") || f[0].startsWith("E"))) {
+        if (f.length < 3 || !(f[0].equals("T") || f[0].startsWith("E") || f[0].equals("P") && f[2].startsWith("tag/"))) {
             return false;
         }
         String[] names = f[2].split("/");

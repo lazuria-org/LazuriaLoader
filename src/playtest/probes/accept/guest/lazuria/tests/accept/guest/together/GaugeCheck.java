@@ -83,7 +83,8 @@ final class GaugeCheck {
             return false;
         }
         ticks++;
-        Map<String, Double> own = Gauges.of(entity(at));
+        int[] shown = shown();
+        Map<String, Double> own = Gauges.of(entity(shown));
         own.forEach((name, value) -> {
             List<Double> values = lately.computeIfAbsent(name, k -> new ArrayList<>());
             values.add(value);
@@ -97,7 +98,7 @@ final class GaugeCheck {
             return false;
         }
         if (ticks > LATE && ticks % LATE == 0) {
-            compare(mate.act("gauges " + at[0] + " " + at[1] + " " + at[2]));
+            compare(mate.act("gauges " + shown[0] + " " + shown[1] + " " + shown[2]));
         }
         if (ticks == LOOK) {
             mate.act("close");
@@ -106,6 +107,23 @@ final class GaugeCheck {
             at = null;
         }
         return false;
+    }
+
+    /** Where the block entity stands that the open menu works on: a machine of many blocks opens its middle one's. */
+    private int[] shown() {
+        Object menu = mate.player().menu;
+        for (java.lang.reflect.Field field : menu.getClass().getDeclaredFields()) {
+            try {
+                field.setAccessible(true);
+                Object held = java.lang.reflect.Modifier.isStatic(field.getModifiers()) ? null : field.get(menu);
+                if (held instanceof BlockEntity) {
+                    return new int[] {((BlockEntity) held).x, ((BlockEntity) held).y, ((BlockEntity) held).z};
+                }
+            } catch (IllegalAccessException | RuntimeException unread) {
+                // the block that was clicked stands for it
+            }
+        }
+        return at;
     }
 
     private void compare(String shown) {
