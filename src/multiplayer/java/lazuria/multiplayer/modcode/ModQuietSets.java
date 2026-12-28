@@ -1,8 +1,7 @@
 package lazuria.multiplayer.modcode;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Supplier;
 import lazuria.api.AdapterContext;
 import lazuria.api.Mappings;
@@ -17,8 +16,9 @@ import org.objectweb.asm.tree.MethodNode;
 /**
  * A block a mod's code sets with the game's quiet setters, which tell no listener of the world (rule
  * {@code blocks.quiet-mod-set}). In single player it shows with the next redraw about it, so its author never missed the
- * word; a server goes by the listeners, and MineColony's town hall set a chest beside itself that no guest ever saw.
- * Such a call in a mod's class sets the block and tells the host. The game's own classes keep theirs, which the official
+ * word; a server goes by the listeners, and MineColony's town hall set a chest beside itself that no guest ever saw, and
+ * Wireless Redstone's transmitter looked off to all while it sent. Such a call in a mod's class sets the block, or its
+ * metadata alone, and tells the host. The game's own classes keep theirs, which the official
  * server tells nobody of either.
  */
 public final class ModQuietSets {
@@ -27,6 +27,8 @@ public final class ModQuietSets {
         boolean set(Object world, int x, int y, int z, int id);
 
         boolean set(Object world, int x, int y, int z, int id, int metadata);
+
+        boolean setMetadata(Object world, int x, int y, int z, int metadata);
     }
 
     /** The game's side, made at the first such call: no game class loads before its time. */
@@ -58,19 +60,25 @@ public final class ModQuietSets {
         return game().set(world, x, y, z, id, metadata);
     }
 
+    /** The rewritten call for the metadata alone. */
+    public static boolean setMetadata(Object world, int x, int y, int z, int metadata) {
+        return game().setMetadata(world, x, y, z, metadata);
+    }
+
     public static void register(AdapterContext context, Supplier<Setter> setter) {
         maker = setter;
         Mappings names = context.mappings();
         String world = names.mapClass("intermediary", WORLD);
-        Set<String> setters = new HashSet<>();
-        setters.add(names.mapMethod("intermediary", WORLD, "m_09487374", "(IIII)Z") + "(IIII)Z");
-        setters.add(names.mapMethod("intermediary", WORLD, "m_54008700", "(IIIII)Z") + "(IIIII)Z");
-        NetworkWorldTest.register(context, "mod-quiet-set", (name, bytes) -> rewrite(bytes, world,
-                Collections.unmodifiableSet(setters)), world);
+        Map<String, String> setters = new HashMap<>();
+        setters.put(names.mapMethod("intermediary", WORLD, "m_09487374", "(IIII)Z") + "(IIII)Z", "set");
+        setters.put(names.mapMethod("intermediary", WORLD, "m_54008700", "(IIIII)Z") + "(IIIII)Z", "set");
+        setters.put(names.mapMethod("intermediary", WORLD, "m_20740557", "(IIII)Z") + "(IIII)Z", "setMetadata");
+        NetworkWorldTest.register(context, "mod-quiet-set", (name, bytes) -> rewrite(bytes, world, setters),
+                world);
     }
 
-    /** A mod class with each virtual call of the world's {@code setters} (name and descriptor) rewritten, else null. */
-    public static byte[] rewrite(byte[] bytes, String world, Set<String> setters) {
+    /** A mod class with each virtual call of the world's {@code setters}, by name and descriptor, to ours; else null. */
+    public static byte[] rewrite(byte[] bytes, String world, Map<String, String> setters) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         boolean changed = false;
@@ -80,8 +88,9 @@ public final class ModQuietSets {
                     continue;
                 }
                 MethodInsnNode call = (MethodInsnNode) insn;
-                if (call.owner.equals(world) && setters.contains(call.name + call.desc)) {
-                    method.instructions.set(insn, new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, "set",
+                String ours = call.owner.equals(world) ? setters.get(call.name + call.desc) : null;
+                if (ours != null) {
+                    method.instructions.set(insn, new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, ours,
                             "(Ljava/lang/Object;" + call.desc.substring(1), false));
                     changed = true;
                 }

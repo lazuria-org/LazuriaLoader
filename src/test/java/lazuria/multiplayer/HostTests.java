@@ -1525,7 +1525,7 @@ public final class HostTests {
         w.visit(org.objectweb.asm.Opcodes.V1_6, 1, "BlockHutTownHall", null, "java/lang/Object", null);
         org.objectweb.asm.MethodVisitor m = w.visitMethod(9, "c", "(Lfd;)V", null, null);
         m.visitCode();
-        for (String[] call : new String[][] {{"fd", "c"}, {"fd", "f"}, {"other", "c"}}) {
+        for (String[] call : new String[][] {{"fd", "c"}, {"fd", "f"}, {"fd", "e"}, {"other", "c"}}) {
             m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
             for (int i = 0; i < 4; i++) {
                 m.visitInsn(org.objectweb.asm.Opcodes.ICONST_1);
@@ -1537,7 +1537,9 @@ public final class HostTests {
         m.visitMaxs(0, 0);
         m.visitEnd();
         w.visitEnd();
-        java.util.Set<String> quiet = java.util.Collections.singleton("c(IIII)Z");
+        java.util.Map<String, String> quiet = new java.util.HashMap<>();
+        quiet.put("c(IIII)Z", "set");
+        quiet.put("e(IIII)Z", "setMetadata");
         byte[] bytes = lazuria.multiplayer.modcode.ModQuietSets.rewrite(w.toByteArray(), "fd", quiet);
         org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
         new org.objectweb.asm.ClassReader(bytes).accept(node, 0);
@@ -1548,7 +1550,7 @@ public final class HostTests {
                 calls.append(call.owner.substring(call.owner.lastIndexOf('/') + 1)).append('.').append(call.name).append(' ');
             }
         }
-        check(calls.toString().equals("ModQuietSets.set fd.f other.c "), "the quiet one alone: " + calls);
+        check(calls.toString().equals("ModQuietSets.set fd.f ModQuietSets.setMetadata other.c "), "the quiet ones alone: " + calls);
         check(lazuria.multiplayer.modcode.ModQuietSets.rewrite(bytes, "fd", quiet) == null, "nothing left to change");
     }
 
