@@ -153,6 +153,24 @@ public final class JoinedSide {
                     }
                 }
                 return "";
+            case "hover": // the frame drawn with the mouse there, from the screen's middle
+                if (mc.screen != null) {
+                    mc.screen.render(mc.screen.width / 2 + i(f[1]), mc.screen.height / 2 + i(f[2]), 0.0F);
+                }
+                return "";
+            case "radio":
+                for (net.minecraft.block.Block block : net.minecraft.block.Block.BY_ID) {
+                    if (block != null && block.getClass().getName().equals("radioBlock.BlockRadio")) {
+                        try {
+                            return String.valueOf(block.getClass().getField("isMusicPlaying").get(block));
+                        } catch (ReflectiveOperationException error) {
+                            throw new IllegalStateException(error);
+                        }
+                    }
+                }
+                return "none";
+            case "library":
+                return Saved.library(mc.screen);
             case "beams":
                 return Beams.of(mc.world);
             case "draw-beams":

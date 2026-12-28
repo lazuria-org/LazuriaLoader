@@ -73,4 +73,24 @@ final class Saved {
             return error.toString().replace('\n', ' ');
         }
     }
+
+    /** The blueprints a library's screen lists, by their files' names. */
+    static String library(Object screen) {
+        StringBuilder out = new StringBuilder();
+        try {
+            if (screen != null && screen.getClass().getSimpleName().equals("GuiBlueprintLibrary")) {
+                java.lang.reflect.Field held = screen.getClass().getDeclaredField("container");
+                held.setAccessible(true);
+                Object menu = held.get(screen);
+                java.lang.reflect.Field list = menu.getClass().getDeclaredField("contents");
+                list.setAccessible(true);
+                for (Object each : (java.util.List<?>) list.get(menu)) {
+                    out.append(((java.io.File) each.getClass().getField("file").get(each)).getName()).append(' ');
+                }
+            }
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+        return out.toString();
+    }
 }

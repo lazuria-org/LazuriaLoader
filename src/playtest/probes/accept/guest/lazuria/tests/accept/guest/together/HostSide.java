@@ -126,6 +126,12 @@ public final class HostSide implements Runnable {
                 if (kind.equals("return")) {
                     plays.add(() -> new ReturnPlay(host, mates));
                 }
+                if (kind.equals("radio")) {
+                    plays.add(() -> new RadioPlay(host, mates));
+                }
+                if (kind.equals("library")) {
+                    plays.add(() -> new LibraryPlay(host, mates));
+                }
                 if (kind.equals("beams")) {
                     plays.add(() -> new BeamsPlay(host, mates));
                 }
