@@ -5,6 +5,10 @@ import java.util.Map;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
 
 /**
  * Where a mod's own code hands out or takes one of 1.2.5's own items and the swap cannot be made once the mods are
@@ -32,6 +36,9 @@ public final class BetaStandIns extends ClassVisitor {
         {"tl", "yo"}, {"uo", "yo"}, {"ed", "qr"}, {"of", "un"}, // golem and ocelot: wolf; villager: pig; mooshroom: cow
         {"jg", "ajg"}, {"fn", "cb"}, {"adg", "alt"}, {"aic", "aja"}, // enderman, cave spider, blaze, magma cube
     };
+    /** Of those methods, the ones that build recipes: only what a recipe asks for is given another. */
+    private static final java.util.Set<String> RECIPES = new java.util.HashSet<>(java.util.Arrays.asList(
+            "forestry/factory/MachineCarpenter.initialize", "thaumcraft/Config.initInfusing"));
     private static final Map<String, Map<String, String>> SWAPS = new HashMap<>();
     /** Set by the adapter from {@code bridge125.beta-only}. */
     public static boolean on = true;
@@ -65,13 +72,20 @@ public final class BetaStandIns extends ClassVisitor {
         if (!on) {
             return next;
         } else if (swaps != null) {
-            return new MethodVisitor(Opcodes.ASM9, next) {
+            boolean recipes = RECIPES.contains(self + "." + name);
+            return new MethodNode(Opcodes.ASM9, access, name, desc, signature, exceptions) {
                 @Override
-                public void visitFieldInsn(int opcode, String owner, String field, String type) {
-                    String beta = opcode == Opcodes.GETSTATIC ? swaps.get(owner + "." + field) : null;
-                    int typed = beta == null ? -1 : beta.indexOf(':'); // the potion has a class of its own, the bucket none
-                    super.visitFieldInsn(opcode, owner, beta == null ? field : typed < 0 ? beta : beta.substring(0, typed),
-                            typed < 0 ? type : beta.substring(typed + 1));
+                public void visitEnd() {
+                    for (AbstractInsnNode insn : instructions.toArray()) {
+                        FieldInsnNode read = insn.getOpcode() == Opcodes.GETSTATIC ? (FieldInsnNode) insn : null;
+                        String beta = read == null ? null : swaps.get(read.owner + "." + read.name);
+                        if (beta != null && (!recipes || ingredient(insn))) {
+                            int typed = beta.indexOf(':'); // the potion has a class of its own, the bucket none
+                            read.name = typed < 0 ? beta : beta.substring(0, typed);
+                            read.desc = typed < 0 ? read.desc : beta.substring(typed + 1);
+                        }
+                    }
+                    accept(next);
                 }
             };
         } else if (self.startsWith("ic2/common/Crop") && (name.equals("getGain") || name.equals("getSeeds"))) {
@@ -80,6 +94,23 @@ public final class BetaStandIns extends ClassVisitor {
             return collector(next);
         }
         return self.equals("ee/EntityPhilosopherEssence") && name.equals("transmuteMob") ? mobs(next) : next;
+    }
+
+    /**
+     * Whether what is read goes into a list, as a recipe's ingredients do. What a recipe makes is handed over by itself:
+     * nothing stands for it, or a mod's way to one of 1.2.5's things would be a way to Beta's (Forestry's carpenter made a
+     * diamond of what bees give, for an ender pearl). Such a recipe names 1.2.5's own and goes ({@code BetaContent}).
+     */
+    private static boolean ingredient(AbstractInsnNode read) {
+        for (AbstractInsnNode insn = read.getNext(); insn != null; insn = insn.getNext()) {
+            boolean built = insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("<init>");
+            if (insn.getOpcode() == Opcodes.AASTORE) {
+                return true;
+            } else if (insn.getOpcode() == Opcodes.ANEWARRAY || insn instanceof MethodInsnNode && !built) {
+                return false;
+            }
+        }
+        return false;
     }
 
     /** What a crop gives goes through {@code BetaContent.crop}. */

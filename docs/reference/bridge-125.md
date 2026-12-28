@@ -461,7 +461,8 @@ the running game instead, because they depend on a value: a configured block id 
     apple; a spider's eye string; vines leaves; a lily pad cactus. A bottle of water in
     Thaumcraft's infusions is a bucket of it, as in the mod's own urn (`BetaStandIns`). This covers the crafting table, Railcraft's rolling
     machine, Forestry's carpenter and Thaumcraft's infuser.
-  - A recipe that makes one of 1.2.5's own items, or asks for one with nothing in its place, is out. So are the farms and
+  - A recipe that makes one of 1.2.5's own items, or asks for one with nothing in its place, is out: something of Beta's
+    may stand for what a recipe asks, never for what it makes (Forestry's carpenter made a diamond of what bees give). So are the farms and
     harvesters of Forestry for melons, nether wart and huge mushrooms, which would have nothing to grow, and the research
     of Thaumcraft's charm of souls, which eats the experience Beta's mobs do not drop.
   - The other machines' recipes that name one are out (IC2, Railcraft, RedPower, Forestry): a swap there would make more

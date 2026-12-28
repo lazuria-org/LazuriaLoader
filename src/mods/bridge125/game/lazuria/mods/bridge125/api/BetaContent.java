@@ -169,8 +169,10 @@ public final class BetaContent {
         for (String table : new String[] {"researchProjects", "researchProjectAddons"}) {
             for (Object project : (List<?>) read(api, table, null)) {
                 for (Object part : (List<?>) project) {
-                    if (part instanceof Object[]) {
-                        BetaIngredients.standIn(part, own);
+                    Object[] teaches = part instanceof Object[] ? (Object[]) part : new Object[0];
+                    for (int i = 1; i < teaches.length; i++) { // the first is what it makes, for which nothing stands
+                        Object beta = BetaIngredients.standIn(teaches[i], own);
+                        teaches[i] = beta == null ? teaches[i] : beta;
                     }
                 }
             }
@@ -178,7 +180,7 @@ public final class BetaContent {
         List<?> projects = (List<?>) read(api, "researchProjects", null);
         for (int i = 0; i < projects.size(); i++) {
             Object[] teaches = (Object[]) ((List<?>) projects.get(i)).get(3);
-            if (teaches[0] instanceof ItemStack && BetaIngredients.idle((ItemStack) teaches[0])) {
+            if (teaches[0] instanceof ItemStack && (era((ItemStack) teaches[0]) || BetaIngredients.idle((ItemStack) teaches[0]))) {
                 ((Map<Object, Object>) read(api, "researchRequisites", null)).put(i, new int[] {i});
             }
         }

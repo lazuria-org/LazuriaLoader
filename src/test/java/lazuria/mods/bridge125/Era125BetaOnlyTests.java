@@ -130,15 +130,50 @@ public final class Era125BetaOnlyTests {
         check((dirt.name + " " + dirt.desc).equals("v Lez;"), "dirt, as the class that reads it knows it: " + dirt.name + dirt.desc);
     }
 
+    /**
+     * Forestry's carpenter makes an ender pearl of the mesh bees give, and a case for its beealyzer of a pane of glass. The
+     * pane is asked for and becomes glass; the pearl is made, and is not turned into a diamond: a recipe that makes one of
+     * 1.2.5's own things goes ({@code BetaContent}).
+     */
+    public static void testWhatARecipeMakesIsNotGivenAStandIn() {
+        byte[] carpenter = type("forestry/factory/MachineCarpenter", "initialize", "()V", m -> {
+            for (String[] recipe : new String[][] {{"yr", "bn", "yr", "n"}, {"yr", "n", "pb", "bq"}}) {
+                m.visitIntInsn(Opcodes.BIPUSH, 100);
+                m.visitTypeInsn(Opcodes.NEW, "aan");
+                m.visitInsn(Opcodes.DUP);
+                m.visitFieldInsn(Opcodes.GETSTATIC, recipe[0], recipe[1], "L" + recipe[0] + ";");
+                m.visitMethodInsn(Opcodes.INVOKESPECIAL, "aan", "<init>", "(L" + recipe[0] + ";)V", false);
+                m.visitInsn(Opcodes.ICONST_1);
+                m.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+                m.visitInsn(Opcodes.DUP);
+                m.visitInsn(Opcodes.ICONST_0);
+                m.visitTypeInsn(Opcodes.NEW, "aan");
+                m.visitInsn(Opcodes.DUP);
+                m.visitFieldInsn(Opcodes.GETSTATIC, recipe[2], recipe[3], "L" + recipe[2] + ";");
+                m.visitMethodInsn(Opcodes.INVOKESPECIAL, "aan", "<init>", "(L" + recipe[2] + ";)V", false);
+                m.visitInsn(Opcodes.AASTORE);
+                m.visitMethodInsn(Opcodes.INVOKESTATIC, "Carpenter", "addRecipe", "(ILaan;[Ljava/lang/Object;)V", false);
+            }
+            m.visitInsn(Opcodes.RETURN);
+        });
+        check(fields(swapped(carpenter, true)).equals(java.util.Arrays.asList("yr.bn", "yr.n", "yr.n", "pb.M")),
+                "the pearl it makes stays, the pane it asks for is glass: " + fields(swapped(carpenter, true)));
+    }
+
     /** Thaumcraft's six extracts ask for a bucket of water where they asked for a bottle of it. */
     public static void testAnExtractIsMadeWithABucketOfWater() {
         byte[] infusing = type("thaumcraft/Config", "initInfusing", "()V", m -> {
+            m.visitInsn(Opcodes.ICONST_1);
+            m.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            m.visitInsn(Opcodes.DUP);
+            m.visitInsn(Opcodes.ICONST_0);
             m.visitFieldInsn(Opcodes.GETSTATIC, "yr", "bs", "Lei;"); // 1.2.5 declares its potion with a class of its own
-            m.visitFieldInsn(Opcodes.GETFIELD, "ei", "bQ", "I");
+            m.visitInsn(Opcodes.AASTORE);
             m.visitInsn(Opcodes.POP);
             m.visitInsn(Opcodes.RETURN);
         });
-        FieldInsnNode bucket = (FieldInsnNode) swapped(infusing, true).get(0);
+        FieldInsnNode bucket = (FieldInsnNode) swapped(infusing, true).stream().filter(i -> i instanceof FieldInsnNode)
+                .findFirst().get();
         check((bucket.name + " " + bucket.desc).equals("ax Lyr;"), "a bucket of water, an item: " + bucket.name + bucket.desc);
         check(fields(swapped(infusing, false)).contains("yr.bs"), "left as it was with the setting off");
     }
