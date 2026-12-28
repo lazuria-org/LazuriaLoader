@@ -1,0 +1,19 @@
+about EE2's three antimatter relays given string: each takes the stacks in its slots apart for their energy, one item at a time
+mods EE2ClientV1.4.6.7.jar
+ticks 400
+sample 25
+player
+box -1 0 -1 6 1 1
+@2 tp 2.5 0 -1.5 0 30
+@4 use 0 -1 0 1 175:5
+@5 use 2 -1 0 1 175:6
+@6 use 4 -1 0 1 175:7
+@10 put 0 0 0 0 287*8
+@10 put 0 0 0 1 287*8
+@10 put 0 0 0 2 287*8
+@10 put 2 0 0 0 287*8
+@10 put 2 0 0 1 287*8
+@10 put 2 0 0 2 287*8
+@10 put 4 0 0 0 287*8
+@10 put 4 0 0 1 287*8
+@10 put 4 0 0 2 287*8
