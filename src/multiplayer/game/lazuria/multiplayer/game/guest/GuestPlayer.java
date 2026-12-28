@@ -63,6 +63,15 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         this.stepHeight = 0.0f;
     }
 
+    /** Something set its place since {@link GuestMotion} last looked: in its own tick, only a mod's code does. */
+    boolean placed;
+
+    @Override
+    public void setPosition(double x, double y, double z) {
+        placed = true;
+        super.setPosition(x, y, z);
+    }
+
     /** Waking up keeps the y at the feet, as the official server's player. */
     @Override
     public void setEyeHeight() {

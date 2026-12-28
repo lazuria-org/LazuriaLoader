@@ -210,6 +210,8 @@ mods.local-player	pattern	ModLocalPlayer.register(
 mods.player-eye-y	file	src/multiplayer/java/lazuria/multiplayer/modcode/ModPlayerY.java
 mods.player-eye-y	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapter.java
 mods.player-eye-y	pattern	ModPlayerY.register(
+guest.mod-place	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
+guest.mod-place	method	movedByMod
 recipes.plan	file	src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipePlan.java
 recipes.plan	method	planChoice
 recipes.readers	file	src/mods/stationapi/java/lazuria/mods/stationapi/compat/recipes/RecipeReaders.java

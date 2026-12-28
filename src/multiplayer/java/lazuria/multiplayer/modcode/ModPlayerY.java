@@ -20,7 +20,8 @@ import org.objectweb.asm.tree.MethodNode;
  * server's player, so the shot left from its knees and hit the floor. A mod's read of an entity's y
  * answers a guest's player's eye height, and its eye offset and eye height read as single player's
  * player's ({@code y - offset} its feet, {@code y + eyes} its view): a slime egg thrown from
- * {@code y + eyes} leaves where it does in single player. The game's own code keeps the official
+ * {@code y + eyes} leaves where it does in single player; so does its height on a mount, its offset less half a block,
+ * which IC2's teleporter adds to the place it sends a player to. The game's own code keeps the official
  * server's feet, no offset, and eyes 1.62 above the feet.
  */
 public final class ModPlayerY {
@@ -57,6 +58,11 @@ public final class ModPlayerY {
         return g != null && g.isInstance(entity) ? OFFSET : offset;
     }
 
+    /** The rewritten height of an entity on its mount: single player's for a guest's player, any other as it is. */
+    public static double ride(Object entity, double height) {
+        return y(entity, height);
+    }
+
     /** The rewritten eye height: single player's for a guest's player, any other as it is. */
     public static float eyes(Object entity, float eyes) {
         Class<?> g = guests;
@@ -69,22 +75,25 @@ public final class ModPlayerY {
         String field = names.mapField("official", "sn", "aN", "D");
         String offset = names.mapField("official", "sn", "bf", "F");
         String eyes = names.mapMethod("official", "sn", "w", "()F");
+        String ride = names.mapMethod("official", "sn", "I", "()D");
         java.util.Set<String> setters = new java.util.HashSet<>();
         setters.add(names.mapMethod("official", "sn", "e", "(DDD)V") + "(DDD)V");
         setters.add(names.mapMethod("official", "sn", "b", "(DDDFF)V") + "(DDDFF)V");
         setters.add(names.mapMethod("official", "sn", "c", "(DDDFF)V") + "(DDDFF)V");
         // a mod reads the y of a living entity or a player as often as an entity's: the member names choose
         NetworkWorldTest.register(context, "mod-player-eye-y", (name, bytes) -> rewrite(bytes, field, offset, eyes,
-                setters), entity, field, offset, eyes);
+                ride, setters), entity, field, offset, eyes, ride);
     }
 
     /**
      * A mod class with each read of a double field named {@code field} asking {@link #y}, each write of it
      * or y given to a position setter ({@code name+descriptor} in {@code setters}) asking {@link #down}, each
      * read of a float field named {@code offset} asking {@link #offset}, and each virtual call of a
-     * {@code ()F} method named {@code eyes} asking {@link #eyes}.
+     * {@code ()F} method named {@code eyes} asking {@link #eyes}, and of a {@code ()D} method named {@code ride}
+     * asking {@link #ride}.
      */
-    public static byte[] rewrite(byte[] bytes, String field, String offset, String eyes, java.util.Set<String> setters) {
+    public static byte[] rewrite(byte[] bytes, String field, String offset, String eyes, String ride,
+            java.util.Set<String> setters) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         boolean changed = false;
@@ -107,6 +116,10 @@ public final class ModPlayerY {
                         && ((MethodInsnNode) insn).desc.equals("()F")) {
                     insn = ask(code, insn, "eyes");
                     changed = true;
+                } else if (insn.getOpcode() == Opcodes.INVOKEVIRTUAL && ((MethodInsnNode) insn).name.equals(ride)
+                        && ((MethodInsnNode) insn).desc.equals("()D")) {
+                    insn = ask(code, insn, "ride");
+                    changed = true;
                 } else if (insn.getOpcode() == Opcodes.PUTFIELD && ((FieldInsnNode) insn).name.equals(field)
                         && ((FieldInsnNode) insn).desc.equals("D")) {
                     lower(method, insn, 0);
@@ -127,12 +140,14 @@ public final class ModPlayerY {
     }
 
     /**
-     * Keeps the entity a float read {@code at} consumes below it and hands both to {@code method}:
+     * Keeps the entity a read {@code at} of a float or a double consumes below it and hands both to {@code method}:
      * [entity] -> [entity, entity] -> [entity, value] -> [value]. Answers the inserted call.
      */
     private static AbstractInsnNode ask(InsnList code, AbstractInsnNode at, String method) {
         code.insertBefore(at, new InsnNode(Opcodes.DUP));
-        MethodInsnNode call = new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, method, "(Ljava/lang/Object;F)F", false);
+        String of = method.equals("ride") ? "D" : "F";
+        MethodInsnNode call = new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, method, "(Ljava/lang/Object;" + of + ")" + of,
+                false);
         code.insert(at, call);
         return call;
     }

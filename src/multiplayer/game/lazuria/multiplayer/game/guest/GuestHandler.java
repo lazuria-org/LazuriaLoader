@@ -80,6 +80,10 @@ public final class GuestHandler extends PacketHandler {
         if (playing()) {
             boolean asleep = guest.player.isSleeping();
             GuestMotion.moved(guest, packet);
+            if (playing()) {
+                guest.stood.at(guest.player.x, lazuria.multiplayer.game.entities.EntityViews.feet(guest.player),
+                        guest.player.z);
+            }
             // as the official server's move handler ends: the square follows a move it took, not one
             // it refused while a place it sent waits for its echo, nor a sleeping player's (rule players.sleep-move)
             if (playing() && !guest.placement.pending() && !asleep) {

@@ -864,7 +864,27 @@ public final class HostTests {
         stay.visitInsn(org.objectweb.asm.Opcodes.RETURN);
         stay.visitMaxs(8, 1);
         stay.visitEnd();
-        byte[] bytes = ModPlayerY.rewrite(w.toByteArray(), "aN", "bf", "w",
+        org.objectweb.asm.MethodVisitor ride = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "I", "()D", null, null);
+        ride.visitCode();
+        ride.visitLdcInsn(-0.5);
+        ride.visitInsn(org.objectweb.asm.Opcodes.DRETURN);
+        ride.visitMaxs(2, 1);
+        ride.visitEnd();
+        org.objectweb.asm.MethodVisitor sent = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_STATIC,
+                "sent", "(Lt/Gun;)V", null, null); // IC2's teleporter: 1.5 over the block it sends to, and the height on a mount
+        sent.visitCode();
+        sent.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        sent.visitInsn(org.objectweb.asm.Opcodes.DCONST_1);
+        sent.visitLdcInsn(101.5);
+        sent.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        sent.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "t/Gun", "I", "()D", false);
+        sent.visitInsn(org.objectweb.asm.Opcodes.DADD);
+        sent.visitInsn(org.objectweb.asm.Opcodes.DCONST_0);
+        sent.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "t/Gun", "e", "(DDD)V", false);
+        sent.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        sent.visitMaxs(9, 1);
+        sent.visitEnd();
+        byte[] bytes = ModPlayerY.rewrite(w.toByteArray(), "aN", "bf", "w", "I",
                 new HashSet<String>(java.util.Collections.singleton("e(DDD)V")));
         check(bytes != null, "a class reading y is rewritten");
         Class<?> gun = new ClassLoader(HostTests.class.getClassLoader()) {
@@ -883,9 +903,23 @@ public final class HostTests {
             check(Math.abs(gun.getField("aN").getDouble(g) - 65.0) < 1e-9, "a write gives the feet back: one block up");
             gun.getMethod("stay", gun).invoke(null, g);
             check(Math.abs(gun.getField("set").getDouble(g) - 65.0) < 1e-9, "a setter given the read y keeps the guest in place");
+            gun.getMethod("sent", gun).invoke(null, g);
+            check(Math.abs(gun.getField("set").getDouble(g) - 101.0) < 1e-6, "sent on top of a block at 100, not into it: "
+                    + gun.getField("set").getDouble(g));
         } finally {
             ModPlayerY.guests = null;
         }
+    }
+
+    /** A guest a mod's code moved a block or more is told its place; a push of less, or its own move, is not. */
+    public static void testAGuestAModMovedIsToldItsPlaceOnce() {
+        lazuria.multiplayer.rules.KnownPlace stood = new lazuria.multiplayer.rules.KnownPlace();
+        check(!stood.moved(500, 64, 500), "a player just come in was moved by nobody");
+        stood.at(0.5, 100, 0.5);
+        check(!stood.moved(0.5, 100.4, 0.9), "a push is the client's to answer");
+        check(stood.moved(10.5, 101, 0.5) && stood.moved(0.5, 101, 0.5), "a teleporter, and a leap straight up");
+        stood.at(10.5, 101, 0.5);
+        check(!stood.moved(10.5, 101, 0.5), "told once");
     }
 
     /**
@@ -995,7 +1029,7 @@ public final class HostTests {
         feet.visitInsn(org.objectweb.asm.Opcodes.DRETURN);
         feet.visitMaxs(5, 1);
         feet.visitEnd();
-        byte[] bytes = ModPlayerY.rewrite(w.toByteArray(), "aN", "bf", "w", new HashSet<String>());
+        byte[] bytes = ModPlayerY.rewrite(w.toByteArray(), "aN", "bf", "w", "I", new HashSet<String>());
         check(bytes != null, "a class reading the eye height is rewritten");
         Class<?> egg = new ClassLoader(HostTests.class.getClassLoader()) {
             Class<?> load() {

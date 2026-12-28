@@ -18,6 +18,9 @@ public final class GuestMotion {
         if (!g.placement.accepts(packet.hasPos, packet.x, packet.minY, packet.z)) {
             return;
         }
+        if (p.vehicle == null && !p.isSleeping() && movedByMod(g)) {
+            return; // a mod moved it since its last move: this move is still from the old place
+        }
         MoveChecks.Verdict verdict = MoveChecks.judge(p.vehicle != null, p.isSleeping(), packet.hasPos, packet.x,
                 packet.minY, packet.y, packet.z);
         if (verdict == MoveChecks.Verdict.RIDE) {
@@ -45,7 +48,11 @@ public final class GuestMotion {
         double z = place ? packet.z : lastZ;
         float yaw = packet.hasAngles ? packet.yaw : p.yaw;
         float pitch = packet.hasAngles ? packet.pitch : p.pitch;
+        p.placed = false;
         p.movedTick();
+        if ((p.placed || boxLeftBehind(p)) && p.vehicle == null && !p.isSleeping() && movedByMod(g)) {
+            return; // a mod's code in its own tick (a worn or held item) set its place
+        }
         if (g.placement.pending()) {
             // the tick put the guest somewhere (a portal, a bed): that place wins over this packet's
             return;
@@ -70,6 +77,26 @@ public final class GuestMotion {
         if (place) {
             p.fall(feet - lastFeet, packet.onGround);
         }
+    }
+
+    /**
+     * Tells the guest its place when a mod's code took its player a block or more from where the host had it (rule
+     * {@code guest.mod-place}); its moves count again once it echoes that place.
+     */
+    private static boolean movedByMod(Guest g) {
+        GuestPlayer p = g.player;
+        if (!g.stood.moved(p.x, EntityViews.feet(p), p.z)) {
+            return false;
+        }
+        place(p, p.x, EntityViews.feet(p), p.z, p.yaw, p.pitch); // its box too, where the mod wrote only its fields
+        g.place();
+        return true;
+    }
+
+    /** Whether the player's fields say another place than its box: a mod wrote them, a move of its own takes both along. */
+    private static boolean boxLeftBehind(GuestPlayer p) {
+        return Math.abs(p.x - (p.shape.minX + p.shape.maxX) / 2.0) > 0.01 || Math.abs(p.z - (p.shape.minZ
+                + p.shape.maxZ) / 2.0) > 0.01 || Math.abs(EntityViews.feet(p) - p.shape.minY) > 0.51;
     }
 
     /**

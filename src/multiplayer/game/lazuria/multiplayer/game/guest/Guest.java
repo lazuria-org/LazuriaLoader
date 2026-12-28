@@ -85,6 +85,8 @@ public final class Guest {
     public lazuria.multiplayer.game.menus.MenuBlock menuMachine;
     /** The last place the host put this guest at, until its client confirms it. */
     final Placement placement = new Placement();
+    /** Where the host last had its player: a mod that moves it is told from the guest's own moves by it. */
+    final lazuria.multiplayer.rules.KnownPlace stood = new lazuria.multiplayer.rules.KnownPlace();
     /** The host tick at which a packet last went to this guest (the keep-alive's silence). */
     long lastSent;
     /** The guest's own single-player interaction manager, so its mining state is its own. */
@@ -149,6 +151,7 @@ public final class Guest {
     /** Puts the guest's client at its player's place; its moves count again once it echoes that place. */
     public void place() {
         placement.sent(player.x, player.y, player.z);
+        stood.at(player.x, player.y, player.z);
         send(Logins.position(player));
     }
 
