@@ -121,6 +121,20 @@ public final class Era125BetaOnlyTests {
         }
     }
 
+    /** Of all enchantments a table is left those out of its own archive: not the game's and not another mod's. */
+    public static void testATableOffersItsOwnArchivesEnchantments() throws Exception {
+        java.lang.reflect.Method of = Bridge125Tests.client(java.util.Collections.emptyMap())
+                .loadClass("lazuria.mods.bridge125.api.BetaEnchantments").getDeclaredMethod("of", Object[].class, Class.class);
+        of.setAccessible(true);
+        Object own = new ClassNode();
+        Object[] all = {own, "the game's", null, java.lang.reflect.Proxy.newProxyInstance(Era125BetaOnlyTests.class.getClassLoader(),
+                new Class<?>[] {Runnable.class}, (proxy, method, args) -> null), own};
+        Object[] left = (Object[]) of.invoke(null, all, ClassNode.class);
+        check(left.length == 5 && left[0] == own && left[1] == null && left[2] == null && left[3] == null && left[4] == own,
+                "its own, each at its number: " + java.util.Arrays.toString(left));
+        check(all[1] != null, "the game's list stays as it is");
+    }
+
     /** What a method that reads all enchantments and asks for a level asks the bridge. */
     private static String asks(String type, String name, boolean on) {
         ClassWriter writer = new ClassWriter(0);

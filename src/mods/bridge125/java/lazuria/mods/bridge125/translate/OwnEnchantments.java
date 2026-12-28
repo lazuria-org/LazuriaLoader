@@ -8,8 +8,8 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * With 1.2.5's own content kept out, a mod's table puts no enchantment of 1.2.5's on an item, only the mods' own. The
- * methods that go through all enchantments to offer some see the mods' alone ({@code api/BetaEnchantments}); one looked up
+ * With 1.2.5's own content kept out, a mod's table puts no enchantment of 1.2.5's on an item, only its own. The
+ * methods that go through all enchantments to offer some see the table's alone ({@code api/BetaEnchantments}); one looked up
  * by its number is still found, so an item that has one keeps it. A table that sells three levels before it looks what
  * there is sells none for an item nothing can come to. In 1.2.5 names, before the class is renamed.
  */

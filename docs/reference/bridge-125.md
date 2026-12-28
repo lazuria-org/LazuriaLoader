@@ -478,8 +478,8 @@ the running game instead, because they depend on a value: a configured block id 
   - Nothing shows or gives one: How Many Items does not list them, the console's `give` answers that there is no such
     item, and one a player carries all the same is taken away with a line in the log (`KeptOut`).
     `-Dlazuria.bridge125.beta-audit=on` lists what the mods' own tables still name.
-  - Thaumcraft's two enchanting tables put on an item the mods' own enchantments alone (its nine: repair, potency, relic
-    hunter, vampiric, soul stealer, ice and venom aspect, striding, swimming), none of 1.2.5's; an item none of them comes
+  - Thaumcraft's two enchanting tables put on an item Thaumcraft's own enchantments alone (its nine: repair, potency, relic
+    hunter, vampiric, soul stealer, ice and venom aspect, striding, swimming), none of 1.2.5's nor of another mod's (RedPower's against endermen, which Beta has none of); an item none of them comes
     to is offered nothing and costs no vis (`OwnEnchantments`, `BetaEnchantments`). One an item already has stays and acts.
   - Wood, saplings, leaves, sandstone, slabs and planks of a kind Beta does not know are kept out too; planks a recipe
     makes of such a kind are Beta's.
