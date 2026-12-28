@@ -322,16 +322,25 @@ final class Roamer {
         left(name);
     }
 
-    /** Whether the menu shows a store that lies in no block: an Ender Chest's, or the bag of Equivalent Exchange's. */
+    /**
+     * Whether the menu shows a store that lies in no block, cart or player: an Ender Chest's, Equivalent Exchange's bag,
+     * a backpack. The world's count misses what lies in it.
+     */
     private static boolean apart(InventoryMenu menu) {
-        String name = menu.getClass().getName();
-        if (!name.contains("ContainerAlchChest")) {
-            return name.contains("EnderStorage");
-        }
         try {
-            Object store = Class.forName("lazuria.hooks.b173.Access", true, Thread.currentThread().getContextClassLoader())
-                    .getMethod("slot_inventory", Object.class).invoke(null, menu.slots.get(0));
-            return !(store instanceof net.minecraft.block.entity.BlockEntity);
+            java.lang.reflect.Method store = Class.forName("lazuria.hooks.b173.Access", true, Thread.currentThread()
+                    .getContextClassLoader()).getMethod("slot_inventory", Object.class);
+            for (Object slot : menu.slots) {
+                Object of = store.invoke(null, slot);
+                if (of instanceof net.minecraft.inventory.Inventory && !(of instanceof net.minecraft.block.entity.BlockEntity
+                        || of instanceof Entity || of instanceof net.minecraft.entity.mob.player.PlayerInventory
+                        || of instanceof net.minecraft.inventory.CraftingInventory
+                        || of instanceof net.minecraft.inventory.ResultInventory
+                        || of instanceof net.minecraft.inventory.DoubleInventory)) {
+                    return true;
+                }
+            }
+            return false;
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException(error);
         }
