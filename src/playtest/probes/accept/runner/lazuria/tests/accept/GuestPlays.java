@@ -31,8 +31,8 @@ final class GuestPlays {
         List<String> properties = new ArrayList<>(List.of("-Daccept.play=" + kind, "-Daccept.scenario=", "-Daccept.trace=",
                 "-Daccept.guests=2", "-Daccept.machines=" + String.join(",", fields(cases, "set")),
                 "-Daccept.items=" + String.join(",", fields(cases, "give"))));
-        if (kind.equals("placed")) {
-            properties.add("-Dlazuria.bridge125.beta-only=on"); // every block people can have, as they play the pack
+        if (kind.equals("placed") || Oracle125.betaOnly(cases.get(0))) {
+            properties.add("-Dlazuria.bridge125.beta-only=on"); // what people can have, as they play the pack
         }
         List<String> guests = List.of("GuestA", "GuestB");
         boolean leaves = kind.equals("leave"); // its host stops with all open and is started again
