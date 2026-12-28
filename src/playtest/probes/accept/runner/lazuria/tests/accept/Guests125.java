@@ -153,6 +153,7 @@ public final class Guests125 {
             properties.add("-Daccept.original=" + originals.get(0).resolve("config"));
         }
         int[] over = {0};
+        TickLines faults = new TickLines();
         try {
             together(host, List.of(guest), port, pack, properties, () -> {
                 Path trace = Path.of(traces.get(over[0]));
@@ -160,6 +161,7 @@ public final class Guests125 {
                 List<String> out = compared(new GuestViews(caseFile, originals.get(over[0]), !pack.tag.isEmpty(),
                         official ? 1 : 0), trace);
                 over[0]++;
+                out.addAll(faults.next(host));
                 if (again) {
                     try {
                         out.addAll(again(caseFile, host, guest, port, pack, properties, trace, originals.get(0)));

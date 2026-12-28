@@ -95,12 +95,6 @@ public interface HostHooks {
      */
     boolean localSpawn(Object world, Object entity);
 
-    /** The world chose the chunks near its players to tick at random (rule {@code chunks.kept-by-mod}). */
-    void tickingChunks(Object world);
-
-    /** What a mod's quiet set of a block does in its place. */
-    lazuria.multiplayer.modcode.ModQuietSets.Setter quietSetter();
-
     /** A packet's entity is being put in a client's world; null once it was. */
     void forcing(Object entity);
 

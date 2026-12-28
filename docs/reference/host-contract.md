@@ -307,7 +307,8 @@ Mod code the host calls where single player would not (a block entity's save cod
 an entity's spawn data) runs through `ModFaults`: one that throws fails only its own call. Its first
 failure is tried again at the next tick, unlogged (a block entity saved in the tick it was placed, before
 the world ticked it: a BuildCraft engine makes its engine there, and the sync sends it a tick later); a
-failure after that is logged once and tried again after 100 ticks. Evidence: scene `engine-place`;
+failure after that is logged once and tried again after 100 ticks. A mod's block entity or entity that
+throws in its own tick is left out in the same way (`TickFaults`). Evidence: scene `engine-place`;
 `testAThrowingBlockEntitySaveFailsOnlyItsOwnCall`, `testASaveBeforeTheFirstTickIsTriedAtTheNextTick`.
 
 ### LAN announcement
@@ -455,6 +456,7 @@ number only falls, so a new rule comes with its guard.
 | `respawn.entity-id` | give a respawned player the entity id it had, as the official server does and the guest's client assumes, and drop the old player's view without the new one's | `Logins` | scene `respawn-knockback` |
 | `spawn.protection` | protect a dedicated host's spawn as the official server | `SpawnProtection` | `testSpawnProtectionMatchesTheOfficialServer` |
 | `faults.isolated` | fail only the throwing mod call, tried again at the next tick, then after 100 ticks | `ModFaults` | scene `engine-place` |
+| `faults.tick-isolated` | go on when a mod's block entity or entity throws in its tick, on a dedicated host and on a LAN one: leave it out for 100 ticks, tell the log its class, archive, place and stack once for each cause, and when it runs again or is gone. A Railcraft item unloader aboard an airship stopped the server. One of the game's own, and an `OutOfMemoryError`, stop the host as the official server's | `TickFaults`, `ModTicks` | `testAMachineThatThrowsIsLeftOutForAWhile`; each play of `guests125` fails on such a line |
 | `side-split.muted-replay` | replay a mixed tick hook per guest with the world muted | `GuestReplay` | `testAHookMixingPlayerAndWorldIsReplayedForEachGuest` |
 | `lan.announce` | announce in the format later games' LAN lists read | `HostWire.announcement` | `testLanAnnouncementMatchesItsFormat` |
 | `dedicated.server-tick` | load and tick a dedicated host's world as the official server: its start region (taken at the head of the client's own terrain warm-up, so a mod that replaces the world's opening, BetterScreenshots, still gets it), no world tick at the host's start, then each tick what mods start with it (`hosting.tick-start`), the world's tick, its lighting (none between ticks) and its entities, and none of the client's own work (texture animation, particles, display ticks) | `DedicatedHost` | lockstep `arrow-explosion`; mixed host probe (625 start chunks with StationAPI's BetterScreenshots, was 289) |

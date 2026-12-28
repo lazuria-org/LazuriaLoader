@@ -217,6 +217,22 @@ site world.tick-entity client
   pass this arg 1
   result cancel
 
+# On a host a mod's block entity or entity that throws in its tick is left out for a while, and the host goes on
+site world.block-entity-runs client
+  from lazuria:host
+  in net/minecraft/world/World#tickEntities()V
+  at wrap-invoke net/minecraft/block/entity/BlockEntity#tick()V
+
+site world.entity-runs client
+  from lazuria:host
+  in net/minecraft/world/World#tickEntity(Lnet/minecraft/entity/Entity;Z)V
+  at wrap-invoke net/minecraft/entity/Entity#tick()V
+
+site world.entity-rides client
+  from lazuria:host
+  in net/minecraft/world/World#tickEntity(Lnet/minecraft/entity/Entity;Z)V
+  at wrap-invoke net/minecraft/entity/Entity#rideTick()V
+
 site world.saving client
   from lazuria:host
   in net/minecraft/world/World#save(ZLnet/minecraft/util/ProgressListener;)V

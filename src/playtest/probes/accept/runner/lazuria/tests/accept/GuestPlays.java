@@ -51,6 +51,10 @@ final class GuestPlays {
                 System.out.println("  FAIL " + line);
                 failed++;
             }
+            if (line.contains(TickLines.MARK)) {
+                System.out.println("  FAIL " + line);
+                failed++;
+            }
             if (line.startsWith("PLAY ")) {
                 System.out.println("  " + line.substring(5));
                 failed += line.startsWith("PLAY FAIL") ? 1 : 0;
@@ -102,6 +106,8 @@ final class GuestPlays {
             for (int i = 0; i < lines.length; i++) {
                 if (lines[i].startsWith("PLAY ")) {
                     found.add(lines[i].substring(5));
+                } else if (lines[i].contains(TickLines.MARK)) {
+                    found.add("FAIL " + TickLines.withStack(lines, i));
                 } else if (i + 1 < lines.length && lines[i + 1].startsWith("\tat ") && !lines[i].startsWith("\tat ")) {
                     threw.merge(lines[i].replaceAll("[0-9]+", "#") + " " + lines[i + 1].trim(), 1, Integer::sum);
                 }

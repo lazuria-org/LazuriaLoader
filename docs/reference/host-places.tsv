@@ -107,7 +107,7 @@ blocks.classic-items	method	link
 blocks.changes	file	src/multiplayer/game/lazuria/multiplayer/game/world/ChangedBlocks.java
 blocks.changes	pattern	static final int LIST = 10;
 blocks.quiet-mod-set	file	src/multiplayer/java/lazuria/multiplayer/modcode/ModQuietSets.java
-blocks.quiet-mod-set	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapter.java
+blocks.quiet-mod-set	caller	src/multiplayer/java/lazuria/multiplayer/WorldSites.java
 blocks.quiet-mod-set	caller	src/multiplayer/game/lazuria/multiplayer/game/world/QuietBlocks.java
 blocks.quiet-mod-set	pattern	ModQuietSets.register(
 blocks.event-after	file	src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java
@@ -382,6 +382,9 @@ death.completed	caller	src/multiplayer/game/lazuria/multiplayer/game/wire/Messag
 death.completed	pattern	new lazuria.multiplayer.rules.DeathFaults(
 respawn.entity-id	file	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
 respawn.entity-id	pattern	player.networkId = old.networkId
+faults.tick-isolated	file	src/multiplayer/java/lazuria/multiplayer/modcode/TickFaults.java
+faults.tick-isolated	caller	src/multiplayer/game/lazuria/multiplayer/game/modcode/ModTicks.java
+faults.tick-isolated	pattern	new TickFaults(
 faults.isolated	file	src/multiplayer/java/lazuria/multiplayer/modcode/ModFaults.java
 faults.isolated	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Host.java
 faults.isolated	pattern	new lazuria.multiplayer.modcode.ModFaults(

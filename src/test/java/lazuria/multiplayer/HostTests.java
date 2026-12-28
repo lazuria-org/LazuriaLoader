@@ -1421,6 +1421,44 @@ public final class HostTests {
         check(lazuria.multiplayer.modcode.ModQuietSets.rewrite(bytes, "fd", quiet) == null, "nothing left to change");
     }
 
+    /** Rule {@code faults.tick-isolated}: a hundred ticks without it, told once, then tried again. */
+    public static void testAMachineThatThrowsIsLeftOutForAWhile() {
+        List<String> log = new ArrayList<>();
+        java.util.Set<Object> gone = new java.util.HashSet<>();
+        lazuria.multiplayer.modcode.TickFaults faults = new lazuria.multiplayer.modcode.TickFaults(log::add, gone::contains);
+        int[] ran = {0};
+        boolean[] works = {false};
+        Object machine = new Object();
+        for (long tick = 1; tick <= 250; tick++) {
+            works[0] = tick > 150;
+            faults.run(machine, () -> "the machine", tick, () -> {
+                ran[0]++;
+                if (!works[0]) {
+                    throw new IllegalStateException("no chunks");
+                }
+            });
+        }
+        check(ran[0] == 2 + 50, "at tick 1, 101 and from 201 on: " + ran[0]);
+        check(log.size() == 2 && log.get(0).startsWith("the machine" + lazuria.multiplayer.modcode.TickFaults.MARK
+                + "java.lang.IllegalStateException: no chunks\n\tat ") && log.get(1).equals("the machine runs again"),
+                "told once, and that it runs again: " + log);
+        Object deep = "a machine without end";
+        faults.run(deep, () -> "the deep one", 300, () -> {
+            throw new StackOverflowError();
+        });
+        gone.add(deep);
+        faults.run(machine, () -> "the machine", 500, () -> { });
+        check(log.get(log.size() - 1).equals("the deep one is gone"), "told that it is gone: " + log);
+        try {
+            faults.run(machine, () -> "the machine", 501, () -> {
+                throw new OutOfMemoryError();
+            });
+            check(false, "out of memory is not swallowed");
+        } catch (OutOfMemoryError stops) {
+            check(log.size() == 4, "and not told as a fault: " + log);
+        }
+    }
+
     public static void testAPartMadeAnewKeepsItsWorld() {
         Pipe old = new Pipe();
         old.world = new StringBuilder("world");

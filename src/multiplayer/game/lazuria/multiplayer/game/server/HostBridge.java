@@ -233,16 +233,6 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
-    public lazuria.multiplayer.modcode.ModQuietSets.Setter quietSetter() {
-        return new lazuria.multiplayer.game.world.QuietBlocks();
-    }
-
-    @Override
-    public void tickingChunks(Object world) {
-        lazuria.multiplayer.game.world.KeptChunks.active((net.minecraft.world.World) world);
-    }
-
-    @Override
     public void forcing(Object entity) {
         GuestWorld.forcing = entity;
     }

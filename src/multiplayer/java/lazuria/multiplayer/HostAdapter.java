@@ -22,7 +22,6 @@ import lazuria.multiplayer.console.ChatCommandScan;
 import lazuria.multiplayer.modcode.ModLocalPlayer;
 import lazuria.multiplayer.modcode.ModMessages;
 import lazuria.multiplayer.modcode.ModPlayerY;
-import lazuria.multiplayer.modcode.ModQuietSets;
 import lazuria.multiplayer.modcode.NetworkWorldTest;
 import lazuria.multiplayer.modcode.PlayerOwnFiles;
 import lazuria.multiplayer.modcode.PlayerTicks;
@@ -102,7 +101,7 @@ public final class HostAdapter implements Adapter {
         // a joined guest's replay of a menu's action: mods' "network world?" test answers as in single player
         NetworkWorldTest.register(context);
         ModLocalPlayer.register(context); // a mod entity's "the player" is the real player nearest it
-        ModQuietSets.register(context, () -> hooks(context).quietSetter()); // a block its mod tells nobody of
+        WorldSites.register(context); // what a mod does in a host's world
         ModPlayerY.register(context); // a mod reads a guest's y at its eyes, as single player's player
         PlayerOwnFiles.register(context); // a player base's file in the world's folder is each guest's own
         ModMessages.register(context); // StationAPI and Glass Networking messages reach guests as from their server
@@ -144,7 +143,6 @@ public final class HostAdapter implements Adapter {
             }
         });
         events.on("world.explosion-blocks", 0, e -> e.result(hooks(context).explosionBlocks(e.arg(0), e.arg(2))));
-        events.on("world.ticking-chunks", 0, e -> hooks(context).tickingChunks(e.arg(0)));
         events.on("world.saved", 0, e -> hooks(context).saved(e.arg(0)));
         cancelWhen(events, "hosting.payload-send", e -> hooks(context).payloadSend(null, 0, 0,
                 (String) e.arg(0), (byte[]) e.arg(1)));
