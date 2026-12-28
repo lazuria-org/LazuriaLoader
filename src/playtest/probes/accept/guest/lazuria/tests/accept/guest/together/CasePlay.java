@@ -161,6 +161,8 @@ final class CasePlay implements HostSide.Play {
         }
         java.util.Arrays.fill(mate.player().inventory.items, null);
         java.util.Arrays.fill(mate.player().inventory.armor, null);
+        mate.player().health = 20; // the case before may have hurt it or left it burning
+        mate.player().onFireTimer = 0;
         for (Object e : host.world.entities.toArray()) {
             if (e != mate.player()) {
                 ((Entity) e).remove();
