@@ -150,7 +150,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `BaseMod.registerAnimation(game)`, `ModLoader.addAnimation(texture)` | once the game's textures are loaded; the texture joins Beta's dynamic textures |
 | `forge.MinecraftForgeClient.registerRenderContextHandler`, `bindTexture(file, subid)`, `forge.IRenderContextHandler`, `ForgeHooksClient.beforeBlockRender`, `afterBlockRender` | the handler hears of the switch to and from its file; the tesselator's open draw is flushed first (`RenderContexts`) |
 | `forge.ISleepHandler`, `forge.packets.ForgePacket`, `forge.EnumHelper.addArmorMaterial` | the interfaces and the packet base; a new armor material (`ArmorTiers`, below) |
-| `forge.MinecraftForge.registerChunkLoadHandler`, `forge.IChunkLoadHandler` | kept; Beta keeps the chunks near its players loaded and asks no handler, so a mod's chunk loader keeps no other chunk loaded |
+| `forge.MinecraftForge.registerChunkLoadHandler`, `forge.IChunkLoadHandler` | a dedicated host asks each handler before a chunk nobody is near unloads, and lets it add chunks to those that tick at random (rule `chunks.kept-by-mod`); single player asks none: Beta's client keeps the chunks near its player alone |
 
 Redirected game members (`Era125Members`):
 

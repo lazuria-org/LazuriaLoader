@@ -108,12 +108,7 @@ public final class HostBridge implements HostHooks {
 
     @Override
     public boolean saving(Object world) {
-        Host host = Host.running;
-        if (host != null && host.realms.other((net.minecraft.world.World) world)) {
-            host.realms.save((net.minecraft.world.World) world);
-            return true;
-        }
-        return host != null && host.realms.game.world == world && host.saving();
+        return DedicatedHost.saving(Host.running, (net.minecraft.world.World) world);
     }
 
     @Override
@@ -231,6 +226,11 @@ public final class HostBridge implements HostHooks {
     @Override
     public boolean localBlockChange(Object world, int x, int y, int z) {
         return GuestWorld.refuse(world, x, y, z);
+    }
+
+    @Override
+    public void tickingChunks(Object world) {
+        lazuria.multiplayer.game.world.KeptChunks.active((net.minecraft.world.World) world);
     }
 
     @Override

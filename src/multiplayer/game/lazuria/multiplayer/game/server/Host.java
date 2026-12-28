@@ -146,6 +146,7 @@ public final class Host {
         }
         guests.removeIf(g -> g.gone);
         ChunkUnloader.tick(this);
+        lazuria.multiplayer.game.world.KeptChunks.tick(this);
         stats.tick();
         for (Realms.Realm r : realms.all()) {
             r.changes.flush();

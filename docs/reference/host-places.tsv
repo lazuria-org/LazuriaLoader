@@ -285,6 +285,8 @@ start.before-title	pattern	lazuria.start.before-title
 start.before-title	caller	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
 dedicated.closed-world	file	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
 dedicated.closed-world	pattern	the world closed; the host stops
+chunks.kept-by-mod	file	src/multiplayer/game/lazuria/multiplayer/game/world/KeptChunks.java
+chunks.kept-by-mod	pattern	LEFT.computeIfAbsent(world
 chunks.residency	file	src/multiplayer/game/lazuria/multiplayer/game/world/ChunkResidency.java
 chunks.residency	pattern	Access.chunk_cache_empty(
 block-entities.save-data	file	src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java

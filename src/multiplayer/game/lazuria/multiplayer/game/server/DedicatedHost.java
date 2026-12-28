@@ -211,6 +211,15 @@ public final class DedicatedHost extends Minecraft {
         }
     }
 
+    /** A world is about to save: true when the host saves it, or keeps it from saving now. */
+    static boolean saving(Host host, net.minecraft.world.World world) {
+        if (host != null && host.realms.other(world)) {
+            host.realms.save(world);
+            return true;
+        }
+        return host != null && host.realms.game.world == world && host.saving();
+    }
+
     /** A save is over: the client's own player leaves the players it was lent again. */
     static void saved(Host host, Object world) {
         if (host != null && host.hidden != null && host.realms.game.world == world) {

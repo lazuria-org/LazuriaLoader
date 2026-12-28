@@ -140,6 +140,7 @@ public final class HostAdapter implements Adapter {
             }
         });
         events.on("world.explosion-blocks", 0, e -> e.result(hooks(context).explosionBlocks(e.arg(0), e.arg(2))));
+        events.on("world.ticking-chunks", 0, e -> hooks(context).tickingChunks(e.arg(0)));
         events.on("world.saved", 0, e -> hooks(context).saved(e.arg(0)));
         cancelWhen(events, "hosting.payload-send", e -> hooks(context).payloadSend(null, 0, 0,
                 (String) e.arg(0), (byte[]) e.arg(1)));

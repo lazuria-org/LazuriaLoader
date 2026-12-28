@@ -212,6 +212,9 @@ public final class Bridge125Adapter implements Adapter {
                 channels.call("received", e.arg(0), e.arg(1), e.arg(2), e.arg(3));
             }
         });
+        GameCall forge = new GameCall(context, "lazuria.mods.bridge125.api.forge.MinecraftForge");
+        context.events().on("hosting.chunk-kept", 0, e -> e.result(forge.call("keepsChunk", e.arg(0))));
+        context.events().on("hosting.active-chunks", 0, e -> forge.call("activeChunks", e.arg(0), e.arg(1)));
         context.events().on("hosting.tick-start", 0, e -> callbacks.call("tickStart", e.arg(0)));
         context.events().on("hosting.world-tick", 0, e -> callbacks.call("worldTick", e.arg(0), e.arg(1)));
         context.events().on("hosting.description", 0, e -> e.result(channels.call("description", e.arg(0))));

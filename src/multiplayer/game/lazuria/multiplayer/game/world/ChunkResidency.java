@@ -56,6 +56,19 @@ public final class ChunkResidency {
         if (Host.running == null || Host.running.hidden == null) {
             return; // a LAN host's own player still sees around it: its unloader decides
         }
+        if (!KeptChunks.keeps(world, x, z)) {
+            unload(world, x, z);
+        }
+    }
+
+    /** Whether a guest's square holds the chunk. */
+    static boolean held(World world, long key) {
+        Map<Long, Integer> held = HOLDERS.get(world);
+        return held != null && held.containsKey(key);
+    }
+
+    /** Queues a chunk nobody holds for unloading, outside the spawn area. */
+    static void unload(World world, int x, int z) {
         Vec3i spawn = world.getSpawnPoint();
         int dx = x * 16 + 8 - spawn.x;
         int dz = z * 16 + 8 - spawn.z;

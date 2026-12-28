@@ -220,12 +220,46 @@ public class MinecraftForge {
         ForgeHooks.FUEL_HANDLERS.add(handler);
     }
 
-    /** Forge's chunk load handlers: kept, never asked ({@link IChunkLoadHandler}). */
+    /** Forge's chunk load handlers, which a dedicated host asks ({@link IChunkLoadHandler}). */
     public static synchronized void registerChunkLoadHandler(IChunkLoadHandler handler) {
         CHUNK_HANDLERS.add(handler);
     }
 
     private static final List<IChunkLoadHandler> CHUNK_HANDLERS = new java.util.ArrayList<>();
+
+    /** Whether a mod keeps the chunk loaded, as Forge asks before it unloads one: a handler that fails keeps none. */
+    public static synchronized boolean keepsChunk(net.minecraft.world.chunk.WorldChunk chunk) {
+        for (IChunkLoadHandler handler : CHUNK_HANDLERS) {
+            try {
+                if (!handler.canUnloadChunk(chunk)) {
+                    return true;
+                }
+            } catch (RuntimeException | LinkageError error) {
+                failed(handler, error);
+            }
+        }
+        return false;
+    }
+
+    /** The chunks a world ticks at random, to which a mod adds those it keeps, as Forge lets it each tick. */
+    public static synchronized void activeChunks(net.minecraft.world.World world, java.util.Set<?> chunks) {
+        for (IChunkLoadHandler handler : CHUNK_HANDLERS) {
+            try {
+                handler.addActiveChunks(world, chunks);
+            } catch (RuntimeException | LinkageError error) {
+                failed(handler, error);
+            }
+        }
+    }
+
+    private static final java.util.Set<String> FAILED = new java.util.HashSet<>();
+
+    private static void failed(IChunkLoadHandler handler, Throwable error) {
+        if (FAILED.add(handler.getClass().getName())) {
+            lazuria.mods.bridge125.api.ModLoader.getLogger().warning("the chunk load handler " + handler.getClass().getName()
+                    + " failed (told once): " + error);
+        }
+    }
 
     /** Asked when a mod's hoe calls {@link ForgeHooks#onUseHoe}. */
     public static void registerHoeHandler(IHoeHandler handler) {

@@ -239,6 +239,13 @@ site world.saved client
   at return
   pass this
 
+# The chunks near the players are chosen, and random ticks begin: a host's mods add those they keep loaded
+site world.ticking-chunks client
+  from lazuria:host
+  in net/minecraft/world/World#tickChunks()V
+  at before-invoke java/util/Set#iterator()Ljava/util/Iterator; 0
+  pass this
+
 site world.entity-event client
   from lazuria:host
   in net/minecraft/world/World#doEntityEvent(Lnet/minecraft/entity/Entity;B)V
@@ -855,6 +862,9 @@ access entities.by-key client
 
 access block-entities.by-type client
   field net/minecraft/block/entity/BlockEntity#TYPE_TO_ID
+
+access world.ticked-chunks client
+  field net/minecraft/world/World#tickingChunks
 
 access world.storage client
   field net/minecraft/world/World#storage
