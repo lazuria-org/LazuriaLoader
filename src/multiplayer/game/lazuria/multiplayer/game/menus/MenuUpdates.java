@@ -49,6 +49,7 @@ public final class MenuUpdates {
     /** A slot of the guest's menu changed: it is told, unless its own click showed it already; the data alone is told then. */
     public static void slot(GuestPlayer p, InventoryMenu changed, int slot, ItemStack stack) {
         boolean dataAlone = p.sent.dataAlone(changed, slot, stack);
+        int before = p.sent.item(changed, slot);
         if (!p.sent.changed(changed, slot, stack) || changed.getSlot(slot) instanceof
                 net.minecraft.inventory.slot.CraftingResultSlot || GuestMenus.beyond(p.guest, changed, slot)) {
             return;
@@ -60,6 +61,7 @@ public final class MenuUpdates {
             StackData.alone(p.guest, changed.networkId, slot, stack);
         } else {
             p.inFlight.moved(slot);
+            p.effects.changed(slot, before, stack == null ? 0 : stack.id);
         }
     }
 

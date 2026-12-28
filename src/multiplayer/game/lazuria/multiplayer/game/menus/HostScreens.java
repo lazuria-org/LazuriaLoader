@@ -204,7 +204,7 @@ public final class HostScreens {
         mc.interactionManager = new NoClicks(mc);
         mc.screen = screen;
         try {
-            g.host.as(g.player, act);
+            g.host.as(g.player, () -> GuestMenus.message(g.player, act));
             return true;
         } catch (RuntimeException | LinkageError error) {
             StackTraceElement[] at = error.getStackTrace();

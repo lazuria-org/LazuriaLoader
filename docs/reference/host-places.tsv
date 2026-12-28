@@ -508,6 +508,10 @@ menus.host-screen	file	src/multiplayer/game/lazuria/multiplayer/game/menus/HostS
 menus.host-screen	pattern	HostWire.writeScreenInput(
 menus.host-screen-drawn	file	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
 menus.host-screen-drawn	pattern	screen.render(x, y,
+menus.cursor-told	file	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java
+menus.cursor-told	caller	src/multiplayer/game/lazuria/multiplayer/game/wire/Payloads.java
+menus.cursor-told	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
+menus.cursor-told	pattern	GuestMenus.message(
 menus.stack-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/StackData.java
 menus.stack-data	pattern	writeStackData(out, window
 menus.update-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuUpdates.java
@@ -527,6 +531,9 @@ menus.pending-first	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/G
 menus.crossed-move	file	src/multiplayer/java/lazuria/multiplayer/rules/SlotsInFlight.java
 menus.crossed-move	method	crossed
 menus.crossed-move	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java
+menus.click-effect	file	src/multiplayer/java/lazuria/multiplayer/rules/ClickEffects.java
+menus.click-effect	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java
+menus.click-effect	pattern	effects.untold(
 menus.use-echo	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
 menus.use-echo	method	heldSlot
 menus.forge-open	file	src/multiplayer/game/lazuria/multiplayer/game/menus/ForgeMenus.java

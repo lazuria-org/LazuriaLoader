@@ -37,6 +37,12 @@ public final class WireStacks {
         return !known || (before == null ? now != null : !before.equals(now));
     }
 
+    /** The item last sent for the slot, 0 for none. */
+    public int item(InventoryMenu menu, int slot) {
+        List<Long> before = sent.get((long) menu.networkId << 32 | slot & 0xFFFFFFFFL);
+        return before == null ? 0 : (int) (before.get(0) >> 40);
+    }
+
     /** Whether the slot holds what was last sent for it but for the data the stack carries. */
     public boolean dataAlone(InventoryMenu menu, int slot, ItemStack stack) {
         List<Long> before = sent.get((long) menu.networkId << 32 | slot & 0xFFFFFFFFL);

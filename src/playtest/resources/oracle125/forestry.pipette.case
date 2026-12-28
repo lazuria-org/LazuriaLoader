@@ -1,0 +1,24 @@
+about Forestry's pipette: the player draws water out of a fermenter's tank through its screen and lets it into another's: the two machines, their menu and the pipette
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 260
+sample 5
+pad 8
+player
+box -1 0 -1 4 1 1
+@0 set 0 0 0 205 0
+@0 set 3 0 0 205 0
+@2 tp 1.5 -1.6 -2.5 0 30
+@3 give 20 35*5
+@8 put 0 0 0 4 326*1
+@60 use 0 0 0 2 -
+@66 cursor 13367
+@70 mouse -45 -35 0
+@76 click 12 0
+@90 close
+@120 use 3 0 0 2 -
+@126 click 12 0
+@130 mouse -45 -35 0
+@136 click 12 0
+@150 close

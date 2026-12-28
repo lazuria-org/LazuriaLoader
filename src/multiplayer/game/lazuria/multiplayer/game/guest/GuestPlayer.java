@@ -44,6 +44,8 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public final WireStacks sent = new WireStacks();
     /** What it was told of a moment ago, which a click of its own may cross. */
     public final lazuria.multiplayer.rules.SlotsInFlight inFlight = new lazuria.multiplayer.rules.SlotsInFlight();
+    /** What a click of its own did in a mod's menu besides what its client shows. */
+    public final lazuria.multiplayer.rules.ClickEffects effects = new lazuria.multiplayer.rules.ClickEffects();
     private int windowId;
 
     /** The equipment stacks last sent to watchers, compared by identity as the official server does. */

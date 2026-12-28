@@ -54,6 +54,9 @@ public final class GuestMenus {
         long before = g.host.conservation.count();
         boolean crafting = packet.slot >= 0 && packet.slot < menu.slots.size()
                 && menu.getSlot(packet.slot) instanceof CraftingResultSlot;
+        ItemStack in = packet.slot >= 0 && packet.slot < menu.slots.size() ? menu.getSlot(packet.slot).getItem() : null;
+        p.effects.begin(lazuria.multiplayer.game.wire.Payloads.on() && !menu.getClass().getName()
+                .startsWith("net.minecraft."), packet.slot, packet.quickMove, in == null ? 0 : in.id);
         ItemStack[] result = new ItemStack[1];
         g.host.as(p, () -> result[0] = menu.onClickSlot(packet.slot, packet.clickData, packet.quickMove, p));
         if (WireStacks.same(packet.item, result[0]) && packet.quickMove && lazuria.multiplayer.game.wire.Payloads.on()) {
@@ -65,6 +68,7 @@ public final class GuestMenus {
                 refuse(g, packet, window); // the move stands; the guest gets the whole menu (rule menus.crossed-move)
             } else {
                 g.send(new InventoryMenuConfirmPacket(window, packet.interactionId, true));
+                tellEffects(p, menu);
             }
         } else if (WireStacks.same(packet.item, result[0])) {
             g.send(new InventoryMenuConfirmPacket(window, packet.interactionId, true));
@@ -72,10 +76,18 @@ public final class GuestMenus {
             p.quantityOnly = true;
             MenuUpdates.tell(p, menu);
             p.quantityOnly = false;
+            tellEffects(p, menu);
         } else {
             refuse(g, packet, window);
         }
         g.host.conservation.moved(g.name + " click " + packet.slot, before, crafting);
+    }
+
+    private static void tellEffects(GuestPlayer p, InventoryMenu menu) {
+        for (int slot : p.effects.untold()) {
+            StackData.send(p.guest, slotPacket(menu.networkId, slot, menu.getSlot(slot).getItem()));
+        }
+        p.effects.begin(false, 0, false, 0);
     }
 
     /**
@@ -218,6 +230,19 @@ public final class GuestMenus {
         packet.slot = slot;
         packet.item = ItemStack.copyOf(stack);
         return packet;
+    }
+
+    /**
+     * Runs what a guest's message to its mod does on the host, and shows the guest the stack on its cursor when that
+     * changed it (rule {@code menus.cursor-told}). No slot holds the cursor, so no look at the menu tells of it.
+     */
+    public static void message(GuestPlayer p, Runnable act) {
+        ItemStack before = ItemStack.copyOf(p.inventory.getCursorItem());
+        act.run();
+        ItemStack now = p.inventory.getCursorItem();
+        if (!WireStacks.same(before, now) || !java.util.Arrays.equals(StackData.of(before), StackData.of(now))) {
+            sendCursor(p);
+        }
     }
 
     static void sendCursor(GuestPlayer p) {

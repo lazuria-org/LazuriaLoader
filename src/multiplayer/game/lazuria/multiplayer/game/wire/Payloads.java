@@ -53,7 +53,8 @@ public final class Payloads {
         first("from guests", payload.channel, g.host::log);
         String key = "payload handlers of channel " + payload.channel;
         g.host.faults.call(key, "the " + key, g.host.ticks, () -> {
-            g.host.as(g.player, () -> Hooks.fire(RECEIVED, g.connection, g.player, payload.channel, payload.data));
+            g.host.as(g.player, () -> lazuria.multiplayer.game.menus.GuestMenus.message(g.player,
+                    () -> Hooks.fire(RECEIVED, g.connection, g.player, payload.channel, payload.data)));
             return Boolean.TRUE;
         });
     }

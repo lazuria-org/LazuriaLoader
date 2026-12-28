@@ -1316,6 +1316,25 @@ public final class HostTests {
         check(apart.transport == kept, "another's is left alone");
     }
 
+    public static void testAClickThatDidMoreThanTheClientShowsIsTold() {
+        lazuria.multiplayer.rules.ClickEffects click = new lazuria.multiplayer.rules.ClickEffects();
+        click.begin(true, 2, false, 0);
+        click.changed(2, 0, 50);
+        check(click.untold().isEmpty(), "a stack laid in the clicked slot was seen already");
+        click.changed(0, 40, 0);
+        click.changed(1, 0, 60);
+        check(click.untold().equals(java.util.Arrays.asList(2, 0, 1)), "a brew made of it is told: " + click.untold());
+        click.begin(true, 12, true, 50);
+        click.changed(12, 50, 0);
+        click.changed(2, 0, 50);
+        check(click.untold().isEmpty(), "a stack moved with shift was seen already");
+        click.changed(1, 0, 60);
+        check(click.untold().size() == 3, "what was made of it is told");
+        click.begin(false, 2, false, 0);
+        click.changed(0, 40, 0);
+        check(click.untold().isEmpty(), "the game's own menus stay as the official server's");
+    }
+
     public static void testAPartMadeAnewKeepsItsWorld() {
         Pipe old = new Pipe();
         old.world = new StringBuilder("world");
