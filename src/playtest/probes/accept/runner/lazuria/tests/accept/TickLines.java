@@ -15,6 +15,7 @@ final class TickLines {
     /** The loader's own words ({@code TickFaults.MARK}, {@code DrawFaultsPatch.MARK}, {@code ModelFaultsPatch.MARK}): this program runs without its classes. */
     private static final List<String> MARKS = List.of(" failed in its tick, left out for 5 s at a time: ",
             " failed in what a guest did, left at that: ",
+            " failed in what this player did, left at that: ",
             " could not be drawn, left out of its chunk's picture: ",
             " could not be drawn, left out for 5 s at a time: ");
     private final Map<Peer, Integer> read = new HashMap<>();

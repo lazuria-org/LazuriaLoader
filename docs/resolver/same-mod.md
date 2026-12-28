@@ -220,6 +220,13 @@ cause. It ended the frame, and a guest was out of its host's world: a beam of
 BuildCraft's without a picture. What is drawn is the game's own when no mod's
 code is in the error, and that ends the game as before.
 
+**A mod's error in what a guest does** (`InputFaultsPatch`, on every client):
+in a network game a click, a dig or a use runs the mods' code on the player's
+client too, and a mod that threw there ended the player's game: a Zeppelin
+started with ThaumCraft's infuser aboard. The act fails alone, the log names
+the mod and the stack once for each cause, and the host, which was told of a
+use before it ran, shows what came of it. Single player stays as it was.
+
 **A guest runs its host's copies.** A guest has no world of its own to settle
 with and never needs its own `[mods.prefer]`. A client that joins hosts
 (`[host] join = true`) and has a mod no choice settles asks its host before

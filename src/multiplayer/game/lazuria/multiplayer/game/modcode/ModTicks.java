@@ -2,18 +2,21 @@ package lazuria.multiplayer.game.modcode;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.modcode.TickFaults;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 
 /**
- * The ticks of mods' block entities and entities on a host ({@link TickFaults}). One of the game's own runs as on the
- * official server: what it throws stops the host.
+ * The ticks of mods' block entities and entities on a host, and in the world a joined client shows ({@link TickFaults}).
+ * One of the game's own runs as on the official server: what it throws stops the host. A guest's client runs the same
+ * mods' code on what the host told it, which may lack what the code asks: the error ended the guest's game.
  */
 public final class ModTicks {
     private static final Map<Class<?>, Boolean> MODS = new ConcurrentHashMap<>();
-    private static Host of;
+    /** The host whose ticks {@link #faults} keeps, or the class for a joined client's. */
+    private static Object of;
     private static TickFaults faults;
 
     private ModTicks() {
@@ -21,14 +24,21 @@ public final class ModTicks {
 
     private static boolean hosted(Object ticking) {
         Host host = Host.running;
-        if (host == null || !MODS.computeIfAbsent(ticking.getClass(), SideSplit::modClass)) {
+        if (host == null && !GuestSync.joined() || !MODS.computeIfAbsent(ticking.getClass(), SideSplit::modClass)) {
             return false;
         }
-        if (host != of) {
-            of = host;
-            faults = new TickFaults(host::log, ModTicks::left);
+        Object now = host == null ? ModTicks.class : host;
+        if (now != of) {
+            of = now;
+            faults = new TickFaults(host == null ? line -> System.out.println("[lazuria-loader] " + line) : host::log,
+                    ModTicks::left);
         }
         return true;
+    }
+
+    /** The host's tick; a client has no count of its own, and its time serves. */
+    private static long now() {
+        return of instanceof Host ? ((Host) of).ticks : System.nanoTime() / 50_000_000L;
     }
 
     /** Runs a block entity's tick; false when the world shall run it itself. */
@@ -38,7 +48,7 @@ public final class ModTicks {
         }
         BlockEntity entity = (BlockEntity) ticking;
         faults.run(entity, () -> "the block entity " + name(entity) + " at " + entity.x + " " + entity.y + " " + entity.z
-                + where(entity.world), of.ticks, entity::tick);
+                + where(entity.world), now(), entity::tick);
         return true;
     }
 
@@ -49,7 +59,7 @@ public final class ModTicks {
         }
         Entity entity = (Entity) ticking;
         faults.run(entity, () -> "the entity " + name(entity) + " at " + Math.round(entity.x) + " " + Math.round(entity.y)
-                + " " + Math.round(entity.z) + where(entity.world), of.ticks, rides ? entity::rideTick : entity::tick);
+                + " " + Math.round(entity.z) + where(entity.world), now(), rides ? entity::rideTick : entity::tick);
         return true;
     }
 

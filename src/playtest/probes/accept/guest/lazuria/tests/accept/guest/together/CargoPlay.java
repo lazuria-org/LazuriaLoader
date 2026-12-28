@@ -22,6 +22,7 @@ final class CargoPlay extends Script {
     private int landed;
     private int voyages;
     private String failed;
+    private final java.util.Map<String, Integer> astray = new java.util.TreeMap<>();
 
     CargoPlay(Host host, List<Mate> mates) {
         super(host, mates);
@@ -37,6 +38,7 @@ final class CargoPlay extends Script {
             }
             then(() -> {
                 System.out.println("PLAY note " + voyages + " voyages, " + landed + " machines stood again where they were");
+                astray.forEach((kind, times) -> System.out.println("PLAY note astray, " + times + " times: " + kind));
                 ok("cargo: every machine flew, and both guests are in the world");
             });
         });
@@ -116,8 +118,39 @@ final class CargoPlay extends Script {
                 a.act("interact 1.5 " + (UP + 0.5) + " -0.5"); // the controller is an entity now
             });
             rest(25);
-            then(() -> landed += world.block(-1, UP + 1, 0) == id ? 1 : 0);
+            then(() -> {
+                if (world.block(-1, UP + 1, 0) == id) {
+                    landed++;
+                    return;
+                }
+                String where = where(id);
+                String kind = machine.getClass().getSimpleName() + ": " + where;
+                astray.merge(kind, 1, Integer::sum);
+            });
         });
+    }
+
+    /** Where a machine that is not where it stood is now: beside it, still flying, lying as an item, or nowhere. */
+    private String where(int id) {
+        for (int x = -6; x <= 6; x++) {
+            for (int y = Y; y < Y + 10; y++) {
+                for (int z = -6; z <= 6; z++) {
+                    if (world.block(x, y, z) == id) {
+                        return "stands beside";
+                    }
+                }
+            }
+        }
+        java.util.Map<String, Integer> flying = new java.util.TreeMap<>();
+        for (Object each : host.world.entities) {
+            if (each instanceof net.minecraft.entity.ItemEntity && ((net.minecraft.entity.ItemEntity) each).item.id == id) {
+                return "lies as an item";
+            }
+            if (!(each instanceof PlayerEntity)) {
+                flying.merge(each.getClass().getSimpleName(), 1, Integer::sum);
+            }
+        }
+        return "nowhere, controller " + (world.block(1, UP, -1) == CONTROLLER ? "stands" : "gone") + ", there is " + flying;
     }
 
     private void hand(int id, int meta) {
