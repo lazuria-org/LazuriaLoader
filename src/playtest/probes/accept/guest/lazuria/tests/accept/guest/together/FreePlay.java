@@ -50,6 +50,7 @@ final class FreePlay implements HostSide.Play {
     private int compared;
     private long slowest;
     private long began = System.nanoTime();
+    private List<String> end = new ArrayList<>();
 
     FreePlay(Host host, List<Mate> mates) throws IOException {
         this.host = host;
@@ -148,12 +149,27 @@ final class FreePlay implements HostSide.Play {
             }
         }
         Files.write(Paths.get(System.getProperty("accept.kept")), kept, StandardCharsets.UTF_8);
+        end = floor();
+        guests.forEach(guest -> System.out.println("PLAY note at the end " + guest.name() + " after " + guest.lately()));
         told.forEach((kind, times) -> System.out.println("PLAY note " + times + " times: " + kind));
         if (compared < now / CHECK * guests.size() / 4) {
             Script.fail("the guests were hardly there: " + compared + " views compared");
         }
         Script.ok(now + " ticks played by " + guests.size() + " guests, " + compared + " views compared");
         return true;
+    }
+
+    /** What changes on the floor between the play's end and the host's stop is no loss of the save's. */
+    @Override
+    public void after() {
+        List<String> now = floor();
+        for (String block : end) {
+            if (!now.contains(block)) {
+                System.out.println("PLAY note after the end, before the save: " + block + " is another or gone");
+            }
+        }
+        end = now;
+        System.out.println("PLAY note after the end, a tick: " + now.size() + " blocks");
     }
 
     /** Each block that stands on the floor, and how many items it holds. */
@@ -191,7 +207,16 @@ final class FreePlay implements HostSide.Play {
             }
         }
         int same = 0;
-        for (String line : floor()) {
+        List<String> stands = new ArrayList<>();
+        lazuria.multiplayer.game.world.ChunkResidency.loadingWhile(() -> { // a chunk no one has loaded yet reads as air
+            for (int x = -1; x <= 0; x++) {
+                for (int z = -1; z <= 0; z++) {
+                    host.world.getChunkSource().loadChunk(x, z);
+                }
+            }
+            stands.addAll(floor());
+        });
+        for (String line : stands) {
             String[] f = line.split(" ", 5);
             String before = was.remove(f[1] + " " + f[2] + " " + f[3]);
             boolean kept = f[4].equals(before) || liquid(f[4]) && before != null && liquid(before);

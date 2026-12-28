@@ -27,6 +27,10 @@ public final class HostSide implements Runnable {
     /** One host tick of a play; true once it is over. */
     interface Play {
         boolean tick() throws IOException;
+
+        /** A host tick after the last play's end: the host stops at the end of one. */
+        default void after() {
+        }
     }
 
     /** A play not begun yet: it reads the world as it opens. */
@@ -98,7 +102,11 @@ public final class HostSide implements Runnable {
                 if (plays.isEmpty()) {
                     OUT.println("TOGETHER done");
                     host.requestStop();
-                    play = () -> false;
+                    Play last = play;
+                    play = () -> {
+                        last.after();
+                        return false;
+                    };
                 } else {
                     play = plays.remove().open();
                 }
