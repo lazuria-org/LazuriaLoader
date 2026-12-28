@@ -603,7 +603,7 @@ public final class Bridge125Tests {
         return new TreeMap<>(fixture);
     }
 
-    private static java.nio.file.Path apiJar(String runtime) {
+    static java.nio.file.Path apiJar(String runtime) {
         return Paths.get(RunTests.inputs[7], "classes", "bridge125-game-" + runtime + ".jar");
     }
 

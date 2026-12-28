@@ -40,6 +40,7 @@ public final class RunTests {
             Class.forName("lazuria.mods.bridge125.Era125OrderTests"),
             Class.forName("lazuria.mods.bridge125.Era125FolderTests"),
             Class.forName("lazuria.mods.bridge125.Era125VanillaAiTests"),
+            Class.forName("lazuria.mods.bridge125.Era125AbsentTests"),
             Class.forName("lazuria.mods.bridge125.Era125ReachTests"),
             Class.forName("lazuria.mods.stationapi.AdapterTests"),
             Class.forName("lazuria.mods.stationapi.compat.CompatTests"),
