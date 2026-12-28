@@ -1,8 +1,8 @@
-about covers, a panel, a slab, a hollow cover, a corner, a strip and a post placed by hand on the faces, edges and corners a player points at, several in one block, then broken one by one by the part pointed at
+about covers, a panel, a slab, a hollow cover, a corner, a strip and a post placed by hand on the faces, edges and corners a player points at, several in one block, then broken one by one by the part pointed at (the hand on the floor before each dig uses up the wait after the last)
 mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
 biome Forest
-ticks 200
-sample 4
+ticks 340
+sample 1
 box -3 -1 -2 4 2 2
 @0 set 3 0 1 1 0
 @2 tp 0.5 0 -1.8 0 40
@@ -32,24 +32,45 @@ box -3 -1 -2 4 2 2
 @48 use 3 0 1 2 136:1
 @52 aim 0.5 0.125 0.4
 @52 use 0 0 0 1 136:1
-@60 aim 0.5 0.125 0.5
-@60 mine 0 0 0 1 278
-@75 letgo
-@80 aim 0.5 0.4 1.0
-@80 mine 0 0 0 2 278
-@100 letgo
-@104 aim -1.5 0.125 0.1
-@104 mine -2 0 0 1 278
-@120 letgo
-@124 aim -1.05 0.6 0.05
-@124 mine -2 0 0 2 278
-@140 letgo
-@144 aim -1.5 0.5 1.5
-@144 mine -2 0 1 2 278
-@160 letgo
-@164 aim 3.5 0.5 1
-@164 mine 3 0 0 2 279
-@180 letgo
-@184 aim 0.1 0.9 0.5
-@184 mine 0 0 0 5 278
-@200 letgo
+@60 aim -2.5 0 -1.5
+@60 mine -3 -1 -2 1 -
+@68 letgo
+@70 aim 0.5 0.125 0.5
+@70 mine 0 0 0 1 278
+@76 letgo
+@100 aim -2.5 0 -1.5
+@100 mine -3 -1 -2 1 -
+@108 letgo
+@110 aim 0.5 0.4 1.0
+@110 mine 0 0 0 2 278
+@116 letgo
+@140 aim -2.5 0 -1.5
+@140 mine -3 -1 -2 1 -
+@148 letgo
+@150 aim -1.5 0.125 0.1
+@150 mine -2 0 0 1 278
+@156 letgo
+@180 aim -2.5 0 -1.5
+@180 mine -3 -1 -2 1 -
+@188 letgo
+@190 aim -1.05 0.6 0.05
+@190 mine -2 0 0 2 278
+@196 letgo
+@220 aim -2.5 0 -1.5
+@220 mine -3 -1 -2 1 -
+@228 letgo
+@230 aim -1.5 0.5 1.5
+@230 mine -2 0 1 2 278
+@236 letgo
+@260 aim -2.5 0 -1.5
+@260 mine -3 -1 -2 1 -
+@268 letgo
+@270 aim 3.5 0.5 1
+@270 mine 3 0 0 2 279
+@278 letgo
+@300 aim -2.5 0 -1.5
+@300 mine -3 -1 -2 1 -
+@308 letgo
+@310 aim 0.1 0.9 0.5
+@310 mine 0 0 0 5 278
+@316 letgo
