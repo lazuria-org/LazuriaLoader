@@ -331,10 +331,11 @@ final class Roamer {
 
     /**
      * Whether the menu shows a store that lies in no block, cart or player: an Ender Chest's, Equivalent Exchange's bag,
-     * a backpack. The world's count misses what lies in it.
+     * a backpack. The world's count misses what lies in it. Crafting Table II's holds nothing: it shows what can be made.
      */
     private boolean apart(InventoryMenu menu) {
-        if (menu == mate.player().playerMenu) { // a pack's accessories lie in a store of their own, and are counted
+        if (menu == mate.player().playerMenu // a pack's accessories lie in a store of their own, and are counted
+                || menu.getClass().getName().contains("ContainerCraftingTableII")) {
             return false;
         }
         try {
