@@ -1,0 +1,16 @@
+about Thaumcraft: the axe of the stream fells a whole trunk from one log and brings the wood to the player
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 300
+sample 10
+pad 6
+box -1 0 -1 1 6 1
+@2 tp 0.5 0 -4.5 0 30
+@1 set 0 0 0 17 0
+@1 set 0 1 0 17 0
+@1 set 0 2 0 17 0
+@1 set 0 3 0 17 0
+@1 set 0 4 0 17 0
+@1 set 0 5 0 17 0
+@3 tp 0.5 0 -1.5 0 10
+@10 mine 0 0 0 2 2711
