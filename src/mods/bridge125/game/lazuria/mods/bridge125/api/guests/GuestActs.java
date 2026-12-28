@@ -101,6 +101,11 @@ public final class GuestActs {
         return type.isInstance(((PlayerEntity) player).vehicle);
     }
 
+    /** The number of the dimension a block entity stands in. */
+    public static int dimensionOf(Object blockEntity) {
+        return dimension(((BlockEntity) blockEntity).world);
+    }
+
     /** The number of the world's dimension. */
     public static int dimension(Object world) {
         return ((net.minecraft.world.World) world).dimension.id;
