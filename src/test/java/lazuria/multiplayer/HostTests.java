@@ -1300,6 +1300,22 @@ public final class HostTests {
     }
 
     /** BuildCraft makes its pipe anew as it reads the host's data and gives it no world: the one before it had one. */
+    public static void testWhatHeldTheOldOneHoldsTheOneMadeInItsPlace() throws NoSuchFieldException {
+        Pipe middle = new Pipe();
+        Pipe beside = new Pipe();
+        beside.transport = middle;
+        Pipe apart = new Pipe();
+        apart.transport = new Pipe();
+        Pipe kept = apart.transport;
+        Pipe now = new Pipe();
+        for (Pipe one : new Pipe[] {beside, apart}) {
+            RemadePart.follow(java.util.Arrays.asList(Pipe.class.getDeclaredField("name"),
+                    Pipe.class.getDeclaredField("transport")), one, middle, now);
+        }
+        check(beside.transport == now, "the one that held it holds the new one");
+        check(apart.transport == kept, "another's is left alone");
+    }
+
     public static void testAPartMadeAnewKeepsItsWorld() {
         Pipe old = new Pipe();
         old.world = new StringBuilder("world");

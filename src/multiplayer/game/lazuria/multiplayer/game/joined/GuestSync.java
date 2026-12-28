@@ -84,7 +84,7 @@ public final class GuestSync {
                 return;
             case SyncPacket.PAYLOAD:
                 Payloads.fromHost(in);
-                return;
+                    return;
             default:
                 settings.diagnostics.log(Severity.WARNING, "host side channel kind " + kind + " ignored");
         }
@@ -139,6 +139,9 @@ public final class GuestSync {
             BlockEntity built = BlockEntity.fromNbt(nbt);
             if (built != null) {
                 world.setBlockEntity(x, y, z, built);
+                if (existing != null) {
+                    Followers.follow(world, existing, built);
+                }
             }
         }
     }

@@ -1,8 +1,6 @@
 package lazuria.multiplayer.game.world;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -11,7 +9,6 @@ import java.util.Set;
 import lazuria.multiplayer.game.entities.EntityViews;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.server.Host;
-import lazuria.multiplayer.game.wire.Payloads;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -41,7 +38,7 @@ public final class WorldChanges implements WorldEventListener {
     private final Set<BlockEntity> touched = new LinkedHashSet<>();
     /** Block entities whose save threw for the first time: tried again at the next flush. */
     private final Set<BlockEntity> again = new LinkedHashSet<>();
-    private final Map<Long, byte[]> sent = new HashMap<>();
+    private final SentEntities sent = new SentEntities();
     /** Single blocks with a block entity the world's code asked to redraw this tick. */
     private final Set<Long> redraws = new LinkedHashSet<>();
 
@@ -253,8 +250,7 @@ public final class WorldChanges implements WorldEventListener {
      * told with empty save data (rule {@code guest.block-entity-gone}).
      */
     private void gone(long chunk) {
-        for (java.util.Iterator<Long> all = sent.keySet().iterator(); all.hasNext();) {
-            long at = all.next();
+        for (long at : new ArrayList<>(sent.places())) {
             int x = (int) (at >> 38), y = (int) (at << 52 >> 52), z = (int) (at << 26 >> 38);
             if (ChunkView.key(x >> 4, z >> 4) != chunk) {
                 continue;
@@ -263,7 +259,7 @@ public final class WorldChanges implements WorldEventListener {
             if (held instanceof BlockEntity && !((BlockEntity) held).isRemoved()) {
                 continue;
             }
-            all.remove();
+            sent.forget(at);
             Packet packet = SyncPacket.blockEntity(x, y, z, SyncPacket.nbt(new NbtCompound()));
             for (Guest g : host.playingIn(world)) {
                 if (g.view.hasBlock(x, z)) {
@@ -276,7 +272,7 @@ public final class WorldChanges implements WorldEventListener {
     private void syncIfChanged(BlockEntity be) {
         long key = position(be);
         if (be.isRemoved()) {
-            sent.remove(key);
+            sent.forget(key);
             return;
         }
         if (!ChunkView.placed(world, be)) {
@@ -286,18 +282,13 @@ public final class WorldChanges implements WorldEventListener {
         if (nbt == null && host.faults.retriesNext(faultKey(be), host.ticks)) {
             again.add(be); // saved before its first tick: tried at the next flush (ModFaults)
         }
-        if (nbt == null || Arrays.equals(nbt, sent.get(key))) {
+        if (nbt == null) {
             return; // a save that throws: guests keep what they had, as without this sync
         }
-        sent.put(key, nbt);
-        Packet packet = SyncPacket.blockEntity(be.x, be.y, be.z, nbt);
-        Packet described = Payloads.description(host, be);
-        for (Guest g : host.playingIn(world)) {
+        List<Packet> packets = sent.changed(host, be, key, nbt);
+        for (Guest g : packets.isEmpty() ? new ArrayList<Guest>() : host.playingIn(world)) {
             if (g.view.hasBlock(be.x, be.z)) {
-                g.send(packet);
-                if (described != null) {
-                    g.send(described);
-                }
+                packets.forEach(g::send);
             }
         }
     }
@@ -312,12 +303,7 @@ public final class WorldChanges implements WorldEventListener {
         if (nbt == null) {
             return;
         }
-        sent.putIfAbsent(position(be), nbt);
-        guest.send(SyncPacket.blockEntity(be.x, be.y, be.z, nbt));
-        Packet described = Payloads.description(host, be);
-        if (described != null) {
-            guest.send(described);
-        }
+        sent.entire(host, be, position(be), nbt).forEach(guest::send);
     }
 
     /**

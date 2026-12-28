@@ -32,6 +32,18 @@ public final class RemadePart {
         }
     }
 
+    /**
+     * The fields among these that hold {@code old} hold {@code now} instead, which was made in its place (rule
+     * {@code guest.block-entity-followed}).
+     */
+    public static void follow(Iterable<Field> fields, Object holder, Object old, Object now) {
+        for (Field field : fields) {
+            if (field.getType().isInstance(now) && value(field, holder) == old) {
+                give(field, holder, now);
+            }
+        }
+    }
+
     /** Whether the field holds one object of its holder's. */
     public static boolean reference(Field field) {
         return !field.getType().isPrimitive() && !field.getType().isArray() && !Modifier.isStatic(field.getModifiers());
