@@ -162,6 +162,8 @@ public final class HostAdapter implements Adapter {
                 e.result(Boolean.TRUE);
             }
         });
+        events.on("client.player-tick", 0, e -> hooks(context).ownTick(e.arg(0), true));
+        events.on("client.player-tells", 0, e -> hooks(context).ownTick(e.arg(0), false));
         events.on("world.display-tick", 0, e -> hooks(context).displayTicks(true));
         events.on("world.display-tick-end", 0, e -> hooks(context).displayTicks(false));
         events.on("world.block-event", 1, e -> hooks(context).predicting(true));

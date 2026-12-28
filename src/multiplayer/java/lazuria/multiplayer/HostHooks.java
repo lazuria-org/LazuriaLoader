@@ -140,6 +140,9 @@ public interface HostHooks {
     /** A player asks the world whether it may change the block at x, z (a bucket does); true when it may not. */
     boolean spawnProtected(Object world, Object player, int x, int z);
 
+    /** This client's own player begins its tick, or is about to tell the host where it is. */
+    void ownTick(Object player, boolean begin);
+
     /** The client's random display ticks around its player start ({@code true}) or end. */
     void displayTicks(boolean begin);
 

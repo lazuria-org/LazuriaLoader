@@ -14,6 +14,7 @@ import lazuria.multiplayer.game.joined.GuestDeath;
 import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.joined.ScreenLines;
 import lazuria.multiplayer.game.joined.GuestWorld;
+import lazuria.multiplayer.game.joined.OwnJumps;
 import lazuria.multiplayer.game.joined.LanDiscovery;
 import lazuria.multiplayer.game.menus.GuestMenus;
 import lazuria.multiplayer.game.menus.HostScreens;
@@ -280,6 +281,15 @@ public final class HostBridge extends ReplayHooks {
         Host host = Host.running;
         return host != null && player instanceof GuestPlayer
                 && GuestActions.protectedBucket(((GuestPlayer) player).guest, (net.minecraft.world.World) world, x, z);
+    }
+
+    @Override
+    public void ownTick(Object player, boolean begin) {
+        if (begin) {
+            OwnJumps.begins((net.minecraft.entity.mob.player.PlayerEntity) player);
+        } else {
+            OwnJumps.ends((net.minecraft.entity.mob.player.PlayerEntity) player);
+        }
     }
 
     @Override

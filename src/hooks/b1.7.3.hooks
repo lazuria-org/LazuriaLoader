@@ -654,6 +654,19 @@ site world.opened client
   at return
   pass arg 1 arg 2
 
+# A joined client's own player ticks, then tells the host where it is
+site client.player-tick client
+  from lazuria:host
+  in net/minecraft/client/entity/mob/player/LocalClientPlayerEntity#tick()V
+  at head
+  pass this
+
+site client.player-tells client
+  from lazuria:host
+  in net/minecraft/client/entity/mob/player/LocalClientPlayerEntity#sendMovement()V
+  at head
+  pass this
+
 site client.chat-send client
   from lazuria:host
   in net/minecraft/client/entity/mob/player/ClientPlayerEntity#sendChat(Ljava/lang/String;)V
