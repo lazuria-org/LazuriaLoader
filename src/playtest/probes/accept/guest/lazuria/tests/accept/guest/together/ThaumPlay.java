@@ -62,14 +62,14 @@ final class ThaumPlay extends Script {
         for (int x : new int[] {-4, 4}) {
             then(() -> stand(a, x + 0.5, -2.5));
             rest(4);
-            for (String item : new String[] {"2658", "2659:0", "2659:1", "2659:2"}) {
+            for (String item : new String[] {"2658:0", "2659:0", "2659:1", "2659:2"}) {
                 then(() -> {
-                    a.act("hold " + item);
+                    a.act("hold " + item + "*1");
                     a.player().inventory.items[a.player().inventory.selectedSlot] = new ItemStack(
-                            Integer.parseInt(item.split(":")[0]), 1, item.contains(":") ? Integer.parseInt(item.split(":")[1]) : 0);
+                            Integer.parseInt(item.split(":")[0]), 1, Integer.parseInt(item.split(":")[1]));
                 });
                 rest(2);
-                then(() -> a.act("use " + x + " " + Y + (item.equals("2658") ? " 1 2" : " 0 1")));
+                then(() -> a.act("use " + x + " " + Y + (item.equals("2658:0") ? " 1 2" : " 0 1")));
                 rest(2);
             }
         }
@@ -325,11 +325,14 @@ final class ThaumPlay extends Script {
             stand(a, 0.5, -2.5);
             stand(b, 6.5, -2.5);
             give(a, 39, 2740, 0, 1);
-            world.difficulty(1);
-            world.spawn("Tainted Tree", 0.5, Y, 2.5); // it stands still: a cow walks out of the look
+            for (int[] wall : new int[][] {{0, 1}, {0, 3}, {-1, 2}, {1, 2}}) { // it would walk out of the look
+                world.setBlock(wall[0], Y, wall[1], 20, 0);
+                world.setBlock(wall[0], Y + 1, wall[1], 20, 0);
+            }
+            world.spawn("Cow", 0.5, Y, 2.5); // the host plays at peace: a foe would be gone at once
         });
         rest(4);
-        then(() -> a.act("aim 0.5 " + (Y + 1.5) + " 2.5"));
+        then(() -> a.act("aim 0.5 " + (Y + 0.7) + " 2.5"));
         until(2000, () -> a.player().inventory.armor[3] == null || a.player().inventory.armor[3].getDamage() > 0,
                 () -> { });
         then(() -> {
