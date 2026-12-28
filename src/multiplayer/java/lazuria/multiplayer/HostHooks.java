@@ -55,6 +55,9 @@ public interface HostHooks {
     /** A world finished saving. */
     void saved(Object world);
 
+    /** A chunk is written to its world's files. */
+    void chunkSaved(Object chunk);
+
     /** The local player sends a chat line; true when the host answered it (the mods' chain must not run). */
     boolean chatSend(Object player, Object text);
 
@@ -136,4 +139,5 @@ public interface HostHooks {
 
     /** The client's random display ticks around its player start ({@code true}) or end. */
     void displayTicks(boolean begin);
+
 }

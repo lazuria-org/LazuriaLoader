@@ -50,6 +50,7 @@ abstract class Script implements HostSide.Play {
             watch(mate);
         }
         world.calm();
+        everyTick();
         if (rest > 0) {
             rest--;
         }
@@ -63,6 +64,10 @@ abstract class Script implements HostSide.Play {
             added = null;
         }
         return rest == 0 && acts.isEmpty();
+    }
+
+    /** For a play that measures: at each tick, whatever it waits for. */
+    void everyTick() {
     }
 
     private final java.util.Map<Mate, Deque<String>> lately = new java.util.HashMap<>();

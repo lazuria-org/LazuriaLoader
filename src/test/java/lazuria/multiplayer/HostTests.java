@@ -34,6 +34,7 @@ import lazuria.multiplayer.rules.RemadePart;
 import lazuria.multiplayer.rules.Placement;
 import lazuria.multiplayer.rules.PlayerHealth;
 import lazuria.multiplayer.rules.QuitLine;
+import lazuria.multiplayer.rules.SaveTurns;
 import lazuria.multiplayer.rules.SendQueues;
 import lazuria.multiplayer.rules.SpawnProtection;
 import lazuria.multiplayer.rules.TimeSync;
@@ -413,6 +414,36 @@ public final class HostTests {
         check(java.nio.file.Files.readAllBytes(file.toPath()).length == 2, "the new one took its place");
         java.nio.file.Files.delete(file.toPath());
         java.nio.file.Files.delete(dir);
+    }
+
+    /** A hundred chunks change all the time and a save writes 24: each is written in its turn, a player's at each save. */
+    public static void testEachChangedChunkIsWrittenInItsTurn() {
+        java.util.List<Integer> chunks = new java.util.ArrayList<>();
+        for (int i = 0; i < 400; i++) {
+            chunks.add(i);
+        }
+        SaveTurns<Integer> turns = new SaveTurns<>();
+        int[] last = new int[400];
+        for (int save = 1; save <= 60; save++) {
+            java.util.List<Integer> players = java.util.Arrays.asList(399, 398, 1000);
+            turns.before(chunks, players);
+            check(chunks.size() == 400 && chunks.get(0) == 399 && chunks.get(1) == 398, "the players' own go first");
+            int written = 0;
+            for (int chunk : chunks) { // as the game's save: from the front, 24 changed ones at most
+                if (chunk % 4 != 3 && chunk < 398 || written == 24) {
+                    continue;
+                }
+                written++;
+                turns.written(chunk);
+                check(save - last[chunk] <= 5, "chunk " + chunk + " waited " + (save - last[chunk]) + " saves");
+                last[chunk] = save;
+            }
+            turns.after(chunks);
+        }
+        for (int chunk = 3; chunk < 398; chunk += 4) {
+            check(last[chunk] > 54, "chunk " + chunk + " was written last in save " + last[chunk]);
+        }
+        check(new java.util.HashSet<>(chunks).size() == 400, "none is lost from the list");
     }
 
     /** A mod asks the keyboard for shift in what a guest does: the guest's own shift key answers. */

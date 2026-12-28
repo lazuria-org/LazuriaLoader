@@ -4,7 +4,6 @@ import lazuria.api.AdapterContext;
 import lazuria.api.Severity;
 import lazuria.hooks.b173.Access;
 import lazuria.launch.LoginFeatures;
-import lazuria.multiplayer.HostHooks;
 import lazuria.multiplayer.game.console.ChatCommands;
 import lazuria.multiplayer.game.console.CommandSource;
 import lazuria.multiplayer.game.guest.GuestActions;
@@ -32,7 +31,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.network.packet.LoginPacket;
 
 /** The host adapter's game-linked half: routes the hook events to the running host or guest side. */
-public final class HostBridge implements HostHooks {
+public final class HostBridge extends ReplayHooks {
     private static HostSettings settings;
     /** The host itself writes to the local chat: the chat-line hook lets it through. */
     static boolean passChat;
@@ -279,36 +278,6 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
-    public boolean replayMuted() {
-        return GuestReplay.muted();
-    }
-
-    @Override
-    public boolean replaySpawn(Object entity) {
-        return GuestReplay.spawnMuted(entity);
-    }
-
-    @Override
-    public boolean replayRemove(Object entity) {
-        return GuestReplay.removeMuted(entity);
-    }
-
-    @Override
-    public boolean replaySound(Object entity, Object name, float volume, float pitch) {
-        return GuestReplay.entitySound(entity, (String) name, volume, pitch);
-    }
-
-    @Override
-    public void replayStep(Object entity, boolean on) {
-        GuestReplay.stepKept(entity, on);
-    }
-
-    @Override
-    public void replayCollide(Object player, boolean on) {
-        GuestReplay.collideKept(player, on);
-    }
-
-    @Override
     public void displayTicks(boolean begin) {
         HostSounds.displaying = begin;
     }
@@ -317,5 +286,12 @@ public final class HostBridge implements HostHooks {
     public void loginRequest(Object packet) {
         LoginPacket login = (LoginPacket) packet;
         login.seed = LoginFeatures.request(login.seed, LoginFeatures.HOST_SYNC);
+    }
+
+    @Override
+    public void chunkSaved(Object chunk) {
+        if (Host.running != null) {
+            Host.running.saves.written(chunk);
+        }
     }
 }

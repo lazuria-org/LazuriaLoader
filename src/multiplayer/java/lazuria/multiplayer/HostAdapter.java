@@ -19,6 +19,7 @@ import lazuria.api.LoaderException;
 import lazuria.api.Severity;
 import lazuria.api.Side;
 import lazuria.multiplayer.console.ChatCommandScan;
+import lazuria.multiplayer.modcode.ModInput;
 import lazuria.multiplayer.modcode.ModLocalPlayer;
 import lazuria.multiplayer.modcode.ModMessages;
 import lazuria.multiplayer.modcode.ModPlayerY;
@@ -106,7 +107,7 @@ public final class HostAdapter implements Adapter {
         PlayerOwnFiles.register(context); // a player base's file in the world's folder is each guest's own
         ModMessages.register(context); // StationAPI and Glass Networking messages reach guests as from their server
         if (!mode.equals("off") || join) {
-            input(context);
+            ModInput.register(context); // a mod asks for the keys and the wheel of who acts
         }
         if (!mode.equals("off")) {
             sideSplit(context);
@@ -144,6 +145,7 @@ public final class HostAdapter implements Adapter {
         });
         events.on("world.explosion-blocks", 0, e -> e.result(hooks(context).explosionBlocks(e.arg(0), e.arg(2))));
         events.on("world.saved", 0, e -> hooks(context).saved(e.arg(0)));
+        events.on("world.chunk-saved", 100, e -> hooks(context).chunkSaved(e.arg(1)));
         cancelWhen(events, "hosting.payload-send", e -> hooks(context).payloadSend(null, 0, 0,
                 (String) e.arg(0), (byte[]) e.arg(1)));
         events.on("hosting.payload-near", 0, e -> e.result(hooks(context).payloadSend(e.arg(0), (Integer) e.arg(1),
@@ -200,15 +202,6 @@ public final class HostAdapter implements Adapter {
         }
     }
 
-    /**
-     * Mods' keyboard and mouse checks: a guest's act on the host asks for that guest's own (rule {@code
-     * guest.held-keys}), and a guest's client tells of the wheel its screen reads.
-     */
-    private static void input(AdapterContext context) {
-        context.transforms().register("guest-input", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, null,
-                (name, bytes) -> mentions(bytes, "org/lwjgl/input/") ? PlayerTicks.rewrite(bytes, false) : null);
-    }
-
     /** Per-tick mod hooks for every player ({@link PlayerTicks}): the loader's in-game tick call site. */
     private static void sideSplit(AdapterContext context) {
         context.transforms().register("tick-hooks", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
@@ -244,20 +237,6 @@ public final class HostAdapter implements Adapter {
                 e.result(Boolean.TRUE);
             }
         });
-    }
-
-    private static boolean mentions(byte[] bytes, String text) {
-        byte[] needle = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        outer:
-        for (int i = 0; i + needle.length <= bytes.length; i++) {
-            for (int j = 0; j < needle.length; j++) {
-                if (bytes[i + j] != needle[j]) {
-                    continue outer;
-                }
-            }
-            return true;
-        }
-        return false;
     }
 
     /** The chat command scan, or {@code null} when the host's commands are off. */

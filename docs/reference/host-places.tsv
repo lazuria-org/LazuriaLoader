@@ -444,6 +444,8 @@ players.own-mod-files	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapte
 players.own-mod-files	pattern	PlayerOwnFiles.register(
 players.whole-file	file	src/multiplayer/java/lazuria/multiplayer/rules/WholeFile.java
 players.whole-file	pattern	public static File beside(
+saves.turns	file	src/multiplayer/java/lazuria/multiplayer/rules/SaveTurns.java
+saves.turns	pattern	chunks.addAll(order)
 players.step-kept	file	src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java
 players.step-kept	method	stepKept
 players.step-kept	site	replay.step
@@ -453,7 +455,7 @@ items.maps	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java
 items.maps	method	sendCarriedMaps
 items.pickup-once	file	src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java
 items.pickup-once	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java
-items.pickup-once	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
+items.pickup-once	caller	src/multiplayer/game/lazuria/multiplayer/game/server/ReplayHooks.java
 items.pickup-once	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java
 items.pickup-once	method	pickupMuted
 items.pickup-once	method	hitMuted

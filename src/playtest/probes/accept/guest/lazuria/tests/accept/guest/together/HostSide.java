@@ -96,6 +96,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("arrive")) {
                     plays.add(() -> new ArrivePlay(host, mates));
                 }
+                if (kind.equals("killed")) {
+                    plays.add(() -> new KilledPlay(host, mates));
+                }
                 if (kind.equals("leave")) {
                     plays.add(() -> new LeavePlay(host, mates));
                 }
