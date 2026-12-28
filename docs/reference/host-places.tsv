@@ -329,6 +329,8 @@ guest.items-owned	pattern	ItemEntity && world.getEntity(
 guest.entities-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.entities-owned	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
 guest.entities-owned	method	refuseSpawn
+guest.left-asleep	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java
+guest.left-asleep	pattern	p.guest.player == p && p.isSleeping()
 guest.nothing-saved	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ForgeEvents.java
 guest.nothing-saved	method	worldSaved
 guest.dead-stays	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestDeath.java

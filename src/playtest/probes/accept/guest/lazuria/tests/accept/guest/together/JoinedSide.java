@@ -203,6 +203,9 @@ public final class JoinedSide {
             case "drop":
                 p.dropItem();
                 return "";
+            case "getup": // the button of the screen a sleeper sees
+                mc.getNetworkHandler().sendPacket(new PlayerMovementActionPacket(p, 3));
+                return "";
             case "respawn":
                 p.respawn();
                 mc.openScreen(null);

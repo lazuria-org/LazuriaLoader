@@ -164,9 +164,13 @@ public final class GuestBody {
         return sleep;
     }
 
-    /** Leaving a bed: the leave-bed animation to everyone who sees it, then the guest's place. */
+    /**
+     * Leaving a bed: the leave-bed animation to everyone who sees it, then the guest's place. A guest that left the host
+     * while it lay in a bed is saved asleep and woken as its file is read, before it is in the world: nobody sees that
+     * (rule {@code guest.left-asleep}).
+     */
     static void wake(GuestPlayer p, Runnable wakeUp) {
-        if (p.guest != null && p.isSleeping()) {
+        if (p.guest != null && p.guest.player == p && p.isSleeping()) {
             p.guest.realm().entities.toWatchers(p, new net.minecraft.network.packet.EntityAnimationPacket(p, 3), true);
         }
         wakeUp.run();

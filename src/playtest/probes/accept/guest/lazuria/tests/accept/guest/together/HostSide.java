@@ -69,6 +69,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("anchor")) {
                     plays.add(() -> new AnchorPlay(host, mates));
                 }
+                if (kind.equals("bed")) {
+                    plays.add(() -> new BedPlay(host, mates));
+                }
                 if (kind.equals("travel")) {
                     plays.add(() -> new TravelPlay(host, mates));
                 }
