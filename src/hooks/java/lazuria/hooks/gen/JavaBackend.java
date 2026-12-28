@@ -118,7 +118,9 @@ public final class JavaBackend {
                     + access.line + ". */\n";
             s.append("\n    /** Owner, name and descriptor of {@code ").append(access.id)
                     .append("}, in intermediary names. */\n    public static final String[] ").append(dispatcher(access.id))
-                    .append("_ref = {").append(ref).append("};\n");
+                    .append("_ref = {").append(ref).append("};\n    private static final Reflect.Member ")
+                    .append(dispatcher(access.id)).append("_at = new Reflect.Member(").append(ref).append(");\n");
+            ref = dispatcher(access.id) + "_at";
             if (access.kind.equals("field")) {
                 s.append(doc).append("    public static Object ").append(dispatcher(access.id))
                         .append("(Object receiver) {\n        return Reflect.getField(").append(ref)

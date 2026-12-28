@@ -2,52 +2,72 @@ package lazuria.core.hooks;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.HashMap;
-import java.util.Map;
 import lazuria.core.Hooks;
 import lazuria.api.LoaderException;
 import org.objectweb.asm.Type;
 
 /** Reflective calls of private game members named in intermediary, for the generated accessors. */
 public final class Reflect {
-    private static final Map<String, Method> METHODS = new HashMap<>();
-    private static final Map<String, java.lang.reflect.Field> FIELDS = new HashMap<>();
+    /**
+     * A private member by its intermediary names, looked up at its first use: an accessor is asked for each block of a
+     * packet, and a lookup by name at each call cost more than the read.
+     */
+    public static final class Member {
+        private final String owner;
+        private final String name;
+        private final String descriptor;
+        private volatile Method method;
+        private volatile java.lang.reflect.Field field;
+
+        public Member(String owner, String name, String descriptor) {
+            this.owner = owner;
+            this.name = name;
+            this.descriptor = descriptor;
+        }
+
+        private Method method() {
+            Method known = method;
+            return known != null ? known : (method = Reflect.method(owner, name, descriptor));
+        }
+
+        private java.lang.reflect.Field field() {
+            java.lang.reflect.Field known = field;
+            return known != null ? known : (field = Reflect.field(owner, name, descriptor));
+        }
+    }
 
     private Reflect() {
     }
 
-    public static Object invokeStatic(String owner, String name, String descriptor, Object... args) {
-        return invoke(owner, name, descriptor, null, args);
+    public static Object invokeStatic(Member member, Object... args) {
+        return invoke(member, null, args);
     }
 
-    /** An instance method, declared by {@code owner} or inherited, on {@code receiver}. */
-    public static Object invokeVirtual(String owner, String name, String descriptor, Object receiver, Object... args) {
-        return invoke(owner, name, descriptor, receiver, args);
+    /** An instance method, declared by its owner or inherited, on {@code receiver}. */
+    public static Object invokeVirtual(Member member, Object receiver, Object... args) {
+        return invoke(member, receiver, args);
     }
 
-    /** A field of {@code owner} ({@code receiver} {@code null} for a static field). */
-    public static Object getField(String owner, String name, String descriptor, Object receiver) {
+    /** A field ({@code receiver} {@code null} for a static one). */
+    public static Object getField(Member member, Object receiver) {
         try {
-            return field(owner, name, descriptor).get(receiver);
+            return member.field().get(receiver);
         } catch (IllegalAccessException error) {
-            throw new LoaderException("access.denied", owner + "#" + name, error);
+            throw new LoaderException("access.denied", member.owner + "#" + member.name, error);
         }
     }
 
-    public static void setField(String owner, String name, String descriptor, Object receiver, Object value) {
+    public static void setField(Member member, Object receiver, Object value) {
         try {
-            field(owner, name, descriptor).set(receiver, value);
+            member.field().set(receiver, value);
         } catch (IllegalAccessException error) {
-            throw new LoaderException("access.denied", owner + "#" + name, error);
+            throw new LoaderException("access.denied", member.owner + "#" + member.name, error);
         }
     }
 
-    private static synchronized java.lang.reflect.Field field(String owner, String name, String descriptor) {
+    private static java.lang.reflect.Field field(String owner, String name, String descriptor) {
         String key = owner + "#" + name + ":" + descriptor;
-        java.lang.reflect.Field field = FIELDS.get(key);
-        if (field != null) {
-            return field;
-        }
+        java.lang.reflect.Field field = null;
         String runtimeName = Hooks.mappings().mapField("intermediary", owner, name, descriptor);
         try {
             for (Class<?> type = Class.forName(Hooks.mappings().mapClass("intermediary", owner).replace('/', '.'),
@@ -63,12 +83,11 @@ public final class Reflect {
             throw new LoaderException("access.missing", key);
         }
         field.setAccessible(true);
-        FIELDS.put(key, field);
         return field;
     }
 
-    private static Object invoke(String owner, String name, String descriptor, Object receiver, Object... args) {
-        Method method = method(owner, name, descriptor);
+    private static Object invoke(Member member, Object receiver, Object... args) {
+        Method method = member.method();
         try {
             return method.invoke(receiver, args);
         } catch (InvocationTargetException error) {
@@ -76,18 +95,14 @@ public final class Reflect {
             if (cause instanceof RuntimeException) {
                 throw (RuntimeException) cause;
             }
-            throw new LoaderException("access.failed", owner + "#" + name + descriptor, cause);
+            throw new LoaderException("access.failed", member.owner + "#" + member.name + member.descriptor, cause);
         } catch (IllegalAccessException error) {
-            throw new LoaderException("access.denied", owner + "#" + name + descriptor, error);
+            throw new LoaderException("access.denied", member.owner + "#" + member.name + member.descriptor, error);
         }
     }
 
-    private static synchronized Method method(String owner, String name, String descriptor) {
-        String key = owner + "#" + name + descriptor;
-        Method method = METHODS.get(key);
-        if (method != null) {
-            return method;
-        }
+    private static Method method(String owner, String name, String descriptor) {
+        Method method;
         String runtimeOwner = Hooks.mappings().mapClass("intermediary", owner);
         String runtimeName = Hooks.mappings().mapMethod("intermediary", owner, name, descriptor);
         try {
@@ -100,9 +115,8 @@ public final class Reflect {
             method = declared(Class.forName(runtimeOwner.replace('/', '.'), false, loader), runtimeName, types);
             method.setAccessible(true);
         } catch (ReflectiveOperationException error) {
-            throw new LoaderException("access.missing", key, error);
+            throw new LoaderException("access.missing", owner + "#" + name + descriptor, error);
         }
-        METHODS.put(key, method);
         return method;
     }
 
