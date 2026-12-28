@@ -274,6 +274,7 @@ final class Roamer {
         InventoryMenu menu = mate.player().menu;
         String name = menu.getClass().getName();
         boolean lent = name.contains("ContainerTransmutation"); // what lies in it lies nowhere else until it closes
+        boolean apart = apart(menu);
         boolean hidden = name.contains("ContainerEngine"); // a combustion engine holds a bucket and says it holds nothing
         Map<String, Long> opened = lent ? totals() : null;
         int[] shown = {menu.slots.size()};
@@ -301,7 +302,7 @@ final class Roamer {
                     + random.nextInt(2) + " " + (kind > 6);
             if (lent || hidden) {
                 say(what, () -> mate.act(what));
-            } else if (!what.startsWith("click -999") || !name.contains("EnderStorage")) { // thrown, it leaves that count
+            } else if (!what.startsWith("click -999") || !apart) { // thrown, it leaves that count
                 counted(what, name);
             }
         }
@@ -309,7 +310,7 @@ final class Roamer {
             String cursor = HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem()));
             say("close", () -> mate.act("close"));
             compared(opened, "visit", name, cursor);
-        } else if (hidden || name.contains("EnderStorage")) {
+        } else if (hidden || apart) {
             say("close", () -> mate.act("close"));
         } else {
             counted("close", name);
@@ -317,13 +318,17 @@ final class Roamer {
         left(name);
     }
 
-    /**
-     * Every item of the loaded world, or of the open menu alone when it shows a store that lies in no block (an Ender
-     * Chest's), which the world's count cannot see.
-     */
+    /** Whether the menu shows a store that lies in no block: an Ender Chest's, or the bag of Equivalent Exchange's. */
+    private static boolean apart(InventoryMenu menu) {
+        String name = menu.getClass().getName();
+        return name.contains("EnderStorage") || name.contains("ContainerAlchChest") && !(lazuria.hooks.b173.Access
+                .slot_inventory(menu.slots.get(0)) instanceof net.minecraft.block.entity.BlockEntity);
+    }
+
+    /** Every item of the loaded world, or of the open menu alone when its store is {@link #apart}, which that misses. */
     private Map<String, Long> totals() {
         InventoryMenu menu = mate.player().menu;
-        if (!menu.getClass().getName().contains("EnderStorage")) {
+        if (!apart(menu)) {
             return play.host.conservation.totals();
         }
         Map<String, Long> out = new java.util.TreeMap<>();
