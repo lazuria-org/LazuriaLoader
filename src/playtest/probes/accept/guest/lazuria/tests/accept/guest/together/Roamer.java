@@ -326,7 +326,10 @@ final class Roamer {
      * Whether the menu shows a store that lies in no block, cart or player: an Ender Chest's, Equivalent Exchange's bag,
      * a backpack. The world's count misses what lies in it.
      */
-    private static boolean apart(InventoryMenu menu) {
+    private boolean apart(InventoryMenu menu) {
+        if (menu == mate.player().playerMenu) { // a pack's accessories lie in a store of their own, and are counted
+            return false;
+        }
         try {
             java.lang.reflect.Method store = Class.forName("lazuria.hooks.b173.Access", true, Thread.currentThread()
                     .getContextClassLoader()).getMethod("slot_inventory", Object.class);
