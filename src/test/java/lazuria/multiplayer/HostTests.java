@@ -1388,6 +1388,39 @@ public final class HostTests {
         check(click.untold().isEmpty(), "the game's own menus stay as the official server's");
     }
 
+    /** Rule {@code blocks.quiet-mod-set}: a mod's call of the world's quiet setter goes to the host's, any other stays. */
+    public static void testAModsQuietSetOfABlockIsTold() {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, 1, "BlockHutTownHall", null, "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor m = w.visitMethod(9, "c", "(Lfd;)V", null, null);
+        m.visitCode();
+        for (String[] call : new String[][] {{"fd", "c"}, {"fd", "f"}, {"other", "c"}}) {
+            m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+            for (int i = 0; i < 4; i++) {
+                m.visitInsn(org.objectweb.asm.Opcodes.ICONST_1);
+            }
+            m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, call[0], call[1], "(IIII)Z", false);
+            m.visitInsn(org.objectweb.asm.Opcodes.POP);
+        }
+        m.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        w.visitEnd();
+        java.util.Set<String> quiet = java.util.Collections.singleton("c(IIII)Z");
+        byte[] bytes = lazuria.multiplayer.modcode.ModQuietSets.rewrite(w.toByteArray(), "fd", quiet);
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(bytes).accept(node, 0);
+        StringBuilder calls = new StringBuilder();
+        for (org.objectweb.asm.tree.AbstractInsnNode insn : node.methods.get(0).instructions.toArray()) {
+            if (insn instanceof org.objectweb.asm.tree.MethodInsnNode) {
+                org.objectweb.asm.tree.MethodInsnNode call = (org.objectweb.asm.tree.MethodInsnNode) insn;
+                calls.append(call.owner.substring(call.owner.lastIndexOf('/') + 1)).append('.').append(call.name).append(' ');
+            }
+        }
+        check(calls.toString().equals("ModQuietSets.set fd.f other.c "), "the quiet one alone: " + calls);
+        check(lazuria.multiplayer.modcode.ModQuietSets.rewrite(bytes, "fd", quiet) == null, "nothing left to change");
+    }
+
     public static void testAPartMadeAnewKeepsItsWorld() {
         Pipe old = new Pipe();
         old.world = new StringBuilder("world");

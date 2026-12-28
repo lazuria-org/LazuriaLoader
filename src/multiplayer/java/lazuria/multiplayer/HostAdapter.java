@@ -22,6 +22,7 @@ import lazuria.multiplayer.console.ChatCommandScan;
 import lazuria.multiplayer.modcode.ModLocalPlayer;
 import lazuria.multiplayer.modcode.ModMessages;
 import lazuria.multiplayer.modcode.ModPlayerY;
+import lazuria.multiplayer.modcode.ModQuietSets;
 import lazuria.multiplayer.modcode.NetworkWorldTest;
 import lazuria.multiplayer.modcode.PlayerOwnFiles;
 import lazuria.multiplayer.modcode.PlayerTicks;
@@ -99,9 +100,9 @@ public final class HostAdapter implements Adapter {
                     (Integer) e.arg(2), (Integer) e.arg(3)) ? Boolean.TRUE : null));
         }
         // a joined guest's replay of a menu's action: mods' "network world?" test answers as in single player
-        String world = context.mappings().mapClass("intermediary", "net/minecraft/unmapped/C_34399650");
-        NetworkWorldTest.register(context, "network-world-test", (name, bytes) -> NetworkWorldTest.rewrite(bytes, world), world);
+        NetworkWorldTest.register(context);
         ModLocalPlayer.register(context); // a mod entity's "the player" is the real player nearest it
+        ModQuietSets.register(context, () -> hooks(context).quietSetter()); // a block its mod tells nobody of
         ModPlayerY.register(context); // a mod reads a guest's y at its eyes, as single player's player
         PlayerOwnFiles.register(context); // a player base's file in the world's folder is each guest's own
         ModMessages.register(context); // StationAPI and Glass Networking messages reach guests as from their server

@@ -36,6 +36,12 @@ public final class NetworkWorldTest {
         return !replaying && type.isInstance(value);
     }
 
+    /** Registers the test's own rewrite. */
+    public static void register(AdapterContext context) {
+        String world = context.mappings().mapClass("intermediary", "net/minecraft/unmapped/C_34399650");
+        register(context, "network-world-test", (name, bytes) -> rewrite(bytes, world), world);
+    }
+
     /**
      * Registers {@code rewrite} over each mod class (jar-mods, ModLoader, Forge 1.2.5 and Fabric mods
      * alike) whose class file, in runtime names, has one of {@code names} in its constant pool (a class, a

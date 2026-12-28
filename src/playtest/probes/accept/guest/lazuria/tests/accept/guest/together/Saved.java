@@ -61,4 +61,16 @@ final class Saved {
         }
         return "";
     }
+
+    /** The slots of a store, "none" for a block entity that is none, and what it throws when it cannot say. */
+    static String size(net.minecraft.block.entity.BlockEntity entity) {
+        if (!(entity instanceof net.minecraft.inventory.Inventory)) {
+            return "none";
+        }
+        try {
+            return String.valueOf(((net.minecraft.inventory.Inventory) entity).getSize());
+        } catch (RuntimeException | LinkageError error) {
+            return error.toString().replace('\n', ' ');
+        }
+    }
 }

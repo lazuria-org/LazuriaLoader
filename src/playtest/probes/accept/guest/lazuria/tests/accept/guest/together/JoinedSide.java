@@ -254,6 +254,8 @@ public final class JoinedSide {
                                 ? "player:" + ((net.minecraft.entity.mob.player.PlayerEntity) e).name
                                 : e.getClass().getName()) + "@" + (int) Math.floor(e.x) + "," + (int) Math.floor(e.z))
                         .collect(Collectors.joining(" "));
+            case "size": // how much the store at a place holds, which many mods ask of an inner machine
+                return Saved.size(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3])));
             case "blocks": // blocks FROM-X Y FROM-Z TO: one layer of a square, as this client has it
                 StringBuilder layer = new StringBuilder();
                 for (int x = i(f[1]); x <= i(f[4]); x++) {
