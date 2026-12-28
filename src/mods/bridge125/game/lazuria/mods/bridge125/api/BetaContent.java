@@ -47,7 +47,7 @@ public final class BetaContent {
 
     /** Once every mod has added its recipes. */
     public static void closeOff() {
-        Set<Integer> found = Vanilla.numbers();
+        Set<Integer> found = Vanilla.standing();
         BetaIngredients.swap(CraftingManager.getInstance().getRecipes(), found, "crafting");
         Class<?> rolling = type("railcraft.common.util.crafting.RollingMachineCraftingManager");
         Object rolled = rolling == null ? null : read(rolling, "instance", null);

@@ -189,6 +189,17 @@ public final class Vanilla {
         return numbers;
     }
 
+    /** Those of {@link #numbers} that no mod put its own block or item on. */
+    public static java.util.Set<Integer> standing() {
+        List<Object> blocks = new java.util.ArrayList<>(BUILT);
+        blocks.removeIf(built -> !(built instanceof Block));
+        List<Object> items = new java.util.ArrayList<>(BUILT);
+        items.removeIf(built -> !(built instanceof Item));
+        java.util.Set<Integer> numbers = lazuria.core.KeptOut.standing(blocks, b -> ((Block) b).id, id -> Block.BY_ID[id]);
+        numbers.addAll(lazuria.core.KeptOut.standing(items, i -> ((Item) i).id, id -> Item.BY_ID[id]));
+        return numbers;
+    }
+
     /** Whether the block is of a class of 1.2.5's own that was built here (RedPower's stone brick is one). */
     static boolean ownKind(Block block) {
         Object game = Block.class.getProtectionDomain().getCodeSource();

@@ -41,6 +41,33 @@ public final class Era125BetaOnlyTests {
         check(!lazuria.core.TableRows.aligned(table), "lists of two lengths are tables of their own");
     }
 
+    /**
+     * Railcraft's file names 4094 for its machines, where 1.2.5's nether brick had moved to: a rock crusher set down was
+     * taken away as nether brick. One that moved and that nobody put a block on stays out.
+     */
+    private static java.util.Set<Integer> kept() {
+        java.util.Map<Integer, Object> table = new java.util.HashMap<>();
+        table.put(112, "nether brick, moved");
+        table.put(4094, "rock crusher");
+        table.put(4093, "mycelium, moved");
+        java.util.Map<Object, Integer> made = new java.util.HashMap<>();
+        made.put("nether brick", 4094);
+        made.put("mycelium, moved", 4093);
+        return lazuria.core.KeptOut.standing(made.keySet(), made::get, table::get);
+    }
+
+    public static void testAModsBlockOnANumberOfTheirsIsNotKeptOut() {
+        check(kept().equals(java.util.Collections.singleton(4093)), "mycelium alone is out: " + kept());
+    }
+
+    public static void testAModsRecipeForABlockOnANumberOfTheirsStays() {
+        List<List<?>> table = new java.util.ArrayList<>();
+        table.add(new java.util.ArrayList<>(java.util.Arrays.asList(4094, 4093, 5)));
+        table.add(new java.util.ArrayList<>(java.util.Arrays.asList("crusher", "mycelium", "planks")));
+        check(lazuria.core.TableRows.removeIf(table, kept()::contains) == 1, "one recipe names mycelium");
+        check(table.toString().equals("[[4094, 5], [crusher, planks]]"), "the crusher's stays: " + table);
+    }
+
     /** An item's number, read as {@code yr.<field>.bQ}, once per name. */
     private static byte[] reads(String owner, String method, String... fields) {
         return type(owner, method, "()V", m -> {
