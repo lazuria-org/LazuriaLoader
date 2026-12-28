@@ -54,8 +54,7 @@ public final class Host {
     public final Entity hidden;
     /** The guest whose action runs now; the game's player context points at it. */
     public GuestPlayer context;
-    /** In what order this host's world writes its chunks. */
-    final lazuria.multiplayer.game.world.SaveOrder saves = new lazuria.multiplayer.game.world.SaveOrder();
+    final Autosave autosave = new Autosave(this);
     /** {@code save-off}: the world does not save until {@code save-on}. */
     public boolean savingOff;
     /** While an RCON command runs: the lines it logs, for its reply. */
@@ -147,7 +146,7 @@ public final class Host {
             handle(g);
         }
         guests.removeIf(g -> g.gone);
-        saves.tick(realms.game.world);
+        autosave.tick();
         ChunkUnloader.tick(this);
         lazuria.multiplayer.game.world.KeptChunks.tick(this);
         stats.tick();
@@ -226,7 +225,7 @@ public final class Host {
             return true;
         }
         logins.savePlayers();
-        saves.before(realms.game.world);
+        realms.game.saves.before(realms.game.world, autosave.together());
         if (hidden != null && !world.players.contains(hidden)) {
             players(world).add(0, hidden);
         }

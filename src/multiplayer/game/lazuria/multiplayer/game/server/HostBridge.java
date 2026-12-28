@@ -295,8 +295,10 @@ public final class HostBridge extends ReplayHooks {
 
     @Override
     public void chunkSaved(Object chunk) {
-        if (Host.running != null) {
-            Host.running.saves.written(chunk);
+        Realms.Realm realm = Host.running == null ? null
+                : Host.running.realms.of(((net.minecraft.world.chunk.WorldChunk) chunk).world);
+        if (realm != null) {
+            realm.saves.written(chunk);
         }
     }
 }

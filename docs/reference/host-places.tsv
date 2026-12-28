@@ -448,6 +448,8 @@ players.whole-file	file	src/multiplayer/java/lazuria/multiplayer/rules/WholeFile
 players.whole-file	pattern	public static File beside(
 saves.turns	file	src/multiplayer/java/lazuria/multiplayer/rules/SaveTurns.java
 saves.turns	pattern	chunks.addAll(order)
+saves.interval	file	src/multiplayer/game/lazuria/multiplayer/game/server/Autosave.java
+saves.interval	pattern	.lastSaveTime = NEVER
 players.step-kept	file	src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java
 players.step-kept	method	stepKept
 players.step-kept	site	replay.step

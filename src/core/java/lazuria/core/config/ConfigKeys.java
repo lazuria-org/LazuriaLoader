@@ -61,6 +61,7 @@ public final class ConfigKeys {
         add("host.unload_chunks", "host.unload-chunks", "on-off");
         add("host.load_any_chunk", "host.load-any-chunk", "on-off");
         add("host.stats_every", "host.stats-every", "integer");
+        add("host.autosave_every", "host.autosave-every", "integer");
         add("host.spawn_protection", "host.spawn-protection", "integer");
         add("host.mirror_fields", "host.mirror-fields", "on-off");
         add("host.show_riders", "host.show-riders", "on-off");

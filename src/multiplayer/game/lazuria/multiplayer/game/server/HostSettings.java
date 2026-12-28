@@ -72,6 +72,8 @@ public final class HostSettings {
     public final boolean sideSplitReplay;
     final String name;
     final int statsEvery;
+    /** Ticks from one save of the players and what is about them to the next. */
+    final int autosaveEvery;
     /** {@code online-mode}: names are checked with the session server, as the official server checks them. */
     final boolean onlineMode;
     /** Remote console (not in Beta): off unless {@code rcon.enabled}, and never without a password. */
@@ -129,6 +131,7 @@ public final class HostSettings {
         sideSplitReplay = env.property("side-split.replay", "on").equals("on");
         name = env.property("host.name", "Host");
         statsEvery = Integer.parseInt(env.property("host.stats-every", "1200"));
+        autosaveEvery = Math.max(1, Integer.parseInt(env.property("host.autosave-every", "40")));
         onlineMode = flag(env, "host.online-mode", false);
         rcon = env.property("rcon.enabled", "off").equals("on");
         rconPort = Integer.parseInt(env.property("rcon.port", "25575"));

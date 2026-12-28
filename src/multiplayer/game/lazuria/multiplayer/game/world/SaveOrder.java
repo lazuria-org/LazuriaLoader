@@ -38,8 +38,8 @@ public final class SaveOrder {
         }
     }
 
-    /** The world is about to save. */
-    public void before(World world) {
+    /** The world is about to save: {@code alone}, only what goes first. */
+    public void before(World world, boolean alone) {
         if (!(world.getChunkSource() instanceof ChunkCache)) {
             return;
         }
@@ -52,6 +52,56 @@ public final class SaveOrder {
         }
         about.clear();
         turns.before(chunks(world), first);
+        if (alone) {
+            only(chunks(world), first);
+        }
+    }
+
+    /**
+     * Writes the next chunk that is changed; false when none is. Not one a player was about since the last save: the
+     * player would be of an earlier moment than the chest it filled.
+     */
+    public boolean next(World world) {
+        if (!(world.getChunkSource() instanceof ChunkCache)) {
+            return false;
+        }
+        List<WorldChunk> chunks = chunks(world);
+        WorldChunk due = null;
+        for (int i = 0; due == null && i < chunks.size(); i++) {
+            WorldChunk chunk = chunks.get(i);
+            due = chunk.shouldSave(false) && !about.contains(ChunkView.key(chunk.chunkX, chunk.chunkZ))
+                    ? chunk : null;
+        }
+        if (due == null) {
+            return false;
+        }
+        only(chunks, java.util.Collections.singleton(due));
+        world.getChunkSource().save(false, null);
+        after(world);
+        first.remove(due); // let go since, when it was not written
+        return true;
+    }
+
+    /** The world's list of chunks while a save sees a part of it alone; null else. */
+    private List<WorldChunk> all;
+
+    private void only(List<WorldChunk> chunks, java.util.Collection<WorldChunk> part) {
+        all = new java.util.ArrayList<>(chunks);
+        Set<WorldChunk> there = new LinkedHashSet<>(part);
+        there.retainAll(new LinkedHashSet<>(chunks));
+        chunks.clear();
+        chunks.addAll(there);
+    }
+
+    /** The list is whole again, with what a mod loaded as the world saved. */
+    private void restored(List<WorldChunk> chunks) {
+        if (all != null) {
+            Set<WorldChunk> now = new LinkedHashSet<>(all);
+            now.addAll(chunks);
+            chunks.clear();
+            chunks.addAll(now);
+            all = null;
+        }
     }
 
     /** A chunk was written. */
@@ -62,8 +112,9 @@ public final class SaveOrder {
     /** The world has saved. */
     public void after(World world) {
         if (world.getChunkSource() instanceof ChunkCache) {
+            restored(chunks(world));
             first.removeAll(turns.after(chunks(world)));
-            first.removeIf(chunk -> !chunk.dirty);
+            first.removeIf(chunk -> !chunk.dirty || loaded(world, chunk.chunkX, chunk.chunkZ) != chunk);
         }
     }
 

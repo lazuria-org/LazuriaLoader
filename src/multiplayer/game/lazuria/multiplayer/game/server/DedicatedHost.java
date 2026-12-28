@@ -224,7 +224,7 @@ public final class DedicatedHost extends Minecraft {
     /** A save is over: the client's own player leaves the players it was lent again. */
     static void saved(Host host, Object world) {
         if (host != null && host.realms.game.world == world) {
-            host.saves.after(host.realms.game.world);
+            host.realms.game.saves.after(host.realms.game.world);
         }
         if (host != null && host.hidden != null && host.realms.game.world == world) {
             withdraw(host.realms.game.world, host.hidden);

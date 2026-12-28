@@ -30,6 +30,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.unload_chunks` | `true` | unload chunks single player would keep frozen (below) |
 | `host.load_any_chunk` (`host.load-any-chunk`) | `false` | a dedicated host loads any chunk the game asks for, as single player, where it answers a chunk no guest holds with the empty chunk (rule `chunks.residency`); for a world-building run ([world kit](worldkit.md)), whose terrain decoration reads chunks around the one it decorates |
 | `host.stats_every` | `1200` | ticks between load lines in the log; `0` for none |
+| `host.autosave_every` | `40` | ticks from one save to the next, whatever interval a mod writes into the world: what a player loses at most when the host is killed. Each save writes the players, the world's data and the chunks about the players together; the other changed chunks follow one by one in between |
 | `host.spawn_protection` (`host.spawn-protection`) | `16` | dedicated host: spawn protection radius in blocks (below); `0` for none. Beta's `server.properties` has no key for it, so a dedicated host refuses `spawn-protection` there. A LAN host ignores it |
 | `ids.extend`, `ids.extend_packet`, `ids.remap` | | wide block ids, below |
 | `commands.guest_commands` (`commands.guests`) | `false` | LAN: guests may run op commands, mod commands and plugin commands |

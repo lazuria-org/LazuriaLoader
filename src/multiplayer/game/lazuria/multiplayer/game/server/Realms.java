@@ -36,6 +36,9 @@ public final class Realms {
         public final BlockEntityFields fields;
         long emptySince = -1;
 
+        /** In what order this world writes its chunks. */
+        final lazuria.multiplayer.game.world.SaveOrder saves = new lazuria.multiplayer.game.world.SaveOrder();
+
         Realm(Host host, World world) {
             this.world = world;
             this.entities = new EntityViews(host, world);
