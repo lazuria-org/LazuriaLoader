@@ -34,7 +34,7 @@ import net.minecraft.world.World;
  * the player context at it. Its position comes from the guest's movement packets; its own tick runs
  * when one arrives, as an original server's player does. Menus it opens are mirrored to the guest.
  */
-public final class GuestPlayer extends ClientPlayerEntity implements InventoryMenuListener {
+public final class GuestPlayer extends ClientPlayerEntity implements InventoryMenuListener, lazuria.multiplayer.modcode.ModPlayerSight.Body {
     /** The event a guest's own tick fires, with the player context on that guest: (player, game). */
     public static final String GUEST_TICK = "hosting.guest-tick";
     /** The original server's player eye height, above its y (its feet). */
@@ -95,6 +95,25 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** A move the client reported: its height change and whether it landed count toward a fall. */
     void fall(double dy, boolean onGround) {
         super.checkFallDamage(dy, onGround);
+    }
+
+    /** For a mod's question (rule {@code mods.player-eye-y}): single player's height for a moment. */
+    @Override
+    public double[] rise() {
+        double[] feet = {y, lastY, prevY};
+        y += SERVER_EYE_HEIGHT;
+        lastY += SERVER_EYE_HEIGHT;
+        prevY += SERVER_EYE_HEIGHT;
+        eyeHeight = SERVER_EYE_HEIGHT;
+        return feet;
+    }
+
+    @Override
+    public void stand(double[] feet) {
+        y = feet[0];
+        lastY = feet[1];
+        prevY = feet[2];
+        eyeHeight = 0.0f;
     }
 
     /** The official server's player's eyes: what it throws, drops and sees starts there. */

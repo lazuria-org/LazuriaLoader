@@ -932,6 +932,72 @@ public final class HostTests {
         check(!stood.moved(10.5, 101, 0.5), "told once");
     }
 
+    /** A player as the game measures it, for the test below: at its feet, but for a mod's question. */
+    public static class Measured implements lazuria.multiplayer.modcode.ModPlayerSight.Body {
+        public double y = 64.0;
+
+        public double height(double from, Measured other) {
+            if (from < 0.0) {
+                throw new IllegalArgumentException("no answer");
+            }
+            return y - from + (other == null ? 0.0 : other.y);
+        }
+
+        @Override
+        public double[] rise() {
+            y += 1.62;
+            return new double[] {64.0};
+        }
+
+        @Override
+        public void stand(double[] feet) {
+            y = feet[0];
+        }
+    }
+
+    /**
+     * Thaumcraft's wand of lightning casts its ray from {@code getPosition}: a guest's left from its feet and passed under
+     * the tree it looked at. Each entity the game is asked about rises for the answer, and stands on its feet again.
+     */
+    public static void testAModAsksTheGameOfAGuestAsOfSinglePlayers() throws Exception {
+        String measured = Measured.class.getName().replace('.', '/');
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "t/Ray", null, "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor m = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC
+                | org.objectweb.asm.Opcodes.ACC_STATIC, "cast", "(L" + measured + ";L" + measured + ";D)D", null, null);
+        m.visitCode();
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.DLOAD, 2);
+        m.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+        m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, measured, "height", "(DL" + measured + ";)D", false);
+        m.visitInsn(org.objectweb.asm.Opcodes.DRETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        w.visitEnd();
+        String asked = "height(DL" + measured + ";)D";
+        byte[] bytes = lazuria.multiplayer.modcode.ModPlayerSight.rewrite(w.toByteArray(), java.util.Collections.singleton(asked));
+        check(lazuria.multiplayer.modcode.ModPlayerSight.rewrite(w.toByteArray(), java.util.Collections.singleton("other()D"))
+                == null, "a class that asks nothing of the kind is left as it is");
+        Class<?> ray = new ClassLoader(HostTests.class.getClassLoader()) {
+            Class<?> load() {
+                return defineClass("t.Ray", bytes, 0, bytes.length);
+            }
+        }.load();
+        java.lang.reflect.Method cast = ray.getMethod("cast", Measured.class, Measured.class, double.class);
+        Measured a = new Measured();
+        Measured b = new Measured();
+        check(Math.abs((Double) cast.invoke(null, a, b, 1.0) - (65.62 - 1.0 + 65.62)) < 1e-9, "both are measured at their eyes");
+        check(Math.abs((Double) cast.invoke(null, a, null, 1.0) - 64.62) < 1e-9, "none is no matter");
+        check(a.y == 64.0 && b.y == 64.0, "and stand on their feet again");
+        try {
+            cast.invoke(null, a, b, -1.0);
+            check(false, "a call that throws still throws");
+        } catch (java.lang.reflect.InvocationTargetException thrown) {
+            check(thrown.getCause() instanceof IllegalArgumentException, "with its own reason: " + thrown.getCause());
+        }
+        check(a.y == 64.0 && b.y == 64.0, "and nobody is left risen");
+    }
+
     /**
      * The Aether's player base writes the worn accessories to {@code aether.dat} in the world's folder: with every
      * guest's save over the same file, a guest that came back wore nothing, or another guest's rings.

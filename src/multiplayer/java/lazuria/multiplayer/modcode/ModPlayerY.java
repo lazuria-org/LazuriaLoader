@@ -83,6 +83,7 @@ public final class ModPlayerY {
         // a mod reads the y of a living entity or a player as often as an entity's: the member names choose
         NetworkWorldTest.register(context, "mod-player-eye-y", (name, bytes) -> rewrite(bytes, field, offset, eyes,
                 ride, setters), entity, field, offset, eyes, ride);
+        ModPlayerSight.register(context);
     }
 
     /**
