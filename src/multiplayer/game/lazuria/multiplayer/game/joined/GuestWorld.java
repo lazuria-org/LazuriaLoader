@@ -41,6 +41,16 @@ public final class GuestWorld {
         return rider != null && rider.vehicle != null && rider.vehicle.networkId == packet.mountId;
     }
 
+    /** A world just joined: storage of its own for what mods keep in files, and quick {@link lazuria.multiplayer.rules.BlockResets}. */
+    static void begins(MultiplayerWorld world, java.io.File saves) {
+        if (Access.world_storage(world) instanceof net.minecraft.world.storage.EmptyWorldStorage) {
+            Access.world_storage_set(world, new net.minecraft.world.storage.AlphaWorldStorage(saves, "lazuria-guest-" + world.getSeed(),
+                    false));
+        }
+        Access.world_block_resets_set(world, new lazuria.multiplayer.rules.BlockResets(
+                (java.util.List<?>) Access.world_block_resets(world)));
+    }
+
     /**
      * Set by the 1.2.5 bridge once it claims a 1.2.5 archive: a mod block entity the host's data
      * changes is then built anew from that data, as a chunk load builds it. A Forge 1.2.5 block entity

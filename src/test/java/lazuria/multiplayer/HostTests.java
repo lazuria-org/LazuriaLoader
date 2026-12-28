@@ -1566,6 +1566,28 @@ public final class HostTests {
         check(lazuria.multiplayer.modcode.ModQuietSets.rewrite(bytes, "fd", quiet) == null, "nothing left to change");
     }
 
+    /** Rule {@code guest.block-resets}: the game's own walk over a village's blocks, as often as the host sends one. */
+    public static void testManyPredictedBlocksDoNotHoldTheClient() {
+        List<Object> village = new ArrayList<>();
+        for (int i = 0; i < 40000; i++) {
+            village.add(i);
+        }
+        java.util.LinkedList<Object> resets = new lazuria.multiplayer.rules.BlockResets(village);
+        check(resets.add("last") && resets.size() == 40001 && resets.get(40000).equals("last"), "one more at its end");
+        long started = System.nanoTime();
+        for (int sent = 0; sent < 2000; sent++) {
+            for (int i = 0; i < resets.size(); i++) {
+                if (resets.get(i).equals(sent * 3)) {
+                    resets.remove(i--);
+                }
+            }
+        }
+        check(resets.size() == 38001 && resets.get(0).equals(1), "each sent one is taken out: " + resets.size());
+        check(System.nanoTime() - started < 20_000_000_000L, "the walks took " + (System.nanoTime() - started) / 1000000 + " ms");
+        resets.clear();
+        check(resets.isEmpty() && !resets.iterator().hasNext(), "none is left");
+    }
+
     /** Rule {@code faults.tick-isolated}: a hundred ticks without it, told once, then tried again. */
     public static void testAMachineThatThrowsIsLeftOutForAWhile() {
         List<String> log = new ArrayList<>();

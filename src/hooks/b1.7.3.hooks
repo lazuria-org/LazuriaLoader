@@ -918,6 +918,9 @@ access world.loaded-chunks client
 access world.scheduled-ticks client
   field net/minecraft/world/World#scheduledTicksInOrder
 
+access world.block-resets client
+  field net/minecraft/client/world/MultiplayerWorld#blockResets
+
 access world.forced-entities client
   field net/minecraft/client/world/MultiplayerWorld#forcedEntities
 

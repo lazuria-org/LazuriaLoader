@@ -4,7 +4,6 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.List;
 import lazuria.api.Severity;
-import lazuria.hooks.b173.Access;
 import lazuria.multiplayer.game.menus.HostScreens;
 import lazuria.multiplayer.HostWire;
 import lazuria.multiplayer.game.entities.EntityFields;
@@ -31,8 +30,6 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.storage.AlphaWorldStorage;
-import net.minecraft.world.storage.EmptyWorldStorage;
 
 /** A guest's side of the host side channel: applies what the host sends, declares its open menu. */
 public final class GuestSync {
@@ -221,9 +218,8 @@ public final class GuestSync {
                     + world.dimension.id + " world");
             return true;
         }
-        if (world instanceof MultiplayerWorld && Access.world_storage(world) instanceof EmptyWorldStorage) {
-            java.io.File saves = new java.io.File(settings.gameDir.toFile(), "saves");
-            Access.world_storage_set(world, new AlphaWorldStorage(saves, "lazuria-guest-" + world.getSeed(), false));
+        if (world instanceof MultiplayerWorld) {
+            GuestWorld.begins((MultiplayerWorld) world, new java.io.File(settings.gameDir.toFile(), "saves"));
         }
         return false;
     }

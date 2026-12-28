@@ -337,6 +337,9 @@ guest.world-owned	pattern	GuestWorld.refuse(
 guest.mounts-once	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.mounts-once	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
 guest.mounts-once	pattern	GuestWorld.rides(
+guest.block-resets	file	src/multiplayer/java/lazuria/multiplayer/rules/BlockResets.java
+guest.block-resets	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
+guest.block-resets	pattern	new lazuria.multiplayer.rules.BlockResets(
 guest.block-entity-kept	file	src/multiplayer/java/lazuria/multiplayer/rules/KeptBlockEntity.java
 guest.block-entity-kept	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.block-entity-kept	pattern	KeptBlockEntity.decide(
