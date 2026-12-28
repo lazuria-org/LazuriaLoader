@@ -147,6 +147,9 @@ public final class GuestMenus {
             HostScreens.closed(p.guest);
         } else {
             HostScreens.opened(p, screen);
+            if (held == null) {
+                HostScreens.tellAlone(p, screen);
+            }
         }
         return true;
     }

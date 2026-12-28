@@ -1,7 +1,8 @@
 # Menus a mod opens on the host: the window id and what the guest's action used (use-kind 0
 # none, 1 block x y z, 2 item slot, 3 entity id; unused ints are 0), then the Forge 1.2.5 menu the host
-# opened (the mod's class, empty for none, then the menu id and its x y z; zeros for none). The guest
-# declares the menu class its client has open; the host reads only the class.
+# opened (the mod's class, empty for none, then the menu id and its x y z; zeros for none). Window -1 is a
+# screen without a menu: menu-class names the screen. The guest declares the menu class its client has open;
+# the host reads only the class.
 format host-menu
 status stable
 versions 1

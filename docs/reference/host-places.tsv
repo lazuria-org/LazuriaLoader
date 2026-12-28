@@ -487,6 +487,8 @@ menus.stack-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/StackD
 menus.stack-data	pattern	writeStackData(out, window
 menus.update-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuUpdates.java
 menus.update-isolated	pattern	failed to tell its guest what changed
+menus.screen-alone	file	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
+menus.screen-alone	method	tellAlone
 menus.close-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuUpdates.java
 menus.close-isolated	pattern	failed as it closed
 menus.block-gone	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuBlock.java

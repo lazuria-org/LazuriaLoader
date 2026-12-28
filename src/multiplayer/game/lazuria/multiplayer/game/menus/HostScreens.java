@@ -6,6 +6,7 @@ import lazuria.core.Hooks;
 import lazuria.multiplayer.HostWire;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestPlayer;
+import lazuria.multiplayer.game.guest.Use;
 import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.rules.ScreenActs;
@@ -50,6 +51,20 @@ public final class HostScreens {
         if (ofMod(screen)) {
             p.guest.screen = screen;
             run(p.guest, screen, () -> screen.init(p.guest.host.mc, 427, 240)); // the guest's own size comes with its input
+        }
+    }
+
+    /** The window that names a screen without a menu in the menu message. */
+    public static final int NO_MENU = -1;
+
+    /**
+     * Host: a mod's screen without a menu, which nothing else tells the guest of (rule {@code menus.screen-alone}). A
+     * mod that opens it in single player alone left the guest with none while the host had one open for it: ThaumCraft's
+     * generator. The guest runs its action again as single player does, unless its client opened the screen itself.
+     */
+    static void tellAlone(GuestPlayer p, Screen screen) {
+        if (ofMod(screen) && p.guest.lastUse[0] != Use.NONE_KIND) {
+            p.guest.send(SyncPacket.menu(NO_MENU, screen.getClass().getName(), p.guest.lastUse, null));
         }
     }
 

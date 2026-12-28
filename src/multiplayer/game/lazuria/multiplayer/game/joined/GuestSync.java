@@ -172,6 +172,12 @@ public final class GuestSync {
         if (minecraft.player == null) {
             return;
         }
+        if (windowId == lazuria.multiplayer.game.menus.HostScreens.NO_MENU) { // a mod's screen that has no menu
+            if (minecraft.screen == null || !minecraft.screen.getClass().getName().equals(menuClass)) {
+                replay(world, use);
+            }
+            return;
+        }
         ForgeMenus.openForgeMenu(minecraft.player.menu, menuClass, message.forgeMod, message.forge);
         InventoryMenu open = minecraft.player.menu;
         if (!open.getClass().getName().equals(menuClass) && use[0] != Use.NONE_KIND) {
