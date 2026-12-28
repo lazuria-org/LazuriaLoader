@@ -54,20 +54,15 @@ public final class SpawnPackets {
             // the world constructor, else the world and place one (projectiles), else any taking the world first
             java.lang.reflect.Constructor<?>[] all = type.getDeclaredConstructors();
             java.util.Arrays.sort(all, java.util.Comparator.comparingInt(c -> rank(c.getParameterTypes())));
-            for (java.lang.reflect.Constructor<?> c : all) {
+            for (int i = 0; i < 2 * all.length; i++) { // at first with nothing for an object, then with an empty one
+                java.lang.reflect.Constructor<?> c = all[i % all.length];
                 Class<?>[] p = c.getParameterTypes();
                 if (p.length == 0 || !net.minecraft.world.World.class.isAssignableFrom(p[0])) {
                     continue;
                 }
-                Object[] args = new Object[p.length];
-                args[0] = world;
-                for (int i = 1; i < p.length; i++) {
-                    args[i] = p[i] == double.class ? 0.0 : p[i] == float.class ? 0.0f : p[i] == int.class ? 0
-                            : p[i] == boolean.class ? Boolean.FALSE : p[i].isPrimitive() ? (byte) 0 : null;
-                }
                 try {
                     c.setAccessible(true);
-                    Entity entity = (Entity) c.newInstance(args);
+                    Entity entity = (Entity) c.newInstance(arguments(world, p, i >= all.length));
                     EntityFields.take(nbt, entity); // before its place is set: a beam's box is worked out of its ends
                     entity.readNbt(nbt);
                     return entity;
@@ -79,6 +74,19 @@ public final class SpawnPackets {
             // no constructor of its can be found
         }
         return null;
+    }
+
+    /** Zeros and nulls; {@code empty}: an object of a mod's class as its constructor without arguments makes it. */
+    private static Object[] arguments(net.minecraft.world.World world, Class<?>[] p, boolean empty)
+            throws ReflectiveOperationException {
+        Object[] args = new Object[p.length];
+        args[0] = world;
+        for (int i = 1; i < p.length; i++) {
+            args[i] = p[i] == double.class ? 0.0 : p[i] == float.class ? 0.0f : p[i] == int.class ? 0
+                    : p[i] == boolean.class ? Boolean.FALSE : p[i].isPrimitive() ? (byte) 0
+                    : empty && SideSplit.modClass(p[i]) ? p[i].getConstructor().newInstance() : null;
+        }
+        return args;
     }
 
     private static int rank(Class<?>[] p) {

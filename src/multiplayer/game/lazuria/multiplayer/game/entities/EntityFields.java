@@ -22,10 +22,13 @@ import net.minecraft.network.packet.Packet;
  * The state of a mod's entity it never registered (rule {@code entities.own-fields}). The game never saves such an entity,
  * so most mods save nothing of it, and its save data told a guest its class and place alone: BuildCraft's beams had no
  * ends and no texture there, and drawing one ended the guest's game. Its spawn carries the plain fields of its mod's own
- * classes too, and those that change follow at the entity's update interval. The game's own fields stay the tracker's.
+ * classes too, and those that change follow at the entity's update interval. The game's own fields stay the tracker's,
+ * but for the place of one that is no kind of the game's (no item, no arrow): the game's client sets an entity that is
+ * moved on top of the blocks it touches, and showed a builder's robot and its light over the block they build.
  */
 public final class EntityFields {
     private static final String KEY = "lazuria:fields";
+    private static final String AT = "lazuria:at-";
     private static final ClassValue<Field[]> OWN = new ClassValue<Field[]>() {
         @Override
         protected Field[] computeValue(Class<?> type) {
@@ -36,6 +39,12 @@ public final class EntityFields {
     private final Field[] fields;
     private final long[] bits;
     private final String[] texts;
+    /** Whether its place goes with its fields, as it is. */
+    final boolean placed;
+    private final double[] at = new double[5];
+    private int looks;
+    /** The place of one that did not move goes again after so many looks: 21 ticks. */
+    private static final int AGAIN = 7;
 
     /** What the entity's watchers know: its fields as it joined the world; each spawn has them as they are then. */
     EntityFields(Entity entity) {
@@ -44,18 +53,42 @@ public final class EntityFields {
         fields = own ? OWN.get(entity.getClass()) : new Field[0];
         bits = new long[fields.length];
         texts = new String[fields.length];
+        placed = own && kind(entity.getClass()) == Entity.class;
         changed();
+        moved();
     }
 
     /** The fields that changed since the last look, for the guests that see the entity; null when none did. */
     Packet update() {
         boolean[] changed = changed();
-        if (changed == null) {
+        // the guest's copy runs its mod's code too, and may have gone on from where the host's stopped
+        boolean moved = placed && (moved() | (!entity.noClip && ++looks % AGAIN == 0));
+        if (changed == null && !moved) {
             return null;
         }
         NbtCompound nbt = new NbtCompound();
+        for (int i = 0; moved && i < at.length; i++) {
+            nbt.putDouble(AT + i, at[i]);
+        }
+        changed = changed == null ? new boolean[fields.length] : changed;
         nbt.putByteArray(KEY, write(fields, bits, texts, changed));
         return SyncPacket.entityFields(entity.networkId, SyncPacket.nbt(nbt));
+    }
+
+    /** The game's class a mod's is built on. */
+    private static Class<?> kind(Class<?> type) {
+        Class<?> c = type;
+        while (SideSplit.modClass(c)) {
+            c = c.getSuperclass();
+        }
+        return c;
+    }
+
+    private boolean moved() {
+        double[] now = {entity.x, entity.y, entity.z, entity.yaw, entity.pitch};
+        boolean moved = !java.util.Arrays.equals(now, at);
+        System.arraycopy(now, 0, at, 0, at.length);
+        return moved;
     }
 
     private boolean[] changed() {
@@ -124,7 +157,12 @@ public final class EntityFields {
             CreatureState.take(nbt, entity);
         } else if (entity != null) {
             take(nbt, entity);
-            entity.setPosition(entity.x, entity.y, entity.z); // a beam works its box out of its ends there
+            if (nbt.contains(AT + 0)) {
+                entity.setPositionAndAngles(nbt.getDouble(AT + 0), nbt.getDouble(AT + 1), nbt.getDouble(AT + 2),
+                        (float) nbt.getDouble(AT + 3), (float) nbt.getDouble(AT + 4));
+            } else {
+                entity.setPosition(entity.x, entity.y, entity.z); // a beam works its box out of its ends there
+            }
         }
     }
 

@@ -227,7 +227,7 @@ public final class EntityViews {
             send(t, velocity, false);
         }
         Packet move = t.move();
-        if (move != null) {
+        if (move != null && !t.fields.placed) {
             send(t, move, false);
         }
         java.util.List<Object> changed = TrackedEntity.changedData(e.getSyncedData());
