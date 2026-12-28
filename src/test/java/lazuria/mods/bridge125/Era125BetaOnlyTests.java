@@ -91,6 +91,18 @@ public final class Era125BetaOnlyTests {
         check(fields(swapped(box, false)).contains("yr.bm"), "left as it was with the setting off");
     }
 
+    /** Another stand-in keeps the type it is read with: Forestry's mushroom flower reads mycelium's number of its class. */
+    public static void testAStandInKeepsTheTypeItIsReadWith() {
+        byte[] flower = type("forestry/apiculture/FlowerProviderMushroom", "growFlower", "()V", m -> {
+            m.visitFieldInsn(Opcodes.GETSTATIC, "pb", "by", "Lez;");
+            m.visitFieldInsn(Opcodes.GETFIELD, "ez", "bO", "I");
+            m.visitInsn(Opcodes.POP);
+            m.visitInsn(Opcodes.RETURN);
+        });
+        FieldInsnNode dirt = (FieldInsnNode) swapped(flower, true).get(0);
+        check((dirt.name + " " + dirt.desc).equals("v Lez;"), "dirt, as the class that reads it knows it: " + dirt.name + dirt.desc);
+    }
+
     /** Thaumcraft's six extracts ask for a bucket of water where they asked for a bottle of it. */
     public static void testAnExtractIsMadeWithABucketOfWater() {
         byte[] infusing = type("thaumcraft/Config", "initInfusing", "()V", m -> {

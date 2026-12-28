@@ -19,7 +19,7 @@ public final class BetaStandIns extends ClassVisitor {
         // an ender pearl: a diamond; a gold nugget: a gold ingot; a glass pane: glass
         {"forestry/factory/MachineCarpenter.initialize", "yr.bn", "n", "yr.bq", "p", "pb.bq", "M"},
         // and a bottle of water: a bucket of it, as Thaumcraft's own urn is made with
-        {"thaumcraft/Config.initInfusing", "yr.bn", "n", "yr.bq", "p", "pb.bq", "M", "yr.bs", "ax"},
+        {"thaumcraft/Config.initInfusing", "yr.bn", "n", "yr.bq", "p", "pb.bq", "M", "yr.bs", "ax:Lyr;"},
         // rotten flesh: a bone; steak and cooked chicken: cooked porkchop
         {"ic2/common/ItemScrapbox.init", "yr.bm", "aX", "yr.bj", "ar", "yr.bl", "ar"},
         // rotten flesh: a feather, as Beta's zombies drop
@@ -69,11 +69,9 @@ public final class BetaStandIns extends ClassVisitor {
                 @Override
                 public void visitFieldInsn(int opcode, String owner, String field, String type) {
                     String beta = opcode == Opcodes.GETSTATIC ? swaps.get(owner + "." + field) : null;
-                    if (beta == null) {
-                        super.visitFieldInsn(opcode, owner, field, type);
-                    } else { // declared as an item or a block, though the one it stands for may have a class of its own
-                        super.visitFieldInsn(opcode, owner, beta, "L" + owner + ";");
-                    }
+                    int typed = beta == null ? -1 : beta.indexOf(':'); // the potion has a class of its own, the bucket none
+                    super.visitFieldInsn(opcode, owner, beta == null ? field : typed < 0 ? beta : beta.substring(0, typed),
+                            typed < 0 ? type : beta.substring(typed + 1));
                 }
             };
         } else if (self.startsWith("ic2/common/Crop") && (name.equals("getGain") || name.equals("getSeeds"))) {
