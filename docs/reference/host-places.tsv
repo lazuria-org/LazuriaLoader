@@ -450,6 +450,8 @@ saves.turns	file	src/multiplayer/java/lazuria/multiplayer/rules/SaveTurns.java
 saves.turns	pattern	chunks.addAll(order)
 saves.interval	file	src/multiplayer/game/lazuria/multiplayer/game/server/Autosave.java
 saves.interval	pattern	.lastSaveTime = NEVER
+saves.items	file	src/multiplayer/game/lazuria/multiplayer/game/world/SaveOrder.java
+saves.items	pattern	lying.remove(item)
 players.step-kept	file	src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java
 players.step-kept	method	stepKept
 players.step-kept	site	replay.step

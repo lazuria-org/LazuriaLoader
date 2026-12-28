@@ -1,10 +1,13 @@
 package lazuria.multiplayer.game.world;
 
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import lazuria.hooks.b173.Access;
 import lazuria.multiplayer.rules.SaveTurns;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkCache;
@@ -23,6 +26,8 @@ public final class SaveOrder {
     private final Set<Long> about = new LinkedHashSet<>();
     /** Those that go first and are not written yet. */
     private final Set<WorldChunk> first = new LinkedHashSet<>();
+    /** The items of the world as it last saved; null before its first save. */
+    private Map<ItemEntity, Place> lying;
 
     /** A tick of the world: where its players are. */
     public void tick(World world) {
@@ -51,6 +56,7 @@ public final class SaveOrder {
             }
         }
         about.clear();
+        items(world);
         turns.before(chunks(world), first);
         if (alone) {
             only(chunks(world), first);
@@ -58,8 +64,8 @@ public final class SaveOrder {
     }
 
     /**
-     * Writes the next chunk that is changed; false when none is. Not one a player was about since the last save: the
-     * player would be of an earlier moment than the chest it filled.
+     * Writes the next chunk that is changed; false when none is. Not one a player was about since the last save, or an
+     * item came into: the player would be of an earlier moment than the chest it filled.
      */
     public boolean next(World world) {
         if (!(world.getChunkSource() instanceof ChunkCache)) {
@@ -69,7 +75,7 @@ public final class SaveOrder {
         WorldChunk due = null;
         for (int i = 0; due == null && i < chunks.size(); i++) {
             WorldChunk chunk = chunks.get(i);
-            due = chunk.shouldSave(false) && !about.contains(ChunkView.key(chunk.chunkX, chunk.chunkZ))
+            due = chunk.shouldSave(false) && !about.contains(ChunkView.key(chunk.chunkX, chunk.chunkZ)) && !fresh(chunk)
                     ? chunk : null;
         }
         if (due == null) {
@@ -80,6 +86,19 @@ public final class SaveOrder {
         after(world);
         first.remove(due); // let go since, when it was not written
         return true;
+    }
+
+    /** Whether an item lies there that did not as the world last saved. */
+    private boolean fresh(WorldChunk chunk) {
+        for (List<?> section : chunk.entities) {
+            for (Object each : section) {
+                Place place = each instanceof ItemEntity && lying != null ? lying.get(each) : null;
+                if (each instanceof ItemEntity && (place == null || place.chunk != chunk)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The world's list of chunks while a save sees a part of it alone; null else. */
@@ -101,6 +120,53 @@ public final class SaveOrder {
             chunks.clear();
             chunks.addAll(now);
             all = null;
+        }
+    }
+
+    /**
+     * A chunk an item came into or left since the last save, or whose stack there changed, is changed (rule {@code
+     * saves.items}). Beta marks a chunk for a block alone and writes one for what lies in it every 30 seconds, while
+     * who dropped or picked up the item is written in two: until then it was in no file, or in both.
+     */
+    private void items(World world) {
+        Map<ItemEntity, Place> now = new IdentityHashMap<>();
+        for (Object each : world.entities) {
+            if (!(each instanceof ItemEntity) || !((ItemEntity) each).inChunk || ((ItemEntity) each).removed) {
+                continue;
+            }
+            ItemEntity item = (ItemEntity) each;
+            WorldChunk chunk = loaded(world, item.chunkX, item.chunkZ);
+            Place before = lying == null ? null : lying.remove(item);
+            if (chunk == null || item.item == null) {
+                continue;
+            }
+            now.put(item, new Place(chunk, item.item.size));
+            if (lying != null && (before == null || before.chunk != chunk || before.size != item.item.size)) {
+                changed(world, chunk);
+                changed(world, before == null ? null : before.chunk);
+            }
+        }
+        if (lying != null) {
+            lying.values().forEach(gone -> changed(world, gone.chunk)); // picked up, burnt, or gone with its time
+        }
+        lying = now;
+    }
+
+    private void changed(World world, WorldChunk chunk) {
+        if (chunk != null && loaded(world, chunk.chunkX, chunk.chunkZ) == chunk) {
+            chunk.dirty = true;
+            first.add(chunk);
+        }
+    }
+
+    /** Where an item lay as the world last saved, and how many. */
+    private static final class Place {
+        final WorldChunk chunk;
+        final int size;
+
+        Place(WorldChunk chunk, int size) {
+            this.chunk = chunk;
+            this.size = size;
         }
     }
 
