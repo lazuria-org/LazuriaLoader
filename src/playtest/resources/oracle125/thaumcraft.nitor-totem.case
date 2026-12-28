@@ -1,0 +1,12 @@
+about Thaumcraft: nitor gives light where it is set, a totem of dawn and one of dusk stand: their blocks and the light they give
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 400
+sample 50
+pad 6
+box -1 -1 -1 5 1 1
+@2 tp 0.5 0 -4.5 0 30
+
+@4 use 0 -1 0 1 2660:10
+@6 use 2 -1 0 1 241:3
+@8 use 4 -1 0 1 241:4
