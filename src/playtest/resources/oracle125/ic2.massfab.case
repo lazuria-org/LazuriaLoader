@@ -1,0 +1,21 @@
+about IC2's mass fabricator on an MFSU filled from redstone, with scrap in it, until UU-matter lies in its menu and is taken
+mods industrialcraft-2-client_1.97.jar
+ticks 1300
+sample 20
+box -1 0 -1 1 1 2
+player
+@2 tp 0.5 0 -2.5 0 30
+@4 use 0 -1 1 1 227:2
+@6 use 0 -1 0 1 250:14
+@10 put 0 0 1 1 331*64
+@80 put 0 0 1 1 331*64
+@150 put 0 0 1 1 331*64
+@220 put 0 0 1 1 331*64
+@290 put 0 0 1 1 331*64
+@360 put 0 0 1 1 331*64
+@430 put 0 0 1 1 331*64
+@12 put 0 0 0 0 30189*64
+@14 give 0 -
+@1200 use 0 0 0 1 -
+@1204 click 1 0 1
+@1210 close

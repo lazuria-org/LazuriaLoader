@@ -1,0 +1,18 @@
+about a power line played by hand: a generator on coal feeds a macerator and an electric furnace over copper cable; the cable is cut while both work, they stop when their own charge is out, the cable is laid again and they finish
+mods industrialcraft-2-client_1.97.jar
+ticks 2600
+sample 20
+box -1 0 -1 6 1 2
+player
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 246
+@5 use 1 -1 0 1 30184
+@6 use 2 -1 0 1 30184
+@7 use 3 -1 0 1 30184
+@10 use 2 -1 1 1 250:3
+@11 use 3 -1 1 1 250:2
+@16 put 0 0 0 1 263*16
+@20 put 2 0 1 0 15*4
+@20 put 3 0 1 0 30255*8
+@300 set 1 0 0 0 0
+@1500 use 1 -1 0 1 30184

@@ -1,0 +1,37 @@
+about IC2's tesla coil fed by an MFE and switched on by a redstone torch: it strikes the pig penned beside it and leaves the player eight blocks off alone
+mods industrialcraft-2-client_1.97.jar
+ticks 500
+sample 10
+pad 12
+box -4 0 -2 6 2 4
+player
+tolerate ^E .*(Motion|Pos|Rotation|FallDistance|OnGround|Air) # a penned pig moves about by chance
+tolerate ^E Item# # and what it drops falls by chance
+tolerate ^E Pig#. (Age|InLove) # 1.2.5's animals grow and breed, Beta's do not
+@2 tp 0.5 0 -2.5 0 30
+@4 use 0 -1 1 1 227:1
+@6 use 0 -1 0 1 223:1
+@8 put 0 0 1 1 331*20
+@10 set 2 0 -1 20 0
+@10 set 2 0 0 20 0
+@10 set 2 0 1 20 0
+@10 set 3 0 -1 20 0
+@10 set 3 0 0 20 0
+@10 set 3 0 1 20 0
+@10 set 4 0 -1 20 0
+@10 set 4 0 0 20 0
+@10 set 4 0 1 20 0
+@10 set 2 1 -1 20 0
+@10 set 2 1 0 20 0
+@10 set 2 1 1 20 0
+@10 set 3 1 -1 20 0
+@10 set 3 1 0 20 0
+@10 set 3 1 1 20 0
+@10 set 4 1 -1 20 0
+@10 set 4 1 0 20 0
+@10 set 4 1 1 20 0
+@12 set 3 0 0 0 0
+@12 set 3 1 0 0 0
+@14 spawn Pig 3.5 0 0.5
+@16 tp 0.5 0 -8.5 0 10
+@200 set -1 0 0 76 5
