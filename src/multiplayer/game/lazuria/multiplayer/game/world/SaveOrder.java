@@ -130,7 +130,7 @@ public final class SaveOrder {
      */
     private void items(World world) {
         Map<ItemEntity, Place> now = new IdentityHashMap<>();
-        for (Object each : world.entities) {
+        for (Object each : ((java.util.List<?>) world.entities).toArray()) {
             if (!(each instanceof ItemEntity) || !((ItemEntity) each).inChunk || ((ItemEntity) each).removed) {
                 continue;
             }

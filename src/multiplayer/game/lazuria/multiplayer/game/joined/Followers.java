@@ -24,7 +24,7 @@ final class Followers {
     }
 
     static void follow(World world, BlockEntity old, BlockEntity now) {
-        for (Object o : world.blockEntities) {
+        for (Object o : ((List<?>) world.blockEntities).toArray()) { // a mod's thread may add one meanwhile
             BlockEntity near = (BlockEntity) o;
             if (near != now && Math.abs(near.x - now.x) <= REACH && Math.abs(near.y - now.y) <= REACH
                     && Math.abs(near.z - now.z) <= REACH) {
