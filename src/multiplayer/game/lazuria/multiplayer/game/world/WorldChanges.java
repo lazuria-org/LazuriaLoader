@@ -27,10 +27,13 @@ import net.minecraft.world.WorldEventListener;
  * every change) and sent once per tick (one block, a list under ten, else the box as chunk data, its
  * height rounded out to even rows; rule {@code blocks.changes}),
  * entities handed to the tracker, world events to guests nearby. Block entities go to guests as
- * their own save data whenever it changed: on the game's notice, from a scan every 10 ticks, and
- * every tick for a block whose menu a guest has open.
+ * their own save data whenever it changed: on the game's notice, from a scan that comes to each every 10
+ * ticks, and every tick for a block whose menu a guest has open. One in a chunk no guest has is not looked at:
+ * a guest gets all of it with the chunk.
  */
 public final class WorldChanges implements WorldEventListener {
+    /** The scan comes to each block entity once in so many ticks. */
+    private static final int SCAN = 10;
     private final Host host;
     private final World world;
     private final EntityViews entities;
@@ -212,10 +215,14 @@ public final class WorldChanges implements WorldEventListener {
             gone(e.getKey());
         }
         blocks.clear();
-        if (host.ticks % 10 == 0) {
-            // a copy: a mod's own thread can add a block entity as the list is read (rule host.count-snapshot)
-            for (Object be : lazuria.multiplayer.rules.ListSnapshot.taken(world.blockEntities)) {
-                touched.add((BlockEntity) be);
+        if (!host.playingIn(world).isEmpty()) {
+            // a tenth of them each tick, by place: a large world's thousands at once held the tick up. A copy: a mod's
+            // own thread can add a block entity as the list is read (rule host.count-snapshot)
+            for (Object o : lazuria.multiplayer.rules.ListSnapshot.taken(world.blockEntities)) {
+                BlockEntity be = (BlockEntity) o;
+                if (Math.floorMod(be.x * 3 + be.y * 7 + be.z - host.ticks, SCAN) == 0) {
+                    touched.add(be);
+                }
             }
         }
         // a menu open on a block: its block entity every tick, so a mod screen's progress moves as in single player
@@ -275,7 +282,7 @@ public final class WorldChanges implements WorldEventListener {
             sent.forget(key);
             return;
         }
-        if (!ChunkView.placed(world, be)) {
+        if (!watched(ChunkView.key(be.x >> 4, be.z >> 4)) || !ChunkView.placed(world, be)) {
             return;
         }
         byte[] nbt = nbt(be);
