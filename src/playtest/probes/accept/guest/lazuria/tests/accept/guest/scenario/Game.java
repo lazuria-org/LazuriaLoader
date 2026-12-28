@@ -106,6 +106,9 @@ public interface Game {
     /** Presses a key of the keyboard, by its LWJGL number, or lets it go: it stays down in between. */
     void key(int code, boolean down);
 
+    /** Turns the mouse's wheel by so many notches, away from the player when above 0; the game reads it in its next tick. */
+    void wheel(int notches);
+
     /** The player hits the entity nearest the place (within 3 blocks) with what it holds; false when none is there. */
     boolean attack(double x, double y, double z);
 

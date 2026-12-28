@@ -8,8 +8,10 @@ import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestPlayer;
 import lazuria.multiplayer.game.guest.Use;
 import lazuria.multiplayer.game.joined.GuestSync;
+import lazuria.multiplayer.game.modcode.GuestInput;
 import lazuria.multiplayer.game.modcode.ReplayMask;
 import lazuria.multiplayer.game.wire.SyncPacket;
+import lazuria.multiplayer.rules.HeldKeys;
 import lazuria.multiplayer.rules.ScreenActs;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
@@ -34,10 +36,18 @@ public final class HostScreens {
     public static final int KEY = 2;
     private static final int CLOSED = 3;
     private static final int MARK = 4;
+    private static final int WHEEL = 5;
+    private static final int HELD = 6;
     private static final int ESCAPE = 1;
     /** Guest: the number of the last input told of, and of the one running now (0: none). */
     private static int inputs;
     private static int running;
+    /** Guest: the held keys the host last heard of, and the connection it heard of them on. */
+    private static int told;
+    private static Object toldOn;
+    /** Host: the turn of a guest's wheel its screen has not asked for yet, and whether it is being given. */
+    private static int wheel;
+    private static boolean wheeling;
 
     private HostScreens() {
     }
@@ -90,6 +100,10 @@ public final class HostScreens {
             g.screenActs.mark(input.number);
             return;
         }
+        if (input.kind == HELD) {
+            g.heldKeys = input.a;
+            return;
+        }
         Screen screen = g.screen;
         boolean open = screen != null && g.player != null && screen.getClass().getName().equals(input.screenClass);
         if (input.kind == CLOSED) {
@@ -135,6 +149,44 @@ public final class HostScreens {
             screen.mouseReleased(a, b, c);
         } else if (kind == KEY) {
             screen.keyPressed((char) a, b);
+        } else if (kind == WHEEL) {
+            wheel = a;
+            wheeling = true;
+            try {
+                screen.handleMouse(); // the screen asks for the wheel there; a button of the host's own mouse is no guest's
+            } finally {
+                wheeling = false;
+                wheel = 0;
+            }
+        }
+    }
+
+    /** Host: the turn of the acting guest's wheel, once. */
+    public static int takeWheel() {
+        int turned = wheel;
+        wheel = 0;
+        return turned;
+    }
+
+    /** Guest: its open screen, a mod's, read that turn of the wheel: the host's copy is given the same. */
+    public static void wheeled(int turned) {
+        Minecraft mc = GuestSync.minecraft;
+        if (GuestSync.joined() && mc != null && mc.getNetworkHandler() != null && mc.screen != null && ofMod(mc.screen)) {
+            tellHeldKeys(mc);
+            send(mc, mc.screen.getClass().getName(), WHEEL, ++inputs, turned, 0, 0, mc.screen.width, mc.screen.height);
+        }
+    }
+
+    /**
+     * Guest: tells the host of the shift, control and alt keys it holds, when they changed (rule {@code guest.held-keys}):
+     * each tick, and before a screen's input.
+     */
+    public static void tellHeldKeys(Minecraft mc) {
+        int held = HeldKeys.of(GuestInput::pressed);
+        if (held != told || toldOn != mc.getNetworkHandler()) {
+            told = held;
+            toldOn = mc.getNetworkHandler();
+            send(mc, "", HELD, 0, held, 0, 0, 0, 0);
         }
     }
 
@@ -189,12 +241,16 @@ public final class HostScreens {
      * for another screen.
      */
     public static boolean input(Screen screen, int kind, int a, int b, int c, Runnable own) {
+        if (wheeling) {
+            return true; // the host's own mouse, as a guest's wheel is given to its screen
+        }
         Minecraft mc = GuestSync.minecraft;
         if (!GuestSync.joined() || mc == null || mc.getNetworkHandler() == null || !ofMod(screen)) {
             return false;
         }
         int before = running;
         if (kind != KEY || b != ESCAPE) { // escape only closes, which is told of as the screen goes
+            tellHeldKeys(mc);
             running = ++inputs;
             send(mc, screen.getClass().getName(), kind, running, a, b, c, screen.width, screen.height);
         }

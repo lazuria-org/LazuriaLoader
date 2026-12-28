@@ -14,7 +14,7 @@ public final class Mouse {
     private static final Deque<Event> EVENTS = new ArrayDeque<>();
     private static final boolean[] DOWN = new boolean[8];
     private static Event current;
-    private static int x, y, pendingDX, pendingDY, dx, dy;
+    private static int x, y, pendingDX, pendingDY, dx, dy, turned;
 
     private Mouse() {}
 
@@ -37,7 +37,7 @@ public final class Mouse {
     public static int getDY() { int value = dy; dy = 0; return value; }
     public static int getX() { return x; }
     public static int getY() { return y; }
-    public static int getDWheel() { return 0; }
+    public static int getDWheel() { int value = turned; turned = 0; return value; }
     public static void create() {}
     public static boolean isCreated() { return true; }
 
@@ -46,6 +46,7 @@ public final class Mouse {
         if (button >= 0 && button < DOWN.length) DOWN[button] = pressed;
         x = atX;
         y = atY;
+        turned += wheel;
         EVENTS.addLast(new Event(button, pressed, wheel, atX, atY));
     }
 
@@ -67,7 +68,7 @@ public final class Mouse {
         EVENTS.clear();
         current = null;
         for (int index = 0; index < DOWN.length; index++) DOWN[index] = false;
-        pendingDX = pendingDY = dx = dy = 0;
+        pendingDX = pendingDY = dx = dy = turned = 0;
     }
 
     public static void destroy() {}

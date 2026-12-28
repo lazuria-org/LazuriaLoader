@@ -287,6 +287,16 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public void wheel(int notches) {
+        try { // the headless client's mouse, as the keyboard above
+            Class.forName("org.lwjgl.input.Mouse").getMethod("worldlinePush", int.class, boolean.class, int.class,
+                    int.class, int.class).invoke(null, -1, false, notches * 120, 0, 0);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    @Override
     public boolean attack(double x, double y, double z) {
         return NamedEntities.attack(mc, x, y, z);
     }

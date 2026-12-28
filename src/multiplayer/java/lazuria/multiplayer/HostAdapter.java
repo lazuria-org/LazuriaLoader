@@ -105,6 +105,9 @@ public final class HostAdapter implements Adapter {
         ModPlayerY.register(context); // a mod reads a guest's y at its eyes, as single player's player
         PlayerOwnFiles.register(context); // a player base's file in the world's folder is each guest's own
         ModMessages.register(context); // StationAPI and Glass Networking messages reach guests as from their server
+        if (!mode.equals("off") || join) {
+            input(context);
+        }
         if (!mode.equals("off")) {
             sideSplit(context);
             if (env.property("side-split.replay", "on").equals("on")) {
@@ -198,14 +201,18 @@ public final class HostAdapter implements Adapter {
     }
 
     /**
-     * Per-tick mod hooks for every player ({@link PlayerTicks}): the loader's in-game tick call site,
-     * and mods' keyboard and mouse checks, which a guest's pass must not see as the host's input.
+     * Mods' keyboard and mouse checks: a guest's act on the host asks for that guest's own (rule {@code
+     * guest.held-keys}), and a guest's client tells of the wheel its screen reads.
      */
+    private static void input(AdapterContext context) {
+        context.transforms().register("guest-input", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, null,
+                (name, bytes) -> mentions(bytes, "org/lwjgl/input/") ? PlayerTicks.rewrite(bytes, false) : null);
+    }
+
+    /** Per-tick mod hooks for every player ({@link PlayerTicks}): the loader's in-game tick call site. */
     private static void sideSplit(AdapterContext context) {
         context.transforms().register("tick-hooks", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 java.util.Collections.singleton("ModLoader"), (name, bytes) -> PlayerTicks.rewrite(bytes, true));
-        context.transforms().register("guest-input", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, null,
-                (name, bytes) -> mentions(bytes, "org/lwjgl/input/") ? PlayerTicks.rewrite(bytes, false) : null);
     }
 
     /** A guest's replay of a mixed tick hook: the world keeps none of its writes (see {@code GuestReplay}). */

@@ -19,6 +19,7 @@ import lazuria.multiplayer.rules.ClickRange;
 import lazuria.multiplayer.rules.SlotsInFlight;
 import lazuria.multiplayer.rules.DeathFaults;
 import lazuria.multiplayer.rules.KeptBlockEntity;
+import lazuria.multiplayer.rules.HeldKeys;
 import lazuria.multiplayer.rules.ScreenActs;
 import lazuria.multiplayer.rules.ListSnapshot;
 import lazuria.multiplayer.rules.LoginWait;
@@ -291,6 +292,15 @@ public final class HostTests {
     }
 
     private static final class Chest {
+    }
+
+    /** A mod asks the keyboard for shift in what a guest does: the guest's own shift key answers. */
+    public static void testAHeldKeyIsAskedOfTheGuest() {
+        int held = HeldKeys.of(key -> key == 42 || key == 157);
+        check(HeldKeys.down(held, 42) && HeldKeys.down(held, 157), "the left shift and right control it holds");
+        check(!HeldKeys.down(held, 54) && !HeldKeys.down(held, 29), "not the ones beside them");
+        check(!HeldKeys.down(HeldKeys.of(key -> true), 17), "a key it does not tell of is up");
+        check(HeldKeys.of(key -> false) == 0, "none held");
     }
 
     public static void testAScreensMessageIsDroppedOnlyForAnInputTheHostReplayed() {

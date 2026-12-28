@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.List;
 import lazuria.api.Severity;
 import lazuria.hooks.b173.Access;
+import lazuria.multiplayer.game.menus.HostScreens;
 import lazuria.multiplayer.HostWire;
 import lazuria.multiplayer.game.entities.SpawnPackets;
 import lazuria.multiplayer.game.guest.Use;
@@ -315,6 +316,7 @@ public final class GuestSync {
                 world.removeEntity(e);
             }
         }
+        HostScreens.tellHeldKeys(mc);
         InventoryMenu open = mc.player.menu;
         if (open != declared) {
             declared = open;

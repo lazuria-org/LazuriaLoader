@@ -1,0 +1,34 @@
+about a Logistics Pipes chassis between two chests, turned from one to the other with a wrench while the shift key is held: its extractor empties the one it faces
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1100
+sample 25
+box -1 0 -1 5 1 2
+tolerate ^B (1,0,1|1,1,0|3,0,0)$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 1 0 1 54 0
+@0 set 1 1 0 54 0
+@0 set 3 0 0 54 0
+@1 put 1 0 1 0 4*3
+@1 put 1 1 0 0 3*3
+@2 tp 1.5 0 -2.5 0 30
+@4 use 1 -1 0 1 7137
+@5 use 2 -1 0 1 7137
+@60 use 2 0 0 1 4062
+@66 cursor 7127:1
+@67 click 36 0 0
+@68 cursor -
+@72 button 0
+@78 button 0
+@82 close
+@86 close
+@90 use 1 0 0 1 4062
+@96 cursor 7127:3
+@97 click 36 0 0
+@98 cursor -
+@100 close
+@400 press 42
+@402 use 1 0 0 1 4062
+@404 release 42
+@700 press 42
+@702 use 1 0 0 1 4062
+@704 release 42

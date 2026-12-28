@@ -250,9 +250,12 @@ public final class PlayerTicks {
                     target = "keyDown";
                 } else if (call.owner.equals("org/lwjgl/input/Mouse") && call.name.equals("isButtonDown")) {
                     target = "buttonDown";
+                } else if (call.owner.equals("org/lwjgl/input/Mouse") && call.name.equals("getDWheel")) {
+                    target = "wheel";
                 }
                 if (target != null) {
-                    String desc = target.equals("inGame") ? "(Ljava/lang/Object;Ljava/lang/Object;)Z" : "(I)Z";
+                    String desc = target.equals("inGame") ? "(Ljava/lang/Object;Ljava/lang/Object;)Z"
+                            : target.equals("wheel") ? "()I" : "(I)Z";
                     String owner = target.equals("inGame") ? SELF : INPUT;
                     m.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, owner, target, desc, false));
                     changed = true;

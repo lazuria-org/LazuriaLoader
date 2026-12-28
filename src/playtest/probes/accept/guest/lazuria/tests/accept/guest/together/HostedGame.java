@@ -122,6 +122,11 @@ class HostedGame extends Relay {
     }
 
     @Override
+    public void wheel(int notches) {
+        mate.act("wheel " + notches);
+    }
+
+    @Override
     public boolean attack(double x, double y, double z) {
         return Boolean.parseBoolean(mate.act("attack " + x + " " + y + " " + z));
     }

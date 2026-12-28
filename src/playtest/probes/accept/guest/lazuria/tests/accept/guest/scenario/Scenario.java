@@ -320,6 +320,7 @@ public final class Scenario {
             case "heal": game.heal(Integer.parseInt(f[2])); break;
             case "press": game.key(Integer.parseInt(f[2]), true); break;
             case "release": game.key(Integer.parseInt(f[2]), false); break;
+            case "wheel": game.wheel(Integer.parseInt(f[2])); break;
             case "seed": seed = Long.parseLong(f[2]); game.seed(seed); break;
             case "time": game.setTime(Long.parseLong(f[2])); break;
             case "difficulty": game.difficulty(Integer.parseInt(f[2])); break;

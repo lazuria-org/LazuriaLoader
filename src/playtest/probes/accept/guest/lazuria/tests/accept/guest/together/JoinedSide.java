@@ -179,6 +179,9 @@ public final class JoinedSide {
             case "key":
                 game.key(i(f[1]), f[2].equals("true"));
                 return "";
+            case "wheel":
+                game.wheel(i(f[1]));
+                return "";
             case "attack":
                 return String.valueOf(game.attack(d(f[1]), d(f[2]), d(f[3])));
             case "mining":
