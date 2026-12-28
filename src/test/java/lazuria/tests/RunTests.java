@@ -18,7 +18,7 @@ public final class RunTests {
 
     public static void main(String[] args) throws Exception {
         inputs = args;
-        Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class, ConfigTests.class, CommandTests.class, StandInTests.class, IdResolverTests.class, MillenaireTests.class, ZeppelinTests.class, lazuria.mods.patches.drawing.DrawFaultsTests.class, lazuria.mods.patches.hmi.HiddenStacksTests.class, lazuria.mods.patches.thaumcraft.ThaumcraftGuestsTests.class, ResolveTests.class, lazuria.launch.ResolveOrderTests.class, JarModOrderTests.class, lazuria.launch.QuestionTests.class, SameModTests.class, SameModRefsTests.class, SameModWorldTests.class, WorldCopiesTests.class,
+        Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class, ConfigTests.class, CommandTests.class, StandInTests.class, IdResolverTests.class, MillenaireTests.class, ZeppelinTests.class, lazuria.mods.patches.drawing.DrawFaultsTests.class, lazuria.mods.patches.drawing.ModelFaultsTests.class, lazuria.mods.patches.hmi.HiddenStacksTests.class, lazuria.mods.patches.thaumcraft.ThaumcraftGuestsTests.class, ResolveTests.class, lazuria.launch.ResolveOrderTests.class, JarModOrderTests.class, lazuria.launch.QuestionTests.class, SameModTests.class, SameModRefsTests.class, SameModWorldTests.class, WorldCopiesTests.class,
             Class.forName("lazuria.mods.jarmod.PrecedenceTests"),
             Class.forName("lazuria.mods.jarmodagent.RefmapTests"),
             Class.forName("lazuria.mods.wideids.WideIdsTests"),

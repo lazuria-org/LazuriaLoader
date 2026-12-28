@@ -8,13 +8,14 @@ import java.util.Map;
 
 /**
  * What a log tells of mods' machines that threw in their tick on a host (rule {@code faults.tick-isolated}) and of mods'
- * blocks that threw as a client drew them ({@code DrawFaultsPatch}). The game goes on without them, which is for its
+ * blocks and entities that threw as a client drew them ({@code DrawFaultsPatch}, {@code ModelFaultsPatch}). The game goes on without them, which is for its
  * players' sake: to a play each is a failure.
  */
 final class TickLines {
-    /** The loader's own words ({@code TickFaults.MARK}, {@code DrawFaultsPatch.MARK}): this program runs without its classes. */
+    /** The loader's own words ({@code TickFaults.MARK}, {@code DrawFaultsPatch.MARK}, {@code ModelFaultsPatch.MARK}): this program runs without its classes. */
     private static final List<String> MARKS = List.of(" failed in its tick, left out for 5 s at a time: ",
-            " could not be drawn, left out of its chunk's picture: ");
+            " could not be drawn, left out of its chunk's picture: ",
+            " could not be drawn, left out for 5 s at a time: ");
     private final Map<Peer, Integer> read = new HashMap<>();
 
     static boolean tells(String line) {

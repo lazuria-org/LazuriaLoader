@@ -207,6 +207,13 @@ once. It ended the game while the chunk was drawn, and again at each start near
 it: one of IC2's Advanced Machines without its block entity, which a command had
 set, kept everybody away from its place.
 
+**A mod's entity or block entity that cannot be drawn** (`ModelFaultsPatch`, on
+every client): one whose drawing throws is left out for 5 s, then tried again.
+What it left half done in OpenGL is undone, and the log names it once for each
+cause. It ended the frame, and a guest was out of its host's world: a beam of
+BuildCraft's without a picture. What is drawn is the game's own when no mod's
+code is in the error, and that ends the game as before.
+
 **A guest runs its host's copies.** A guest has no world of its own to settle
 with and never needs its own `[mods.prefer]`. A client that joins hosts
 (`[host] join = true`) and has a mod no choice settles asks its host before

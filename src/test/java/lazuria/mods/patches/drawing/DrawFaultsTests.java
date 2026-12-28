@@ -114,10 +114,11 @@ public final class DrawFaultsTests {
                     log.add(String.valueOf(args[args.length - 1]));
                     return null;
                 });
+        FaultLines lines = new FaultLines(diagnostics);
         for (int version : new int[] {Opcodes.V1_5, Opcodes.V1_8}) {
             Object by = renderer(version);
             DrawFaultsPatch.using(Block.class.getName()::equals, new DrawState(Corners.class.getName(), "ONE", "count", "at"),
-                    diagnostics);
+                    lines);
             Corners.ONE.count = 8;
             Corners.ONE.at = 64;
             Corners.ONE.on = true;
@@ -134,7 +135,7 @@ public final class DrawFaultsTests {
         check(log.size() == 2 && log.get(0).contains("Broken at 1 2 3" + DrawFaultsPatch.MARK) && log.get(0).contains("\n\tat "),
                 "each told once, with its stack: " + log);
         try {
-            DrawFaultsPatch.using(type -> true, new DrawState(Corners.class.getName(), "ONE", "count", "at"), diagnostics);
+            DrawFaultsPatch.using(type -> true, new DrawState(Corners.class.getName(), "ONE", "count", "at"), lines);
             draws(renderer(Opcodes.V1_5), new Block() {
                 @Override
                 public void draw(Drawing by) {

@@ -1,8 +1,6 @@
 package lazuria.mods.patches.drawing;
 
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import lazuria.api.Adapter;
@@ -10,10 +8,8 @@ import lazuria.api.AdapterContext;
 import lazuria.api.Archive;
 import lazuria.api.Claim;
 import lazuria.api.ClassTransform;
-import lazuria.api.Diagnostics;
 import lazuria.api.Environment;
 import lazuria.api.Mappings;
-import lazuria.api.Severity;
 import lazuria.api.Side;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -35,11 +31,9 @@ public final class DrawFaultsPatch implements Adapter {
     private static final String U = "net/minecraft/unmapped/";
     private static final String SELF = "lazuria/mods/patches/drawing/DrawFaultsPatch";
     private static final String OWN = "lazuria$drawn";
-    private static final int FRAMES = 14;
     private static final Map<Class<?>, Boolean> MODS = new ConcurrentHashMap<>();
-    private static final Set<String> TOLD = new HashSet<>();
     private static Predicate<String> game;
-    private static Diagnostics diagnostics;
+    private static FaultLines lines;
     private static DrawState state;
 
     @Override
@@ -72,18 +66,15 @@ public final class DrawFaultsPatch implements Adapter {
             } catch (UnsupportedOperationException unknown) {
                 return true;
             }
-        }, new DrawState(names.mapClass("intermediary", U + "C_96603444").replace('/', '.'),
-                names.mapField("intermediary", U + "C_96603444", "f_99414865", "L" + U + "C_96603444;"),
-                names.mapField("intermediary", U + "C_96603444", "f_15150430", "I"),
-                names.mapField("intermediary", U + "C_96603444", "f_42570949", "I")), context.diagnostics());
+        }, DrawState.of(names), new FaultLines(context.diagnostics()));
         context.transforms().register("draw-faults", ClassTransform.Phase.PATCH, 900, ClassTransform.Scope.GAME,
                 java.util.Collections.singletonList(renderer), (name, bytes) -> guard(bytes, draws, desc));
     }
 
-    static void using(Predicate<String> games, DrawState of, Diagnostics log) {
+    static void using(Predicate<String> games, DrawState of, FaultLines log) {
         game = games;
         state = of;
-        diagnostics = log;
+        lines = log;
     }
 
     /** What the block about to be drawn may leave wrong; null for one of the game's own. */
@@ -99,19 +90,7 @@ public final class DrawFaultsPatch implements Adapter {
             throw error;
         }
         state.restore(renderer, before);
-        StackTraceElement[] stack = error.getStackTrace();
-        String kind = block.getClass().getName() + " " + error.getClass().getName();
-        if (stack.length == 0 && TOLD.contains(kind) || !TOLD.add(kind + (stack.length == 0 ? "" : " " + stack[0]))) {
-            return; // thrown often, Java leaves the stack out: the same cause
-        }
-        TOLD.add(kind);
-        StringBuilder out = new StringBuilder("the block ").append(block.getClass().getName()).append(" at ").append(x)
-                .append(' ').append(y).append(' ').append(z).append(MARK).append(error);
-        for (int i = 0; i < stack.length && i < FRAMES; i++) {
-            out.append("\n\tat ").append(stack[i]);
-        }
-        diagnostics.log(Severity.WARNING, out.toString());
-        System.out.println("[lazuria-loader] " + out); // where the game's own errors go, too
+        lines.tell(block.getClass(), "the block " + block.getClass().getName() + " at " + x + ' ' + y + ' ' + z + MARK, error);
     }
 
     /**

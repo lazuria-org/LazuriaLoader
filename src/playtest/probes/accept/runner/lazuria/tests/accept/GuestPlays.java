@@ -61,8 +61,8 @@ final class GuestPlays {
         guests.forEach(name -> all.add(new Peer(name, dir.resolve(name))));
         for (Peer peer : all) {
             List<String> faults = new TickLines().next(peer);
-            if (kind.equals("drawn")) { // a block no client can draw stands there: each says so, and goes on
-                boolean told = peer == host ? faults.isEmpty() : faults.size() == 1;
+            if (kind.equals("drawn")) { // a block and an entity no client can draw are there: each says so, and goes on
+                boolean told = peer == host ? faults.isEmpty() : faults.size() == 2;
                 System.out.println((told ? "  ok " : "  FAIL ") + peer.name + " tells of " + faults);
                 failed += told ? 0 : 1;
                 continue;

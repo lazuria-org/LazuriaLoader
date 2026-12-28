@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
+import lazuria.api.Mappings;
 
 /**
  * How the tesselator and a chunk's block renderer stand before a block is drawn, and put back after one that threw half
@@ -27,6 +28,14 @@ final class DrawState {
         this.instance = instance;
         this.count = count;
         this.at = at;
+    }
+
+    static DrawState of(Mappings names) {
+        String type = "net/minecraft/unmapped/C_96603444";
+        return new DrawState(names.mapClass("intermediary", type).replace('/', '.'),
+                names.mapField("intermediary", type, "f_99414865", "L" + type + ";"),
+                names.mapField("intermediary", type, "f_15150430", "I"),
+                names.mapField("intermediary", type, "f_42570949", "I"));
     }
 
     private void find(Object renderer) throws ReflectiveOperationException {
