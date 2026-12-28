@@ -221,11 +221,36 @@ public final class GuestActions {
         return 36 + slot;
     }
 
+    /**
+     * The official server wants a clear line from eye to eye, and the target's place within 6 blocks. What a mod lets stand in
+     * the world may have its middle in a block, as Better Than Wolves' mills have their axle, which nobody could dye or break:
+     * a clear line to some point of its box within 6 blocks will do.
+     */
+    private static boolean inReach(GuestPlayer p, Entity target) {
+        if (!p.canSee(target) || p.squaredDistanceTo(target) >= 36.0) {
+            return !(target instanceof net.minecraft.entity.mob.MobEntity)
+                    && lazuria.multiplayer.game.modcode.SideSplit.modClass(target.getClass()) && showsAPoint(p, target.shape);
+        }
+        return true;
+    }
+
+    private static boolean showsAPoint(GuestPlayer p, net.minecraft.util.math.Box box) {
+        double[] eye = {p.x, p.y + p.getEyeHeight(), p.z};
+        for (double[] at : lazuria.multiplayer.rules.SightPoints.of(eye, new double[] {box.minX, box.minY, box.minZ, box.maxX,
+            box.maxY, box.maxZ})) {
+            if (p.world.rayTrace(net.minecraft.util.math.Vec3d.of(eye[0], eye[1], eye[2]),
+                    net.minecraft.util.math.Vec3d.of(at[0], at[1], at[2])) == null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static void interact(Guest g, int targetId, int action) {
         GuestPlayer p = g.player;
         Entity target = g.realm().entities.byId(targetId);
-        // as the official server: the target must be in the player's sight, then within 6 blocks (rule players.use-entity)
-        if (target == null || target == p || !p.canSee(target) || p.squaredDistanceTo(target) >= 36.0) {
+        // as the official server: the target must be in the player's sight and within 6 blocks (rule players.use-entity)
+        if (target == null || target == p || !inReach(p, target)) {
             return;
         }
         SurvivalInteractionManager manager = manager(g);

@@ -1566,6 +1566,24 @@ public final class HostTests {
         check(lazuria.multiplayer.modcode.ModQuietSets.rewrite(bytes, "fd", quiet) == null, "nothing left to change");
     }
 
+    /** Rule {@code players.use-entity}: a mill's vanes are in the open where its middle is in the axle. */
+    public static void testAThingIsSeenByAnyPointOfItsBox() {
+        double[] eye = {0.5, 1.6, 0.5};
+        double[] mill = {-6.0, 1.0, 3.0, 7.0, 14.0, 4.0};
+        List<double[]> points = lazuria.multiplayer.rules.SightPoints.of(eye, mill);
+        double[] first = points.get(0);
+        check(first[0] == 0.5 && first[1] == 1.6 && Math.abs(first[2] - 3.01) < 1.0E-9, "the nearest first: "
+                + java.util.Arrays.toString(first));
+        for (double[] point : points) {
+            double far = Math.sqrt(Math.pow(point[0] - eye[0], 2) + Math.pow(point[1] - eye[1], 2) + Math.pow(point[2] - eye[2], 2));
+            check(far < 6.0, "none out of reach: " + java.util.Arrays.toString(point));
+        }
+        check(points.size() == 2, "of a mill's others only the lower vane's foot is near enough: " + points.size());
+        check(lazuria.multiplayer.rules.SightPoints.of(eye, new double[] {0.0, 1.0, 2.0, 1.0, 2.0, 3.0}).size() == 15,
+                "a small thing's nearest point, eight corners and six faces");
+        check(lazuria.multiplayer.rules.SightPoints.of(eye, new double[] {10.0, 1.0, 2.0, 11.0, 2.0, 3.0}).isEmpty(), "a far one's none");
+    }
+
     /** Rule {@code guest.block-resets}: the game's own walk over a village's blocks, as often as the host sends one. */
     public static void testManyPredictedBlocksDoNotHoldTheClient() {
         List<Object> village = new ArrayList<>();
