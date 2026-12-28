@@ -133,10 +133,21 @@ public final class WideWire {
         Object world = Access.client_world(handler);
         for (int[] e : entries) {
             int shown = (Integer) Access.world_block(world, e[0], e[1], e[2]);
-            if (shown != e[3] && (shown & 0xFF) == (e[3] & 0xFF)) {
+            if (waits(WideStorage.own ? Access.world_chunk(world, e[0] >> 4, e[2] >> 4) : null, e, shown)) {
                 Access.world_packet_block(world, e[0], e[1], e[2], e[3], e[4]);
             }
         }
+    }
+
+    /**
+     * Whether a cell that shows the id {@code shown} holds the entry's low byte and still waits for its full id. Where
+     * the loader keeps the high bytes, the chunk is asked for the byte itself: the game's getter answers air for a low
+     * byte that has no block, and a guest saw none at all where a wide block's chunk had just arrived (Railcraft's
+     * loader and detector at 4094 and 4095, in a game with 1.2.5 mods alone).
+     */
+    static boolean waits(Object chunk, int[] e, int shown) {
+        int low = chunk instanceof WideChunk ? ((WideChunk) chunk).lazuria$low(e[0] & 15, e[1], e[2] & 15) : shown;
+        return shown != e[3] && (low & 0xFF) == (e[3] & 0xFF);
     }
 
     /** Client: the latest waiting entry of each position, by {@link WideRegions#pos}. */

@@ -327,6 +327,73 @@ public final class WideIdsTests {
         }
     }
 
+    /** The loader's own chunk: the game's low bytes, and the high bytes beside them. */
+    static final class OwnChunk implements WideChunk {
+        final byte[] low = new byte[32768];
+        byte[] high;
+
+        @Override
+        public byte[] lazuria$wide() {
+            return high;
+        }
+
+        @Override
+        public void lazuria$wide(byte[] bytes) {
+            high = bytes;
+        }
+
+        @Override
+        public int lazuria$low(int x, int y, int z) {
+            return low[WideStorage.index(x, y, z)] & 0xff;
+        }
+
+        @Override
+        public boolean lazuria$set(int x, int y, int z, int id, int metadata) {
+            throw new AssertionError("a chunk packet writes its bytes alone");
+        }
+
+        @Override
+        public boolean lazuria$setPlain(int x, int y, int z, int id) {
+            throw new AssertionError("a chunk packet writes its bytes alone");
+        }
+
+        @Override
+        public void lazuria$fill() {
+        }
+    }
+
+    /**
+     * A chunk packet leaves the low bytes 254 and 255 of the wide blocks 4094 and 4095, which have no block of their
+     * own: a guest is shown air there, and each still waits for its full id, which it then shows. A cell whose low byte
+     * is another's, or whose wide block already stands, waits for nothing.
+     */
+    public static void testAWideBlockWhoseLowByteHasNoBlockIsLaidAfterItsChunk() {
+        Object[] blocks = new Object[4096];
+        blocks[1] = blocks[4094] = blocks[4095] = "a block";
+        boolean own = WideStorage.own;
+        WideStorage.own = true;
+        try {
+            for (int id : new int[] {4094, 4095}) {
+                OwnChunk chunk = new OwnChunk();
+                int[] entry = {-63, 100, 1, id, 0};
+                int at = WideStorage.index(entry[0] & 15, entry[1], entry[2] & 15);
+                chunk.low[at] = (byte) id;
+                int shown = WideStorage.get(chunk, entry[0] & 15, entry[1], entry[2] & 15, id & 255, blocks);
+                check(shown == 0 && WideWire.waits(chunk, entry, shown), id + " waits, shown as " + shown);
+                chunk.high = new byte[32768];
+                chunk.high[at] = (byte) (id >> 8);
+                shown = WideStorage.get(chunk, entry[0] & 15, entry[1], entry[2] & 15, id & 255, blocks);
+                check(shown == id && !WideWire.waits(chunk, entry, shown), id + " stands, shown as " + shown);
+                chunk.high = null;
+                chunk.low[at] = 1;
+                shown = WideStorage.get(chunk, entry[0] & 15, entry[1], entry[2] & 15, 1, blocks);
+                check(shown == 1 && !WideWire.waits(chunk, entry, shown), "another block there waits for nothing");
+            }
+        } finally {
+            WideStorage.own = own;
+        }
+    }
+
     /**
      * A guest's crash: after a chunk packet, a stale jar-mod high byte was cleared through the
      * game's setter, whose add callback read an unloaded neighbour. The clear is raw now, in the jar-mod's
