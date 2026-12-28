@@ -1,0 +1,16 @@
+about Thaumcraft: a thaumic repairer mends a worn iron pickaxe, a thaumium sword and a wand of bone with vis
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1500
+sample 50
+pad 6
+box -1 0 -1 3 1 1
+@2 tp 0.5 0 -4.5 0 30
+
+@0 set 0 0 0 242 0
+@0 set 1 0 0 243 0
+@0 set 2 0 0 241 2
+@4 put 2 0 0 0 257:60
+@4 put 2 0 0 1 2709:30
+@4 put 2 0 0 2 2738:10
+@20 drop 0.5 1.2 0.5 264*4

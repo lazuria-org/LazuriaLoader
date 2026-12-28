@@ -1,0 +1,14 @@
+about Thaumcraft: a thaumic duplicator copies coal, sand and cobblestone at the cost of vis
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 2000
+sample 100
+pad 6
+box -1 0 -1 3 1 1
+@2 tp 0.5 0 -4.5 0 30
+
+@0 set 0 0 0 242 0
+@0 set 1 0 0 243 0
+@0 set 2 0 0 241 1
+@4 put 2 0 0 9 263*3
+@20 drop 0.5 1.2 0.5 264*6

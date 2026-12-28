@@ -1,0 +1,15 @@
+about Thaumcraft: two void chests with their interfaces set on top by the player: the network each interface takes, and the stacks
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 120
+sample 20
+pad 6
+box -1 0 -1 4 1 1
+@2 tp 0.5 0 -4.5 0 30
+
+@1 set 0 0 0 242 8
+@1 set 3 0 0 242 8
+@4 put 0 0 0 0 264*5
+@4 put 3 0 0 71 265*7
+@6 use 0 0 0 1 242:9
+@8 use 3 0 0 1 242:9
