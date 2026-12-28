@@ -140,8 +140,12 @@ final class Roamer {
         return Math.max(-FreePlay.REACH, Math.min(FreePlay.REACH, n));
     }
 
-    /** One thing, or a tick more of the last one. */
+    /** One thing, or a tick more of the last one; put out of the world amid it, the guest comes back. */
     void act() {
+        guarded("acts", this::acts);
+    }
+
+    private void acts() {
         if (away() || random.nextInt(3) > 0 && digging == null) {
             return;
         } else if (mate.player().health <= 0) {
