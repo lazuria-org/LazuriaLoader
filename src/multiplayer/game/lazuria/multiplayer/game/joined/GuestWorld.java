@@ -61,7 +61,7 @@ public final class GuestWorld {
     /** Depth of the local player's actions and of block events now running. */
     private static int predicting;
     /** The entity a packet of the host's is putting in the world now. */
-    public static Object forcing;
+    private static Object forcing;
     /** Depth of the host's block packets now applying. */
     private static int applying;
     private static int refused;
@@ -99,8 +99,7 @@ public final class GuestWorld {
      * host runs the same code (a player's use, an entity's tick) and sends what it spawned; the original
      * client's own code spawns nothing on a network world, but a single-player mod's code spawns on any
      * world, so the guest saw such an entity twice: its own and the host's (rule guest.entities-owned).
-     * Players pass, and the host's spawns: a packet's entity joins the world's forced set before the
-     * world takes it, and stays there for the world's retries.
+     * Players pass, and the host's spawns, also as the world takes one back with its chunk.
      */
     public static boolean refuseSpawn(Object world, Object entity) {
         if (!GuestSync.joined() || !(world instanceof MultiplayerWorld) || entity instanceof PlayerEntity
@@ -114,23 +113,24 @@ public final class GuestWorld {
     }
 
     /**
-     * Whether a packet of the host's puts this very entity in, or the world's forced set holds it. Searched by
-     * identity: an entity's hash is its id, and the packet's id is set after the entity joined the set, so a hashed
-     * lookup misses it. For the same reason the set may not take it at all: until then the entity has a number of this
-     * client's own count, and the set keeps one entity of a number. In a pack whose mods make entities here by the
-     * thousand that count soon runs among the host's numbers, and items on the ground were refused as this client's
-     * own and never seen.
+     * Whether a packet of the host's puts this very entity in, or the world has it under the host's number. Its forced
+     * set does not tell: a packet's entity joins it with a number of this client's own count, and the set keeps one
+     * entity of a number. In a pack whose mods make entities here by the thousand that count soon runs among the host's
+     * numbers, and items on the ground were refused as this client's own and never seen, at once or as their chunk came
+     * back.
      */
     private static boolean forced(Object world, Object entity) {
-        if (entity == forcing) {
-            return true;
+        return entity == forcing || ((MultiplayerWorld) world).getEntity(((net.minecraft.entity.Entity) entity).networkId) == entity;
+    }
+
+    /** A packet of the host's begins to put the entity in; null: it has. */
+    public static void forcing(Object entity) {
+        Object put = forcing;
+        forcing = entity;
+        if (entity == null && put instanceof net.minecraft.entity.Entity
+                && ((net.minecraft.entity.Entity) put).world instanceof MultiplayerWorld) {
+            HostEntities.put((MultiplayerWorld) ((net.minecraft.entity.Entity) put).world, (net.minecraft.entity.Entity) put);
         }
-        for (Object e : (java.util.Set<?>) Access.world_forced_entities(world)) {
-            if (e == entity) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public static void blockPacket(boolean begin) {

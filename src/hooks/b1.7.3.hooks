@@ -924,6 +924,9 @@ access world.block-resets client
 access world.forced-entities client
   field net/minecraft/client/world/MultiplayerWorld#forcedEntities
 
+access world.waiting-entities client
+  field net/minecraft/client/world/MultiplayerWorld#pendingEntities
+
 access player.dimension both
   field net/minecraft/entity/mob/player/PlayerEntity#dimension
 

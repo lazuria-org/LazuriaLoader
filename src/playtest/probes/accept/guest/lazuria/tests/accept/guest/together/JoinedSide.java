@@ -141,6 +141,18 @@ public final class JoinedSide {
                         new net.minecraft.util.math.BlockPos(i(f[1]) & 15, i(f[2]), i(f[3]) & 15));
                 return mc.world.getBlock(i(f[1]), i(f[2]), i(f[3])) + ":" + mc.world.getBlockMetadata(i(f[1]), i(f[2]),
                         i(f[3])) + " " + (held == null ? "none" : held.getClass().getName());
+            case "count-from": // the number this client gives the next entity it makes
+                for (java.lang.reflect.Field field : net.minecraft.entity.Entity.class.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(field.getModifiers()) && field.getType() == int.class) {
+                        field.setAccessible(true);
+                        try {
+                            field.setInt(null, i(f[1]));
+                        } catch (IllegalAccessException error) {
+                            throw new IllegalStateException(error);
+                        }
+                    }
+                }
+                return "";
             case "beams":
                 return Beams.of(mc.world);
             case "draw-beams":

@@ -24,7 +24,6 @@ import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.world.MultiplayerWorld;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.nbt.NbtCompound;
@@ -301,9 +300,8 @@ public final class GuestSync {
     }
 
     /**
-     * Each tick: drops the items this client's own world code put down (a single-player mod's block
-     * entity ticking here, a pipe dropping what it carries), since items are the host's: the host
-     * sends every item there is. Then tells the host which menu this client has open, when it changed.
+     * Each tick: keeps the world's entities the host's ({@link HostEntities}), and tells the host which menu this client
+     * has open, when it changed.
      */
     public static void tick(Minecraft mc) {
         HostPlans.left(mc);
@@ -314,12 +312,7 @@ public final class GuestSync {
         }
         MultiplayerWorld world = (MultiplayerWorld) mc.world;
         GuestDeath.tick(mc); // before the sweep below: the items its death code drops leave this tick
-        for (Object o : ((java.util.List<?>) world.entities).toArray()) {
-            Entity e = (Entity) o;
-            if (e instanceof ItemEntity && world.getEntity(e.networkId) != e) {
-                world.removeEntity(e);
-            }
-        }
+        HostEntities.tick(world);
         HostScreens.tellHeldKeys(mc);
         ScreenLines.tick(mc);
         FirstFrames.ready(mc);

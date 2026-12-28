@@ -363,11 +363,13 @@ guest.first-frames	file	src/multiplayer/game/lazuria/multiplayer/game/joined/Fir
 guest.first-frames	pattern	drawing.prepare(mc.world
 guest.old-self	file	src/multiplayer/game/lazuria/multiplayer/game/joined/OldSelves.java
 guest.old-self	pattern	players.remove();
-guest.items-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java
+guest.items-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/HostEntities.java
 guest.items-owned	pattern	ItemEntity && world.getEntity(
 guest.entities-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.entities-owned	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
 guest.entities-owned	method	refuseSpawn
+guest.waiting-entities	file	src/multiplayer/game/lazuria/multiplayer/game/joined/HostEntities.java
+guest.waiting-entities	pattern	Access.world_waiting_entities(
 guest.left-asleep	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java
 guest.left-asleep	pattern	p.guest.player == p && p.isSleeping()
 guest.nothing-saved	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/era/ForgeEvents.java

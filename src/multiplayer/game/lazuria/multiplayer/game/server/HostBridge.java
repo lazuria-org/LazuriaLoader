@@ -238,7 +238,7 @@ public final class HostBridge extends ReplayHooks {
 
     @Override
     public void forcing(Object entity) {
-        GuestWorld.forcing = entity;
+        GuestWorld.forcing(entity);
     }
 
     @Override
