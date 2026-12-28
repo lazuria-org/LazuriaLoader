@@ -571,6 +571,11 @@ payloads](host-contract.md#custom-payloads)):
 
 ## Live check
 
+`java -cp local/loader-deps/asm-9.10.1.jar src/playtest/probes/accept/Stops125Audit.java GAME_DIR/.lazuria/derived` reads
+the classes a run with 1.2.5 mods translated and names each place where the game would stop in play for what Beta lacks
+(`Stops125`) that a mod can reach, with the way there. One that never runs in Beta stands with its reason in
+`src/playtest/resources/stops125.tsv`; any other fails.
+
 The tests run the fixture mods through the official Beta client classes. The single-player
 acceptance runs them in a live headless client:
 

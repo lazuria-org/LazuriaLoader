@@ -1,0 +1,13 @@
+# Where the game would stop in play for what Beta lacks (Stops125Audit.java), and why it never comes to it there:
+# the class of 1.2.5's own or of the bridge, the 1.2.5 member it lacks (- none named, * any), a tab, the reason.
+Biomes -	a biome only Beta has, read with no place: the mods read the biome of a place in the world
+Grass -	a seed of tall grass with a damage value: the mods add seeds that have none
+C_03302358 *	1.2.5's mushroom island: a Beta world never holds one, and its constant stays unbuilt
+C_54462756 *	1.2.5's jungle: a Beta world never holds one, and its constant stays unbuilt
+C_89237273 *	1.2.5's beach, a biome: a Beta world never holds one, and its constant stays unbuilt
+C_31511251 yw.c(I)V	1.2.5's end portal, a block kept out of Beta worlds
+C_47329842 k_()Z	a thrown eye of ender: no Beta player holds one
+C_61435491 xd.b(Ljava/lang/String;III)Lqo;	a thrown eye of ender: no Beta player holds one
+C_54284556 uh.c(III)F	within the loop over a world's villages: Beta has none
+C_60778748 aaa.aV()Luh;	a mob on its way home: no mob has a home without a village, and one with none is always within it
+C_98943036 aaa.aV()Luh;	a walk kept near a mob's home: no mob has a home without a village
