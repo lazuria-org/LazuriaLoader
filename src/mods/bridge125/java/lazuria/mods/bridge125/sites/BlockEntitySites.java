@@ -31,7 +31,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * chunk at once for a 1.2.5 block or from a 1.2.5 mod ({@code BlockEntities.placedInTick}), as Forge's world puts it there, where Beta's
  * waits for the end of the tick, and the tick's end clears only a removed one ({@code BlockEntities.cleaned}, Forge's
  * {@code cleanChunkBlockTileEntity}), where Beta clears whatever stands at its place: RedPower's frames landed one by one, each telling the next, and a landed frame
- * asked meanwhile had no block entity and removed itself.
+ * asked meanwhile had no block entity and removed itself. One the world is told to take away while others tick leaves its
+ * chunk at once too when it is a 1.2.5 mod's ({@code BlockEntities.removedInTick}).
  */
 public final class BlockEntitySites implements ClassTransform {
     private static final String U = "net/minecraft/unmapped/";
@@ -44,6 +45,8 @@ public final class BlockEntitySites implements ClassTransform {
     private final String get;
     private final String give;
     private final String remove;
+    private final String taken;
+    private final String[] told;
 
     public BlockEntitySites(Mappings m) {
         chunk = m.mapClass("intermediary", CHUNK);
@@ -54,6 +57,9 @@ public final class BlockEntitySites implements ClassTransform {
         set = setName + setDesc;
         remove = m.mapMethod("intermediary", CHUNK, "m_89713558", "(III)V");
         give = m.mapMethod("intermediary", U + "C_64041439", "m_50369088", "(III" + entity + ")V") + setDesc;
+        taken = m.mapMethod("intermediary", U + "C_64041439", "m_99668886", "(III)V") + "(III)V";
+        told = new String[] {m.mapClass("intermediary", U + "C_40735137"),
+            m.mapMethod("intermediary", U + "C_40735137", "m_43941529", "()V")};
         get = m.mapMethod("intermediary", CHUNK, "m_88099179", "(III)" + entity)
                 + m.mapDescriptor("intermediary", "(III)" + entity);
     }
@@ -74,6 +80,8 @@ public final class BlockEntitySites implements ClassTransform {
                 getting(method);
             } else if (name.equals(world) && key.equals(give)) {
                 giving(method);
+            } else if (name.equals(world) && key.equals(taken)) {
+                taking(method);
             } else if (name.equals(world) && method.desc.equals("()V")) {
                 cleaning(method);
             }
@@ -145,6 +153,17 @@ public final class BlockEntitySites implements ClassTransform {
                         "placedInTick", "(L" + world + ";Ljava/util/List;III" + entity + ")V", false));
                 method.instructions.insertBefore(insn.getNext().getNext(), told); // past the add's answer, dropped
                 return;
+            }
+        }
+    }
+
+    /** The world's word to one it takes away while others tick: {@code BlockEntities.removedInTick(entity, world, x, y, z)}. */
+    private void taking(MethodNode method) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.equals(told[0])
+                    && ((MethodInsnNode) insn).name.equals(told[1]) && ((MethodInsnNode) insn).desc.equals("()V")) {
+                method.instructions.insertBefore(insn, place("removedInTick", "(L" + told[0] + ";L" + world + ";III)V"));
+                method.instructions.remove(insn);
             }
         }
     }

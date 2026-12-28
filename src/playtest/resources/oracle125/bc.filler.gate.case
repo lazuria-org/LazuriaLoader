@@ -1,0 +1,45 @@
+about BuildCraft's basic gate on a pipe beside a filler: its action keeps the filler off while the lever's redstone is on, and the filler goes on when it is off
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 2400
+sample 40
+box -2 0 -2 5 4 3
+@2 tp 1.5 0 -2.5 0 30
+@4 use 1 -1 0 1 154
+@6 use 3 -1 0 1 154
+@8 use 1 -1 2 1 154
+@10 use 1 0 0 1 -
+@13 tp -3.5 0 0.5 0 30
+@14 use 0 -1 0 1 155
+@18 put 0 0 0 9 4*64
+@19 put 0 0 0 0 45
+@19 put 0 0 0 1 45
+@19 put 0 0 0 2 45
+@19 put 0 0 0 3 45
+@19 put 0 0 0 4 45
+@19 put 0 0 0 5 45
+@19 put 0 0 0 6 45
+@19 put 0 0 0 7 45
+@19 put 0 0 0 8 45
+@20 use 0 -1 -1 1 4308
+@22 use 0 0 -1 1 4067
+@26 set 1 0 -1 55 0
+@27 use 0 0 -1 1 -
+@31 mouse -14 -41 0
+@32 mouse -14 -41 0
+@33 mouse -14 -41 0
+@34 mouse -14 -41 0
+@35 mouse -14 -41 0
+@36 mouse -14 -41 0
+@37 mouse -14 -41 0
+@38 mouse -14 -41 0
+@39 mouse -14 -41 0
+@40 mouse 20 -41 0
+@41 mouse 20 -41 0
+@42 mouse 20 -41 0
+@43 close
+@47 use -1 -1 0 1 161:1
+@48 put -1 0 0 0 263*16
+@49 set -2 0 0 76 5
+@700 set 1 0 -2 76 5
+@1300 set 1 0 -2 0 0

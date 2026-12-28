@@ -1,0 +1,77 @@
+about BuildCraft's filler beside landmarks a player joins: with its brick pattern set by hand in its screen it fills the area with cobblestone, then with the glass pattern takes it all out again
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 3000
+sample 40
+box -2 0 -1 5 4 3
+@2 tp 1.5 0 -2 0 30
+@4 use 1 -1 0 1 154
+@6 use 3 -1 0 1 154
+@8 use 1 -1 2 1 154
+@10 use 1 0 0 1 -
+@13 tp -3.5 0 0.5 0 30
+@14 use 0 -1 0 1 155
+@18 put 0 0 0 9 4*64
+@19 use 0 0 0 1 -
+@23 cursor 45
+@24 click 0 0 0
+@25 cursor 45
+@26 click 1 0 0
+@27 cursor 45
+@28 click 2 0 0
+@29 cursor 45
+@30 click 3 0 0
+@31 cursor 45
+@32 click 4 0 0
+@33 cursor 45
+@34 click 5 0 0
+@35 cursor 45
+@36 click 6 0 0
+@37 cursor 45
+@38 click 7 0 0
+@39 cursor 45
+@40 click 8 0 0
+@41 cursor -
+@42 close
+@46 use -1 -1 0 1 161:1
+@47 put -1 0 0 0 263*16
+@48 set -2 0 0 76 5
+@1600 use 0 0 0 1 -
+@1604 cursor -
+@1605 click 0 0 0
+@1606 cursor 20
+@1607 click 0 0 0
+@1608 cursor -
+@1609 click 1 0 0
+@1610 cursor 20
+@1611 click 1 0 0
+@1612 cursor -
+@1613 click 2 0 0
+@1614 cursor 20
+@1615 click 2 0 0
+@1616 cursor -
+@1617 click 3 0 0
+@1618 cursor 20
+@1619 click 3 0 0
+@1620 cursor -
+@1621 click 4 0 0
+@1622 cursor 20
+@1623 click 4 0 0
+@1624 cursor -
+@1625 click 5 0 0
+@1626 cursor 20
+@1627 click 5 0 0
+@1628 cursor -
+@1629 click 6 0 0
+@1630 cursor 20
+@1631 click 6 0 0
+@1632 cursor -
+@1633 click 7 0 0
+@1634 cursor 20
+@1635 click 7 0 0
+@1636 cursor -
+@1637 click 8 0 0
+@1638 cursor 20
+@1639 click 8 0 0
+@1640 cursor -
+@1641 close

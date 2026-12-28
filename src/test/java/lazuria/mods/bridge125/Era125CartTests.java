@@ -186,6 +186,7 @@ public final class Era125CartTests {
             }
         }
         check(asked.get("holds") == 1 && asked.get("has") == 1 && asked.get("placedInTick") == 1 && asked.get("cleaned") == 1
+                && asked.get("removedInTick") == 1
                 && asked.get("chance") == 3
                 && asked.get("written") == 1 && asked.get("read") == 1 && asked.get("ladder") == 1,
                 "Beta's chunk, fire, entities and climbing ask the bridge: " + asked);

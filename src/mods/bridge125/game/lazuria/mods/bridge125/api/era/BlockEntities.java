@@ -175,6 +175,19 @@ public final class BlockEntities {
         setAt(chunk, x & 15, y, z & 15, entity);
     }
 
+    /**
+     * The world takes a block entity away while others tick, and Beta tells it alone: its chunk lets it go once it says it
+     * is removed. Forge's takes it out of the chunk there and then. BuildCraft's landmark never says so, for its own
+     * method leaves the game's out: it stayed in its chunk under the stone a filler had laid there, and was saved.
+     */
+    public static void removedInTick(BlockEntity entity, net.minecraft.world.World world, int x, int y, int z) {
+        if (CodeSources.translated(entity.getClass())) {
+            world.getChunkAt(x >> 4, z >> 4).removeBlockEntityAt(x & 15, y, z & 15); // which tells it too
+        } else {
+            entity.markRemoved();
+        }
+    }
+
     private static boolean era125(int id) {
         return id > 0 && id < net.minecraft.block.Block.BY_ID.length
                 && RandomTicks.isEra125(net.minecraft.block.Block.BY_ID[id]);
