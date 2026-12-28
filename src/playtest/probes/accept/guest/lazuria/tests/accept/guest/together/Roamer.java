@@ -286,7 +286,7 @@ final class Roamer {
         boolean lent = name.contains("ContainerTransmutation"); // what lies in it lies nowhere else until it closes
         boolean apart = apart(menu);
         boolean hidden = name.contains("ContainerEngine"); // a combustion engine holds a bucket and says it holds nothing
-        Map<String, Long> opened = lent ? totals() : null;
+        Map<String, Long> opened = lent ? play.host.conservation.totals() : null;
         int[] shown = {menu.slots.size()};
         guarded("slots", () -> shown[0] = mate.act("slots").split(" ").length);
         if (shown[0] != menu.slots.size()) {
@@ -319,7 +319,7 @@ final class Roamer {
         if (lent) {
             String cursor = HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem()));
             say("close", () -> mate.act("close"));
-            compared(opened, "visit", name, cursor);
+            compared(opened, play.host.conservation.totals(), "visit", name, cursor);
         } else if (hidden || apart) {
             say("close", () -> mate.act("close"));
         } else {
@@ -377,7 +377,7 @@ final class Roamer {
         Map<String, Long> before = totals();
         String cursor = HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem()));
         say(what, () -> mate.act(what));
-        compared(before, what, menu, cursor);
+        compared(before, totals(), what, menu, cursor);
     }
 
     private void left(String menu) {
@@ -385,8 +385,8 @@ final class Roamer {
         settles = 4;
     }
 
-    private void compared(Map<String, Long> before, String what, String menu, String cursor) {
-        Map<String, Long> changed = Script.changed(before, totals());
+    private void compared(Map<String, Long> before, Map<String, Long> after, String what, String menu, String cursor) {
+        Map<String, Long> changed = Script.changed(before, after);
         boolean more = changed.values().stream().anyMatch(n -> n > 0);
         if (!changed.isEmpty() && more != changed.values().stream().anyMatch(n -> n < 0)) {
             play.found("a " + what.split(" ")[0] + " " + (more ? "makes" : "loses") + " items in " + menu, changed + " by " + what
