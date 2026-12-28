@@ -3,7 +3,6 @@ package lazuria.tests.accept.guest.together;
 import java.util.List;
 import java.util.Map;
 import lazuria.multiplayer.game.server.Host;
-import lazuria.tests.accept.guest.PackPlay;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -31,13 +30,8 @@ final class MachinesPlay extends Script {
         join(a, 0.5, -1.5);
         join(b, 0.5, 2.5);
         then(this::floor);
-        for (String block : System.getProperty("accept.machines").split(",")) {
-            String[] f = block.split(":");
-            then(() -> {
-                if (!unheld(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]))) {
-                    machine(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]));
-                }
-            });
+        for (int[] stack : blocks()) {
+            then(() -> machine(stack[0], stack[1]));
         }
     }
 

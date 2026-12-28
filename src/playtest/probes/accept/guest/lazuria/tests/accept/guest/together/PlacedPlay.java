@@ -1,14 +1,10 @@
 package lazuria.tests.accept.guest.together;
 
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import lazuria.multiplayer.game.server.Host;
-import lazuria.tests.accept.guest.PackPlay;
-import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 /**
@@ -31,22 +27,8 @@ final class PlacedPlay extends Script {
             join(mates.get(i), i == 0 ? 0.5 : 5.5, i == 0 ? -1.5 : 5.5);
         }
         then(this::floor);
-        java.util.Set<String> items = new java.util.LinkedHashSet<>(Arrays.asList(
-                System.getProperty("accept.machines").split(",")));
-        for (String item : System.getProperty("accept.items").split(",")) {
-            items.add(item.replaceAll("[*].*", ""));
-        }
-        for (String item : items) { // only what the cases hold: a damage no recipe makes stops single player too
-            String[] f = item.split(":");
-            if (f.length > 1) {
-                then(() -> {
-                    int[] stack = {PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]), 1};
-                    if (stack[0] < Block.BY_ID.length && Block.BY_ID[stack[0]] != null && Item.BY_ID[stack[0]] != null
-                            && !unheld(stack[0], stack[1])) {
-                        kept(stack, () -> place(stack));
-                    }
-                });
-            }
+        for (int[] stack : blocks()) {
+            then(() -> kept(stack, () -> place(stack)));
         }
         then(() -> ok(placed + " blocks placed by hand, " + opened + " opened a menu"));
     }

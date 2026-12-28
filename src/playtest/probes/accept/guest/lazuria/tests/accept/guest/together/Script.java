@@ -127,6 +127,25 @@ abstract class Script implements HostSide.Play {
         }
     }
 
+    /** Every block the cases set, hold or give, by number and damage, each once: what a player of the pack can place. */
+    static List<int[]> blocks() {
+        java.util.Set<String> items = new java.util.LinkedHashSet<>(java.util.Arrays.asList(
+                System.getProperty("accept.machines").split(",")));
+        for (String item : System.getProperty("accept.items").split(",")) {
+            items.add(item.replaceAll("[*].*", ""));
+        }
+        List<int[]> out = new ArrayList<>();
+        for (String item : items) {
+            String[] f = item.split(":");
+            int id = f.length < 2 ? 0 : lazuria.tests.accept.guest.PackPlay.now(Integer.parseInt(f[0]));
+            if (id > 0 && id < net.minecraft.block.Block.BY_ID.length && net.minecraft.block.Block.BY_ID[id] != null
+                    && net.minecraft.item.Item.BY_ID[id] != null && !unheld(id, Integer.parseInt(f[1]))) {
+                out.add(new int[] {id, Integer.parseInt(f[1]), 1});
+            }
+        }
+        return out;
+    }
+
     /** A number and damage no player can hold, which stop the game as they are placed, in single player too. */
     static boolean unheld(int id, int meta) {
         net.minecraft.block.Block block = id < net.minecraft.block.Block.BY_ID.length
