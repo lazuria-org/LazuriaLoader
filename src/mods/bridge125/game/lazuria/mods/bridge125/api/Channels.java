@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
+import lazuria.mods.bridge125.api.era.moves.Flight;
 import lazuria.mods.bridge125.api.forge.IConnectionHandler;
 import lazuria.mods.bridge125.api.forge.MessageManager;
 import lazuria.mods.bridge125.api.forge.MinecraftForge;
@@ -53,6 +54,12 @@ public final class Channels {
             if (player instanceof net.minecraft.entity.mob.player.PlayerEntity) { // the bridge's own: a guest's click
                 lazuria.mods.bridge125.api.era.Menus.buttonFromGuest(
                         (net.minecraft.entity.mob.player.PlayerEntity) player, data);
+            }
+            return;
+        }
+        if (channel.equals(Flight.CHANNEL)) {
+            if (player instanceof net.minecraft.entity.mob.player.PlayerEntity) { // the bridge's own: a guest flies or lands
+                Flight.told((net.minecraft.entity.mob.player.PlayerEntity) player, data);
             }
             return;
         }

@@ -3,6 +3,7 @@ package lazuria.mods.bridge125.api.era.moves;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.WeakHashMap;
+import lazuria.mods.bridge125.api.Channels;
 import lazuria.mods.bridge125.api.era.Players;
 import lazuria.mods.bridge125.api.era.Vanilla;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
@@ -15,6 +16,8 @@ import net.minecraft.entity.mob.player.PlayerEntity;
  * nothing of it: the mod's ring or armor was on and nobody left the ground.
  */
 public final class Flight {
+    /** The bridge's own message of a guest that takes off (1) or lands (0): a mod's item on the host may take fuel for it. */
+    public static final String CHANNEL = "Lazuria125Fly";
     private static final String ABILITIES = "C_81721916";
     private static final int TWICE = 7;
     private static final double LIFT = 0.15;
@@ -45,7 +48,7 @@ public final class Flight {
             if (keys.again == 0) {
                 keys.again = TWICE;
             } else {
-                set(abilities, !is(FLYING, abilities));
+                turn(player, abilities, !is(FLYING, abilities));
                 keys.again = 0;
             }
         }
@@ -60,7 +63,22 @@ public final class Flight {
     public static void after(PlayerEntity player) {
         Object abilities = player instanceof ClientPlayerEntity && player.onGround ? Players.knownAbilities(player) : null;
         if (abilities != null && is(FLYING, abilities)) {
-            set(abilities, false);
+            turn(player, abilities, false);
+        }
+    }
+
+    /** A guest's client says that it took off or landed, as 1.2.5's tells its server; it flies only if a mod there lets it. */
+    public static void told(PlayerEntity guest, byte[] data) {
+        Object abilities = Players.knownAbilities(guest);
+        if (abilities != null && data.length == 1) {
+            set(abilities, data[0] == 1 && is(ALLOWED, abilities));
+        }
+    }
+
+    private static void turn(PlayerEntity player, Object abilities, boolean on) {
+        set(abilities, on);
+        if (player.world.isMultiplayer) {
+            Channels.send(CHANNEL, new byte[] {(byte) (on ? 1 : 0)});
         }
     }
 

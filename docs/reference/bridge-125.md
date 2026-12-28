@@ -203,7 +203,7 @@ Redirected game members (`Era125Members`):
 | `EntityPlayer.addExhaustion(amount)` | nothing: Beta has no hunger |
 | `EntityPlayer.dropPlayerItem(stack)` | Beta's drop, answering the item entity it spawned |
 | `EntityPlayer.setItemInUse(stack, ticks)` | Beta uses an item at once: at the next game tick the item's 1.2.5 `onFoodEaten` answers the stack the hand holds next, while the player still holds the stack or one of the same item, damage and size (a host's copy after a guest's use; `Players.finishUses`) |
-| `EntityPlayer.capabilities` | one translated `PlayerCapabilities` per player, a survival player's; a player a mod lets fly (`allowFlying`) flies and falls as 1.2.5's does (`era/moves/Flight`), but for the wider view |
+| `EntityPlayer.capabilities` | one translated `PlayerCapabilities` per player, a survival player's; a player a mod lets fly (`allowFlying`) flies and falls as 1.2.5's does (`era/moves/Flight`), but for the wider view; a guest's client tells its host when it takes off and lands (`Lazuria125Fly`) |
 | `EntityPlayer.displayGUIBrewingStand`, `displayGUIEnchantment` | stops the game, naming the block: Beta has no brewing or enchanting |
 | `Item.getMovingObjectPositionFromPlayer(world, player, liquids)` | Beta's ray trace from the player's eyes, 5 blocks along where the player looks |
 | `Item.setPotionEffect(name)`, `getPotionEffect()`, `isPotionIngredient()` | kept per item by the bridge; Beta's own items have none |
