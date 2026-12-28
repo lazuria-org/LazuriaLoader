@@ -1,5 +1,7 @@
 package lazuria.tests.accept.guest.together.evening;
 
+import net.minecraft.entity.ItemEntity;
+
 /** Better Than Wolves: a millstone turned by hand with a crank beside it grinds wheat to flour, which it throws out. */
 final class WolvesLeg implements Leg {
     private static final int Y = Workshop.Y;
@@ -45,8 +47,16 @@ final class WolvesLeg implements Leg {
             });
             w.h.rest(TURN);
         }
-        for (int[] near : new int[][] {{-1, 0}, {0, 1}, {0, -1}, {1, 1}}) {
-            w.h.then(() -> w.h.stand(Workshop.OTHER, MILL[0] + near[0] + 0.5, Y, MILL[2] + near[1] + 0.5));
+        for (int i = 0; i < GRINDS; i++) { // it throws them out to any side
+            w.h.then(() -> {
+                int flour = Workshop.split(w.thing("item.fcFlour"))[0];
+                for (Object each : w.h.world().entities) {
+                    if (each instanceof ItemEntity && ((ItemEntity) each).item.id == flour && !((ItemEntity) each).removed) {
+                        w.h.stand(Workshop.OTHER, ((ItemEntity) each).x, Y, ((ItemEntity) each).z);
+                        return;
+                    }
+                }
+            });
             w.h.rest(15);
         }
         w.h.then(() -> {
