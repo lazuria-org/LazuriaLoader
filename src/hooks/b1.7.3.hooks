@@ -149,6 +149,14 @@ site net.slot-received client
   pass this arg 1
   result cancel
 
+# Who rides what: a mount the client's own click already made is not made twice, which would undo it
+site net.ride-received client
+  from lazuria:host
+  in net/minecraft/client/network/handler/ClientNetworkHandler#handleRideEntity(Lnet/minecraft/network/packet/RideEntityPacket;)V
+  at head
+  pass arg 1
+  result cancel
+
 site net.block-received client
   from lazuria:wide-ids
   in net/minecraft/client/network/handler/ClientNetworkHandler#handleBlockUpdate(Lnet/minecraft/network/packet/BlockUpdatePacket;)V

@@ -334,6 +334,9 @@ net.mod-messages	pattern	guest.send((Packet) message)
 guest.world-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.world-owned	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
 guest.world-owned	pattern	GuestWorld.refuse(
+guest.mounts-once	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
+guest.mounts-once	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
+guest.mounts-once	pattern	GuestWorld.rides(
 guest.block-entity-kept	file	src/multiplayer/java/lazuria/multiplayer/rules/KeptBlockEntity.java
 guest.block-entity-kept	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.block-entity-kept	pattern	KeptBlockEntity.decide(

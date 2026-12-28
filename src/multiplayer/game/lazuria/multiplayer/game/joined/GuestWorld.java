@@ -28,6 +28,20 @@ import net.minecraft.world.chunk.WorldChunk;
  */
 public final class GuestWorld {
     /**
+     * Whether what the host tells of a rider is so already (rule {@code guest.mounts-once}). A Beta mod's creature takes its
+     * rider in the client that clicked it too, where the game's own boats and carts wait for the host's word; and to mount
+     * what one rides already is to get down.
+     */
+    public static boolean rides(net.minecraft.network.packet.RideEntityPacket packet) {
+        net.minecraft.client.Minecraft mc = GuestSync.minecraft;
+        if (!GuestSync.joined() || mc == null || !(mc.world instanceof MultiplayerWorld) || mc.player == null) {
+            return false;
+        }
+        net.minecraft.entity.Entity rider = packet.id == mc.player.networkId ? mc.player : ((MultiplayerWorld) mc.world).getEntity(packet.id);
+        return rider != null && rider.vehicle != null && rider.vehicle.networkId == packet.mountId;
+    }
+
+    /**
      * Set by the 1.2.5 bridge once it claims a 1.2.5 archive: a mod block entity the host's data
      * changes is then built anew from that data, as a chunk load builds it. A Forge 1.2.5 block entity
      * sets its parts up once from the world it is placed in (BuildCraft's pipe), and re-reading its

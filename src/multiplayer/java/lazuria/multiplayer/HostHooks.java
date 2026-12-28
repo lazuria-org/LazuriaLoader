@@ -34,6 +34,9 @@ public interface HostHooks {
     /** A guest's slot packet: true when the loader applied it itself. */
     boolean slotReceived(Object handler, Object packet);
 
+    /** Client: the host tells who rides what; true when this client's own act already made it so. */
+    boolean rideReceived(Object packet);
+
     /** A world about to save; true when it must not ({@code save-off}). */
     boolean saving(Object world);
 

@@ -95,6 +95,11 @@ public final class HostBridge extends ReplayHooks {
     }
 
     @Override
+    public boolean rideReceived(Object packet) {
+        return GuestWorld.rides((net.minecraft.network.packet.RideEntityPacket) packet);
+    }
+
+    @Override
     public boolean skipsEntityTick(Object world, Object entity) {
         Host host = Host.running;
         if (host == null) {
