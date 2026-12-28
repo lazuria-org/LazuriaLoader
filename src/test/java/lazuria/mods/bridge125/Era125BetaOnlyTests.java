@@ -110,6 +110,44 @@ public final class Era125BetaOnlyTests {
                 .map(i -> ((FieldInsnNode) i).owner + "." + ((FieldInsnNode) i).name).collect(Collectors.toList());
     }
 
+    /** What goes through all enchantments to offer some sees the mods' own, a look at one by its number sees each. */
+    public static void testATableOffersNoEnchantmentOf125() {
+        for (boolean on : new boolean[] {true, false}) {
+            check(asks("TCEnchantmentHelper", "mapEnchantmentData", on).equals(on ? "[own]" : "[]"), "the offers, setting " + on);
+            check(asks("TCEnchantmentHelper", "buildEnchantmentList", on).equals("[]"), "a look by number, setting " + on);
+            check(asks("ic2/common/DataEncoder", "decode", on).equals("[]"), "another mod's look, setting " + on);
+            check(asks("thaumcraft/machine/TileEnchanter", "onCraftMatrixChanged", on).equals(on ? "[level]" : "[]"),
+                    "the three levels, setting " + on);
+        }
+    }
+
+    /** What a method that reads all enchantments and asks for a level asks the bridge. */
+    private static String asks(String type, String name, boolean on) {
+        ClassWriter writer = new ClassWriter(0);
+        writer.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, type, null, "java/lang/Object", null);
+        MethodVisitor m = writer.visitMethod(Opcodes.ACC_PUBLIC, name, "(Lio;)V", null, null);
+        m.visitFieldInsn(Opcodes.GETSTATIC, "jt", "a", "[Ljt;");
+        m.visitInsn(Opcodes.POP);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, type, "calcItemStackEnchantability", "()I", false);
+        m.visitInsn(Opcodes.POP);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(2, 3);
+        m.visitEnd();
+        writer.visitEnd();
+        boolean was = BetaStandIns.on;
+        BetaStandIns.on = on;
+        try {
+            ClassNode node = new ClassNode();
+            new ClassReader(writer.toByteArray()).accept(new lazuria.mods.bridge125.translate.OwnEnchantments(node), 0);
+            return java.util.Arrays.stream(node.methods.get(0).instructions.toArray())
+                    .filter(i -> i instanceof org.objectweb.asm.tree.MethodInsnNode
+                            && ((org.objectweb.asm.tree.MethodInsnNode) i).owner.endsWith("/BetaEnchantments"))
+                    .map(i -> ((org.objectweb.asm.tree.MethodInsnNode) i).name).collect(Collectors.toList()).toString();
+        } finally {
+            BetaStandIns.on = was;
+        }
+    }
+
     /** A scrap box reads the numbers of a bone and of cooked porkchop where it read rotten flesh and steak. */
     public static void testAScrapBoxGivesBetasFood() {
         byte[] box = reads("ic2/common/ItemScrapbox", "init", "bm", "bj", "n");
