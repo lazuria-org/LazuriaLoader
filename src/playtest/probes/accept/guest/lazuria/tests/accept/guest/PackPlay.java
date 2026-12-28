@@ -112,12 +112,26 @@ public final class PackPlay {
                     int asked = Integer.parseInt(m.group());
                     Integer told = OwnNumbers.now(asked); // a file keeps a number the bridge then moved from: another's here
                     int own = told != null ? told : asked;
-                    f[i] = (own > 0 && held.get(own) || told != null && own != asked ? own : number(now, own))
+                    f[i] = (own > 0 && held.get(own) || told != null && own != asked ? own : moved(own, now, held))
                             + f[i].substring(m.end());
                 }
             }
         }
         return String.join(" ", f);
+    }
+
+    /**
+     * Where the bridge put what asked {@code number}. Several mods of a pack ask one number (Railcraft's loaders and IC2's
+     * tin ore 4094): the one of the case's own mods counts, else the last that moved.
+     */
+    private static int moved(int number, Method now, BitSet held) {
+        Method before = bridgeIds("before");
+        for (int own = held.nextSetBit(1); before != null && own > 0; own = held.nextSetBit(own + 1)) {
+            if (own != number && number(before, own) == number) {
+                return own;
+            }
+        }
+        return number(now, number);
     }
 
     /** Only what a mod names as a number of a block or item: a burn time of 4058 is no moved item. */

@@ -24,6 +24,8 @@ public final class Ids {
     private static final BitSet HANDED_BLOCKS = new BitSet();
     /** Each number a 1.2.5 object asked and did not get, to the one it got (blocks and item numbers alike). */
     private static final java.util.Map<Integer, Integer> MOVED = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The same from the number it got: several mods of a pack ask one number, and each got another. */
+    private static final java.util.Map<Integer, Integer> ASKED = new java.util.concurrent.ConcurrentHashMap<>();
     private static BitSet reserved;
     private static BitSet claimed;
 
@@ -106,11 +108,12 @@ public final class Ids {
     public static void moved(int asked, int given) {
         if (asked != given) {
             MOVED.put(asked, given);
+            ASKED.put(given, asked);
         }
     }
 
     /**
-     * The number the object that asked {@code number} holds: another one when this game moved it, else the same. What
+     * The number the object that asked {@code number} last holds: another one when this game moved it, else the same. What
      * a test plays by the original's numbers reaches the same object.
      */
     public static int now(int number) {
@@ -119,12 +122,7 @@ public final class Ids {
 
     /** The number a 1.2.5 object asked when this game moved it to {@code number}, else {@code number}. */
     public static int before(int number) {
-        for (java.util.Map.Entry<Integer, Integer> move : MOVED.entrySet()) {
-            if (move.getValue() == number) {
-                return move.getKey();
-            }
-        }
-        return number;
+        return ASKED.getOrDefault(number, number);
     }
 
     /**
