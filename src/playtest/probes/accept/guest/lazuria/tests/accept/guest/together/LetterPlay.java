@@ -4,27 +4,22 @@ import java.util.List;
 import java.util.Map;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.tests.accept.guest.PackPlay;
-import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 /**
  * One guest writes another a letter with a stack in it and posts it at its own Forestry mailbox; the other takes it out
  * of its mailbox, reads it and takes the stack out. Every act is the guest's client's: the name and the text are typed.
  */
-final class LetterPlay extends Script {
+final class LetterPlay extends MailScript {
     private static final int MAILBOX = 208;
     private static final int BOX_META = 5;
-    private static final int LETTER = 13373;
-    private static final int STAMP = 13372;
-    private static final int COBBLE = 4;
-    private static final int STAMPS_END = 4;
     private static final String TEXT = "hello there";
     private final Mate a;
     private final Mate b;
     private Map<String, Long> before;
 
     LetterPlay(Host host, List<Mate> mates) {
-        super(host, mates);
+        super(host, mates, "letter");
         a = mates.get(0);
         b = mates.get(1);
         then(this::floor);
@@ -49,13 +44,6 @@ final class LetterPlay extends Script {
         give(mate, 0, PackPlay.now(MAILBOX), BOX_META, 1);
         mate.act("use " + x + " " + (Y - 1) + " 0 1");
         check(mate.name + " places its mailbox", world.block(x, Y, 0) == PackPlay.now(MAILBOX));
-    }
-
-    private void give(Mate mate, int slot, int id, int meta, int count) {
-        int[] item = {id, meta, count};
-        mate.act("select " + slot);
-        mate.act("hold " + HostedGame.text(item));
-        mate.player().inventory.items[slot] = HostedGame.stack(item);
     }
 
     private void write() {
@@ -86,12 +74,6 @@ final class LetterPlay extends Script {
         });
         rest(5);
         then(() -> same(a, "with the letter closed"));
-    }
-
-    private static void typed(Mate mate, String text) {
-        for (char each : text.toCharArray()) {
-            mate.act("type 0 " + (int) each);
-        }
     }
 
     private void post() {
@@ -156,33 +138,5 @@ final class LetterPlay extends Script {
             check("the other has the 7 stones: " + cobble, cobble == 7);
             System.out.println("PLAY note items changed by " + changed(before, count()));
         });
-    }
-
-    private static String said(ItemStack letter) {
-        return new String(Tags.saved(letter), java.nio.charset.StandardCharsets.ISO_8859_1).replaceAll("[^ -~]+", " ");
-    }
-
-    private static int slot(Mate mate, int id) {
-        List<?> slots = mate.player().menu.slots;
-        for (int i = 0; i < slots.size(); i++) {
-            ItemStack stack = ((InventorySlot) slots.get(i)).getItem();
-            if (stack != null && stack.id == id) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private void same(Mate mate, String when) {
-        String other = seesOther(mate);
-        check(mate.name + " sees the host's items " + when + (other == null ? "" : ": " + other), other == null);
-    }
-
-    private static void check(String what, boolean holds) {
-        if (holds) {
-            ok("letter: " + what);
-        } else {
-            fail("letter: " + what);
-        }
     }
 }

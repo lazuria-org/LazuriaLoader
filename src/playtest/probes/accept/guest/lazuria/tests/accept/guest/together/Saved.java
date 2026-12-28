@@ -44,4 +44,21 @@ final class Saved {
         }
         return null;
     }
+
+    /** The newest three lines of the chat, newest first. */
+    static String chat(net.minecraft.client.gui.GameGui gui) {
+        for (java.lang.reflect.Field field : net.minecraft.client.gui.GameGui.class.getDeclaredFields()) {
+            if (field.getType() == java.util.List.class) {
+                try {
+                    field.setAccessible(true);
+                    return ((java.util.List<?>) field.get(gui)).stream().limit(3)
+                            .map(line -> ((net.minecraft.client.gui.ChatMessage) line).text)
+                            .collect(java.util.stream.Collectors.joining(" | "));
+                } catch (IllegalAccessException unread) {
+                    return "unread: " + unread;
+                }
+            }
+        }
+        return "";
+    }
 }

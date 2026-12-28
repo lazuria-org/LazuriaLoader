@@ -226,6 +226,8 @@ public final class JoinedSide {
                 return Saved.value(Saved.drawn(mc.screen), f[1]);
             case "screen":
                 return game.screen() == null ? "" : game.screen();
+            case "chat": // the newest lines on the screen, newest first
+                return Saved.chat(mc.gui);
             case "tags":
                 return Tags.of(p);
             case "ground":
