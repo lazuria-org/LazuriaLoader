@@ -47,6 +47,10 @@ final class GuestPlays {
         int ok = 0;
         String first = again ? Files.readString(host.log.resolveSibling("host-first.log"),
                 java.nio.charset.StandardCharsets.ISO_8859_1) : "";
+        for (int time = 1; again && time < Guests125.RESTARTS; time++) {
+            first += Files.readString(host.log.resolveSibling("host-again" + time + ".log"),
+                    java.nio.charset.StandardCharsets.ISO_8859_1);
+        }
         for (String line : (first + host.logText()).split("\n")) {
             // a screen whose item went away may fail as it closes, which must not reach the guest
             if (!kind.equals("death") && line.contains("] the screen ") && line.contains(" failed on the host ")) {

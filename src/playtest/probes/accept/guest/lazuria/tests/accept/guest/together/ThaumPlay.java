@@ -30,11 +30,14 @@ final class ThaumPlay extends Script {
         join(b, 2.5, -1.5);
         then(this::floor);
         if (Boolean.getBoolean("accept.again")) {
-            rest(60);
-            then(() -> {
-                knows(a, "after the host's restart one guest knows it");
-                knows(b, "after the host's restart the other does");
-            });
+            learns(a, "after the host's restart one guest knows it");
+            learns(b, "after the host's restart the other does");
+            for (Mate mate : new Mate[] {a, b}) {
+                then(mate::leave);
+                rest(20);
+                join(mate, mate == a ? 0.5 : 2.5, -1.5);
+                learns(mate, "and once it left and came back: " + mate.name);
+            }
             return;
         }
         tables();
@@ -472,9 +475,21 @@ final class ThaumPlay extends Script {
         then(() -> knows(b, "one that left and came back knows it still"));
     }
 
+    /**
+     * That the guest knows it, and how long its client went without: the host's word comes with the guest's first tick, and
+     * a client takes none before the land under it has come.
+     */
+    private void learns(Mate mate, String what) {
+        int[] ticks = {0};
+        until(1200, () -> mate.act("kept thaumcraft.api.ThaumCraftApi Research").equals("[3]") || ticks[0]++ < 0, () -> { });
+        then(() -> knows(mate, what + ", " + ticks[0] + " ticks after it came"));
+    }
+
     private static void knows(Mate mate, String what) {
         String known = mate.act("kept thaumcraft.api.ThaumCraftApi Research");
-        told(known.equals("[3]"), what + ": " + known);
+        told(known.equals("[3]"), what + ": " + known + ", its health " + mate.player().health + " at "
+                + (int) mate.player().x + " " + (int) mate.player().y + " " + (int) mate.player().z + ", its screen "
+                + mate.act("screen"));
     }
 
     private void auras() {

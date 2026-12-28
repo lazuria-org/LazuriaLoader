@@ -225,6 +225,9 @@ public final class Guests125 {
         return play(dir, names, mods, config, properties, null);
     }
 
+    /** How often a play that starts its host again does so ({@code ACCEPT_RESTARTS}): once, unless a fault comes seldom. */
+    static final int RESTARTS = Integer.parseInt(System.getenv().getOrDefault("ACCEPT_RESTARTS", "1"));
+
     /** One play, and with {@code again} a second one on the same world, the host stopped and started, with those properties. */
     Peer play(Path dir, List<String> names, List<Path> mods, Path config, List<String> properties, List<String> again)
             throws Exception {
@@ -237,9 +240,10 @@ public final class Guests125 {
         int port = MixedHost.freePort();
         Peer host = install(dir, guests, port, mods, config, pack, false);
         together(host, guests, port, pack, properties, () -> { }, 1);
-        if (again != null) {
+        for (int time = 0; again != null && time < RESTARTS; time++) {
             for (Peer peer : java.util.stream.Stream.concat(java.util.stream.Stream.of(host), guests.stream()).toList()) {
-                Files.move(peer.log, peer.log.resolveSibling(peer.name + "-first.log"), StandardCopyOption.REPLACE_EXISTING);
+                Files.move(peer.log, peer.log.resolveSibling(peer.name + (time == 0 ? "-first.log" : "-again" + time
+                        + ".log")), StandardCopyOption.REPLACE_EXISTING);
             }
             List<String> second = new ArrayList<>(properties);
             second.addAll(again);
