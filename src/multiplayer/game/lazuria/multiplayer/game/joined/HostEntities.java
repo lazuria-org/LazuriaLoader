@@ -9,11 +9,17 @@ import lazuria.hooks.b173.Access;
 import net.minecraft.client.world.MultiplayerWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
 
 /**
  * Guest: which entities of the joined world are the host's. The items this client's own world code put down (a
  * single-player mod's block entity ticking here, a pipe dropping what it carries) go, for the host sends every item there
  * is (rule {@code guest.items-owned}).
+ *
+ * <p>A creature the host took away goes, though its mod refuses (rule {@code guest.refused-removal}): Mo'Creatures let no
+ * tamed one that has health be removed, as a guard against despawning. A horse out of a guest's sight stayed in its client
+ * where it was last seen, and there were two once it came back.
  *
  * <p>The host's entities whose chunk went come back with it (rule {@code guest.waiting-entities}). The game keeps them
  * aside and tries the first of them ten times a tick. One that cannot come, for the host took it away or sent it anew
@@ -42,6 +48,9 @@ public final class HostEntities {
             Entity e = (Entity) o;
             if (e instanceof ItemEntity && world.getEntity(e.networkId) != e) {
                 world.removeEntity(e);
+            } else if (e instanceof MobEntity && !(e instanceof PlayerEntity) && !e.removed && world.getEntity(e.networkId) != e) {
+                world.removeEntity(e);
+                e.removed = true; // though its own code will not have it
             }
         }
         back(world);

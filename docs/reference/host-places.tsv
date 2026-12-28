@@ -371,6 +371,8 @@ guest.items-owned	pattern	ItemEntity && world.getEntity(
 guest.entities-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.entities-owned	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
 guest.entities-owned	method	refuseSpawn
+guest.refused-removal	file	src/multiplayer/game/lazuria/multiplayer/game/joined/HostEntities.java
+guest.refused-removal	pattern	!e.removed && world.getEntity(e.networkId) != e
 guest.waiting-entities	file	src/multiplayer/game/lazuria/multiplayer/game/joined/HostEntities.java
 guest.waiting-entities	pattern	Access.world_waiting_entities(
 guest.left-asleep	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java

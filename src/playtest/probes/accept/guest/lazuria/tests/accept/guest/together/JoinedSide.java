@@ -389,7 +389,7 @@ public final class JoinedSide {
         StringBuilder out = new StringBuilder(screen == null ? "no screen" : screen.getClass().getName());
         for (java.lang.reflect.Field field : screen == null ? new java.lang.reflect.Field[0]
                 : screen.getClass().getDeclaredFields()) {
-            if (field.getType() == String.class) {
+            if (field.getType() == String.class && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
                 try {
                     field.setAccessible(true);
                     out.append(" | ").append(field.get(screen));
