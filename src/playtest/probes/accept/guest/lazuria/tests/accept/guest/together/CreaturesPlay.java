@@ -32,6 +32,15 @@ final class CreaturesPlay extends Script {
         join(mates.get(1), 6.5, 6.5);
         then(this::floor);
         rest(70);
+        then(() -> { // many of More Creeps' are monsters, which Beta removes at once on a host with spawn-monsters off
+            try {
+                Field on = host.settings.getClass().getDeclaredField("spawnMonsters");
+                on.setAccessible(true);
+                on.setBoolean(host.settings, true);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException(error);
+            }
+        });
         for (String name : CREATURES) {
             then(() -> meet(name));
         }
@@ -100,7 +109,12 @@ final class CreaturesPlay extends Script {
         }
         then(() -> {
             if (screen.isEmpty()) {
-                System.out.println("PLAY note " + name + " opens no screen" + (creature.isAlive() ? "" : ", it is gone"));
+                fail(name + " opens no screen" + (creature.isAlive() ? "" : ", it is gone"));
+            }
+            String called = SettingsPlay.read(SettingsPlay.fields(creature)).get("name");
+            if (called != null && !called.equals("null") && !called.contains("Q")) {
+                fail(name + " is called " + called + " on the host after its screen, the guest's " + SettingsPlay.read(
+                        a.act("creature " + creature.networkId)).get("name"));
             }
             a.act("close");
             a.act("sneak false");
