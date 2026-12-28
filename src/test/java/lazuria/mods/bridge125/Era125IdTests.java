@@ -78,6 +78,48 @@ public final class Era125IdTests {
         }
     }
 
+    /** Rule {@code ids.era125-own-file}: a new number of a mod's own file is a free one, and what the file keeps. */
+    public static void testAModsOwnFileAsksForAFreeNumber() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "OwnProps", null, "java/lang/Object", null);
+        w.visitField(Opcodes.ACC_PUBLIC, "kept", "I", null, null).visitEnd();
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        m = w.visitMethod(Opcodes.ACC_PUBLIC, "keep", "(Ljava/lang/String;I)V", null, null);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitVarInsn(Opcodes.ILOAD, 2);
+        m.visitFieldInsn(Opcodes.PUTFIELD, "OwnProps", "kept", "I");
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        m = w.visitMethod(Opcodes.ACC_PUBLIC, "ask", "(Ljava/lang/String;I)I", null, null);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitVarInsn(Opcodes.ILOAD, 2);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "OwnProps", "keep", "(Ljava/lang/String;I)V", false);
+        m.visitVarInsn(Opcodes.ILOAD, 2);
+        m.visitInsn(Opcodes.IRETURN);
+        m.visitMaxs(0, 0);
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>(Collections.singletonMap("OwnProps.class", w.toByteArray()));
+        check(!calls(translate(classes), "OwnProps", "ask").contains("OwnFiles.number"), "alone the file's default stands");
+        String before = System.setProperty(SHARED, "resolver-ids.txt");
+        try {
+            Class<?> type = Bridge125Tests.client(translate(classes).entries).loadClass("OwnProps");
+            Object props = type.getConstructor().newInstance();
+            java.lang.reflect.Method ask = type.getMethod("ask", String.class, int.class);
+            int stone = (Integer) ask.invoke(props, "BlockStone", 1);
+            check(stone > 96 && type.getField("kept").getInt(props) == stone, "a taken block number moves, and the file"
+                    + " keeps the new one: " + stone + " " + type.getField("kept").getInt(props));
+            check((Integer) ask.invoke(props, "BlockChest", 1) != stone, "the next block gets another");
+            check((Integer) ask.invoke(props, "ChestGUI", 1) == 1, "a setting that is no block or item stays");
+        } finally {
+            restore(before);
+        }
+    }
+
     /** Rule {@code classes.era125-asked}: a moved mod finds its part by a built name, and is found by its simple name. */
     public static void testAMovedClassIsFoundByTheNameAModBuilds() throws Exception {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);

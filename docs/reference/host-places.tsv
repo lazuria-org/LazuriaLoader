@@ -45,6 +45,8 @@ ids.era125-choice	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/Ids.ja
 ids.era125-choice	method	highestItem
 ids.era125-neighbours	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/forge/Configuration.java
 ids.era125-neighbours	method	besideLast
+ids.era125-own-file	file	src/mods/bridge125/java/lazuria/mods/bridge125/translate/OwnFileAsks.java
+ids.era125-own-file	pattern	Api125.ROOT + "OwnFiles"
 ids.era125-search	file	src/mods/bridge125/java/lazuria/mods/bridge125/translate/BlockSearches.java
 ids.era125-search	method	widenSearch
 ids.era125-fixed	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/FixedIds.java

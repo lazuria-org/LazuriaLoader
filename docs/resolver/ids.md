@@ -181,7 +181,10 @@ crash later.** At registration:
   promised (BuildCraft's gates and pipe wires) gets the number `config/bridge-1.2.5.cfg` gave it, else the highest
   free one, saved there in Forge's item category as `<class>.<asked>`, which
   the next plan reserves as any Forge file's (`FixedIds`, rule
-  `ids.era125-fixed`). **A 1.2.5 game block or item never lands on another
+  `ids.era125-fixed`). A mod that keeps its numbers in a file format of its own
+  (Equivalent Exchange's `mod_EE.props`) has each new `Block...` and `Item...`
+  default chosen the same way, before its file saves it (`OwnFiles`, rule
+  `ids.era125-own-file`). **A 1.2.5 game block or item never lands on another
   ecosystem's.** The bridge builds the 1.2.5-only blocks and items a mod
   reads (`Block.VINE`, `Item.BLAZE_ROD`) at 1.2.5's numbers, after the
   classic mods registered; a classic pack's ID Resolver hands a game-package class

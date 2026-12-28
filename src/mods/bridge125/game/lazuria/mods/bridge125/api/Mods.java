@@ -115,7 +115,7 @@ public final class Mods {
     private static void replaced(String kind, int id, Object before, Object now) {
         String file = System.getProperty("lazuria.resolve.ids");
         if (file == null || before == null || now == null || before == now || before.getClass() == now.getClass()
-                || Ids.games(kind, id)) {
+                || Ids.games(kind, id) || lazuria.mods.bridge125.api.era.Vanilla.numbers().contains(id)) {
             return;
         }
         String said = "ids.replaced " + kind + " " + id + ": " + owner + "'s " + now.getClass().getName()
