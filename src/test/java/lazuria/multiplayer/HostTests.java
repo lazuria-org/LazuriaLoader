@@ -37,6 +37,7 @@ import lazuria.multiplayer.rules.QuitLine;
 import lazuria.multiplayer.rules.SendQueues;
 import lazuria.multiplayer.rules.SpawnProtection;
 import lazuria.multiplayer.rules.TimeSync;
+import lazuria.multiplayer.rules.WholeFile;
 
 /** The host's chunk pacing, placement confirmation and console line editing, without a game. */
 public final class HostTests {
@@ -394,6 +395,24 @@ public final class HostTests {
         lines.said("of the world before", 60);
         lines.clear();
         check(lines.due(500).isEmpty(), "none goes with the guest to another world");
+    }
+
+    /** A host killed at any moment leaves a player's file: the old one, the new one, or the new one beside its place. */
+    public static void testAPlayersFileIsThereWholeAtAnyMoment() throws Exception {
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("players");
+        java.io.File file = dir.resolve("A.dat").toFile();
+        check(WholeFile.there(file) == null, "no file yet");
+        java.nio.file.Files.write(WholeFile.beside(file).toPath(), new byte[] {1});
+        check(WholeFile.there(file).equals(WholeFile.beside(file)), "a kill left only the one beside it");
+        WholeFile.replace(file);
+        check(WholeFile.there(file).equals(file) && !WholeFile.beside(file).exists(), "it is in its place");
+        java.nio.file.Files.write(WholeFile.beside(file).toPath(), new byte[] {2, 2});
+        check(java.nio.file.Files.readAllBytes(WholeFile.there(file).toPath()).length == 1,
+                "half written, the old one is read");
+        WholeFile.replace(file);
+        check(java.nio.file.Files.readAllBytes(file.toPath()).length == 2, "the new one took its place");
+        java.nio.file.Files.delete(file.toPath());
+        java.nio.file.Files.delete(dir);
     }
 
     /** A mod asks the keyboard for shift in what a guest does: the guest's own shift key answers. */

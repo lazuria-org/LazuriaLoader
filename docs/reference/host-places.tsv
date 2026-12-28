@@ -442,6 +442,8 @@ players.use-block	pattern	if (!g.placement.pending() && dx * dx + dy * dy + dz *
 players.own-mod-files	file	src/multiplayer/java/lazuria/multiplayer/modcode/PlayerOwnFiles.java
 players.own-mod-files	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapter.java
 players.own-mod-files	pattern	PlayerOwnFiles.register(
+players.whole-file	file	src/multiplayer/java/lazuria/multiplayer/rules/WholeFile.java
+players.whole-file	pattern	public static File beside(
 players.step-kept	file	src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java
 players.step-kept	method	stepKept
 players.step-kept	site	replay.step

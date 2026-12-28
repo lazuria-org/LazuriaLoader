@@ -9,6 +9,7 @@ import java.io.OutputStream;
 import lazuria.api.Severity;
 import lazuria.hooks.b173.Access;
 import lazuria.multiplayer.game.guest.GuestPlayer;
+import lazuria.multiplayer.rules.WholeFile;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
@@ -40,8 +41,8 @@ final class PlayerFiles {
     }
 
     NbtCompound load(String name) {
-        File file = new File(dir, name + ".dat");
-        if (!file.isFile()) {
+        File file = WholeFile.there(new File(dir, name + ".dat"));
+        if (file == null) {
             return null;
         }
         try (InputStream in = new FileInputStream(file)) {
@@ -108,16 +109,17 @@ final class PlayerFiles {
         if (tag.contains("Health")) {
             tag.putShort("Health", lazuria.multiplayer.rules.PlayerHealth.carried(player.health));
         }
-        File temp = new File(dir, player.name + ".dat.tmp");
         File file = new File(dir, player.name + ".dat");
-        try (OutputStream out = new FileOutputStream(temp)) {
+        try (OutputStream out = new FileOutputStream(WholeFile.beside(file))) {
             NbtIo.writeCompressed(tag, out);
         } catch (IOException error) {
-            settings.diagnostics.log(Severity.ERROR, "cannot write " + temp + ": " + error);
+            settings.diagnostics.log(Severity.ERROR, "cannot write " + WholeFile.beside(file) + ": " + error);
             return;
         }
-        if ((file.exists() && !file.delete()) || !temp.renameTo(file)) {
-            settings.diagnostics.log(Severity.ERROR, "cannot replace " + file);
+        try {
+            WholeFile.replace(file);
+        } catch (IOException error) {
+            settings.diagnostics.log(Severity.ERROR, "cannot replace " + file + ": " + error);
         }
     }
 }
