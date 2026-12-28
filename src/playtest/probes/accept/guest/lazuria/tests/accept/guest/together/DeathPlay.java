@@ -107,8 +107,14 @@ final class DeathPlay extends Script {
                     fail("dead, the guest still holds " + HostedGame.text(HostedGame.triple(left)));
                 }
             }
-            a.act("respawn");
+            if (from > 0) {
+                a.act("respawn");
+            }
         });
+        if (from == 0) { // it looks at its death screen for more than a minute first
+            rest(1300);
+            then(() -> a.act("respawn"));
+        }
         until(200, () -> a.player().health > 0, () -> fail("the guest did not come back to life"));
         rest(40);
         then(() -> {

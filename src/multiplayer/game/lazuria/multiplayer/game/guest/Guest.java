@@ -157,11 +157,16 @@ public final class Guest {
      * waiting chunk's data, then the health when it changed (rules {@code chunks.pacing},
      * {@code health.sync}).
      */
+    /** The packet that says nothing: a silent connection ends after a minute, on either side. */
+    public static Packet stillHere() {
+        return new net.minecraft.network.packet.PingHostPacket();
+    }
+
     /** The end of the host's tick for a playing guest. */
     public void endTick() {
         if (host.ticks - lastSent > 20) {
             // the official server's keep-alive goes only to a connection that has been quiet
-            send(new net.minecraft.network.packet.PingHostPacket());
+            send(stillHere());
         }
         // what the tick queued goes out now, not after the writer's idle sleep: the chunk queue a
         // guest's next move counts is the official server's in step with its ticks

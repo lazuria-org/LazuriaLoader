@@ -22,11 +22,27 @@ public final class GuestDeath {
     /** Set while the own death code runs here. */
     public static boolean running;
 
+    /** A dead player's client says every so many ticks that it is still there; a connection silent for 1200 ends. */
+    private static final int STILL_HERE = 200;
+    private static int dead;
+
     private GuestDeath() {
+    }
+
+    /**
+     * A dead player is out of its client's world after a second and sends no move any more, so a guest that looked at
+     * its death screen for a minute was put out for silence (rule {@code guest.dead-stays}).
+     */
+    private static void stay(Minecraft mc, ClientPlayerEntity p) {
+        dead = p.health > 0 ? 0 : dead + 1;
+        if (dead > 0 && dead % STILL_HERE == 0) {
+            mc.getNetworkHandler().sendPacket(lazuria.multiplayer.game.guest.Guest.stillHere());
+        }
     }
 
     static void tick(Minecraft mc) {
         ClientPlayerEntity p = mc.player;
+        stay(mc, p);
         if (!watch.died(p, p.health, p.damagedTime)) {
             return;
         }
