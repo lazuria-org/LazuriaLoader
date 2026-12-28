@@ -110,8 +110,10 @@ public final class PackPlay {
                 Matcher m = NUMBER.matcher(f[i]);
                 if (m.find()) {
                     int asked = Integer.parseInt(m.group());
-                    f[i] = (OwnNumbers.now(asked) != null ? OwnNumbers.now(asked) : asked > 0 && held.get(asked)
-                            ? asked : number(now, asked)) + f[i].substring(m.end());
+                    Integer told = OwnNumbers.now(asked); // a file keeps a number the bridge then moved from: another's here
+                    int own = told != null ? told : asked;
+                    f[i] = (own > 0 && held.get(own) || told != null && own != asked ? own : number(now, own))
+                            + f[i].substring(m.end());
                 }
             }
         }
