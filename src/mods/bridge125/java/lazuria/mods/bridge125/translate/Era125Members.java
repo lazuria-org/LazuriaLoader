@@ -142,7 +142,7 @@ public final class Era125Members {
     }
 
     /** The redirect keys, for the report and the tests. */
-    static Set<String> redirects() {
+    public static Set<String> redirects() {
         return Collections.unmodifiableSet(REDIRECTS.keySet());
     }
 

@@ -179,16 +179,16 @@ public final class Mobs {
      * 1.2.5's {@code getCreatureAttribute()}, which its smite and bane of arthropods ask: a mod mob's own answer, else
      * undead for Beta's undead, arthropod for its spiders, else undefined (1.2.5's {@code EnumCreatureAttribute}).
      */
-    public static Object mobType(MobEntity mob) {
+    public static Enum<?> mobType(MobEntity mob) {
         Method own = MOB_TYPE.of(mob);
-        return own != null ? Overrides.call(own, mob) : mobTypeSuper(mob);
+        return own != null ? (Enum<?>) Overrides.call(own, mob) : mobTypeSuper(mob);
     }
 
-    public static Object mobTypeSuper(MobEntity mob) {
+    public static Enum<?> mobTypeSuper(MobEntity mob) {
         String kind = undead(mob) ? "f_29987592" : mob instanceof net.minecraft.entity.mob.monster.SpiderEntity
                 ? "f_76500927" : "f_05998101";
         try {
-            return Vanilla.type("C_23060071").getField(kind).get(null);
+            return (Enum<?>) Vanilla.type("C_23060071").getField(kind).get(null);
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("1.2.5 bridge: EnumCreatureAttribute." + kind, error);
         }

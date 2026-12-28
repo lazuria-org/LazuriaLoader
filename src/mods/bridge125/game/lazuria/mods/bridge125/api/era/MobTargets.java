@@ -17,7 +17,7 @@ public final class MobTargets {
     private static final class State {
         MobEntity target;
         MobEntity attacker;
-        Entity attacked;
+        MobEntity attacked;
         float headYaw;
         float lastHeadYaw;
         float speed;
@@ -78,12 +78,15 @@ public final class MobTargets {
         of(mob).attacker = attacker;
     }
 
-    public static Entity getLastAttackedMob(MobEntity mob) {
+    public static MobEntity getLastAttackedMob(MobEntity mob) {
         return of(mob).attacked;
     }
 
+    /** As 1.2.5's: only a mob is kept. */
     public static void setLastAttackedMob(MobEntity mob, Entity attacked) {
-        of(mob).attacked = attacked;
+        if (attacked instanceof MobEntity) {
+            of(mob).attacked = (MobEntity) attacked;
+        }
     }
 
     public static float headYaw(MobEntity mob) {
