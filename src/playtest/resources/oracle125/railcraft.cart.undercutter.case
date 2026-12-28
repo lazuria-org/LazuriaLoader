@@ -1,0 +1,74 @@
+about Railcraft's undercutter cart: with gravel to lay and a filter it changes the blocks under the track it rolls over: the ground, the cart and its stock
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 300
+sample 5
+pad 14
+player
+tolerate ^E Item# # what it digs out falls where the world's random says
+box -1 -1 -1 13 1 1
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 2 0 0 66 1
+@0 set 3 0 0 66 1
+@0 set 4 0 0 66 1
+@0 set 5 0 0 66 1
+@0 set 6 0 0 66 1
+@0 set 7 0 0 66 1
+@0 set 8 0 0 66 1
+@0 set 9 0 0 66 1
+@0 set 10 0 0 66 1
+@0 set 11 0 0 66 1
+@0 set 12 0 0 66 1
+@0 set 0 -2 -1 1 0
+@0 set 0 -2 0 1 0
+@0 set 0 -2 1 1 0
+@0 set 1 -2 -1 1 0
+@0 set 1 -2 0 1 0
+@0 set 1 -2 1 1 0
+@0 set 2 -2 -1 1 0
+@0 set 2 -2 0 1 0
+@0 set 2 -2 1 1 0
+@0 set 3 -2 -1 1 0
+@0 set 3 -2 0 1 0
+@0 set 3 -2 1 1 0
+@0 set 4 -2 -1 1 0
+@0 set 4 -2 0 1 0
+@0 set 4 -2 1 1 0
+@0 set 5 -2 -1 1 0
+@0 set 5 -2 0 1 0
+@0 set 5 -2 1 1 0
+@0 set 6 -2 -1 1 0
+@0 set 6 -2 0 1 0
+@0 set 6 -2 1 1 0
+@0 set 7 -2 -1 1 0
+@0 set 7 -2 0 1 0
+@0 set 7 -2 1 1 0
+@0 set 8 -2 -1 1 0
+@0 set 8 -2 0 1 0
+@0 set 8 -2 1 1 0
+@0 set 9 -2 -1 1 0
+@0 set 9 -2 0 1 0
+@0 set 9 -2 1 1 0
+@0 set 10 -2 -1 1 0
+@0 set 10 -2 0 1 0
+@0 set 10 -2 1 1 0
+@0 set 11 -2 -1 1 0
+@0 set 11 -2 0 1 0
+@0 set 11 -2 1 1 0
+@0 set 12 -2 -1 1 0
+@0 set 12 -2 0 1 0
+@0 set 12 -2 1 1 0
+@2 tp 2.5 -1.6 -2 0 30
+@3 give 20 35*5
+@4 use 2 0 0 1 7267
+@10 interact 2.5 0.3 0.5 -
+@14 cursor 1
+@16 click 0 0
+@18 cursor 13*16
+@20 click 2 0
+@21 click 3 0
+@22 cursor -
+@40 close
+@60 push 2.5 0 0.5 0.3 0 0

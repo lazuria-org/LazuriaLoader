@@ -8,7 +8,7 @@ pad 10
 player
 tolerate ^T [-0-9,]+ [A-Za-z]*[XYZ]$ # a box keeps the place of its pair in the world's own numbers
 box -1 0 -1 9 1 1
-@2 tp 3.5 0 -2.5 0 30
+@2 tp 3.5 -1.6 -2.5 0 30
 @3 give 20 35*5
 @4 use 1 -1 0 1 4092:9
 @6 use 6 -1 0 1 4092:8

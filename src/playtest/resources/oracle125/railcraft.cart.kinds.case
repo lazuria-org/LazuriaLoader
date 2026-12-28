@@ -1,0 +1,32 @@
+about Railcraft's TNT cart on a line with a tank cart, a track relayer and an undercutter: with string the player opens its fuse screen and sets it: the carts and what they keep
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 120
+sample 10
+pad 14
+player
+box -1 0 -1 13 1 1
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 2 0 0 66 1
+@0 set 3 0 0 66 1
+@0 set 4 0 0 66 1
+@0 set 5 0 0 66 1
+@0 set 6 0 0 66 1
+@0 set 7 0 0 66 1
+@0 set 8 0 0 66 1
+@0 set 9 0 0 66 1
+@0 set 10 0 0 66 1
+@0 set 11 0 0 66 1
+@0 set 12 0 0 66 1
+@2 tp 5.5 -1.6 -2 0 30
+@3 give 20 35*5
+@4 use 1 0 0 1 7264
+@6 use 4 0 0 1 7265
+@8 use 7 0 0 1 7266
+@10 use 10 0 0 1 7267
+@30 interact 4.5 0.3 0.5 287*2
+@40 button 0
+@46 button 1
+@60 close

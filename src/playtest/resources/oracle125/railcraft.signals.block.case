@@ -1,0 +1,45 @@
+about two of Railcraft's block signals beside a line, paired with the surveyor: a cart standing between them turns both to stop, and once it is gone they show clear: the signals and what they say
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 400
+sample 10
+pad 16
+player
+tolerate ^T [-0-9,]+ [A-Za-z]*[XYZ]$ # a signal keeps the places of its rail and its pair in the world's own numbers, and the pack plays at another place
+tolerate ^E Item# # the broken cart's drop falls where the world's random says
+box -1 0 -1 14 1 2
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 2 0 0 66 1
+@0 set 3 0 0 66 1
+@0 set 4 0 0 66 1
+@0 set 5 0 0 66 1
+@0 set 6 0 0 66 1
+@0 set 7 0 0 66 1
+@0 set 8 0 0 66 1
+@0 set 9 0 0 66 1
+@0 set 10 0 0 66 1
+@0 set 11 0 0 66 1
+@0 set 12 0 0 66 1
+@0 set 13 0 0 66 1
+@2 tp 2.5 -1.6 -2 0 30
+@3 give 20 35*5
+@4 use 1 -1 1 1 4092:3
+@20 aim 11.5 0 1.5
+@6 tp 11.5 -1.6 -2 0 30
+@8 use 12 -1 1 1 4092:3
+@30 tp 2.5 -1.6 -2 0 30
+@34 use 1 0 1 1 7282
+@40 tp 11.5 -1.6 -2 0 30
+@44 use 12 0 1 1
+@60 tp 6.5 -1.6 -2 0 30
+@64 use 6 0 0 1 328
+@201 attack 6.5 0.3 0.5
+@202 attack 6.5 0.3 0.5
+@203 attack 6.5 0.3 0.5
+@204 attack 6.5 0.3 0.5
+@205 attack 6.5 0.3 0.5
+@206 attack 6.5 0.3 0.5
+@207 attack 6.5 0.3 0.5
+@208 attack 6.5 0.3 0.5
