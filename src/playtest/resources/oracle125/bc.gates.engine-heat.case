@@ -1,0 +1,20 @@
+about BuildCraft's basic gate beside a burning Stirling engine, giving redstone while the engine is green
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1600
+sample 20
+box -1 0 -1 4 1 1
+@0 set 2 0 0 55 0
+@2 tp 1.5 0 -2.5 0 30
+@4 use 0 -1 0 1 161:1
+@5 put 0 0 0 0 263*8
+@6 use 1 -1 0 1 4308
+@8 use 1 0 0 2 4067
+@12 use 1 0 0 2 -
+@16 mouse -14 -41 0
+@17 mouse -14 -41 0
+@18 mouse -14 -41 0
+@19 mouse -14 -41 0
+@20 mouse 20 -41 0
+@21 close
+@40 set 0 0 1 76 5

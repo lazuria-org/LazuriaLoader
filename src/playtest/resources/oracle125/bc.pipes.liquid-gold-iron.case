@@ -1,0 +1,23 @@
+about BuildCraft's gold and iron waterproof pipes: water an engine draws from a tank through gold goes the way the iron pipe is turned, and the other way once a wrench turns it
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1800
+sample 20
+box -1 0 -1 6 1 2
+@2 tp 2.5 0 -2.5 0 30
+@4 use 0 -1 0 1 165
+@5 use 1 -1 0 1 4313
+@6 use 2 -1 0 1 4317
+@7 use 3 -1 0 1 4316
+@8 use 4 -1 0 1 165
+@9 use 3 -1 1 1 165
+@11 use 0 0 0 2 326
+@13 use 0 0 0 2 326
+@15 use 0 0 0 2 326
+@17 use 0 0 0 2 326
+@19 use 0 0 0 2 326
+@21 use 0 0 0 2 326
+@23 use 1 -1 1 1 161:0
+@24 set 0 0 1 76 5
+@700 use 3 0 0 2 4062
+@1200 use 3 0 0 2 4062

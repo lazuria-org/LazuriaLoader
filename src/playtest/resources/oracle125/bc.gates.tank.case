@@ -1,0 +1,27 @@
+about BuildCraft's gold gate on a waterproof pipe beside a tank, giving redstone while the tank holds water, as buckets fill and empty it
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 460
+sample 10
+box -1 0 -1 4 1 1
+@0 set 2 0 0 55 0
+@2 tp 1.5 0 -2.5 0 30
+@4 use 0 -1 0 1 165
+@6 use 1 -1 0 1 4315
+@8 use 1 0 0 2 4067:3
+@12 use 1 0 0 2 -
+@16 mouse -19 -59 0
+@17 mouse -19 -59 0
+@18 mouse -19 -59 0
+@19 mouse -19 -59 0
+@20 mouse 33 -59 0
+@21 cursor 326
+@22 mouse -1 -59 0
+@23 cursor -
+@24 close
+@80 use 0 0 0 2 326
+@160 use 0 0 0 2 326
+@240 use 0 0 0 2 325
+@320 use 0 0 0 2 325
+@380 mine 1 0 0 2 278
+@420 letgo

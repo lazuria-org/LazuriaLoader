@@ -1,0 +1,18 @@
+about BuildCraft's oil and fuel from buckets: oil poured out spreads and is taken up again, both go into tanks and come out of them
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 600
+sample 10
+box -2 0 -2 5 2 4
+@2 tp 1 0 -2.5 0 30
+@4 use 0 -1 1 1 4063
+@120 aim 0.5 0.4 1.5
+@121 useitem 325
+@200 use 3 -1 0 1 165
+@201 use 4 -1 0 1 165
+@203 use 3 0 0 2 4063
+@207 use 3 0 0 2 4063
+@211 use 4 0 0 2 4066
+@300 use 3 0 0 2 325
+@310 use 4 0 0 2 325
+@320 use 4 0 0 2 325

@@ -1,0 +1,18 @@
+about BuildCraft's stripes pipe setting down the cobblestone a pipe brings it, and breaking what is before it once a redstone engine drives it
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1200
+sample 20
+box -1 0 -1 6 2 2
+tolerate ^B (0,0,0)$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 put 0 0 0 0 4*3
+@2 tp 2 0 -2.5 0 30
+@4 use 1 -1 0 1 4306
+@5 use 2 -1 0 1 4307
+@6 use 3 -1 0 1 4327
+@7 use 1 -1 1 1 161:0
+@8 set 0 0 1 76 5
+@700 set 0 0 1 0 0
+@701 use 3 -1 1 1 161:0
+@702 set 2 0 1 76 5

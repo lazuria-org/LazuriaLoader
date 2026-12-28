@@ -1,0 +1,28 @@
+about BuildCraft's basic gate on a pipe beside a chest, set in its screen to give redstone while the chest holds something, set again to while it is empty, and dug up
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 420
+sample 10
+box -1 0 -1 4 1 1
+tolerate ^B (0,0,0)$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 set 2 0 0 55 0
+@2 tp 1.5 0 -2.5 0 30
+@4 use 1 -1 0 1 4308
+@6 use 1 0 0 2 4067
+@10 use 1 0 0 2 -
+@14 mouse -14 -41 0
+@15 mouse -14 -41 0
+@16 mouse -14 -41 0
+@17 mouse -14 -41 0
+@18 mouse 20 -41 0
+@19 close
+@60 put 0 0 0 5 4*10
+@120 put 0 0 0 5 -
+@180 put 0 0 0 5 4*3
+@240 use 1 0 0 2 -
+@244 mouse -14 -41 1
+@245 close
+@290 put 0 0 0 5 -
+@340 mine 1 0 0 2 278
+@380 letgo

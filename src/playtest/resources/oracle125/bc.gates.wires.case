@@ -1,0 +1,206 @@
+about BuildCraft's four pipe wires carrying what a diamond gate reads of a chest (empty, holding cobblestone, space left, full) to an iron, a gold and two diamond gates that each give redstone
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 760
+sample 10
+box -1 0 -1 6 1 1
+tolerate ^B (0,0,0)$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 set 2 0 1 55 0
+@0 set 3 0 -1 55 0
+@0 set 4 0 1 55 0
+@0 set 5 0 -1 55 0
+@2 tp 3 0 -2.5 0 30
+@4 use 1 -1 0 1 4308
+@5 use 2 -1 0 1 4308
+@6 use 3 -1 0 1 4308
+@7 use 4 -1 0 1 4308
+@8 use 5 -1 0 1 4308
+@9 use 1 0 0 1 4069
+@10 use 1 0 0 1 4070
+@11 use 1 0 0 1 4071
+@12 use 1 0 0 1 4072
+@13 use 2 0 0 1 4069
+@14 use 2 0 0 1 4070
+@15 use 2 0 0 1 4071
+@16 use 2 0 0 1 4072
+@17 use 3 0 0 1 4069
+@18 use 3 0 0 1 4070
+@19 use 3 0 0 1 4071
+@20 use 3 0 0 1 4072
+@21 use 4 0 0 1 4069
+@22 use 4 0 0 1 4070
+@23 use 4 0 0 1 4071
+@24 use 4 0 0 1 4072
+@25 use 5 0 0 1 4069
+@26 use 5 0 0 1 4070
+@27 use 5 0 0 1 4071
+@28 use 5 0 0 1 4072
+@29 use 1 0 0 1 4067:5
+@31 use 2 0 0 1 4067:1
+@33 use 3 0 0 1 4067:3
+@35 use 4 0 0 1 4067:5
+@37 use 5 0 0 1 4067:6
+@43 use 1 0 0 1 -
+@47 mouse -71 -59 0
+@48 mouse -71 -59 0
+@49 mouse -71 -59 0
+@50 mouse -71 -59 0
+@51 mouse -71 -59 0
+@52 mouse -71 -59 0
+@53 mouse -71 -59 0
+@54 mouse -71 -59 0
+@55 mouse -71 -59 0
+@56 mouse -71 -59 0
+@57 mouse -71 -59 0
+@58 mouse -19 -59 0
+@59 mouse -71 -41 0
+@60 mouse -71 -41 0
+@61 mouse -71 -41 0
+@62 mouse -71 -41 0
+@63 mouse -71 -41 0
+@64 mouse -71 -41 0
+@65 mouse -71 -41 0
+@66 mouse -71 -41 0
+@67 mouse -71 -41 0
+@68 mouse -71 -41 0
+@69 mouse -71 -41 0
+@70 mouse -71 -41 0
+@71 mouse -19 -41 0
+@72 mouse -19 -41 0
+@73 mouse -71 -23 0
+@74 mouse -71 -23 0
+@75 mouse -71 -23 0
+@76 mouse -71 -23 0
+@77 mouse -71 -23 0
+@78 mouse -71 -23 0
+@79 mouse -71 -23 0
+@80 mouse -71 -23 0
+@81 mouse -71 -23 0
+@82 mouse -71 -23 0
+@83 mouse -71 -23 0
+@84 mouse -71 -23 0
+@85 mouse -71 -23 0
+@86 mouse -19 -23 0
+@87 mouse -19 -23 0
+@88 mouse -19 -23 0
+@89 mouse -71 -5 0
+@90 mouse -71 -5 0
+@91 mouse -71 -5 0
+@92 mouse -71 -5 0
+@93 mouse -71 -5 0
+@94 mouse -71 -5 0
+@95 mouse -71 -5 0
+@96 mouse -71 -5 0
+@97 mouse -71 -5 0
+@98 mouse -71 -5 0
+@99 mouse -71 -5 0
+@100 mouse -71 -5 0
+@101 mouse -71 -5 0
+@102 mouse -71 -5 0
+@103 mouse -19 -5 0
+@104 mouse -19 -5 0
+@105 mouse -19 -5 0
+@106 mouse -19 -5 0
+@107 cursor 4
+@108 mouse -53 -41 0
+@109 cursor -
+@110 close
+@114 use 2 0 0 1 -
+@118 mouse -14 -49 0
+@119 mouse 20 -49 0
+@120 mouse 20 -49 0
+@121 close
+@125 use 3 0 0 1 -
+@129 mouse -19 -59 0
+@130 mouse -19 -59 0
+@131 mouse -19 -59 0
+@132 mouse 33 -59 0
+@133 mouse 33 -59 0
+@134 mouse 33 -59 0
+@135 close
+@139 use 4 0 0 1 -
+@143 mouse -71 -59 0
+@144 mouse -71 -59 0
+@145 mouse -71 -59 0
+@146 mouse -71 -59 0
+@147 mouse -71 -59 0
+@148 mouse -19 -59 0
+@149 mouse -19 -59 0
+@150 mouse -19 -59 0
+@151 mouse -19 -59 0
+@152 mouse -19 -59 0
+@153 close
+@157 use 5 0 0 1 -
+@161 mouse -71 -59 0
+@162 mouse -71 -59 0
+@163 mouse -71 -59 0
+@164 mouse -71 -59 0
+@165 mouse -71 -59 0
+@166 mouse -71 -59 0
+@167 mouse -71 -59 0
+@168 mouse -19 -59 0
+@169 mouse -19 -59 0
+@170 mouse -19 -59 0
+@171 mouse -19 -59 0
+@172 mouse -19 -59 0
+@173 close
+@207 put 0 0 0 0 3*5
+@257 put 0 0 0 1 4*5
+@307 put 0 0 0 2 4*64
+@307 put 0 0 0 3 4*64
+@307 put 0 0 0 4 4*64
+@307 put 0 0 0 5 4*64
+@307 put 0 0 0 6 4*64
+@307 put 0 0 0 7 4*64
+@307 put 0 0 0 8 4*64
+@307 put 0 0 0 9 4*64
+@307 put 0 0 0 10 4*64
+@307 put 0 0 0 11 4*64
+@307 put 0 0 0 12 4*64
+@307 put 0 0 0 13 4*64
+@307 put 0 0 0 14 4*64
+@307 put 0 0 0 15 4*64
+@307 put 0 0 0 16 4*64
+@307 put 0 0 0 17 4*64
+@307 put 0 0 0 18 4*64
+@307 put 0 0 0 19 4*64
+@307 put 0 0 0 20 4*64
+@307 put 0 0 0 21 4*64
+@307 put 0 0 0 22 4*64
+@307 put 0 0 0 23 4*64
+@307 put 0 0 0 24 4*64
+@307 put 0 0 0 25 4*64
+@307 put 0 0 0 26 4*64
+@307 put 0 0 0 0 3*64
+@307 put 0 0 0 1 4*64
+@357 put 0 0 0 0 -
+@357 put 0 0 0 1 -
+@357 put 0 0 0 2 -
+@357 put 0 0 0 3 -
+@357 put 0 0 0 4 -
+@357 put 0 0 0 5 -
+@357 put 0 0 0 6 -
+@357 put 0 0 0 7 -
+@357 put 0 0 0 8 -
+@357 put 0 0 0 9 -
+@357 put 0 0 0 10 -
+@357 put 0 0 0 11 -
+@357 put 0 0 0 12 -
+@357 put 0 0 0 13 -
+@357 put 0 0 0 14 -
+@357 put 0 0 0 15 -
+@357 put 0 0 0 16 -
+@357 put 0 0 0 17 -
+@357 put 0 0 0 18 -
+@357 put 0 0 0 19 -
+@357 put 0 0 0 20 -
+@357 put 0 0 0 21 -
+@357 put 0 0 0 22 -
+@357 put 0 0 0 23 -
+@357 put 0 0 0 24 -
+@357 put 0 0 0 25 -
+@357 put 0 0 0 26 -
+@407 mine 3 0 0 1 278
+@447 letgo
+@467 put 0 0 0 0 4*2
