@@ -1,14 +1,15 @@
 package lazuria.multiplayer.game.entities;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import lazuria.core.Hooks;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.modcode.UnchangedSave;
+import lazuria.multiplayer.rules.ToldThings;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -31,6 +32,8 @@ import net.minecraft.network.packet.Packet;
  */
 final class CreatureState {
     static final String KEY = "lazuria:creature";
+    /** All it saves is in the message: what is not is gone, as a mod may save a thing only while there is one. */
+    private static final String WHOLE = "lazuria:whole";
     /** The tracker's, and the counters each side's own copy runs down. */
     private static final Set<String> APART = new HashSet<>(Arrays.asList("Pos", "Motion", "Rotation", "FallDistance", "Fire", "Air",
             "OnGround", "HurtTime", "DeathTime", "AttackTime"));
@@ -39,8 +42,7 @@ final class CreatureState {
     /** The most bytes it may save, before they are packed. */
     private static final int MOST = 2048;
     private Entity creature;
-    /** Each thing it saves, by its name, as its watchers know it. */
-    private final Map<String, byte[]> told = new HashMap<>();
+    private final ToldThings told = new ToldThings();
     private int updates;
 
     CreatureState(Entity entity) {
@@ -60,39 +62,41 @@ final class CreatureState {
             return null;
         }
         NbtCompound saved = UnchangedSave.call(creature, SideSplit::modClass, () -> saved(creature));
-        NbtCompound changed = new NbtCompound();
+        Map<String, NbtElement> things = new LinkedHashMap<>();
+        Map<String, byte[]> now = new LinkedHashMap<>();
         int size = 0;
-        boolean any = false;
         for (Object each : saved.getValues()) {
             NbtElement thing = (NbtElement) each;
-            if (APART.contains(thing.getName())) {
-                continue;
-            }
-            NbtCompound alone = new NbtCompound();
-            alone.put(thing.getName(), thing);
-            byte[] now = SyncPacket.nbt(alone);
-            size += now.length;
-            if (!Arrays.equals(now, told.put(thing.getName(), now))) {
-                changed.put(thing.getName(), thing);
-                any = true;
+            if (!APART.contains(thing.getName())) {
+                NbtCompound alone = new NbtCompound();
+                alone.put(thing.getName(), thing);
+                byte[] bytes = SyncPacket.nbt(alone);
+                things.put(thing.getName(), thing);
+                now.put(thing.getName(), bytes);
+                size += bytes.length;
             }
         }
         if (size > MOST) {
             creature = null;
-            told.clear();
             return null;
         }
-        if (!any) {
+        Set<String> changed = told.look(now);
+        if (changed.isEmpty() && !told.tellsAll()) {
             return null;
+        }
+        NbtCompound tell = new NbtCompound();
+        for (String name : changed) {
+            tell.put(name, things.get(name));
         }
         NbtCompound message = new NbtCompound();
-        message.putCompound(KEY, changed);
+        message.putCompound(KEY, tell);
+        message.putBoolean(WHOLE, told.tellsAll());
         return SyncPacket.entityFields(creature.networkId, SyncPacket.nbt(message));
     }
 
     /** Its watchers may know it wrongly: the next look tells them all. */
     void forget() {
-        told.clear();
+        told.forget();
     }
 
     private static NbtCompound saved(Entity entity) {
@@ -103,10 +107,16 @@ final class CreatureState {
 
     /** Guest: its copy reads what changed in the host's, over what it keeps itself. */
     static void take(NbtCompound message, Entity entity) {
-        NbtCompound own = saved(entity);
-        for (Object each : message.getCompound(KEY).getValues()) {
-            own.put(((NbtElement) each).getName(), (NbtElement) each);
+        NbtCompound now = new NbtCompound();
+        for (Object each : saved(entity).getValues()) {
+            NbtElement own = (NbtElement) each;
+            if (APART.contains(own.getName()) || !message.getBoolean(WHOLE)) {
+                now.put(own.getName(), own);
+            }
         }
-        entity.readNbt(own);
+        for (Object each : message.getCompound(KEY).getValues()) {
+            now.put(((NbtElement) each).getName(), (NbtElement) each);
+        }
+        entity.readNbt(now);
     }
 }

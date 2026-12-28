@@ -1584,6 +1584,26 @@ public final class HostTests {
         check(lazuria.multiplayer.rules.SightPoints.of(eye, new double[] {10.0, 1.0, 2.0, 11.0, 2.0, 3.0}).isEmpty(), "a far one's none");
     }
 
+    /** Rule {@code entities.creature-state}: only what changed, and all of it where that alone would not do. */
+    public static void testOfACreatureWhatChangedIsTold() {
+        lazuria.multiplayer.rules.ToldThings told = new lazuria.multiplayer.rules.ToldThings();
+        java.util.Map<String, byte[]> horse = new java.util.TreeMap<>();
+        check(told.look(horse).isEmpty() && !told.tellsAll(), "of one that saves nothing, nothing");
+        horse.put("Name", new byte[] {1});
+        horse.put("Tamed", new byte[] {0});
+        check(told.look(horse).size() == 2 && told.tellsAll(), "all at first");
+        check(told.look(horse).isEmpty() && !told.tellsAll(), "nothing while it stays as it is");
+        horse.put("Tamed", new byte[] {1});
+        horse.put("Saddle", new byte[] {5});
+        check(told.look(horse).toString().equals("[Saddle, Tamed]") && !told.tellsAll(), "the changed and the new alone");
+        horse.remove("Saddle");
+        check(told.look(horse).toString().equals("[Name, Tamed]") && told.tellsAll(), "all of it once one is saved no more");
+        told.forget();
+        check(told.look(horse).size() == 2 && told.tellsAll(), "all of it after a guest's act");
+        horse.clear();
+        check(told.look(horse).isEmpty() && told.tellsAll(), "and that nothing is left");
+    }
+
     /** Rule {@code guest.block-resets}: the game's own walk over a village's blocks, as often as the host sends one. */
     public static void testManyPredictedBlocksDoNotHoldTheClient() {
         List<Object> village = new ArrayList<>();
