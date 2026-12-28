@@ -39,6 +39,8 @@ public final class Stops125Audit {
     /** The constants of 1.2.5's own: each is built as the game starts, and the log names those left out. */
     private static final String CONSTANTS = "Lazuria125Content$";
     private static final String STOP = "api/era/Vanilla";
+    /** What the bridge builds of 1.2.5's AI for a mod's mob ({@code VanillaAi}): no mod names those tasks. */
+    private static final String TASKS = "lazuria/bridge125/ai125/";
 
     private final Map<String, String> parents = new HashMap<>();
     private final Map<String, String> archives = new HashMap<>();
@@ -109,7 +111,7 @@ public final class Stops125Audit {
     private void walk() {
         for (Map.Entry<String, Set<String>> type : methods.entrySet()) {
             String archive = archives.get(type.getKey());
-            if (!archive.contains("minecraft-1.2.5") && !archive.contains("bridge-1.2.5-api")) {
+            if (type.getKey().startsWith(TASKS) || !archive.contains("minecraft-1.2.5") && !archive.contains("bridge-1.2.5-api")) {
                 type.getValue().forEach(m -> reach(type.getKey() + "." + m, ""));
                 build(type.getKey(), "");
             }
