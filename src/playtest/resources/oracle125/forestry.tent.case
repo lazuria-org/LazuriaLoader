@@ -3,11 +3,11 @@ mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip bui
 beta-only
 biome Forest
 ticks 160
-sample 5
+sample 10
 pad 6
 player
 box -1 0 -1 1 1 1
 @1 time 14000
 @2 tp 0.5 -1.6 -1.5 0 40
 @3 give 20 35*5
-@10 use 0 -1 0 1 13266
+@21 use 0 -1 0 1 13266
