@@ -43,6 +43,129 @@ final class ThaumPlay extends Script {
         mask();
         discovery();
         auras();
+        extracts();
+        charm();
+    }
+
+    private static final String INFUSER = "thaumcraft.api.RecipesInfuser";
+    private static final String RESEARCH = "thaumcraft.api.ThaumCraftApi";
+    private static final int EXTRACT = 2660;
+    private static final int WATER_BUCKET = 326;
+
+    /** The six extracts are infused with a bucket of water, as the game holds their recipes; the first is made. */
+    private void extracts() {
+        then(() -> {
+            empty();
+            floor();
+            for (int kind = 0; kind < 6; kind++) {
+                String recipe = String.valueOf(infusion(EXTRACT, 13 + kind));
+                told(recipe.equals("2656:" + kind + " 2661:0 " + WATER_BUCKET + ":0"), "extract " + kind + " is made of " + recipe);
+            }
+            world.setBlock(0, Y, 0, 242, 0);
+            world.setBlock(1, Y, 0, 243, 0);
+            world.setBlock(1, Y, 1, 244, 1);
+            world.put(1, Y, 1, 2, new int[] {2656, 0, 1});
+            world.put(1, Y, 1, 3, new int[] {2661, 0, 1});
+            world.put(1, Y, 1, 4, new int[] {WATER_BUCKET, 0, 1});
+            stand(a, 1.5, -3.5);
+            world.drop(0.5, Y + 1.2, 0.5, new int[] {264, 0, 12});
+        });
+        until(4000, () -> made() != null, () -> { });
+        then(() -> told("2660:13".equals(made()), "an infuser makes one with the bucket: " + made()));
+    }
+
+    /** What lies in the infuser's two places for a result. */
+    private String made() {
+        net.minecraft.inventory.Inventory infuser = (net.minecraft.inventory.Inventory) host.world.getBlockEntity(1, Y, 1);
+        for (int slot = 0; slot < 2; slot++) {
+            ItemStack stack = infuser.getItem(slot);
+            if (stack != null) {
+                return stack.id + ":" + stack.getDamage();
+            }
+        }
+        return null;
+    }
+
+    /** The infuser's recipe of that item, as the mod's own lists hold it; null when none makes it. */
+    private static String infusion(int id, int damage) {
+        try {
+            Object table = Kept.type(INFUSER).getMethod("infusing").invoke(null);
+            List<?> results = null;
+            List<?> asked = null;
+            for (java.lang.reflect.Field field : table.getClass().getDeclaredFields()) {
+                field.setAccessible(true);
+                Object held = java.lang.reflect.Modifier.isStatic(field.getModifiers()) ? null : field.get(table);
+                if (held instanceof List && !((List<?>) held).isEmpty()) {
+                    Object first = ((List<?>) held).get(0);
+                    results = first instanceof ItemStack ? (List<?>) held : results;
+                    asked = first instanceof ItemStack[] ? (List<?>) held : asked;
+                }
+            }
+            for (int i = 0; i < results.size(); i++) {
+                ItemStack result = (ItemStack) results.get(i);
+                if (result.id == id && result.getDamage() == damage) {
+                    StringBuilder out = new StringBuilder();
+                    for (ItemStack stack : (ItemStack[]) asked.get(i)) {
+                        out.append(out.length() == 0 ? "" : " ").append(stack.id).append(':').append(stack.getDamage());
+                    }
+                    return out.toString();
+                }
+            }
+            return null;
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    private static final int SOULS = 2743;
+
+    /** With every other research known the charm of souls still cannot be come upon, and nothing makes it. */
+    private void charm() {
+        then(() -> {
+            try {
+                Class<?> api = Kept.type(RESEARCH);
+                @SuppressWarnings("unchecked")
+                List<Object> known = (List<Object>) api.getField("Research").get(null);
+                List<Object> before = new java.util.ArrayList<>(known);
+                int projects = ((List<?>) api.getField("researchProjects").get(null)).size();
+                java.util.Set<Integer> souls = new java.util.TreeSet<>();
+                for (int i = 0; i < projects; i++) {
+                    ItemStack result = (ItemStack) api.getMethod("getProjectResult", int.class).invoke(null, i);
+                    if (result != null && result.id == SOULS) {
+                        souls.add(i);
+                    }
+                }
+                java.util.Set<Integer> closed = new java.util.TreeSet<>();
+                known.clear();
+                for (int i = 0; i < projects; i++) {
+                    if (!souls.contains(i)) {
+                        known.add(i);
+                    }
+                }
+                for (int i = 0; i < projects; i++) {
+                    if (!(Boolean) api.getMethod("hasResearchRequisites", int.class).invoke(null, i)) {
+                        closed.add(i);
+                    }
+                }
+                known.clear();
+                known.addAll(before);
+                told(!souls.isEmpty() && closed.equals(souls), "of " + projects + " researches only the charm of souls stays closed: "
+                        + closed + " of " + souls);
+                boolean crafted = false;
+                for (Object recipe : net.minecraft.crafting.CraftingManager.getInstance().getRecipes()) {
+                    ItemStack result = ((net.minecraft.crafting.recipe.Recipe) recipe).getResult();
+                    crafted |= result != null && result.id == SOULS;
+                }
+                told(!crafted && infusion(SOULS, 0) == null, "no table and no infuser makes the charm of souls");
+                for (Mate mate : mates) {
+                    String knows = mate.act("kept " + RESEARCH + " Research");
+                    told(souls.stream().noneMatch(i -> knows.matches(".*\\b" + i + "\\b.*")), mate.name
+                            + "'s book, which shows what is known, has none of it: " + knows);
+                }
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException(error);
+            }
+        });
     }
 
     private static void give(Mate mate, int slot, int id, int damage, int count) {
@@ -163,10 +286,10 @@ final class ThaumPlay extends Script {
             stand(b, 6.5, -2.5);
             give(a, 39, 2740, 0, 1);
             world.difficulty(1);
-            world.spawn("Tainted Cow", 0.5, Y, 1.5);
+            world.spawn("Tainted Tree", 0.5, Y, 2.5); // it stands still: a cow walks out of the look
         });
         rest(4);
-        then(() -> a.act("aim 0.5 " + (Y + 0.6) + " 1.5"));
+        then(() -> a.act("aim 0.5 " + (Y + 1.5) + " 2.5"));
         until(2000, () -> a.player().inventory.armor[3] == null || a.player().inventory.armor[3].getDamage() > 0,
                 () -> { });
         then(() -> {
@@ -225,9 +348,10 @@ final class ThaumPlay extends Script {
         then(() -> {
             shows(a, 0);
             shows(b, FAR >> 4);
+            // the mod counts a detector of the third kind as 3
             String gauges = a.act("kept " + MOD + " inventory 0") + a.act("kept " + MOD + " inventory 2") + " "
                     + b.act("kept " + MOD + " inventory 0") + b.act("kept " + MOD + " inventory 2");
-            told(gauges.equals("21 0-1"), "each client draws the gauge its player carries: " + gauges);
+            told(gauges.equals("31 0-1"), "each client draws the gauge its player carries: " + gauges);
         });
     }
 
