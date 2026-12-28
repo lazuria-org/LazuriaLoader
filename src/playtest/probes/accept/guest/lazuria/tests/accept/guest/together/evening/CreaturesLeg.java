@@ -103,7 +103,7 @@ final class CreaturesLeg implements Leg {
     private static void rename(Workshop w, int guest, String name) {
         w.h.then(() -> {
             Entity horse = horse(w);
-            w.h.stand(guest, horse.x + 1.5, Y, horse.z);
+            w.h.stand(guest, beside(horse), Y, horse.z);
             w.h.give(guest, 0, new int[] {340, 0, 1});
             w.h.act(guest, "close");
             w.h.act(guest, "select 0");
@@ -244,7 +244,7 @@ final class CreaturesLeg implements Leg {
                 return;
             }
             if (w.h.player(Workshop.BUILDER).vehicle == null) {
-                w.h.stand(Workshop.BUILDER, horse.x + 1.5, Y, horse.z);
+                w.h.stand(Workshop.BUILDER, beside(horse), Y, horse.z);
             }
         });
         w.h.rest(4);
@@ -267,6 +267,11 @@ final class CreaturesLeg implements Leg {
         } catch (ReflectiveOperationException none) {
             throw new IllegalStateException(none);
         }
+    }
+
+    /** On its side towards the pen's middle: a horse at the wall leaves no room on the other. */
+    private static double beside(Entity horse) {
+        return horse.x + (horse.x > MIDDLE[0] + 1.0 ? -1.5 : 1.5);
     }
 
     /** The one in the pen: the world has horses of its own. */
