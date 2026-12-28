@@ -121,8 +121,14 @@ final class Roamer {
         }
     }
 
+    /**
+     * What its client shows otherwise than the host holds, or null. A crafting grid's result alone is left out: the host
+     * never tells of that slot, as Beta's own server, and a client may keep the last one until it is clicked.
+     */
     String sees() {
-        return Script.seesOther(mate);
+        String other = Script.seesOther(mate);
+        return other != null && other.matches("menu  0: \\S+ shown as \\S+") && mate.player().menu.slots.get(0)
+                instanceof net.minecraft.inventory.slot.CraftingResultSlot ? null : other;
     }
 
     /** Whether its client has the chunks the floor lies in. */
