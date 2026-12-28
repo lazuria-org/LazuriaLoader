@@ -75,6 +75,7 @@ final class SettingsPlay extends Script {
                     for (String button : a.act("buttons").trim().split(" ")) {
                         if (!button.isEmpty() && Integer.parseInt(button) < BUTTONS) {
                             input(at + " button " + button, "button " + button, screen);
+                            early(at + " button " + button, "button " + button, screen);
                         }
                     }
                     input(at + " key 7", "type 8 " + (int) '7', screen);
@@ -121,6 +122,41 @@ final class SettingsPlay extends Script {
                     }
                 }
                 rest(5);
+            });
+        });
+    }
+
+    /**
+     * The same as the screen opens, before the host's word of its numbers can have come ({@code MovedFields.numbers}): that
+     * word tells how things stood, and must not put back for good what the guest has just set.
+     */
+    private void early(String what, String act, String screen) {
+        then(() -> {
+            a.act("close");
+            use();
+            if (!a.act("screen").equals(screen)) {
+                return;
+            }
+            Map<String, String> before = read(a.act("fields 0 " + Y + " 0"));
+            a.act(act);
+            Map<String, String> set = new TreeMap<>(read(a.act("fields 0 " + Y + " 0")));
+            set.entrySet().removeIf(each -> each.getValue().equals(before.get(each.getKey())));
+            set.remove("readyAdd");
+            rest(10);
+            then(() -> {
+                Map<String, String> guests = read(a.act("fields 0 " + Y + " 0"));
+                Map<String, String> hosts = read(fields(host.world.getBlockEntity(0, Y, 0)));
+                for (Map.Entry<String, String> each : set.entrySet()) {
+                    String line = what + " as the screen opens sets " + each.getKey() + " " + before.get(each.getKey()) + " to "
+                            + each.getValue() + ", ten ticks later the guest has " + guests.get(each.getKey()) + ", the host "
+                            + hosts.get(each.getKey());
+                    if (java.util.Objects.equals(guests.get(each.getKey()), hosts.get(each.getKey()))
+                            && !before.get(each.getKey()).equals(hosts.get(each.getKey()))) {
+                        ok(line);
+                    } else {
+                        fail(line);
+                    }
+                }
             });
         });
     }

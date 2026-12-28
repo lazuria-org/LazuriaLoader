@@ -19,6 +19,18 @@ public final class MovedFields<B> {
         return chunkDataSent;
     }
 
+    /**
+     * The numbers among fields of these types: what a screen's gauges read. A guest is told them once as it opens a block
+     * entity's screen, changed or not. Flags and texts stay out: a block entity sets some up for itself on each side.
+     */
+    public static long numbers(Class<?>... types) {
+        long mask = 0;
+        for (int i = 0; i < types.length; i++) {
+            mask |= types[i].isPrimitive() && types[i] != boolean.class ? 1L << i : 0;
+        }
+        return mask;
+    }
+
     /** Fields of {@code be} changed on the host; bit {@code i} is field {@code i}. */
     public void changed(B be, long mask) {
         if (mask != 0) {

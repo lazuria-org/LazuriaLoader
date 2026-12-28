@@ -371,6 +371,13 @@ public final class HostTests {
         check(book.since(generator) == 0, "a block entity that left the world is forgotten");
     }
 
+    /** A guest that opens a screen is told the numbers behind it, changed or not; what each side sets up itself stays. */
+    public static void testAScreenIsToldTheNumbersBehindIt() {
+        check(MovedFields.numbers(int.class, boolean.class, float.class, String.class, short.class, double.class) == 0b110101,
+                "numbers of every kind, no flag and no text");
+        check(MovedFields.numbers() == 0, "a block entity without fields sends none");
+    }
+
     /** Stand-ins for two kinds of block entity: a machine's and a chest's. */
     private static final class Machine {
     }

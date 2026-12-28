@@ -62,6 +62,8 @@ public final class BlockEntityFields {
     private final Map<BlockEntity, Integer> hot = new IdentityHashMap<>();
     private final MovedFields<BlockEntity> moved = new MovedFields<>();
     private final Set<BlockEntity> every = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    /** The block entity whose screen each guest has open, once told its numbers. */
+    private final Map<Guest, BlockEntity> shown = new IdentityHashMap<>();
     private final WorldChanges changes;
     private boolean flipped;
 
@@ -81,6 +83,7 @@ public final class BlockEntityFields {
             seen.clear();
             texts.clear();
             hot.clear();
+            shown.clear();
             moved.forget(BlockEntity::isRemoved);
             return;
         }
@@ -89,6 +92,7 @@ public final class BlockEntityFields {
             seen.keySet().removeIf(be -> be.isRemoved() || !viewed(guests, be));
             texts.keySet().retainAll(seen.keySet());
             hot.keySet().retainAll(seen.keySet());
+            shown.keySet().retainAll(guests);
             moved.forget(BlockEntity::isRemoved);
         }
         hot.replaceAll((be, left) -> left - 1);
@@ -100,6 +104,7 @@ public final class BlockEntityFields {
             if (open != null) {
                 every.add(open);
             }
+            opens(world, g, open);
         }
         for (BlockEntity be : every) {
             if (!be.isRemoved() && ChunkView.placed(world, be) && near(guests, be) != null
@@ -120,6 +125,21 @@ public final class BlockEntityFields {
             compare(guests, be, PlainFields.of(be.getClass()));
         }
         every.clear();
+    }
+
+    /**
+     * A guest opens the screen of a block entity: the numbers its gauges read go to it as they stand. One that never changed
+     * since anyone's client saw the block was never sent: the moon's boost of Thaumcraft's dark infuser showed as none.
+     */
+    private void opens(World world, Guest g, BlockEntity open) {
+        if (open == null) {
+            shown.remove(g);
+        } else if (shown.get(g) != open && !skipped(open.getClass()) && ChunkView.placed(world, open)
+                && MovedFields.reaches(g.view.filled(open.x, open.z))) {
+            shown.put(g, open);
+            sendFields(g, open, MovedFields.numbers(java.util.Arrays.stream(PlainFields.of(open.getClass())).map(Field::getType)
+                    .toArray(Class<?>[]::new)));
+        }
     }
 
     /** One block entity against its snapshot, updated in place; the changed fields go to the guests near it. */
@@ -197,8 +217,13 @@ public final class BlockEntityFields {
      * changed, at their values now, so the guest's copy starts from the host's state.
      */
     void sendMoved(Guest g, BlockEntity be) {
-        long mask = moved.since(be);
-        if (mask == 0 || skipped(be.getClass())) {
+        if (!skipped(be.getClass())) {
+            sendFields(g, be, moved.since(be));
+        }
+    }
+
+    private void sendFields(Guest g, BlockEntity be, long mask) {
+        if (mask == 0) {
             return;
         }
         Field[] fields = PlainFields.of(be.getClass());
