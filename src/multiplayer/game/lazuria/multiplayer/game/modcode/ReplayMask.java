@@ -4,8 +4,8 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
-/** A guest's replay draws nothing on a host that draws: its colour and depth writes are off meanwhile. */
-final class ReplayMask {
+/** What runs for a guest draws nothing on a host that draws: its colour and depth writes are off meanwhile. */
+public final class ReplayMask {
     private static MethodHandle colorMask;
     private static MethodHandle depthMask;
     private static boolean glMissing;
@@ -14,7 +14,7 @@ final class ReplayMask {
     }
 
     /** Colour and depth writes off ({@code false}) or back on, on a host that draws. */
-    static void mask(boolean draws, boolean on) {
+    public static void mask(boolean draws, boolean on) {
         if (!draws || glMissing) {
             return;
         }

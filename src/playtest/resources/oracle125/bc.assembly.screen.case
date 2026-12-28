@@ -1,0 +1,24 @@
+about BuildCraft's assembly table filled by hand with its screen open: what it can make shows as the ingredients are laid, blue pipe wire is picked, and a laser makes it
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 2000
+sample 40
+box -2 0 -1 5 2 1
+@0 set 0 0 0 1 0
+@2 tp 2 0 -2.5 0 30
+@4 use 0 0 0 5 169
+@6 set 0 0 0 0 0
+@7 use 4 -1 0 1 170
+@9 use 0 -1 0 1 161:1
+@10 put 0 0 0 0 263*16
+@30 use 4 0 0 1 -
+@40 cursor 351:4*2
+@41 click 0 0 0
+@43 cursor 331*2
+@44 click 1 0 0
+@46 cursor 265*2
+@47 click 2 0 0
+@49 cursor -
+@79 mouse 55 -59 0
+@100 close
+@104 set 0 0 1 76 5

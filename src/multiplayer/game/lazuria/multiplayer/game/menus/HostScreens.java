@@ -8,6 +8,7 @@ import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestPlayer;
 import lazuria.multiplayer.game.guest.Use;
 import lazuria.multiplayer.game.joined.GuestSync;
+import lazuria.multiplayer.game.modcode.ReplayMask;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.rules.ScreenActs;
 import net.minecraft.client.ClientPlayerInteractionManager;
@@ -72,7 +73,7 @@ public final class HostScreens {
     public static void closed(Guest g) {
         Screen screen = g.screen;
         g.screen = null;
-        if (screen != null && g.player != null && run(g, screen, screen::removed)) {
+        if (screen != null && g.player != null && drawnThen(g, screen, NOWHERE, NOWHERE, screen::removed)) {
             g.screenActs.closed(screen.getClass().getName());
         }
     }
@@ -96,14 +97,35 @@ public final class HostScreens {
                 closed(g);
             }
             g.screenActs.closing(input.number, input.screenClass);
-        } else if (open && !MenuBlock.machineGone(g.player) && run(g, screen, () -> {
-            if (screen.width != input.width || screen.height != input.height) {
-                screen.init(g.host.mc, input.width, input.height);
+        } else if (open && !MenuBlock.machineGone(g.player)) {
+            boolean mouse = input.kind == PRESSED || input.kind == RELEASED;
+            boolean sized = screen.width == input.width && screen.height == input.height
+                    || run(g, screen, () -> screen.init(g.host.mc, input.width, input.height));
+            if (sized && drawnThen(g, screen, mouse ? input.a : NOWHERE, mouse ? input.b : NOWHERE,
+                    () -> give(screen, input.kind, input.a, input.b, input.c))) {
+                g.screenActs.replayed(input.number);
             }
-            give(screen, input.kind, input.a, input.b, input.c);
-        })) {
-            g.screenActs.replayed(input.number);
         }
+    }
+
+    /** A mouse place no button or slot is under. */
+    private static final int NOWHERE = -1;
+
+    /**
+     * The act, after the frame the guest saw before it (rule {@code menus.host-screen-drawn}). A screen may choose as
+     * it draws what its next click works on: Logistics Pipes' order screen takes the item under the last click,
+     * BuildCraft's assembly table what each place can make. The host shows none of it and drew none: a guest ordered
+     * nothing. On a host with a window the frame leaves no mark; a frame's own error is logged and the act still runs.
+     */
+    private static boolean drawnThen(Guest g, Screen screen, int x, int y, Runnable act) {
+        boolean window = !g.host.settings.dedicated();
+        ReplayMask.mask(window, false);
+        try {
+            run(g, screen, () -> screen.render(x, y, 1.0F));
+        } finally {
+            ReplayMask.mask(window, true);
+        }
+        return run(g, screen, act);
     }
 
     private static void give(Screen screen, int kind, int a, int b, int c) {

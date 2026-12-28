@@ -492,6 +492,8 @@ menus.wide-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuDat
 menus.wide-data	pattern	value != (short) value
 menus.host-screen	file	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
 menus.host-screen	pattern	HostWire.writeScreenInput(
+menus.host-screen-drawn	file	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
+menus.host-screen-drawn	pattern	screen.render(x, y,
 menus.stack-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/StackData.java
 menus.stack-data	pattern	writeStackData(out, window
 menus.update-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuUpdates.java
