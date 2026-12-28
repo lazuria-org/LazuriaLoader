@@ -1379,6 +1379,18 @@ public final class HostTests {
                 ClickRange.error(56, 39));
     }
 
+    public static void testWhatAClosingMenuDropsFallsOnce() {
+        lazuria.multiplayer.rules.DroppedOnce once = new lazuria.multiplayer.rules.DroppedOnce();
+        String stack = new String("stones");
+        check(!once.fell(stack, 7) && !once.fell(stack, 7), "nothing closes: what is dropped falls");
+        once.closing(8);
+        check(!once.fell(stack, 8), "it falls out of the menu");
+        once.closing(8);
+        check(once.fell(stack, 8), "the menu closes again: it lies there");
+        check(!once.fell(new String("stones"), 8), "another stack of the same falls");
+        check(!once.fell(stack, 9), "picked up and dropped later, it falls");
+    }
+
     /**
      * A stack moved with shift into a slot emptied that very tick was on the host and not on the guest's screen (rule
      * menus.crossed-move): the message that it was empty came after the move.

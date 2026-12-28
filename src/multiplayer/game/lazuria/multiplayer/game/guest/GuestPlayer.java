@@ -44,6 +44,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public final WireStacks sent = new WireStacks();
     /** What it was told of a moment ago, which a click of its own may cross. */
     public final lazuria.multiplayer.rules.SlotsInFlight inFlight = new lazuria.multiplayer.rules.SlotsInFlight();
+    public final lazuria.multiplayer.rules.DroppedOnce droppedOnce = new lazuria.multiplayer.rules.DroppedOnce();
     /** What a click of its own did in a mod's menu besides what its client shows. */
     public final lazuria.multiplayer.rules.ClickEffects effects = new lazuria.multiplayer.rules.ClickEffects();
     private int windowId;
@@ -296,6 +297,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void closeMenu() {
+        droppedOnce.closing(guest.host.ticks);
         lazuria.multiplayer.game.menus.HostScreens.closed(guest); // its screen's closing code first, as single player's
         MenuUpdates.close(this);
         guest.menuBlock = null;
@@ -310,7 +312,9 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** A guest's drop leaves 1.32 above its feet, as an original server's player drops. */
     @Override
     public void spawnItem(net.minecraft.entity.ItemEntity item) {
-        world.addEntity(item);
+        if (!droppedOnce.fell(item.item, guest.host.ticks)) { // rule menus.dropped-once
+            world.addEntity(item);
+        }
     }
 
     /** A guest who lies down: watchers and the guest see it ({@link GuestBody#slept}). */

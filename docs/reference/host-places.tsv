@@ -551,6 +551,9 @@ menus.update-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/M
 menus.update-isolated	pattern	failed to tell its guest what changed
 menus.screen-alone	file	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
 menus.screen-alone	method	tellAlone
+menus.dropped-once	file	src/multiplayer/java/lazuria/multiplayer/rules/DroppedOnce.java
+menus.dropped-once	method	fell
+menus.dropped-once	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestPlayer.java
 menus.close-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuUpdates.java
 menus.close-isolated	pattern	failed as it closed
 menus.block-gone	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuBlock.java

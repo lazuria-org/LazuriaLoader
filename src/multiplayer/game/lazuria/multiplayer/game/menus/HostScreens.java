@@ -87,6 +87,9 @@ public final class HostScreens {
     public static void closed(Guest g) {
         Screen screen = g.screen;
         g.screen = null;
+        if (screen != null && g.player != null) {
+            g.player.droppedOnce.closing(g.host.ticks); // a bench's screen closes its menu too
+        }
         if (screen != null && g.player != null && drawnThen(g, screen, NOWHERE, NOWHERE, screen::removed)) {
             g.screenActs.closed(screen.getClass().getName());
         }
