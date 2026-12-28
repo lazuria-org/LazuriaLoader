@@ -170,6 +170,8 @@ public final class Oracle125 {
             for (String kept : List.of("config", "buildcraft", "redpower")) {
                 OracleInputs.copyTree(game.resolve(kept), traces.resolve("config/" + kept));
             }
+            // what the player drew is no setting: the bridge's first blueprint would be its second
+            MixedHost.delete(traces.resolve("config/buildcraft/blueprints"));
             // where it played, for the bridge to play there too
             for (String line : Files.readAllLines(dir.resolve("oracle.log"), StandardCharsets.ISO_8859_1)) {
                 if (line.startsWith("SCENARIO origin ")) {

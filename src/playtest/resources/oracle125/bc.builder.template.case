@@ -1,0 +1,25 @@
+about BuildCraft's architect table drawing a template of a small wall between landmarks, and a builder filling it with cobblestone
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 3600
+sample 40
+box -1 0 -1 11 3 3
+@0 set 2 0 1 4 0
+@0 set 3 0 1 45 0
+@0 set 2 1 1 5 0
+@2 tp 1.5 0 -2 0 30
+@4 use 1 -1 0 1 154
+@6 use 3 -1 0 1 154
+@8 use 1 -1 2 1 154
+@10 use 1 0 0 1 -
+@13 tp -3.5 0 0.5 0 30
+@14 use 0 -1 0 1 158
+@18 put 0 0 0 0 4061
+@280 put 0 0 0 1 -
+@281 tp 7 0 -2 0 30
+@285 use 6 -1 0 1 157
+@289 put 6 0 0 0 4061:1
+@290 put 6 0 0 1 4*32
+@291 use 5 -1 0 1 161:1
+@292 put 5 0 0 0 263*16
+@293 set 5 0 1 76 5
