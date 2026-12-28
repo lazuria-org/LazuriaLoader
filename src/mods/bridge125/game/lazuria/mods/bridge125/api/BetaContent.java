@@ -61,9 +61,7 @@ public final class BetaContent {
             for (Field field : type == null ? new Field[0] : type.getDeclaredFields()) {
                 Object value = Modifier.isStatic(field.getModifiers()) ? read(type, field.getName(), null) : null;
                 if (value != null && value.getClass() == type) {
-                    for (Field held : type.getDeclaredFields()) {
-                        out += Modifier.isStatic(held.getModifiers()) ? 0 : purge(read(type, held.getName(), value));
-                    }
+                    out += purgeHeld(type, value);
                 } else {
                     out += purge(value);
                 }
@@ -234,6 +232,25 @@ public final class BetaContent {
                 ((Map<?, ?>) value.getValue()).keySet().removeIf(kind -> (Integer) kind > known(id));
             }
         }
+    }
+
+    /** The recipes one instance holds: in lists side by side (Thaumcraft's infusions), a recipe goes from all of them. */
+    private static int purgeHeld(Class<?> type, Object holder) {
+        List<Object> held = new java.util.ArrayList<>();
+        List<List<?>> columns = new java.util.ArrayList<>();
+        for (Field field : type.getDeclaredFields()) {
+            Object value = Modifier.isStatic(field.getModifiers()) ? null : read(type, field.getName(), holder);
+            held.add(value);
+            if (value instanceof List) {
+                columns.add((List<?>) value);
+            }
+        }
+        if (lazuria.core.TableRows.aligned(columns)) {
+            held.removeAll(columns);
+            return lazuria.core.TableRows.removeIf(columns, cell -> names(cell, 0))
+                    + held.stream().mapToInt(BetaContent::purge).sum();
+        }
+        return held.stream().mapToInt(BetaContent::purge).sum();
     }
 
     /** Takes out of a collection what names one of 1.2.5's own items, and answers how many. */

@@ -457,7 +457,8 @@ the running game instead, because they depend on a value: a configured block id 
   - A recipe that makes one of 1.2.5's own items, or asks for one with nothing in its place, is out. So are the farms and
     harvesters of Forestry for melons, nether wart and huge mushrooms, which would have nothing to grow.
   - The other machines' recipes that name one are out (IC2, Railcraft, RedPower, Forestry): a swap there would make more
-    of an item out of itself. A rock crusher only loses that one result.
+    of an item out of itself. A rock crusher only loses that one result. A mod that keeps its recipes in lists side by
+    side (Thaumcraft's infusions: results, ingredients, costs) loses the recipe from each of them (`TableRows`).
   - A block set in the world gives way: stone brick to cobblestone (mossy to mossy), mycelium to dirt, a melon to a
     pumpkin, vines and all others to air.
   - Gifts: IC2's scrap boxes give a bone for rotten flesh and cooked porkchop for steak and chicken; its gold crop gives an

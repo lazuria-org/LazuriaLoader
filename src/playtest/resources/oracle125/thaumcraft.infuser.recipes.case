@@ -1,0 +1,22 @@
+about Thaumcraft's infusions with 1.2.5's own items kept out of the game: a crucible melts diamonds, three conduits carry the vis to three infusers, which make a blank seal (gold ingot and redstone), an arcane singularity's enchanted glowstone (glowstone dust and redstone) and a wand of fire (fire crystal and enchanted wood): each result is the original's
+mods ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 2400
+sample 50
+box -1 0 -1 4 1 2
+@0 set 0 0 0 242 0
+@0 set 1 0 0 243 0
+@0 set 2 0 0 243 0
+@0 set 3 0 0 243 0
+@0 set 1 0 1 244 1
+@0 set 2 0 1 244 1
+@0 set 3 0 1 244 1
+@2 tp 1.5 0 -4.5 0 30
+@4 put 1 0 1 2 266
+@4 put 1 0 1 3 331
+@4 put 2 0 1 2 348
+@4 put 2 0 1 3 331
+@4 put 3 0 1 2 2656:4
+@4 put 3 0 1 3 2660:4
+@20 drop 0.5 1.2 0.5 264*8

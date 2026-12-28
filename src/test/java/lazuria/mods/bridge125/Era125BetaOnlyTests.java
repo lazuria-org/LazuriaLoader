@@ -25,6 +25,22 @@ public final class Era125BetaOnlyTests {
         }
     }
 
+    /**
+     * Thaumcraft keeps its infusions in lists side by side: with six of them taken out of the ingredients alone, gold
+     * and redstone made another recipe's runes, at another's cost.
+     */
+    public static void testARecipeLeavesEachOfItsTablesLists() {
+        List<List<?>> table = new java.util.ArrayList<>();
+        table.add(new java.util.ArrayList<>(java.util.Arrays.asList("rune", "extract", "seal")));
+        table.add(new java.util.ArrayList<>(java.util.Arrays.asList("nugget", "bottle", "ingot")));
+        table.add(new java.util.ArrayList<>(java.util.Arrays.asList(15, 250, 25)));
+        check(lazuria.core.TableRows.aligned(table), "three lists of one length are one table");
+        check(lazuria.core.TableRows.removeIf(table, "bottle"::equals) == 1, "one recipe names a bottle");
+        check(table.toString().equals("[[rune, seal], [nugget, ingot], [15, 25]]"), "each keeps its own: " + table);
+        table.get(1).remove(0);
+        check(!lazuria.core.TableRows.aligned(table), "lists of two lengths are tables of their own");
+    }
+
     /** An item's number, read as {@code yr.<field>.bQ}, once per name. */
     private static byte[] reads(String owner, String method, String... fields) {
         return type(owner, method, "()V", m -> {
