@@ -1,4 +1,4 @@
-about how many ticks a block takes to mine, traced at every tick: RedPower's machines and bundled cable, a BuildCraft tank and pipe, an iron chest, a Railcraft loader with two pickaxes, an IndustrialCraft machine and construction foam, and stone, iron ore and a log beside them
+about how many ticks a block takes to mine, traced at every tick (the transposer first: it takes in what another drops before it): RedPower's machines and bundled cable, a BuildCraft tank and pipe, an iron chest, a Railcraft loader with two pickaxes, an IndustrialCraft machine and construction foam, and stone, iron ore and a log beside them
 mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip mod_ironchests-client-3.8.0.40.zip Railcraft_Client_5.4.7b.zip industrialcraft-2-client_1.97.jar
 biome Forest
 ticks 946
@@ -20,17 +20,17 @@ box -6 0 0 7 0 0
 @1 set 5 0 0 15 0
 @1 set 6 0 0 17 0
 @1 set 7 0 0 222 0
-@10 tp -5.5 0 -2.6 0 30
-@30 aim -5.5 0.5 0.5
-@30 mine -6 0 0 2 278
+@10 tp -3.5 0 -2.6 0 30
+@30 aim -3.5 0.5 0.5
+@30 mine -4 0 0 2 257
 @70 letgo
-@74 tp -4.5 0 -2.6 0 30
-@94 aim -4.5 0.5 0.5
-@94 mine -5 0 0 2 270
-@154 letgo
-@158 tp -3.5 0 -2.6 0 30
-@178 aim -3.5 0.5 0.5
-@178 mine -4 0 0 2 257
+@74 tp -5.5 0 -2.6 0 30
+@94 aim -5.5 0.5 0.5
+@94 mine -6 0 0 2 278
+@134 letgo
+@138 tp -4.5 0 -2.6 0 30
+@158 aim -4.5 0.5 0.5
+@158 mine -5 0 0 2 270
 @218 letgo
 @222 tp -2.5 0 -2.6 0 30
 @242 aim -2.5 0.5 0.5
