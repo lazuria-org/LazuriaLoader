@@ -1,0 +1,14 @@
+about Thaumcraft: the walk without boots, for the boots to be measured by
+mods ThaumCraft-2.1.6d.zip
+player
+biome Forest
+ticks 120
+sample 2
+pad 12
+box -1 0 -10 1 1 9
+@2 tp 0.5 0 -4.5 0 30
+@3 tp 0.5 0 -8.5 0 0
+@20 press 17
+@60 release 17
+@80 press 57
+@84 release 57
