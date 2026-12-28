@@ -45,8 +45,9 @@ public final class Evening {
 
     public void play(boolean again, String legs) {
         List<Leg> all = Arrays.asList(new Ic2Leg(), new ChestsLeg(), new RedPowerLeg(), new BuildCraftLeg(),
-                new ForestryLeg(), new LogisticsLeg(), new EquivalentLeg(), new RailcraftLeg(), new WolvesLeg(),
-                new WirelessLeg(), new AetherLeg(), new FactoryLeg(), new TeleporterLeg(), new ThaumLeg());
+                new ForestryLeg(), new LogisticsLeg(), new EquivalentLeg(),
+                new RailcraftLeg(), new WolvesLeg(), new WirelessLeg(), new AetherLeg(),
+                new FactoryLeg(), new TeleporterLeg(), new CreaturesLeg(), new ThaumLeg());
         w.place(At.TABLE, -3, Workshop.Y, 3);
         if (!again) {
             table();
