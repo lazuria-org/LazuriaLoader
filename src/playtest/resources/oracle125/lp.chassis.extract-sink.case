@@ -1,0 +1,35 @@
+about Logistics Pipes chassis pipes: a Mk1 with an extractor module empties a chest, and a Mk2 with an item sink module set in its screen to cobblestone takes only that into another chest, dirt going to its default route after
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1700
+sample 25
+box -1 0 -1 5 1 1
+tolerate ^B ((0|4),0,0)$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 set 4 0 0 54 0
+@1 put 0 0 0 0 4*6
+@2 put 0 0 0 1 3*4
+@2 tp 2 0 -2.5 0 30
+@4 use 1 -1 0 1 7137
+@5 use 2 -1 0 1 7130
+@6 use 3 -1 0 1 7138
+@60 use 3 0 0 1 4062
+@66 cursor 7127:1
+@67 click 36 0 0
+@68 cursor -
+@72 button 0
+@78 cursor 4
+@79 click 36 0 0
+@80 cursor -
+@81 close
+@85 close
+@100 use 1 0 0 1 4062
+@106 cursor 7127:3
+@107 click 36 0 0
+@108 cursor -
+@110 close
+@900 use 3 0 0 1 4062
+@906 button 0
+@912 button 0
+@916 close
+@920 close

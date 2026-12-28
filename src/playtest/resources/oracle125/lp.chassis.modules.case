@@ -1,0 +1,72 @@
+about Logistics Pipes' chassis Mk1 to Mk5 with a quick sort, a provider, a passive supplier, a polymorphic sink, a terminus and an advanced extractor module, sorting a chest of mixed things into four
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 2400
+sample 25
+box -1 0 -1 10 1 2
+tolerate ^B ([0-9]+,0,(0|1))$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@0 set 3 0 1 54 0
+@0 set 5 0 1 54 0
+@0 set 7 0 1 54 0
+@0 set 9 0 0 54 0
+@1 put 0 0 0 0 4*32
+@1 put 0 0 0 1 3*20
+@1 put 0 0 0 2 12*16
+@1 put 0 0 0 3 5*10
+@1 put 0 0 0 4 17*5
+@1 put 3 0 1 0 5*1
+@1 put 7 0 1 0 17*1
+@2 tp 2.5 0 -2.5 0 30
+@4 use 1 -1 0 1 7137
+@5 use 2 -1 0 1 7130
+@6 use 3 -1 0 1 7139
+@7 use 4 -1 0 1 7130
+@8 use 5 -1 0 1 7140
+@9 tp 7 0 -2.5 0 30
+@11 use 6 -1 0 1 7130
+@12 use 7 -1 0 1 7141
+@13 use 8 -1 0 1 7138
+@60 use 8 0 0 1 4062
+@66 cursor 7127:1
+@67 click 36 0 0
+@68 cursor -
+@72 button 0
+@76 button 0
+@78 close
+@82 close
+@86 use 7 0 0 1 4062
+@92 cursor 7127:4
+@93 click 36 0 0
+@94 cursor 7127:103
+@95 click 37 0 0
+@96 cursor -
+@100 close
+@104 use 5 0 0 1 4062
+@110 cursor 7127:6
+@111 click 36 0 0
+@112 cursor -
+@116 button 0
+@120 cursor 3
+@121 click 36 0 0
+@122 cursor -
+@123 close
+@127 close
+@131 tp 2.5 0 -2.5 0 30
+@135 use 3 0 0 1 4062
+@141 cursor 7127:2
+@142 click 36 0 0
+@143 cursor 7127:4
+@144 click 37 0 0
+@145 cursor -
+@149 button 0
+@153 cursor 12*8
+@154 click 36 0 0
+@155 cursor -
+@156 close
+@160 close
+@164 use 1 0 0 1 4062
+@170 cursor 7127:5
+@171 click 36 0 0
+@172 cursor -
+@176 close
