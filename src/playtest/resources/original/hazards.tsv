@@ -23,6 +23,13 @@ lazuria/launch/ResolveMods#group()Ljava/util/Map; hash-iteration:java/util/Map.v
 lazuria/mods/jarmodagent/JarModAgentAdapter#apply(Llazuria/api/AdapterContext;Ljava/util/List;Ljava/nio/file/Path;Llazuria/mods/jarmodagent/Translation;)V hash-iteration:java/util/Set.iterator	the targets are in TreeSets, by class name
 lazuria/mods/stationapi/StationApiAdapter#configure(Llazuria/api/AdapterContext;)V hash-iteration:java/util/Map.entrySet	the report is read into a LinkedHashMap, in the order of the file
 lazuria/mods/stationapi/StationApiAdapter#configure(Llazuria/api/AdapterContext;)V hash-iteration:java/util/Set.iterator	the report is read into a LinkedHashMap, in the order of the file
-lazuria/mods/wideids/WideIdsAdapter#lambda$listen$9(Llazuria/api/Event;)V hash-iteration:java/util/Map.values	the latest entries are in a HashMap with Long keys, each of another position; its order is the same in every run
 lazuria/tools/worldkit/WorldKitAdapter#configure(Llazuria/api/AdapterContext;)V hash-iteration:java/util/Map.entrySet	the kit is read into a TreeMap, by name
 lazuria/tools/worldkit/WorldKitAdapter#configure(Llazuria/api/AdapterContext;)V hash-iteration:java/util/Set.iterator	the kit is read into a TreeMap, by name
+lazuria/mods/wideids/WideIdsAdapter#lambda$listen$12(Llazuria/api/Event;)V hash-iteration:java/util/Map.values	the latest entries are in a HashMap with Long keys, each of another position; its order is the same in every run
+lazuria/mods/wideids/WideIdsAdapter#numbers(Llazuria/api/AdapterContext;Llazuria/api/Mappings;)V hash-iteration:java/util/Map.keySet	each entry registers a rewrite of a class of its own; none sees another's
+lazuria/mods/wideids/WideIdsAdapter#numbers(Llazuria/api/AdapterContext;Llazuria/api/Mappings;)V hash-iteration:java/util/Set.iterator	each entry registers a rewrite of a class of its own; none sees another's
+lazuria/mods/bridge125/Bridge125Adapter#configure(Llazuria/api/AdapterContext;)V hash-iteration:java/util/Map.keySet	the names go into a set that is only asked whether it holds one
+lazuria/mods/patches/GuestTickPatch#matches(Ljava/lang/ClassLoader;)Z hash-iteration:java/util/Map.entrySet	every file of the mod must match; the order decides only which of two mismatches the log names
+lazuria/mods/patches/GuestTickPatch#matches(Ljava/lang/ClassLoader;)Z hash-iteration:java/util/Set.iterator	every file of the mod must match; the order decides only which of two mismatches the log names
+lazuria/mods/patches/idresolver/IdResolverPatch#kept(Ljava/lang/String;Ljava/util/Properties;Ljava/util/Map;)Ljava/lang/String; hash-iteration:java/util/Set.iterator	the loop looks for the lowest number, whatever the order
+lazuria/launch/worlds/WorldCopies#carry(Ljava/util/Map;)V hash-iteration:java/util/Map.forEach	a line for each mod of the plan's map, by name; the text is read back as a set of lines
