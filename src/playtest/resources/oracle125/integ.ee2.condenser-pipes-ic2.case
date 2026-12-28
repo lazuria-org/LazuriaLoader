@@ -1,0 +1,15 @@
+about EE2 with the others: a BuildCraft wooden pipe on a redstone engine empties a chest of IC2 tin ingots into EE2's energy condenser, whose target is IC2's copper ingot
+mods EE2ClientV1.4.6.7.jar industrialcraft-2-client_1.97.jar buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip
+ticks 1600
+sample 50
+box -1 0 -1 4 1 1
+tolerate ^B 0,0,0$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+@0 set 0 0 0 54 0
+@1 put 0 0 0 0 30247*32
+@2 tp 2.5 0 -2.5 0 30
+@4 use 1 -1 0 1 4306
+@5 use 2 -1 0 1 4307
+@6 use 3 -1 0 1 177:1
+@8 use 1 -1 1 1 161:0
+@10 set 0 0 1 76 5
+@12 put 3 0 0 0 30248
