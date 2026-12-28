@@ -63,6 +63,10 @@ final class SettingsPlay extends Script {
             rest(3);
             then(() -> {
                 String screen = a.act("screen");
+                if (screen.isEmpty() && a.hostScreen() != null) {
+                    fail(Block.BY_ID[id].getClass().getName() + " " + id + ": the host opened "
+                            + a.hostScreen().getClass().getName() + ", the guest nothing");
+                }
                 if (!screen.isEmpty() && !Boolean.TRUE.equals(Hooks.fire("hosting.era-class", screen).result())
                         && seen.add(screen)) {
                     String at = Block.BY_ID[id].getClass().getName() + " " + id + " " + screen;
