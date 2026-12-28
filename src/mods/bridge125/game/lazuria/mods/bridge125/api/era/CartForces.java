@@ -18,11 +18,6 @@ public final class CartForces {
     private CartForces() {
     }
 
-    /** Whether a mod cart declares its own {@code applyDragAndPushForces()}. */
-    static boolean dragsAndPushesItself(MinecartEntity cart) {
-        return !Carts.beta(cart) && DRAGS.declared(cart) != null;
-    }
-
     /** Whether a mod cart declares its own {@code updatePushForces()}. */
     static boolean updatesPushItself(MinecartEntity cart) {
         return !Carts.beta(cart) && PUSHES.declared(cart) != null;

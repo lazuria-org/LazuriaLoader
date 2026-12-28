@@ -170,7 +170,7 @@ public final class Carts {
         return DRAG.declared(cart) != null;
     }
 
-    /** Forge's {@code updateFuel()}: the override, else Beta's furnace cart burning its fuel down. */
+    /** Forge's {@code updateFuel()}: the override, else Forge's own, a tick of fuel each tick. */
     public static void updateFuel(MinecartEntity cart) {
         Method own = FUEL.declared(cart);
         if (own != null) {
@@ -189,10 +189,6 @@ public final class Carts {
             cart.pushZ = 0.0;
         }
         of(cart).fuelled = cart.fuel > 0;
-    }
-
-    static boolean fuelsItself(MinecartEntity cart) {
-        return FUEL.declared(cart) != null;
     }
 
     public static float getMaxSpeedRail(MinecartEntity cart) {

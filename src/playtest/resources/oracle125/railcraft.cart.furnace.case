@@ -1,0 +1,38 @@
+about a furnace cart with coal pushing a chest cart along Railcraft's slow and boosted track: the carts, what they keep and the line
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 260
+sample 10
+pad 24
+player
+box -1 0 -1 23 1 1
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 2 0 0 66 1
+@0 set 3 0 0 66 1
+@0 set 4 0 0 66 1
+@0 set 5 0 0 66 1
+@0 set 12 0 0 66 1
+@0 set 13 0 0 66 1
+@0 set 14 0 0 66 1
+@0 set 15 0 0 66 1
+@0 set 16 0 0 66 1
+@0 set 17 0 0 66 1
+@0 set 18 0 0 66 1
+@0 set 19 0 0 66 1
+@0 set 20 0 0 66 1
+@0 set 21 0 0 66 1
+@2 tp 7.5 -1.6 -2 0 30
+@3 give 20 35*5
+@4 use 6 -1 0 1 4093:12
+@5 use 7 -1 0 1 4093:12
+@6 use 8 -1 0 1 4093:12
+@7 use 9 -1 0 1 4093:12
+@8 use 10 -1 0 1 4093:12
+@9 use 11 -1 0 1 4093:12
+@20 tp 2.5 -1.6 -2 0 30
+@22 use 2 0 0 1 342
+@24 use 1 0 0 1 343
+@30 tp 0.5 -1.6 0.5 -90 30
+@36 interact 1.5 0.3 0.5 263*4
