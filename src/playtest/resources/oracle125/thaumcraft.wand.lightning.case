@@ -1,0 +1,17 @@
+about Thaumcraft: a wand of lightning strikes the tainted tree the player looks at, again and again while the button is down
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+tolerate (HurtTime|AttackTime|Anger|OnGround|Motion|^I 0) # a held button clicks every 4 ticks in 1.2.5 and every 5 in Beta
+tolerate Grub # one hit in three brings a grub out of the tree
+ticks 140
+sample 5
+pad 8
+box -1 0 -1 6 8 1
+@1 difficulty 1
+@2 tp 0.5 0 -4.5 0 30
+@14 tp 0.5 0 0.5 -90 0
+@20 spawn Tainted%20Tree 4.5 0 0.5
+@38 aim 4.5 1.5 0.5
+@36 hold 2663
+@40 press -99
+@70 release -99
