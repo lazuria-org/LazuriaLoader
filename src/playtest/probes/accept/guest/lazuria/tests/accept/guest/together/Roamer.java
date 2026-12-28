@@ -31,6 +31,7 @@ final class Roamer {
     private int waited;
     private String visited;
     private int settles;
+    private String differed;
 
     Roamer(FreePlay play, Mate mate) {
         this.play = play;
@@ -151,11 +152,16 @@ final class Roamer {
     private void after() {
         if (visited != null && --settles == 0) {
             String menu = visited;
+            String before = differed;
             visited = null;
+            differed = null;
             guarded("after", () -> {
                 String other = sees();
-                if (other != null) {
+                if (other != null && other.equals(before)) {
                     play.found("after " + menu + " a guest sees another " + other.split(" ")[0], other, this);
+                } else if (other != null) { // it may have picked something up this very tick: looked at once more
+                    left(menu);
+                    differed = other;
                 }
             });
         }
