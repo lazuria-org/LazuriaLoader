@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import lazuria.hooks.b173.Access;
+import lazuria.mods.bridge125.api.era.digs.PackForge;
 import net.minecraft.block.Block;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
@@ -70,7 +71,8 @@ public final class Harvest {
     public static boolean effective(ItemStack stack, Block block, int metadata) {
         vanilla();
         Object[] tool = stack == null ? null : TOOLS.get(stack.id);
-        return tool != null && EFFECTIVE.contains(key(block.id, metadata, (String) tool[0]));
+        return tool != null && (EFFECTIVE.contains(key(block.id, metadata, (String) tool[0]))
+                || PackForge.effective(block.id, metadata, (String) tool[0]));
     }
 
     /**
@@ -82,6 +84,7 @@ public final class Harvest {
         ItemStack stack = player.inventory.getSelectedItem();
         Object[] tool = stack == null || block.material.isToolNotRequired() ? null : TOOLS.get(stack.id);
         Integer needed = tool == null ? null : LEVELS.get(key(block.id, metadata, (String) tool[0]));
+        needed = needed == null && tool != null ? PackForge.level(block.id, metadata, (String) tool[0]) : needed;
         return needed == null ? player.canMineBlock(block) : (Integer) tool[1] >= needed;
     }
 
