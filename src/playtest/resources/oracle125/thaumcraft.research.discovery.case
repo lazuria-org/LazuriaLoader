@@ -1,0 +1,13 @@
+about Thaumcraft: a discovery read by the player opens its page, and what it teaches can be infused: a crucible of eyes
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 120
+sample 10
+pad 6
+box -1 0 -1 1 1 1
+@2 tp 0.5 0 -4.5 0 30
+@4 give 0 2693:3*2
+@10 useitem 2693:3
+@40 close
+@50 useitem 2694
+@80 close
