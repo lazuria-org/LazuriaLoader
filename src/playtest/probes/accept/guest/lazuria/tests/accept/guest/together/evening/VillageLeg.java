@@ -115,6 +115,19 @@ final class VillageLeg implements Leg {
         }
     }
 
+    /** Whether the builder's client has her within a block or two of where the host has her. */
+    private static boolean seen(Workshop w, Entity wife) {
+        for (String each : w.h.act(Workshop.BUILDER, "entities").split(" ")) {
+            if (each.startsWith(wife.getClass().getName() + "@")) {
+                String[] at = each.substring(each.indexOf('@') + 1).split(",");
+                if (Math.abs(Integer.parseInt(at[0]) + 0.5 - wife.x) < 1.5 && Math.abs(Integer.parseInt(at[1]) + 0.5 - wife.z) < 1.5) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static int money(Workshop w) {
         return w.has(w.thing(DENIER)) + CHANGE * w.has(w.thing(SILVER));
     }
@@ -238,7 +251,9 @@ final class VillageLeg implements Leg {
             }
             w.emptyHand(Workshop.BUILDER);
         });
-        w.h.rest(8);
+        w.h.rest(2);
+        w.h.until(100, () -> seller[0] == null || seen(w, seller[0]), () -> w.h.fail("the builder has the wife elsewhere than at "
+                + seller[0].x + " " + seller[0].z + ": " + w.h.act(Workshop.BUILDER, "entities")));
         w.h.then(() -> {
             if (seller[0] != null) {
                 w.h.act(Workshop.BUILDER, "interact " + seller[0].x + " " + (seller[0].y + 0.8) + " " + seller[0].z);
