@@ -194,6 +194,13 @@ class HostedGame extends Relay {
     }
 
     @Override
+    public void enchant(int slot, int id, int level) {
+        mate.act("enchant " + slot + " " + id + " " + level);
+        lazuria.tests.accept.guest.scenario.NamedGame.enchant(slot < 36 ? guest().inventory.items[slot]
+                : guest().inventory.armor[slot - 36], id, level);
+    }
+
+    @Override
     public void closeScreen() {
         mate.act("close");
     }

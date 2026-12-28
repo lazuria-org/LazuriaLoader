@@ -117,6 +117,26 @@ public final class NamedGame implements Game {
     }
 
     @Override
+    public void enchant(int slot, int id, int level) {
+        enchant(slot < 36 ? mc.player.inventory.items[slot] : mc.player.inventory.armor[slot - 36], id, level);
+    }
+
+    /** The stack saved, given one more enchantment and read again: both games keep them in the tag's {@code ench}. */
+    public static void enchant(ItemStack stack, int id, int level) {
+        net.minecraft.nbt.NbtCompound data = new net.minecraft.nbt.NbtCompound();
+        stack.writeNbt(data);
+        net.minecraft.nbt.NbtCompound tag = data.contains("tag") ? data.getCompound("tag") : new net.minecraft.nbt.NbtCompound();
+        net.minecraft.nbt.NbtList all = tag.contains("ench") ? tag.getList("ench") : new net.minecraft.nbt.NbtList();
+        net.minecraft.nbt.NbtCompound one = new net.minecraft.nbt.NbtCompound();
+        one.putShort("id", (short) id);
+        one.putShort("lvl", (short) level);
+        all.addElement(one);
+        tag.put("ench", all);
+        data.put("tag", tag);
+        stack.readNbt(data);
+    }
+
+    @Override
     public void select(int slot) {
         mc.player.inventory.selectedSlot = slot;
     }

@@ -58,6 +58,11 @@ public interface Game {
     /** Sets a slot of the player's inventory (0 to 35 main, 36 to 39 armor). */
     void give(int slot, int[] stack);
 
+    /** Puts an enchantment of 1.2.5's or a mod's, by its number, on what lies in a slot, as a table writes it. */
+    default void enchant(int slot, int id, int level) {
+        throw new UnsupportedOperationException("enchant");
+    }
+
     void cursor(int[] stack);
 
     /** Clicks a slot of the menu the player has open, as a click in its screen does. */

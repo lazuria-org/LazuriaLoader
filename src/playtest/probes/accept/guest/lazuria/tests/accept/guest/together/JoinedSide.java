@@ -238,6 +238,9 @@ public final class JoinedSide {
                 boolean gone = game.mining(i(f[1]), i(f[2]), i(f[3]), i(f[4]));
                 button.hold(mc.interactionManager);
                 return String.valueOf(gone);
+            case "enchant":
+                game.enchant(i(f[1]), i(f[2]), i(f[3]));
+                return "";
             case "click":
                 game.click(i(f[1]), i(f[2]), f[3].equals("true"));
                 return "";

@@ -28,7 +28,7 @@ import java.util.List;
  * beta-only                 Beta plays it with 1.2.5's own content kept out, as people play (read by the runner only)
  * tolerate REGEX # why      (read by the comparator only)
  * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, aim, hold, use, sneakuse, useitem, interact, attack, mine, letgo,
- *                           put, give, cursor, click, close, button, mouse, key, type, drop, spawn, push, seed, time,
+ *                           put, give, enchant (slot, number, level), cursor, click, close, button, mouse, key, type, drop, spawn, push, seed, time,
  *                           difficulty, heal, select (a hotbar slot), press and release (a key by its LWJGL number, held
  *                           in between, as the player's own keyboard; -99 the mouse button that uses what is held)
  * &#64;3 aim 1.5 0.1 0.5        turns the player's eyes to a place: a mod that traces the look again (RedPower's
@@ -287,6 +287,7 @@ public final class Scenario {
             case "put": said.append(' ').append(game.put(x(f, 2), y(f, 3), z(f, 4), Integer.parseInt(f[5]), stack(f[6])));
                 break;
             case "give": game.give(Integer.parseInt(f[2]), stack(f[3])); break;
+            case "enchant": game.enchant(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4])); break;
             case "cursor": game.cursor(stack(f[2])); break;
             case "click": game.click(Integer.parseInt(f[2]), Integer.parseInt(f[3]), f.length > 4 && f[4].equals("1")); break;
             case "close": game.closeScreen(); break;
