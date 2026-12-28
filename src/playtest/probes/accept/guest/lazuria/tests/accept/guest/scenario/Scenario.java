@@ -30,7 +30,7 @@ import java.util.List;
  * &#64;0 set 0 0 0 205 1        a step at a tick: set, tp, aim, hold, use, sneakuse, useitem, interact, attack, mine, letgo,
  *                           put, give, cursor, click, close, button, mouse, key, type, drop, spawn, push, seed, time,
  *                           difficulty, heal, select (a hotbar slot), press and release (a key by its LWJGL number, held
- *                           in between, as the player's own keyboard)
+ *                           in between, as the player's own keyboard; -99 the mouse button that uses what is held)
  * &#64;3 aim 1.5 0.1 0.5        turns the player's eyes to a place: a mod that traces the look again (RedPower's
  *                           covers, wires and gates) finds what a player points at there
  * &#64;9 letgo                 lets go of the mining button, so a block of several parts loses one

@@ -103,7 +103,10 @@ public interface Game {
     /** Holds the player's sneak key down, or lets it go, as the next use sees it. */
     void sneak(boolean down);
 
-    /** Presses a key of the keyboard, by its LWJGL number, or lets it go: it stays down in between. */
+    /**
+     * Presses a key of the keyboard, by its LWJGL number, or a mouse button (-100 the left, -99 the right), or lets it
+     * go: it stays down in between.
+     */
     void key(int code, boolean down);
 
     /** Turns the mouse's wheel by so many notches, away from the player when above 0; the game reads it in its next tick. */

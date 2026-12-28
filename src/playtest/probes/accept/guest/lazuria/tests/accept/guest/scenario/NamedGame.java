@@ -278,6 +278,15 @@ public final class NamedGame implements Game {
 
     @Override
     public void key(int code, boolean down) {
+        if (code < 0) { // a mouse button, as the game's key bindings number them: -100 the left, -99 the right
+            try {
+                Class.forName("org.lwjgl.input.Mouse").getMethod("worldlinePush", int.class, boolean.class, int.class,
+                        int.class, int.class).invoke(null, code + 100, down, 0, 0, 0);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException(error);
+            }
+            return;
+        }
         try { // the headless client's keyboard; LWJGL's own has no way to press a key
             Class.forName("org.lwjgl.input.Keyboard").getMethod("worldlinePush", int.class, boolean.class)
                     .invoke(null, code, down);
