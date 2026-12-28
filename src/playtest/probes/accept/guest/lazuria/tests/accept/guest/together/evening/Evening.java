@@ -18,7 +18,8 @@ public final class Evening {
     private static final String[] MODS = {
         "item.itemIngotCopper", "item.itemIngotTin", "item.itemHarz", "item.ingotCopper", "item.ingotTin", "item.ingotSilver",
         "item.nikolite", "item.ruby", "item.emerald", "item.sapphire", "item.apatite", "item.beeswax",
-        "item.honeyDrop", "item.propolis", "item.phosphor", "item.peat",
+        "item.honeyDrop", "item.propolis", "item.phosphor", "item.peat", "tile.Holystone0", "item.Zanite", "tile.Icestone", "item.AmbrosiumShard",
+        "tile.GravititeOre", "tile.AetherLog0",
     };
     private static final int FURNACES = 8;
     private final Hands h;
@@ -43,8 +44,8 @@ public final class Evening {
     }
 
     public void play(boolean again, String legs) {
-        List<Leg> all = Arrays.asList(new Ic2Leg(), new ChestsLeg(), new RedPowerLeg(), new ForestryLeg(), new EquivalentLeg(),
-                new RailcraftLeg());
+        List<Leg> all = Arrays.asList(new Ic2Leg(), new ChestsLeg(), new RedPowerLeg(), new ForestryLeg(), new LogisticsLeg(),
+                new EquivalentLeg(), new RailcraftLeg());
         w.place(At.TABLE, -3, Workshop.Y, 3);
         if (!again) {
             table();
