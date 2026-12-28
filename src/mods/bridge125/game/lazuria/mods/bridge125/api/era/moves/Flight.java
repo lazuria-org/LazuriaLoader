@@ -45,6 +45,7 @@ public final class Flight {
 
     /** Before the player's own tick moves it: its keys, on the client that plays it. */
     public static void before(PlayerEntity player) {
+        HeldUse.before(player);
         Walk.before(player);
         Object abilities = player instanceof ClientPlayerEntity ? Players.knownAbilities(player) : null;
         if (abilities == null || ((ClientPlayerEntity) player).input == null) {

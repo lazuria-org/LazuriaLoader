@@ -95,10 +95,18 @@ public final class Players {
 
     /**
      * 1.2.5's {@code setItemInUse(stack, ticks)}: Beta uses an item at once (its food heals on the
-     * click), so the use ends at the next game tick, whatever its length ({@link #finishUses()}).
+     * click), so the use ends at the next game tick, whatever its length ({@link #finishUses()}), but that of an item
+     * that works while the button is down ({@code moves/HeldUse}).
      */
     public static synchronized void useItem(PlayerEntity player, ItemStack stack, int ticks) {
-        USING.put(player, stack);
+        if (!lazuria.mods.bridge125.api.era.moves.HeldUse.begin(player, stack, ticks)) {
+            USING.put(player, stack);
+        }
+    }
+
+    /** Whether the item does something at each tick of its use. */
+    public static boolean worksInUse(Item item) {
+        return USING_TICK.of(item) != null;
     }
 
     /** Forge's {@code Item.onUsingItemTick(stack, player, count)}, as an item overrides it. */
@@ -115,6 +123,7 @@ public final class Players {
      * left. The player must still hold the stack it began with.
      */
     public static void finishUses() {
+        lazuria.mods.bridge125.api.era.moves.HeldUse.guests();
         List<Map.Entry<PlayerEntity, ItemStack>> ending;
         synchronized (Players.class) {
             ending = new ArrayList<>(USING.entrySet());

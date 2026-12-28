@@ -64,6 +64,12 @@ public final class Channels {
             }
             return;
         }
+        if (channel.equals(lazuria.mods.bridge125.api.era.moves.HeldUse.CHANNEL)) {
+            if (player instanceof net.minecraft.entity.mob.player.PlayerEntity) { // the bridge's own: a guest lets go
+                lazuria.mods.bridge125.api.era.moves.HeldUse.told((net.minecraft.entity.mob.player.PlayerEntity) player);
+            }
+            return;
+        }
         if (channel.equals(TileUpdates.CHANNEL)) {
             if (player == null) { // the bridge's own: a block entity's update packet from the host
                 TileUpdates.received(connection, data);

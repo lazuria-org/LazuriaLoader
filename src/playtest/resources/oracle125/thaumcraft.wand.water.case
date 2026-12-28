@@ -1,0 +1,27 @@
+about Thaumcraft: a wand of water puts out a fire, wets farmland and cools lava to obsidian while the player holds the button down
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+tolerate (=tile.water:9|^B .*0,-1$|^I 0) # a drop that hits nothing leaves a splash where chance takes it; the wand wears once in half a second of real time
+ticks 180
+sample 10
+pad 8
+box -1 -1 -1 5 0 1
+@1 difficulty 1
+@2 tp 0.5 0 -4.5 0 30
+@1 set 0 -1 0 87 0
+@2 set 0 0 0 51 0
+@1 set 2 -1 0 60 0
+@1 set 4 -1 0 11 0
+@3 tp 0.5 0 -1.5 0 20
+@18 hold 2745
+@20 aim 0.5 0.2 0.5
+@22 press -99
+@40 release -99
+@60 tp 2.5 0 -1.5 0 20
+@62 aim 2.5 -0.1 0.5
+@64 press -99
+@95 release -99
+@110 tp 4.5 0 -1.5 0 20
+@112 aim 4.5 -0.1 0.5
+@114 press -99
+@140 release -99

@@ -1,0 +1,17 @@
+about Thaumcraft: a wand of fire burns the tainted tree while the player holds the button down: its health, its fire and the wand's wear
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+tolerate (HurtTime|AttackTime|Anger|OnGround|Motion)  # a flame flies at a random speed: the first strikes a tick sooner or later
+tolerate Grub # one hit in three brings a grub out of the tree
+ticks 140
+sample 5
+pad 8
+box -1 0 -1 6 8 1
+@1 difficulty 1
+@2 tp 0.5 0 -4.5 0 30
+@14 tp 0.5 0 0.5 -90 0
+@20 spawn Tainted%20Tree 4.5 0 0.5
+@38 aim 4.5 1.5 0.5
+@36 hold 2662
+@40 press -99
+@70 release -99

@@ -448,7 +448,10 @@ the running game instead, because they depend on a value: a configured block id 
   enchanting tables load (a mod's blueprints and recipes name them) but stop the game when one is drunk,
   thrown or opened. A timed item use (eating, drinking) ends at the next tick, as Beta uses items at once:
   Forge's `onUsingItemTick` is told of that one tick, and an item that only overrides
-  `onPlayerStoppedUsing` (a bow) is let go with no time left, a full draw.
+  `onPlayerStoppedUsing` (a bow) is let go with no time left, a full draw. An item 1.2.5 lets a player use for an
+  hour (72000 ticks) and that has an `onUsingItemTick` works at each tick while the button is down
+  (`moves/HeldUse`): Thaumcraft's wands of fire and water worked one tick in five. A guest's client tells its host
+  when the button comes up (`Lazuria125Use`).
 - **Beta's own content** (`BetaContent`, on unless `[bridge125] beta_only = false`). The mods know blocks, items and
   mobs of 1.2.5's game that Beta does not have. They load, so that the mods do, but none enters the world:
   - Ingredients (`BetaIngredients`): once every mod has added its recipes, a blaze rod, blaze powder or ghast tear becomes
