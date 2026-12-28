@@ -118,7 +118,9 @@ public final class Harvest {
      */
     public static float itemSpeed(Item item, ItemStack stack, Block block, int metadata) {
         Method own = ITEM_SPEED.of(item);
-        return own != null && !(GAMES.contains(own.getDeclaringClass()) && RandomTicks.isEra125(block)) ? (Float) Overrides.call(own, item, stack, block, metadata)
+        boolean games = own != null && GAMES.contains(own.getDeclaringClass()); // a pack's Forge has the method there
+        return own != null && !(games && (RandomTicks.isEra125(block) || ItemProbes.isEra125(item)))
+                ? (Float) Overrides.call(own, item, stack, block, metadata)
                 : itemSpeedSuper(item, stack, block, metadata);
     }
 
@@ -140,10 +142,11 @@ public final class Harvest {
     /**
      * 1.2.5's pickaxe and axe speed: a pickaxe is fast on any stone or iron block, an axe on any
      * wooden one. Beta's tools only know their own block lists, so this holds for a block a 1.2.5 mod
-     * or the 1.2.5 content adds, as it would in 1.2.5.
+     * or the 1.2.5 content adds, as it would in 1.2.5, and for each block a 1.2.5 mod's tool digs: IC2's
+     * bronze axe took as long at a pack's log, which is no block of Beta's list, as a bare hand.
      */
     private static boolean byMaterial(Item item, Block block) {
-        boolean era125 = beta != null && (block.id >= beta.length || beta[block.id] != block);
+        boolean era125 = ItemProbes.isEra125(item) || beta != null && (block.id >= beta.length || beta[block.id] != block);
         net.minecraft.block.material.Material material = block.material;
         return era125 && (item instanceof net.minecraft.item.PickaxeItem && (material
                 == net.minecraft.block.material.Material.STONE || material == net.minecraft.block.material.Material.IRON)

@@ -28,6 +28,11 @@ public final class ItemProbes {
         ERA125.add(item);
     }
 
+    /** Whether a 1.2.5 mod made the item. */
+    public static boolean isEra125(Item item) {
+        return ERA125.contains(item);
+    }
+
     /** {@code item.getSprite(damage)}, a 1.2.5 item's refusal as an index out of bounds. */
     public static int sprite(Item item, int damage) {
         try {

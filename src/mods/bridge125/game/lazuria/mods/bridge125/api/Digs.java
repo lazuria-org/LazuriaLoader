@@ -1,7 +1,7 @@
 package lazuria.mods.bridge125.api;
 
-import lazuria.mods.bridge125.api.era.CodeSources;
 import lazuria.mods.bridge125.api.era.Harvest;
+import lazuria.mods.bridge125.api.era.ItemProbes;
 import lazuria.mods.bridge125.api.era.RandomTicks;
 import net.minecraft.block.Block;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -21,8 +21,7 @@ public final class Digs {
 
     private static boolean ours(Block block, PlayerEntity player) {
         ItemStack held = RandomTicks.isEra125(block) ? null : player.inventory.getSelectedItem();
-        return held == null ? RandomTicks.isEra125(block) : held.getItem() != null
-                && CodeSources.translated(held.getItem().getClass());
+        return held == null ? RandomTicks.isEra125(block) : ItemProbes.isEra125(held.getItem());
     }
 
     /** A jar-mod's Forge asked of a 1.2.5 block or tool, the block having no override of its own; -1 for any other. */
