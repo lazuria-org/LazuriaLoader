@@ -283,7 +283,8 @@ final class Roamer {
         }
         InventoryMenu menu = mate.player().menu;
         String name = menu.getClass().getName();
-        boolean lent = name.contains("ContainerTransmutation"); // what lies in it lies nowhere else until it closes
+        // what lies in the first lies nowhere else until it closes; the second works on a copy of its machine's grid
+        boolean lent = name.contains("ContainerTransmutation") || name.contains("ContainerFactoryCrafter");
         boolean apart = apart(menu);
         boolean hidden = name.contains("ContainerEngine"); // a combustion engine holds a bucket and says it holds nothing
         Map<String, Long> opened = lent ? play.host.conservation.totals() : null;
