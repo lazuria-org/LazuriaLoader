@@ -448,4 +448,15 @@ public final class Era125HarvestTests {
                 "clientOfficial", Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
                 Bridge125Tests.api("clientOfficial")::get);
     }
+
+    /** Each player's tick asks whether it flies, also where no mod refers to 1.2.5's abilities: there is no such class then. */
+    public static void testAPlayerTicksWhereNoModKnowsAbilities() throws Exception {
+        ClassLoader game = Bridge125Tests.client(java.util.Collections.<String, byte[]>emptyMap());
+        Class<?> flight = Class.forName("lazuria.mods.bridge125.api.era.moves.Flight", true, game);
+        for (java.lang.reflect.Method asked : flight.getMethods()) {
+            if (asked.getName().equals("fallsSoftly") && !((Boolean) asked.invoke(null, new Object[] {null})).equals(false)) {
+                throw new AssertionError("a player no mod gave abilities falls softly");
+            }
+        }
+    }
 }

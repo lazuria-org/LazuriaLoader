@@ -25,9 +25,16 @@ public final class Flight {
     private static final float PUSH = 0.03f;
     private static final double GLIDE = 0.6;
     private static final Map<PlayerEntity, Flight> KEYS = new WeakHashMap<>();
-    /** The two of 1.2.5's abilities a player's movement asks about. */
-    private static final Field FLYING = ability("f_86452611");
-    private static final Field ALLOWED = ability("f_77637162");
+
+    /**
+     * The two of 1.2.5's abilities a player's movement asks about. Looked up only for a player that has abilities: a
+     * game none of whose mods refers to them has no such class (BuildCraft with a few pipes), and each player's tick
+     * comes here.
+     */
+    private static final class Known {
+        static final Field FLYING = ability("f_86452611");
+        static final Field ALLOWED = ability("f_77637162");
+    }
 
     private boolean jumped;
     private int again;
@@ -44,17 +51,17 @@ public final class Flight {
         }
         Flight keys = of(player);
         boolean jump = ((ClientPlayerEntity) player).input.jumping;
-        if (is(ALLOWED, abilities) && !keys.jumped && jump) {
+        if (is(Known.ALLOWED, abilities) && !keys.jumped && jump) {
             if (keys.again == 0) {
                 keys.again = TWICE;
             } else {
-                turn(player, abilities, !is(FLYING, abilities));
+                turn(player, abilities, !is(Known.FLYING, abilities));
                 keys.again = 0;
             }
         }
         keys.jumped = jump;
         keys.again = Math.max(0, keys.again - 1);
-        if (is(FLYING, abilities)) {
+        if (is(Known.FLYING, abilities)) {
             player.velocityY += (jump ? LIFT : 0) - (((ClientPlayerEntity) player).input.sneaking ? LIFT : 0);
         }
     }
@@ -62,7 +69,7 @@ public final class Flight {
     /** After it: one that touches the ground walks again. */
     public static void after(PlayerEntity player) {
         Object abilities = player instanceof ClientPlayerEntity && player.onGround ? Players.knownAbilities(player) : null;
-        if (abilities != null && is(FLYING, abilities)) {
+        if (abilities != null && is(Known.FLYING, abilities)) {
             turn(player, abilities, false);
         }
     }
@@ -71,7 +78,7 @@ public final class Flight {
     public static void told(PlayerEntity guest, byte[] data) {
         Object abilities = Players.knownAbilities(guest);
         if (abilities != null && data.length == 1) {
-            set(abilities, data[0] == 1 && is(ALLOWED, abilities));
+            set(abilities, data[0] == 1 && is(Known.ALLOWED, abilities));
         }
     }
 
@@ -102,12 +109,12 @@ public final class Flight {
     /** Whether a mod lets the player fly: no fall hurts it. */
     public static boolean fallsSoftly(PlayerEntity player) {
         Object abilities = Players.knownAbilities(player);
-        return abilities != null && is(ALLOWED, abilities);
+        return abilities != null && is(Known.ALLOWED, abilities);
     }
 
     private static boolean flies(PlayerEntity player) {
         Object abilities = Players.knownAbilities(player);
-        return abilities != null && is(FLYING, abilities);
+        return abilities != null && is(Known.FLYING, abilities);
     }
 
     private static Flight of(PlayerEntity player) {
@@ -132,7 +139,7 @@ public final class Flight {
 
     private static void set(Object abilities, boolean on) {
         try {
-            FLYING.setBoolean(abilities, on);
+            Known.FLYING.setBoolean(abilities, on);
         } catch (IllegalAccessException error) {
             throw new IllegalStateException("1.2.5 bridge: PlayerCapabilities", error);
         }
