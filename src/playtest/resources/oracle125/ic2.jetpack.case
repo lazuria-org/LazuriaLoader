@@ -1,0 +1,33 @@
+about IC2's electric jetpack charged in a BatBox, worn, and flown with the jump key held, then in hover mode with the mode key and jump; from y 75 up its lift weakens in a world of 128 blocks (the eyes count)
+mods industrialcraft-2-client_1.97.jar
+ticks 560
+sample 10
+level 67
+player
+tolerate ^E Item # a seed off the grass where the floor is laid: some plays of the original have one, some none
+box -2 0 -2 2 2 2
+@0 difficulty 1
+@2 tp 0.5 0 -1.5 0 30
+@4 use 0 -1 0 1 227
+@5 heal 20 # Beta drops the player from its spawn to this floor before the case begins
+@6 put 0 0 0 1 331*60
+@8 give 9 30209
+@10 use 0 0 0 1 -
+@14 click 2 0
+@15 click 0 0
+@300 click 0 0
+@301 click 2 0
+@304 close
+@310 click 9 0
+@311 click 6 0
+@320 press 57
+@327 release 57
+@398 heal 20
+@400 press 57
+@404 release 57
+@408 press 50
+@409 press 57
+@412 release 57
+@414 release 50
+@440 press 57
+@466 release 57
