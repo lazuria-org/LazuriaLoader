@@ -44,6 +44,7 @@ final class ThaumPlay extends Script {
         discovery();
         auras();
         portals();
+        worlds();
         water();
         extracts();
         charm();
@@ -88,16 +89,75 @@ final class ThaumPlay extends Script {
         then(() -> told(a.act("screen").isEmpty() && !a.gone() && !b.gone(), "both guests are still in the world"));
     }
 
+    /** The same two seals in the Nether, which the host ticks beside its own world: neither pair takes the other for gone. */
+    private void worlds() {
+        net.minecraft.world.World[] nether = new net.minecraft.world.World[1];
+        then(() -> {
+            for (lazuria.multiplayer.game.server.Realms.Realm realm : host.realms.all()) {
+                nether[0] = realm.world.dimension.id == -1 ? realm.world : nether[0];
+            }
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -4; z <= 4; z++) {
+                    for (int y = Y - 1; y < Y + 4; y++) {
+                        nether[0].setBlock(x, y, z, y < Y ? 1 : 0);
+                    }
+                }
+            }
+            for (int x : new int[] {-4, 4}) {
+                nether[0].setBlock(x, Y, 1, 1);
+                nether[0].setBlockWithMetadata(x, Y, 0, 244, 0);
+                net.minecraft.nbt.NbtCompound seal = new net.minecraft.nbt.NbtCompound();
+                host.world.getBlockEntity(x, Y, 0).writeNbt(seal);
+                nether[0].getBlockEntity(x, Y, 0).readNbt(seal);
+            }
+        });
+        rest(60);
+        then(() -> {
+            told(listed().equals("-1:-4 -1:4 0:-4 0:4"), "each seal is listed under its own world: " + listed());
+            net.minecraft.entity.ItemEntity diamond = new net.minecraft.entity.ItemEntity(nether[0], -3.5, Y + 0.3, 0.5,
+                    new ItemStack(264, 1, 0));
+            diamond.velocityX = 0;
+            diamond.velocityY = 0;
+            diamond.velocityZ = 0;
+            nether[0].addEntity(diamond);
+        });
+        rest(80);
+        then(() -> {
+            String where = "";
+            for (Object o : nether[0].entities) {
+                if (o instanceof net.minecraft.entity.ItemEntity && ((net.minecraft.entity.ItemEntity) o).item.id == 264) {
+                    where += (int) Math.floor(((net.minecraft.entity.ItemEntity) o).x) + " ";
+                }
+            }
+            told(where.equals("4 "), "a diamond dropped in the Nether's portal at -4 lies at " + where);
+            told(listed().equals("-1:-4 -1:4 0:-4 0:4"), "and all four seals are listed still: " + listed());
+        });
+    }
+
+    /** The portals the mod lists, by dimension and x. */
+    private static String listed() {
+        try {
+            java.lang.reflect.Field all = Kept.type(MOD).getDeclaredField("SpecialTileHM");
+            java.util.List<String> out = new java.util.ArrayList<>();
+            for (Object place : ((Map<?, ?>) all.get(null)).values()) {
+                Class<?> type = place.getClass();
+                if (type.getField("type").getByte(place) == 0) {
+                    out.add(type.getField("dimension").getByte(place) + ":" + type.getField("x").getInt(place));
+                }
+            }
+            java.util.Collections.sort(out);
+            return String.join(" ", out);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
     private static final int AWAY = 240;
 
     /** A guest far from the other and from the host's own player puts a fire out with a wand of water. */
     private void water() {
         then(() -> {
             empty();
-            b.player().setPosition(AWAY + 0.5, Y + 2, -1.5);
-        });
-        rest(60);
-        then(() -> {
             for (int x = -2; x <= 2; x++) {
                 for (int z = -3; z <= 3; z++) {
                     world.setBlock(AWAY + x, Y - 1, z, 1, 0);
@@ -108,7 +168,7 @@ final class ThaumPlay extends Script {
             stand(b, AWAY + 0.5, -1.5);
             give(b, b.player().inventory.selectedSlot, 2745, 0, 1);
         });
-        rest(20);
+        rest(100); // its client gets the land there
         then(() -> b.act("aim " + (AWAY + 0.5) + " " + (Y + 0.2) + " 1.5"));
         rest(3);
         then(() -> {
