@@ -110,6 +110,8 @@ public final class JarModAdapter implements Adapter {
         context.transforms().register("code-source", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 jarModClasses, JarModSource::transform);
         JarModSource.locate(source.toUri().toURL(), jarModClasses);
+        java.util.Set<String> own = new java.util.HashSet<>(classNames(added)); // the mods', not the game's they replace
+        context.events().on("hosting.classic-class", 0, e -> e.result(own.contains(((String) e.arg(0)).replace('.', '/'))));
         java.util.Set<String> modClasses = new java.util.TreeSet<>();
         for (Archive archive : context.archives()) {
             for (String entry : archive.origin() == Archive.Origin.MODS ? archive.entries() : new ArrayList<String>()) {

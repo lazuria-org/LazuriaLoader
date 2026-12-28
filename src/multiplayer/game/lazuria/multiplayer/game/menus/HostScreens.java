@@ -20,7 +20,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 
 /**
- * A 1.2.5 mod's screen a guest looks at, kept on the host too (rule {@code menus.host-screen}). A single-player mod's
+ * A 1.2.5 or classic mod's screen a guest looks at, kept on the host too (rule {@code menus.host-screen}). Such a mod's
  * screen is part of its machine: a button sets the block entity's setting, a text field its name, and the closing code
  * applies the settings or lets the machine go on. On a guest that code changed the guest's copy alone: a Logistics
  * supplier pipe, which waits while its screen is open, waited for good. The host builds the screen as the guest's
@@ -31,6 +31,8 @@ import net.minecraft.item.ItemStack;
 public final class HostScreens {
     /** Asked with a class name: true when a 1.2.5 mod's. */
     private static final String ERA_CLASS = "hosting.era-class";
+    /** Asked with a class name: true when a classic mod's, not one of the game's that it replaced. */
+    private static final String CLASSIC_CLASS = "hosting.classic-class";
     public static final int PRESSED = 0;
     public static final int RELEASED = 1;
     public static final int KEY = 2;
@@ -53,7 +55,9 @@ public final class HostScreens {
     }
 
     private static boolean ofMod(Screen screen) {
-        return Boolean.TRUE.equals(Hooks.fire(ERA_CLASS, screen.getClass().getName()).result());
+        String name = screen.getClass().getName();
+        return Boolean.TRUE.equals(Hooks.fire(ERA_CLASS, name).result())
+                || Boolean.TRUE.equals(Hooks.fire(CLASSIC_CLASS, name).result());
     }
 
     /** Host: a screen the guest's action opened; the one before it closes. */

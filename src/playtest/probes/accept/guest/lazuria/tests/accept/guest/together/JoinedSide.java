@@ -221,6 +221,15 @@ public final class JoinedSide {
             case "close":
                 game.closeScreen();
                 return "";
+            case "buttons":
+                return mc.screen == null ? "" : ((java.util.List<?>) mc.screen.buttons).stream()
+                        .filter(b -> b instanceof ButtonWidget).map(b -> String.valueOf(
+                        ((ButtonWidget) b).id)).collect(Collectors.joining(" "));
+            case "creature": // what a mod's creature keeps, on this client
+                return SettingsPlay.fields(((java.util.List<?>) mc.world.entities).stream().filter(e ->
+                        ((net.minecraft.entity.Entity) e).networkId == i(f[1])).findFirst().orElse(null));
+            case "fields": // what a mod's block entity keeps, on this client
+                return SettingsPlay.fields(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3])));
             case "button":
                 return String.valueOf(button(i(f[1])));
             case "interact":
