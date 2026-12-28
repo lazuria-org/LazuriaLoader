@@ -100,6 +100,9 @@ public final class BlockEntities {
         if (entity == null) {
             return;
         }
+        if (given || era125(chunk.getBlockAt(x, y, z))) {
+            succeeds(chunk.blockEntities.get(new net.minecraft.util.math.BlockPos(x, y, z)), entity);
+        }
         if (chunk.getClass() != net.minecraft.world.chunk.WorldChunk.class) {
             int id = chunk.getBlockAt(x, y, z);
             boolean[] table = net.minecraft.block.Block.HAS_BLOCK_ENTITY;
@@ -115,6 +118,18 @@ public final class BlockEntities {
             }
         }
         chunk.setBlockEntityAt(x, y, z, entity);
+    }
+
+    /**
+     * The one a block entity takes the place of ends, as Forge's chunk ends it, and its end leaves the new one there
+     * ({@link #cleaned}). Beta goes on ticking it: Thaumcraft's portable hole sets its block, which makes a hole of
+     * nothing, and puts its own hole there; the first one put air in the wall after 200 ticks.
+     */
+    static void succeeds(Object before, BlockEntity entity) {
+        if (before != null && before != entity) {
+            ((BlockEntity) before).markRemoved();
+        }
+        STANDING.add(entity);
     }
 
     /** Whether a 1.2.5 mod is giving the world a block entity itself ({@link #place}). */
@@ -157,11 +172,6 @@ public final class BlockEntities {
             }
         }
         net.minecraft.world.chunk.WorldChunk chunk = world.getChunkAt(x >> 4, z >> 4);
-        Object before = chunk.blockEntities.get(new net.minecraft.util.math.BlockPos(x & 15, y, z & 15));
-        if (before != null && before != entity) {
-            ((BlockEntity) before).markRemoved();
-        }
-        STANDING.add(entity);
         setAt(chunk, x & 15, y, z & 15, entity);
     }
 

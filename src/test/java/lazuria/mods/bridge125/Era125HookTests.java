@@ -145,6 +145,35 @@ public final class Era125HookTests {
         check(Array.getLength(beta.staticField("C_81592558", "f_44428008")) == 256, "Beta's block table");
     }
 
+    /** A block entity set where another stands ends that one, as Forge's chunk does, and one set again goes on. */
+    public static void testTheReplacedBlockEntityEnds() throws Exception {
+        ClassLoader game = Bridge125Tests.client(java.util.Collections.emptyMap());
+        java.lang.reflect.Method succeeds = null;
+        for (java.lang.reflect.Method each : game.loadClass("lazuria.mods.bridge125.api.era.BlockEntities")
+                .getDeclaredMethods()) {
+            succeeds = each.getName().equals("succeeds") ? each : succeeds;
+        }
+        succeeds.setAccessible(true);
+        Class<?> entity = succeeds.getParameterTypes()[1];
+        Object first = entity.getConstructor().newInstance();
+        Object second = entity.getConstructor().newInstance();
+        succeeds.invoke(null, null, first);
+        succeeds.invoke(null, first, first);
+        check(!removed(first), "one set again where it stands goes on");
+        succeeds.invoke(null, first, second);
+        check(removed(first) && !removed(second), "the one it takes the place of ends");
+    }
+
+    /** What the only question without an argument answers that a block entity has: whether it is gone. */
+    private static boolean removed(Object entity) throws Exception {
+        for (java.lang.reflect.Method each : entity.getClass().getMethods()) {
+            if (each.getReturnType() == boolean.class && each.getParameterCount() == 0 && each.getDeclaringClass() == entity.getClass()) {
+                return (Boolean) each.invoke(entity);
+            }
+        }
+        throw new IllegalStateException("a block entity that is never gone");
+    }
+
     public static void testAdaptsOrRefusesOverridesOf125OnlyMethods() throws Exception {
         SortedMap<String, byte[]> classes = new TreeMap<>();
         ClassWriter menu = writer("ModMenu", "gb");
