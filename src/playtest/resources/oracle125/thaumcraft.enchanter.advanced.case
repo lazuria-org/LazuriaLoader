@@ -1,0 +1,30 @@
+about Thaumcraft's advanced enchanter: a player picks two enchantments for a diamond sword by their pictures, takes one back, picks it again and starts it, and the vis of three crucibles about it makes it
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 1800
+sample 40
+box -1 0 -1 5 1 3
+@0 set 0 0 0 242 0
+@0 set 1 0 0 243 0
+@0 set 2 0 0 244 7
+@0 set 3 0 0 243 0
+@0 set 4 0 0 242 0
+@0 set 2 0 1 243 0
+@0 set 2 0 2 242 0
+@2 tp 2.5 0 -2.5 0 30
+@4 put 2 0 0 0 276
+@20 use 2 0 0 1 -
+@30 mouse -72 -83 0
+@34 mouse -56 -83 0
+@38 mouse -16 -14 0
+@42 mouse -72 -83 0
+@50 mouse -35 5 0
+@54 close
+@60 drop 0.5 1.2 0.5 260*16
+@60 drop 4.5 1.2 0.5 260*16
+@60 drop 2.5 1.2 2.5 260*16
+@240 drop 0.5 1.2 0.5 263*16
+@240 drop 4.5 1.2 0.5 263*16
+@240 drop 2.5 1.2 2.5 263*16
+@1500 use 2 0 0 1 -
+@1504 close
