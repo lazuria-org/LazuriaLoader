@@ -16,6 +16,7 @@ import lazuria.multiplayer.modcode.RandomTickEdge;
 import lazuria.multiplayer.modcode.UnchangedSave;
 import lazuria.multiplayer.rules.ChunkPacing;
 import lazuria.multiplayer.rules.ClickRange;
+import lazuria.multiplayer.rules.SlotsInFlight;
 import lazuria.multiplayer.rules.DeathFaults;
 import lazuria.multiplayer.rules.KeptBlockEntity;
 import lazuria.multiplayer.rules.ScreenActs;
@@ -1081,6 +1082,28 @@ public final class HostTests {
         check(!ClickRange.outside(56, 2, 39), "another button reads no slot");
         check(ClickRange.error(56, 39).equals("java.lang.IndexOutOfBoundsException: Index 56 out of bounds for length 39"),
                 ClickRange.error(56, 39));
+    }
+
+    /**
+     * A stack moved with shift into a slot emptied that very tick was on the host and not on the guest's screen (rule
+     * menus.crossed-move): the message that it was empty came after the move.
+     */
+    public static void testAMoveThatCrossesASlotsMessageIsFoundOut() {
+        SlotsInFlight slots = new SlotsInFlight();
+        slots.begin();
+        slots.moved(36);
+        check(!slots.crossed(0, 100), "nothing was told of");
+        slots.told(0, 36, 100);
+        check(slots.crossed(0, 100), "the slot was told of in the move's tick");
+        slots.begin();
+        slots.moved(20);
+        check(slots.crossed(0, 100), "another slot too: the guest may have used it and the host not");
+        check(!slots.crossed(0, 101), "a tick later only a slot the move changed counts");
+        slots.moved(36);
+        check(slots.crossed(0, 110), "its message may still be on its way");
+        check(!slots.crossed(0, 111), "after half a second it is there");
+        slots.told(0, 36, 200);
+        check(!slots.crossed(5, 200), "another menu's messages are not this one's");
     }
 
     /**

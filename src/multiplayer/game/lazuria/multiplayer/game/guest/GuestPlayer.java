@@ -44,6 +44,8 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     public boolean quantityOnly;
     /** What the guest's client was last sent per slot, compared as the protocol carries stacks. */
     public final WireStacks sent = new WireStacks();
+    /** What it was told of a moment ago, which a click of its own may cross. */
+    public final lazuria.multiplayer.rules.SlotsInFlight inFlight = new lazuria.multiplayer.rules.SlotsInFlight();
     private int windowId;
 
     /** The equipment stacks last sent to watchers, compared by identity as the official server does. */
@@ -334,10 +336,14 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void onSlotChanged(InventoryMenu changed, int slot, ItemStack stack) {
-        if (!sent.changed(changed, slot, stack) || changed.getSlot(slot) instanceof CraftingResultSlot || quantityOnly
+        if (!sent.changed(changed, slot, stack) || changed.getSlot(slot) instanceof CraftingResultSlot
                 || GuestMenus.beyond(guest, changed, slot)) {
             return;
+        } else if (quantityOnly) {
+            inFlight.moved(slot);
+            return;
         }
+        inFlight.told(changed.networkId, slot, guest.host.ticks);
         StackData.send(guest, GuestMenus.slotPacket(changed.networkId, slot, stack));
     }
 

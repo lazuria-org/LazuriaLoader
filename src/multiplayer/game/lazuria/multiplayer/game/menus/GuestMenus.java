@@ -56,7 +56,17 @@ public final class GuestMenus {
                 && menu.getSlot(packet.slot) instanceof CraftingResultSlot;
         ItemStack[] result = new ItemStack[1];
         g.host.as(p, () -> result[0] = menu.onClickSlot(packet.slot, packet.clickData, packet.quickMove, p));
-        if (WireStacks.same(packet.item, result[0])) {
+        if (WireStacks.same(packet.item, result[0]) && packet.quickMove && lazuria.multiplayer.game.wire.Payloads.on()) {
+            p.inFlight.begin();
+            p.quantityOnly = true;
+            MenuUpdates.tell(p, menu);
+            p.quantityOnly = false;
+            if (p.inFlight.crossed(menu.networkId, g.host.ticks)) {
+                refuse(g, packet, window); // the move stands; the guest gets the whole menu (rule menus.crossed-move)
+            } else {
+                g.send(new InventoryMenuConfirmPacket(window, packet.interactionId, true));
+            }
+        } else if (WireStacks.same(packet.item, result[0])) {
             g.send(new InventoryMenuConfirmPacket(window, packet.interactionId, true));
             // the client predicted the click: neither its slots nor its cursor are echoed (rule menus.use-echo)
             p.quantityOnly = true;
