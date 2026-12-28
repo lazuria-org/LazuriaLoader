@@ -5,6 +5,7 @@ sample 10
 level 67
 player
 tolerate ^E Item # a seed off the grass where the floor is laid: some plays of the original have one, some none
+tolerate ^[IM] .*=item.seeds: # the same seed, picked up
 box -2 0 -2 2 2 2
 @0 difficulty 1
 @2 tp 0.5 0 -1.5 0 30
