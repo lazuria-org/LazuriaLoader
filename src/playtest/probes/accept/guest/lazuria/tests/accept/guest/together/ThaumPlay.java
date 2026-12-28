@@ -43,8 +43,48 @@ final class ThaumPlay extends Script {
         mask();
         discovery();
         auras();
+        portals();
         extracts();
         charm();
+    }
+
+    /** One guest walks through two portals and back while the other watches: both see it arrive, and it stays there. */
+    private void portals() {
+        then(() -> {
+            empty();
+            floor();
+            stand(a, -3.5, -2.5);
+            stand(b, 0.5, -5.5);
+            for (int x : new int[] {-4, 4}) {
+                world.setBlock(x, Y, 1, 1, 0);
+            }
+        });
+        for (int x : new int[] {-4, 4}) {
+            then(() -> stand(a, x + 0.5, -2.5));
+            rest(4);
+            for (String item : new String[] {"2658", "2659:0", "2659:1", "2659:2"}) {
+                then(() -> {
+                    a.act("hold " + item);
+                    a.player().inventory.items[a.player().inventory.selectedSlot] = new ItemStack(
+                            Integer.parseInt(item.split(":")[0]), 1, item.contains(":") ? Integer.parseInt(item.split(":")[1]) : 0);
+                });
+                rest(2);
+                then(() -> a.act("use " + x + " " + Y + (item.equals("2658") ? " 1 2" : " 0 1")));
+                rest(2);
+            }
+        }
+        rest(20);
+        for (int from : new int[] {-4, 4}) {
+            then(() -> stand(a, from + 0.5, 0.5));
+            rest(60);
+            then(() -> {
+                int at = (int) Math.floor(a.player().x);
+                String seen = b.act("entities");
+                told(at == -from && seen.contains("player:" + a.name + "@" + -from + ","), "a guest that walks into the portal at "
+                        + from + " stands at " + at + " after three seconds, and the other sees it: " + seen);
+            });
+        }
+        then(() -> told(a.act("screen").isEmpty() && !a.gone() && !b.gone(), "both guests are still in the world"));
     }
 
     private static final String INFUSER = "thaumcraft.api.RecipesInfuser";
