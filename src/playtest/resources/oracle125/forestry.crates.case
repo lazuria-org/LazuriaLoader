@@ -1,0 +1,69 @@
+about each of Forestry's crates opened in hand: nine of what it holds come out: the player's inventory and what falls
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 486
+sample 4
+pad 6
+player
+box -4 0 -5 4 2 3
+tolerate ^E Item#[0-9]+ (Pos|Motion|Rotation) # which way the stack is thrown the player's own unseeded random picks
+@2 tp 0.5 0 -2.5 0 20
+@3 give 20 35*5
+@8 useitem 13756
+@16 useitem 13757
+@24 useitem 13758
+@32 useitem 13759
+@40 useitem 13760
+@48 useitem 13761
+@56 useitem 13762
+@64 useitem 13763
+@72 useitem 13764
+@80 useitem 13765
+@88 useitem 13766
+@96 useitem 13767
+@104 useitem 13768
+@112 useitem 13769
+@120 useitem 13770
+@128 useitem 13771
+@136 useitem 13772
+@144 useitem 13773
+@152 useitem 13774
+@160 useitem 13775
+@168 useitem 13776
+@176 useitem 13777
+@184 useitem 13778
+@192 useitem 13779
+@200 useitem 13780
+@208 useitem 13781
+@216 useitem 13782
+@224 useitem 13783
+@232 useitem 13784
+@240 useitem 13785
+@248 useitem 13786
+@256 useitem 13787
+@264 useitem 13788
+@272 useitem 13789
+@280 useitem 13790
+@288 useitem 13791
+@296 useitem 13792
+@304 useitem 13793
+@312 useitem 13794
+@320 useitem 13795
+@328 useitem 13796
+@336 useitem 13797
+@344 useitem 13798
+@352 useitem 13799
+@360 useitem 13800
+@368 useitem 13801
+@376 useitem 13802
+@384 useitem 13803
+@392 useitem 13804
+@400 useitem 13805
+@408 useitem 13806
+@416 useitem 13807
+@424 useitem 13808
+@432 useitem 13809
+@440 useitem 13810
+@448 useitem 13811
+@456 useitem 13812

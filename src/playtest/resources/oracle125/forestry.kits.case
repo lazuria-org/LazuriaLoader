@@ -1,0 +1,18 @@
+about Forestry's cartons opened in hand and the bronze tools they hold: the pickaxe breaks stone and the shovel dirt, until they break: the player's inventory and the blocks
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 200
+sample 5
+pad 6
+player
+box -1 0 -1 2 1 1
+tolerate ^E Item#[0-9]+ # where a block's drop falls the world's random says
+@0 set 0 0 0 1 0
+@0 set 1 0 0 3 0
+@2 tp 0.5 0 -2.5 0 20
+@3 give 20 35*5
+@4 useitem 13260
+@10 useitem 13263
+@20 mine 0 0 0 2 13261
+@80 mine 1 0 0 2 13264

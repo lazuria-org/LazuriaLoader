@@ -1,0 +1,17 @@
+about Forestry's water in its own containers, the can, the wax capsule and the refractory capsule, each put in a fermenter: the tank takes the water, and the can comes to nothing or empty as each does: the machines
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 100
+sample 5
+pad 8
+box -1 0 -1 7 1 1
+@0 set 0 0 0 205 0
+@0 set 2 0 0 205 0
+@0 set 4 0 0 205 0
+@0 set 6 0 0 205 0
+@2 tp 3.5 0 -2.5 0 30
+@8 put 0 0 0 4 5276*2
+@10 put 2 0 0 4 13294*2
+@12 put 4 0 0 4 13331*2
+@14 put 6 0 0 4 326*2

@@ -1,0 +1,24 @@
+about Forestry's wild hives, each broken with the scoop: what they drop lies about, by the world's random: the hives and the bees
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 400
+sample 20
+pad 8
+box -1 0 -1 11 1 1
+tolerate ^E Item#[0-9]+ # which bees and combs a hive drops, and where they fall, the world's random says
+@0 set 0 0 0 199 1
+@0 set 2 0 0 199 2
+@0 set 4 0 0 199 3
+@0 set 6 0 0 199 4
+@0 set 8 0 0 199 6
+@4 tp 0.5 0 -2 0 20
+@8 mine 0 0 0 2 13284
+@64 tp 2.5 0 -2 0 20
+@68 mine 2 0 0 2 13284
+@124 tp 4.5 0 -2 0 20
+@128 mine 4 0 0 2 13284
+@184 tp 6.5 0 -2 0 20
+@188 mine 6 0 0 2 13284
+@244 tp 8.5 0 -2 0 20
+@248 mine 8 0 0 2 13284

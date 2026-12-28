@@ -1,0 +1,30 @@
+about Forestry's propolis pipe behind a BuildCraft wooden pipe: the player sets on its screen what each side lets through, and the princesses and drones pulled from a chest part ways into two others: the pipes, the chests and the screen
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 1200
+sample 25
+pad 6
+player
+box -1 0 -1 5 1 2
+tolerate ^B (0|4),0,0$ # 1.2.5's chest keeps its facing in its metadata, Beta's keeps none
+tolerate ^B 2,0,2$ # as above
+@0 set 0 0 0 54 0
+@0 set 4 0 0 54 0
+@0 set 2 0 2 54 0
+@2 tp 2.5 0 -2.5 0 30
+@3 give 20 35*5
+@4 use 1 -1 0 1 4306
+@5 use 2 -1 0 1 14256
+@6 use 3 -1 0 1 4310
+@7 use 2 -1 1 1 4310
+@20 use 2 0 0 1 -
+@24 mouse -71 4 0
+@26 mouse -71 -32 0
+@28 mouse -71 -32 0
+@60 close
+@64 put 0 0 0 0 13281:5120
+@64 put 0 0 0 1 13280:5137*8
+@64 put 0 0 0 2 13281:5121
+@70 use 1 -1 -1 1 161:0
+@74 set 0 0 -1 76 5
