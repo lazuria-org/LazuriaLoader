@@ -206,7 +206,6 @@ public final class Oracle125 {
         client.writeFile("options.txt", "music:0.0\nsound:0.0\ndifficulty:0\n");
         Path trace = dir.resolve("trace.txt");
         Path origin = traces.resolve("origin");
-        Path redpower = traces.resolve("config/redpower/redpower.cfg"); // beside a pack it numbers its own (OwnNumbers)
         List<String> properties = new ArrayList<>(List.of("-Dscenario.origin=" + (Files.exists(origin) ? Files.readString(origin)
                 : ""), "-Daccept.world=oracle", "-Daccept.seed=125", "-Daccept.ticks=1000000",
                 "-Daccept.player=Solo", "-Dscenario.speed=" + SPEED, "-Daccept.scenario=" + caseFile,
@@ -215,8 +214,8 @@ public final class Oracle125 {
                 "-Daccept.driver.intermediary=" + fixtures.guestDriverIntermediary,
                 "-Dlazuria.bridge125.client-jar=" + oracle.home.resolve(oracle.pins.getProperty("minecraft.file")),
                 "-Dlazuria.ids.extend=on", "-Dlazuria.bridge125.beta-only=off")); // the mods as they were made
-        if (!pack.tag.isEmpty() && Files.exists(redpower)) {
-            properties.add("-Daccept.redpower=" + redpower);
+        if (!pack.tag.isEmpty()) { // beside a pack some mods number their own (OwnNumbers)
+            properties.add("-Daccept.original=" + traces.resolve("config"));
         }
         awaitMemory();
         try {

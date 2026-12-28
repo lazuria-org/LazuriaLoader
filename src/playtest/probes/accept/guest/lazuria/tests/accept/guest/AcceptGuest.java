@@ -167,7 +167,7 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
                 }
                 java.nio.file.Path game = java.nio.file.Paths.get(System.getProperty("accept.trace"))
                         .resolveSibling(".minecraft");
-                OwnNumbers.tell(System.getProperty("accept.redpower"), game);
+                OwnNumbers.tell(System.getProperty("accept.original"), game);
                 scenario = new lazuria.tests.accept.guest.scenario.Scenario(named, PackPlay.translate(
                         System.getProperty("accept.scenario"), System.getProperty("accept.trace"), game),
                         System.getProperty("accept.trace"));

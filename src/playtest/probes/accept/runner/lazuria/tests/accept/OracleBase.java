@@ -149,6 +149,7 @@ final class OracleBase {
      * ({@code buildcraft = "classic"}): the original's ids would clash with the pack's (BuildCraft's oil at 162,
      * JBDynamo's block). A file is a mod's when its name, or a folder's name (under {@code config/}, or the top one
      * otherwise), starts with the mod's id (letters and digits alone, any case).
+     * With {@code $ORACLE125_FREE_IDS=on} nothing is laid: the mods number themselves in the pack, as a player's do.
      */
     void layConfig(Path from, Path game) throws IOException {
         List<String> others = new ArrayList<>();
@@ -162,7 +163,7 @@ final class OracleBase {
                 (era ? copies : others).add(plain(t.substring(0, t.indexOf('='))));
             }
         }
-        if (!Files.isDirectory(from)) {
+        if (!Files.isDirectory(from) || "on".equals(System.getenv("ORACLE125_FREE_IDS"))) {
             return;
         }
         try (Stream<Path> walk = Files.walk(from)) {

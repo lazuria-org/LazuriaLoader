@@ -110,7 +110,8 @@ public final class PackPlay {
                 Matcher m = NUMBER.matcher(f[i]);
                 if (m.find()) {
                     int asked = Integer.parseInt(m.group());
-                    f[i] = (asked > 0 && held.get(asked) ? asked : number(now, asked)) + f[i].substring(m.end());
+                    f[i] = (OwnNumbers.now(asked) != null ? OwnNumbers.now(asked) : asked > 0 && held.get(asked)
+                            ? asked : number(now, asked)) + f[i].substring(m.end());
                 }
             }
         }
