@@ -1,0 +1,79 @@
+about what EE2's amulets, lens and stone throw on the release key: lava, water, a blast and a philosopher's essence at a wall of stone
+mods EE2ClientV1.4.6.7.jar
+ticks 520
+sample 1
+pad 14
+box -4 -1 -2 4 4 9
+player
+tolerate ^E Item# # a blast throws its drops by chance
+@0 set -3 0 6 4 0
+@0 set -3 0 7 4 0
+@0 set -2 0 6 4 0
+@0 set -2 0 7 4 0
+@0 set -1 0 6 4 0
+@0 set -1 0 7 4 0
+@0 set 0 0 6 4 0
+@0 set 0 0 7 4 0
+@0 set 1 0 6 4 0
+@0 set 1 0 7 4 0
+@0 set 2 0 6 4 0
+@0 set 2 0 7 4 0
+@0 set 3 0 6 4 0
+@0 set 3 0 7 4 0
+@0 set -3 1 6 4 0
+@0 set -3 1 7 4 0
+@0 set -2 1 6 4 0
+@0 set -2 1 7 4 0
+@0 set -1 1 6 4 0
+@0 set -1 1 7 4 0
+@0 set 0 1 6 4 0
+@0 set 0 1 7 4 0
+@0 set 1 1 6 4 0
+@0 set 1 1 7 4 0
+@0 set 2 1 6 4 0
+@0 set 2 1 7 4 0
+@0 set 3 1 6 4 0
+@0 set 3 1 7 4 0
+@0 set -3 2 6 4 0
+@0 set -3 2 7 4 0
+@0 set -2 2 6 4 0
+@0 set -2 2 7 4 0
+@0 set -1 2 6 4 0
+@0 set -1 2 7 4 0
+@0 set 0 2 6 4 0
+@0 set 0 2 7 4 0
+@0 set 1 2 6 4 0
+@0 set 1 2 7 4 0
+@0 set 2 2 6 4 0
+@0 set 2 2 7 4 0
+@0 set 3 2 6 4 0
+@0 set 3 2 7 4 0
+@0 set -3 3 6 4 0
+@0 set -3 3 7 4 0
+@0 set -2 3 6 4 0
+@0 set -2 3 7 4 0
+@0 set -1 3 6 4 0
+@0 set -1 3 7 4 0
+@0 set 0 3 6 4 0
+@0 set 0 3 7 4 0
+@0 set 1 3 6 4 0
+@0 set 1 3 7 4 0
+@0 set 2 3 6 4 0
+@0 set 2 3 7 4 0
+@0 set 3 3 6 4 0
+@0 set 3 3 7 4 0
+@2 tp 0.5 0 -3.5 0 5
+@10 give 5 348*64
+@12 give 6 348*64
+@14 hold 27531
+@20 press 19
+@24 release 19
+@120 hold 27530
+@126 press 19
+@130 release 19
+@240 hold 27526
+@246 press 19
+@250 release 19
+@340 hold 27535
+@346 press 19
+@350 release 19

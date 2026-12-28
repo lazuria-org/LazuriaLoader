@@ -1,0 +1,17 @@
+about EE2's ignition ring switched on: it burns its fuel, sets the floor around alight and keeps its bearer from harm; where the fires stand is chance
+mods EE2ClientV1.4.6.7.jar
+ticks 300
+sample 10
+player
+pad 12
+box -6 -1 -6 6 1 6
+tolerate ^B -?[0-9]+,[01], # on the bare floor only fires stand, lit where chance puts them
+tolerate ^P - Fire # the timer rests at another value in each game
+@0 difficulty 1
+@2 tp 0.5 0 0.5 0 30
+@10 give 5 263*64
+@12 hold 27533
+@20 press 34
+@24 release 34
+@200 press 34
+@204 release 34

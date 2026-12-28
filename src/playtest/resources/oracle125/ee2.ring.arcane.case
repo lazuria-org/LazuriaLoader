@@ -1,0 +1,19 @@
+about EE2's arcane ring in the hotbar lets its bearer fly as the Swiftwolf ring does, and takes a high drop
+mods EE2ClientV1.4.6.7.jar
+ticks 300
+sample 5
+player
+pad 28
+box -3 -1 -3 3 4 3
+@0 difficulty 1
+@2 tp 4.5 0 -18.5 0 0
+@22 give 0 27584
+@60 press 57
+@62 release 57
+@64 press 57
+@84 release 57
+@90 press 17
+@110 release 17
+@130 press 42
+@170 release 42
+@200 tp 4.5 12 -18.5 0 0
