@@ -35,6 +35,11 @@ public final class Overrides {
      * public (RedPower's view of the world a moving frame carries): the game calls such a method as any other.
      */
     public Method of(Object receiver) {
+        Method known = found.get(receiver.getClass()); // each step of the world's light asks: no lock for what is known
+        return known == null ? search(receiver) : known == NONE ? null : known;
+    }
+
+    private Method search(Object receiver) {
         Method method = found.computeIfAbsent(receiver.getClass(), type -> {
             try {
                 Method m = type.getMethod(name, parameters);
