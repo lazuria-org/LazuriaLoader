@@ -92,10 +92,14 @@ class Clicks {
 
     /** What is left on the cursor goes to a free slot of the inventory. */
     void putBack(int from) {
-        ItemStack cursor = h.player(BUILDER).inventory.getCursorItem();
-        for (int i = from; cursor != null && i < h.player(BUILDER).menu.slots.size(); i++) {
-            if (slot(i).getItem() == null) {
-                h.act(BUILDER, "click " + i + " 0 false");
+        putBack(BUILDER, from);
+    }
+
+    private void putBack(int guest, int from) {
+        ItemStack cursor = h.player(guest).inventory.getCursorItem();
+        for (int i = from; cursor != null && i < h.player(guest).menu.slots.size(); i++) {
+            if (((InventorySlot) h.player(guest).menu.slots.get(i)).getItem() == null) {
+                h.act(guest, "click " + i + " 0 false");
                 return;
             }
         }
@@ -285,7 +289,10 @@ class Clicks {
         h.rest(1);
     }
 
-    /** That guest takes all of a thing out of a store by a shift click; how many it then has more. */
+    /**
+     * That guest takes all of a thing out of a store by a shift click, or, from a menu that knows none, as the Aether's,
+     * by a click there and one in a free place; how many it then has more.
+     */
     int takes(int guest, int[] at, String thing) {
         int before = has(guest, thing);
         open(guest, at);
@@ -293,6 +300,10 @@ class Clicks {
             ItemStack stack = ((InventorySlot) h.player(guest).menu.slots.get(i)).getItem();
             if (stack != null && key(stack).equals(thing)) {
                 h.act(guest, "click " + i + " 0 true");
+                if (((InventorySlot) h.player(guest).menu.slots.get(i)).getItem() == stack) {
+                    h.act(guest, "click " + i + " 0 false");
+                    putBack(guest, own(guest));
+                }
             }
         }
         String other = h.seesOther(guest);
