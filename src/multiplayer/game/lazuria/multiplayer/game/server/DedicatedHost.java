@@ -42,7 +42,7 @@ public final class DedicatedHost extends Minecraft {
 
     private DedicatedHost(Canvas canvas, String worldName, long seed) {
         super(null, canvas, null, 854, 480, false);
-        soundEngine = new SilentSound();
+        soundEngine = new SilentSound(this);
         this.worldName = worldName;
         this.seed = seed;
         startFabric(this);

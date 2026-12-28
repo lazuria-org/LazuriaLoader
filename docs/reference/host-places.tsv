@@ -378,6 +378,8 @@ dedicated.no-own-player	method	withdraw
 dedicated.no-sound	file	src/multiplayer/game/lazuria/multiplayer/game/server/SilentSound.java
 dedicated.no-sound	pattern	class SilentSound extends SoundEngine
 dedicated.no-sound	caller	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
+dedicated.rest	file	src/multiplayer/game/lazuria/multiplayer/game/server/SilentSound.java
+dedicated.rest	method	restUntilTick
 dedicated.solid-leaves	file	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
 dedicated.solid-leaves	method	solidLeaves
 dedicated.stop	file	src/multiplayer/game/lazuria/multiplayer/game/server/Host.java
