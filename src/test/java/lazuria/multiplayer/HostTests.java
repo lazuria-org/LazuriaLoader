@@ -28,6 +28,7 @@ import lazuria.multiplayer.rules.MovedFields;
 import lazuria.multiplayer.rules.NameCheck;
 import lazuria.multiplayer.rules.OwnDeath;
 import lazuria.multiplayer.rules.OwnLoads;
+import lazuria.multiplayer.rules.RemadePart;
 import lazuria.multiplayer.rules.Placement;
 import lazuria.multiplayer.rules.PlayerHealth;
 import lazuria.multiplayer.rules.QuitLine;
@@ -1178,5 +1179,31 @@ public final class HostTests {
         if (!condition) {
             throw new AssertionError(message);
         }
+    }
+
+    /** A mod's part of a block entity, with a part of its own, each knowing the world. */
+    private static final class Pipe {
+        StringBuilder world;
+        String name;
+        Pipe transport;
+        static Object shared;
+    }
+
+    /** BuildCraft makes its pipe anew as it reads the host's data and gives it no world: the one before it had one. */
+    public static void testAPartMadeAnewKeepsItsWorld() {
+        Pipe old = new Pipe();
+        old.world = new StringBuilder("world");
+        old.name = "old";
+        old.transport = new Pipe();
+        old.transport.world = old.world;
+        Pipe now = new Pipe();
+        now.transport = new Pipe();
+        RemadePart.keep(old, now, StringBuilder.class, 3);
+        check(now.world == old.world && now.transport.world == old.world, "the pipe and its transport know the world");
+        check(now.name == null, "nothing else of the old part is kept");
+        Pipe other = new Pipe();
+        other.world = new StringBuilder("its own");
+        RemadePart.keep(old, other, StringBuilder.class, 3);
+        check(other.world.toString().equals("its own"), "a part that has a world keeps it");
     }
 }
