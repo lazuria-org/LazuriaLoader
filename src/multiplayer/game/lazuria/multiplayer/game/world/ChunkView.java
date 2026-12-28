@@ -135,6 +135,11 @@ public final class ChunkView implements ChunkPacing.Link {
         return guest.queues.delayed();
     }
 
+    /** For the log of a test: how many chunks wait for their data, and how many packets for the writer. */
+    public String state() {
+        return pacing.waitingForData() + " chunks wait, " + waiting() + " in the queue";
+    }
+
     /** The chunk's full data and its block entities, in the queue chunk data shares. */
     private void send(int chunkX, int chunkZ) {
         WorldChunk chunk = guest.player.world.getChunkAt(chunkX, chunkZ);

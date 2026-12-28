@@ -78,6 +78,11 @@ public final class ChunkPacing {
         return announced.contains(key) && !awaitingData.contains(key);
     }
 
+    /** How many announced chunks still wait for their data. */
+    public int waitingForData() {
+        return awaitingData.size();
+    }
+
     /** Whether the guest has a square (from its login or respawn until it leaves). */
     public boolean joined() {
         return joined;

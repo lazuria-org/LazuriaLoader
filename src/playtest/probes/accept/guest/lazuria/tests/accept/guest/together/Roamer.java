@@ -98,6 +98,10 @@ final class Roamer {
                 play.back(this);
                 stand();
             }
+        } else if (idle > 0 && mate.player().health <= 0) { // it died on its way: the ground comes to the living alone
+            guarded("respawn", () -> mate.act("respawn"));
+            stand();
+            idle = 20;
         } else if (idle > 0 && --idle == 0) {
             guarded("close", () -> {
                 mate.act("close");
