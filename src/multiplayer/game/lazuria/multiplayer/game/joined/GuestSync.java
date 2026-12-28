@@ -317,6 +317,7 @@ public final class GuestSync {
         ScreenLines.tick(mc);
         FirstFrames.ready(mc);
         OldSelves.leave(mc);
+        LostEntities.tick(world);
         InventoryMenu open = mc.player.menu;
         if (open != declared) {
             declared = open;
