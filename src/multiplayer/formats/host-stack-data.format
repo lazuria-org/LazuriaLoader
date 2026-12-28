@@ -1,5 +1,6 @@
 # The save data of a menu's stacks that carry more than an item, a count and a damage, behind the slot or window
-# packet that carries those three. Window 0 is the player's own menu; window -1, slot -1 is the cursor.
+# packet that carries those three. Window 0 is the player's own menu; window -1, slot -1 is the cursor;
+# window -2 is the ground, its slot the number of the item's entity.
 format host-stack-data
 status stable
 versions 1

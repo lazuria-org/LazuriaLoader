@@ -10,6 +10,7 @@ import lazuria.hooks.b173.Access;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestBody;
 import lazuria.multiplayer.game.guest.GuestPlayer;
+import lazuria.multiplayer.game.menus.StackData;
 import lazuria.multiplayer.game.modcode.GuestReplay;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.server.TickThread;
@@ -188,6 +189,9 @@ public final class EntityViews {
             return;
         }
         g.send(spawn);
+        if (t.entity instanceof net.minecraft.entity.ItemEntity) {
+            StackData.ground(g, (net.minecraft.entity.ItemEntity) t.entity); // rule menus.stack-data
+        }
         Packet velocity = t.spawnVelocity();
         if (velocity != null) {
             g.send(velocity);

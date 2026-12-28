@@ -53,6 +53,14 @@ public final class StackData {
         }
     }
 
+    /** The window of an item on the ground: its slot is the entity's number. */
+    private static final int GROUND = -2;
+
+    /** Sends what an item on the ground carries, behind the packet that shows it to the guest. */
+    public static void ground(Guest g, net.minecraft.entity.ItemEntity item) {
+        behind(g, GROUND, item.networkId, item.item);
+    }
+
     /**
      * The save data of a stack that saves more than the game's three numbers, else null. StationAPI's own data is
      * left to StationAPI, whose packets carry it.
@@ -83,7 +91,10 @@ public final class StackData {
                 ? player.menu : null;
         for (Map.Entry<Integer, byte[]> slot : slots.entrySet()) {
             int at = slot.getKey();
-            ItemStack stack = window == -1 ? player.inventory.getCursorItem()
+            net.minecraft.entity.Entity entity = window == GROUND ? ((net.minecraft.client.world.MultiplayerWorld)
+                    player.world).getEntity(at) : null;
+            ItemStack stack = entity instanceof net.minecraft.entity.ItemEntity
+                    ? ((net.minecraft.entity.ItemEntity) entity).item : window == -1 ? player.inventory.getCursorItem()
                     : menu == null || at < 0 || at >= menu.slots.size() ? null : ((InventorySlot) menu.slots.get(at)).getItem();
             NbtCompound data = NbtIo.read(new DataInputStream(new ByteArrayInputStream(slot.getValue())));
             if (stack != null && stack.id == data.getShort("id")) {
