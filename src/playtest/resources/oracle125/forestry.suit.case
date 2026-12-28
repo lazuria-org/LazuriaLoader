@@ -1,0 +1,30 @@
+about Forestry's apiarist's suit put on, piece by piece, and the hand tools in the hand: what the player wears and carries
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 120
+sample 5
+pad 6
+player
+box -1 0 -1 1 1 1
+@2 tp 0.5 -1.6 -2.5 0 20
+@3 give 20 35*5
+@4 useitem 13356
+@8 useitem 13357
+@12 useitem 13358
+@16 useitem 13359
+@30 give 10 13356
+@30 give 11 13357
+@30 give 12 13358
+@30 give 13 13359
+@40 press 18
+@41 release 18
+@50 click 10 0
+@52 click 5 0
+@54 click 11 0
+@56 click 6 0
+@58 click 12 0
+@60 click 7 0
+@62 click 13 0
+@64 click 8 0
+@90 close

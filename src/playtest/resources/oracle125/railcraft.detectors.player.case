@@ -1,0 +1,17 @@
+about Railcraft's player detector: the player gets into a cart beside it and out again, and the dust behind it goes on and off: the detector, the dust and the cart
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 120
+sample 5
+pad 10
+player
+box -1 0 -1 1 1 2
+@0 set 0 0 0 66 1
+@0 set 0 0 2 55 0
+@1 set 0 0 1 4095 5
+@2 tp 0.5 -1.6 -2 0 30
+@3 give 20 35*5
+@6 use 0 0 0 1 328
+@20 interact 0.5 0.3 0.5 -
+@70 interact 0.5 0.3 0.5

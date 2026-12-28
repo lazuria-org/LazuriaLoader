@@ -1,0 +1,41 @@
+about Forestry's other backpacks: the apiarist's, the adventurer's, and the woven forester's, hunter's, builder's and adventurer's: what falls at the player's feet goes into the one that takes it, and each is opened: the inventory and what each holds
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 330
+sample 10
+pad 6
+player
+box -2 0 -2 2 2 2
+@2 tp 0.5 -1.6 0.5 0 30
+@3 give 20 35*5
+@3 give 0 13304
+@3 give 1 13352
+@3 give 2 13346
+@3 give 3 13347
+@3 give 4 13363
+@3 give 5 13353
+@21 drop 0.5 0.3 0.5 6*8
+@25 drop 0.5 0.3 0.5 288*8
+@29 drop 0.5 0.3 0.5 50*16
+@33 drop 0.5 0.3 0.5 13280:5120*2
+@37 drop 0.5 0.3 0.5 13285*6
+@41 drop 0.5 0.3 0.5 352*9
+@80 select 0
+@82 useitem =
+@108 close
+@120 select 1
+@122 useitem =
+@148 close
+@160 select 2
+@162 useitem =
+@188 close
+@200 select 3
+@202 useitem =
+@228 close
+@240 select 4
+@242 useitem =
+@268 close
+@280 select 5
+@282 useitem =
+@308 close

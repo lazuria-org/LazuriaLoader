@@ -1,0 +1,31 @@
+about Railcraft's switch motor beside a switch track, paired with a controller box by the tuner: a lever at the box throws the switch and lets it go: the motor, the switch and the box
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 300
+sample 5
+pad 14
+player
+tolerate ^T [-0-9,]+ [A-Za-z]*[XYZ]$ # a box keeps the place of its pair in the world's own numbers
+box -1 0 -2 11 1 2
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 2 0 0 66 1
+@0 set 3 0 0 66 1
+@0 set 4 0 0 66 1
+@0 set 6 0 0 66 1
+@0 set 7 0 0 66 1
+@0 set 8 0 0 66 1
+@0 set 5 0 1 66 0
+@2 tp 5.5 -1.6 -2.5 0 30
+@3 give 20 35*5
+@4 use 5 -1 0 1 4093:7
+@6 use 5 -1 -1 1 4092:2
+@8 use 9 -1 -1 1 4092:9
+@10 use 10 -1 -1 1 69
+@24 use 9 0 -1 1 7281
+@34 use 5 0 -1 1
+@80 use 10 0 -1 1 -
+@160 use 10 0 -1 1 -
+@200 use 5 0 -1 2 -
+@230 close

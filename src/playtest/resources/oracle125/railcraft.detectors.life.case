@@ -1,0 +1,88 @@
+about Railcraft's detectors of what rides: a creeper, a pig and a sheep each stand penned on a rail until a cart takes them up, and the dust behind each detector tells whether it saw its rider: the detectors and the dust
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 260
+sample 10
+pad 20
+player
+tolerate ^E (?!entity.cart) # which way a mob looks, its age and its cries are its own unseeded random's
+box -1 0 -1 24 1 2
+@0 set 0 0 0 66 1
+@0 set 1 0 0 66 1
+@0 set 2 0 0 66 1
+@0 set 3 0 0 66 1
+@0 set 2 0 -1 1 0
+@0 set 2 1 -1 1 0
+@0 set 3 0 -1 1 0
+@0 set 3 1 -1 1 0
+@0 set 4 0 0 1 0
+@0 set 4 1 0 1 0
+@0 set 2 0 1 1 0
+@0 set 2 1 1 1 0
+@0 set 3 1 1 1 0
+@1 set 3 0 1 4095 3
+@0 set 3 0 2 55 0
+@20 spawn Creeper 3.5 0.1 0.5
+@0 set 6 0 0 66 1
+@0 set 7 0 0 66 1
+@0 set 8 0 0 66 1
+@0 set 9 0 0 66 1
+@0 set 8 0 -1 1 0
+@0 set 8 1 -1 1 0
+@0 set 9 0 -1 1 0
+@0 set 9 1 -1 1 0
+@0 set 10 0 0 1 0
+@0 set 10 1 0 1 0
+@0 set 8 0 1 1 0
+@0 set 8 1 1 1 0
+@0 set 9 1 1 1 0
+@1 set 9 0 1 4095 7
+@0 set 9 0 2 55 0
+@20 spawn Pig 9.5 0.1 0.5
+@0 set 12 0 0 66 1
+@0 set 13 0 0 66 1
+@0 set 14 0 0 66 1
+@0 set 15 0 0 66 1
+@0 set 14 0 -1 1 0
+@0 set 14 1 -1 1 0
+@0 set 15 0 -1 1 0
+@0 set 15 1 -1 1 0
+@0 set 16 0 0 1 0
+@0 set 16 1 0 1 0
+@0 set 14 0 1 1 0
+@0 set 14 1 1 1 0
+@0 set 15 1 1 1 0
+@1 set 15 0 1 4095 11
+@0 set 15 0 2 55 0
+@20 spawn Pig 15.5 0.1 0.5
+@0 set 18 0 0 66 1
+@0 set 19 0 0 66 1
+@0 set 20 0 0 66 1
+@0 set 21 0 0 66 1
+@0 set 20 0 -1 1 0
+@0 set 20 1 -1 1 0
+@0 set 21 0 -1 1 0
+@0 set 21 1 -1 1 0
+@0 set 22 0 0 1 0
+@0 set 22 1 0 1 0
+@0 set 20 0 1 1 0
+@0 set 20 1 1 1 0
+@0 set 21 1 1 1 0
+@1 set 21 0 1 4095 13
+@0 set 21 0 2 55 0
+@20 spawn Sheep 21.5 0.1 0.5
+@2 tp 1.5 -1.6 -2 0 30
+@3 give 20 35*5
+@5 tp 0.5 -1.6 -2 0 30
+@6 use 0 0 0 1 328
+@8 tp 6.5 -1.6 -2 0 30
+@9 use 6 0 0 1 328
+@11 tp 12.5 -1.6 -2 0 30
+@12 use 12 0 0 1 328
+@14 tp 18.5 -1.6 -2 0 30
+@15 use 18 0 0 1 328
+@24 push 0.5 0 0.5 0.35 0 0
+@25 push 6.5 0 0.5 0.35 0 0
+@26 push 12.5 0 0.5 0.35 0 0
+@27 push 18.5 0 0.5 0.35 0 0

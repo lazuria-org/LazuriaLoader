@@ -1,0 +1,44 @@
+about what a player builds with Railcraft's stone and posts: concrete, steel, infernal brick and crushed obsidian, posts of wood, stone and metal and painted ones, set down by hand and dug again with a steel pickaxe: the blocks and what they drop
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 400
+sample 10
+pad 14
+player
+tolerate ^E Item # where a drop falls the world's random says
+box -1 0 -1 14 2 1
+@2 tp 4.5 -1.6 -2.5 0 30
+@3 give 20 35*5
+@4 use 0 -1 0 1 209:1
+@6 use 1 -1 0 1 209:2
+@8 use 2 -1 0 1 209:3
+@10 use 3 -1 0 1 209:4
+@12 use 4 -1 0 1 4092:0
+@14 use 5 -1 0 1 4092:5
+@16 use 6 -1 0 1 4092:6
+@18 use 7 -1 0 1 4092:7
+@40 tp 9.5 -1.6 -2.5 0 30
+@42 use 8 -1 0 1 7294:0
+@44 use 9 -1 0 1 7294:1
+@46 use 10 -1 0 1 7294:2
+@48 use 11 -1 0 1 7294:3
+@50 use 12 -1 0 1 7294:14
+@80 tp 1.5 -1.6 -2.5 0 30
+@90 mine 0 0 0 2 278
+@120 mine 1 0 0 2 278
+@150 mine 2 0 0 2 278
+@180 mine 3 0 0 2 278
+@118 letgo
+@148 letgo
+@178 letgo
+@208 letgo
+@220 tp 5.5 -1.6 -2.5 0 30
+@224 mine 4 0 0 2 278
+@254 mine 5 0 0 2 278
+@284 mine 6 0 0 2 278
+@314 mine 7 0 0 2 278
+@252 letgo
+@282 letgo
+@312 letgo
+@342 letgo
