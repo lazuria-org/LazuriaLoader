@@ -46,6 +46,8 @@ final class TraceCompare {
     TraceCompare(Path oracle, Path again, Path bridge, Path caseFile, boolean pack) throws IOException {
         this.oracle = read(oracle);
         this.again = read(again);
+        this.oracle.replaceAll((tick, sample) -> EntityPairs.drops(sample));
+        this.again.replaceAll((tick, sample) -> EntityPairs.drops(sample));
         this.bridge = read(bridge);
         for (String line : Files.readAllLines(caseFile, StandardCharsets.UTF_8)) {
             if (line.startsWith("tolerate ")) {
@@ -74,6 +76,7 @@ final class TraceCompare {
                 c.put(names == null ? fact.getKey() : PackNames.key(fact.getKey()),
                         names == null ? fact.getValue() : names.asOriginal(fact.getValue()));
             }
+            c = EntityPairs.drops(c);
             for (String key : union(a.keySet(), c.keySet())) {
                 if (random.contains(key) || tolerated(key, a.get(key), c.get(key)) || DROPPED.matcher(key).find() || era(a.get(key), c.get(key))
                         || origin(key, a.get(key), c.get(key))

@@ -66,6 +66,31 @@ final class EntityPairs {
         return false;
     }
 
+    /**
+     * A trace's facts with its items on the ground numbered by what they are: which of two the game met first is no
+     * rule of it, and a log and a stone that fell together were compared crosswise.
+     */
+    static Map<String, String> drops(Map<String, String> facts) {
+        TreeMap<String, String> order = new TreeMap<>();
+        for (String name : names(facts)) {
+            if (kind(name).equals("Item")) {
+                order.put(facts.get("E " + name + " Item/id") + " " + facts.get("E " + name + " Item/Damage") + " "
+                        + facts.get("E " + name + " Item/Count") + " " + String.format("%6s", name.substring(5)), name);
+            }
+        }
+        if (order.size() < 2) {
+            return facts;
+        }
+        Map<String, String> as = new HashMap<>();
+        order.values().forEach(name -> as.put(name, "Item#" + as.size()));
+        Map<String, String> out = new TreeMap<>();
+        facts.forEach((key, value) -> {
+            String[] f = key.split(" ", 3);
+            out.put(f.length == 3 && f[0].equals("E") ? "E " + as.getOrDefault(f[1], f[1]) + " " + f[2] : key, value);
+        });
+        return out;
+    }
+
     private static String kind(String name) {
         return name.substring(0, name.indexOf('#') < 0 ? name.length() : name.indexOf('#'));
     }
