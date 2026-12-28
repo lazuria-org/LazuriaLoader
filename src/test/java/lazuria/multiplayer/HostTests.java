@@ -219,6 +219,68 @@ public final class HostTests {
         }
     }
 
+    /** Rule {@code blocks.display-work}: a teleporter counts in its display tick, a dynamo sets what its machine keeps. */
+    public static void testABlockWorksInItsDisplayTick() throws Exception {
+        for (Class<?> block : new Class<?>[] {Shows.class, Counts.class, Powers.class, Builds.class, Counts.Heir.class}) {
+            check(lazuria.multiplayer.modcode.EffectSurvey.works(block, "display", "(LWorldOfTest;I)V".replace("LWorldOfTest;",
+                    "L" + Ground.class.getName().replace('.', '/') + ";"), type -> type != Object.class && type != Ground.class,
+                    Smoke.class::isAssignableFrom, Ground.class.getName().replace('.', '/')) == (block != Shows.class),
+                    block.getSimpleName() + " in its display tick");
+        }
+    }
+
+    static class Ground {
+        void set(int x, int y, int z, int id) {
+        }
+
+        int light(int x, int y, int z, int id) {
+            return id;
+        }
+    }
+
+    static class Smoke {
+        int colour;
+    }
+
+    static class Shows {
+        void display(Ground ground, int x) {
+            Smoke smoke = new Smoke();
+            smoke.colour = ground.light(x, x, x, 1);
+        }
+    }
+
+    static class Counts {
+        static int count;
+
+        void display(Ground ground, int x) {
+            count++;
+        }
+
+        static class Heir extends Counts {
+        }
+    }
+
+    static class Powers {
+        private final Smoke[] none = {};
+        private boolean on;
+
+        void display(Ground ground, int x) {
+            if (none.length < x) {
+                power();
+            }
+        }
+
+        private void power() {
+            on = !on;
+        }
+    }
+
+    static class Builds {
+        void display(Ground ground, int x) {
+            ground.set(x, x, x, 1);
+        }
+    }
+
     /** A class whose methods, each named first, make one call: of what, by which name and with what. */
     private static byte[] calling(String type, String[][] methods) {
         org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);

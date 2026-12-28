@@ -10,12 +10,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/** Whether a mod's particle does more than show: found in its own code, as {@link HookSurvey} finds a tick hook's. */
+/**
+ * Whether what a mod does for show, a particle or a block's display tick, does more than that: found in its own code, as
+ * {@link HookSurvey} finds a tick hook's.
+ */
 public final class EffectSurvey {
     private final Predicate<Class<?>> ofMod;
     private final ClassLoader loader;
@@ -40,6 +45,41 @@ public final class EffectSurvey {
         } catch (IOException unread) {
             return true; // ticked, as single player ticks it
         }
+    }
+
+    /**
+     * Whether a mod's block does its work in {@code method}, its display tick: there, or in the mod's methods it calls, a
+     * field is set, but one of what only {@code shows}, a particle's, or a block of the world is set or told of.
+     */
+    public static boolean works(Class<?> block, String method, String desc, Predicate<Class<?>> ofMod, Predicate<Class<?>> shows,
+            String world) {
+        try {
+            EffectSurvey survey = new EffectSurvey(block.getClassLoader(), ofMod, world);
+            survey.called(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, block.getName().replace('.', '/'), method, desc, false));
+            return survey.works(shows);
+        } catch (IOException unread) {
+            return true;
+        }
+    }
+
+    private boolean works(Predicate<Class<?>> shows) throws IOException {
+        while (!open.isEmpty()) {
+            for (AbstractInsnNode insn : open.poll().instructions) {
+                if (insn.getOpcode() == Opcodes.PUTFIELD || insn.getOpcode() == Opcodes.PUTSTATIC) {
+                    if (!is(((FieldInsnNode) insn).owner, shows)) {
+                        return true;
+                    }
+                } else if (insn instanceof MethodInsnNode) {
+                    MethodInsnNode call = (MethodInsnNode) insn;
+                    if (call.owner.equals(world) && call.desc.startsWith("(IIII") && call.desc.matches(".*\\)[ZV]")) {
+                        return true;
+                    } else if (!call.name.equals("<init>")) {
+                        called(call);
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private boolean acts(Class<?> effect) throws IOException {
@@ -105,9 +145,12 @@ public final class EffectSurvey {
     }
 
     private boolean ofMod(String name) {
+        return is(name, type -> type.getClassLoader() != null && ofMod.test(type)); // the JDK's own is no mod's
+    }
+
+    private boolean is(String name, Predicate<Class<?>> what) {
         try {
-            Class<?> type = Class.forName(name.replace('/', '.'), false, loader);
-            return type.getClassLoader() != null && ofMod.test(type); // the JDK's own is no mod's
+            return what.test(Class.forName(name.replace('/', '.'), false, loader));
         } catch (ClassNotFoundException | LinkageError none) {
             return false; // a mod that is not installed
         }

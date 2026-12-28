@@ -106,6 +106,9 @@ blocks.classic-items	file	src/mods/stationapi/java/lazuria/mods/stationapi/compa
 blocks.classic-items	method	link
 blocks.changes	file	src/multiplayer/game/lazuria/multiplayer/game/world/ChangedBlocks.java
 blocks.changes	pattern	static final int LIST = 10;
+blocks.display-work	file	src/multiplayer/game/lazuria/multiplayer/game/world/DisplayWork.java
+blocks.display-work	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Host.java
+blocks.display-work	pattern	DisplayWork.tick(
 blocks.quiet-mod-set	file	src/multiplayer/java/lazuria/multiplayer/modcode/ModQuietSets.java
 blocks.quiet-mod-set	caller	src/multiplayer/java/lazuria/multiplayer/WorldSites.java
 blocks.quiet-mod-set	caller	src/multiplayer/game/lazuria/multiplayer/game/world/QuietBlocks.java
