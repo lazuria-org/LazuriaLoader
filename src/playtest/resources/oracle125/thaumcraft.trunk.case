@@ -1,0 +1,12 @@
+about Thaumcraft: a travelling trunk set down by the player: it opens, keeps what it is given and takes an upgrade
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 160
+sample 20
+pad 8
+box -4 0 -4 4 2 4
+@2 tp 0.5 0 -4.5 0 30
+@4 use 0 -1 0 1 243:7
+@40 interact 0.5 0.5 0.5 -
+@60 close
+@70 interact 0.5 0.5 0.5 2657:5
