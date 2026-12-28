@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The plays of two guests that single player has no original of ({@code guests125 --play=machines|death|far|watched|keys|trade CASE...}):
+ * The plays of two guests that single player has no original of ({@code guests125 --play=machines|death|far|watched|keys|trade|stuck CASE...}):
  * the blocks, or the items, the named cases use, with the mods and the original's configuration of the first.
  * {@code machines}: two guests at each block that holds items ({@code guest/together/MachinesPlay}). {@code death}: a
  * guest dies with the items and picks them up ({@code guest/together/DeathPlay}). {@code far}: a guest is

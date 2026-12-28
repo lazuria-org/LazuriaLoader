@@ -246,6 +246,8 @@ public final class JoinedSide {
                     }
                 }
                 return layer.toString();
+            case "dead": // whether the screen that offers the way back to life is open
+                return String.valueOf(mc.screen instanceof net.minecraft.client.gui.screen.DeathScreen);
             case "own": // its own inventory's screen, as the inventory key opens it
                 mc.openScreen(new net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen(p));
                 return "";
