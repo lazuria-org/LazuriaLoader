@@ -136,6 +136,11 @@ final class FreePlay implements HostSide.Play {
         if (now < ticks && guests.stream().anyMatch(guest -> !guest.lost)) {
             return false;
         }
+        for (Object e : host.world.entities.toArray()) { // the host ticks on until it stops: nothing is left to pick up
+            if (e instanceof net.minecraft.entity.ItemEntity) {
+                ((Entity) e).remove();
+            }
+        }
         List<String> kept = new ArrayList<>(floor());
         for (Roamer guest : guests) {
             if (!guest.away()) {
