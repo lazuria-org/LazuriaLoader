@@ -1,0 +1,15 @@
+about Thaumcraft: seven league boots: the player leaps far and comes down unhurt from six blocks. The mod looks at what its player wears once a second of real time, 100 ticks at the speed cases play, so the first step comes at 320
+mods ThaumCraft-2.1.6d.zip
+player
+biome Forest
+ticks 430
+sample 2
+pad 15
+box -1 0 -13 1 1 13
+@3 give 36 2701
+@3 tp 0.5 0 -11.5 0 0
+@320 press 17
+@324 press 57
+@328 release 57
+@350 release 17
+@380 tp 0.5 6 -11.5 0 0

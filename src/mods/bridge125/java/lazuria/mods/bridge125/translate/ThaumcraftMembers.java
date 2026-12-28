@@ -25,6 +25,7 @@ public final class ThaumcraftMembers {
             {"nm.c Lnn;", "Arrows.shooter"}, {"nm.d Z", "Arrows.critical"}, {"nm.b(D)V", "Arrows.setDamage"},
             {"nm.n()D", "Arrows.getDamage"}, {"nm.b(I)V", "Arrows.setPunchLevel"},
             {"aak.e(I)Z", "Players.contains"}, {"yw.aX F", "Players.groundSpeed"}, {"yw.aY F", "Players.airSpeed"},
+            {"acq.ax I", "moves/Walk.jumpTicks"},
             {"yr.onUsingItemTick(Laan;Lyw;I)V", "Players.usingTick"},
             {"yr.a(Laan;Lxd;Lyw;I)V", "Players.stopUsing"},
             {"nl.b I", "Views.fontHeight"}, {"hu.N F", "Views.fov"}, {"hu.E I", "Views.perspective"},

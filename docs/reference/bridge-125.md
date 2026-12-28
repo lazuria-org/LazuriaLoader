@@ -366,6 +366,7 @@ game without 1.2.5 mods loads none of them.
 | `WheatSeedsItem` | `forge-placement-sites` (`PlacementSites`) | `useOn` first asks `Items.plant`, which plants 1.2.5 seeds of another soil |
 | `PlayerEntity` | `forge-player-sites` (`PlayerSites`) | `attack` and `interact` first ask the entity interaction handlers; `applyDamage` first asks `Armors.applied` |
 | `PlayerEntity` | `era125-flight` (`FlightSites`) | its own tick, its movement by its keys and its fall ask `era/moves/Flight`: the double jump, the lift, the glide, no hurt |
+| `MobEntity` | `era125-walk` (`WalkSites`) | the 0.1 and 0.02 that push a mob on the ground and in the air ask `era/moves/Walk`: a player's `speedOnGround` and `speedInAir` once a mod sets them (Thaumcraft's boots), else Beta's own |
 | `PlayerInventory` | `forge-player-sites` (`PlayerSites`) | `getArmorProtection` first asks `Armors.display` |
 | `PlayerRenderer` | `forge-player-sites` (`PlayerSites`) | `bindTexture` reads the armor texture names from `Armors.variants`, and binds the file `Armors.texture` answers (a Forge `IArmorTextureProvider` piece's own) |
 | `DyeItem` | `forge-bonemeal-sites` (`BonemealSites`) | `useOn` first asks the bonemeal handlers (`Grass.bonemeal`); its flower pick and placement while bonemeal grows grass ask `Grass.flowerChoice` and `Grass.flower` |
@@ -484,7 +485,7 @@ the running game instead, because they depend on a value: a configured block id 
   respiration do nothing: Beta's drops and air ask no enchantment. A mod's enchanting button (`clickMenuButton`)
   acts in single player, and on a host it rides the bridge's own channel (`Lazuria125Button`) and is pressed in
   the guest's menu on the host.
-- **Kept, not applied**: a player's ground and air speed, a mob's move speed, an arrow's damage and knockback,
+- **Kept, not applied**: a mob's move speed, an arrow's damage and knockback,
   and the field of view a mod sets are kept and read back; Beta's movement, arrows and camera use their own.
   `World.villageCollectionObj` is an empty collection: Beta has no villages. `ModLoader.addSpawn` keeps the
   weight; Beta's spawner picks its own pack sizes. A mob's armor (`getTotalArmorValue`) is taken off the

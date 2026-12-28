@@ -84,6 +84,31 @@ public final class Era125ThaumcraftTests {
                 + calls(result, "MoonTile"));
     }
 
+    /** The two numbers a mob is pushed by go through the bridge once each, the ground's first, not those of water and lava. */
+    public static void testAModsBootsSetTheSpeedOfAWalk() throws Exception {
+        lazuria.mods.bridge125.sites.WalkSites sites = new lazuria.mods.bridge125.sites.WalkSites(
+                Bridge125Tests.mappings("clientOfficial"));
+        for (String target : sites.targets()) {
+            java.util.List<String> asked = new java.util.ArrayList<>();
+            int own = 0;
+            for (MethodNode m : Bridge125Tests.fullNode(sites.transform(target, Bridge125Tests.game("clientOfficial")
+                    .get(target))).methods) {
+                java.util.List<String> here = new java.util.ArrayList<>();
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.endsWith("moves/Walk")) {
+                        here.add(((MethodInsnNode) insn).name);
+                    }
+                    own += insn instanceof org.objectweb.asm.tree.LdcInsnNode && here.isEmpty()
+                            && Float.valueOf(0.02f).equals(((org.objectweb.asm.tree.LdcInsnNode) insn).cst)
+                            && m.desc.equals("(FF)V") ? 1 : 0;
+                }
+                asked.addAll(here);
+            }
+            check(asked.equals(Arrays.asList("ground", "air")), "asked: " + asked);
+            check(own == 2, "water and lava keep Beta's: " + own);
+        }
+    }
+
     /** A mod mob's armor gets Beta's applyDamage, and a mod renderer's pass number answers Beta's bindTexture. */
     public static void testBetaAsksAModMobsArmorAndRenderPass() throws Exception {
         ClassWriter mob = new ClassWriter(ClassWriter.COMPUTE_MAXS);

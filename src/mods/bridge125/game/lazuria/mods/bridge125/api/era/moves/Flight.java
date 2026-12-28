@@ -45,6 +45,7 @@ public final class Flight {
 
     /** Before the player's own tick moves it: its keys, on the client that plays it. */
     public static void before(PlayerEntity player) {
+        Walk.before(player);
         Object abilities = player instanceof ClientPlayerEntity ? Players.knownAbilities(player) : null;
         if (abilities == null || ((ClientPlayerEntity) player).input == null) {
             return;
@@ -68,6 +69,7 @@ public final class Flight {
 
     /** After it: one that touches the ground walks again. */
     public static void after(PlayerEntity player) {
+        Walk.after(player);
         Object abilities = player instanceof ClientPlayerEntity && player.onGround ? Players.knownAbilities(player) : null;
         if (abilities != null && is(Known.FLYING, abilities)) {
             turn(player, abilities, false);

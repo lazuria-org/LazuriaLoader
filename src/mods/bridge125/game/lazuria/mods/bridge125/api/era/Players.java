@@ -262,13 +262,18 @@ public final class Players {
     /** {ground, air} per player, as 1.2.5 starts them, until a mod sets one. */
     private static final Map<PlayerEntity, float[]> SPEEDS = new WeakHashMap<>();
 
+    /** The two speeds of a player a mod asked about, else null: Beta's own. */
+    public static synchronized float[] knownSpeeds(PlayerEntity player) {
+        return SPEEDS.isEmpty() ? null : SPEEDS.get(player);
+    }
+
     private static float[] speeds(PlayerEntity player) {
         return SPEEDS.computeIfAbsent(player, p -> new float[] {0.1F, 0.02F});
     }
 
     /**
-     * 1.2.5's {@code speedOnGround} and {@code speedInAir}: kept per player. Beta's movement takes its own 0.1 and 0.02,
-     * so a mod's change is kept and read back but moves no player.
+     * 1.2.5's {@code speedOnGround} and {@code speedInAir}: kept per player once a mod asks for one, and what Beta's
+     * movement goes by from then on ({@code moves/Walk}).
      */
     public static synchronized float groundSpeed(PlayerEntity player) {
         return speeds(player)[0];

@@ -60,6 +60,8 @@ public final class GamePatches {
         patch(context, "forge-player-sites", players.targets(), players);
         FlightSites flight = new FlightSites(m);
         patch(context, "era125-flight", flight.targets(), flight);
+        WalkSites walk = new WalkSites(m);
+        patch(context, "era125-walk", walk.targets(), walk);
         EnchantSites enchants = new EnchantSites(m);
         patch(context, "forge-enchant-sites", enchants.targets(), enchants);
         BonemealSites bonemeal = new BonemealSites(m);

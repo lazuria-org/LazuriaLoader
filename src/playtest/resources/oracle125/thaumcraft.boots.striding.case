@@ -1,0 +1,18 @@
+about Thaumcraft: boots of striding: the player walks faster, jumps higher and further and climbs a block without a jump. The mod looks at what its player wears once a second of real time, 100 ticks at the speed cases play, so the first step comes at 320
+mods ThaumCraft-2.1.6d.zip
+player
+biome Forest
+ticks 470
+sample 2
+pad 14
+box -1 0 -12 1 1 11
+@3 give 36 2700
+@3 tp 0.5 0 -10.5 0 0
+@320 press 17
+@350 release 17
+@370 tp 0.5 0 -10.5 0 0
+@390 press 57
+@394 release 57
+@420 set 0 0 -7 1 0
+@422 press 17
+@440 release 17
