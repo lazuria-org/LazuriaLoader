@@ -9,7 +9,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import lazuria.mods.bridge125.api.ModLoader;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.world.World;
@@ -21,13 +23,22 @@ import net.minecraft.world.World;
  */
 public final class NetworkFields {
     public static final String CHANNEL = "Lazuria125Fields";
+    // looked up once a class: every changed block entity is asked, and most name no fields
+    private static final ClassValue<Method> NAMED = lookup("getNetworkedFields");
+    private static final ClassValue<Method> TOLD = lookup("onNetworkUpdate", String.class);
+    private static final ClassValue<Map<String, Field>> FIELDS = new ClassValue<Map<String, Field>>() {
+        @Override
+        protected Map<String, Field> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
 
     private NetworkFields() {
     }
 
     /** The channel and data of a block entity's fields, or null when it names none. */
     public static Object[] payload(BlockEntity entity) throws ReflectiveOperationException, IOException {
-        Method named = method(entity, "getNetworkedFields");
+        Method named = NAMED.get(entity.getClass());
         if (named == null) {
             return null;
         }
@@ -65,7 +76,7 @@ public final class NetworkFields {
                 continue;
             }
             field.set(entity, value(field.getType(), text));
-            Method told = method(entity, "onNetworkUpdate", String.class);
+            Method told = TOLD.get(entity.getClass());
             if (told != null) {
                 told.invoke(entity, name);
             }
@@ -78,18 +89,27 @@ public final class NetworkFields {
                 : type == float.class ? (Object) Float.valueOf(text) : text;
     }
 
-    private static Method method(Object target, String name, Class<?>... takes) {
-        try {
-            Method method = target.getClass().getMethod(name, takes);
-            method.setAccessible(true);
-            return method;
-        } catch (NoSuchMethodException none) {
-            return null;
-        }
+    private static ClassValue<Method> lookup(String name, Class<?>... takes) {
+        return new ClassValue<Method>() {
+            @Override
+            protected Method computeValue(Class<?> type) {
+                try {
+                    Method method = type.getMethod(name, takes);
+                    method.setAccessible(true);
+                    return method;
+                } catch (NoSuchMethodException none) {
+                    return null;
+                }
+            }
+        };
     }
 
     private static Field field(Object target, String name) {
-        for (Class<?> at = target.getClass(); at != null; at = at.getSuperclass()) {
+        return FIELDS.get(target.getClass()).computeIfAbsent(name, wanted -> declared(target.getClass(), wanted));
+    }
+
+    private static Field declared(Class<?> type, String name) {
+        for (Class<?> at = type; at != null; at = at.getSuperclass()) {
             try {
                 Field field = at.getDeclaredField(name);
                 field.setAccessible(true);

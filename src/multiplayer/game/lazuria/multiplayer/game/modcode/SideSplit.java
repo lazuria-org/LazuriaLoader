@@ -14,6 +14,13 @@ import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 /** Connects {@link PlayerTicks} to the running host: a guest pass runs each guest in its player context. */
 public final class SideSplit {
     private static AdapterContext context;
+    // the answer reads the game's archive, and random ticks at the edge ask for it every tick
+    private static final ClassValue<Boolean> GAME = new ClassValue<Boolean>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return game(type.getName().replace('.', '/'));
+        }
+    };
 
     private SideSplit() {
     }
@@ -110,7 +117,7 @@ public final class SideSplit {
 
     /** Whether a mod, not the game, made the block. */
     public static boolean modBlock(net.minecraft.block.Block block) {
-        return !game(block.getClass().getName().replace('.', '/'));
+        return context == null || !GAME.get(block.getClass());
     }
 
     private static boolean game(String runtimeName) {
