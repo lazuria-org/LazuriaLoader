@@ -67,12 +67,7 @@ public final class WorldChanges implements WorldEventListener {
      * goes out in the chunk's data, not as a change (rule blocks.changes).
      */
     private boolean watched(long key) {
-        for (Guest g : host.playingIn(world)) {
-            if (g.view.has(world, key)) {
-                return true;
-            }
-        }
-        return false;
+        return host.watches(world, key);
     }
 
     /**

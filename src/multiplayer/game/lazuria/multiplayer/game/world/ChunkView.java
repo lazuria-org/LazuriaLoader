@@ -61,7 +61,7 @@ public final class ChunkView implements ChunkPacing.Link {
     private World of;
 
     /** Whether the square has this chunk of {@code world}. */
-    boolean has(World world, long key) {
+    public boolean has(World world, long key) {
         return of == world && pacing.has(key);
     }
 

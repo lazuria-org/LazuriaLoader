@@ -220,6 +220,19 @@ public final class Host {
         return out;
     }
 
+    /**
+     * Whether a guest in that world has the chunk. Asked for each block whose light changes, hundreds of thousands as
+     * new land is lit: it makes no list of the guests.
+     */
+    public boolean watches(World in, long chunk) {
+        for (Guest g : guests) {
+            if (g.playing() && g.player.world == in && g.view.has(in, chunk)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Before the world saves: guests' files, and the client's own player first in line (its slot in level.dat). */
     /** Returns true when saving is off ({@code save-off}): the save does not happen. */
     boolean saving() {
