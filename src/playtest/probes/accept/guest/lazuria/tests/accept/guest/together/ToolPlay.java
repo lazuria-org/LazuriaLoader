@@ -13,8 +13,9 @@ import net.minecraft.block.material.Material;
 
 /**
  * A guest digs blocks of the pack's own mods with one tool of each 1.2.5 mod and with Beta's iron and diamond ones: a
- * 1.2.5 tool keeps up with Beta's of its grade. The original has no such block to be measured by. Forestry's tools go by
- * a list of blocks in 1.2.5 too, and dig any other as slow as a hand does what it can harvest: only noted.
+ * 1.2.5 tool keeps up with Beta's of its grade. The original has no such block to be measured by. Forestry's tools and
+ * EE2's shovel go by a list of blocks in 1.2.5 too, and dig any other as slow as a hand does what it can harvest: only
+ * noted.
  */
 final class ToolPlay extends Script {
     /** How many blocks for each kind of tool, each of another class. */
@@ -22,6 +23,7 @@ final class ToolPlay extends Script {
     private static final int LONGEST = 160;
     /** A dig here may take some ticks more than another by itself; at the speed of a hand it takes thrice as long. */
     private static final int TIMES = 2;
+    private static final int EE2_SHOVEL = 27544;
     private static final String[] KINDS = {"pickaxe", "axe", "shovel"};
     private static final Material[][] OF = {{Material.STONE}, {Material.WOOD}, {Material.DIRT, Material.GRASS, Material.SAND}};
     /** Each kind's tools: Beta's iron and diamond, then the mods', with the one of the first two each keeps up with. */
@@ -31,7 +33,7 @@ final class ToolPlay extends Script {
         {{"iron", 258, 0}, {"diamond", 279, 1}, {"IC2's bronze", 30199, 0}, {"RedPower's ruby", 1284, 1},
             {"Thaumcraft's thaumium", 2708, 0}, {"EE2's dark matter", 27547, 1}},
         {{"iron", 256, 0}, {"diamond", 277, 1}, {"Forestry's bronze", 13264, 0}, {"IC2's bronze", 30197, 0},
-            {"RedPower's ruby", 1278, 1}, {"Thaumcraft's thaumium", 2706, 0}, {"EE2's dark matter", 27544, 1}},
+            {"RedPower's ruby", 1278, 1}, {"Thaumcraft's thaumium", 2706, 0}, {"EE2's dark matter", EE2_SHOVEL, 1}},
     };
     private final Mate digger;
     private final Map<String, Integer> took = new HashMap<>();
@@ -111,7 +113,7 @@ final class ToolPlay extends Script {
             Integer grade = took.get(id + " " + tool[2]);
             String what = "tools: " + block + ": " + tool[0] + " " + kind + " " + (ticks == LONGEST ? "not in " + LONGEST
                     : "in " + ticks) + " ticks";
-            if (ticks <= grade * TIMES || ((String) tool[0]).startsWith("Forestry")) {
+            if (ticks <= grade * TIMES || ((String) tool[0]).startsWith("Forestry") || tool[1].equals(EE2_SHOVEL)) {
                 ok(what);
             } else {
                 fail(what + ", " + TOOLS[index(kind)][(Integer) tool[2]][0] + " in " + grade);
