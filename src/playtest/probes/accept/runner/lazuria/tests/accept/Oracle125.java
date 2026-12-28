@@ -229,9 +229,13 @@ public final class Oracle125 {
         return trace;
     }
 
-    /** Whether the case plays with 1.2.5's own content kept out ({@code beta-only}), as people play. */
+    /**
+     * Whether the case plays with 1.2.5's own content kept out ({@code beta-only}), as people play; each does with
+     * {@code $ORACLE125_BETA_ONLY=on}.
+     */
     static boolean betaOnly(Path caseFile) throws IOException {
-        return Files.readAllLines(caseFile, StandardCharsets.UTF_8).contains("beta-only");
+        return AcceptInputs.env("ORACLE125_BETA_ONLY", "off").equals("on")
+                || Files.readAllLines(caseFile, StandardCharsets.UTF_8).contains("beta-only");
     }
 
     /** The archives the case's {@code mods} line names, found under {@code $ORACLE125_MODS}. */
