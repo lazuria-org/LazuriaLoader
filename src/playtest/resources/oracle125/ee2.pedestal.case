@@ -1,0 +1,27 @@
+about EE2's pedestal: a repair charm is set on it through its menu and switched on by hand, and mends a worn sword the player carries; switched off it mends no more; then the soul stone heals a player that fell, looked at before 1.2.5's full stomach heals too
+mods EE2ClientV1.4.6.7.jar
+ticks 515
+sample 5
+pad 12
+box -4 0 -4 4 2 4
+player
+@0 difficulty 1
+@2 tp 0.5 0 -2.5 0 30
+@4 use 0 -1 0 1 176
+@10 give 9 27554
+@10 give 10 27529
+@11 give 3 267:100
+@14 sneakuse 0 0 0 1 -
+@18 click 1 0
+@20 click 0 0
+@24 close
+@40 use 0 0 0 1 -
+@260 use 0 0 0 1 -
+@400 sneakuse 0 0 0 1 -
+@404 click 0 0
+@406 click 1 0
+@408 click 2 0
+@410 click 0 0
+@414 close
+@420 tp 0.5 10 -2.5 0 30
+@446 use 0 0 0 1 -

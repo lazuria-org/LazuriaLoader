@@ -1,0 +1,57 @@
+about EE2's mercurial eye: a klein star filled in a relay and a cobblestone are set in its menu, and in its second mode a use lays the stone before a wall, wider once charged, in its fourth it turns the wall's dirt into it, for the star's energy
+mods EE2ClientV1.4.6.7.jar
+ticks 780
+sample 10
+player
+pad 10
+box -4 -1 -2 4 4 6
+@0 set -2 0 4 3 0
+@0 set -1 0 4 3 0
+@0 set 0 0 4 3 0
+@0 set 1 0 4 3 0
+@0 set 2 0 4 3 0
+@0 set -2 1 4 3 0
+@0 set -1 1 4 3 0
+@0 set 0 1 4 3 0
+@0 set 1 1 4 3 0
+@0 set 2 1 4 3 0
+@0 set -2 2 4 3 0
+@0 set -1 2 4 3 0
+@0 set 0 2 4 3 0
+@0 set 1 2 4 3 0
+@0 set 2 2 4 3 0
+@2 tp 0.5 0 -1.5 0 10
+@4 use -3 -1 0 1 175:5
+@10 give 10 27557
+@10 give 11 264*8
+@10 give 12 4*1
+@14 use -3 0 0 1 -
+@18 click 9 0
+@20 click 7 0
+@22 click 10 0
+@24 click 1 0
+@28 close
+@500 use -3 0 0 1 -
+@504 click 7 0
+@506 click 9 0
+@510 close
+@520 hold 27583
+@530 press 46
+@534 release 46
+@540 click 3 0
+@542 click 0 0
+@544 click 5 0
+@546 click 1 0
+@550 close
+@570 tp 0.5 0 1.5 0 10
+@580 press 34
+@584 release 34
+@600 use 0 1 4 2
+@620 press 47
+@630 release 47
+@640 use 2 1 4 2
+@660 press 34
+@664 release 34
+@668 press 34
+@672 release 34
+@690 use -2 1 4 2
