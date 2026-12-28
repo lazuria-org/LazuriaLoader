@@ -298,6 +298,10 @@ chunks.edge-ticks	pattern	SideSplit.modBlock(
 start.before-title	file	src/mods/bridge125/java/lazuria/mods/bridge125/sites/StartSite.java
 start.before-title	pattern	lazuria.start.before-title
 start.before-title	caller	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
+dedicated.port-taken	file	src/multiplayer/game/lazuria/multiplayer/game/server/TakenPort.java
+dedicated.port-taken	caller	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
+dedicated.port-taken	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Host.java
+dedicated.port-taken	pattern	FAILED TO BIND TO PORT
 dedicated.closed-world	file	src/multiplayer/game/lazuria/multiplayer/game/server/DedicatedHost.java
 dedicated.closed-world	pattern	the world closed; the host stops
 chunks.kept-by-mod	file	src/multiplayer/game/lazuria/multiplayer/game/world/KeptChunks.java

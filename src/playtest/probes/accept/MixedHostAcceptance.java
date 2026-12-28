@@ -24,7 +24,7 @@ import javax.tools.ToolProvider;
  * those 1.2.5 mods ({@code Bridge125Host}); {@code oracle125 <cases>} plays oracle cases on the original 1.2.5 game
  * and on the bridge and compares them ({@code Oracle125}); {@code guests125 <cases>} has a guest play them on a
  * dedicated host and compares both with the original ({@code Guests125}); {@code closed-world} a host whose world a mod closes
- * ({@code ClosedWorld}, half a minute).
+ * ({@code ClosedWorld}, half a minute); {@code port-taken} hosts that cannot listen ({@code PortTaken}).
  *
  * <p>This single-file JDK 21 entry compiles the runner ({@code runner/}) into {@code target/loader/accept}
  * and runs {@code lazuria.tests.accept.MixedHost} in this JVM. Inputs are listed in {@code AcceptInputs}.
@@ -58,6 +58,7 @@ public final class MixedHostAcceptance {
             String main = mode.equals("bridge125-solo") ? "lazuria.tests.accept.Bridge125Solo"
                     : mode.equals("bridge125-host") ? "lazuria.tests.accept.Bridge125Host"
                     : mode.equals("closed-world") ? "lazuria.tests.accept.ClosedWorld"
+                    : mode.equals("port-taken") ? "lazuria.tests.accept.PortTaken"
                     : mode.equals("guests125") ? "lazuria.tests.accept.Guests125"
                     : mode.equals("oracle125") ? "lazuria.tests.accept.Oracle125" : "lazuria.tests.accept.MixedHost";
             loader.loadClass(main).getMethod("main", Path.class, String[].class)

@@ -96,6 +96,7 @@ public final class Host {
             try {
                 running = new Host(mc, world, settings);
             } catch (java.io.IOException error) {
+                TakenPort.takenMeanwhile(settings, error);
                 settings.diagnostics.log(Severity.ERROR, "cannot host (port " + settings.port + "): " + error);
                 settings.diagnostics.report(Severity.ERROR, "host.listen", String.valueOf(settings.port), error.toString());
             }

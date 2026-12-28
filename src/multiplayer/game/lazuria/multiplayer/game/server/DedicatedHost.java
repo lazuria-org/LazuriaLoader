@@ -255,6 +255,8 @@ public final class DedicatedHost extends Minecraft {
     public static void main(String[] args) {
         OUT.println("[host] Starting minecraft server version Beta 1.7.3");
         lazuria.api.Environment env = lazuria.core.config.ConfiguredEnvironment.active();
+        String address = env.property("host.bind", "");
+        TakenPort.check(address.isEmpty() ? "0.0.0.0" : address, Integer.parseInt(env.property("host.port", "25565")));
         String world = env.property("host.world", "world");
         long seed = HostSettings.seed(env.property("host.seed", ""));
         Canvas canvas = new Canvas();

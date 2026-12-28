@@ -58,9 +58,18 @@ public final class HostNet {
                 accepted.add(server.accept());
             } catch (IOException error) {
                 if (open) {
-                    host.log("accept failed: " + error);
+                    host.log("no new guest can come in just now: " + error);
+                    rest(); // it may fail for long (too many open files), as fast as it is asked
                 }
             }
+        }
+    }
+
+    private static void rest() {
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
         }
     }
 
