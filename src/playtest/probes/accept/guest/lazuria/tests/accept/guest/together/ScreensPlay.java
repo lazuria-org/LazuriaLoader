@@ -29,7 +29,11 @@ final class ScreensPlay extends Script {
         rest(70); // a new player takes no damage for its first 60 ticks
         for (String block : System.getProperty("accept.machines").split(",")) {
             String[] f = block.split(":");
-            then(() -> machine(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1])));
+            then(() -> {
+                if (!unheld(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]))) {
+                    machine(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]));
+                }
+            });
         }
         then(() -> System.out.println("PLAY note " + seen.size() + " screens: " + seen));
     }

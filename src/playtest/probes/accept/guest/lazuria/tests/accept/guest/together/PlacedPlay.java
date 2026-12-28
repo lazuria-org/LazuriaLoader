@@ -42,7 +42,7 @@ final class PlacedPlay extends Script {
                 then(() -> {
                     int[] stack = {PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]), 1};
                     if (stack[0] < Block.BY_ID.length && Block.BY_ID[stack[0]] != null && Item.BY_ID[stack[0]] != null
-                            && !Block.BY_ID[stack[0]].getClass().getSimpleName().equals("LegacyBlock")) { // no recipe's
+                            && !unheld(stack[0], stack[1])) {
                         kept(stack, () -> place(stack));
                     }
                 });

@@ -127,6 +127,14 @@ abstract class Script implements HostSide.Play {
         }
     }
 
+    /** A number and damage no player can hold, which stop the game as they are placed, in single player too. */
+    static boolean unheld(int id, int meta) {
+        net.minecraft.block.Block block = id < net.minecraft.block.Block.BY_ID.length
+                ? net.minecraft.block.Block.BY_ID[id] : null;
+        String type = block == null ? "" : block.getClass().getSimpleName();
+        return type.equals("LegacyBlock") || type.equals("BlockApparatusStone") && meta == 0;
+    }
+
     static void ok(String what) {
         System.out.println("PLAY ok " + what);
     }

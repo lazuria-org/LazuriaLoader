@@ -33,7 +33,11 @@ final class MachinesPlay extends Script {
         then(this::floor);
         for (String block : System.getProperty("accept.machines").split(",")) {
             String[] f = block.split(":");
-            then(() -> machine(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1])));
+            then(() -> {
+                if (!unheld(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]))) {
+                    machine(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]));
+                }
+            });
         }
     }
 
@@ -91,6 +95,7 @@ final class MachinesPlay extends Script {
     }
 
     private void machine(int id, int meta) {
+        then(() -> mates.forEach(mate -> mate.act("close"))); // the one before may still be open, as its mod has it
         place(id, meta);
         then(() -> {
             if (entity() == null) {
@@ -144,7 +149,7 @@ final class MachinesPlay extends Script {
             System.out.println("PLAY note " + at + " shows none of its items");
         }
         then(() -> {
-            broken(id, meta);
+            broken(id, meta, slots);
             left(id, meta, slots);
         });
     }
@@ -180,7 +185,7 @@ final class MachinesPlay extends Script {
     }
 
     /** One guest digs the machine out while the other looks into it. */
-    private void broken(int id, int meta) {
+    private void broken(int id, int meta, List<Integer> slots) {
         place(id, meta);
         then(() -> {
             use(b);
@@ -199,7 +204,10 @@ final class MachinesPlay extends Script {
             a.act("mining 0 " + Y + " 0 2");
             return false;
         }, () -> fail(at + ": not dug out in 600 ticks"));
+        then(() -> grabbed(slots)); // in the tick it went, before the host closes anything
         rest(5);
+        then(() -> grabbed(slots)); // and later, where the menu stays
+        then(() -> whole());
         then(() -> {
             String open = b.act("screen");
             if (!open.isEmpty() || b.player().menu != b.player().playerMenu) {
@@ -212,6 +220,34 @@ final class MachinesPlay extends Script {
             }
             same("dug out");
         });
+    }
+
+    /** The other guest takes what the machine's screen still shows, and lays one of it down apart. */
+    private void grabbed(List<Integer> slots) {
+        int own = b.player().menu.slots.size() - 9;
+        if (b.act("screen").isEmpty() || b.player().menu == b.player().playerMenu) {
+            return;
+        }
+        for (int i = 0; i < slots.size() && i < 4; i++) {
+            b.act("click " + slots.get(i) + " 0 false");
+            b.act("click " + (own + 2 * i) + " 1 false");
+            b.act("click " + (own + 2 * i + 1) + " 0 false");
+        }
+    }
+
+    /** No stack of nothing, or of less: laid down again it would give items for free. */
+    private void whole() {
+        for (Mate mate : mates) {
+            for (ItemStack stack : mate.player().inventory.items) {
+                if (stack != null && stack.size <= 0) {
+                    fail(at + ": dug out: " + mate.name + " holds a stack of " + stack.size);
+                }
+            }
+            ItemStack cursor = mate.player().inventory.getCursorItem();
+            if (cursor != null && cursor.size <= 0) {
+                fail(at + ": dug out: " + mate.name + " has a stack of " + cursor.size + " on its cursor");
+            }
+        }
     }
 
     /** One guest leaves with the screen open and a stack on the cursor, and comes back. */
