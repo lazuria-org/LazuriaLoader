@@ -202,6 +202,27 @@ public final class ResolveTests {
         check(report.contains("ids item 1256 2258-2266 classic: reserved\n") && report.endsWith("0 unresolved\n"), report);
     }
 
+    /**
+     * A classic pack with 1.2.5 mods and no StationAPI reserves what the files name too: 1.2.5's nether brick had moved
+     * to the number of a Railcraft file brought from 1.2.5.
+     */
+    public static void testAClassicPackWithA125ModReservesWhatItsFilesName() throws Exception {
+        Path game = Files.createTempDirectory("resolve");
+        Files.createDirectories(game.resolve("mods"));
+        Files.createDirectories(game.resolve("config/railcraft"));
+        archive(game.resolve("forge.zip"), "uu.class");
+        Files.write(game.resolve("jarmods.list"), "forge.zip\n".getBytes(StandardCharsets.UTF_8));
+        try (OutputStream file = Files.newOutputStream(game.resolve("mods/railcraft.zip"));
+                ZipOutputStream zip = new ZipOutputStream(file)) {
+            zip.putNextEntry(new ZipEntry("mod_Railcraft.class"));
+            zip.write("getVersion load".getBytes(StandardCharsets.UTF_8));
+        }
+        Files.write(game.resolve("config/railcraft/railcraft.cfg"), "block {\n   block.utility=4094\n}\n"
+                .getBytes(StandardCharsets.UTF_8));
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("ids block 4094 classic: reserved\n"), report);
+    }
+
     /** Rule {@code ids.era125-search}: a mod's own search reads a file's numbers as taken, the record's as free. */
     public static void testTheBridgeSeesTheFilesClaimsWithoutTheRecord() throws Exception {
         Path game = pack(false);

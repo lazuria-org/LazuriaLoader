@@ -161,7 +161,9 @@ public final class Resolve {
             ecosystems.forEach((k, v) -> v.stream().filter(a -> !blocked.containsKey(a))
                     .forEach(a -> loaded.computeIfAbsent(k, x -> new ArrayList<>()).add(a)));
             ResolveClaims claims = ResolveClaims.read(gameDir, idResolver, loaded);
-            if (station) {
+            // the 1.2.5 bridge moves its own blocks around these too: without StationAPI it had put 1.2.5's nether brick
+            // on the number a player's Railcraft file names, and a crate of nether brick held Railcraft's loaders
+            if (station || ecosystems.containsKey("bridge-1.2.5")) {
                 ids.addAll(ResolveReserved.entries(claims, era125));
                 claimed.putAll(ResolveReserved.claimed(claims));
             }
