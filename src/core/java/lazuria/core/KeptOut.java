@@ -19,6 +19,11 @@ public final class KeptOut {
         numbers = out;
     }
 
+    /** Whether nothing is kept out. */
+    public static boolean none() {
+        return numbers.isEmpty();
+    }
+
     public static boolean contains(int number) {
         return number >= 0 && numbers.get(number);
     }

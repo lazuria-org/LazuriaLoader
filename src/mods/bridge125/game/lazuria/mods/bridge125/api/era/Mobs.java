@@ -194,6 +194,18 @@ public final class Mobs {
         }
     }
 
+    private static final Overrides SPAWN_LIGHT = new Overrides("m_90747592");
+
+    /** Whether the mob has an answer of its own to 1.2.5's {@code isValidLightLevel()} ({@code SpawnSites}). */
+    public static boolean answersLight(Object mob) {
+        return SPAWN_LIGHT.declared(mob) != null;
+    }
+
+    /** That answer: whether the light where the mob is suits it, so that it may spawn there. */
+    public static boolean spawnLight(Object mob) {
+        return (Boolean) Overrides.call(SPAWN_LIGHT.declared(mob), mob);
+    }
+
     private static final Overrides LADDER = new Overrides("isLadder", World.class, int.class, int.class, int.class);
 
     /** The block a mob climbs at: Beta's ladder where a mod block's Forge {@code isLadder} says so, else the block. */

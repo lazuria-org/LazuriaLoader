@@ -89,7 +89,8 @@ public final class OverrideAdapters {
      * and an entity's parts and equality, a mob's death and attack, an entity's step sound and a mob renderer's
      * {@code renderModel}, which Beta's chunk, mob tick, move and mob renderer ask ({@code api/era/Mounts}), and a
      * menu's {@code retrySlotClick} and its screen's {@code handleMouseClick}, which Beta's menus ask
-     * ({@code api/era/Menus}).
+     * ({@code api/era/Menus}), and a hostile mob's answer whether the light suits it, which Beta's spawn test asks
+     * ({@code api/era/Mobs.spawnLight}).
      */
     private static final Set<String> CALLED = new HashSet<>(Arrays.asList("io.e()V", "io.f()V",
             "yr.d(Laan;)Ljava/lang/String;", "yr.a(Laan;Ljava/util/List;)V", "yr.c()Z", "yr.a(II)I",
@@ -98,7 +99,7 @@ public final class OverrideAdapters {
             "acq.b_()Z", "acq.s_()V", "acq.g()V", "acq.v()V", "acq.a(Lacq;)V", "yr.b()I", "yr.j(Laan;)Z", "alb.e()Z",
             "yr.a(Laan;Lxd;Lyw;I)V", "dd.a(Lyw;I)Z", "acq.au()I", "acq.s()Lbk;", "yr.i(Laan;)Z",
             "nn.Z()[Lnn;", "nn.a(Lnn;)Z", "acq.w_()V", "acq.c(Lnn;)Z", "nn.a(IIII)V", "fe.a(Lacq;FFFFFF)V",
-            "dd.b(IIZLyw;)V", "gb.a(Lyu;IIZ)V"));
+            "dd.b(IIZLyw;)V", "gb.a(Lyu;IIZ)V", "yy.aa()Z"));
 
     private OverrideAdapters() {
     }

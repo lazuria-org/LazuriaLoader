@@ -95,27 +95,6 @@ public final class BetaContent {
     }
 
     /**
-     * A block was set in the world: one of 1.2.5's own gives way to Beta's, or to air. The block that stands there is
-     * asked, not the one that was told: stairs tell the block they are made of.
-     */
-    public static void stood(World world, int x, int y, int z) {
-        int id = own == null ? 0 : world.getBlock(x, y, z);
-        if (id == 0 || !lazuria.core.KeptOut.contains(id)) {
-            return;
-        }
-        String name = String.valueOf(net.minecraft.block.Block.BY_ID[id].getTranslationKey()); // a portal has none
-        int beta = 0;
-        if (name.equals("tile.stonebricksmooth")) {
-            beta = world.getBlockMetadata(x, y, z) == 1 ? 48 : 4; // cobblestone, mossy or not
-        } else if (name.equals("tile.mycel")) {
-            beta = 3; // dirt
-        } else if (name.equals("tile.melon")) {
-            beta = 86; // a pumpkin
-        }
-        world.setBlock(x, y, z, beta);
-    }
-
-    /**
      * Each second, where the world's authority is: what a player carries of 1.2.5's own is taken away. Nothing gives
      * one, so this finds none; a way not known here would show in the log, and gain the player nothing.
      */

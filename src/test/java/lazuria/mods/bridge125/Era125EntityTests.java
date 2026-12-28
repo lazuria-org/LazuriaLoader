@@ -75,6 +75,52 @@ public final class Era125EntityTests {
                 "EntityModels.textureWidth")), "the model's calls and texture size go to EntityModels: " + own);
     }
 
+    /** A mod monster's {@code isValidLightLevel()}, which 1.2.5's silverfish has too, is what Beta's spawn test asks. */
+    public static void testAModMonstersOwnSpawnLightIsAsked() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "DayMob", null, "yy", null);
+        MethodVisitor init = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(Lxd;)V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitVarInsn(Opcodes.ALOAD, 1);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "yy", "<init>", "(Lxd;)V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        MethodVisitor light = w.visitMethod(Opcodes.ACC_PROTECTED, "aa", "()Z", null, null);
+        light.visitCode();
+        light.visitInsn(Opcodes.ICONST_1);
+        light.visitInsn(Opcodes.IRETURN);
+        light.visitMaxs(0, 0);
+        light.visitEnd();
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("DayMob.class", w.toByteArray());
+        ModTranslation.Result result = Bridge125Tests.translate("clientOfficial", classes);
+        check(result.problems.isEmpty(), "a mod monster's own spawn light is asked: " + result.problems);
+        lazuria.mods.bridge125.sites.SpawnSites sites = new lazuria.mods.bridge125.sites.SpawnSites(
+                Bridge125Tests.mappings("clientOfficial"));
+        java.util.Map<String, byte[]> patched = new TreeMap<>();
+        Set<String> asked = new TreeSet<>();
+        for (String target : sites.targets()) {
+            byte[] bytes = sites.transform(target, Bridge125Tests.game("clientOfficial").get(target));
+            patched.put(target + ".class", bytes);
+            for (MethodNode m : Bridge125Tests.fullNode(bytes).methods) {
+                for (AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.endsWith("api/era/Mobs")) {
+                        asked.add(((MethodInsnNode) insn).name);
+                    }
+                }
+            }
+        }
+        check(asked.equals(new TreeSet<>(java.util.Arrays.asList("answersLight", "spawnLight"))),
+                "Beta's spawn test asks the mob: " + asked);
+        ClassLoader game = Bridge125Tests.client(patched);
+        for (String target : sites.targets()) {
+            Class.forName(target.replace('/', '.'), true, game); // the patched class verifies
+        }
+    }
+
     /** A mod mob's {@code getMaxHealth()} is its starting health and the most Beta's {@code heal} gives it. */
     public static void testAModMobStartsAndHealsToItsMostHealth() throws Exception {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);

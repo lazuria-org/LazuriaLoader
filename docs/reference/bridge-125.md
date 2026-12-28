@@ -198,6 +198,7 @@ Redirected game members (`Era125Members`):
 | `NetClientHandler.addToSendQueue(packet)` | a custom payload goes to the Lazuria host this client joined (none to another server, which has no such channel); another packet is Beta's `sendPacket` |
 | `Entity.attackEntityFrom(source, amount)` with a translated `DamageSource` | a mod entity's own override gets the source; else Beta's damage by the source's attacker (none for a fall, fire or a potion) (`Mobs`) |
 | `EntityLiving.getHealth()`, `getMaxHealth()`, `isEntityUndead()`, `setPositionAndUpdate(x, y, z)` | Beta's health field; a mod mob's own `getMaxHealth`, else 20, the most Beta heals its own mobs to; zombies, pigmen and skeletons; Beta's move keeping where the mob looks |
+| 1.2.5's `EntityMob.isValidLightLevel()` overridden by a mod monster, or by 1.2.5's silverfish or blaze under one | Beta's `MonsterEntity.canSpawn()` asks it in place of its own light test (`Mobs.spawnLight`, `SpawnSites`) |
 | 1.2.5's `EntityLiving.getMaxHealth()` overridden by a mod mob | the mob's health once its game parent's constructor ran, as 1.2.5's `EntityLiving` starts it (the bridge's call after that constructor, `Mobs.startHealth`), and the most Beta's `heal` gives it (`MobSites`) |
 | `EntityLiving.addPotionEffect(effect)` | kept per mob by id, combined with the mob's effect of that id, none of regeneration or poison for the undead; each ticks at the end of the mob's base tick (poison hurts, regeneration heals) and saves as `ActiveEffects`, as 1.2.5's `EntityLiving` (`MobEffects`). Speed and slowness do not change a mob's speed and no effect shows on the screen (Thaumcraft's taint seed poisons a mob beside it as it bursts) |
 | `EntityPlayer.addExhaustion(amount)` | nothing: Beta has no hunger |
@@ -378,6 +379,7 @@ game without 1.2.5 mods loads none of them.
 | `WorldChunk`, `World` | `forge-block-entity-sites` (`BlockEntitySites`) | a null block entity is not set, and a block holds one when Forge's `hasTileEntity(metadata)` says so (`BlockEntities`); their calls of `setBlockEntityAt` place such a block entity themselves in a chunk of another class that tests Beta's has-block-entity table (StationAPI's flattened chunk, where Railcraft's tracks lost theirs: `BlockEntities.setAt`) |
 | `FireBlock` | `forge-fire-sites` (`FireSites`) | a neighbour's flammability and spread chance ask the block's Forge `getFlammability`, `isFlammable` and `getFireSpreadSpeed` (`Fires.chance`) |
 | `MobEntity` | `mob-health-sites` (`MobSites`) | climbing asks Forge's `isLadder` (`Mobs.ladder`); the mob tick's AI step goes through `MobAi.aiTick`, which runs 1.2.5's AI tasks for a mob whose `isAIEnabled()` answers true |
+| `MonsterEntity` | `era125-spawn-light` (`SpawnSites`) | the light test of `canSpawn` is the mob's own `isValidLightLevel` when it has one |
 | `BlockRenderer` | `forge-call-sites` (`CallSites`) | a fence's neighbour test asks Forge's `canConnectFenceTo` (`Blocks.fenceNeighbor`) |
 | `GameRenderer` | `forge-render-sites` (`RenderSites`) | the end of `render(partial)` ticks the mods' per-frame ModLoader hooks (`Callbacks.frame`) |
 | `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` sets the block entity only when the block made one (`Blocks.setPlaced`) |
@@ -460,7 +462,7 @@ the running game instead, because they depend on a value: a configured block id 
     of an item out of itself. A rock crusher only loses that one result. A mod that keeps its recipes in lists side by
     side (Thaumcraft's infusions: results, ingredients, costs) loses the recipe from each of them (`TableRows`).
   - A block set in the world gives way: stone brick to cobblestone (mossy to mossy), mycelium to dirt, a melon to a
-    pumpkin, vines and all others to air.
+    pumpkin, the stone a silverfish hides in to plain stone or cobblestone, vines and all others to air.
   - Gifts: IC2's scrap boxes give a bone for rotten flesh and cooked porkchop for steak and chicken; its gold crop gives an
     ingot one time in nine for a nugget; its melons and nether wart are not bred, and a pumpkin is the pumpkin's seed.
     Thaumcraft's zombies drop feathers; a research asks for and is led to by what stands for the item, a bone for rotten

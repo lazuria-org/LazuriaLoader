@@ -1,0 +1,37 @@
+about Thaumcraft: a tainted villager in a glass cell through the end of a night and a day, long enough for each of its tasks and its search for a village
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 900
+sample 20
+pad 10
+box 4 0 3 6 4 5
+@1 difficulty 1
+@1 time 14000
+@2 tp 0.5 0 -4.5 0 30
+@1 set 4 0 3 20 0
+@1 set 4 0 4 20 0
+@1 set 4 0 5 20 0
+@1 set 5 0 3 20 0
+@1 set 5 0 5 20 0
+@1 set 6 0 3 20 0
+@1 set 6 0 4 20 0
+@1 set 6 0 5 20 0
+@1 set 4 1 3 20 0
+@1 set 4 1 4 20 0
+@1 set 4 1 5 20 0
+@1 set 5 1 3 20 0
+@1 set 5 1 5 20 0
+@1 set 6 1 3 20 0
+@1 set 6 1 4 20 0
+@1 set 6 1 5 20 0
+@1 set 4 2 3 20 0
+@1 set 4 2 4 20 0
+@1 set 4 2 5 20 0
+@1 set 5 2 3 20 0
+@1 set 5 2 5 20 0
+@1 set 6 2 3 20 0
+@1 set 6 2 4 20 0
+@1 set 6 2 5 20 0
+@1 set 5 3 4 20 0
+@4 spawn Tainted%20Villager 5.5 0 4.5
+@450 time 1000

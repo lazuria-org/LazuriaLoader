@@ -54,6 +54,8 @@ public final class GamePatches {
         patch(context, "forge-furnace-sites", furnace.targets(), furnace);
         MobSites mobs = new MobSites(m);
         patch(context, "mob-health-sites", mobs.targets(), mobs);
+        SpawnSites spawns = new SpawnSites(m);
+        patch(context, "era125-spawn-light", spawns.targets(), spawns);
         PlayerSites players = new PlayerSites(m);
         patch(context, "forge-player-sites", players.targets(), players);
         FlightSites flight = new FlightSites(m);
