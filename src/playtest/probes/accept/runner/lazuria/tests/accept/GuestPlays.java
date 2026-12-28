@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The plays of two guests that single player has no original of ({@code guests125 --play=machines|death|far|watched|keys|trade|stuck CASE...}):
+ * The plays of two guests that single player has no original of ({@code guests125 --play=machines|death|far|watched|keys|trade|stuck|thaumcraft CASE...}):
  * the blocks, or the items, the named cases use, with the mods and the original's configuration of the first.
  * {@code machines}: two guests at each block that holds items ({@code guest/together/MachinesPlay}). {@code death}: a
  * guest dies with the items and picks them up ({@code guest/together/DeathPlay}). {@code far}: a guest is
@@ -18,7 +18,8 @@ import java.util.Map;
  * guest clicks and types on RedPower's screens, the other sees ({@code guest/together/WatchedPlay}). {@code placed}: a
  * guest places every block with a block entity by hand and opens it ({@code guest/together/PlacedPlay}). {@code broken}:
  * a guest digs out each block as another stands by ({@code guest/together/BreakPlay}). {@code leave}: a guest's line is
- * cut with a stack in every place it can be, then the host stops so ({@code guest/together/LeavePlay}). A play fails
+ * cut with a stack in every place it can be, then the host stops so ({@code guest/together/LeavePlay}). {@code thaumcraft}:
+ * what is each player's own in Thaumcraft, and what is the world's ({@code guest/together/ThaumPlay}). A play fails
  * when a line of it says
  * {@code PLAY FAIL}, or it does not come to its end.
  */
@@ -39,11 +40,12 @@ final class GuestPlays {
         if (leaves) {
             properties.add("-Daccept.kept=" + dir.resolveSibling("leave.kept"));
         }
+        boolean again = leaves || kind.equals("thaumcraft"); // and once more on the world it saved
         Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)), original.resolve("config"), properties,
-                leaves ? List.of("-Daccept.again=true") : null);
+                again ? List.of("-Daccept.again=true") : null);
         int failed = 0;
         int ok = 0;
-        String first = leaves ? Files.readString(host.log.resolveSibling("host-first.log"),
+        String first = again ? Files.readString(host.log.resolveSibling("host-first.log"),
                 java.nio.charset.StandardCharsets.ISO_8859_1) : "";
         for (String line : (first + host.logText()).split("\n")) {
             // a screen whose item went away may fail as it closes, which must not reach the guest

@@ -237,6 +237,8 @@ public final class JoinedSide {
                 return game.screen() == null ? "" : game.screen();
             case "chat": // the newest lines on the screen, newest first
                 return Saved.chat(mc.gui);
+            case "kept": // kept TYPE FIELD...: what a mod's class keeps here, a field of what the one before holds
+                return Kept.of(f);
             case "tags":
                 return Tags.of(p);
             case "ground":

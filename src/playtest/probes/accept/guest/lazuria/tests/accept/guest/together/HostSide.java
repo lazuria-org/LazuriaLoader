@@ -118,6 +118,8 @@ public final class HostSide implements Runnable {
                     plays.add(() -> new FarPlay(host, mates));
                 } else if (kind.equals("watched")) {
                     plays.add(() -> new WatchedPlay(host, mates));
+                } else if (kind.equals("thaumcraft")) {
+                    plays.add(() -> new ThaumPlay(host, mates));
                 }
                 if (kind.equals("stuck")) {
                     plays.add(() -> new StuckPlay(host, mates));
