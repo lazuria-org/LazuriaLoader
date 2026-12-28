@@ -275,10 +275,18 @@ final class FreePlay implements HostSide.Play {
         }
     }
 
-    /** What differs is told once it differs the same way at two checks: a change may be on its way. */
+    /**
+     * What differs is told once it differs the same way at three checks, 120 ticks: a change may be on its way, and
+     * Beta's client shows a block it set itself for 80 ticks when the host never answers.
+     */
     private void suspect(Map<String, String> before, Roamer guest, String kind, String what) {
-        suspects.put(guest.name() + " " + kind, what);
-        if (what.equals(before.get(guest.name() + " " + kind))) {
+        String key = guest.name() + " " + kind + " " + what;
+        String checks = "I" + before.getOrDefault(key, "");
+        suspects.put(key, checks);
+        if (checks.length() == 2) {
+            System.out.println("PLAY note at two checks " + kind + ": " + what + " [tick " + now + ", " + guest.name()
+                    + " after " + guest.lately() + "]");
+        } else if (checks.length() == 3) {
             found(kind, what, guest);
         }
     }
