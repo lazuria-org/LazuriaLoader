@@ -223,6 +223,10 @@ public final class JoinedSide {
             case "gauges":
                 return Gauges.of(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3]))).entrySet().stream()
                         .map(gauge -> gauge.getKey() + "=" + gauge.getValue()).collect(Collectors.joining(" "));
+            case "looks": // looks FROM-X Y Z TO-X Y Z: whether each machine there works, and its sides' pictures
+                return LooksCheck.of(mc.world, new int[] {i(f[1]), i(f[2]), i(f[3])}, new int[] {i(f[4]), i(f[5]),
+                        i(f[6])}, true).entrySet().stream().map(look -> look.getKey() + "=" + look.getValue())
+                        .collect(Collectors.joining(" "));
             case "entities": // each entity but this player, by class and block
                 return ((java.util.List<?>) mc.world.entities).stream().map(e -> (net.minecraft.entity.Entity) e)
                         .filter(e -> e != p).map(e -> (e instanceof net.minecraft.entity.mob.player.PlayerEntity

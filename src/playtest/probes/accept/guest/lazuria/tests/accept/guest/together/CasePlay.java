@@ -46,6 +46,7 @@ final class CasePlay implements HostSide.Play {
     private int[] origin;
     private Views here;
     private Stage stage;
+    private LooksCheck looks;
     private int ticks;
     private int caseTick = -40;
 
@@ -198,6 +199,7 @@ final class CasePlay implements HostSide.Play {
     private boolean started() {
         mate.act("trace " + trace + ".guest " + text(origin) + " " + text(box) + " " + traced);
         scenario.beforeTick();
+        looks = new LooksCheck(host, mate, game, origin, box);
         next(this::playing);
         return false;
     }
@@ -215,6 +217,7 @@ final class CasePlay implements HostSide.Play {
     private boolean playing() throws IOException {
         boolean done = scenario.tick();
         caseTick++;
+        looks.tick(caseTick);
         if (caseTick >= 0 && caseTick % sample == 0 || done) {
             sampled(caseTick);
         }
@@ -222,6 +225,7 @@ final class CasePlay implements HostSide.Play {
             scenario.beforeTick();
             return false;
         }
+        looks.write(trace + ".looks");
         mate.act("close-trace");
         PackPlay.traced(trace, game::itemName);
         PackPlay.traced(trace + ".guest", game::itemName);

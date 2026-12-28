@@ -182,6 +182,7 @@ public final class Guests125 {
         out.addAll(views.guest("guest", trace, beside(trace, ".guest")));
         out.addAll(views.tags("guest", beside(trace, ".tags")));
         out.addAll(views.gauges(beside(trace, ".gauges")));
+        out.addAll(views.looks(beside(trace, ".looks")));
         out.addAll(views.guest("back", beside(trace, ".back"), beside(trace, ".back.guest")));
         out.addAll(views.kept("back", trace, beside(trace, ".back")));
         out.addAll(views.tags("back", beside(trace, ".back.tags")));

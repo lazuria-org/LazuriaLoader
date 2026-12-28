@@ -97,6 +97,21 @@ final class GuestViews {
         return out;
     }
 
+    /** Whether each machine works for the guest as for the host, at each tick ({@code guest/together/LooksCheck}). */
+    List<String> looks(Path looks) throws IOException {
+        List<String> out = new ArrayList<>();
+        int went = 0;
+        List<String> lines = Files.exists(looks) ? Files.readAllLines(looks, StandardCharsets.UTF_8) : List.of();
+        for (String line : lines) {
+            went += line.contains(" on 0 times") ? 0 : 1;
+            if (line.startsWith("FAIL ")) {
+                out.add("works: " + line.substring(5));
+            }
+        }
+        System.out.println("guests125: works: " + lines.size() + " machines, " + went + " went on, " + out.size() + " wrong");
+        return out;
+    }
+
     /** What the guest held as it left against what it holds back in the world. */
     List<String> kept(String what, Path before, Path after) throws IOException {
         TraceHistory left = new TraceHistory(before);

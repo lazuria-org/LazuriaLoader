@@ -14,7 +14,8 @@ import net.minecraft.block.entity.BlockEntity;
  * methods asked on the host and on a guest that has the screen open tell a wrong bar.
  */
 final class Gauges {
-    private static final Pattern ASKED = Pattern.compile("^(get|is|has).*(Scaled|Progress|Stored|Energy|Heat|Burn|Cook"
+    /** Not whether IC2 has a machine in its power net ({@code isAddedToEnergyNet}): the net is the host's, no screen draws it. */
+    private static final Pattern ASKED = Pattern.compile("^(?!isAddedTo)(get|is|has).*(Scaled|Progress|Stored|Energy|Heat|Burn|Cook"
             + "|Fuel|Level|Quantity|Amount|Vis|Taint|Working|Active)\\w*$");
     /** The scale a bar is asked in. */
     private static final int SCALE = 100;
