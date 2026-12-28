@@ -198,6 +198,11 @@ ecosystems, keep the choices that do so starting:
   unloader looks for carts. Both ended the game, a host's too. A machine that
   cannot be copied goes aboard as a block, its content falls to the ground, and
   the ship's world has no entities and empty chunks.
+- Zeppelin's ship for a guest (`GuestShipPatch`): each block of a ship draws itself
+  from the ship's small world, which the mod hands out as it makes the ship. A
+  guest has the blocks from the host and had no such world: it saw the controller
+  fly alone, and a click on another block threw. There a block joins the world of
+  its ship's controller. A machine aboard shows as a new one of its kind.
 - Wireless Redstone's clocker (`ClockerPlacePatch`): a thread of its own switches
   the lowest bit of the damage at each clocker's place, and never looks whether
   one stands there. One that a Zeppelin carried stayed on its list once broken,

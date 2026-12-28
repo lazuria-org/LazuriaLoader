@@ -17,6 +17,8 @@ final class AirshipPlay extends Script {
     private static final int CONTROLLER = 195;
     private static final int UP = Y + 2;
     private static final int REACH = 6;
+    /** A client's own player is told by its eyes, the host's by its feet. */
+    private static final double EYES = 1.62;
     /** A chest, a furnace, Railcraft's item unloader (which looks for carts beside it) and Forestry's engine. */
     private static final int[][] CARGO = {{54, 0}, {61, 0}, {4094, 1}, {204, 1}};
     private final Mate a;
@@ -56,6 +58,18 @@ final class AirshipPlay extends Script {
         then(() -> look(what + " aboard, a second later"));
         rest(150);
         then(() -> look(what + " aboard, on its way"));
+        if (id == 54) { // once is enough: the other comes in while the ship flies
+            then(() -> {
+                mates.get(1).player();
+                mates.get(1).ask("leave");
+                mates.get(1).left();
+            });
+            rest(20);
+            join(mates.get(1), 4.5, -3.5);
+            rest(40);
+            then(() -> look(what + " aboard, " + mates.get(1).name + " anew"));
+            rises(what);
+        }
         then(() -> {
             hand(0, 0);
             a.act("interact 1.5 " + (UP + 0.5) + " -0.5"); // the controller is an entity now
@@ -65,6 +79,52 @@ final class AirshipPlay extends Script {
         rest(150);
         then(() -> look(what + ", landed for good"));
         then(() -> ok("airship: " + what + ": the host goes on"));
+    }
+
+    /** The ship goes up three blocks and down again, as its steersman has it do, with a guest standing on it. */
+    private void rises(String what) {
+        then(() -> new HostedGame(host, a).teleport(0.5, UP + 1.01, 0.5, 0.0F, 30.0F));
+        rest(20);
+        for (double way : new double[] {0.05, -0.05}) {
+            then(() -> ascent(way));
+            for (int i = 0; i < 6; i++) {
+                rest(10);
+                then(() -> {
+                    Entity ship = controller();
+                    double shown = Double.parseDouble(a.act("where").split(",")[1]) - EYES;
+                    double above = shown - ship.y - 0.5;
+                    String line = "airship: " + what + " aboard, moving " + way + ": the ship at " + (float) ship.y + ", "
+                            + a.name + " on the host at " + (float) a.player().y + ", on its client " + (float) above + " above it";
+                    if (Math.abs(above) < 0.75) {
+                        ok(line);
+                    } else {
+                        fail(line);
+                    }
+                });
+            }
+        }
+        then(() -> ascent(0));
+        rest(10);
+        then(() -> look(what + " aboard, back from above"));
+        then(() -> stand(a, 0.5, -1.5));
+        rest(5);
+    }
+
+    private Entity controller() {
+        for (Object each : host.world.entities) {
+            if (each.getClass().getName().equals("Zeppelin.MasterCraftEntity")) {
+                return (Entity) each;
+            }
+        }
+        throw new IllegalStateException("no ship flies");
+    }
+
+    private void ascent(double speed) {
+        try {
+            controller().getClass().getMethod("setAscent", double.class).invoke(controller(), speed);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     private void click(String what) {
@@ -91,6 +151,25 @@ final class AirshipPlay extends Script {
         floor();
     }
 
+    /** Which part a guest has over a quarter of a block from where the host has it. */
+    private String apart(String places) {
+        StringBuilder out = new StringBuilder();
+        for (Object each : host.world.entities) {
+            Entity part = (Entity) each;
+            for (String place : places.trim().split(" ")) {
+                if (place.startsWith(part.networkId + "@")) {
+                    String[] at = place.substring(place.indexOf('@') + 1).split(",");
+                    double off = Math.max(Math.abs(Double.parseDouble(at[0]) - part.x), Math.max(Math.abs(Double.parseDouble(at[1])
+                            - part.y), Math.abs(Double.parseDouble(at[2]) - part.z)));
+                    if (off > 0.25) {
+                        out.append(", ").append(part.getClass().getSimpleName()).append(" off by ").append((float) off);
+                    }
+                }
+            }
+        }
+        return out.toString();
+    }
+
     private void look(String when) {
         TreeMap<String, Integer> kinds = new TreeMap<>();
         for (Object each : host.world.entities) {
@@ -109,6 +188,14 @@ final class AirshipPlay extends Script {
                 }
             }
             System.out.println("PLAY note " + when + ": " + mate.name + " has " + seen);
+            int parts = (int) host.world.entities.stream().filter(e -> e.getClass().getName().startsWith("Zeppelin.")).count();
+            String[] told = mate.act("ship").split(";", -1);
+            String ship = told[0] + apart(told[1]);
+            if (ship.equals(parts + " parts, " + parts + " drawn")) {
+                ok("airship: " + when + ": " + mate.name + " has " + ship);
+            } else {
+                fail("airship: " + when + ": of " + parts + " parts of the ship " + mate.name + " has " + ship);
+            }
         }
         StringBuilder stand = new StringBuilder();
         for (int y = Y; y < Y + 6; y++) {

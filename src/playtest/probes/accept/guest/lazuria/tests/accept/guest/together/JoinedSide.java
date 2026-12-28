@@ -171,6 +171,8 @@ public final class JoinedSide {
                 return "none";
             case "library":
                 return Saved.library(mc.screen);
+            case "ship":
+                return ship(mc.world);
             case "beams":
                 return Beams.of(mc.world);
             case "draw-beams":
@@ -373,6 +375,27 @@ public final class JoinedSide {
             answer[0] = act.getAsBoolean();
         }
         return answer[0];
+    }
+
+    /** The parts of flying ships here with their places, and how many of them are drawn: have their ship's small world. */
+    private static String ship(net.minecraft.world.World world) {
+        int parts = 0;
+        int drawn = 0;
+        StringBuilder at = new StringBuilder();
+        for (Object each : world.entities) {
+            if (each.getClass().getName().startsWith("Zeppelin.")) {
+                parts++;
+                net.minecraft.entity.Entity part = (net.minecraft.entity.Entity) each;
+                at.append(' ').append(part.networkId).append('@').append(part.x).append(',').append(part.y).append(',').append(part.z);
+                try {
+                    net.minecraft.client.render.entity.EntityRenderDispatcher.INSTANCE.render(part, 1.0F);
+                    drawn += each.getClass().getMethod("getGrid").invoke(each) == null ? 0 : 1;
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                    return "fails: " + (error.getCause() == null ? error : error.getCause()) + ";";
+                }
+            }
+        }
+        return parts + " parts, " + drawn + " drawn;" + at;
     }
 
     private static String listed() {

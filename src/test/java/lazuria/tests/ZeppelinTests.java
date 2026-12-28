@@ -81,4 +81,30 @@ public final class ZeppelinTests {
                         && ((org.objectweb.asm.tree.MethodInsnNode) insn).name.equals("stands"))).count();
         check(asked == 2, "its switch and its look at the lamp ask first: " + asked);
     }
+
+    /** A block of a ship asks for its grid's controller in a guest's world alone; another class is left alone. */
+    public static void testAGuestsShipLooksForItsGrid() {
+        org.objectweb.asm.tree.FieldInsnNode world = new org.objectweb.asm.tree.FieldInsnNode(Opcodes.GETFIELD,
+                "Zeppelin/BlockGridEntity", "world", "Lfd;");
+        org.objectweb.asm.tree.FieldInsnNode guest = new org.objectweb.asm.tree.FieldInsnNode(Opcodes.GETFIELD, "fd", "B", "Z");
+        org.objectweb.asm.tree.FieldInsnNode entities = new org.objectweb.asm.tree.FieldInsnNode(Opcodes.GETFIELD, "fd", "b",
+                "Ljava/util/List;");
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC, "Zeppelin/BlockGridEntity", null, "java/lang/Object", null);
+        w.visitField(Opcodes.ACC_PRIVATE, "grid", "LZeppelin/BlockGrid;", null, null).visitEnd();
+        MethodVisitor get = w.visitMethod(Opcodes.ACC_PUBLIC, "getGrid", "()LZeppelin/BlockGrid;", null, null);
+        get.visitCode();
+        get.visitVarInsn(Opcodes.ALOAD, 0);
+        get.visitFieldInsn(Opcodes.GETFIELD, "Zeppelin/BlockGridEntity", "grid", "LZeppelin/BlockGrid;");
+        get.visitInsn(Opcodes.ARETURN);
+        get.visitMaxs(0, 0);
+        get.visitEnd();
+        ClassNode node = new ClassNode();
+        new ClassReader(lazuria.mods.patches.zeppelin.GuestShipPatch.joining(w.toByteArray(), world, guest, entities)).accept(node, 0);
+        check(java.util.Arrays.stream(node.methods.get(0).instructions.toArray()).anyMatch(insn ->
+                insn instanceof org.objectweb.asm.tree.FieldInsnNode && ((org.objectweb.asm.tree.FieldInsnNode) insn).name.equals("B")),
+                "it asks whether the world is a guest's");
+        check(lazuria.mods.patches.zeppelin.GuestShipPatch.joining(type("Zeppelin/BlockGrid", "size", "()I"), world, guest,
+                entities) == null, "a class without a grid is left alone");
+    }
 }
