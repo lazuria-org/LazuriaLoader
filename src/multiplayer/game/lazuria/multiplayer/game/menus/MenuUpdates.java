@@ -5,6 +5,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import lazuria.api.Severity;
 import lazuria.multiplayer.game.guest.GuestPlayer;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.InventoryMenuListener;
+import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 /**
@@ -13,12 +15,32 @@ import net.minecraft.item.ItemStack;
  * mod's own part of that look may never have run: ThaumCraft's arcane furnace, crystallizer, duplicator and infusers go
  * through their slots there as if they were the players looking on, and the error put every guest that opened one out
  * of the world. Such a part fails alone, logged once: the game's own part before it has told the guest of the slots, and
- * the machine's numbers reach it with its block entity.
+ * the machine's numbers reach it with its block entity. Others (that mod's condenser and bore) leave the game's part
+ * out, and a slot emptied in the tick it was filled went on showing its stack: the game's part follows each mod's, and
+ * finds nothing left to tell when the mod ran it.
  */
 public final class MenuUpdates {
     private static final Set<String> FAILED = ConcurrentHashMap.newKeySet();
 
     private MenuUpdates() {
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.List<Object> remembered(InventoryMenu menu) {
+        return (java.util.List<Object>) menu.items;
+    }
+
+    private static void slots(InventoryMenu menu) {
+        for (int i = 0; i < menu.slots.size() && i < menu.items.size(); i++) {
+            ItemStack now = ((InventorySlot) menu.slots.get(i)).getItem();
+            if (!ItemStack.matches((ItemStack) menu.items.get(i), now)) {
+                ItemStack told = now == null ? null : now.copy();
+                remembered(menu).set(i, told);
+                for (Object listener : menu.listeners) {
+                    ((InventoryMenuListener) listener).onSlotChanged(menu, i, told);
+                }
+            }
+        }
     }
 
     public static void tell(GuestPlayer player, InventoryMenu menu) {
@@ -33,6 +55,9 @@ public final class MenuUpdates {
                 player.guest.host.settings.diagnostics.log(Severity.WARNING, "the menu " + type
                         + " failed to tell its guest what changed; its slots still show: " + error);
             }
+        }
+        if (!menu.getClass().getName().startsWith("net.minecraft.")) {
+            slots(menu);
         }
     }
 
