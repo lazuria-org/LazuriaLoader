@@ -51,7 +51,7 @@ public final class GuestActs {
         call(type, null, method, ((PlayerEntity) player).world, player);
     }
 
-    private static void tell(Object target, String name, Object... arguments) {
+    static void tell(Object target, String name, Object... arguments) {
         if (target != null) {
             call(target.getClass(), target, name, arguments);
         }

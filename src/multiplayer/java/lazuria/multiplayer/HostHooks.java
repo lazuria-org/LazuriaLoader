@@ -10,8 +10,11 @@ public interface HostHooks {
     /** At the end of the game's init: registers the side channel, starts what the settings ask. */
     void started(AdapterContext context, Object minecraft);
 
-    /** A 1.2.5 mod's custom payload to the host (site {@code hosting.payload-send}); true when it went out. */
-    boolean payloadSend(String channel, byte[] data);
+    /**
+     * A 1.2.5 mod's custom payload: to the host ({@code world} null, site {@code hosting.payload-send}), true when it went
+     * out; or from it to each guest that sees the block ({@code hosting.payload-near}), false on one that hosts nobody.
+     */
+    boolean payloadSend(Object world, int x, int z, String channel, byte[] data);
 
     /** Once per game tick, after the vanilla tick. */
     void tick(Object minecraft);

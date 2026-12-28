@@ -214,8 +214,8 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
-    public boolean payloadSend(String channel, byte[] data) {
-        return Payloads.send(channel, data);
+    public boolean payloadSend(Object world, int x, int z, String channel, byte[] data) {
+        return world == null ? Payloads.send(channel, data) : Payloads.toSeers(world, x, z, channel, data);
     }
 
     @Override

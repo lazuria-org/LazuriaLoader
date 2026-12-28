@@ -105,6 +105,24 @@ public final class Payloads {
         return packet((String) described[0], (byte[]) described[1], true);
     }
 
+    /**
+     * A 1.2.5 mod's payload from this host to each guest that sees the block, at once: what a mod's machine there does
+     * is told before a change that takes it away. False on a client that hosts nobody.
+     */
+    public static boolean toSeers(Object world, int x, int z, String channel, byte[] data) {
+        Host host = Host.running;
+        if (!ON || host == null) {
+            return false;
+        }
+        for (Guest g : host.playingIn((net.minecraft.world.World) world)) {
+            if (g.view.hasBlock(x, z)) {
+                first("to guests", channel, host::log);
+                g.send(packet(channel, data, false));
+            }
+        }
+        return true;
+    }
+
     private static Packet packet(String channel, byte[] data, boolean delayed) {
         SyncPacket packet = SyncPacket.payload(channel, data);
         packet.shouldDelay = delayed;

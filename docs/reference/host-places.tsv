@@ -81,6 +81,7 @@ textures.sheet-places	pattern	* ROW + column
 payloads.carry	file	src/multiplayer/game/lazuria/multiplayer/game/wire/Payloads.java
 payloads.carry	method	fromGuest
 payloads.carry	method	fromHost
+payloads.carry	method	toSeers
 start.end	file	src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/StartEnd.java
 start.end	method	openings
 start.end	method	ended

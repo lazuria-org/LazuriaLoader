@@ -196,7 +196,7 @@ directions.
 | Purpose | 1.2.5 mods (`bridge-1.2.5`) talk over 1.2.5's custom payload packet (250), which Beta's protocol does not have |
 | Negotiation | The resolver's agreement: with 1.2.5 mods it names each 1.2.5 archive by its SHA-256 (`plan bridge-1.2.5 <hash>`), so a guest has the same 1.2.5 mod set as its host or leaves (`ids.same-plan`). Without 1.2.5 mods the agreement has no such line and the message is never written; one that arrives anyway ends the connection |
 | Format | [host-payload.format](../../src/multiplayer/formats/host-payload.format): kind 7, either way, channel (1 to 16 characters) and data (at most 32767 bytes) |
-| Host to guest | A block entity's 1.2.5 description (Forge's `getDescriptionPacket`) when it is a custom payload, right behind each send of its save data, in the delayed queue |
+| Host to guest | A block entity's 1.2.5 description (Forge's `getDescriptionPacket`) when it is a custom payload, right behind each send of its save data, in the delayed queue; and what a mod's block entity or player does at a moment (`hosting.payload-near`: IC2's machine starts or is cut off, a cable burns), at once, to each guest that sees the block |
 | Guest to host | What a 1.2.5 mod's client code sends (`NetClientHandler.addToSendQueue`, `ModLoader.sendPacket`) |
 | Connections | When a guest logs in, and on the guest when it joins the host's tables, the bridge tells Forge's connection handlers (and on the guest ModLoader's `serverConnect`); when it leaves, `onDisconnect` (and `serverDisconnect`) |
 | On the guest | The channel's ModLoader mod (`receiveCustomPacket`), then the Forge handlers registered on its connection |

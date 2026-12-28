@@ -43,6 +43,7 @@ public final class Ic2GuestsPatch implements Adapter {
         }
         KeyQuestions.answer(context, "ic2-guest-keys", "ic2/platform/Keyboard", CHANNEL, "isAltKeyDown", "isBoostKeyDown",
                 "isForwardKeyDown", "isModeSwitchKeyDown", "isJumpKeyDown");
+        Ic2Events.tell(context);
         WornMotion.read(context, "ic2-guest-leap", "ic2/common/ItemArmorQuantumSuit");
         GuestMessages.on(context, CHANNEL, (player, in) -> {
             int kind = in.readByte();

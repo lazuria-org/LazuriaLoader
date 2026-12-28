@@ -8,6 +8,7 @@ import lazuria.mods.bridge125.api.era.moves.Flight;
 import lazuria.mods.bridge125.api.forge.IConnectionHandler;
 import lazuria.mods.bridge125.api.forge.MessageManager;
 import lazuria.mods.bridge125.api.forge.MinecraftForge;
+import lazuria.mods.bridge125.api.guests.GuestEvents;
 import lazuria.mods.bridge125.api.guests.GuestKeys;
 import lazuria.mods.bridge125.api.guests.NetworkFields;
 import net.minecraft.network.Connection;
@@ -71,6 +72,12 @@ public final class Channels {
         }
         if (channel.equals(ModPackets.CHANNEL)) {
             ModPackets.received(data);
+            return;
+        }
+        if (channel.equals(GuestEvents.CHANNEL)) {
+            if (player == null) { // the bridge's own: a machine or a tool does something, on the host
+                GuestEvents.received(data);
+            }
             return;
         }
         if (channel.equals(NetworkFields.CHANNEL)) {

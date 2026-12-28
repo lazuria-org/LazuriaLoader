@@ -48,7 +48,7 @@ public final class ChunkView implements ChunkPacing.Link {
         return pacing.has(key);
     }
 
-    boolean hasBlock(int x, int z) {
+    public boolean hasBlock(int x, int z) {
         return pacing.has(key(x >> 4, z >> 4));
     }
 
