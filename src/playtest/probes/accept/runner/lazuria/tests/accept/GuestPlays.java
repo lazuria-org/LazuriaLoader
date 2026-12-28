@@ -36,7 +36,7 @@ final class GuestPlays {
             properties.add("-Dlazuria.bridge125.beta-only=on"); // what people can have, as they play the pack
         }
         List<String> guests = List.of("GuestA", "GuestB");
-        boolean leaves = kind.equals("leave"); // its host stops with all open and is started again
+        boolean leaves = List.of("leave", "evening").contains(kind); // its host stops and is started again
         if (leaves) {
             properties.add("-Daccept.kept=" + dir.resolveSibling("leave.kept"));
         }

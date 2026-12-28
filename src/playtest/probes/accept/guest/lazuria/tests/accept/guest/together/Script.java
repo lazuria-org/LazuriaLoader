@@ -157,7 +157,7 @@ abstract class Script implements HostSide.Play {
      * empty and lets every write to it go (rule {@code chunks.residency}). With the spawn far off a guest came in over
      * nothing, fell 32 blocks and was dead for the whole play.
      */
-    private boolean laid() {
+    boolean laid() {
         for (int[] at : new int[][] {{0, 0}, {-8, -8}, {-8, 8}, {8, -8}, {8, 8}}) {
             if (world.block(at[0], Y - 1, at[1]) != 1) {
                 return false;
