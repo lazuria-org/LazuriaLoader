@@ -13,6 +13,7 @@ import lazuria.multiplayer.game.guest.GuestMotion;
 import lazuria.multiplayer.game.guest.GuestPlayer;
 import lazuria.multiplayer.game.joined.GuestDeath;
 import lazuria.multiplayer.game.joined.GuestSync;
+import lazuria.multiplayer.game.joined.ScreenLines;
 import lazuria.multiplayer.game.joined.GuestWorld;
 import lazuria.multiplayer.game.joined.LanDiscovery;
 import lazuria.multiplayer.game.menus.GuestMenus;
@@ -162,7 +163,7 @@ public final class HostBridge implements HostHooks {
     public boolean chatLine(Object text) {
         Host host = Host.running;
         if (passChat || host == null || host.context == null) {
-            return GuestDeath.running; // a joined client's own death code: the host's run says it
+            return GuestDeath.running || ScreenLines.waits((String) text); // a joined client's own: the host's run says it
         }
         host.context.guest.send(new net.minecraft.network.packet.ChatMessagePacket((String) text));
         return true;

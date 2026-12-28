@@ -20,6 +20,7 @@ import lazuria.multiplayer.rules.SlotsInFlight;
 import lazuria.multiplayer.rules.DeathFaults;
 import lazuria.multiplayer.rules.KeptBlockEntity;
 import lazuria.multiplayer.rules.HeldKeys;
+import lazuria.multiplayer.rules.HeldLines;
 import lazuria.multiplayer.rules.ScreenActs;
 import lazuria.multiplayer.rules.ListSnapshot;
 import lazuria.multiplayer.rules.LoginWait;
@@ -292,6 +293,26 @@ public final class HostTests {
     }
 
     private static final class Chest {
+    }
+
+    /** A guest's own copy of a mod's screen and the host's both say a line: the guest reads the host's, once. */
+    public static void testAHostsLineTakesThePlaceOfTheGuestsOwn() {
+        HeldLines lines = new HeldLines();
+        lines.said("Request successful!", 10);
+        lines.heard("<GuestB> hello");
+        lines.heard("Request successful!");
+        check(lines.due(500).isEmpty(), "the host said it");
+        lines.said("Request successful!", 10);
+        lines.heard("Missing: 6 Dirt");
+        check(lines.due(500).isEmpty(), "the host said otherwise: it knows");
+        lines.said("one", 10);
+        lines.said("two", 12);
+        lines.heard("two");
+        check(lines.due(49).isEmpty() && lines.due(50).equals(java.util.Collections.singletonList("one")),
+                "one nobody answered is shown, in time");
+        lines.said("of the world before", 60);
+        lines.clear();
+        check(lines.due(500).isEmpty(), "none goes with the guest to another world");
     }
 
     /** A mod asks the keyboard for shift in what a guest does: the guest's own shift key answers. */

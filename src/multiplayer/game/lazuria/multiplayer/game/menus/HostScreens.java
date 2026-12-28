@@ -297,6 +297,11 @@ public final class HostScreens {
         }
     }
 
+    /** Guest: whether its open screen, a mod's, is taking an input the host is told of. */
+    public static boolean taking() {
+        return running != 0;
+    }
+
     /** Guest: a mod's message is about to go to the host. */
     public static void mark() {
         if (running != 0) {

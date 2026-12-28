@@ -309,6 +309,7 @@ public final class GuestSync {
         HostPlans.left(mc);
         if (!joined || !(mc.world instanceof MultiplayerWorld) || mc.player == null) {
             Payloads.stillJoined(joined &= mc.world instanceof MultiplayerWorld);
+            ScreenLines.clear();
             return;
         }
         MultiplayerWorld world = (MultiplayerWorld) mc.world;
@@ -320,6 +321,7 @@ public final class GuestSync {
             }
         }
         HostScreens.tellHeldKeys(mc);
+        ScreenLines.tick(mc);
         FirstFrames.ready(mc);
         InventoryMenu open = mc.player.menu;
         if (open != declared) {

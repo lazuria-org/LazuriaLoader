@@ -516,6 +516,8 @@ menus.cursor-told	file	src/multiplayer/game/lazuria/multiplayer/game/menus/Guest
 menus.cursor-told	caller	src/multiplayer/game/lazuria/multiplayer/game/wire/Payloads.java
 menus.cursor-told	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
 menus.cursor-told	pattern	GuestMenus.message(
+menus.screen-lines	file	src/multiplayer/game/lazuria/multiplayer/game/joined/ScreenLines.java
+menus.screen-lines	pattern	LINES.said(line
 menus.stack-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/StackData.java
 menus.stack-data	pattern	writeStackData(out, window
 menus.update-isolated	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuUpdates.java
