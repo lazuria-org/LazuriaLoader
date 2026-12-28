@@ -141,6 +141,8 @@ abstract class Script implements HostSide.Play {
             if (id > 0 && id < net.minecraft.block.Block.BY_ID.length && net.minecraft.block.Block.BY_ID[id] != null
                     && net.minecraft.item.Item.BY_ID[id] != null && !unheld(id, Integer.parseInt(f[1]))) {
                 out.add(new int[] {id, Integer.parseInt(f[1]), 1});
+            } else if (f.length > 1 && Integer.parseInt(f[0]) < 4096) {
+                System.out.println("PLAY note " + item + " is no block to place here, asked as " + id);
             }
         }
         return out;
