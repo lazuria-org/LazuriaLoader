@@ -84,6 +84,12 @@ public final class HostSide implements Runnable {
                 if (kind.equals("trade")) {
                     plays.add(() -> new TradePlay(host, mates));
                 }
+                if (kind.equals("arrive")) {
+                    plays.add(() -> new ArrivePlay(host, mates));
+                }
+                if (kind.equals("leave")) {
+                    plays.add(() -> new LeavePlay(host, mates));
+                }
                 if (kind.equals("placed")) {
                     plays.add(() -> new PlacedPlay(host, mates));
                 }

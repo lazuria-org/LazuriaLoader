@@ -117,6 +117,12 @@ public final class JoinedSide {
                 mc.openScreen(new net.minecraft.client.gui.screen.ConnectScreen(mc, "127.0.0.1",
                         Integer.getInteger("accept.port", 25565)));
                 return "";
+            case "cut": // its game dies or its line does: nothing it had open closes, the host only loses it
+                mc.screen = null;
+                if (mc.player != null) {
+                    mc.player.menu = mc.player.playerMenu;
+                }
+                // as leaving, from here on
             case "leave": // as the game menu's Disconnect
                 counted = null;
                 if (mc.world == null) {
@@ -135,6 +141,9 @@ public final class JoinedSide {
                         new net.minecraft.util.math.BlockPos(i(f[1]) & 15, i(f[2]), i(f[3]) & 15));
                 return mc.world.getBlock(i(f[1]), i(f[2]), i(f[3])) + ":" + mc.world.getBlockMetadata(i(f[1]), i(f[2]),
                         i(f[3])) + " " + (held == null ? "none" : held.getClass().getName());
+            case "where": // the client's own place, and the screen before it
+                return p.x + "," + p.y + "," + p.z + " health " + p.health + " screen " + (mc.screen == null ? "none"
+                        : mc.screen.getClass().getName());
             case "particles":
                 return Sights.particles(mc, i(f[1]), i(f[2]));
             case "drops":

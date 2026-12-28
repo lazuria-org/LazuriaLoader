@@ -17,7 +17,8 @@ import java.util.Map;
  * placed far off and comes back, beside one that stayed ({@code guest/together/FarPlay}). {@code watched}: what one
  * guest clicks and types on RedPower's screens, the other sees ({@code guest/together/WatchedPlay}). {@code placed}: a
  * guest places every block with a block entity by hand and opens it ({@code guest/together/PlacedPlay}). {@code broken}:
- * a guest digs out each block as another stands by ({@code guest/together/BreakPlay}). A play fails
+ * a guest digs out each block as another stands by ({@code guest/together/BreakPlay}). {@code leave}: a guest's line is
+ * cut with a stack in every place it can be, then the host stops so ({@code guest/together/LeavePlay}). A play fails
  * when a line of it says
  * {@code PLAY FAIL}, or it does not come to its end.
  */
@@ -34,10 +35,17 @@ final class GuestPlays {
             properties.add("-Dlazuria.bridge125.beta-only=on"); // every block people can have, as they play the pack
         }
         List<String> guests = List.of("GuestA", "GuestB");
-        Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)), original.resolve("config"), properties);
+        boolean leaves = kind.equals("leave"); // its host stops with all open and is started again
+        if (leaves) {
+            properties.add("-Daccept.kept=" + dir.resolveSibling("leave.kept"));
+        }
+        Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)), original.resolve("config"), properties,
+                leaves ? List.of("-Daccept.again=true") : null);
         int failed = 0;
         int ok = 0;
-        for (String line : host.logText().split("\n")) {
+        String first = leaves ? Files.readString(host.log.resolveSibling("host-first.log"),
+                java.nio.charset.StandardCharsets.ISO_8859_1) : "";
+        for (String line : (first + host.logText()).split("\n")) {
             // a screen whose item went away may fail as it closes, which must not reach the guest
             if (!kind.equals("death") && line.contains("] the screen ") && line.contains(" failed on the host ")) {
                 System.out.println("  FAIL " + line);

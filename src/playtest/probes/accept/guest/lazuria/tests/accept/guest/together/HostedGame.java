@@ -46,6 +46,7 @@ class HostedGame extends Relay {
         p.velocityX = 0.0;
         p.velocityY = 0.0;
         p.velocityZ = 0.0;
+        p.fallDistance = 0.0F; // it is put there, it did not fall
         mate.act("still");
     }
 

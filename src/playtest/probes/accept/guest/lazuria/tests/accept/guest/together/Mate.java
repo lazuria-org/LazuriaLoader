@@ -95,6 +95,12 @@ final class Mate {
         left();
     }
 
+    /** The guest's client goes without closing what it has open, as when its line is cut. */
+    void cut() {
+        ask("cut");
+        left();
+    }
+
     /** The guest left on its own ({@code leave}): nothing is counted until it joins again. */
     void left() {
         counted = null;

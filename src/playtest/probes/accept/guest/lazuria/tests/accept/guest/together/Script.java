@@ -47,6 +47,7 @@ abstract class Script implements HostSide.Play {
     public final boolean tick() throws IOException {
         for (Mate mate : mates) {
             mate.tick();
+            watch(mate);
         }
         world.calm();
         if (rest > 0) {
@@ -62,6 +63,27 @@ abstract class Script implements HostSide.Play {
             added = null;
         }
         return rest == 0 && acts.isEmpty();
+    }
+
+    private final java.util.Map<Mate, Deque<String>> lately = new java.util.HashMap<>();
+
+    /** Tells of a guest that is hurt, with its last ticks: a play that hurts nobody must not go on with a dead guest. */
+    private void watch(Mate mate) {
+        if (mate.gone()) {
+            lately.remove(mate);
+            return;
+        }
+        lazuria.multiplayer.game.guest.GuestPlayer p = mate.player();
+        Deque<String> ticks = lately.computeIfAbsent(mate, k -> new ArrayDeque<>());
+        String before = ticks.peekLast();
+        ticks.add(p.health + " at " + p.x + "," + p.y + "," + p.z + " fall " + p.fallDistance + (p.onGround ? " stands" : "")
+                + " on " + host.world.getBlock((int) Math.floor(p.x), (int) Math.floor(p.y) - 1, (int) Math.floor(p.z)));
+        if (ticks.size() > 12) {
+            ticks.poll();
+        }
+        if (before != null && p.health < Integer.parseInt(before.substring(0, before.indexOf(' ')))) {
+            System.out.println("PLAY note " + mate.name + " is hurt, its last ticks: " + String.join(" | ", ticks));
+        }
     }
 
     final void then(Act act) {
@@ -106,7 +128,11 @@ abstract class Script implements HostSide.Play {
         });
         until(1200, () -> {
             stand(mate, x, z);
-            return mate.act("loaded 0 0 0").equals("true");
+            boolean whole = laid();
+            if (!whole) {
+                floor();
+            }
+            return whole && mate.act("loaded 0 0 0").equals("true");
         }, () -> {
             throw new IllegalStateException(mate.name + "'s client never got the floor's chunk");
         });
@@ -116,6 +142,20 @@ abstract class Script implements HostSide.Play {
 
     final void stand(Mate mate, double x, double z) {
         new HostedGame(host, mate).stand(x, Y, z, 0.0F, 30.0F);
+    }
+
+    /**
+     * Whether the floor is there. Laid while no guest is near it is not: a dedicated host reads a chunk nobody loaded as
+     * empty and lets every write to it go (rule {@code chunks.residency}). With the spawn far off a guest came in over
+     * nothing, fell 32 blocks and was dead for the whole play.
+     */
+    private boolean laid() {
+        for (int[] at : new int[][] {{0, 0}, {-8, -8}, {-8, 8}, {8, -8}, {8, 8}}) {
+            if (world.block(at[0], Y - 1, at[1]) != 1) {
+                return false;
+            }
+        }
+        return true;
     }
 
     final void floor() {
