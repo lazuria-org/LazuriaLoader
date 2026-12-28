@@ -29,6 +29,8 @@ final class Roamer {
     private int outside = 1;
     private boolean asked;
     private int waited;
+    private String visited;
+    private int settles;
 
     Roamer(FreePlay play, Mate mate) {
         this.play = play;
@@ -145,7 +147,25 @@ final class Roamer {
         guarded("acts", this::acts);
     }
 
+    /** A menu it closed a few ticks ago: what its client shows since is what the menu's clicks left. */
+    private void after() {
+        if (visited != null && --settles == 0) {
+            String menu = visited;
+            visited = null;
+            guarded("after", () -> {
+                String other = sees();
+                if (other != null) {
+                    play.found("after " + menu + " a guest sees another " + other.split(" ")[0], other, this);
+                }
+            });
+        }
+    }
+
     private void acts() {
+        if (visited != null) {
+            after();
+            return;
+        }
         if (away() || random.nextInt(3) > 0 && digging == null) {
             return;
         } else if (mate.player().health <= 0) {
@@ -288,6 +308,7 @@ final class Roamer {
         } else {
             counted("close", name);
         }
+        left(name);
     }
 
     /**
@@ -316,6 +337,11 @@ final class Roamer {
         String cursor = HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem()));
         say(what, () -> mate.act(what));
         compared(before, what, menu, cursor);
+    }
+
+    private void left(String menu) {
+        visited = menu;
+        settles = 4;
     }
 
     private void compared(Map<String, Long> before, String what, String menu, String cursor) {
