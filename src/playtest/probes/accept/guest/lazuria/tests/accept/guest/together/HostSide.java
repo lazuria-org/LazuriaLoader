@@ -78,6 +78,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("laid")) {
                     plays.add(() -> new LaidPlay(host, mates));
                 }
+                if (kind.equals("airship")) {
+                    plays.add(() -> new AirshipPlay(host, mates));
+                }
                 if (kind.equals("tools")) {
                     plays.add(() -> new ToolPlay(host, mates));
                 }

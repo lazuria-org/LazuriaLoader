@@ -186,6 +186,12 @@ ecosystems, keep the choices that do so starting:
 - Millenaire's look at a village's ground (`MillenaireHeightPatch`, with any
   ecosystems): it counts heights in a byte up to 127, and over ground at 102 or
   higher never ended, so a world stopped as it was made. It counts to 126.
+- Zeppelin's way with machines aboard (`ZeppelinCargoPatch`): it asks a new one of
+  the machine's class how much it holds, which a Forestry engine cannot say, and
+  runs the machines on in a small world without chunks, where Railcraft's item
+  unloader looks for carts. Both ended the game, a host's too. A machine that
+  cannot be copied goes aboard as a block, its content falls to the ground, and
+  the ship's world has no entities.
 - How Many Items' damage count (`HmiSubtypesPatch`): its item list counts each
   item's damage values until a name and icon repeat; IC2 1.2.5's upgrade module
   never repeats (its icon is its base plus its damage), and a guest's heap
