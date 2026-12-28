@@ -59,6 +59,9 @@ final class CaseLedger {
             digest.update(AcceptInputs.sha256(mod).getBytes());
         }
         digest.update(Files.readAllBytes(pins));
+        if (!Oracle125.SPEED.equals("5")) { // a mod that acts once a frame acts at other ticks when the game runs faster
+            digest.update(("speed " + Oracle125.SPEED).getBytes());
+        }
         return HexFormat.of().formatHex(digest.digest());
     }
 
