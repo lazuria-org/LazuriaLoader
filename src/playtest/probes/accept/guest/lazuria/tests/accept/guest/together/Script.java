@@ -87,7 +87,10 @@ abstract class Script implements HostSide.Play {
             ticks.poll();
         }
         if (before != null && p.health < Integer.parseInt(before.substring(0, before.indexOf(' ')))) {
-            System.out.println("PLAY note " + mate.name + " is hurt, its last ticks: " + String.join(" | ", ticks));
+            System.out.println("PLAY note " + mate.name + " is hurt" + (p.isOnFire() ? ", burning" : "")
+                    + (p.isInWall() ? ", its head in block " + p.world.getBlock((int) Math.floor(p.x),
+                            (int) Math.floor(p.y + p.getEyeHeight()), (int) Math.floor(p.z)) : "")
+                    + ", its last ticks: " + String.join(" | ", ticks));
         }
     }
 
