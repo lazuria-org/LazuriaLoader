@@ -1,0 +1,20 @@
+about BuildCraft's assembly table making red pipe wire picked in its screen, lit by a laser a Stirling engine drives
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 2400
+sample 40
+box -2 0 -1 5 2 1
+@0 set 0 0 0 1 0
+@2 tp 2 0 -2.5 0 30
+@4 use 0 0 0 5 169
+@6 set 0 0 0 0 0
+@7 use 4 -1 0 1 170
+@9 use 0 -1 0 1 161:1
+@10 put 0 0 0 0 263*16
+@11 put 4 0 0 0 351:1*2
+@12 put 4 0 0 1 331*2
+@13 put 4 0 0 2 265*2
+@30 use 4 0 0 1 -
+@40 mouse 55 -59 0
+@60 close
+@64 set 0 0 1 76 5

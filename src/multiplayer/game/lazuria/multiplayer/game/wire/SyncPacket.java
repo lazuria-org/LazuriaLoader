@@ -32,6 +32,7 @@ public final class SyncPacket extends Packet {
     public static final int STATES = HostWire.STATES;
     public static final int MENU_DATA = HostWire.MENU_DATA;
     public static final int STACK_DATA = HostWire.STACK_DATA;
+    public static final int ENTITY_FIELDS = HostWire.ENTITY_FIELDS;
     public static final int SCREEN = HostWire.SCREEN;
     public static final int DECLARE = HostWire.DECLARE;
     public static final int PAYLOAD = HostWire.PAYLOAD;
@@ -131,6 +132,10 @@ public final class SyncPacket extends Packet {
 
     public static SyncPacket spawn(int id, byte[] nbt) {
         return of(() -> HostWire.spawn(id, nbt));
+    }
+
+    public static SyncPacket entityFields(int id, byte[] nbt) {
+        return of(() -> HostWire.entityFields(id, nbt));
     }
 
     /** The window id of a menu a mod opened, and the action that opened it ({@link Use}). */

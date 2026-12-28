@@ -131,6 +131,8 @@ public final class WireFormatTests {
                 return HostWire.blockEntity(i(v, "x"), i(v, "y"), i(v, "z"), (byte[]) v.get("nbt"));
             case "spawn":
                 return HostWire.spawn(i(v, "id"), (byte[]) v.get("nbt"));
+            case "entity-fields":
+                return HostWire.entityFields(i(v, "id"), (byte[]) v.get("nbt"));
             case "menu":
                 return HostWire.menu(i(v, "window"), (String) v.get("menu-class"), new int[] {i(v, "use-kind"),
                     i(v, "use-a"), i(v, "use-b"), i(v, "use-c")}, new Object[] {v.get("forge-mod"), i(v, "forge-id"),
@@ -196,6 +198,7 @@ public final class WireFormatTests {
                 place(v, HostWire.readPlace(in));
                 v.put("nbt", HostWire.readNbt(in));
                 return v;
+            case "entity-fields":
             case "spawn":
                 v.put("id", in.readInt());
                 v.put("nbt", HostWire.readNbt(in));

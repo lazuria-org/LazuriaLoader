@@ -141,6 +141,10 @@ public final class JoinedSide {
                         new net.minecraft.util.math.BlockPos(i(f[1]) & 15, i(f[2]), i(f[3]) & 15));
                 return mc.world.getBlock(i(f[1]), i(f[2]), i(f[3])) + ":" + mc.world.getBlockMetadata(i(f[1]), i(f[2]),
                         i(f[3])) + " " + (held == null ? "none" : held.getClass().getName());
+            case "beams":
+                return Beams.of(mc.world);
+            case "draw-beams":
+                return Beams.draw(mc.world);
             case "where": // the client's own place, and the screen before it
                 return p.x + "," + p.y + "," + p.z + " health " + p.health + " screen " + (mc.screen == null ? "none"
                         : mc.screen.getClass().getName());

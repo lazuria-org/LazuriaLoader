@@ -214,6 +214,10 @@ public final class EntityViews {
     /** The original tracker's update: movement and velocity ({@link TrackedEntity}), synced data, rider, equipment. */
     private void update(TrackedEntity t) {
         Entity e = t.entity;
+        Packet fields = t.fields.update(); // before its move, which a beam works its box out in
+        if (fields != null) {
+            send(t, fields, false);
+        }
         Packet velocity = t.velocity();
         if (velocity != null) {
             send(t, velocity, false);

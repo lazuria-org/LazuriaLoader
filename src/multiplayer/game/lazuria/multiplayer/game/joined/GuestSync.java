@@ -7,6 +7,7 @@ import lazuria.api.Severity;
 import lazuria.hooks.b173.Access;
 import lazuria.multiplayer.game.menus.HostScreens;
 import lazuria.multiplayer.HostWire;
+import lazuria.multiplayer.game.entities.EntityFields;
 import lazuria.multiplayer.game.entities.SpawnPackets;
 import lazuria.multiplayer.game.guest.Use;
 import lazuria.multiplayer.game.menus.ForgeMenus;
@@ -60,6 +61,9 @@ public final class GuestSync {
                 return;
             case SyncPacket.SPAWN:
                 spawn(world, in.readInt(), SyncPacket.readNbt(in));
+                return;
+            case SyncPacket.ENTITY_FIELDS:
+                EntityFields.received(world, in);
                 return;
             case SyncPacket.MENU:
                 menu(world, new HostWire.Menu(in));

@@ -68,6 +68,7 @@ public final class SpawnPackets {
                 try {
                     c.setAccessible(true);
                     Entity entity = (Entity) c.newInstance(args);
+                    EntityFields.take(nbt, entity); // before its place is set: a beam's box is worked out of its ends
                     entity.readNbt(nbt);
                     return entity;
                 } catch (ReflectiveOperationException | RuntimeException e) {
@@ -118,6 +119,7 @@ public final class SpawnPackets {
                 return null;
             });
             nbt.putString(CLASS, e.getClass().getName());
+            EntityFields.put(nbt, e);
             return SyncPacket.spawn(e.networkId, SyncPacket.nbt(nbt));
         }
         boolean saved = UnchangedSave.call(e, SideSplit::modClass, () -> e.writeNbt(nbt));

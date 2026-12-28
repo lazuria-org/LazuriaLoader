@@ -154,6 +154,9 @@ entities.classic-animals	method	answers
 entities.classic-animals	method	feeds
 entities.spawn-data	file	src/multiplayer/game/lazuria/multiplayer/game/entities/SpawnPackets.java
 entities.spawn-data	pattern	SyncPacket.spawn(
+entities.own-fields	file	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java
+entities.own-fields	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java
+entities.own-fields	pattern	SyncPacket.entityFields(
 entities.save-unchanged	file	src/multiplayer/game/lazuria/multiplayer/game/entities/SpawnPackets.java
 entities.save-unchanged	pattern	UnchangedSave.call(
 entities.teleport-snap	file	src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java
@@ -304,8 +307,7 @@ block-entities.save-data	pattern	SyncPacket.blockEntity(
 block-entities.fields	file	src/multiplayer/game/lazuria/multiplayer/game/world/BlockEntityFields.java
 block-entities.fields	method	compare
 block-entities.fields	method	sendMoved
-block-entities.fields	pattern	FieldValues.write(
-block-entities.fields	pattern	FieldValues.read(
+block-entities.fields	pattern	HostWire.writeFieldsHead(
 block-entities.redraw	file	src/multiplayer/game/lazuria/multiplayer/game/world/WorldChanges.java
 block-entities.redraw	method	notifyRegionChanged
 block-entities.redraw	pattern	SyncPacket.redraw(

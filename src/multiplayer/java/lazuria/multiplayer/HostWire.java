@@ -39,6 +39,8 @@ public final class HostWire {
     public static final int MENU_DATA = 9;
     /** Host to guest: the data a menu's stacks carry ({@code host-stack-data.format}). */
     public static final int STACK_DATA = 10;
+    /** The changed plain fields of a mod's entity it never registered ({@code host-entity-fields.format}). */
+    public static final int ENTITY_FIELDS = 11;
     /** Guest to host: the menu class the guest's client has open ({@code host-declare.format}). */
     public static final int DECLARE = 16;
     /** The hello's version; a guest refuses any other. */
@@ -82,7 +84,15 @@ public final class HostWire {
     }
 
     public static byte[] spawn(int id, byte[] nbt) throws IOException {
-        return SideFrame.deflate(SPAWN, out -> {
+        return entity(SPAWN, id, nbt);
+    }
+
+    public static byte[] entityFields(int id, byte[] nbt) throws IOException {
+        return entity(ENTITY_FIELDS, id, nbt);
+    }
+
+    private static byte[] entity(int kind, int id, byte[] nbt) throws IOException {
+        return SideFrame.deflate(kind, out -> {
             out.writeInt(id);
             SideFrame.writeBytes(out, nbt);
         });

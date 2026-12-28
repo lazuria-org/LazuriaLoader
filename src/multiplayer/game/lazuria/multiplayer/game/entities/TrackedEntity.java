@@ -38,6 +38,7 @@ import net.minecraft.util.math.MathHelper;
 public final class TrackedEntity {
     private static final java.util.Map<Class<?>, Boolean> OF_MOD = new java.util.concurrent.ConcurrentHashMap<>();
     public final Entity entity;
+    final EntityFields fields;
     final int range;
     final int interval;
     private final boolean syncVelocity;
@@ -64,6 +65,7 @@ public final class TrackedEntity {
 
     TrackedEntity(Entity entity) {
         this.entity = entity;
+        this.fields = new EntityFields(entity);
         int[] kind = kind(entity);
         this.range = kind[0];
         this.interval = kind[1];
