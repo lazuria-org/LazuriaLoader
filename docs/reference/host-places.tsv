@@ -155,9 +155,15 @@ entities.classic-animals	method	feeds
 entities.spawn-data	file	src/multiplayer/game/lazuria/multiplayer/game/entities/SpawnPackets.java
 entities.spawn-data	pattern	SyncPacket.spawn(
 entities.own-fields	file	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java
+entities.own-fields	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/CreatureState.java
 entities.own-fields	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java
 entities.own-fields	pattern	SyncPacket.entityFields(
+entities.creature-state	file	src/multiplayer/game/lazuria/multiplayer/game/entities/CreatureState.java
+entities.creature-state	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java
+entities.creature-state	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java
+entities.creature-state	pattern	lazuria:creature
 entities.save-unchanged	file	src/multiplayer/game/lazuria/multiplayer/game/entities/SpawnPackets.java
+entities.save-unchanged	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/CreatureState.java
 entities.save-unchanged	pattern	UnchangedSave.call(
 entities.teleport-snap	file	src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java
 entities.teleport-snap	pattern	entity.x = now[0] / 32.0;

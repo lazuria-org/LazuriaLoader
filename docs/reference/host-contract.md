@@ -222,7 +222,7 @@ directions.
 | | |
 | --- | --- |
 | Purpose | Base-game entities by the original spawn packets; any other registered entity by its save data |
-| Format | [host-spawn.format](../../src/multiplayer/formats/host-spawn.format): kind 2, network id, NBT; [host-entity-fields.format](../../src/multiplayer/formats/host-entity-fields.format): kind 11, network id, the changed fields of a mod's entity it never registered |
+| Format | [host-spawn.format](../../src/multiplayer/formats/host-spawn.format): kind 2, network id, NBT; [host-entity-fields.format](../../src/multiplayer/formats/host-entity-fields.format): kind 11, network id, the changed fields of a mod's entity it never registered, or what a Beta mod's creature saves now |
 | Then | What the original tracker sends: moves, looks, teleports, velocity, synced data, riders, equipment, events, at its ranges and intervals (`TrackedEntity`) |
 | Failure | Spawn data that throws leaves that entity out ([mod faults](#mod-faults)) |
 | Evidence | Scenes `swing-tracker`, `projectiles`, `entities-vanish`, `camera-others` |
@@ -435,6 +435,7 @@ number only falls, so a new rule comes with its guard.
 | `sounds.positional` | send world sounds only to guests in hearing range, never the ones they play | `HostSounds` | gap |
 | `entities.spawn-data` | spawn entities the protocol cannot by their save data, a mod's subclass of a game kind (a thrown item that is a dropped item to the game) among them | `SpawnPackets` | gap |
 | `entities.own-fields` | send with the spawn of a mod's entity it never registered the plain fields (primitives, strings) of its mod's own classes, and those that change at its update interval: the game never saves such an entity, so its save data is empty, and BuildCraft's beams had no ends and no texture on a guest, whose game ended as it drew one | `EntityFields` | `guests125 --play=beams` |
+| `entities.creature-state` | send what a Beta mod's creature saves again once it differs from what its watchers know, looked at on every fourth of the tracker's updates, without its place, motion and the counters each side runs: such a mod tells nobody of a change, so a Mo'Creatures horse that one player tamed, named and saddled stayed wild to the other, who could neither name nor ride it. 1.2.5 mods' creatures have their own ways | `CreatureState` | `guests125 --play=evening` (the horse) |
 | `entities.save-unchanged` | the save that builds a mod entity's spawn data runs for the host alone, where single player would not save it: whatever the mod's save code changes in the entity's own fields is put back. Thaumcraft's singularity reads its fuse from the tag it writes (its read and write are swapped): saved for a guest's spawn it burst at once at its thrower | `SpawnPackets` | `testTheHostsSaveForASpawnLeavesTheEntityAsItWas`; mixed host probe (the singularity flies off as in single player) |
 | `guest.world-owned` | refuse a joined client's own block changes outside a prediction | `GuestWorld.refuse` | gap |
 | `guest.block-entity-kept` | keep the block entity a host block packet finds there when the new block builds one of the same kind (a machine's on/off swap); retire one of another kind | `KeptBlockEntity` | scene `btw-millstone-cranked` (Moments ladder); `testAJoinedClientKeepsTheBlockEntityTheHostKeptThroughASwap` |

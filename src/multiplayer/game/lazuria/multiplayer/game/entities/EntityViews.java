@@ -218,6 +218,10 @@ public final class EntityViews {
         if (fields != null) {
             send(t, fields, false);
         }
+        Packet state = host.faults.call(e, "what " + e.getClass().getName() + " #" + e.networkId + " saves", host.ticks, t.state::update);
+        if (state != null) {
+            send(t, state, false);
+        }
         Packet velocity = t.velocity();
         if (velocity != null) {
             send(t, velocity, false);

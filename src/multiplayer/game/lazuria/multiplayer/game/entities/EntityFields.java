@@ -119,8 +119,11 @@ public final class EntityFields {
     /** Guest: fields of an entity it has changed on the host. */
     public static void received(MultiplayerWorld world, DataInputStream in) throws IOException {
         Entity entity = world.getEntity(in.readInt());
-        if (entity != null) {
-            take(SyncPacket.readNbt(in), entity);
+        NbtCompound nbt = SyncPacket.readNbt(in);
+        if (entity != null && nbt.contains(CreatureState.KEY)) {
+            CreatureState.take(nbt, entity);
+        } else if (entity != null) {
+            take(nbt, entity);
             entity.setPosition(entity.x, entity.y, entity.z); // a beam works its box out of its ends there
         }
     }
