@@ -1,0 +1,52 @@
+about an ender chest dyed by hand, a button at a time with its lid down: it leaves the colour of the chest beside it, keeps slots of its own, and dyed back to white it shows the first chest's again
+mods EnderStorage-Client-1.1.5.zip CodeChickenCore-Client-0.5.5.zip
+biome Forest
+ticks 260
+sample 2
+pad 6
+box -3 0 -2 3 1 1
+@2 tp -0.5 0 -1.6 0 45
+@4 use -1 -1 0 1 241:0
+@6 tp 1.5 0 -1.6 0 45
+@8 use 1 -1 0 1 241:0
+@10 hold -
+@22 aim 1.5 0.4 0
+@22 use 1 0 0 2 -
+@24 cursor 264*3
+@24 click 4 0 0
+@26 cursor -
+@28 close
+@46 aim 1.6875 0.93 0.5
+@46 use 1 0 0 1 351:4
+@50 aim 1.5 0.93 0.5
+@50 use 1 0 0 1 351:1
+@54 aim 1.3125 0.93 0.5
+@54 use 1 0 0 1 351:11
+@60 hold -
+@62 aim 1.5 0.4 0
+@62 use 1 0 0 2 -
+@64 cursor 280*9
+@64 click 0 0 0
+@66 cursor -
+@68 close
+@86 tp -0.5 0 -1.6 0 45
+@98 aim -0.5 0.4 0
+@98 use -1 0 0 2 -
+@100 click 4 1 0
+@102 click 8 0 0
+@104 close
+@122 tp 1.5 0 -1.6 0 45
+@140 aim 1.6875 0.93 0.5
+@140 use 1 0 0 1 351:15
+@144 aim 1.5 0.93 0.5
+@144 use 1 0 0 1 351:15
+@148 aim 1.3125 0.93 0.5
+@148 use 1 0 0 1 351:15
+@156 hold -
+@158 aim 1.5 0.4 0
+@158 use 1 0 0 2 -
+@160 click 8 0 0
+@162 click 1 0 0
+@164 close
+@184 aim 1.5 0.4 0
+@184 mine 1 0 0 2 278
