@@ -116,7 +116,11 @@ public final class GuestMotion {
         double fromFeet = EntityViews.feet(p);
         double fromZ = p.z;
         boolean free = p.world.getCollisions(p, p.shape.copy().contract(0.0625, 0.0625, 0.0625)).isEmpty();
+        p.placed = false;
         p.move(dx, dy, dz);
+        if ((p.placed || boxLeftBehind(p)) && movedByMod(g)) {
+            return true; // a block it touches took it elsewhere: a teleporter it stands on
+        }
         double offX = fromX + dx - p.x;
         double offZ = fromZ + dz - p.z;
         boolean wrong = offX * offX + offZ * offZ > 0.0625 && !p.isSleeping();
