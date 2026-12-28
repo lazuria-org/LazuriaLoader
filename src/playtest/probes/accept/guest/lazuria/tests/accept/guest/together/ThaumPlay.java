@@ -169,18 +169,15 @@ final class ThaumPlay extends Script {
     private void water() {
         then(() -> {
             empty();
-            for (int x = -2; x <= 2; x++) {
-                for (int z = -3; z <= 3; z++) {
-                    world.setBlock(AWAY + x, Y - 1, z, 1, 0);
-                }
-            }
-            world.setBlock(AWAY, Y - 1, 1, 87, 0);
-            world.setBlock(AWAY, Y, 1, 51, 0);
             stand(b, AWAY + 0.5, -1.5);
             give(b, b.player().inventory.selectedSlot, 2745, 0, 1);
         });
         until(1200, () -> { // it stands in the air until its client has the land there
             stand(b, AWAY + 0.5, -1.5);
+            if (world.block(AWAY, Y, 1) != 51) { // the host lets go what is set where no guest has loaded the land
+                far();
+                return false;
+            }
             return b.act("loaded " + AWAY + " " + (Y - 1) + " 0").equals("true");
         }, () -> fail("the far guest's client never got the land there"));
         rest(20);
@@ -197,6 +194,16 @@ final class ThaumPlay extends Script {
             stand(b, 2.5, -1.5);
         });
         rest(40);
+    }
+
+    private void far() {
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -3; z <= 3; z++) {
+                world.setBlock(AWAY + x, Y - 1, z, 1, 0);
+            }
+        }
+        world.setBlock(AWAY, Y - 1, 1, 87, 0);
+        world.setBlock(AWAY, Y, 1, 51, 0);
     }
 
     private static final String INFUSER = "thaumcraft.api.RecipesInfuser";
@@ -482,8 +489,10 @@ final class ThaumPlay extends Script {
 
     /** One that died, left dead and came back is told nothing until it lives again, and then all. */
     private void dead(Mate mate) {
-        then(() -> mate.player().takeDamage(null, 100));
+        rest(80); // Beta lets nothing hurt a guest in its first 60 ticks
+        then(() -> mate.player().takeDamage(null, 1000));
         rest(40);
+        then(() -> told(mate.player().health <= 0, "the blow kills it: health " + mate.player().health));
         then(mate::leave);
         rest(20);
         then(() -> mate.ask("join"));
