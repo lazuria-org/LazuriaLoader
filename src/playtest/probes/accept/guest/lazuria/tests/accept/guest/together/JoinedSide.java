@@ -135,6 +135,10 @@ public final class JoinedSide {
                         new net.minecraft.util.math.BlockPos(i(f[1]) & 15, i(f[2]), i(f[3]) & 15));
                 return mc.world.getBlock(i(f[1]), i(f[2]), i(f[3])) + ":" + mc.world.getBlockMetadata(i(f[1]), i(f[2]),
                         i(f[3])) + " " + (held == null ? "none" : held.getClass().getName());
+            case "particles":
+                return Sights.particles(mc, i(f[1]), i(f[2]));
+            case "drops":
+                return Sights.drops(mc.world, 0.5, Script.Y, 0.5);
             case "hold":
                 game.hold(stack(f[1]));
                 return "";

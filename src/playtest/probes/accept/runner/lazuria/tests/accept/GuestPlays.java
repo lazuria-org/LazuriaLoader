@@ -16,7 +16,8 @@ import java.util.Map;
  * guest dies with the items and picks them up ({@code guest/together/DeathPlay}). {@code far}: a guest is
  * placed far off and comes back, beside one that stayed ({@code guest/together/FarPlay}). {@code watched}: what one
  * guest clicks and types on RedPower's screens, the other sees ({@code guest/together/WatchedPlay}). {@code placed}: a
- * guest places every block with a block entity by hand and opens it ({@code guest/together/PlacedPlay}). A play fails
+ * guest places every block with a block entity by hand and opens it ({@code guest/together/PlacedPlay}). {@code broken}:
+ * a guest digs out each block as another stands by ({@code guest/together/BreakPlay}). A play fails
  * when a line of it says
  * {@code PLAY FAIL}, or it does not come to its end.
  */
