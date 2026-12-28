@@ -197,7 +197,7 @@ ecosystems, keep the choices that do so starting:
   runs the machines on in a small world without chunks, where Railcraft's item
   unloader looks for carts. Both ended the game, a host's too. A machine that
   cannot be copied goes aboard as a block, its content falls to the ground, and
-  the ship's world has no entities.
+  the ship's world has no entities and empty chunks.
 - How Many Items' damage count (`HmiSubtypesPatch`): its item list counts each
   item's damage values until a name and icon repeat; IC2 1.2.5's upgrade module
   never repeats (its icon is its base plus its damage), and a guest's heap

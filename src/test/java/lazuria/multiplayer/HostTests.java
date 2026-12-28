@@ -1379,6 +1379,22 @@ public final class HostTests {
                 ClickRange.error(56, 39));
     }
 
+    public static void testAModsErrorInAGuestsActIsLeftAtThat() {
+        java.util.List<String> log = new java.util.ArrayList<>();
+        lazuria.multiplayer.modcode.ActFaults faults = new lazuria.multiplayer.modcode.ActFaults(log::add,
+                name -> name.startsWith("mod."));
+        NullPointerException error = new NullPointerException("no chunks");
+        error.setStackTrace(new StackTraceElement[] {new StackTraceElement("fd", "c", "World.java", 1),
+            new StackTraceElement("mod.Ship", "build", "Ship.java", 2), new StackTraceElement("host.Guest", "tick", "G", 3)});
+        check(faults.left("Ann", "host.Guest", error) && faults.left("Ben", "host.Guest", error), "both guests stay");
+        check(log.size() == 1 && log.get(0).startsWith("mod.Ship" + lazuria.multiplayer.modcode.ActFaults.MARK + "Ann: ")
+                && log.get(0).contains("\n\tat mod.Ship.build"), "told once, with the mod and the stack: " + log);
+        error.setStackTrace(new StackTraceElement[] {new StackTraceElement("fd", "c", "World.java", 1),
+            new StackTraceElement("host.Guest", "tick", "G", 3), new StackTraceElement("mod.Loop", "run", "L", 4)});
+        check(!faults.left("Ann", "host.Guest", error), "no mod ran in the act: as on the official server");
+        check(!faults.left("Ann", "host.Guest", new OutOfMemoryError()), "nothing can go on");
+    }
+
     public static void testWhatAClosingMenuDropsFallsOnce() {
         lazuria.multiplayer.rules.DroppedOnce once = new lazuria.multiplayer.rules.DroppedOnce();
         String stack = new String("stones");

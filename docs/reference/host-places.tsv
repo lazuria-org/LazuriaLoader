@@ -412,6 +412,9 @@ death.completed	caller	src/multiplayer/game/lazuria/multiplayer/game/wire/Messag
 death.completed	pattern	new lazuria.multiplayer.rules.DeathFaults(
 respawn.entity-id	file	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
 respawn.entity-id	pattern	player.networkId = old.networkId
+faults.act-isolated	file	src/multiplayer/java/lazuria/multiplayer/modcode/ActFaults.java
+faults.act-isolated	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/ModActs.java
+faults.act-isolated	pattern	new ActFaults(
 faults.tick-isolated	file	src/multiplayer/java/lazuria/multiplayer/modcode/TickFaults.java
 faults.tick-isolated	caller	src/multiplayer/game/lazuria/multiplayer/game/modcode/ModTicks.java
 faults.tick-isolated	pattern	new TickFaults(

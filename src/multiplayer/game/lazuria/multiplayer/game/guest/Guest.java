@@ -223,8 +223,9 @@ public final class Guest {
                 connection.close("disconnect.closed", new Object[0]);
                 connection.tick();
             }
-        } catch (RuntimeException error) {
-            if (ClientHalves.left(host, error)) {
+        } catch (RuntimeException | LinkageError | StackOverflowError error) {
+            if (error instanceof RuntimeException && ClientHalves.left(host, (RuntimeException) error)
+                    || ModActs.left(this, error)) {
                 return;
             }
             host.settings.diagnostics.log(Severity.ERROR, "guest " + name + ": " + ServerLog.stack(error));

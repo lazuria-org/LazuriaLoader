@@ -15,8 +15,15 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Zeppelin takes a ship's machines aboard in two ways that a 1.2.5 mod's do not bear.
@@ -27,13 +34,16 @@ import org.objectweb.asm.tree.MethodNode;
  *       {@code CraftTileEntity.isSupportedTile} says yes to everything; it says no to a class whose new one cannot
  *       answer. Zeppelin then takes the block aboard as a block, and what it held falls to the ground.
  *   <li>The ship's small world ({@code BlockGrid}) has no chunks, and the machine runs on in it. One that looks for
- *       entities about it, as Railcraft's item unloader does for carts, ended the game. That world has none.
+ *       entities about it, as Railcraft's item unloader does for carts, ended the game. That world has none. It has empty
+ *       chunks now, those of a client whose host sent none, for a machine that asks the chunk itself.
  * </ul>
  */
 public final class ZeppelinCargoPatch implements Adapter {
     private static final String TILE = "Zeppelin/CraftTileEntity";
     private static final String GRID = "Zeppelin/BlockGrid";
     private static final String SELF = "lazuria/mods/patches/zeppelin/ZeppelinCargoPatch";
+    /** IC2's lamp leaves its power net as its block goes, and asks the net of the ship's world, which has none. */
+    private static final String LAMP = "ic2.common.TileEntityLuminator";
     private static final Map<Class<?>, Boolean> ANSWERS = new ConcurrentHashMap<>();
     /** The runtime names of a store's size and of its look at a slot. */
     private static volatile String size;
@@ -62,9 +72,15 @@ public final class ZeppelinCargoPatch implements Adapter {
         String tile = names.mapDescriptor("official", "(Low;)Z");
         String found = names.mapMethod("official", "fd", "a", "(Ljava/lang/Class;Leq;)Ljava/util/List;");
         String finds = names.mapDescriptor("official", "(Ljava/lang/Class;Leq;)Ljava/util/List;");
+        String world = names.mapClass("official", "fd");
+        String source = names.mapField("intermediary", "net/minecraft/unmapped/C_64041439", "f_63390242",
+                "Lnet/minecraft/unmapped/C_44627882;");
+        String sources = names.mapDescriptor("intermediary", "Lnet/minecraft/unmapped/C_44627882;");
+        String cache = names.mapClass("intermediary", "net/minecraft/unmapped/C_30731159");
         context.transforms().register("zeppelin-cargo", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD,
                 Arrays.asList(TILE, GRID), (name, bytes) -> {
-                    byte[] out = name.equals(TILE) ? supports(bytes, tile) : empty(bytes, found, finds);
+                    byte[] out = name.equals(TILE) ? supports(bytes, tile) : chunks(empty(bytes, found, finds), world,
+                            source, sources, cache);
                     context.diagnostics().log(out == null ? Severity.WARNING : Severity.INFO, name + ": "
                             + (out == null ? "Zeppelin's way with machines aboard not found; left as it is"
                             : "a machine Zeppelin cannot copy goes aboard as a block, and none looks for chunks there"));
@@ -74,7 +90,8 @@ public final class ZeppelinCargoPatch implements Adapter {
 
     /** Whether a new one of the machine's class can say how much it holds. */
     public static boolean supported(Object machine) {
-        return machine != null && ANSWERS.computeIfAbsent(machine.getClass(), type -> copies(type, size, slot));
+        return machine != null && ANSWERS.computeIfAbsent(machine.getClass(), type -> !type.getName().endsWith(LAMP)
+                && copies(type, size, slot));
     }
 
     static boolean copies(Class<?> type, String size, String slot) {
@@ -137,6 +154,31 @@ public final class ZeppelinCargoPatch implements Adapter {
         m.visitInsn(Opcodes.ARETURN);
         m.visitMaxs(2, 3);
         m.visitEnd();
+        return written(node);
+    }
+
+    /** The world class with a source of empty chunks from its making on; null when it is null. */
+    public static byte[] chunks(byte[] bytes, String world, String source, String sources, String cache) {
+        if (bytes == null) {
+            return null;
+        }
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        for (MethodNode method : node.methods) {
+            for (AbstractInsnNode insn : method.name.equals("<init>") ? method.instructions.toArray() : new AbstractInsnNode[0]) {
+                if (insn.getOpcode() == Opcodes.INVOKESPECIAL && ((MethodInsnNode) insn).owner.equals(node.superName)) {
+                    InsnList made = new InsnList();
+                    made.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    made.add(new TypeInsnNode(Opcodes.NEW, cache));
+                    made.add(new InsnNode(Opcodes.DUP));
+                    made.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    made.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, cache, "<init>", "(L" + world + ";)V", false));
+                    made.add(new FieldInsnNode(Opcodes.PUTFIELD, node.name, source, sources));
+                    method.instructions.insert(insn, made);
+                    method.maxStack = Math.max(method.maxStack, 4);
+                }
+            }
+        }
         return written(node);
     }
 
