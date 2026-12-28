@@ -108,12 +108,17 @@ public final class Payloads {
 
     /**
      * A 1.2.5 mod's payload from this host to each guest that sees the block, at once: what a mod's machine there does
-     * is told before a change that takes it away. False on a client that hosts nobody.
+     * is told before a change that takes it away. Of a guest's player in place of the world, to that guest alone. False
+     * on a client that hosts nobody.
      */
     public static boolean toSeers(Object world, int x, int z, String channel, byte[] data) {
         Host host = Host.running;
         if (!ON || host == null) {
             return false;
+        }
+        if (world instanceof lazuria.multiplayer.game.guest.GuestPlayer) {
+            ((lazuria.multiplayer.game.guest.GuestPlayer) world).guest.send(packet(channel, data, false));
+            return true;
         }
         for (Guest g : host.playingIn((net.minecraft.world.World) world)) {
             if (g.view.hasBlock(x, z)) {

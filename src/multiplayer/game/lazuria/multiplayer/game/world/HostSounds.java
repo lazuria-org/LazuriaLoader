@@ -1,6 +1,7 @@
 package lazuria.multiplayer.game.world;
 
 import lazuria.multiplayer.game.guest.Guest;
+import lazuria.multiplayer.game.joined.GuestWorld;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import net.minecraft.network.packet.Packet;
@@ -8,7 +9,19 @@ import net.minecraft.world.World;
 
 /** A host world's positional sounds, passed on to the guests who hear them. */
 public final class HostSounds {
+    /** Within the random display ticks around the host's own player: each client has its own. */
+    public static boolean displaying;
+
     private HostSounds() {
+    }
+
+    /** A sound of the game's world while no guest's action, explosion or prediction runs, whose sounds go another way. */
+    public static void played(World world, String name, double x, double y, double z, float volume, float pitch) {
+        Host host = Host.running;
+        if (!displaying && name != null && host != null && host.realms.of(world) != null && host.context == null
+                && !HostExplosions.running && !GuestWorld.predicting()) {
+            sound(host, host.realms.of(world).world, name, x, y, z, volume, pitch);
+        }
     }
 
     /**
@@ -30,5 +43,4 @@ public final class HostSounds {
             }
         }
     }
-
 }

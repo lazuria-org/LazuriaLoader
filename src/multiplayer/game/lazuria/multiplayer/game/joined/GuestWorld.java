@@ -44,6 +44,7 @@ public final class GuestWorld {
     private static int spawns;
     private static String firstSpawn;
     private static long lastReport;
+    private static long ticks;
     private static String first;
 
     private GuestWorld() {
@@ -178,7 +179,8 @@ public final class GuestWorld {
     }
 
     /** Each tick: an action that threw left no depth behind; a count of what was refused, once a minute. */
-    public static void tick(long ticks) {
+    public static void tick() {
+        ticks++;
         predicting = 0;
         applying = 0;
         if ((refused > 0 || spawns > 0) && ticks - lastReport >= 1200 && GuestSync.settings != null) {

@@ -35,8 +35,6 @@ public final class HostBridge implements HostHooks {
     private static HostSettings settings;
     /** The host itself writes to the local chat: the chat-line hook lets it through. */
     static boolean passChat;
-    private static boolean displayTicks;
-    private static long ticks;
     /** Whether the game's start has ended. */
     static boolean begun;
 
@@ -64,8 +62,8 @@ public final class HostBridge implements HostHooks {
         if (settings == null) {
             return;
         }
-        GuestWorld.tick(++ticks);
-        displayTicks = false;
+        GuestWorld.tick();
+        HostSounds.displaying = false;
         if (settings.hosting()) {
             Host.tick((Minecraft) minecraft, settings);
         }
@@ -214,6 +212,11 @@ public final class HostBridge implements HostHooks {
     }
 
     @Override
+    public boolean asGuest(Object player, Runnable action) {
+        return GuestActions.as(player, action);
+    }
+
+    @Override
     public boolean addPlayer(Object handler, Object packet) {
         return GuestSync.addPlayer((net.minecraft.network.packet.AddPlayerPacket) packet);
     }
@@ -268,12 +271,7 @@ public final class HostBridge implements HostHooks {
         if (GuestReplay.sound((String) name, x, y, z, volume, pitch)) {
             return true;
         }
-        Host host = Host.running;
-        Realms.Realm realm = host == null ? null : host.realms.of((net.minecraft.world.World) world);
-        if (realm != null && host.context == null && !displayTicks && !HostExplosions.running && !GuestWorld.predicting()
-                && name != null) {
-            HostSounds.sound(host, realm.world, (String) name, x, y, z, volume, pitch);
-        }
+        HostSounds.played((net.minecraft.world.World) world, (String) name, x, y, z, volume, pitch);
         return false;
     }
 
@@ -316,7 +314,7 @@ public final class HostBridge implements HostHooks {
 
     @Override
     public void displayTicks(boolean begin) {
-        displayTicks = begin;
+        HostSounds.displaying = begin;
     }
 
     @Override

@@ -28,6 +28,15 @@ public final class GuestActions {
     private GuestActions() {
     }
 
+    /** A mod's work for one guest, with the game's player context pointed at it; false when it is no guest of a host. */
+    public static boolean as(Object player, Runnable action) {
+        if (Host.running == null || !(player instanceof GuestPlayer)) {
+            return false;
+        }
+        Host.running.as((GuestPlayer) player, action);
+        return true;
+    }
+
     static void dig(Guest g, int action, int x, int y, int z, int face) {
         GuestPlayer p = g.player;
         Host host = g.host;

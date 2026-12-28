@@ -16,6 +16,9 @@ public interface HostHooks {
      */
     boolean payloadSend(Object world, int x, int z, String channel, byte[] data);
 
+    /** Runs {@code action} as a guest's own ({@code hosting.as-guest}); false when the player is no guest here. */
+    boolean asGuest(Object player, Runnable action);
+
     /** Once per game tick, after the vanilla tick. */
     void tick(Object minecraft);
 
