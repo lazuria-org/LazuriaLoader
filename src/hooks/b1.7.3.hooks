@@ -312,11 +312,12 @@ site world.light-updates client
   pass this
   result cancel
 
-# A dedicated host answers a chunk nobody loaded with the empty chunk, as the official server's cache
+# A dedicated host answers a chunk nobody loaded with the empty chunk, as the official server's cache. Asked only
+# where the lookup found none and would load it: every block the game reads passes here (rule chunks.residency)
 site world.chunk-get client
   from lazuria:host
   in net/minecraft/world/chunk/ChunkCache#getChunk(II)Lnet/minecraft/world/chunk/WorldChunk;
-  at head
+  at before-invoke net/minecraft/world/chunk/ChunkCache#loadChunk(II)Lnet/minecraft/world/chunk/WorldChunk; 0
   pass this arg 1 arg 2
   result object-if-set
 

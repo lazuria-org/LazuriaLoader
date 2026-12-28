@@ -132,12 +132,12 @@ public final class ChunkResidency {
     }
 
     /**
-     * The chunk the game asks a dedicated host's cache for: null to let the cache answer (a loaded
-     * chunk, or one the host loads), else the cache's empty chunk.
+     * A chunk the game asks a dedicated host's cache for and that is not loaded: null to let the cache load it (one
+     * the host loads), else the cache's empty chunk.
      */
     public static Object get(Object cache, int x, int z) {
         ChunkCache c = (ChunkCache) cache;
-        if (c.hasChunk(x, z) || LOADS.loading() || Host.running == null || Host.running.settings.loadAnyChunk) {
+        if (LOADS.loading() || Host.running == null || Host.running.settings.loadAnyChunk) {
             return null;
         }
         return Access.chunk_cache_empty(c);
