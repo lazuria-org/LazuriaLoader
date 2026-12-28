@@ -193,7 +193,7 @@ abstract class Script implements HostSide.Play {
         String held = mate.act("inventory");
         return !shown.equals(menu.toString()) ? "menu " + differ(menu.toString(), shown)
                 : !held.equals(inventory.toString()) ? "inventory " + differ(inventory.toString(), held)
-                : !Tags.of(mate.player()).equals(mate.act("tags")) ? "stack data" : null;
+                : Tags.differ(mate.player(), Tags.of(mate.player()), mate.act("tags"));
     }
 
     private static String differ(String host, String guest) {

@@ -27,6 +27,25 @@ final class Tags {
         return out.toString().trim();
     }
 
+    /** The first stack whose data is another on the guest: its place, its item, the host's data and the guest's; or null. */
+    static String differ(ClientPlayerEntity player, String host, String guest) {
+        java.util.List<String> shown = java.util.Arrays.asList(guest.split(" "));
+        java.util.List<String> held = java.util.Arrays.asList(host.split(" "));
+        for (int i = 0; i < 2; i++) {
+            for (String one : i == 0 ? held : shown) {
+                if (!one.isEmpty() && !(i == 0 ? shown : held).contains(one)) {
+                    String place = one.substring(0, one.indexOf('='));
+                    ItemStack stack = place.equals("C") ? player.inventory.getCursorItem() : place.charAt(0) == 'I'
+                            ? player.inventory.items[Integer.parseInt(place.substring(1))] : null;
+                    return "stack-data " + one + (i == 0 ? " on the host" : " on the guest alone") + ", "
+                            + HostedGame.text(HostedGame.triple(stack)) + " " + (stack == null ? "" : new String(saved(stack),
+                            java.nio.charset.StandardCharsets.ISO_8859_1).replaceAll("[^ -~]+", "."));
+                }
+            }
+        }
+        return null;
+    }
+
     private static void add(StringBuilder out, String place, ItemStack stack) {
         String data = stack == null ? "" : data(stack);
         if (!data.isEmpty()) {
