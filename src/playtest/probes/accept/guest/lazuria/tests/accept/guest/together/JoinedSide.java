@@ -218,6 +218,8 @@ public final class JoinedSide {
                 return game.screen() == null ? "" : game.screen();
             case "tags":
                 return Tags.of(p);
+            case "ground":
+                return Tags.ground(mc.world);
             case "gauges":
                 return Gauges.of(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3]))).entrySet().stream()
                         .map(gauge -> gauge.getKey() + "=" + gauge.getValue()).collect(Collectors.joining(" "));

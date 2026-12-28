@@ -89,6 +89,13 @@ final class DeathPlay extends Script {
         rest(10);
         then(() -> {
             compare("on the ground", ground());
+            String data = Tags.ground(host.world);
+            String shown = a.act("ground");
+            if (shown.equals(data)) {
+                ok("the guest sees the data of what lies there: " + data.split(",").length + " stacks");
+            } else {
+                fail("on the ground, data " + data + ", the guest sees " + shown);
+            }
             fell.clear();
             for (Object o : host.world.entities) {
                 if (o instanceof ItemEntity && near((ItemEntity) o)) {

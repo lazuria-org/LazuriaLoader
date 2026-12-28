@@ -34,6 +34,20 @@ final class Tags {
         }
     }
 
+    /** Each item on the ground with data of its own, by its entity's number. */
+    static String ground(net.minecraft.world.World world) {
+        java.util.TreeMap<Integer, String> out = new java.util.TreeMap<>();
+        for (Object o : world.entities) {
+            if (o instanceof net.minecraft.entity.ItemEntity && !((net.minecraft.entity.ItemEntity) o).removed) {
+                String data = data(((net.minecraft.entity.ItemEntity) o).item);
+                if (!data.isEmpty()) {
+                    out.put(((net.minecraft.entity.ItemEntity) o).networkId, data);
+                }
+            }
+        }
+        return out.toString();
+    }
+
     /** The hash of a stack's save data when it holds more than item, count and damage, else {@code ""}. */
     static String data(ItemStack stack) {
         byte[] plain = saved(new ItemStack(stack.id, stack.size, stack.getMetadata()));
