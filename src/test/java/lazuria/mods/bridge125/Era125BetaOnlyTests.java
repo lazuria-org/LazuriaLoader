@@ -91,6 +91,19 @@ public final class Era125BetaOnlyTests {
         check(fields(swapped(box, false)).contains("yr.bm"), "left as it was with the setting off");
     }
 
+    /** Thaumcraft's six extracts ask for a bucket of water where they asked for a bottle of it. */
+    public static void testAnExtractIsMadeWithABucketOfWater() {
+        byte[] infusing = type("thaumcraft/Config", "initInfusing", "()V", m -> {
+            m.visitFieldInsn(Opcodes.GETSTATIC, "yr", "bs", "Lei;"); // 1.2.5 declares its potion with a class of its own
+            m.visitFieldInsn(Opcodes.GETFIELD, "ei", "bQ", "I");
+            m.visitInsn(Opcodes.POP);
+            m.visitInsn(Opcodes.RETURN);
+        });
+        FieldInsnNode bucket = (FieldInsnNode) swapped(infusing, true).get(0);
+        check((bucket.name + " " + bucket.desc).equals("ax Lyr;"), "a bucket of water, an item: " + bucket.name + bucket.desc);
+        check(fields(swapped(infusing, false)).contains("yr.bs"), "left as it was with the setting off");
+    }
+
     /** A collector makes glowstone of alchemical coal at once, and still turns blaze powder it is given into it. */
     public static void testACollectorSkipsBlazePowder() {
         byte[] collector = reads("ee/TileCollector2", "getNextFuel", "bw", "bw");

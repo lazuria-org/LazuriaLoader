@@ -454,7 +454,8 @@ the running game instead, because they depend on a value: a configured block id 
     gunpowder; an ender pearl a diamond; a gold nugget a gold ingot; iron bars an iron ingot; a cauldron a block of iron;
     a glass pane or bottle glass; a fence gate or nether brick fence a fence; stone brick sandstone, the mossy one mossy
     cobblestone; nether brick brick; a redstone lamp glowstone; magma cream a slimeball; a glistering melon a golden
-    apple; a spider's eye string; vines leaves; a lily pad cactus. This covers the crafting table, Railcraft's rolling
+    apple; a spider's eye string; vines leaves; a lily pad cactus. A bottle of water in
+    Thaumcraft's infusions is a bucket of it, as in the mod's own urn (`BetaStandIns`). This covers the crafting table, Railcraft's rolling
     machine, Forestry's carpenter and Thaumcraft's infuser.
   - A recipe that makes one of 1.2.5's own items, or asks for one with nothing in its place, is out. So are the farms and
     harvesters of Forestry for melons, nether wart and huge mushrooms, which would have nothing to grow.
