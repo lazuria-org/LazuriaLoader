@@ -327,6 +327,7 @@ public final class GuestSync {
         HostScreens.tellHeldKeys(mc);
         ScreenLines.tick(mc);
         FirstFrames.ready(mc);
+        OldSelves.leave(mc);
         InventoryMenu open = mc.player.menu;
         if (open != declared) {
             declared = open;

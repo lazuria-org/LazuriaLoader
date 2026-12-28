@@ -345,6 +345,8 @@ guest.block-entity-followed	caller	src/multiplayer/game/lazuria/multiplayer/game
 guest.block-entity-followed	pattern	Followers.follow(
 guest.first-frames	file	src/multiplayer/game/lazuria/multiplayer/game/joined/FirstFrames.java
 guest.first-frames	pattern	drawing.prepare(mc.world
+guest.old-self	file	src/multiplayer/game/lazuria/multiplayer/game/joined/OldSelves.java
+guest.old-self	pattern	players.remove();
 guest.items-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java
 guest.items-owned	pattern	ItemEntity && world.getEntity(
 guest.entities-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java

@@ -43,6 +43,14 @@ final class ElsewherePlay extends Script {
                 arrived("fell out of the Aether", 0, false);
             }
             then(() -> ok("the longest trip took the host " + slowest + " ms"));
+            then(() -> {
+                String selves = a.act("selves");
+                if (selves.equals("0")) {
+                    ok("the guest's world lists no player it was before a trip");
+                } else {
+                    fail("the guest's world still lists " + selves + " players it was before a trip");
+                }
+            });
         });
     }
 

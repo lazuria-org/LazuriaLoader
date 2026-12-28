@@ -148,6 +148,9 @@ public final class JoinedSide {
             case "dimension":
                 return String.valueOf(p.dimension == mc.world.dimension.id ? p.dimension : "itself " + p.dimension + ", its world "
                         + mc.world.dimension.id);
+            case "selves": // how often this world lists a player of this client's own that is no longer it
+                return String.valueOf(mc.world.players.stream().filter(each -> each != p
+                        && ((net.minecraft.entity.Entity) each).removed).count());
             case "where": // the client's own place, and the screen before it
                 return p.x + "," + p.y + "," + p.z + " health " + p.health + " screen " + (mc.screen == null ? "none"
                         : mc.screen.getClass().getName());
