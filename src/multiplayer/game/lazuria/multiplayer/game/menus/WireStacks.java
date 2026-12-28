@@ -37,6 +37,13 @@ public final class WireStacks {
         return !known || (before == null ? now != null : !before.equals(now));
     }
 
+    /** Whether the slot holds what was last sent for it but for the data the stack carries. */
+    public boolean dataAlone(InventoryMenu menu, int slot, ItemStack stack) {
+        List<Long> before = sent.get((long) menu.networkId << 32 | slot & 0xFFFFFFFFL);
+        return stack != null && before != null && before.get(0) == key(stack)
+                && before.get(1) != Arrays.hashCode(StackData.of(stack));
+    }
+
     /** Nothing of this menu counts as sent: the next pass sends each stack it holds. */
     void forget(InventoryMenu menu) {
         for (int i = 0; i < menu.slots.size(); i++) {

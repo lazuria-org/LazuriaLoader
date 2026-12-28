@@ -33,13 +33,33 @@ public final class MenuUpdates {
     private static void slots(InventoryMenu menu) {
         for (int i = 0; i < menu.slots.size() && i < menu.items.size(); i++) {
             ItemStack now = ((InventorySlot) menu.slots.get(i)).getItem();
-            if (!ItemStack.matches((ItemStack) menu.items.get(i), now)) {
+            ItemStack before = (ItemStack) menu.items.get(i);
+            // a stack with data of its own is always told of: its copy here may share the data, and only the guest's
+            // record of what it was sent knows a change (WireStacks)
+            if (!ItemStack.matches(before, now) || StackData.of(now) != null) {
                 ItemStack told = now == null ? null : now.copy();
                 remembered(menu).set(i, told);
                 for (Object listener : menu.listeners) {
                     ((InventoryMenuListener) listener).onSlotChanged(menu, i, told);
                 }
             }
+        }
+    }
+
+    /** A slot of the guest's menu changed: it is told, unless its own click showed it already; the data alone is told then. */
+    public static void slot(GuestPlayer p, InventoryMenu changed, int slot, ItemStack stack) {
+        boolean dataAlone = p.sent.dataAlone(changed, slot, stack);
+        if (!p.sent.changed(changed, slot, stack) || changed.getSlot(slot) instanceof
+                net.minecraft.inventory.slot.CraftingResultSlot || GuestMenus.beyond(p.guest, changed, slot)) {
+            return;
+        }
+        if (!p.quantityOnly) {
+            p.inFlight.told(changed.networkId, slot, p.guest.host.ticks);
+            StackData.send(p.guest, GuestMenus.slotPacket(changed.networkId, slot, stack));
+        } else if (dataAlone) {
+            StackData.alone(p.guest, changed.networkId, slot, stack);
+        } else {
+            p.inFlight.moved(slot);
         }
     }
 
@@ -64,24 +84,26 @@ public final class MenuUpdates {
     /**
      * Closes the guest's menu, whatever its mod's closing code does. Forestry's letter asks for the letter in the
      * inventory: a guest that died with one open was put out of the world by the error, and as it left the menu closed
-     * once more, which stopped the host. What the cursor holds falls to the ground, as when the menu closes well.
+     * once more, which stopped the host. What the cursor holds falls to the ground, as when the menu closes well: a
+     * mod's own closing code may leave it (Forestry's tools), and single player's screen then closes the player's own
+     * menu after it, which lets it fall. On a host it stayed on a cursor the guest saw empty.
      */
     public static void close(GuestPlayer player) {
         InventoryMenu menu = player.menu;
         try {
             menu.close(player);
         } catch (RuntimeException | LinkageError error) {
-            ItemStack cursor = player.inventory.getCursorItem();
-            player.inventory.setCursorItem(null);
-            if (cursor != null) {
-                player.dropItem(cursor);
-            }
             if (FAILED.add(menu.getClass().getName() + " closing")) {
                 player.guest.host.settings.diagnostics.log(Severity.WARNING, "the menu " + menu.getClass().getName()
                         + " failed as it closed; it is closed all the same: " + error);
             }
         } finally {
             player.menu = player.playerMenu;
+            ItemStack cursor = player.inventory.getCursorItem();
+            player.inventory.setCursorItem(null);
+            if (cursor != null) {
+                player.dropItem(cursor);
+            }
         }
     }
 }

@@ -40,6 +40,14 @@ public final class StackData {
         behind(g, packet.menuId, 0, packet.items);
     }
 
+    /**
+     * Sends what a slot's stack carries, the stack itself being what the guest has: its own act changed the data on the
+     * host alone. Forestry's beealyzer and backpacks write what is laid in them into the item in hand only there.
+     */
+    public static void alone(Guest g, int window, int slot, ItemStack stack) {
+        behind(g, window, slot, stack);
+    }
+
     private static void behind(Guest g, int window, int first, ItemStack... stacks) {
         Map<Integer, byte[]> slots = new LinkedHashMap<>();
         for (int i = 0; i < stacks.length; i++) {

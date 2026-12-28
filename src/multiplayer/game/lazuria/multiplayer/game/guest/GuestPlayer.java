@@ -6,7 +6,6 @@ import lazuria.multiplayer.game.entities.EntityViews;
 import lazuria.multiplayer.game.menus.GuestMenus;
 import lazuria.multiplayer.game.menus.MenuUpdates;
 import lazuria.multiplayer.game.menus.MenuData;
-import lazuria.multiplayer.game.menus.StackData;
 import lazuria.multiplayer.game.menus.WireStacks;
 import lazuria.multiplayer.game.modcode.GuestReplay;
 import lazuria.multiplayer.game.world.ChunkResidency;
@@ -23,7 +22,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
-import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.ChatMessagePacket;
 import net.minecraft.world.World;
@@ -364,15 +362,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
 
     @Override
     public void onSlotChanged(InventoryMenu changed, int slot, ItemStack stack) {
-        if (!sent.changed(changed, slot, stack) || changed.getSlot(slot) instanceof CraftingResultSlot
-                || GuestMenus.beyond(guest, changed, slot)) {
-            return;
-        } else if (quantityOnly) {
-            inFlight.moved(slot);
-            return;
-        }
-        inFlight.told(changed.networkId, slot, guest.host.ticks);
-        StackData.send(guest, GuestMenus.slotPacket(changed.networkId, slot, stack));
+        MenuUpdates.slot(this, changed, slot, stack);
     }
 
     @Override
