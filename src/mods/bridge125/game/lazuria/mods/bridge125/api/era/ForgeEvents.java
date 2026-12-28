@@ -138,8 +138,15 @@ public final class ForgeEvents {
         lazuria.mods.bridge125.api.fml.common.FMLCommonHandler.instance().worldLoaded(world);
     }
 
-    /** {@code world.saved}: the world has saved. */
+    /**
+     * {@code world.saved}: the world has saved. Beta tells a guest's world to save too as the guest leaves, and it has
+     * no folder: Ender Storage, whose chest the guest had used, found no file, and the error kept the guest from leaving
+     * and from joining any world again (rule {@code guest.nothing-saved}).
+     */
     public static void worldSaved(Object world) {
+        if (world instanceof net.minecraft.client.world.MultiplayerWorld) {
+            return;
+        }
         for (ISaveEventHandler handler : MinecraftForge.saveHandlers()) {
             handler.onWorldSave((World) world);
         }

@@ -34,6 +34,28 @@ public final class Era125HookTests {
         }
     }
 
+    /** Rule {@code guest.nothing-saved}: a mod's save handler hears of a world's save, not of a guest's world's. */
+    public static void testAGuestsWorldSavesNothing() throws Exception {
+        ClassLoader game = Bridge125Tests.client(Collections.<String, byte[]>emptyMap());
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        Class<?> handler = game.loadClass("lazuria.mods.bridge125.api.forge.ISaveEventHandler");
+        int[] told = {0};
+        Object listener = java.lang.reflect.Proxy.newProxyInstance(game, new Class<?>[] {handler}, (proxy, method, args) -> {
+            told[0] += method.getName().equals("onWorldSave") ? 1 : 0;
+            return null;
+        });
+        game.loadClass("lazuria.mods.bridge125.api.forge.MinecraftForge").getMethod("registerSaveHandler", handler)
+                .invoke(null, listener);
+        java.lang.reflect.Field field = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        Method bare = Class.forName("sun.misc.Unsafe").getMethod("allocateInstance", Class.class);
+        Method saved = game.loadClass("lazuria.mods.bridge125.api.era.ForgeEvents").getMethod("worldSaved", Object.class);
+        saved.invoke(null, bare.invoke(field.get(null), beta.type("C_34399650"))); // the client's world of a server
+        check(told[0] == 0, "a guest's world has nowhere to save");
+        saved.invoke(null, bare.invoke(field.get(null), beta.type("C_64041439")));
+        check(told[0] == 1, "any other world's save is told: " + told[0]);
+    }
+
     public static void testRedirectsSharedClassMembers() throws Exception {
         ModTranslation.Result result = translate(hookUser());
         check(result.problems.isEmpty(), "nothing refused: " + result.problems);
