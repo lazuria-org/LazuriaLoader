@@ -166,6 +166,7 @@ public final class DedicatedHost extends Minecraft {
         if (!single) {
             world.tickEntities();
         }
+        lazuria.multiplayer.game.modcode.ActingEffects.actAlone(this);
         lazuria.core.Hooks.fire(lazuria.api.Lifecycle.CLIENT_TICK, this);
         lastTickTime = System.currentTimeMillis();
     }

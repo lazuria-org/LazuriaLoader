@@ -151,6 +151,87 @@ public final class HostTests {
         check(s.fuse == 60 && s.motionX == -0.75, "the fuse is as before the save: " + s.fuse);
     }
 
+    /** Thaumcraft's flames burn what they touch from their own tick; a spark that only drifts shows and no more. */
+    public static void testAnEffectThatTouchesEntitiesActs() throws Exception {
+        String[] kinds = {"(LEntity;LBox;)Ljava/util/List;", "(IIII)Z", "(III)Z", "(LEntity;)Z"};
+        for (int i = 0; i < kinds.length; i++) {
+            org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+            w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "Effect" + i, null,
+                    "java/lang/Object", null);
+            org.objectweb.asm.MethodVisitor tick = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "tick", "()V", null, null);
+            tick.visitCode();
+            tick.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "World", "asked", kinds[i], false);
+            tick.visitMaxs(0, 0);
+            tick.visitEnd();
+            w.visitEnd();
+            byte[] code = w.toByteArray();
+            Class<?> effect = new ClassLoader(HostTests.class.getClassLoader()) {
+                @Override
+                public java.io.InputStream getResourceAsStream(String name) {
+                    return new java.io.ByteArrayInputStream(code);
+                }
+
+                Class<?> made() {
+                    org.objectweb.asm.ClassWriter empty = new org.objectweb.asm.ClassWriter(0);
+                    empty.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "Effect", null,
+                            "java/lang/Object", null);
+                    empty.visitEnd();
+                    return defineClass("Effect", empty.toByteArray(), 0, empty.toByteArray().length);
+                }
+            }.made();
+            check(lazuria.multiplayer.modcode.EffectSurvey.acts(effect, type -> type != Object.class, "World") == i < 2,
+                    "an effect that calls " + kinds[i]);
+            check(!lazuria.multiplayer.modcode.EffectSurvey.acts(effect, type -> false, "World"), "the game's own shows");
+        }
+    }
+
+    /** Thaumcraft's lightning strikes from a class of its own that keeps the bolt's branches: the effect only calls it. */
+    public static void testAnEffectActsThroughTheModsOtherClasses() throws Exception {
+        java.util.Map<String, byte[]> code = new java.util.HashMap<>();
+        for (String[] type : new String[][] {{"Bolt", "Branches", "strike", "()V"}, {"Spark", "Branches", "count", "()V"}}) {
+            code.put(type[0], calling(type[0], new String[][] {{"tick", type[1], type[2], type[3]}}));
+        }
+        code.put("Branches", calling("Branches", new String[][] {{"strike", "World", "near", "(LBox;)Ljava/util/List;"},
+            {"count", "World", "light", "(III)I"}}));
+        ClassLoader mod = new ClassLoader(HostTests.class.getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                if (!code.containsKey(name)) {
+                    throw new ClassNotFoundException(name);
+                }
+                org.objectweb.asm.ClassWriter empty = new org.objectweb.asm.ClassWriter(0);
+                empty.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+                empty.visitEnd();
+                return defineClass(name, empty.toByteArray(), 0, empty.toByteArray().length);
+            }
+
+            @Override
+            public java.io.InputStream getResourceAsStream(String name) {
+                byte[] bytes = code.get(name.replace(".class", ""));
+                return bytes == null ? null : new java.io.ByteArrayInputStream(bytes);
+            }
+        };
+        for (String effect : new String[] {"Bolt", "Spark"}) {
+            check(lazuria.multiplayer.modcode.EffectSurvey.acts(mod.loadClass(effect), type -> type != Object.class, "World")
+                    == effect.equals("Bolt"), effect + " is told by the method it calls");
+        }
+    }
+
+    /** A class whose methods, each named first, make one call: of what, by which name and with what. */
+    private static byte[] calling(String type, String[][] methods) {
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+        w.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, type, null, "java/lang/Object", null);
+        for (String[] method : methods) {
+            org.objectweb.asm.MethodVisitor m = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, method[0], "()V", null, null);
+            m.visitCode();
+            m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, method[1], method[2], method[3], false);
+            m.visitMaxs(0, 0);
+            m.visitEnd();
+        }
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
     /**
      * Good Flags' paint screen never opened on a guest: Glass Networking's client side, which the host runs, handled
      * a message "to the guest" on the host itself. A library's {@code sendTo} now asks the host's route first, and
