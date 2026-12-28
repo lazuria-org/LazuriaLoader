@@ -29,14 +29,19 @@ public final class BetaIngredients {
         {"tile.waterlily", null, 81}, {"item.rottenFlesh", null, 352}, {"tile.enchantmentTable", null, 47},
     };
     /**
-     * What works on plants of 1.2.5 alone, though it is made of Beta's things: Forestry's mushroom farm and its harvester
-     * grow huge mushrooms. A recipe that asks for an item not named here (nether wart, a melon, a potion) goes too: a
+     * What works on 1.2.5's own things alone, though it is made of Beta's: Forestry's mushroom farm and its harvester
+     * grow huge mushrooms, Thaumcraft's charm of souls eats the experience a foe drops. A recipe that asks for an item not named here (nether wart, a melon, a potion) goes too: a
      * Beta item in its place would make a machine that has nothing to do.
      */
     private static final java.util.Set<String> IDLE = new java.util.HashSet<>(java.util.Arrays.asList(
-            "tile.planter.5", "tile.harvester.6"));
+            "tile.planter.5", "tile.harvester.6", "item.tcicharmsouls"));
 
     private BetaIngredients() {
+    }
+
+    /** Whether the item, made of Beta's things, has nothing to do in Beta. */
+    static boolean idle(ItemStack made) {
+        return IDLE.contains(made.getTranslationKey());
     }
 
     /** Once every mod has added its recipes: those of one table, with the numbers of 1.2.5's own items. */
@@ -47,7 +52,7 @@ public final class BetaIngredients {
         for (Iterator<?> recipes = table.iterator(); recipes.hasNext();) {
             Object recipe = recipes.next();
             ItemStack made = recipe instanceof Recipe ? ((Recipe) recipe).getResult() : null;
-            boolean out = made != null && (swaps.containsKey(made.id) || IDLE.contains(made.getTranslationKey()));
+            boolean out = made != null && (swaps.containsKey(made.id) || idle(made));
             if (made != null && made.getMetadata() > BetaContent.known(made.id)) {
                 made.setDamage(0); // planks of 1.2.5's fourth kind of wood, which stack with no others
             }

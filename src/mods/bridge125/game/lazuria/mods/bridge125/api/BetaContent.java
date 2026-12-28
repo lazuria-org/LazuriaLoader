@@ -157,7 +157,8 @@ public final class BetaContent {
     /**
      * Thaumcraft makes a recipe when its research is done, out of what the research holds: its ingredients are Beta's from
      * the start. An item that is studied leads to researches of its own; those of 1.2.5's items are led to by what
-     * stands for them, so that each can still be found.
+     * stands for them, so that each can still be found. One that makes what has nothing to do in Beta asks for itself to be
+     * known first, so that nobody comes upon it: a project is known by its place in the list, which stays.
      */
     @SuppressWarnings("unchecked")
     private static void research() {
@@ -172,6 +173,13 @@ public final class BetaContent {
                         BetaIngredients.standIn(part, own);
                     }
                 }
+            }
+        }
+        List<?> projects = (List<?>) read(api, "researchProjects", null);
+        for (int i = 0; i < projects.size(); i++) {
+            Object[] teaches = (Object[]) ((List<?>) projects.get(i)).get(3);
+            if (teaches[0] instanceof ItemStack && BetaIngredients.idle((ItemStack) teaches[0])) {
+                ((Map<Object, Object>) read(api, "researchRequisites", null)).put(i, new int[] {i});
             }
         }
         Map<Object, Object> studied = (Map<Object, Object>) read(api, "researchItems", null);

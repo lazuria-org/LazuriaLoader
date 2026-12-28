@@ -378,8 +378,8 @@ game without 1.2.5 mods loads none of them.
 | `Entity` | `forge-entity-data` (`EntitySites`) | Forge's `getEntityData()` is saved and read with the entity (`ForgeData`); `isRiding` also asks the vehicle's `shouldRiderSit` (`EntityData.sits`) |
 | `WorldChunk`, `World` | `forge-block-entity-sites` (`BlockEntitySites`) | a null block entity is not set, and a block holds one when Forge's `hasTileEntity(metadata)` says so (`BlockEntities`); their calls of `setBlockEntityAt` place such a block entity themselves in a chunk of another class that tests Beta's has-block-entity table (StationAPI's flattened chunk, where Railcraft's tracks lost theirs: `BlockEntities.setAt`) |
 | `FireBlock` | `forge-fire-sites` (`FireSites`) | a neighbour's flammability and spread chance ask the block's Forge `getFlammability`, `isFlammable` and `getFireSpreadSpeed` (`Fires.chance`) |
-| `MobEntity` | `mob-health-sites` (`MobSites`) | climbing asks Forge's `isLadder` (`Mobs.ladder`); the mob tick's AI step goes through `MobAi.aiTick`, which runs 1.2.5's AI tasks for a mob whose `isAIEnabled()` answers true |
 | `MonsterEntity` | `era125-spawn-light` (`SpawnSites`) | the light test of `canSpawn` is the mob's own `isValidLightLevel` when it has one |
+| `MobEntity` | `mob-health-sites` (`MobSites`) | climbing asks Forge's `isLadder` (`Mobs.ladder`); the mob tick's AI step goes through `MobAi.aiTick`, which runs 1.2.5's AI tasks for a mob whose `isAIEnabled()` answers true |
 | `BlockRenderer` | `forge-call-sites` (`CallSites`) | a fence's neighbour test asks Forge's `canConnectFenceTo` (`Blocks.fenceNeighbor`) |
 | `GameRenderer` | `forge-render-sites` (`RenderSites`) | the end of `render(partial)` ticks the mods' per-frame ModLoader hooks (`Callbacks.frame`) |
 | `BlockWithBlockEntity` | `forge-hook-sites` (`ForgeSites`) | `onAdded` sets the block entity only when the block made one (`Blocks.setPlaced`) |
@@ -458,7 +458,8 @@ the running game instead, because they depend on a value: a configured block id 
     Thaumcraft's infusions is a bucket of it, as in the mod's own urn (`BetaStandIns`). This covers the crafting table, Railcraft's rolling
     machine, Forestry's carpenter and Thaumcraft's infuser.
   - A recipe that makes one of 1.2.5's own items, or asks for one with nothing in its place, is out. So are the farms and
-    harvesters of Forestry for melons, nether wart and huge mushrooms, which would have nothing to grow.
+    harvesters of Forestry for melons, nether wart and huge mushrooms, which would have nothing to grow, and the research
+    of Thaumcraft's charm of souls, which eats the experience Beta's mobs do not drop.
   - The other machines' recipes that name one are out (IC2, Railcraft, RedPower, Forestry): a swap there would make more
     of an item out of itself. A rock crusher only loses that one result. A mod that keeps its recipes in lists side by
     side (Thaumcraft's infusions: results, ingredients, costs) loses the recipe from each of them (`TableRows`).
