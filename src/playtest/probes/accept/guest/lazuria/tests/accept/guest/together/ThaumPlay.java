@@ -44,6 +44,7 @@ final class ThaumPlay extends Script {
         discovery();
         auras();
         portals();
+        water();
         extracts();
         charm();
     }
@@ -85,6 +86,42 @@ final class ThaumPlay extends Script {
             });
         }
         then(() -> told(a.act("screen").isEmpty() && !a.gone() && !b.gone(), "both guests are still in the world"));
+    }
+
+    private static final int AWAY = 240;
+
+    /** A guest far from the other and from the host's own player puts a fire out with a wand of water. */
+    private void water() {
+        then(() -> {
+            empty();
+            b.player().setPosition(AWAY + 0.5, Y + 2, -1.5);
+        });
+        rest(60);
+        then(() -> {
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    world.setBlock(AWAY + x, Y - 1, z, 1, 0);
+                }
+            }
+            world.setBlock(AWAY, Y - 1, 1, 87, 0);
+            world.setBlock(AWAY, Y, 1, 51, 0);
+            stand(b, AWAY + 0.5, -1.5);
+            give(b, b.player().inventory.selectedSlot, 2745, 0, 1);
+        });
+        rest(20);
+        then(() -> b.act("aim " + (AWAY + 0.5) + " " + (Y + 0.2) + " 1.5"));
+        rest(3);
+        then(() -> {
+            told(world.block(AWAY, Y, 1) == 51, "a fire burns " + AWAY + " blocks away");
+            b.act("key -99 true");
+        });
+        rest(60);
+        then(() -> {
+            b.act("key -99 false");
+            told(world.block(AWAY, Y, 1) != 51, "a guest there puts it out with the wand of water: " + world.block(AWAY, Y, 1));
+            stand(b, 2.5, -1.5);
+        });
+        rest(40);
     }
 
     private static final String INFUSER = "thaumcraft.api.RecipesInfuser";
