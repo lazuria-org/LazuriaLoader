@@ -249,8 +249,18 @@ abstract class Script implements HostSide.Play {
         return out;
     }
 
-    /** Whether the guest's client shows the host's stacks in its open menu, its inventory and on its cursor. */
+    /**
+     * Whether the guest's client shows the host's stacks in its open menu, its inventory and on its cursor. What Crafting
+     * Table II offers is no stack: each client lists it itself.
+     */
     static String seesOther(Mate mate) {
+        String[] slots = mate.act("slots").split(" ");
+        for (int i = 0; i < Math.min(slots.length, mate.player().menu.slots.size()); i++) {
+            Object slot = mate.player().menu.slots.get(i);
+            slots[i] = slot.getClass().getSimpleName().equals("SlotCraftingTableII")
+                    ? HostedGame.text(HostedGame.triple(((InventorySlot) slot).getItem())) : slots[i];
+        }
+        String shown = String.join(" ", slots);
         StringBuilder menu = new StringBuilder();
         for (Object slot : mate.player().menu.slots) {
             menu.append(menu.length() == 0 ? "" : " ").append(HostedGame.text(HostedGame.triple(((InventorySlot) slot)
@@ -263,7 +273,6 @@ abstract class Script implements HostSide.Play {
             }
         }
         inventory.append(HostedGame.text(HostedGame.triple(mate.player().inventory.getCursorItem())));
-        String shown = mate.act("slots");
         String held = mate.act("inventory");
         return !shown.equals(menu.toString()) ? "menu " + differ(menu.toString(), shown)
                 : !held.equals(inventory.toString()) ? "inventory " + differ(inventory.toString(), held)

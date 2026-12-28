@@ -186,6 +186,12 @@ ecosystems, keep the choices that do so starting:
 - Millenaire's look at a village's ground (`MillenaireHeightPatch`, with any
   ecosystems): it counts heights in a byte up to 127, and over ground at 102 or
   higher never ended, so a world stopped as it was made. It counts to 126.
+- Crafting Table II's offers (`CraftingTablePatch`): it keeps one store of them
+  for every open table and lists them from the top of a list that each screen
+  rolls. Two guests at two tables saw one another's offers, and a click, which
+  names a slot alone, made what the host's own list had there: trousers for a
+  pickaxe. Each table has a store of its own, each guest's client lists its own
+  offers, and it says which recipe it clicks right before the click.
 - Zeppelin's way with machines aboard (`ZeppelinCargoPatch`): it asks a new one of
   the machine's class how much it holds, which a Forestry engine cannot say, and
   runs the machines on in a small world without chunks, where Railcraft's item

@@ -201,6 +201,13 @@ public final class JoinedSide {
             case "click":
                 game.click(i(f[1]), i(f[2]), f[3].equals("true"));
                 return "";
+            case "roll": // the list of Crafting Table II, as its screen's bar rolls it
+                try {
+                    p.menu.getClass().getMethod("updateVisibleSlots", float.class).invoke(p.menu, Float.parseFloat(f[1]));
+                } catch (ReflectiveOperationException error) {
+                    throw new IllegalStateException(error);
+                }
+                return "";
             case "close":
                 game.closeScreen();
                 return "";
