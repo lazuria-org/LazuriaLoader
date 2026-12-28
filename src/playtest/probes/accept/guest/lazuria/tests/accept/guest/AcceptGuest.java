@@ -40,8 +40,26 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         }
     }
 
+    /**
+     * A busy machine runs several ticks between two frames, and a mod's hook that runs with each frame (Thaumcraft's own
+     * tick) misses what the first of them left. A frame follows each tick here, as on a client that keeps up.
+     */
+    private void drawAfterThis() {
+        for (java.lang.reflect.Field field : net.minecraft.client.Minecraft.class.getDeclaredFields()) {
+            if (field.getType() == net.minecraft.client.TickTimer.class) {
+                field.setAccessible(true);
+                try {
+                    ((net.minecraft.client.TickTimer) field.get(this)).ticksThisFrame = 0;
+                } catch (IllegalAccessException error) {
+                    throw new IllegalStateException(error);
+                }
+            }
+        }
+    }
+
     @Override
     public void tick() {
+        drawAfterThis();
         if (System.getProperty("accept.together") != null) {
             together();
             return;
