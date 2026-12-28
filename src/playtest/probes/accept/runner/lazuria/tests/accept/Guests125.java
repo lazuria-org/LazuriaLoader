@@ -269,7 +269,7 @@ public final class Guests125 {
         }
         pack.layConfig(config, peer.game);
         if (!peer.name.equals("host")) { // which needs no word to be silent (rule dedicated.no-sound)
-            peer.writeFile("options.txt", "music:0.0\nsound:0.0\n");
+            peer.writeFile("options.txt", pack.options("music:0.0\nsound:0.0\n"));
         }
     }
 

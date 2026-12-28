@@ -142,6 +142,19 @@ final class OracleBase {
     }
 
     /**
+     * The settings a pack's play starts with: {@code own}, and the keys of the options file {@code $ORACLE125_KEYS} names,
+     * the pack's as its players get them. Without it each mod has its default keys, and two may share one.
+     */
+    String options(String own) throws IOException {
+        String file = System.getenv("ORACLE125_KEYS");
+        StringBuilder out = new StringBuilder(own);
+        for (String line : file == null || tag.isEmpty() ? List.<String>of() : Files.readAllLines(Path.of(file))) {
+            out.append(line.startsWith("key_") ? line + "\n" : "");
+        }
+        return out.toString();
+    }
+
+    /**
      * The original's configuration ({@code from}: its {@code config}, {@code buildcraft} and {@code redpower} folders) laid over the
      * game, so the 1.2.5 mods take the original's ids. A file of a mod the pack holds another copy of is the 1.2.5
      * copy's when the pack's {@code [mods.prefer]} plays that copy, and goes to {@code era125/}, the copy's own folder

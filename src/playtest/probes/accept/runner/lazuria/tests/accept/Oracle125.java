@@ -203,7 +203,7 @@ public final class Oracle125 {
             Files.copy(mod, client.game.resolve("mods").resolve(mod.getFileName()), StandardCopyOption.REPLACE_EXISTING);
         }
         pack.layConfig(traces.resolve("config"), client.game);
-        client.writeFile("options.txt", "music:0.0\nsound:0.0\ndifficulty:0\n");
+        client.writeFile("options.txt", pack.options("music:0.0\nsound:0.0\ndifficulty:0\n"));
         Path trace = dir.resolve("trace.txt");
         Path origin = traces.resolve("origin");
         List<String> properties = new ArrayList<>(List.of("-Dscenario.origin=" + (Files.exists(origin) ? Files.readString(origin)
