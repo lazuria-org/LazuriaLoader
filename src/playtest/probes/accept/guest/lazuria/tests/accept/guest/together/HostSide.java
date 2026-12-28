@@ -98,8 +98,8 @@ public final class HostSide implements Runnable {
                 if (kind.equals("stuck")) {
                     plays.add(() -> new StuckPlay(host, mates));
                 }
-                if (kind.equals("trade")) {
-                    plays.add(() -> new TradePlay(host, mates));
+                if (kind.equals("mailtrade")) {
+                    plays.add(() -> new MailTradePlay(host, mates));
                 }
                 if (kind.equals("keys")) {
                     plays.add(() -> new KeysPlay(host, mates));
