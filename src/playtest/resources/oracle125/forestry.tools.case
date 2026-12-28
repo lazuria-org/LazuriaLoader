@@ -1,0 +1,30 @@
+about how long Forestry's bronze pickaxe and shovel take to dig stone, iron ore, diamond ore, dirt and a log: when each block breaks
+mods buildcraft-client-A-core-3.1.5.zip buildcraft-client-B-energy-3.1.5.zip buildcraft-client-B-factory-3.1.5.zip buildcraft-client-B-transport-3.1.5.zip buildcraft-client-B-builders-3.1.5.zip buildcraft-client-C-silicon-3.1.5.zip LogisticsPipes-BC3-0.2.5B.zip forestry-client-A-1.4.8.6.jar Railcraft_Client_5.4.7b.zip ThaumCraft-2.1.6d.zip
+beta-only
+biome Forest
+ticks 750
+sample 1
+pad 8
+tolerate ^E Item # where a drop falls the world's random says
+box -1 0 -1 5 1 1
+@2 tp 2.5 -1.6 -1.5 0 30
+@4 set 0 0 0 1 0
+@4 set 1 0 0 15 0
+@4 set 2 0 0 56 0
+@4 set 3 0 0 3 0
+@4 set 4 0 0 17 0
+@6 mine 0 0 0 2 13261
+@80 mine 1 0 0 2 13261
+@154 mine 2 0 0 2 13261
+@228 mine 3 0 0 2 13261
+@302 mine 4 0 0 2 13261
+@374 set 0 0 0 1 0
+@374 set 1 0 0 15 0
+@374 set 2 0 0 56 0
+@374 set 3 0 0 3 0
+@374 set 4 0 0 17 0
+@376 mine 0 0 0 2 13264
+@450 mine 1 0 0 2 13264
+@524 mine 2 0 0 2 13264
+@598 mine 3 0 0 2 13264
+@672 mine 4 0 0 2 13264

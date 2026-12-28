@@ -1,0 +1,40 @@
+about how long RedPower's ruby pickaxe, axe and shovel take to dig stone, iron ore, diamond ore, dirt and a log: when each block breaks
+mods RedPowerControl-2.0pr5b2.zip RedPowerCore-2.0pr5b2.zip RedPowerLighting-2.0pr5b2.zip RedPowerLogic-2.0pr5b2.zip RedPowerMachine-2.0pr5b2.zip RedPowerWiring-2.0pr5b2.zip RedPowerWorld-2.0pr5b2.zip
+beta-only
+biome Forest
+ticks 1120
+sample 1
+pad 8
+tolerate ^E Item # where a drop falls the world's random says
+box -1 0 -1 5 1 1
+@2 tp 2.5 -1.6 -1.5 0 30
+@4 set 0 0 0 1 0
+@4 set 1 0 0 15 0
+@4 set 2 0 0 56 0
+@4 set 3 0 0 3 0
+@4 set 4 0 0 17 0
+@6 mine 0 0 0 2 1281
+@80 mine 1 0 0 2 1281
+@154 mine 2 0 0 2 1281
+@228 mine 3 0 0 2 1281
+@302 mine 4 0 0 2 1281
+@374 set 0 0 0 1 0
+@374 set 1 0 0 15 0
+@374 set 2 0 0 56 0
+@374 set 3 0 0 3 0
+@374 set 4 0 0 17 0
+@376 mine 0 0 0 2 1284
+@450 mine 1 0 0 2 1284
+@524 mine 2 0 0 2 1284
+@598 mine 3 0 0 2 1284
+@672 mine 4 0 0 2 1284
+@744 set 0 0 0 1 0
+@744 set 1 0 0 15 0
+@744 set 2 0 0 56 0
+@744 set 3 0 0 3 0
+@744 set 4 0 0 17 0
+@746 mine 0 0 0 2 1278
+@820 mine 1 0 0 2 1278
+@894 mine 2 0 0 2 1278
+@968 mine 3 0 0 2 1278
+@1042 mine 4 0 0 2 1278
