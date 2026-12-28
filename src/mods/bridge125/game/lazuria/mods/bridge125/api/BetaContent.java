@@ -26,7 +26,7 @@ import net.minecraft.world.World;
  */
 public final class BetaContent {
     /** The classes that hold the mods' machine recipes, in static collections or in their one instance. */
-    private static final String[] MACHINES = {
+    static final String[] MACHINES = {
         "ic2.common.TileEntityMacerator", "ic2.common.TileEntityExtractor", "ic2.common.TileEntityCompressor",
         "railcraft.common.util.crafting.RockCrusherCraftingManager",
         "railcraft.common.util.crafting.CokeOvenCraftingManager",
@@ -287,7 +287,7 @@ public final class BetaContent {
     }
 
     /** A mod's class by its own name, or null when the pack has none. */
-    private static Class<?> type(String name) {
+    static Class<?> type(String name) {
         for (String at : new String[] {name, "era125." + name}) {
             try {
                 return Class.forName(at, true, BetaContent.class.getClassLoader());

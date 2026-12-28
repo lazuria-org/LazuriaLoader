@@ -583,6 +583,11 @@ the classes a run with 1.2.5 mods translated and names each place where the game
 (`Stops125`) that a mod can reach, with the way there. One that never runs in Beta stands with its reason in
 `src/playtest/resources/stops125.tsv`; any other fails.
 
+Before a release, start the same mods twice with `-Dlazuria.bridge125.beta-audit=on`, the second time with
+`-Dlazuria.bridge125.beta-only=off` too, and compare the two logs:
+`java src/playtest/probes/accept/RecipesAudit.java LOG_BETA_ONLY LOG_WITH_ALL`. It names each recipe that asks for a
+stand-in, makes less or is gone, and fails when one makes another thing than it did or when nothing was listed.
+
 The tests run the fixture mods through the official Beta client classes. The single-player
 acceptance runs them in a live headless client:
 
