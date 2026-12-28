@@ -74,6 +74,9 @@ public final class CallSites implements ClassTransform {
                 "canHarvest", "(" + PLAYER + BLOCK + "I)Z", "meta");
         site(MINER, MINER, "m_30410395", "(IIII)Z", U + "C_64041439", "m_41448427", "(IIII)Z", "Drops", "removed",
                 "(" + WORLD + "IIII)Z", "");
+        String held = U + "C_88708284";
+        site(survival, MINER, "m_30410395", "(IIII)Z", held, "m_62227385", "(IIII" + PLAYER + ")V", "Drops", "wears",
+                "(L" + held + ";IIII" + PLAYER + ")V", "");
         String screen = U + "C_87711245";
         String render = "m_93956703";
         site(screen, U + "C_85740840", render, "(IIF)V", U + "C_88708284", "m_27822537", "()Ljava/lang/String;",

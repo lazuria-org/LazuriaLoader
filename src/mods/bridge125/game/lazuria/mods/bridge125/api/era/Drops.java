@@ -100,12 +100,29 @@ public final class Drops {
             return world.setBlock(x, y, z, id);
         }
         ItemStack held = player.getItemInHand();
+        kept = null;
         Method start = held == null || held.getItem() == null ? null : START_BREAK.of(held.getItem());
         if (start != null && (Boolean) Overrides.call(start, held.getItem(), held, x, y, z, player)) {
+            kept = held;
             return false;
         }
         Shears.started(held, block, world, player, x, y, z);
         return removeByPlayer(block, world, player, x, y, z);
+    }
+
+    /** The item that kept its block to itself: the break ended there. */
+    private static ItemStack kept;
+
+    /**
+     * Beta wears the tool of a break whether or not the block went; Forge's break has ended by then when the item kept the
+     * block. Thaumcraft's pickaxe of the core, which digs and wears by itself, wore twice.
+     */
+    public static void wears(ItemStack held, int id, int x, int y, int z, PlayerEntity player) {
+        boolean ended = held == kept;
+        kept = null;
+        if (!ended) {
+            held.mineBlock(id, x, y, z, player);
+        }
     }
 
     private static final Overrides START_BREAK = new Overrides("onBlockStartBreak", ItemStack.class, int.class,
