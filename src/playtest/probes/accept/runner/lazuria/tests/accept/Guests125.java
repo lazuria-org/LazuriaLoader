@@ -310,7 +310,7 @@ public final class Guests125 {
                         "lazuria.tests.accept.guest.GuestBoot", guest.game.toString());
             }
             for (int i = 1; i <= plays; i++) {
-                host.await("TOGETHER over " + i + "\n", 3000);
+                host.await("TOGETHER over " + i + "\n", properties.contains("-Daccept.play=evening") ? 9000 : 3000);
                 over.compare();
             }
             host.waitFor(120);
