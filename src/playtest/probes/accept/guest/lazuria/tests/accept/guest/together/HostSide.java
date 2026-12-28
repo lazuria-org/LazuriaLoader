@@ -87,6 +87,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("offers")) {
                     plays.add(() -> new OffersPlay(host, mates));
                 }
+                if (kind.equals("trunk")) {
+                    plays.add(() -> new TrunkPlay(host, mates));
+                }
                 if (kind.equals("evening")) {
                     plays.add(() -> new EveningPlay(host, mates));
                 }
