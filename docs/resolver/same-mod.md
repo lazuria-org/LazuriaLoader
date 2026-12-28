@@ -198,6 +198,12 @@ ecosystems, keep the choices that do so starting:
   unloader looks for carts. Both ended the game, a host's too. A machine that
   cannot be copied goes aboard as a block, its content falls to the ground, and
   the ship's world has no entities and empty chunks.
+- Wireless Redstone's clocker (`ClockerPlacePatch`): a thread of its own switches
+  the lowest bit of the damage at each clocker's place, and never looks whether
+  one stands there. One that a Zeppelin carried stayed on its list once broken,
+  and each block set there later lost that bit: Railcraft's signal became a post
+  with a signal's block entity, which could not be drawn, clicked or broken. It
+  switches only where a clocker stands.
 - How Many Items' damage count (`HmiSubtypesPatch`): its item list counts each
   item's damage values until a name and icon repeat; IC2 1.2.5's upgrade module
   never repeats (its icon is its base plus its damage), and a guest's heap

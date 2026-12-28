@@ -54,4 +54,31 @@ public final class ZeppelinTests {
         check(node.methods.stream().anyMatch(m -> m.name.equals("a") && m.desc.equals(desc)), "the search is there");
         check(ZeppelinCargoPatch.empty(grid, "a", desc) == null, "its own is left alone");
     }
+
+    /** A clocker's lamp asks the loader whether the clocker stands there; a class without a lamp is left alone. */
+    public static void testAClockerSwitchesWhereItStandsAlone() {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC, "BlockRedstoneWirelessClocker", null, "java/lang/Object", null);
+        MethodVisitor set = w.visitMethod(Opcodes.ACC_PUBLIC, "setState", "(Lfd;IIIZ)V", null, null);
+        set.visitCode();
+        set.visitInsn(Opcodes.RETURN);
+        set.visitMaxs(0, 0);
+        set.visitEnd();
+        byte[] half = w.toByteArray();
+        check(lazuria.mods.patches.zeppelin.ClockerPlacePatch.guarded(half, "(Lfd;IIIZ)V", "(Lfd;III)Z") == null,
+                "a clocker of another make is left alone");
+        MethodVisitor get = w.visitMethod(Opcodes.ACC_PUBLIC, "getState", "(Lfd;III)Z", null, null);
+        get.visitCode();
+        get.visitInsn(Opcodes.ICONST_1);
+        get.visitInsn(Opcodes.IRETURN);
+        get.visitMaxs(0, 0);
+        get.visitEnd();
+        ClassNode node = new ClassNode();
+        new ClassReader(lazuria.mods.patches.zeppelin.ClockerPlacePatch.guarded(w.toByteArray(), "(Lfd;IIIZ)V", "(Lfd;III)Z"))
+                .accept(node, 0);
+        long asked = node.methods.stream().filter(m -> java.util.Arrays.stream(m.instructions.toArray())
+                .anyMatch(insn -> insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                        && ((org.objectweb.asm.tree.MethodInsnNode) insn).name.equals("stands"))).count();
+        check(asked == 2, "its switch and its look at the lamp ask first: " + asked);
+    }
 }
