@@ -57,6 +57,7 @@ public final class RunTests {
             Class.forName("lazuria.core.mapping.ArrayCastsTests"),
             Class.forName("lazuria.core.mapping.FinalFieldsTests"),
             Class.forName("lazuria.core.mapping.ThreadTargetsTests"),
+            Class.forName("lazuria.multiplayer.ModMenuTests"),
             Class.forName("lazuria.multiplayer.HostTests"),
             Class.forName("lazuria.multiplayer.HostLifetimeTests"),
             Class.forName("lazuria.multiplayer.WireFormatTests"),

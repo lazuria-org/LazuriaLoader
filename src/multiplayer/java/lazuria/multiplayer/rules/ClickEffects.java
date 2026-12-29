@@ -3,6 +3,7 @@ package lazuria.multiplayer.rules;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lazuria.api.Archive;
 
 /**
  * What a click in a mod's menu changed that the guest's client did not show by itself (rule {@code menus.click-effect}).
@@ -17,6 +18,16 @@ public final class ClickEffects {
     private boolean quick;
     private int item;
     private boolean more;
+
+    /** Even a vanilla menu can change between clicks when a mod works on the player's inventory. */
+    public static boolean modded(Iterable<Archive> archives) {
+        for (Archive archive : archives) {
+            if (archive.origin() != Archive.Origin.DERIVED && !archive.has("META-INF/services/lazuria.api.Adapter")) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /** A click begins, in a slot that holds the item (0 for none); in one of the game's own menus nothing is kept. */
     public void begin(boolean modMenu, int slot, boolean quickMove, int holds) {

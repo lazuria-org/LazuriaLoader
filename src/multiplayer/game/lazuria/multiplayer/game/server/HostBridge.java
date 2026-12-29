@@ -42,7 +42,7 @@ public final class HostBridge extends ReplayHooks {
     @Override
     public void started(AdapterContext context, Object minecraft) {
         begun = true;
-        settings = new HostSettings(context.environment(), context.diagnostics());
+        settings = new HostSettings(context);
         SyncPacket.register(settings, context);
         ChatCommands.start(context);
         SideSplit.start(context);

@@ -55,11 +55,11 @@ public final class GuestMenus {
         boolean crafting = packet.slot >= 0 && packet.slot < menu.slots.size()
                 && menu.getSlot(packet.slot) instanceof CraftingResultSlot;
         ItemStack in = packet.slot >= 0 && packet.slot < menu.slots.size() ? menu.getSlot(packet.slot).getItem() : null;
-        p.effects.begin(lazuria.multiplayer.game.wire.Payloads.on() && !menu.getClass().getName()
-                .startsWith("net.minecraft."), packet.slot, packet.quickMove, in == null ? 0 : in.id);
+        boolean modMenu = g.host.settings.modded && lazuria.multiplayer.game.modcode.SideSplit.modClass(menu.getClass());
+        p.effects.begin(modMenu, packet.slot, packet.quickMove, in == null ? 0 : in.id);
         ItemStack[] result = new ItemStack[1];
         g.host.as(p, () -> result[0] = menu.onClickSlot(packet.slot, packet.clickData, packet.quickMove, p));
-        if (WireStacks.same(packet.item, result[0]) && packet.quickMove && lazuria.multiplayer.game.wire.Payloads.on()) {
+        if (WireStacks.same(packet.item, result[0]) && packet.quickMove && g.host.settings.modded) {
             p.inFlight.begin();
             p.quantityOnly = true;
             MenuUpdates.tell(p, menu);
@@ -94,10 +94,10 @@ public final class GuestMenus {
      * What the host changed in the guest's menu since its last look goes out before the guest's own act (rule
      * {@code menus.pending-first}). The act's changes are not echoed, and the look that hides them hid these too: an
      * item picked up, or a machine's product, in the tick of a click never showed. The official server has the same
-     * gap, so without 1.2.5 mods, whose machines change menus every tick, the packets stay its own.
+     * gap. Only a host without mods keeps its packets unchanged.
      */
     public static void tellPending(GuestPlayer p) {
-        if (lazuria.multiplayer.game.wire.Payloads.on()) {
+        if (p.guest.host.settings.modded) {
             MenuUpdates.tell(p, p.menu);
         }
     }

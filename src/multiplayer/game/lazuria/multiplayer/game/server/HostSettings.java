@@ -82,7 +82,12 @@ public final class HostSettings {
     public final String rconPassword;
     public final Diagnostics diagnostics;
 
-    HostSettings(Environment env, Diagnostics diagnostics) {
+    public final boolean modded;
+
+    HostSettings(lazuria.api.AdapterContext context) {
+        Environment env = context.environment();
+        diagnostics = context.diagnostics();
+        modded = lazuria.multiplayer.rules.ClickEffects.modded(context.archives());
         mode = env.property("host.mode", "off");
         join = env.property("host.join", "off").equals("on");
         String address = env.property("host.bind", "");
@@ -136,7 +141,6 @@ public final class HostSettings {
         rcon = env.property("rcon.enabled", "off").equals("on");
         rconPort = Integer.parseInt(env.property("rcon.port", "25575"));
         rconPassword = env.property("rcon.password", "");
-        this.diagnostics = diagnostics;
     }
 
     /**
