@@ -4,6 +4,7 @@ import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import lazuria.api.Mappings;
 import org.objectweb.asm.Opcodes;
@@ -47,6 +48,16 @@ public final class PersonalFields implements Opcodes {
 
     /** Replace reads and writes in all consumers of the selected fields, leaving initialization alone. */
     public static boolean split(ClassNode node, Mappings names, BiPredicate<String, String> selected) {
+        return split(node, selected, (method, call) -> {
+            String game = names.mapClass("official", GAME);
+            call.add(new MethodInsnNode(INVOKESTATIC, "ModLoader", "getMinecraftInstance", "()L" + game + ";", false));
+            call.add(new FieldInsnNode(GETFIELD, game, names.mapField("official", GAME, "h", "Ldc;"),
+                    names.mapDescriptor("official", "Ldc;")));
+        });
+    }
+
+    /** An item may outlive a use. Its stack is also available on later inventory ticks. */
+    public static boolean split(ClassNode node, BiPredicate<String, String> selected, BiConsumer<MethodNode, InsnList> key) {
         boolean changed = false;
         for (MethodNode method : node.methods) {
             if (method.name.startsWith("<")) {
@@ -70,10 +81,7 @@ public final class PersonalFields implements Opcodes {
                     call.add(new InsnNode(SWAP));
                     call.add(new InsnNode(POP));
                 }
-                String game = names.mapClass("official", GAME);
-                call.add(new MethodInsnNode(INVOKESTATIC, "ModLoader", "getMinecraftInstance", "()L" + game + ";", false));
-                call.add(new FieldInsnNode(GETFIELD, game, names.mapField("official", GAME, "h", "Ldc;"),
-                        names.mapDescriptor("official", "Ldc;")));
+                key.accept(method, call);
                 call.add(new LdcInsnNode(f.owner + "." + f.name));
                 call.add(new MethodInsnNode(INVOKESTATIC, SELF, put ? "write" : "read",
                         "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)" + (put ? "V" : "Ljava/lang/Object;"), false));

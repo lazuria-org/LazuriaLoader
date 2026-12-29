@@ -184,6 +184,7 @@ The wire formats, the rules each part follows and the guard that proves each are
   Classic Equivalent Exchange repairs dark matter armour during the equipment check that runs for each guest. Its tools, rings, controls and charge timers keep separate notes for each player. Keyboard and mouse input stays on the client (`testEquipmentPassIncludesRepairAndLeavesInputAlone`).
   A pedestal watch spares the player that activated it. A redstone pulse has no player to spare (`PedestalTests.testWatchExcludesActivatorOrNobody`).
   A wireless remote starts on the button's game thread and ends twenty game ticks later in the same world on the same frequency, even if the user closes the screen or retunes (`testTwoPulsesEndInTheWorldAndOnTheFrequencyThatStartedThem`).
+  For a classic pack's weapons the stack carries the reload, lit fuse or thrown flail during play. The returning flail uses its own stack even when another guest is acting (`testWeaponsReloadOnTheirOwnStack`).
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other
