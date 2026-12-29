@@ -36,6 +36,10 @@ final class AirshipPlay extends Script {
     }
 
     private void voyage(int id, int meta) {
+        if (net.minecraft.block.Block.BY_ID[id] == null) {
+            System.out.println("PLAY note airship: this pack has no " + id + ":" + meta);
+            return;
+        }
         String what = id + ":" + meta + " " + net.minecraft.block.Block.BY_ID[id].getTranslationKey();
         then(() -> {
             clear();
