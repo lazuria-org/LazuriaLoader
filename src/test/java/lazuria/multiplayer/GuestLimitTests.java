@@ -203,4 +203,29 @@ public final class GuestLimitTests {
         login.leaves();
         check(login.enters() && !login.enters(), "a place given back is one");
     }
+
+    /** A Fabric mod's archive says so, and its packets answer both sides; a Beta mod's has a build for each. */
+    public static void testAModOfOneBuildIsKnownByItsArchive() throws Exception {
+        for (boolean one : new boolean[] {true, false}) {
+            java.nio.file.Path archive = java.nio.file.Files.createTempFile("mod", ".jar");
+            org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+            w.visit(org.objectweb.asm.Opcodes.V1_5, 1, "TalkPacket", null, "java/lang/Object", null);
+            w.visitEnd();
+            try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(
+                    java.nio.file.Files.newOutputStream(archive))) {
+                out.putNextEntry(new java.util.zip.ZipEntry("TalkPacket.class"));
+                out.write(w.toByteArray());
+                if (one) {
+                    out.putNextEntry(new java.util.zip.ZipEntry("fabric.mod.json"));
+                }
+            }
+            try (java.net.URLClassLoader mods = new java.net.URLClassLoader(new java.net.URL[] {archive.toUri().toURL()},
+                    null)) {
+                check(lazuria.multiplayer.modcode.ModBuilds.one(mods.loadClass("TalkPacket")) == one, "one build: " + one);
+            } finally {
+                java.nio.file.Files.delete(archive);
+            }
+        }
+        check(!lazuria.multiplayer.modcode.ModBuilds.one(String.class), "a class of no archive says nothing");
+    }
 }

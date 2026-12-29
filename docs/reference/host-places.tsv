@@ -194,6 +194,8 @@ packets.host-mods	file	src/mods/stationapi/java/lazuria/mods/stationapi/compat/g
 packets.host-mods	pattern	hostMods(Map<?, ?> own
 packets.client-half	file	src/multiplayer/game/lazuria/multiplayer/game/wire/ClientHalves.java
 packets.client-half	pattern	instanceof ClassCastException
+packets.guest-asks	file	src/multiplayer/game/lazuria/multiplayer/game/wire/GuestPackets.java
+packets.guest-asks	pattern	is left when a guest sends it
 packets.side-split	file	src/fabric/java/lazuria/fabric/PacketSides.java
 packets.side-split	method	speaksHostWire
 packets.side-split	method	sided

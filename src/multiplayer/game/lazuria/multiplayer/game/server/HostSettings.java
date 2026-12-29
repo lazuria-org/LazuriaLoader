@@ -65,6 +65,8 @@ public final class HostSettings {
     final boolean mirrorFields;
     /** Block entity classes (names, or a prefix ending in {@code *}) whose fields are not mirrored. */
     public final String mirrorSkip;
+    /** {@code host.guest_channels}: whose messages and packets a mod's own code takes from a guest. */
+    public final java.util.Set<String> guestChannels;
     public final String owners;
     /** Mod classes whose per-tick hook runs once, for the host's player only. */
     public final String sideSplitOnce;
@@ -131,6 +133,8 @@ public final class HostSettings {
         mirrorFields = env.property("host.mirror-fields", "on").equals("on");
         showRiders = env.property("host.show-riders", "off").equals("on");
         mirrorSkip = env.property("host.mirror-skip", "");
+        guestChannels = new java.util.HashSet<>(java.util.Arrays.asList(env.property("host.guest-channels", "").trim()
+                .split("\\s*,\\s*")));
         owners = env.property("commands.owners", "");
         sideSplitOnce = env.property("side-split.once", "");
         sideSplitReplay = env.property("side-split.replay", "on").equals("on");

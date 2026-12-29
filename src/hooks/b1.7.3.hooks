@@ -231,6 +231,12 @@ site world.block-entity-runs client
   in net/minecraft/world/World#tickEntities()V
   at wrap-invoke net/minecraft/block/entity/BlockEntity#tick()V
 
+# A host reads its guests' packets on the game's connection: a Beta mod's own is no guest's to send
+site hosting.packet-handled client
+  from lazuria:host
+  in net/minecraft/network/Connection#tick()V
+  at wrap-invoke net/minecraft/network/packet/Packet#handle(Lnet/minecraft/network/PacketHandler;)V
+
 site world.entity-runs client
   from lazuria:host
   in net/minecraft/world/World#tickEntity(Lnet/minecraft/entity/Entity;Z)V

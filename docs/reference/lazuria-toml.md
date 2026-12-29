@@ -156,6 +156,9 @@ The channels on which a guest's messages reach a 1.2.5 mod's own reader. Leave i
 the builds 1.2.5 mods made for a client, and those do whatever their server tells them, so a guest whose client lies could
 fill any chest with any item. The loader knows what a guest may ask of the mods it was tried with, and leaves the rest.
 
+The same holds for a Beta mod's own packet (ModLoaderMP's `Packet230ModLoader`): the log says `the packet <name> is left
+when a guest sends it`, and its class name goes into this list.
+
 When a mod's button or screen does nothing for guests, look in the host's log for `what guests send on channel <name> is
 left`. If you trust everyone who joins, open that channel:
 

@@ -218,6 +218,11 @@ public final class HostBridge extends ReplayHooks {
     }
 
     @Override
+    public boolean packetHandled(Object packet, Object handler) {
+        return lazuria.multiplayer.game.wire.GuestPackets.handled(packet, handler);
+    }
+
+    @Override
     public boolean asGuest(Object player, Runnable action) {
         return GuestActions.as(player, action);
     }
