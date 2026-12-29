@@ -46,6 +46,8 @@ public final class Guest {
     public String leaveReason = "disconnect.quitting";
     /** What it keeps over its death and has not back yet, or null ({@link KeptBag}). */
     net.minecraft.entity.mob.player.PlayerInventory kept;
+    /** Who is online, as its client was last told. */
+    public String roster = "";
     /** Its own statistics on this host, which mods' code finds while it is their player. */
     public GuestStats stats;
     /** Its player left the world (a kick, a lost connection): once. */

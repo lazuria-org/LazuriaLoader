@@ -1,0 +1,15 @@
+# Who is online, in the order they came and wherever they are, and how many places the host has. A
+# client that asked for it at login is told as it comes in and as anyone comes or goes.
+format host-roster
+status stable
+versions 1
+kind binary
+frame side-frame
+channel host.packet 209
+doc docs/reference/host-contract.md#who-is-online
+writer src/multiplayer/java/lazuria/multiplayer/HostWire.java roster
+reader src/multiplayer/java/lazuria/multiplayer/HostWire.java readRoster
+
+message 12 roster host-to-guest
+  names text
+  places i32

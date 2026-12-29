@@ -160,6 +160,10 @@ public final class SyncPacket extends Packet {
         return of(() -> HostWire.sound(name, x, y, z, volume, pitch));
     }
 
+    public static SyncPacket roster(String names, int places) {
+        return of(() -> HostWire.roster(names, places));
+    }
+
     public static SyncPacket redraw(int x, int y, int z) {
         return of(() -> HostWire.redraw(x, y, z));
     }

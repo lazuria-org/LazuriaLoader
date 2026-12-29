@@ -125,6 +125,8 @@ public final class WireFormatTests {
     @SuppressWarnings("unchecked")
     private static byte[] write(String message, Map<String, Object> v) throws IOException {
         switch (message) {
+            case "roster":
+                return HostWire.roster((String) v.get("names"), i(v, "places"));
             case "hello":
                 return HostWire.hello((String) v.get("tables"));
             case "block-entity":
@@ -190,6 +192,10 @@ public final class WireFormatTests {
     private static Map<String, Object> read(String message, DataInputStream in) throws IOException {
         Map<String, Object> v = new LinkedHashMap<>();
         switch (message) {
+            case "roster":
+                v.put("names", HostWire.readRoster(in));
+                v.put("places", in.readInt());
+                return v;
             case "hello":
                 v.put("version", HostWire.VERSION);
                 v.put("tables", HostWire.readHello(in));
@@ -392,7 +398,8 @@ public final class WireFormatTests {
         }
         check(bits.get("wide-ids") == LoginFeatures.WIDE_IDS && bits.get("host-sync") == LoginFeatures.HOST_SYNC
                 && bits.get("plan-query") == LoginFeatures.PLAN_QUERY
-                && bits.get("mod-messages") == LoginFeatures.MOD_MESSAGES && bits.size() == 4, "the feature bits " + bits);
+                && bits.get("mod-messages") == LoginFeatures.MOD_MESSAGES
+                && bits.get("player-list") == LoginFeatures.PLAYER_LIST && bits.size() == 5, "the feature bits " + bits);
         long both = LoginFeatures.request(LoginFeatures.request(12345L, LoginFeatures.WIDE_IDS), LoginFeatures.HOST_SYNC);
         check(both == (LoginFeatures.PREFIX | 3), "a request replaces a plain seed and adds bits");
         check(!LoginFeatures.asked(3L, LoginFeatures.WIDE_IDS), "a seed without the prefix asks for nothing");

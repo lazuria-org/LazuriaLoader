@@ -583,6 +583,10 @@ guest.own-statistics	caller	src/multiplayer/game/lazuria/multiplayer/game/server
 guest.own-statistics	caller	src/multiplayer/game/lazuria/multiplayer/game/server/PlayerFiles.java
 guest.own-statistics	pattern	GuestStats
 guest.own-statistics	pattern	guest.stats.gained
+guest.player-list	file	src/multiplayer/game/lazuria/multiplayer/game/joined/PlayerList.java
+guest.player-list	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java
+guest.player-list	caller	src/multiplayer/game/lazuria/multiplayer/game/server/ReplayHooks.java
+guest.player-list	pattern	PlayerList.
 players.own-mod-files	file	src/multiplayer/java/lazuria/multiplayer/modcode/PlayerOwnFiles.java
 players.own-mod-files	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapter.java
 players.own-mod-files	pattern	PlayerOwnFiles.register(

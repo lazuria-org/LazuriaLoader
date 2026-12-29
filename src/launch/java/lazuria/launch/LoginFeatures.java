@@ -22,6 +22,9 @@ public final class LoginFeatures {
     /** Messages of mods' patches between a guest and its host, asked by a game with mods. */
     public static final int MOD_MESSAGES = 8;
 
+    /** Who is online, for the list a client draws while its key is held. */
+    public static final int PLAYER_LIST = 16;
+
     private LoginFeatures() {
     }
 

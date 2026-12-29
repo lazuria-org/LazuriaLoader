@@ -47,6 +47,9 @@ public final class GuestSync {
         ClientNetworkHandler client = (ClientNetworkHandler) handler;
         MultiplayerWorld world = (MultiplayerWorld) minecraft.world;
         switch (kind) {
+            case HostWire.ROSTER:
+                PlayerList.told(client, HostWire.readRoster(in), in.readInt());
+                return;
             case SyncPacket.HELLO:
                 hello(client, in);
                 return;

@@ -303,6 +303,11 @@ public final class JoinedSide {
                     }
                 }
                 return "none";
+            case "tab": // what the overlay writes in one frame, with the key up or down
+                game.key(15, f[1].equals("true"));
+                String written = Written.frame(mc);
+                game.key(15, false);
+                return written;
             case "sky": // where this client's sun stands, and how dark it is
                 return mc.world.getTimeOfDay(1.0F) + " " + mc.world.calculateAmbientDarkness(1.0F) + " "
                         + mc.stats.hasAchievement((net.minecraft.stat.achievement.AchievementStat) GiftPlay.constant(

@@ -265,6 +265,11 @@ does not answer `YES` refuses the player with "Failed to verify username!", and 
 adds its error, as in "Failed to verify username! [internal error java.lang.NullPointerException]").
 That service no longer answers, so with online mode on every login fails; the host says so at start. A LAN host is offline unless `host.online_mode` is set.
 
+## Who is online
+
+Tab held shows who is online, in whatever world each is, and how many places the host has: on a guest's client with this
+loader and on a LAN host's own. Where a pack has BetaTweaks, its "List Players" key counts.
+
 ## Commands
 
 The built-in commands follow the official server's handler line for line (prefixes, messages,

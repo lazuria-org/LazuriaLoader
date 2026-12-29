@@ -41,6 +41,8 @@ public final class HostWire {
     public static final int STACK_DATA = 10;
     /** The changed plain fields of a mod's entity it never registered ({@code host-entity-fields.format}). */
     public static final int ENTITY_FIELDS = 11;
+    /** Host to guest: who is online ({@code host-roster.format}). */
+    public static final int ROSTER = 12;
     /** Guest to host: the menu class the guest's client has open ({@code host-declare.format}). */
     public static final int DECLARE = 16;
     /** The hello's version; a guest refuses any other. */
@@ -58,6 +60,18 @@ public final class HostWire {
     /** The LAN announcement a host sends every 1.5 s, in the format later games' LAN lists read. */
     public static String announcement(String motd, int port) {
         return "[MOTD]" + motd + "[/MOTD][AD]" + port + "[/AD]";
+    }
+
+    /** The names, a comma and a space between two, and the host's places. */
+    public static byte[] roster(String names, int places) throws IOException {
+        return SideFrame.deflate(ROSTER, out -> {
+            SideFrame.writeBytes(out, names.getBytes(StandardCharsets.UTF_8));
+            out.writeInt(places);
+        });
+    }
+
+    public static String readRoster(DataInputStream in) throws IOException {
+        return new String(SideFrame.readBytes(in, "who is online"), StandardCharsets.UTF_8);
     }
 
     public static byte[] hello(String registry) throws IOException {

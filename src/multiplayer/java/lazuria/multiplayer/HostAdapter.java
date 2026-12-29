@@ -144,6 +144,7 @@ public final class HostAdapter implements Adapter {
     private static void listen(AdapterContext context, EventBus events, boolean join) {
         events.on(Lifecycle.CLIENT_STARTED, 1000, e -> hooks(context).started(context, e.arg(0)));
         events.on(Lifecycle.CLIENT_TICK, 1000, e -> hooks(context).tick(e.arg(0)));
+        events.on("client.hud-drawn", 0, e -> hooks(context).overlay());
         events.on("hosting.keeps-world", 0, e -> e.result(hooks(context).keepsWorld(e.arg(0))));
         cancelWhen(events, "client.screen-open", e -> hooks(context).screen(e.arg(0), e.arg(1)));
         cancelWhen(events, "net.ride-received", e -> hooks(context).rideReceived(e.arg(0)));

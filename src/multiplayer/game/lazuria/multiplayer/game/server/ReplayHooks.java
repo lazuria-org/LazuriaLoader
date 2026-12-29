@@ -6,6 +6,11 @@ import lazuria.multiplayer.game.modcode.GuestReplay;
 /** What a guest's replay of a mod's tick keeps of its work in the world ({@link GuestReplay}), of the host's hooks. */
 abstract class ReplayHooks implements HostHooks {
     @Override
+    public void overlay() {
+        lazuria.multiplayer.game.joined.PlayerList.draw(lazuria.multiplayer.game.joined.GuestSync.minecraft);
+    }
+
+    @Override
     public boolean replayMuted() {
         return GuestReplay.muted();
     }

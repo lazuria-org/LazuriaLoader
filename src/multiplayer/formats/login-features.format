@@ -14,3 +14,4 @@ bit 0 wide-ids
 bit 1 host-sync
 bit 2 plan-query
 bit 3 mod-messages
+bit 4 player-list

@@ -53,6 +53,11 @@ public final class Payloads {
         return MODS_125;
     }
 
+    /** All this client asks for at login. */
+    public static int login() {
+        return LoginFeatures.HOST_SYNC | LoginFeatures.PLAYER_LIST | asks();
+    }
+
     /** What this client asks for at login: the channel, when it has mods. */
     public static int asks() {
         return MODS || MODS_125 ? LoginFeatures.MOD_MESSAGES : 0;

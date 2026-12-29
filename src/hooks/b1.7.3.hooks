@@ -329,6 +329,13 @@ site world.chunk-get client
   pass this arg 1 arg 2
   result object-if-set
 
+# After what lies over the world, a pack's own included: who is online is drawn on top while its key is held.
+site client.hud-drawn client
+  from lazuria:host
+  in net/minecraft/client/render/GameRenderer#render(F)V
+  at after-invoke net/minecraft/client/gui/GameGui#render(FZII)V 0
+  pass this
+
 # A dedicated host draws no world: the frame skips the world and its entities (mods' renderers would
 # run on the null GL for every guest in view); the rest of the frame (the loader's tick call) runs
 site client.world-render client

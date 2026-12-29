@@ -1,5 +1,6 @@
 package lazuria.multiplayer.game.server;
 
+import lazuria.launch.LoginFeatures;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestPlayer;
 
@@ -29,6 +30,22 @@ public final class PlayerDirectory {
             names.append(names.length() == 0 ? "" : ", ").append(g.name);
         }
         return names.toString();
+    }
+
+    /** Tells each guest whose client asked for it who is online, once anyone came or went (rule {@code guest.player-list}). */
+    static void tick(Host host) {
+        String names = listNames(host);
+        for (Guest g : host.playing()) {
+            if (!names.equals(g.roster) && LoginFeatures.asked(g.features, LoginFeatures.PLAYER_LIST)) {
+                g.roster = names;
+                g.send(lazuria.multiplayer.game.wire.SyncPacket.roster(names, host.settings.maxPlayers));
+            }
+        }
+    }
+
+    /** How many players the host takes, for a LAN host's own list. */
+    public static int places(Host host) {
+        return host.settings.maxPlayers;
     }
 
     /** A player by name, as {@code PlayerManager.get}: a guest, or the LAN host's own player. */

@@ -22,6 +22,9 @@ public interface HostHooks {
     /** Once per game tick, after the vanilla tick. */
     void tick(Object minecraft);
 
+    /** The game drew what lies over the world this frame: who is online comes on top while its key is held. */
+    void overlay();
+
     /** A screen about to open; true when it must not open (a menu a guest's action opened). */
     boolean screen(Object minecraft, Object screen);
 
