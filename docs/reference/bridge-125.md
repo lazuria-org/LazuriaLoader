@@ -476,8 +476,10 @@ The table has ordinary world keys for `LeftWorlds` to release
 ## Known limits
 
 - **Block dispensers and carts.** A classic block dispenser switching off can collect only
-  Beta's three cart kinds. On the host it leaves a bridged cart in place, before ejecting its
-  rider or removing it. Count the target as handled so the rail underneath also stays.
+  Beta's three cart kinds. In every world it leaves a bridged cart in place, before ejecting its
+  rider or removing it. Count the target as handled so the rail underneath also stays. Follow
+  the cart whose type selects the conversion. Two builds exchange the locals for the cart and
+  its type (`DispenserTests.testAConvertedCartAndItsTrackStayPut`).
 
 - **Saving a transfer.** An in-place count change bypasses the inventory setter. After a
   BuildCraft or Railcraft top-up, notify the destination. After a Logistics provider splits a
