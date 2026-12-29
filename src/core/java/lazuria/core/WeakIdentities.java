@@ -72,6 +72,11 @@ public final class WeakIdentities<K, V> {
         entries.remove(new Key<>(key, null));
     }
 
+    public void forEachValue(java.util.function.Consumer<V> action) {
+        drain();
+        entries.values().forEach(action);
+    }
+
     public void removeIf(BiPredicate<K, V> goneNow) {
         drain();
         entries.entrySet().removeIf(entry -> {

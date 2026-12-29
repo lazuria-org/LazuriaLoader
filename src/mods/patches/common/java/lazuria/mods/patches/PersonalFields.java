@@ -3,10 +3,10 @@ package lazuria.mods.patches;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import lazuria.api.Mappings;
+import lazuria.core.WeakIdentities;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -26,13 +26,13 @@ import org.objectweb.asm.tree.TypeInsnNode;
 public final class PersonalFields implements Opcodes {
     private static final String GAME = "net/minecraft/client/Minecraft";
     private static final String SELF = "lazuria/mods/patches/PersonalFields";
-    private static final Map<Object, Map<String, Object>> NOTES = new WeakHashMap<>();
+    private static final WeakIdentities<Object, Map<String, Object>> NOTES = new WeakIdentities<>();
 
     private PersonalFields() {
     }
 
     private static Map<String, Object> notes(Object player) {
-        return NOTES.computeIfAbsent(player, p -> new HashMap<>());
+        return NOTES.getOrCreate(player, HashMap::new);
     }
 
     public static Object read(Object initial, Object player, String field) {
@@ -48,12 +48,12 @@ public final class PersonalFields implements Opcodes {
 
     /** Some versions of a mod count all timers in a single world hook. */
     public static void countDown(String field) {
-        for (Map<String, Object> notes : NOTES.values()) {
+        NOTES.forEachValue(notes -> {
             Object left = notes.get(field);
             if (left instanceof Integer && (Integer) left > 0) {
                 notes.put(field, (Integer) left - 1);
             }
-        }
+        });
     }
 
     /** Replace reads and writes in all consumers of the selected fields, leaving initialization alone. */

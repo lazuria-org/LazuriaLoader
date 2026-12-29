@@ -1,8 +1,7 @@
 package lazuria.mods.patches.craftingtable;
 
-import java.util.Map;
-import java.util.WeakHashMap;
 import lazuria.api.AdapterContext;
+import lazuria.core.WeakIdentities;
 import lazuria.mods.patches.GuestMessages;
 import lazuria.mods.patches.HostedMod;
 import org.objectweb.asm.Opcodes;
@@ -24,7 +23,7 @@ public final class FavouritesPatch extends HostedMod implements Opcodes {
     private static final String SHA = "42e1fa253de7ec9cd9f7f891910ffe754c7db6cf056317c91b2eb16407b7a820";
     private static final String OTHER = "2223abd9ac2029e6e52c881984f5f9a34acbbab445d54cfdf21534aba89d1333";
     private static final String SELF = "lazuria/mods/patches/craftingtable/FavouritesPatch";
-    private static final Map<Object, Object[]> RECENT = new WeakHashMap<>();
+    private static final WeakIdentities<Object, Object[]> RECENT = new WeakIdentities<>();
 
     @Override
     public String id() {
@@ -37,7 +36,7 @@ public final class FavouritesPatch extends HostedMod implements Opcodes {
     }
 
     public static synchronized Object[] recent(Object[] initial, Object player) {
-        return RECENT.computeIfAbsent(player, p -> initial.clone());
+        return RECENT.getOrCreate(player, initial::clone);
     }
 
     static boolean separate(ClassNode node) {

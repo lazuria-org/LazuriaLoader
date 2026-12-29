@@ -1,10 +1,9 @@
 package lazuria.mods.patches.aether;
 
 import java.lang.ref.WeakReference;
-import java.util.Map;
-import java.util.WeakHashMap;
 import lazuria.api.AdapterContext;
 import lazuria.api.Mappings;
+import lazuria.core.WeakIdentities;
 import lazuria.mods.patches.HostedMod;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -23,7 +22,7 @@ public final class PoisonPatch extends HostedMod implements Opcodes {
     private static final String SELF = "lazuria/mods/patches/aether/PoisonPatch";
     private static final String POISON = "AetherPoison";
     private static final String GAME = "net/minecraft/client/Minecraft";
-    private static final Map<Object, Effect> EFFECTS = new WeakHashMap<>();
+    private static final WeakIdentities<Object, Effect> EFFECTS = new WeakIdentities<>();
 
     public static final class Effect {
         public int poisonTime;
@@ -39,7 +38,7 @@ public final class PoisonPatch extends HostedMod implements Opcodes {
     }
 
     public static Effect effect(Object player) {
-        return EFFECTS.computeIfAbsent(player, p -> new Effect());
+        return EFFECTS.getOrCreate(player, Effect::new);
     }
 
     @Override

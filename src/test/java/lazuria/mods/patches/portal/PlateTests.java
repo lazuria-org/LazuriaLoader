@@ -1,8 +1,27 @@
 package lazuria.mods.patches.portal;
 
 import lazuria.mods.patches.PersonalFields;
+import lazuria.mods.patches.aether.PoisonPatch;
+import lazuria.mods.patches.craftingtable.FavouritesPatch;
 
 public final class PlateTests {
+    public static void testRespawnDoesNotShareTheOldBodysNotes() {
+        // Beta compares players by network id, which survives respawn.
+        Object dead = new String("same id");
+        Object live = new String("same id");
+        PlatePatch.guest(dead);
+        PlatePatch.guest(live);
+        PoisonPatch.effect(dead).poisonTime = 80;
+        PersonalFields.write(true, dead, "launched");
+        Object[] initial = {"first"};
+        FavouritesPatch.recent(initial, dead)[0] = "last";
+        if (PlatePatch.holdKeys(1, live) != 0 || PoisonPatch.effect(live).poisonTime != 0
+                || PersonalFields.read(false, live, "launched").equals(true)
+                || !FavouritesPatch.recent(initial, live)[0].equals("first")) {
+            throw new AssertionError("a new body inherited an old note");
+        }
+    }
+
     public static void testGuestPlateCannotLockOrRestoreTheHostsKeys() {
         Object guest = new Object();
         Object host = new Object();
