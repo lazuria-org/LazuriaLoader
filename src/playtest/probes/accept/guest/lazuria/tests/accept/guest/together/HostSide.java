@@ -90,6 +90,18 @@ public final class HostSide implements Runnable {
                 if (kind.equals("enchant")) {
                     plays.add(() -> new EnchantPlay(host, mates));
                 }
+                if (kind.equals("collect")) {
+                    plays.add(() -> new CollectPlay(host, mates));
+                }
+                if (kind.equals("charm")) {
+                    plays.add(() -> new CharmPlay(host, mates));
+                }
+                if (kind.equals("monolith")) {
+                    plays.add(() -> new MonolithPlay(host, mates));
+                }
+                if (kind.equals("sight")) {
+                    plays.add(() -> new SightPlay(host, mates));
+                }
                 if (kind.equals("trunk")) {
                     plays.add(() -> new TrunkPlay(host, mates));
                 }

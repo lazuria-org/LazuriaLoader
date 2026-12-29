@@ -10,15 +10,22 @@ final class Kept {
 
     static String of(String[] f) {
         try {
-            Class<?> type = type(f[1]);
-            Object held = null;
-            for (int i = 2; i < f.length; i++) {
-                if (held != null && held.getClass().isArray()) {
+            Object held = field(type(f[1]), f[2]).get(null);
+            return held == null ? "null" : in(held, f, 3);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    /** The same from a thing at hand on, its fields named from {@code from}. */
+    static String in(Object held, String[] f, int from) {
+        try {
+            for (int i = from; i < f.length; i++) {
+                if (held.getClass().isArray()) {
                     held = Array.get(held, Integer.parseInt(f[i]));
                     continue;
                 }
-                Field field = field(held == null ? type : held.getClass(), f[i]);
-                held = field.get(held);
+                held = field(held.getClass(), f[i]).get(held);
                 if (held == null) {
                     return "null";
                 }

@@ -47,11 +47,46 @@ final class ThaumPlay extends Script {
         mask();
         discovery();
         auras();
+        nitor();
         portals();
         worlds();
         water();
         extracts();
         charm();
+    }
+
+    /** A guest sets a nitor on the ground and takes it away: its light is there for the host and both guests, and goes. */
+    private void nitor() {
+        then(() -> {
+            empty();
+            floor();
+            stand(a, 0.5, -2.5);
+            stand(b, 2.5, -2.5);
+            new HostedGame(host, a).give(0, new int[] {2660, 10, 1});
+            a.act("select 0");
+        });
+        rest(5);
+        then(() -> a.act("use 0 " + (Y - 1) + " 0 1"));
+        rest(40);
+        then(() -> lit(14, "a nitor set by a guest"));
+        then(() -> world.setBlock(0, Y, 0, 0, 0));
+        rest(40);
+        then(() -> lit(0, "the nitor taken away"));
+    }
+
+    /** The light of blocks at the place and three beside it, as the host and each guest have it: one less for each step. */
+    private void lit(int source, String what) {
+        String own = "";
+        String hosts = "";
+        String[] guests = {"", ""};
+        for (int x = 0; x < 4; x++) {
+            own += Math.max(0, source - x) + " ";
+            hosts += host.world.getLight(net.minecraft.world.LightType.BLOCK, x, Y, 0) + " ";
+            guests[0] += a.act("light " + x + " " + Y + " 0") + " ";
+            guests[1] += b.act("light " + x + " " + Y + " 0") + " ";
+        }
+        told(own.equals(hosts) && own.equals(guests[0]) && own.equals(guests[1]), what + ": light " + hosts + "on the host, " + guests[0]
+                + "and " + guests[1] + "at the guests, it should be " + own);
     }
 
     /** One guest walks through two portals and back while the other watches: both see it arrive, and it stays there. */

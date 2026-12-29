@@ -36,6 +36,30 @@ final class Sights {
         return right + " " + wrong;
     }
 
+    /** The moving texture whose class has that simple name. */
+    static Object texture(Minecraft mc, String name) {
+        for (Object each : (List<?>) held(mc.textureManager, List.class)) {
+            if (each.getClass().getSimpleName().equals(name)) {
+                return each;
+            }
+        }
+        throw new IllegalStateException("no texture " + name);
+    }
+
+    /** {@code <class>=<count> ...}: the particles here, the game's own as {@code ~}. */
+    static String effects(Minecraft mc) {
+        TreeMap<String, Integer> out = new TreeMap<>();
+        for (List<?> layer : (List<?>[]) held(mc.particleManager, List[].class)) {
+            for (Object bit : layer) {
+                // the game's own classes have two or three letters here
+                out.merge(bit.getClass().getName().length() > 3 ? bit.getClass().getSimpleName() : "~", 1, Integer::sum);
+            }
+        }
+        StringBuilder text = new StringBuilder();
+        out.forEach((kind, count) -> text.append(text.length() == 0 ? "" : " ").append(kind).append('=').append(count));
+        return text.toString();
+    }
+
     /** The items lying within four blocks, each kind with its count: {@code 4054:2*1 ...}. */
     static String drops(World world, double x, double y, double z) {
         TreeMap<String, Integer> out = new TreeMap<>();

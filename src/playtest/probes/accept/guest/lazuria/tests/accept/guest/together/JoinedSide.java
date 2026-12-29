@@ -136,6 +136,8 @@ public final class JoinedSide {
                 return "";
             case "loaded":
                 return String.valueOf(mc.world.getBlock(i(f[1]), i(f[2]), i(f[3])) != 0);
+            case "light": // what blocks shine at a place
+                return String.valueOf(mc.world.getLight(net.minecraft.world.LightType.BLOCK, i(f[1]), i(f[2]), i(f[3])));
             case "stands": // the block and its block entity, looked up in the chunk: asking the world would make one
                 Object held = mc.world.getChunkAt(i(f[1]) >> 4, i(f[3]) >> 4).blockEntities.get(
                         new net.minecraft.util.math.BlockPos(i(f[1]) & 15, i(f[2]), i(f[3]) & 15));
@@ -213,6 +215,8 @@ public final class JoinedSide {
                         : mc.screen.getClass().getName());
             case "particles":
                 return Sights.particles(mc, i(f[1]), i(f[2]));
+            case "effects": // the particles of mods that fly here, by kind
+                return Sights.effects(mc);
             case "drops":
                 return Sights.drops(mc.world, 0.5, Script.Y, 0.5);
             case "hold":
@@ -285,6 +289,18 @@ public final class JoinedSide {
                 return mc.screen == null ? "" : ((java.util.List<?>) mc.screen.buttons).stream()
                         .filter(b -> b instanceof ButtonWidget).map(b -> String.valueOf(
                         ((ButtonWidget) b).id)).collect(Collectors.joining(" "));
+            case "pile": // how many lie there, by this client; or, with a number, what its own copy of a machine leaves of them
+                for (Object o : mc.world.entities) {
+                    if (o instanceof net.minecraft.entity.ItemEntity && ((net.minecraft.entity.Entity) o).networkId == i(f[1])) {
+                        net.minecraft.entity.ItemEntity pile = (net.minecraft.entity.ItemEntity) o;
+                        if (f.length > 2) {
+                            pile.item.size = i(f[2]);
+                            pile.removed = pile.item.size == 0;
+                        }
+                        return String.valueOf(pile.item.size);
+                    }
+                }
+                return "none";
             case "creature": // what a mod's creature keeps, on this client
                 return SettingsPlay.fields(((java.util.List<?>) mc.world.entities).stream().filter(e ->
                         ((net.minecraft.entity.Entity) e).networkId == i(f[1])).findFirst().orElse(null));
@@ -324,7 +340,11 @@ public final class JoinedSide {
             case "chat": // the newest lines on the screen, newest first
                 return Saved.chat(mc.gui);
             case "kept": // kept TYPE FIELD...: what a mod's class keeps here, a field of what the one before holds
-                return Kept.of(f);
+                return f[1].equals("screen") ? Kept.in(mc.screen, f, 2) : Kept.of(f);
+            case "texture": // texture TYPE FIELD: what a mod's moving texture keeps
+                return Kept.in(Sights.texture(mc, f[1]), f, 2);
+            case "time":
+                return String.valueOf(mc.world.getTime());
             case "tags":
                 return Tags.of(p);
             case "ground":
@@ -359,6 +379,14 @@ public final class JoinedSide {
                     }
                 }
                 return layer.toString();
+            case "layer": // layer Y FROM-X FROM-Z TO-X TO-Z: the same of any width
+                StringBuilder wide = new StringBuilder();
+                for (int x = i(f[2]); x <= i(f[4]); x++) {
+                    for (int z = i(f[3]); z <= i(f[5]); z++) {
+                        wide.append(mc.world.getBlock(x, i(f[1]), z)).append(':').append(mc.world.getBlockMetadata(x, i(f[1]), z)).append(' ');
+                    }
+                }
+                return wide.toString();
             case "dead": // whether the screen that offers the way back to life is open
                 return String.valueOf(mc.screen instanceof net.minecraft.client.gui.screen.DeathScreen);
             case "own": // its own inventory's screen, as the inventory key opens it
