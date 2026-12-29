@@ -46,6 +46,16 @@ public final class PersonalFields implements Opcodes {
         notes(player).put(field, scalar ? value : new WeakReference<>(value));
     }
 
+    /** Some versions of a mod count all timers in a single world hook. */
+    public static void countDown(String field) {
+        for (Map<String, Object> notes : NOTES.values()) {
+            Object left = notes.get(field);
+            if (left instanceof Integer && (Integer) left > 0) {
+                notes.put(field, (Integer) left - 1);
+            }
+        }
+    }
+
     /** Replace reads and writes in all consumers of the selected fields, leaving initialization alone. */
     public static boolean split(ClassNode node, Mappings names, BiPredicate<String, String> selected) {
         return split(node, selected, (method, call) -> {
