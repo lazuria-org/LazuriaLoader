@@ -309,7 +309,7 @@ final class MonolithPlay extends Script {
             monsters(false);
             String newer = "";
             for (String type : met.keySet()) {
-                newer += type.contains("bridge125") ? " " + type : "";
+                newer += type.contains("bridge125") || type.startsWith("C_") ? " " + type : ""; // what the bridge translates of it
             }
             told(!met.isEmpty() && newer.isEmpty(), "in two days " + met.keySet() + " came, of the newer game's own:" + newer);
         });
