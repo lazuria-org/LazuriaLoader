@@ -29,10 +29,15 @@ public abstract class HostedMod implements Adapter {
     }
 
     protected final void patch(AdapterContext context, String sha256, Change change, String... targets) {
+        patchAt(context, sha256, 1, change, targets);
+    }
+
+    /** A helper with an explicit victim can replace a local player read before the nearest-player rule. */
+    protected final void patchAt(AdapterContext context, String sha256, int order, Change change, String... targets) {
         if (context.environment().property("host.mode", "off").equals("off") || !GuestMessages.plays(context, sha256)) {
             return;
         }
-        context.transforms().register(id(), ClassTransform.Phase.PATCH, 1, ClassTransform.Scope.MOD,
+        context.transforms().register(id(), ClassTransform.Phase.PATCH, order, ClassTransform.Scope.MOD,
                 Arrays.asList(targets), (name, bytes) -> {
                     ClassNode node = new ClassNode();
                     new ClassReader(bytes).accept(node, 0);
