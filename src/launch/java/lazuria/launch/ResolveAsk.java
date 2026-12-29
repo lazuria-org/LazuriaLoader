@@ -88,12 +88,23 @@ final class ResolveAsk {
             DataInputStream in = new DataInputStream(new FilterInputStream(socket.getInputStream()) {
                 @Override
                 public int read() throws IOException {
+                    rest();
+                    return super.read(); // each letter is read by itself: a host that says one a second is no host
+                }
+
+                @Override
+                public int read(byte[] bytes, int offset, int length) throws IOException {
+                    rest(); // Java's readChar comes here from Java 21 on
+                    return super.read(bytes, offset, length);
+                }
+
+                /** The wait of the next read: what is left of the whole. */
+                private void rest() throws IOException {
                     long left = (end - System.nanoTime()) / 1_000_000L;
                     if (left <= 0) {
                         throw new SocketTimeoutException("it did not say all within " + millis + " ms");
                     }
                     socket.setSoTimeout((int) left);
-                    return super.read(); // each letter is read by itself: a host that says one a second is no host
                 }
             });
             send.writeByte(2);
