@@ -48,6 +48,9 @@ public final class ChunkResidency {
             return;
         }
         held.remove(ChunkView.key(x, z));
+        if (held.isEmpty()) {
+            HOLDERS.remove(world);
+        }
         // the official chunk watcher goes with its last player, and its changes not yet sent with it (rule blocks.changes)
         Realms.Realm realm = Host.running == null ? null : Host.running.realms.of(world);
         if (realm != null) {
@@ -59,6 +62,12 @@ public final class ChunkResidency {
         if (!KeptChunks.keeps(world, x, z)) {
             unload(world, x, z);
         }
+    }
+
+    /** No square or anchor can outlive the world it held open. */
+    public static void forget(World world) {
+        HOLDERS.remove(world);
+        KeptChunks.forget(world);
     }
 
     /** Whether a guest's square holds the chunk. */

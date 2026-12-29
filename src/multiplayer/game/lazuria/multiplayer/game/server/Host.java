@@ -15,7 +15,6 @@ import lazuria.multiplayer.game.proof.Proof;
 import lazuria.multiplayer.game.wire.MessageRoute;
 import lazuria.multiplayer.game.world.ChunkUnloader;
 import lazuria.multiplayer.game.world.Weather;
-import lazuria.multiplayer.game.world.WorldChanges;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
@@ -37,7 +36,6 @@ public final class Host {
     public final Realms realms;
     public final HostStats stats = new HostStats(this);
     /** The home world's sync. */
-    final WorldChanges changes;
     final EntityViews entities;
     public final Logins logins = new Logins(this);
     public final Conservation conservation = new Conservation(this);
@@ -75,7 +73,6 @@ public final class Host {
         this.lists = new AccessLists(settings.gameDir, settings.whiteList, settings.whitelistLive);
         this.console = new HostConsole(this);
         this.realms = new Realms(this);
-        this.changes = realms.home.changes;
         this.entities = realms.home.entities;
         for (Object e : lazuria.multiplayer.rules.ListSnapshot.taken(world.entities)) {
             entities.add((Entity) e);
@@ -287,7 +284,7 @@ public final class Host {
         }
         realms.saveOthers();
         if (stopAt == Long.MAX_VALUE) {
-            world.removeEventListener(changes);
+            realms.detachAll();
             if (net != null) {
                 net.close();
             }

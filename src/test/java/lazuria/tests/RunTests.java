@@ -58,6 +58,7 @@ public final class RunTests {
             Class.forName("lazuria.core.mapping.FinalFieldsTests"),
             Class.forName("lazuria.core.mapping.ThreadTargetsTests"),
             Class.forName("lazuria.multiplayer.HostTests"),
+            Class.forName("lazuria.multiplayer.HostLifetimeTests"),
             Class.forName("lazuria.multiplayer.WireFormatTests"),
             Class.forName("lazuria.mods.patches.GridPatchTests"),
             Class.forName("lazuria.mods.patches.ModPatchTests"),

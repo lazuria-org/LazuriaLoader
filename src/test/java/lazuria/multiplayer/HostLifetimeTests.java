@@ -1,0 +1,67 @@
+package lazuria.multiplayer;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import lazuria.tests.RunTests;
+
+/** State kept by the game half of the host. No game, world or connection is started. */
+public final class HostLifetimeTests {
+    private static final String GAME = "lazuria.multiplayer.game.";
+
+    private HostLifetimeTests() {
+    }
+
+    private static URLClassLoader game() throws Exception {
+        Path out = Paths.get(RunTests.inputs[7]);
+        return new URLClassLoader(new URL[] {out.resolve("game/client-named.jar").toUri().toURL(),
+                out.resolve("classes/host-game-named.jar").toUri().toURL()}, HostLifetimeTests.class.getClassLoader());
+    }
+
+    private static Object bare(Class<?> type) throws Exception {
+        Field unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        unsafe.setAccessible(true);
+        return unsafe.getType().getMethod("allocateInstance", Class.class).invoke(unsafe.get(null), type);
+    }
+
+    private static Field field(Class<?> type, String name) throws Exception {
+        Field f = type.getDeclaredField(name);
+        f.setAccessible(true);
+        return f;
+    }
+
+    private static void check(boolean condition, String reason) {
+        if (!condition) {
+            throw new AssertionError(reason);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void testAClosedWorldLetsGoOfSquaresAndAnchors() throws Exception {
+        try (URLClassLoader game = game()) {
+            Class<?> world = game.loadClass("net.minecraft.world.World");
+            Class<?> squares = game.loadClass(GAME + "world.ChunkResidency");
+            Class<?> anchors = game.loadClass(GAME + "world.KeptChunks");
+            Map<Object, Object> held = (Map<Object, Object>) field(squares, "HOLDERS").get(null);
+            Map<Object, Object> left = (Map<Object, Object>) field(anchors, "LEFT").get(null);
+            Object home = bare(world);
+            Object away = bare(world);
+            for (Object w : new Object[] {home, away}) {
+                held.put(w, new HashMap<Long, Integer>());
+                left.put(w, new LinkedHashSet<Long>());
+            }
+            Method close = squares.getMethod("forget", world);
+            close.invoke(null, away);
+            check(!held.containsKey(away) && !left.containsKey(away), "the dimension closed");
+            check(held.containsKey(home) && left.containsKey(home), "the home world stayed");
+            close.invoke(null, home);
+            check(held.isEmpty() && left.isEmpty(), "the host stopped");
+        }
+    }
+}

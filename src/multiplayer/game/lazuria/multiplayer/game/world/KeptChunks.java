@@ -38,6 +38,10 @@ public final class KeptChunks {
         return true;
     }
 
+    static void forget(World world) {
+        LEFT.remove(world);
+    }
+
     /** Each tick of the host. */
     public static void tick(Host host) {
         if (LEFT.isEmpty() || host.ticks % ASKED != 0) {

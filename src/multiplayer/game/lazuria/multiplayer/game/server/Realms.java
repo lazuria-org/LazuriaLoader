@@ -184,10 +184,20 @@ public final class Realms {
 
     private void close(Realm r) {
         save(r.world);
-        r.world.removeEventListener(r.changes);
+        detach(r);
         others.values().remove(r);
         lazuria.core.Hooks.fire("hosting.world-left", r.world); // what mods keep of it goes (rule worlds.left-forgotten)
         host.log("dimension " + r.world.dimension.id + " closed: nobody there");
+    }
+
+    private static void detach(Realm r) {
+        r.world.removeEventListener(r.changes);
+        ChunkResidency.forget(r.world);
+    }
+
+    /** A LAN host can close while a guest still has an anchor in another dimension. */
+    void detachAll() {
+        all().forEach(Realms::detach);
     }
 
     /** True for a world the host ticks itself: its saves are the host's (chunks and data, not level.dat's player). */
