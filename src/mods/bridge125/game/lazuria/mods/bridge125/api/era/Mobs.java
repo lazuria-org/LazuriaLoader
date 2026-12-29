@@ -53,6 +53,11 @@ public final class Mobs {
 
     /** The entity whose damage goes on to its game parent's ({@link #takeDamageSuper}), on this thread. */
     private static final ThreadLocal<Object> PASSING = new ThreadLocal<>();
+    /**
+     * The mob whose death goes on to its game parent's ({@link #dieSuper}). A mark of its own: Beta lets a mob die within its
+     * damage, and one whose damage was passed on so died without its own death code (Thaumcraft's slime never burst).
+     */
+    private static final ThreadLocal<Object> DYING = new ThreadLocal<>();
 
     /**
      * A mod entity's {@code super.attackEntityFrom(source, amount)} reaching the game: Beta's damage by the source's
@@ -84,18 +89,23 @@ public final class Mobs {
 
     public static void dieSuper(MobEntity mob, Object source) {
         damages();
-        Object before = PASSING.get();
-        PASSING.set(mob);
+        Object before = DYING.get();
+        DYING.set(mob);
         try {
             mob.die((Entity) Overrides.call(attacker, source));
         } finally {
-            PASSING.set(before);
+            DYING.set(before);
         }
     }
 
     /** Whether the entity's damage goes on to its game parent's now ({@link #takeDamageSuper}). */
     public static boolean passing(Object entity) {
         return PASSING.get() == entity;
+    }
+
+    /** Whether the mob's death goes on to its game parent's now ({@link #dieSuper}). */
+    public static boolean dying(Object mob) {
+        return DYING.get() == mob;
     }
 
     /**

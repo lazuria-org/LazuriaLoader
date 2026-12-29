@@ -17,10 +17,10 @@ import org.objectweb.asm.Type;
  */
 final class DamageOverrides {
     private static final String U = "net/minecraft/unmapped/";
-    /** {1.2.5 class, name, descriptor (1.2.5 names), Beta class, Beta method, Beta descriptor (intermediary)}. */
+    /** {1.2.5 class, name, descriptor (1.2.5 names), Beta class, Beta method, Beta descriptor (intermediary), its mark}. */
     private static final String[][] ROWS = {
-        {"nn", "a", "(Lmd;I)Z", U + "C_42232651", "m_40469716", "(L" + U + "C_42232651;I)Z"},
-        {"acq", "a", "(Lmd;)V", U + "C_74425583", "m_21437816", "(L" + U + "C_42232651;)V"}};
+        {"nn", "a", "(Lmd;I)Z", U + "C_42232651", "m_40469716", "(L" + U + "C_42232651;I)Z", "passing"},
+        {"acq", "a", "(Lmd;)V", U + "C_74425583", "m_21437816", "(L" + U + "C_42232651;)V", "dying"}};
 
     private DamageOverrides() {
     }
@@ -42,13 +42,13 @@ final class DamageOverrides {
         for (String[] row : ROWS) {
             if (Era125Members.descends(names, self, row[0], 0) && RuntimeMembers.declares(bytes, row[1], row[2], true)) {
                 out = wrap(names.runtime(names.resolve(self, row[1], row[2], true), true),
-                        names.runtime(new Era125Names.Member(row[3], row[4], row[5]), true), out);
+                        names.runtime(new Era125Names.Member(row[3], row[4], row[5]), true), row[6], out);
             }
         }
         return out;
     }
 
-    private static ClassVisitor wrap(String[] target, String[] beta, ClassVisitor next) {
+    private static ClassVisitor wrap(String[] target, String[] beta, String mark, ClassVisitor next) {
         String source = Type.getArgumentTypes(target[2])[0].getInternalName();
         return new ClassVisitor(Opcodes.ASM9, next) {
             private String owner;
@@ -78,7 +78,7 @@ final class DamageOverrides {
                 super.visitEnd();
             }
 
-            /** {@code if (Mobs.passing(this)) return super.<beta>(a, ...); return this.<1.2.5>(Mobs.source(a), ...);} */
+            /** {@code if (Mobs.<mark>(this)) return super.<beta>(a, ...); return this.<1.2.5>(Mobs.source(a), ...);} */
             private void added(MethodVisitor m) {
                 String helpers = Era125Members.HELPERS + "Mobs";
                 Type[] args = Type.getArgumentTypes(beta[2]);
@@ -86,7 +86,7 @@ final class DamageOverrides {
                 Label own = new Label();
                 m.visitCode();
                 m.visitVarInsn(Opcodes.ALOAD, 0);
-                m.visitMethodInsn(Opcodes.INVOKESTATIC, helpers, "passing", "(Ljava/lang/Object;)Z", false);
+                m.visitMethodInsn(Opcodes.INVOKESTATIC, helpers, mark, "(Ljava/lang/Object;)Z", false);
                 m.visitJumpInsn(Opcodes.IFEQ, own);
                 m.visitVarInsn(Opcodes.ALOAD, 0);
                 loads(m, args, 0);

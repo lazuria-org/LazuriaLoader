@@ -201,6 +201,26 @@ public final class Era125EntityTests {
         check(own.contains("Mobs.takeDamageSuper"), "the override's super call goes on to Beta's damage: " + own);
     }
 
+    /** A mod mob's death code runs though Beta lets it die within damage its override passed on: each has a mark of its own. */
+    public static void testAModMobsDeathInItsPassedDamageIsItsOwn() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "Slime", null, "acq", null);
+        MethodVisitor dies = w.visitMethod(Opcodes.ACC_PUBLIC, "a", "(Lmd;)V", null, null);
+        dies.visitInsn(Opcodes.RETURN);
+        dies.visitMaxs(0, 0);
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("Slime.class", w.toByteArray());
+        ModTranslation.Result result = ModTranslation.translate(classes, Collections.emptyMap(), Collections.singletonList("Slime"),
+                Bridge125Tests.tiny(), "clientOfficial", Bridge125Tests.mappings("clientOfficial"),
+                Bridge125Tests.game("clientOfficial")::get, Bridge125Tests.api("clientOfficial")::get, Game125.of(StandIn125.jar()));
+        lazuria.api.Mappings names = Bridge125Tests.mappings("clientOfficial");
+        String desc = "(L" + U + "C_42232651;)V";
+        Set<String> added = calls(result, "Slime", names.mapMethod("intermediary", U + "C_74425583", "m_21437816", desc),
+                names.mapDescriptor("intermediary", desc));
+        check(added.contains("Mobs.dying") && !added.contains("Mobs.passing"), "the death's own mark is asked: " + added);
+    }
+
     public static void testBetaRecordsTheEntityItDraws() throws Exception {
         RenderSites sites = new RenderSites(Bridge125Tests.mappings("clientOfficial"));
         Set<String> asked = new TreeSet<>();
