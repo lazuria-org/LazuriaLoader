@@ -7,6 +7,10 @@ memory, as each class loads.
 **Nothing is looked for when there is a `jarmods.list`.** It names the jar-mods, one path a line, in the order they go
 into the game, and a pack that has one plays as it always did.
 
+Use paths from the game folder such as `mods/base.zip`. The list also accepts
+Windows backslashes and a leading `./`. The plan shows forward slashes and
+counts the same file in `mods/` once.
+
 ## Check the files first
 
 Before ordering, both a dry run and a launch stop for a missing or repeated path in

@@ -45,10 +45,19 @@ public final class JarMods {
         for (String line : lazuria.launch.inputs.SettingsText.lines(gameDir.resolve(LIST))) {
             String entry = line.trim();
             if (!entry.isEmpty() && !entry.startsWith("#")) {
-                out.add(entry);
+                out.add(path(entry));
             }
         }
         return out;
+    }
+
+    /** The same archive in mods/ must have one name on a Windows host and on its guests. */
+    static String path(String entry) {
+        String name = entry.replace('\\', '/');
+        while (name.startsWith("./")) {
+            name = name.substring(2);
+        }
+        return name;
     }
 
     private static String key(Path gameDir) {

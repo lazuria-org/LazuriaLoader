@@ -46,7 +46,7 @@ public final class RemotePatch extends HostedMod implements Opcodes {
         }
     }
 
-    public static void later(IntConsumer release, int frequency) {
+    public static void releaseAfter(IntConsumer release, int frequency) {
         PULSES.add(new Pulse(release, frequency));
     }
 
@@ -120,7 +120,7 @@ public final class RemotePatch extends HostedMod implements Opcodes {
         // Keep the button's null branch to the original return and its stack map.
         run.instructions.insertBefore(wait, new VarInsnNode(ALOAD, 0));
         run.instructions.insertBefore(wait, new VarInsnNode(ILOAD, 1));
-        run.instructions.insertBefore(wait, new MethodInsnNode(INVOKESTATIC, SELF, "later", "(Ljava/util/function/IntConsumer;I)V", false));
+        run.instructions.insertBefore(wait, new MethodInsnNode(INVOKESTATIC, SELF, "releaseAfter", "(Ljava/util/function/IntConsumer;I)V", false));
         while (wait != last) {
             AbstractInsnNode remove = wait;
             wait = wait.getNext();

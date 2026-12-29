@@ -25,7 +25,7 @@ final class ResolveNames {
 
     static Map<String, String> of(Path gameDir, Map<String, List<String>> ecosystems) throws IOException {
         Map<String, String> out = new TreeMap<>();
-        Path list = gameDir.resolve("jarmods.list");
+        Path list = gameDir.resolve(JarMods.LIST);
         if (Files.isRegularFile(list)) {
             String comment = null;
             for (String line : lazuria.launch.inputs.SettingsText.lines(list)) {
@@ -33,6 +33,7 @@ final class ResolveNames {
                 if (entry.startsWith("#")) {
                     comment = entry.substring(1).trim();
                 } else if (!entry.isEmpty()) {
+                    entry = JarMods.path(entry);
                     out.put(entry, comment != null && !comment.isEmpty() ? comment : file(entry));
                     comment = null;
                 }

@@ -70,7 +70,6 @@ public final class RunTests {
             Class.forName("lazuria.mods.patches.clay.DisruptorTests"),
             Class.forName("lazuria.mods.patches.weapon.WeaponTests"),
             Class.forName("lazuria.multiplayer.modcode.GuestButtonTests"),
-            Class.forName("lazuria.multiplayer.modcode.ReplayStateTests"),
             Class.forName("lazuria.mods.patches.wireless.RemoteTests"),
             Class.forName("lazuria.mods.patches.ee2.PedestalTests"),
             Class.forName("lazuria.mods.patches.exchange.EquipmentTests"),

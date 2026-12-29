@@ -110,6 +110,21 @@ public final class ArchiveCheckTests {
         check(Resolve.plan(game, false).refusals.isEmpty(), "escaped quotes in a name");
     }
 
+    public static void testAWindowsListAndModsHaveOneNameForTheSameFile() throws IOException {
+        Path game = Files.createTempDirectory("listed");
+        Path archive = Files.createDirectories(game.resolve("mods")).resolve("gear.zip");
+        Files.write(archive, zip("mod_Gear.class", ModEntryTests.entry("mod_Gear", false),
+                "BaseMod.class", new byte[0], "ModLoader.class", new byte[0]));
+        Path list = game.resolve(JarMods.LIST);
+        Files.write(list, bytes("\uFEFF# Gear\r\n.\\mods\\gear.zip\r\n"));
+        Resolve plan = Resolve.plan(game, false);
+        check(plan.refusals.isEmpty() && plan.ecosystems.get("classic").equals(java.util.Arrays.asList("mods/gear.zip")),
+                plan.report("f"));
+        check("Gear".equals(plan.names.get("mods/gear.zip")), plan.names.toString());
+        Files.write(list, bytes("mods\\gear.zip\nmods/gear.zip\n"));
+        check(Resolve.plan(game, false).report("f").contains("twice in jarmods.list"), "two paths to one file");
+    }
+
     static byte[] zip(Object... entries) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream out = new ZipOutputStream(bytes)) {
