@@ -420,6 +420,14 @@ or `getFlammability` never runs would load and quietly behave differently. Two r
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
 
+## Path markers
+
+A BuildCraft path marker saves each neighbour under its own three
+coordinates. The second link uses `x1`, `y1` and `z1`, the keys the
+reader already expects. A second write under the first link's keys
+erased that link. Old saves keep the coordinates they still have
+(`PathMarkerPatch`).
+
 ## Canning
 
 The IC2 canner saves its progress as a short under `LazuriaCanning`
