@@ -34,6 +34,9 @@ login.name-check	file	src/multiplayer/java/lazuria/multiplayer/rules/NameCheck.j
 login.name-check	caller	src/multiplayer/game/lazuria/multiplayer/game/server/OnlineMode.java
 login.name-check	method	admits
 login.name-check	method	failedCheck
+login.unchecked-told	file	src/multiplayer/java/lazuria/multiplayer/rules/NameCheck.java
+login.unchecked-told	caller	src/multiplayer/game/lazuria/multiplayer/game/server/OnlineMode.java
+login.unchecked-told	method	unchecked
 ids.same-tables	file	src/multiplayer/game/lazuria/multiplayer/game/server/Registry.java
 ids.same-tables	method	differences
 ids.same-plan	file	src/launch/java/lazuria/launch/Resolve.java

@@ -110,6 +110,11 @@ Type its commands in the same terminal: `list` says who is online, and `stop` sa
 the world is saved it holds content of the copies you chose and settles them on its own. A `[mods.prefer]` line that
 names a copy the world does not hold refuses the launch, so the world keeps its blocks.
 
+Nobody checks names: the service Beta asked is gone, so anyone who knows your address and has your mods can join under any
+name, a friend's or an operator's. A white list and a ban go by the name too. On a host open to strangers, leave `ops.txt`
+empty, give commands from the terminal, and let only your friends reach the port (a private network, or a firewall that
+knows their addresses).
+
 ## 5. Give your friends an instance
 
 Copy the host's folder without its world, `server.properties`, `lazuria.toml`, `ops.txt`, `versions/`, `.lazuria/`,

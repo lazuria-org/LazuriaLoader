@@ -94,6 +94,11 @@ public final class AccessLists {
         }
     }
 
+    /** How many names may run commands. */
+    public int operators() {
+        return ops.size();
+    }
+
     public boolean op(String name) {
         return ops.contains(name.toLowerCase());
     }

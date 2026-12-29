@@ -25,6 +25,11 @@ public final class OnlineMode {
 
     /** At start, with names checked: the check's service is the 2011 one, so say what that means. */
     static void announce(Host host) {
+        if (!host.settings.onlineMode && host.settings.dedicated()) {
+            for (String line : NameCheck.unchecked(host.lists.operators())) {
+                host.log(lazuria.api.Severity.WARNING, line);
+            }
+        }
         if (host.settings.onlineMode && host.net != null) {
             host.log("online-mode is on: player names are checked at minecraft.net/game/checkserver.jsp, as the "
                     + "official server checks them; that service no longer answers, so every login fails until "

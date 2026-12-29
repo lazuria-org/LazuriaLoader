@@ -239,4 +239,12 @@ public final class GuestLimitTests {
         check(drawn == 20, "of a hundred inputs in a tick: " + drawn);
         check(share.one(8), "and the next tick's again");
     }
+
+    public static void testAnOwnerIsToldThatNamesAreNotChecked() {
+        java.util.List<String> none = lazuria.multiplayer.rules.NameCheck.unchecked(0);
+        check(none.size() == 2 && none.get(0).equals("**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!")
+                && none.get(1).equals("The server will make no attempt to authenticate usernames. Beware."), "" + none);
+        java.util.List<String> two = lazuria.multiplayer.rules.NameCheck.unchecked(2);
+        check(two.size() == 3 && two.get(2).contains("(2 now)"), "what an operator's name gives away: " + two);
+    }
 }
