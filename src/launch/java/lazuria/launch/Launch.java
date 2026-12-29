@@ -84,12 +84,14 @@ public final class Launch {
         System.setProperty(Resolve.AGREEMENT, plan.agreement());
         plan.refuseIds(); // before the record moves: a refused start changes nothing the next one reads
         if (!plan.identity()) {
+            System.setProperty(ResolveSettle.HOST_PLAN_PROPERTY, gameDir.resolve(ResolveSettle.HOST_PLAN).toString());
+            ResolveMods.carry(plan.blocked(gameDir));
+        }
+        if (plan.ecosystems.size() > 1) {
             ResolveIds.setAside(gameDir);
             System.setProperty(ResolveIds.RECORD, gameDir.resolve(ResolveIds.RECORD_FILE).toString());
             System.setProperty(ResolveClaims.RECORD, gameDir.resolve(ResolveClaims.RECORD_FILE).toString());
             ResolveLastLaunch.stamp(gameDir, fingerprint);
-            System.setProperty(ResolveSettle.HOST_PLAN_PROPERTY, gameDir.resolve(ResolveSettle.HOST_PLAN).toString());
-            ResolveMods.carry(plan.blocked(gameDir));
             ResolveFolders.carry(gameDir, plan);
             ResolveRecipes.carry(gameDir, plan.ecosystems, plan.blocked);
             ResolveIds.carry(plan.ids);

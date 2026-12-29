@@ -50,6 +50,32 @@ public final class StepTests {
         check(!Files.exists(game.resolve(".lazuria")), "nothing written");
     }
 
+    public static void testFabricDoesNotFindTheBlockedCopyWithoutBabric() throws Exception {
+        Path game = Files.createTempDirectory("copies");
+        Path kept = game.resolve("mods/new.jar");
+        Path old = game.resolve("mods/old.jar");
+        Files.createDirectories(kept.getParent());
+        write(kept, fabricMod("bench", "package mod; public class Bench { }"));
+        write(old, Files.readAllBytes(kept));
+        clearProperties();
+        String key = lazuria.launch.ResolveMods.BLOCKED;
+        String before = System.setProperty(key, old.toAbsolutePath().toString());
+        try {
+            BridgeStep.run(game, java.util.Collections.singletonList(kept), new ClassLoader(null) { },
+                    () -> { throw new AssertionError("nothing to remap"); });
+            Path folder = java.nio.file.Paths.get(System.getProperty("fabric.modsFolder"));
+            equal(Files.readAllBytes(kept), Files.readAllBytes(folder.resolve("new.jar")));
+            check(!Files.exists(folder.resolve("old.jar")) && Files.exists(old), "only the filtered copy changes");
+        } finally {
+            clearProperties();
+            if (before == null) {
+                System.clearProperty(key);
+            } else {
+                System.setProperty(key, before);
+            }
+        }
+    }
+
     public static void testBabricArchiveIsBridgedForFabric() throws Exception {
         Path game = Files.createTempDirectory("stationapi-game");
         Files.createDirectories(game.resolve("mods"));

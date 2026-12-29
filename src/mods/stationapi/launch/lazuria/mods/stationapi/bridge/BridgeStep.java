@@ -21,7 +21,7 @@ import lazuria.launch.PreDiscovery;
  * intermediary, and Fabric loads mods only in the host's runtime namespace, Calamus gen2 on Ornithe.
  * When {@code mods/} holds an archive that names Babric classes, this step writes the folder Fabric
  * reads ({@link ModsBridge}, under {@code .lazuria/stationapi/mods}) and points Fabric at it with
- * {@code fabric.modsFolder}. With no such archive it does nothing. It fails closed when the Babric
+ * {@code fabric.modsFolder}. A blocked Fabric copy also needs a filtered folder. It fails closed when the Babric
  * mappings or the libraries the Babric platform puts on the class path are missing.
  */
 public final class BridgeStep implements PreDiscovery {
@@ -53,7 +53,7 @@ public final class BridgeStep implements PreDiscovery {
 
     /**
      * Bridges the Fabric archives of {@code mods} when one names Babric classes, and points Fabric at
-     * the bridged folder; returns what it did, empty when no archive names Babric classes.
+     * the bridged folder; returns what it did, empty when nothing needs remapping or filtering.
      */
     public static List<ModsBridge.Entry> run(Path gameDir, List<Path> mods, ClassLoader libraries, Source calamus)
             throws IOException {
@@ -67,27 +67,45 @@ public final class BridgeStep implements PreDiscovery {
                 }
             }
         }
-        if (babric.isEmpty()) {
+        if (babric.isEmpty() && !blockedFabric(gameDir)) {
             return new ArrayList<>();
         }
         if (System.getProperty("fabric.modsFolder") != null) {
             throw new BridgeException("fabric.modsFolder is set, but the StationAPI bridge chooses Fabric's mods folder");
         }
-        checkLibraries(libraries);
-        if (jarMods(gameDir) && !netOpen()) {
+        if (!babric.isEmpty()) {
+            checkLibraries(libraries);
+        }
+        if (!babric.isEmpty() && jarMods(gameDir) && !netOpen()) {
             throw new BridgeException("StationAPI needs Java 17, where ModLoader's jar-mod cannot reach"
                     + " URLClassLoader.addURL: start the game with --add-opens java.base/java.net=ALL-UNNAMED");
         }
-        Path babricJar = babricMappings(gameDir);
+        Path babricJar = babric.isEmpty() ? null : babricMappings(gameDir);
         Path output = gameDir.resolve(".lazuria").resolve("stationapi").resolve("mods");
         List<ModsBridge.Entry> entries = ModsBridge.prepare(fabric, babric, output,
-                ModsBridge.sha256(Files.readAllBytes(babricJar)), () -> join(babricJar, calamus));
+                babricJar == null ? "as-is" : ModsBridge.sha256(Files.readAllBytes(babricJar)),
+                () -> join(babricJar, calamus));
         for (ModsBridge.Entry entry : entries) {
             System.out.println("[lazuria-loader] stationapi-bridge: " + entry.file + " " + entry.action);
         }
         System.setProperty("fabric.modsFolder", output.toString());
         System.setProperty(REPORT, output.resolve(ModsBridge.REPORT).toString());
         return entries;
+    }
+
+    /** Fabric looks in mods/ itself. Disabling a rejected copy by id would disable the kept copy too. */
+    private static boolean blockedFabric(Path gameDir) throws IOException {
+        Path folder = gameDir.resolve("mods");
+        if (Files.isDirectory(folder)) {
+            try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, "*.{jar,zip}")) {
+                for (Path file : files) {
+                    if (lazuria.launch.ResolveMods.isBlocked(file) && fabricMod(file)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static BridgeMappings join(Path babricJar, Source calamus) {

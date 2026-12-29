@@ -21,7 +21,7 @@ import java.util.zip.ZipFile;
  * The resolver's plan for one game folder, computed from the installed archives before any game
  * class loads (docs/resolver/README.md). It names the ecosystems present, who owns each game class
  * a jar-mod replaces, who decides each contested rule, and each conflict with its resolution or a
- * refusal. With one ecosystem the plan is the identity: it changes nothing.
+ * refusal. A single ecosystem keeps its files unless a duplicate has to be left out.
  */
 public final class Resolve {
     public static final String SCHEMA = "lazuria.resolve.v1";
@@ -84,7 +84,8 @@ public final class Resolve {
                 }
             }
         }
-        if (plan.ecosystems.size() > 1) {
+        if (plan.ecosystems.size() > 1 || plan.ecosystems.getOrDefault("fabric", new ArrayList<>()).size() > 1
+                || plan.ecosystems.getOrDefault("stationapi", new ArrayList<>()).size() > 1) {
             plan.sameMod(gameDir, jarMods);
         }
         for (String entry : jarMods) {
@@ -140,9 +141,9 @@ public final class Resolve {
         return out;
     }
 
-    /** Whether the plan changes nothing: at most one ecosystem is installed. */
+    /** Whether the plan changes nothing: at most one ecosystem and no copy left out. */
     public boolean identity() {
-        return ecosystems.size() <= 1;
+        return ecosystems.size() <= 1 && blocked.isEmpty();
     }
 
     private void add(String ecosystem, String archive) {

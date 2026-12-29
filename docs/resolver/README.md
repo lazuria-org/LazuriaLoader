@@ -25,8 +25,10 @@ produces one plan. It answers eight questions:
 | Textures | Who draws into the terrain and item textures | `ClassicTextures` |
 | The start's end | Where the game's start ends when a title screen runs the game | `StartEnd` |
 
-**A launch with one ecosystem gets the identity plan: nothing moves.** A host with
-no mods and a classic pack alone behave exactly as without the resolver.
+**A launch with one ecosystem gets the identity plan unless it leaves a duplicate out.**
+Two archives with the same Fabric id still need a choice by version. The launch gives Fabric
+a folder holding only the chosen copies, even when no class needs remapping. The choice
+travels in the host agreement. No id ranges are planned for one ecosystem.
 
 ## The choices screen
 
@@ -89,9 +91,9 @@ the goal is 0 with all three packs installed.**
 | Key | Value |
 | --- | --- |
 | `schema` | `"lazuria.resolve.v1"` |
-| `identity` | `true` when at most one ecosystem is installed: the plan changes nothing |
+| `identity` | `true` for at most one ecosystem with no copy left out |
 | `ecosystems` | ecosystem (`classic`, `stationapi`, `bridge-1.2.5`, `fabric`) to its archives, relative to the game folder |
-| `ids` | `planned` (true when the plan is not the identity) and `entries`: `kind`, `id` (a range), `owner` (space-separated ecosystems), `status` (`asked`, `planned`, `recorded`) |
+| `ids` | `planned` (true when id ranges are planned) and `entries`: `kind`, `id` (a range), `owner` (space-separated ecosystems), `status` (`asked`, `planned`, `recorded`) |
 | `classes` | per class a jar-mod holds: `class` (official name) and `order`, the steps that change it, first to last |
 | `rules` | `rule` and `authority`, who decides it: `mining` (StationAPI and Forge), and with ModLoader and StationAPI `textures` (StationAPI's atlas, the classic binders drawn into their indices' sprites) and `recipes` (the recipe plan's order) |
 | `conflicts` | `kind`, `subject`, `claims`, `reason`, `resolution`, and `category`: `arrangement` for a fixed arrangement between ecosystems (`class *`, `registry`, `ids`), `clash` for one between mods; classic id findings have `kind` `ids.claim` and `subject` `<kind> <number>`; `classes.achievements-owner` (an arrangement) names the jar-mod's achievements screen that keeps its pages and, in `resolution`, the StationAPI mods whose pages join it, read from their classes. A `mods.same-mod` row of a copy also has `copy` (the ecosystem that runs, empty for none), `settled_by`, `kept` and `not_loaded`; one of an archive left out with a copy has `blocked_by`, the blocked archives it requires or extends |

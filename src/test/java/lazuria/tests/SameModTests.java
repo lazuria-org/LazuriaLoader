@@ -87,6 +87,25 @@ public final class SameModTests {
         check(report.contains("refused mods.prefer modmenu: [mods.prefer] names modmenu 2.0"), report);
     }
 
+    public static void testOneFabricIdTwiceWithoutOtherEcosystems() throws Exception {
+        for (String requirement : new String[] {"", ",\"depends\":{\"stationapi\":\"*\"}"}) {
+            Path game = Files.createTempDirectory("copies");
+            Files.createDirectories(game.resolve("mods"));
+            Path old = game.resolve("mods/old.jar");
+            zip(old, "fabric.mod.json", "{\"id\":\"bench\",\"version\":\"1\"" + requirement + "}");
+            check(Resolve.plan(game, false).identity(), "one copy changes nothing");
+            zip(game.resolve("mods/new.jar"), "fabric.mod.json", "{\"id\":\"bench\",\"version\":\"2\"" + requirement + "}");
+            String refused = Resolve.plan(game, false).report("f");
+            check(refused.contains("refused mods.same-mod-unsettled bench"), refused);
+            prefer(game, "bench = \"2\"");
+            Resolve chosen = Resolve.plan(game, false);
+            check(!chosen.identity() && chosen.blocked(game).equals(java.util.Collections.singletonList(old)),
+                    chosen.report("f"));
+            check(chosen.agreement().contains("plan conflict mods.same-mod bench: one mod in stationapi twice: the 2 copy runs"),
+                    chosen.agreement());
+        }
+    }
+
     /** A Fabric mod named by a curated alias, and the mod that requires it, leave with it; a choice names both. */
     public static void testAModThatRequiresABlockedCopyLeavesWithIt() throws Exception {
         Path game = pack();
