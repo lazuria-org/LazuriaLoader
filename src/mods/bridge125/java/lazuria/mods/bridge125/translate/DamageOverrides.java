@@ -20,7 +20,7 @@ final class DamageOverrides {
     /** {1.2.5 class, name, descriptor (1.2.5 names), Beta class, Beta method, Beta descriptor (intermediary)}. */
     private static final String[][] ROWS = {
         {"nn", "a", "(Lmd;I)Z", U + "C_42232651", "m_40469716", "(L" + U + "C_42232651;I)Z"},
-        {"acq", "a", "(Lmd;)V", U + "C_42232651", "m_21437816", "(L" + U + "C_42232651;)V"}};
+        {"acq", "a", "(Lmd;)V", U + "C_74425583", "m_21437816", "(L" + U + "C_42232651;)V"}};
 
     private DamageOverrides() {
     }

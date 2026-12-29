@@ -162,4 +162,24 @@ public final class Era125MobAiTests {
         check(read.size() == 2 && read.get(1).equals("iI") && parent.fields.stream().anyMatch(field ->
                 (field.name + field.desc).equals(read.get(0))), "the block entity's own world, then the number: " + read);
     }
+
+    /**
+     * The methods of Beta a mod's override is called from are named with the class that has them: a mob's death was looked
+     * for in every entity, kept a name nobody calls, and no mod mob's own death code ran (Thaumcraft's slime never burst).
+     */
+    public static void testAModsOverrideIsCalledFromAMethodBetaHas() throws Exception {
+        for (Object[] table : new Object[][] {{"DamageOverrides", "ROWS", 3}, {"OverrideAdapters", "ADAPTED", 2}}) {
+            java.lang.reflect.Field rows = Class.forName("lazuria.mods.bridge125.translate." + table[0]).getDeclaredField((String) table[1]);
+            rows.setAccessible(true);
+            int at = (Integer) table[2];
+            lazuria.api.Mappings names = Bridge125Tests.mappings("clientOfficial");
+            for (String[] row : (String[][]) rows.get(null)) {
+                String method = names.mapMethod("intermediary", row[at], row[at + 1], row[at + 2])
+                        + names.mapDescriptor("intermediary", row[at + 2]);
+                ClassNode beta = Bridge125Tests.fullNode(Bridge125Tests.game("clientOfficial").get(names.mapClass("intermediary", row[at])));
+                check(beta.methods.stream().anyMatch(own -> (own.name + own.desc).equals(method)), beta.name + " has no " + method
+                        + " for " + row[0] + "." + row[1]);
+            }
+        }
+    }
 }
