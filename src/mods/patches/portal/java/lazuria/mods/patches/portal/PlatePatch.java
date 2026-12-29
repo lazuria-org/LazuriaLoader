@@ -20,8 +20,8 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /** A faith plate locks the movement keys of its own client while the player is in the air. */
 public final class PlatePatch extends HostedMod implements Opcodes {
-    private static final String SHA = "7bfb5fd3153d67a3d0e0a6e16944f249a1adc73ebdb1e87a06cd8b37dcb1b256";
-    private static final String OVERLAY = "b006a1bbaea13ae2de91c7538624fb6761f139cc4d7dbfb0beeabe0b2d94fb36";
+    static final String SHA = "7bfb5fd3153d67a3d0e0a6e16944f249a1adc73ebdb1e87a06cd8b37dcb1b256";
+    static final String OVERLAY = "b006a1bbaea13ae2de91c7538624fb6761f139cc4d7dbfb0beeabe0b2d94fb36";
     private static final String SELF = "lazuria/mods/patches/portal/PlatePatch";
     private static final Set<Object> GUESTS = Collections.newSetFromMap(new WeakHashMap<Object, Boolean>());
 
