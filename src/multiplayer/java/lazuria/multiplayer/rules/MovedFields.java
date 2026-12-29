@@ -20,12 +20,16 @@ public final class MovedFields<B> {
 
     /**
      * The numbers among fields of these types: what a screen's gauges read. A guest is told them once as it opens a block
-     * entity's screen, changed or not. Flags and texts stay out: a block entity sets some up for itself on each side.
+     * entity's screen, changed or not. Flags and texts stay out: a block entity sets some up for itself on each side. So does a
+     * nothing that never was more on the host ({@code changed}, the fields that were another value there): IC2 keeps the charge
+     * that its own message tells the screen in a field the host never sets, and our nothing, which comes behind that message,
+     * emptied the bar of a full machine.
      */
-    public static long numbers(Class<?>... types) {
+    public static long numbers(Class<?>[] types, long[] bits, long changed) {
         long mask = 0;
         for (int i = 0; i < types.length; i++) {
-            mask |= types[i].isPrimitive() && types[i] != boolean.class ? 1L << i : 0;
+            boolean number = types[i].isPrimitive() && types[i] != boolean.class;
+            mask |= number && (bits[i] != 0 || (changed >>> i & 1) != 0) ? 1L << i : 0;
         }
         return mask;
     }

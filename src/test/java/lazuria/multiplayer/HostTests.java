@@ -440,9 +440,12 @@ public final class HostTests {
 
     /** A guest that opens a screen is told the numbers behind it, changed or not; what each side sets up itself stays. */
     public static void testAScreenIsToldTheNumbersBehindIt() {
-        check(MovedFields.numbers(int.class, boolean.class, float.class, String.class, short.class, double.class) == 0b110101,
-                "numbers of every kind, no flag and no text");
-        check(MovedFields.numbers() == 0, "a block entity without fields sends none");
+        Class<?>[] types = {int.class, boolean.class, float.class, String.class, short.class, double.class};
+        check(MovedFields.numbers(types, new long[] {5, 1, 6, 0, 7, 8}, 0) == 0b110101, "numbers of every kind, no flag and no text");
+        check(MovedFields.numbers(types, new long[] {5, 0, 0, 0, 0, 8}, 0) == 0b100001, "no nothing that never was more: the screen's own"
+                + " message may have set it");
+        check(MovedFields.numbers(types, new long[] {0, 0, 0, 0, 0, 0}, 0b1011) == 0b1, "a number that ran out, no flag and no text");
+        check(MovedFields.numbers(new Class<?>[0], new long[0], 0) == 0, "a block entity without fields sends none");
     }
 
     /** Stand-ins for two kinds of block entity: a machine's and a chest's. */

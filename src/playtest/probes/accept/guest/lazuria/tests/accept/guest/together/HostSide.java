@@ -108,6 +108,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("cargo")) {
                     plays.add(() -> new CargoPlay(host, mates));
                 }
+                if (kind.equals("bars")) {
+                    plays.add(() -> new BarsPlay(host, mates));
+                }
                 if (kind.equals("settings")) {
                     plays.add(() -> new SettingsPlay(host, mates));
                 }

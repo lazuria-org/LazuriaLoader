@@ -136,8 +136,8 @@ public final class BlockEntityFields {
         } else if (shown.get(g) != open && !skipped(open.getClass()) && ChunkView.placed(world, open)
                 && MovedFields.reaches(g.view.filled(open.x, open.z))) {
             shown.put(g, open);
-            sendFields(g, open, MovedFields.numbers(java.util.Arrays.stream(PlainFields.of(open.getClass())).map(Field::getType)
-                    .toArray(Class<?>[]::new)));
+            Field[] fields = PlainFields.of(open.getClass());
+            sendFields(g, open, MovedFields.numbers(PlainFields.types(fields), PlainFields.bits(fields, open), moved.since(open)));
         }
     }
 

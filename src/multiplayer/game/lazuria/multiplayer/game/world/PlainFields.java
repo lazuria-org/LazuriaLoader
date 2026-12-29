@@ -61,6 +61,23 @@ public final class PlainFields {
         return collect(type, own);
     }
 
+    static Class<?>[] types(Field[] fields) {
+        return Arrays.stream(fields).map(Field::getType).toArray(Class<?>[]::new);
+    }
+
+    /** The values of all of them as raw bits, 0 for a text. */
+    static long[] bits(Field[] fields, Object be) {
+        long[] bits = new long[fields.length];
+        try {
+            for (int i = 0; i < fields.length; i++) {
+                bits[i] = fields[i].getType() == String.class ? 0 : bits(fields[i], fields[i].getType(), be);
+            }
+        } catch (IllegalAccessException error) {
+            throw new IllegalStateException(error);
+        }
+        return bits;
+    }
+
     /** A primitive field's value as raw bits (floating point by its bit pattern). */
     public static long bits(Field f, Class<?> t, Object be) throws IllegalAccessException {
         if (t == int.class) {
