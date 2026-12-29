@@ -99,6 +99,10 @@ public final class Era125Names {
                 String key = f[1].equals("m") ? "m:" + f[column + 3] + ":" + f[2] : "f:" + f[column + 3];
                 current.put(key, f[3]);
                 current.put(key + "#desc", f[2]);
+                if (f[1].equals("f")) {
+                    current.put(key + ":" + f[2], f[3]);
+                    current.put(key + ":" + f[2] + "#desc", f[2]);
+                }
             }
         }
     }
@@ -148,34 +152,36 @@ public final class Era125Names {
 
     /**
      * The game member a reference to {@code owner.name desc} (1.2.5 names) reaches, through the mod's
-     * own classes and then the game's, or {@code null} when no game class declares it.
+     * own classes and then the game's, or {@code null} when no game class declares it. A field is looked for by its type
+     * too, as the JVM does: a mod's own {@code int i} does not hide the world its block entity has as {@code i}. One of
+     * another type is the next best (Forge gave some of the game's fields a type of its own).
      */
     public Member resolve(String owner, String name, String desc, boolean method) {
-        String key = method ? "m:" + name + ":" + intermediaryDesc(desc) : "f:" + name;
-        return find(owner, key, name, 0);
+        Member member = find(owner, (method ? "m:" : "f:") + name + ":" + intermediaryDesc(desc), name, desc, 0);
+        return method || member != null ? member : find(owner, "f:" + name, name, null, 0);
     }
 
-    private Member find(String owner, String key, String name, int depth) {
+    private Member find(String owner, String key, String name, String desc, int depth) {
         if (owner == null || depth > 64) {
             return null;
         }
         if (isTranslated(owner)) {
-            return translatedMember(owner, key, name, depth);
+            return translatedMember(owner, key, name, desc, depth);
         }
-        if (key.startsWith("f:") && inArchive(owner) && declaresField(archive.apply(owner), name)) {
-            return null; // the mod's own field, which hides any game field of that name
+        if (key.startsWith("f:") && inArchive(owner) && declaresField(archive.apply(owner), name, desc)) {
+            return null; // the mod's own field, which hides any game field of that name and type
         }
         String inter = toIntermediary.get(owner);
         Map<String, String> declared = inter == null || inArchive(owner) ? null : members.get(inter);
         if (declared != null && declared.containsKey(key)) {
             return new Member(inter, declared.get(key), declared.get(key + "#desc"));
         }
-        return inParents(owner, key, name, depth);
+        return inParents(owner, key, name, desc, depth);
     }
 
-    private Member inParents(String owner, String key, String name, int depth) {
+    private Member inParents(String owner, String key, String name, String desc, int depth) {
         for (String parent : parents(owner)) {
-            Member found = find(parent, key, name, depth + 1);
+            Member found = find(parent, key, name, desc, depth + 1);
             if (found != null) {
                 return found;
             }
@@ -188,11 +194,11 @@ public final class Era125Names {
      * game method above it; its own fields and methods take their intermediary names, which no Beta
      * member has, so a 1.2.5 name never lands on an unrelated Beta member by accident.
      */
-    private Member translatedMember(String owner, String key, String name, int depth) {
+    private Member translatedMember(String owner, String key, String name, String desc, int depth) {
         String inter = toIntermediary.get(owner);
         Map<String, String> declared = members.get(inter);
         boolean own = declared != null && declared.containsKey(key);
-        Member above = own && key.startsWith("f:") ? null : inParents(owner, key, name, depth);
+        Member above = own && key.startsWith("f:") ? null : inParents(owner, key, name, desc, depth);
         return above != null || !own ? above : new Member(inter, declared.get(key), declared.get(key + "#desc"), true);
     }
 
@@ -210,7 +216,7 @@ public final class Era125Names {
     public String holder(String owner, String name, String desc) {
         Member m = game125.present() ? resolve(owner, name, desc, false) : null;
         byte[] beta = m == null || m.translated ? null : game.apply(runtime(m, false)[0]);
-        if (beta == null || declaresField(beta, runtime(m, false)[1])) {
+        if (beta == null || declaresField(beta, runtime(m, false)[1], runtimeDesc(desc))) {
             return null;
         }
         String declaring = fromIntermediary.get(m.owner);
@@ -238,12 +244,13 @@ public final class Era125Names {
                 : mappings.mapClass("intermediary", inter);
     }
 
-    private static boolean declaresField(byte[] bytes, String name) {
+    /** Whether the class declares a field of that name, and of that type unless that is null. */
+    private static boolean declaresField(byte[] bytes, String name, String desc) {
         boolean[] found = new boolean[1];
         new ClassReader(bytes).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
             @Override
             public org.objectweb.asm.FieldVisitor visitField(int access, String n, String d, String s, Object v) {
-                found[0] |= n.equals(name);
+                found[0] |= n.equals(name) && (desc == null || d.equals(desc));
                 return null;
             }
         }, ClassReader.SKIP_CODE);

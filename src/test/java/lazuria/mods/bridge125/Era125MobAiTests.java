@@ -126,4 +126,40 @@ public final class Era125MobAiTests {
         }
         check(asked == 1, "Beta's mob tick asks the bridge's AI tick once: " + asked);
     }
+
+    /**
+     * A mod's own field hides none of the game's of another type: Thaumcraft's monolith keeps a number it calls {@code i}, as
+     * its block entity's world is called in 1.2.5, and it never opened, for the world was not found under that name.
+     */
+    public static void testAModsOwnFieldHidesNoGameFieldOfAnotherType() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "Cube", null, "kw", null);
+        w.visitField(Opcodes.ACC_PRIVATE, "i", "I", null, null).visitEnd();
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, "generate", "()V", null, null);
+        for (String type : new String[] {"Lxd;", "I"}) {
+            m.visitVarInsn(Opcodes.ALOAD, 0);
+            m.visitFieldInsn(Opcodes.GETFIELD, "Cube", "i", type);
+            m.visitInsn(Opcodes.POP);
+        }
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        w.visitEnd();
+        ModTranslation.Result result = ModTranslation.translate(new TreeMap<>(Collections.singletonMap(
+                "Cube.class", w.toByteArray())), Collections.<String>emptyList(), Bridge125Tests.tiny(),
+                "clientOfficial", Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get);
+        check(result.problems.isEmpty(), "nothing refused: " + result.problems);
+        ClassNode cube = Bridge125Tests.fullNode(result.entries.get("Cube.class"));
+        java.util.List<String> read = new java.util.ArrayList<>();
+        for (MethodNode method : cube.methods) {
+            for (AbstractInsnNode insn : method.instructions) {
+                if (insn instanceof org.objectweb.asm.tree.FieldInsnNode) {
+                    read.add(((org.objectweb.asm.tree.FieldInsnNode) insn).name + ((org.objectweb.asm.tree.FieldInsnNode) insn).desc);
+                }
+            }
+        }
+        ClassNode parent = Bridge125Tests.fullNode(Bridge125Tests.game("clientOfficial").get(cube.superName));
+        check(read.size() == 2 && read.get(1).equals("iI") && parent.fields.stream().anyMatch(field ->
+                (field.name + field.desc).equals(read.get(0))), "the block entity's own world, then the number: " + read);
+    }
 }
