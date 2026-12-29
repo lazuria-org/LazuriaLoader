@@ -83,7 +83,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | 1.2.5 API | On Beta 1.7.3 |
 | --- | --- |
 | `BaseMod.load()`, `getVersion()`, `modsLoaded()`, `getName()`, `getPriorities()` | called as ModLoader 1.2.5 calls them |
-| `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per game tick while a world is open, at the end of the frame drawn after it as FML runs it (or with the next tick when none was drawn, as on a host); `false` ends the hook |
+| `BaseMod.onTickInGame` with `ModLoader.setInGameHook(mod, true, true)` | once per unpaused game tick while a world is open, at the end of the frame drawn after it as FML runs it (or with the next tick when none was drawn, as on a host); `false` ends the hook |
 | `BaseMod.addFuel(id, damage)` | for an item the furnace does not burn itself, a Forge fuel handler's time above 0, else the mods' largest answer, as FML's `fuelLookup` (site `item.fuel`, `Mods.fuel`) |
 | `BaseMod.takenFromFurnace(player, stack)` | each mod, from the furnace's output slot (site `item.smelted`) |
 | `BaseMod.generateSurface(world, random, x, z)`, `generateNether(...)` | each mod, once Beta populated a chunk of the overworld or the nether in single player or on a Lazuria host (site `worldgen.local-populate`), at the chunk's first block, with one random of the world seed and the chunk |
@@ -128,7 +128,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | FML's `modloader.BaseMod` (the bridge's `BaseMod` is one), `ModLoaderModContainer.findContainerFor`, `ModContainer`, `ModMetadata` | one container per mod; its metadata is kept for the mod (Beta has no mod list) |
 | FML's `FMLCommonHandler.instance().getFMLLogger()` | the `FML` logger |
 | FML's `ReflectionHelper.getPrivateValue`, `setPrivateValue` (by index or name) | on a 1.2.5 game class the mod passes as a class constant, the Beta field of 1.2.5's field at that index or of that name (a table the adapter builds from the player's 1.2.5 JAR); a 1.2.5 field Beta lacks stops the game, naming it. On other classes, their own declared fields |
-| FML's `FMLCommonHandler.registerTickHandler`, `ITickHandler`, `TickType` | at each game tick with a world open, started before it and ended after it (`TickSite`), the handlers of `WORLD` and `GAME` (and `WORLDGUI` while a screen is open), with the data FML's client hands them: 0, the screen, the world; `RENDER` and `GUI` around each drawn frame, with the partial tick and the screen (on a dedicated host a handler that throws there, for want of a player, is told of no more frames); `WORLDLOAD` at the first tick of a world just set, with the world. `GUILOAD` never runs |
+| FML's `FMLCommonHandler.registerTickHandler`, `ITickHandler`, `TickType` | at each game tick with a world open, started before it and ended after it (`TickSite`), the handlers of `WORLD` unless paused, and `GAME` (and `WORLDGUI` while a screen is open), with the data FML's client hands them: 0, the screen, the world; `RENDER` and `GUI` around each drawn frame, with the partial tick and the screen (on a dedicated host a handler that throws there, for want of a player, is told of no more frames); `WORLDLOAD` at the first tick of a world just set, with the world. `GUILOAD` never runs |
 | FML's `FMLTextureFX` | a Beta dynamic texture of 16 by 16 sprites |
 | `ModLoader.registerKey(mod, key, repeat)`, `BaseMod.keyboardEvent(key)` | the key joins Beta's options, so the controls screen shows and saves it; a press in play tells its mod, repeating each tick if requested. A press held in a screen waits for release before another action, including a mouse binding. Unbound and out-of-range codes stay up (`api/Keys`) |
 | `ModLoader.addArmor(name)` | a new armor texture variant Beta's player renderer draws, its index answered (`Armors`) |
@@ -419,6 +419,14 @@ An overridden callback or Forge hook is refused rather than ignored: a mod whose
 or `getFlammability` never runs would load and quietly behave differently. Two refusals happen in
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
+
+## Pausing
+
+Beta keeps taking screen input while the world is paused. The bridge
+withholds FML's `WORLD` at both ends of those ticks and skips clocked
+in-game ModLoader hooks. Otherwise IC2 keeps draining an enabled saber
+through the pause menu. Screen, frame and `GAME` handlers continue.
+A screen that lets the world run still gets a world tick.
 
 ## A builder in another world
 

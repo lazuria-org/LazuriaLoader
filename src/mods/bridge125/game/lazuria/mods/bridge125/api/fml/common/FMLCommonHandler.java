@@ -7,7 +7,7 @@ import java.util.logging.Logger;
 
 /**
  * The part of Forge ModLoader's common handler the bridge carries: its logger and the tick handlers.
- * At each game tick while a world is open, each handler whose kinds meet {@code WORLD} and {@code GAME}
+ * At each game tick while a world is open, each handler whose kinds meet {@code GAME} or the running {@code WORLD}
  * (and {@code WORLDGUI} while a screen is open) is started and ended with those of its kinds, and with
  * the data FML's client hands them: the partial tick (0), the open screen and the world. When a world
  * is set, the handlers of {@code WORLDLOAD} start with the world at its first tick, once the game
@@ -57,7 +57,7 @@ public class FMLCommonHandler {
     }
 
     /** The bridge's: a game tick with a world open starts or ends ({@code api/Callbacks.tickStart} and {@code tick}). */
-    public void gameTick(boolean start, Object screen, Object world) {
+    public void gameTick(boolean start, Object screen, Object world, boolean paused) {
         if (start && world != null && world == loading) {
             loading = null;
             for (ITickHandler handler : ticks) {
@@ -70,6 +70,10 @@ public class FMLCommonHandler {
         }
         EnumSet<TickType> kinds = screen == null ? EnumSet.of(TickType.WORLD, TickType.GAME)
                 : EnumSet.of(TickType.WORLD, TickType.GAME, TickType.WORLDGUI);
+        // A menu can pause the world while its own controls still take input.
+        if (paused) {
+            kinds.remove(TickType.WORLD);
+        }
         tick(start, kinds, screen, world);
     }
 

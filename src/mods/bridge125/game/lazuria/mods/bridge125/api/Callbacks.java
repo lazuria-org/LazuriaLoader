@@ -73,7 +73,7 @@ public final class Callbacks {
         if (game.world != null) {
             lazuria.mods.bridge125.api.era.Players.finishUses();
             BetaContent.takeAway(game.world);
-            FMLCommonHandler.instance().gameTick(false, game.screen, game.world);
+            FMLCommonHandler.instance().gameTick(false, game.screen, game.world, game.paused);
             Keys.tick(game);
         }
         ticked = true;
@@ -83,7 +83,7 @@ public final class Callbacks {
     public static void tickStart(Object client) {
         Minecraft game = (Minecraft) client;
         if (game.world != null) {
-            FMLCommonHandler.instance().gameTick(true, game.screen, game.world);
+            FMLCommonHandler.instance().gameTick(true, game.screen, game.world, game.paused);
         }
     }
 
@@ -129,7 +129,8 @@ public final class Callbacks {
      * hook.
      */
     private static void hooks(Minecraft game, float partialTick, boolean clock) {
-        if (game.world != null) {
+        // Beta still ticks the screen during a pause, but no world time passed for a clock hook.
+        if (game.world != null && (!clock || !game.paused)) {
             for (BaseMod mod : hooked(IN_GAME, clock)) {
                 if (!mod.onTickInGame(partialTick, game)) {
                     inGame(mod, false, clock);
