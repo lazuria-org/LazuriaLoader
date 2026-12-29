@@ -22,12 +22,12 @@ import net.minecraft.world.World;
 final class FallenPlay extends Script {
     /** Slot, item, damage: the boots to the helmet, then what it carries. */
     private static final int[][] FIRST = {{36, own(2699), 6}, {37, own(2698), 5}, {38, own(2697), 4}, {39, own(2696), 3},
-            {0, own(2707), 77}, {9, own(2680), 7}, {10, own(2665), 4}, {11, own(2656), 2}, {12, own(2668), 0},
+            {0, own(2707), 77}, {9, own(2680), 7}, {10, own(2665), 4}, {11, own(2741), 0}, {12, own(2668), 0},
             {13, own(2678), 9}};
     private static final int[][] SECOND = {{36, own(2717), 6}, {37, own(2716), 5}, {38, own(2715), 4}, {39, own(2714), 3},
             {0, own(2722), 77}, {9, own(2681), 7}, {10, own(2739), 0}, {11, own(2659), 2}, {12, own(2746), 0},
             {13, own(2679), 9}};
-    private static final int CRYSTAL = own(2656);
+    private static final int CARPET = own(2741);
     private static final int WAY = 700;
     private final Mate a;
     private final Mate b;
@@ -193,12 +193,12 @@ final class FallenPlay extends Script {
         then(first::run);
         rest(5);
         then(() -> {
-            System.out.println("PLAY note " + how + ", as it dies: the crystal is at " + where.get(CRYSTAL));
+            System.out.println("PLAY note " + how + ", as it dies: the carpet is at " + where.get(CARPET));
             kill(a);
         });
         rest(60);
         then(() -> {
-            System.out.println("PLAY note " + how + ", dead: the crystal is at " + where.get(CRYSTAL));
+            System.out.println("PLAY note " + how + ", dead: the carpet is at " + where.get(CARPET));
             a.act("respawn");
         });
         rest(20);
@@ -206,7 +206,7 @@ final class FallenPlay extends Script {
         then(() -> count(how + ": ", a, FIRST));
     }
 
-    /** Opens the block there and takes the crystal on the cursor. */
+    /** Opens the block there and takes the carpet on the cursor. */
     private void open(int id, int meta) {
         world.setBlock(2, Y, 0, id, meta);
         a.act("hold -");
@@ -225,7 +225,7 @@ final class FallenPlay extends Script {
         });
     }
 
-    /** The crystal lies in the grid of its own pack, and the pick on the cursor. */
+    /** The carpet lies in the grid of its own pack, and the pick on the cursor. */
     private void grid() {
         a.act("own");
         rest(3);
@@ -238,7 +238,7 @@ final class FallenPlay extends Script {
         List<?> slots = a.player().menu.slots;
         for (int i = 0; i < slots.size(); i++) {
             ItemStack stack = ((InventorySlot) slots.get(i)).getItem();
-            if (stack != null && stack.id == CRYSTAL) {
+            if (stack != null && stack.id == CARPET) {
                 a.act("click " + i + " 0 false");
                 break;
             }
