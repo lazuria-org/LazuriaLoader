@@ -10,6 +10,7 @@ import lazuria.multiplayer.game.entities.EntityViews;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.server.Host;
+import lazuria.multiplayer.game.wire.Payloads;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.rules.WatchedPackets;
 import net.minecraft.block.entity.BlockEntity;
@@ -41,7 +42,7 @@ public final class WorldChanges implements WorldEventListener {
     private final EntityViews entities;
     private final Map<Long, ChangedBlocks> blocks = new LinkedHashMap<>();
     private final Set<BlockEntity> touched = new LinkedHashSet<>();
-    /** Block entities whose save threw for the first time: tried again at the next flush. */
+    /** Block entities whose save or description threw for the first time: tried again at the next flush. */
     private final Set<BlockEntity> again = new LinkedHashSet<>();
     private final SentEntities sent = new SentEntities();
     /** Single blocks with a block entity the world's code asked to redraw this tick. */
@@ -282,14 +283,7 @@ public final class WorldChanges implements WorldEventListener {
         if (!watched(ChunkView.key(be.x >> 4, be.z >> 4)) || !ChunkView.placed(world, be)) {
             return;
         }
-        byte[] nbt = nbt(be);
-        if (nbt == null && host.faults.retriesNext(be, host.ticks)) {
-            again.add(be); // saved before its first tick: tried at the next flush (ModFaults)
-        }
-        if (nbt == null) {
-            return; // a save that throws: guests keep what they had, as without this sync
-        }
-        List<Packet> packets = sent.changed(host, be, key, nbt);
+        List<Packet> packets = packets(be, key, false);
         if (packets.isEmpty()) {
             return;
         }
@@ -306,11 +300,18 @@ public final class WorldChanges implements WorldEventListener {
         if (description != null) {
             guest.send(description);
         }
+        packets(be, position(be), true).forEach(guest::send);
+    }
+
+    private List<Packet> packets(BlockEntity be, long key, boolean entire) {
         byte[] nbt = nbt(be);
-        if (nbt == null) {
-            return;
+        List<Packet> out = entire ? sent.entire(host, be, key, nbt)
+                : nbt == null ? java.util.Collections.emptyList() : sent.changed(host, be, key, nbt);
+        if (nbt == null ? host.faults.retriesNext(be, host.ticks)
+                : Payloads.mods125() && host.descriptions.retriesNext(be, host.ticks)) {
+            again.add(be);
         }
-        sent.entire(host, be, position(be), nbt).forEach(guest::send);
+        return out;
     }
 
     /**

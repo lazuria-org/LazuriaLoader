@@ -71,6 +71,11 @@ final class SentEntities {
     List<Packet> entire(Host host, BlockEntity be, long place, byte[] nbt) {
         List<Packet> out = new ArrayList<>();
         Last last = sent.get(place);
+        if (nbt == null) {
+            // Another guest may get a full copy before or after this miss, even before its retry.
+            sent.put(place, DIFFERENT);
+            return out;
+        }
         Description now = Payloads.description(host, be, last == null ? null : last.description);
         out.add(SyncPacket.blockEntity(be.x, be.y, be.z, nbt));
         if (now != null) {

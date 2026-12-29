@@ -87,24 +87,46 @@ public final class HostTransitionTests {
             Class<?> history = loader.loadClass(GAME + "world.SentEntities");
             Class<?> host = loader.loadClass(GAME + "server.Host");
             Class<?> tile = loader.loadClass("net.minecraft.block.entity.BlockEntity");
-            Object block = bare(loader.loadClass("net.minecraft.block.entity.SignBlockEntity"));
-            java.lang.reflect.Constructor<?> constructor = history.getDeclaredConstructor();
-            constructor.setAccessible(true);
-            Object sent = constructor.newInstance();
+            Object block = bare(loader.loadClass("net.minecraft.block.entity.FurnaceBlockEntity"));
+            Object h = bare(host);
+            lazuria.multiplayer.modcode.ModFaults faults = new lazuria.multiplayer.modcode.ModFaults(line -> { });
+            field(host, "faults").set(h, faults);
+            Class<?> changes = loader.loadClass(GAME + "world.WorldChanges");
+            Object listener = changes.getConstructors()[0].newInstance(h, null, null);
+            Object sent = field(changes, "sent").get(listener);
             Method full = history.getDeclaredMethod("entire", host, tile, long.class, byte[].class);
             Method change = history.getDeclaredMethod("changed", host, tile, long.class, byte[].class);
             full.setAccessible(true);
             change.setAccessible(true);
             byte[] idle = {1};
+            // The first guest missed its save. The second gets a full chunk before the retry.
+            full.invoke(sent, null, block, 1L, null);
+            full.invoke(sent, null, block, 1L, idle);
+            if (((java.util.List<?>) change.invoke(sent, null, block, 1L, idle)).size() != 1) {
+                throw new AssertionError("one successful full send must not cancel another guest's retry");
+            }
             full.invoke(sent, null, block, 0L, idle);
             full.invoke(sent, null, block, 0L, idle.clone());
             if (!((java.util.List<?>) change.invoke(sent, null, block, 0L, idle)).isEmpty()) {
                 throw new AssertionError("an unchanged chunk needs no extra send");
             }
-            full.invoke(sent, null, block, 0L, new byte[] {2});
-            for (int expected : new int[] {1, 0}) {
-                if (((java.util.List<?>) change.invoke(sent, null, block, 0L, idle)).size() != expected) {
-                    throw new AssertionError("the second guest needs the idle state once");
+            for (byte[] save : new byte[][] {new byte[] {2}, null}) {
+                if (save != null) {
+                    full.invoke(sent, null, block, 0L, save);
+                } else {
+                    // The second guest gets the chunk on the same tick as a failed save.
+                    faults.call(block, "save", 0, () -> { throw new IllegalStateException(); });
+                    Method send = changes.getDeclaredMethod("sendBlockEntity", loader.loadClass(GAME + "guest.Guest"), tile);
+                    send.setAccessible(true);
+                    send.invoke(listener, bare(loader.loadClass(GAME + "guest.Guest")), block);
+                    if (!((java.util.Set<?>) field(changes, "again").get(listener)).contains(block)) {
+                        throw new AssertionError("a missed initial save needs another try");
+                    }
+                }
+                for (int expected : new int[] {1, 0}) {
+                    if (((java.util.List<?>) change.invoke(sent, null, block, 0L, idle)).size() != expected) {
+                        throw new AssertionError("the second guest needs the idle state once");
+                    }
                 }
             }
         }
