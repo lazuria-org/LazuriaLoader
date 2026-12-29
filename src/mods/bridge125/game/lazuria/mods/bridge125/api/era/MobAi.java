@@ -2,7 +2,6 @@ package lazuria.mods.bridge125.api.era;
 
 import java.lang.reflect.Method;
 import java.util.Map;
-import java.util.WeakHashMap;
 import lazuria.mods.bridge125.api.era.moves.MobMemory;
 import net.minecraft.entity.mob.MobEntity;
 
@@ -130,8 +129,6 @@ public final class MobAi {
 
     /** The Beta mob a mod mob is built on (runtime name) to the starter of its 1.2.5 AI tasks (adapter's VanillaAi). */
     private static final Map<String, Method> STARTERS = new java.util.HashMap<>();
-    /** The mod mobs built on a game mob whose 1.2.5 {@code isAIEnabled()} answers true. */
-    private static final Map<MobEntity, Boolean> STARTED = new WeakHashMap<>();
 
     /** {@code mod.init}: each starter by the Beta mob it starts. */
     public static synchronized void starters(Map<String, String> table) throws ReflectiveOperationException {
@@ -158,13 +155,9 @@ public final class MobAi {
             if (starter == null) {
                 return;
             }
-            STARTED.put(mob, Boolean.TRUE);
+            MobMemory.of(mob).started = true;
         }
         Overrides.call(starter, null, mob, mob.world);
-    }
-
-    private static synchronized boolean started(MobEntity mob) {
-        return STARTED.containsKey(mob);
     }
 
     /**
@@ -173,11 +166,11 @@ public final class MobAi {
      */
     public static boolean aiEnabled(MobEntity mob) {
         Method own = ENABLED.declared(mob);
-        return own != null ? (Boolean) Overrides.call(own, mob) : started(mob);
+        return own != null ? (Boolean) Overrides.call(own, mob) : MobMemory.started(mob);
     }
 
     public static boolean aiEnabledSuper(MobEntity mob) {
-        return started(mob);
+        return MobMemory.started(mob);
     }
 
     /** Beta's mob tick asks for the AI tick: 1.2.5's for a mob with the AI enabled, else Beta's {@code aiTick}. */

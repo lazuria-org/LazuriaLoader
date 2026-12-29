@@ -9,6 +9,7 @@ import net.minecraft.entity.mob.MobEntity;
  */
 public final class MobMemory {
     private static Field mind;
+    public boolean started;
     public Object goals;
     public Object targetGoals;
     public Object navigation;
@@ -28,13 +29,23 @@ public final class MobMemory {
     private MobMemory() {
     }
 
+    /** Beta asks every mob every tick. Only a mob that ran the starter needs memory for this answer. */
+    public static synchronized boolean started(MobEntity mob) {
+        MobMemory state = mind == null ? null : read(mob, false);
+        return state != null && state.started;
+    }
+
     public static synchronized MobMemory of(MobEntity mob) {
+        return read(mob, true);
+    }
+
+    private static MobMemory read(MobEntity mob, boolean create) {
         try {
             if (mind == null) {
                 mind = MobEntity.class.getField("lazuria$mind");
             }
             MobMemory state = (MobMemory) mind.get(mob);
-            if (state == null) {
+            if (state == null && create) {
                 state = new MobMemory();
                 mind.set(mob, state);
             }

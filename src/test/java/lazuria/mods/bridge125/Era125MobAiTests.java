@@ -66,6 +66,10 @@ public final class Era125MobAiTests {
                 "MobTargets.getAttackTarget", "MobTargets.setAttackTarget"))), "the mob AI members go to the bridge: " + calls);
     }
 
+    /** A starter without goals lets this test exercise the same bridge entry as a mod mob's constructor. */
+    public static void start(Object mob, Object world) {
+    }
+
     public static void testAControlAndItsMobCanLeaveTogether() throws Exception {
         MobSites sites = new MobSites(Bridge125Tests.mappings("clientOfficial"));
         String name = sites.targets().iterator().next();
@@ -85,6 +89,14 @@ public final class Era125MobAiTests {
         Object b = bare.invoke(unsafe.get(null), creature);
         Class<?> ai = game.loadClass("lazuria.mods.bridge125.api.era.MobAi");
         Class<?> targets = game.loadClass("lazuria.mods.bridge125.api.era.MobTargets");
+        ai.getMethod("starters", java.util.Map.class).invoke(null,
+                Collections.singletonMap(creature.getName(), Era125MobAiTests.class.getName()));
+        ai.getMethod("start", mob).invoke(null, a);
+        java.lang.reflect.Method enabled = ai.getMethod("aiEnabledSuper", mob);
+        check((Boolean) enabled.invoke(null, a) && !(Boolean) enabled.invoke(null, b),
+                "only the mob that ran the starter, even at equal network ids");
+        mob.getField("aD").setInt(a, 17);
+        check((Boolean) enabled.invoke(null, a), "the server's id did not turn off the mob's AI");
         Object control = new Object[] {a};
         ai.getMethod("movement", mob, Object.class).invoke(null, a, control);
         targets.getMethod("setAttackTarget", mob, mob).invoke(null, a, b);
