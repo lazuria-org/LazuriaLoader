@@ -185,6 +185,11 @@ game's one and StationAPI makes it the result's count, the same sum
 method loses its local variable names where the game's method has none: Mixin
 then names each local by its slot (`var3`), as in the game's method, where a
 mod's mixin looks for that name (Entity Render Distance; `ClassShape`).
+Later branches in the guest chunk, sound manager and sheet hooks take compressed stack map
+frames only on class version 50 or higher. A copy reshaped to Beta's version 49 may still
+have that version when the hook runs, and ASM refuses the frame before the class is written
+(`GuestWorldTests.testBranchesAfterTheGameShapeHasBeenRestored`).
+
 Forge's tessellator keeps its growing buffer's size in `rawBufferSize`, which
 takes the game's size field name so StationAPI grows the buffer Forge grows;
 a classic pack's copies (with the shaders mod's changes) also keep a static native

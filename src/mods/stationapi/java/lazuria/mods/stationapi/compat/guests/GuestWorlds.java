@@ -3,6 +3,7 @@ package lazuria.mods.stationapi.compat.guests;
 import java.lang.ref.WeakReference;
 import java.util.Map;
 import lazuria.api.EventBus;
+import lazuria.mods.stationapi.compat.shape.ClassShape;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -154,7 +155,7 @@ public final class GuestWorlds {
                 head.add(new JumpInsnNode(Opcodes.IFLT, own));
                 head.add(new InsnNode(Opcodes.IRETURN));
                 head.add(own);
-                head.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[] {Opcodes.INTEGER}));
+                ClassShape.frame(node, head, new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[] {Opcodes.INTEGER}));
                 head.add(new InsnNode(Opcodes.POP));
                 method.instructions.insert(head);
             }
@@ -181,7 +182,7 @@ public final class GuestWorlds {
                 head.add(new InsnNode(Opcodes.ICONST_0));
                 head.add(new InsnNode(Opcodes.IRETURN));
                 head.add(set);
-                head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                ClassShape.frame(node, head, new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
                 method.instructions.insert(head);
             }
         }

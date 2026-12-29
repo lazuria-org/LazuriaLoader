@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import lazuria.mods.stationapi.compat.shape.ClassShape;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -162,7 +163,7 @@ public final class SheetSites {
             }
             head.add(new InsnNode(back.getOpcode(Opcodes.IRETURN)));
             head.add(atlas);
-            head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+            ClassShape.frame(node, head, new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
             method.instructions.insert(head);
             changed = true;
         }

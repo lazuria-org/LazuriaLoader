@@ -6,6 +6,8 @@ import lazuria.mods.stationapi.compat.blocks.StationBlocks;
 import lazuria.mods.stationapi.compat.guests.GuestChunks;
 import lazuria.mods.stationapi.compat.guests.GuestWorlds;
 import lazuria.mods.stationapi.compat.guests.StationSync;
+import lazuria.mods.stationapi.compat.shape.ClassShape;
+import lazuria.mods.stationapi.compat.start.MissingSounds;
 import lazuria.mods.stationapi.compat.worlds.ClassicAnimals;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -116,6 +118,32 @@ public final class GuestWorldTests {
         MethodNode set = method("m_09335939", "(IIIII)Z", new InsnNode(Opcodes.ICONST_1), new InsnNode(Opcodes.IRETURN));
         check(calls(GuestWorlds.flattened(node(GuestWorlds.FLATTENED, set)), "m_09335939").equals(java.util.Arrays.asList("arriving")),
                 "StationAPI's chunk writes a low byte alone");
+    }
+
+    public static void testBranchesAfterTheGameShapeHasBeenRestored() {
+        for (int version : new int[] {Opcodes.V1_5, Opcodes.V1_8}) {
+            ClassNode game = new ClassNode();
+            game.version = version;
+            ClassNode copy = new ClassNode();
+            copy.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, GuestWorlds.CHUNK, null, "java/lang/Object", null);
+            copy.methods.add(method("m_75107034", "([BIIIIIII)I", new InsnNode(Opcodes.ICONST_0),
+                    new InsnNode(Opcodes.IRETURN)));
+            copy.methods.add(method("m_12345678", "(Ljava/lang/String;Ljava/io/File;)V", new InsnNode(Opcodes.RETURN)));
+            ClassShape.reshape(copy, game);
+            ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            copy.accept(writer);
+            ClassNode out = new ClassNode();
+            new ClassReader(MissingSounds.patch(GuestWorlds.chunk(writer.toByteArray()))).accept(out, 0);
+            for (MethodNode m : out.methods) {
+                int frames = 0;
+                int calls = 0;
+                for (AbstractInsnNode i : m.instructions) {
+                    frames += i.getType() == AbstractInsnNode.FRAME ? 1 : 0;
+                    calls += i instanceof MethodInsnNode ? 1 : 0;
+                }
+                check(calls == 1 && frames == (version == Opcodes.V1_5 ? 0 : 1), "frames for " + version);
+            }
+        }
     }
 
     private static MethodNode method(String name, String desc, AbstractInsnNode... code) {

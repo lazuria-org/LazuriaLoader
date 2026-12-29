@@ -1,6 +1,7 @@
 package lazuria.mods.stationapi.compat.start;
 
 import java.io.File;
+import lazuria.mods.stationapi.compat.shape.ClassShape;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -49,7 +50,7 @@ public final class MissingSounds {
             head.add(new JumpInsnNode(Opcodes.IFNE, there));
             head.add(new InsnNode(Opcodes.RETURN));
             head.add(there);
-            head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+            ClassShape.frame(node, head, new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
             method.instructions.insert(head);
             changed = true;
         }

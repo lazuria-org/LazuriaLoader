@@ -8,6 +8,8 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FrameNode;
+import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -27,6 +29,13 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  */
 public final class ClassShape {
     private ClassShape() {
+    }
+
+    /** Mixin may have raised the class version. A copy still in Beta's shape cannot take a compressed frame. */
+    public static void frame(ClassNode node, InsnList code, FrameNode frame) {
+        if ((node.version & 0xffff) >= Opcodes.V1_6) {
+            code.add(frame);
+        }
     }
 
     /** Whether the copy can take the game's shape: Java 6 or earlier, or code that runs as Java 6. */
