@@ -2,7 +2,6 @@ package lazuria.multiplayer.game.menus;
 
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestPlayer;
-import lazuria.multiplayer.game.guest.Use;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.rules.ClickRange;
@@ -148,8 +147,10 @@ public final class GuestMenus {
         }
         InventoryMenu held = screen instanceof InventoryMenuScreen ? ((InventoryMenuScreen) screen).menu
                 : heldMenu(screen);
+        // Adopting a new menu can close the screen whose button opened it.
+        MenuBlock origin = screen == null ? null : MenuBlock.of(p);
         if (held != null) {
-            p.adopt(held);
+            adopt(p, held, origin);
         } else if (screen == null && p.menu != p.playerMenu) {
             int id = p.menu.networkId;
             p.closeMenu();
@@ -158,7 +159,7 @@ public final class GuestMenus {
         if (screen == null) {
             HostScreens.closed(p.guest);
         } else {
-            HostScreens.opened(p, screen);
+            HostScreens.opened(p, screen, origin);
             if (held == null) {
                 HostScreens.tellAlone(p, screen);
             }
@@ -281,14 +282,14 @@ public final class GuestMenus {
     }
 
     /** A menu a mod opened for this guest: the guest's client opened its own copy; it learns the id. */
-    public static void adopt(GuestPlayer p, InventoryMenu opened) {
+    private static void adopt(GuestPlayer p, InventoryMenu opened, MenuBlock origin) {
         if (p.menu != p.playerMenu && p.menu != opened) {
             p.closeMenu();
         }
         opened.networkId = p.nextWindowId();
         p.menu = opened;
-        p.guest.menuBlock = p.guest.lastUse[0] == Use.BLOCK ? p.guest.lastUse : null;
-        p.guest.menuMachine = MenuBlock.of(p);
+        p.guest.menuBlock = origin == null ? null : origin.at;
+        p.guest.menuMachine = opened.getClass().getName().startsWith("net.minecraft.") ? null : origin;
         p.guest.send(SyncPacket.menu(opened.networkId, opened.getClass().getName(), p.guest.lastUse,
                 ForgeMenus.forgeMenuOf(p)));
         p.listen(opened);

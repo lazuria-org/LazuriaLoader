@@ -232,6 +232,7 @@ public final class Logins {
                 g.send(notValid);
             }
         }
+        g.forgetMenu();
         g.player = player;
         g.lastHealth = Integer.MIN_VALUE;
         g.send(new PlayerRespawnPacket((byte) host.world.dimension.id));

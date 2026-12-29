@@ -528,7 +528,7 @@ players.sleep-move	file	src/multiplayer/game/lazuria/multiplayer/game/guest/Gues
 players.sleep-move	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
 players.sleep-move	method	sleeping
 players.use-block	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
-players.use-block	pattern	if (!g.placement.pending() && dx * dx + dy * dy + dz * dz < 64.0 && !protectedSpawn(g, x, z)) {
+players.use-block	pattern	if (!g.placement.pending() && UseRange.usable(p.x, p.y, p.z, x, y, z) && !protectedSpawn(g, x, z)) {
 players.own-mod-files	file	src/multiplayer/java/lazuria/multiplayer/modcode/PlayerOwnFiles.java
 players.own-mod-files	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapter.java
 players.own-mod-files	pattern	PlayerOwnFiles.register(
@@ -617,6 +617,7 @@ menus.close-invalid	pattern	new net.minecraft.network.packet.CloseInventoryMenuP
 menus.used-near	file	src/multiplayer/java/lazuria/multiplayer/rules/UseRange.java
 menus.used-near	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuBlock.java
 menus.used-near	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
+menus.used-near	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
 menus.used-near	method	usable
 menus.input-share	file	src/multiplayer/java/lazuria/multiplayer/rules/TickShare.java
 menus.input-share	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java

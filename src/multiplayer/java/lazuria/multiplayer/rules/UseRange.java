@@ -12,11 +12,11 @@ public final class UseRange {
     private UseRange() {
     }
 
-    /** Whether a player whose feet are there uses the block at {@code block} x, y, z. */
-    public static boolean usable(double x, double feet, double z, int... block) {
-        double dx = x - (block[0] + 0.5);
-        double dy = feet - (block[1] + 0.5);
-        double dz = z - (block[2] + 0.5);
+    /** Whether a player whose feet are there uses the block at the given coordinates. */
+    public static boolean usable(double x, double feet, double z, int bx, int by, int bz) {
+        double dx = x - (bx + 0.5);
+        double dy = feet - (by + 0.5);
+        double dz = z - (bz + 0.5);
         return dx * dx + dy * dy + dz * dz < REACH;
     }
 

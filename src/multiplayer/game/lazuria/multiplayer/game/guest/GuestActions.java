@@ -9,6 +9,7 @@ import lazuria.multiplayer.game.world.ChangedBlocks;
 import lazuria.multiplayer.game.world.Signs;
 import lazuria.multiplayer.rules.SpawnProtection;
 import lazuria.multiplayer.rules.PlainText;
+import lazuria.multiplayer.rules.UseRange;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -190,8 +191,7 @@ public final class GuestActions {
         } else {
             // as the official server: no use while a place it sent waits for its echo, and within 8 blocks of the
             // player's feet (rule players.use-block)
-            double dx = p.x - (x + 0.5), dy = p.y - (y + 0.5), dz = p.z - (z + 0.5);
-            if (!g.placement.pending() && dx * dx + dy * dy + dz * dz < 64.0 && !protectedSpawn(g, x, z)) {
+            if (!g.placement.pending() && UseRange.usable(p.x, p.y, p.z, x, y, z) && !protectedSpawn(g, x, z)) {
                 host.as(p, () -> manager.useBlock(p, world, held, x, y, z, face));
             }
             int[] side = side(x, y, z, face);

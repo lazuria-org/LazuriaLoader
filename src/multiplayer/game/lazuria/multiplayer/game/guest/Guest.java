@@ -80,8 +80,7 @@ public final class Guest {
     /** The 1.2.5 mod's screen the guest looks at, as the host built it (rule menus.host-screen). */
     public net.minecraft.client.gui.screen.Screen screen;
     /** The block whose use opened it, and its world; null when no block did (rule menus.used-near). */
-    public int[] screenAt;
-    public net.minecraft.world.World screenIn;
+    public lazuria.multiplayer.game.menus.MenuBlock screenBlock;
     /** The shift, control and alt keys it holds ({@link lazuria.multiplayer.rules.HeldKeys}). */
     public int heldKeys;
     /** How many of its inputs that screen is drawn for in a tick. */
@@ -124,6 +123,12 @@ public final class Guest {
         if (next != null) {
             host.log(next);
         }
+    }
+
+    /** A new body can replace the old one before a closing packet arrives. */
+    public void forgetMenu() {
+        menuBlock = null;
+        menuMachine = null;
     }
 
     public boolean playing() {

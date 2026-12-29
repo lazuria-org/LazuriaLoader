@@ -66,15 +66,11 @@ public final class HostScreens {
     }
 
     /** Host: a screen the guest's action opened; the one before it closes. */
-    static void opened(GuestPlayer p, Screen screen) {
-        boolean within = p.guest.screen != null && p.guest.lastUse[0] == Use.NONE_KIND; // a button opened it from the one before
+    static void opened(GuestPlayer p, Screen screen, MenuBlock origin) {
         closed(p.guest);
         if (ofMod(screen)) {
             p.guest.screen = screen;
-            if (!within) {
-                p.guest.screenAt = p.guest.lastUse[0] == Use.BLOCK ? p.guest.lastUse : null;
-                p.guest.screenIn = p.world;
-            }
+            p.guest.screenBlock = origin;
             run(p.guest, screen, () -> screen.init(p.guest.host.mc, 427, 240)); // the guest's own size comes with its input
         }
     }
@@ -97,6 +93,7 @@ public final class HostScreens {
     public static void closed(Guest g) {
         Screen screen = g.screen;
         g.screen = null;
+        g.screenBlock = null;
         if (screen != null && g.player != null) {
             g.player.droppedOnce.closing(g.host.ticks); // a bench's screen closes its menu too
         }
@@ -128,8 +125,7 @@ public final class HostScreens {
                 closed(g);
             }
             g.screenActs.closing(input.number, input.screenClass);
-        } else if (open && !MenuBlock.machineGone(g.player)
-                && (g.screenAt == null || !MenuBlock.left(g.player, g.screenIn, g.screenAt))) {
+        } else if (open && !MenuBlock.screenGone(g.player)) {
             boolean mouse = input.kind == PRESSED || input.kind == RELEASED;
             boolean drawn = g.inputs.one(g.host.ticks);
             boolean sized = !drawn || !UseRange.screen(input.width, input.height) || screen.width == input.width && screen.height == input.height

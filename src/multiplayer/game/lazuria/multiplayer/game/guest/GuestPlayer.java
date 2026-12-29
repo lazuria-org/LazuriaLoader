@@ -301,8 +301,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
         droppedOnce.closing(guest.host.ticks);
         lazuria.multiplayer.game.menus.HostScreens.closed(guest); // its screen's closing code first, as single player's
         MenuUpdates.close(this);
-        guest.menuBlock = null;
-        guest.menuMachine = null;
+        guest.forgetMenu();
     }
 
     @Override
@@ -346,11 +345,6 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** A vanilla menu type the guest's client builds itself from {@code type}. */
     private void open(InventoryMenu opened, int type, String title, int size) {
         GuestMenus.open(this, opened, type, title, size);
-    }
-
-    /** A menu a mod opened for this guest: the guest's client opened its own copy; it learns the id. */
-    public void adopt(InventoryMenu opened) {
-        GuestMenus.adopt(this, opened);
     }
 
     public int nextWindowId() {

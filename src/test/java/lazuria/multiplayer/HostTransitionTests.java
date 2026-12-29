@@ -45,6 +45,43 @@ public final class HostTransitionTests {
         }
     }
 
+    public static void testScreenKeepsItsBlockOnlyWhileOpen() throws Exception {
+        try (URLClassLoader loader = game()) {
+            Class<?> guest = loader.loadClass(GAME + "guest.Guest");
+            Class<?> player = loader.loadClass(GAME + "guest.GuestPlayer");
+            Class<?> block = loader.loadClass(GAME + "menus.MenuBlock");
+            Class<?> use = loader.loadClass(GAME + "guest.Use");
+            Object g = bare(guest);
+            Object p = bare(player);
+            Object origin = bare(block);
+            field(block, "at").set(origin, new int[] {1, 0, 0, 0});
+            field(player, "guest").set(p, g);
+            field(guest, "screenBlock").set(g, origin);
+            field(guest, "lastUse").set(g, field(use, "NONE").get(null));
+            Method of = block.getDeclaredMethod("of", player);
+            Method gone = block.getDeclaredMethod("screenGone", player);
+            of.setAccessible(true);
+            gone.setAccessible(true);
+            if (of.invoke(null, p) != origin || (Boolean) gone.invoke(null, p)) {
+                throw new AssertionError("a second screen lost its block");
+            }
+            player.getField("x").setDouble(p, 9);
+            if (!(Boolean) gone.invoke(null, p)) {
+                throw new AssertionError("a block without a machine still has a range");
+            }
+            for (String kind : new String[] {"ITEM", "ENTITY"}) {
+                field(guest, "lastUse").set(g, new int[] {use.getField(kind).getInt(null), 3, 0, 0});
+                if (of.invoke(null, p) != null) {
+                    throw new AssertionError("an item or a moving cart inherited the last block");
+                }
+            }
+            loader.loadClass(GAME + "menus.HostScreens").getMethod("closed", guest).invoke(null, g);
+            if (field(guest, "screenBlock").get(g) != null) {
+                throw new AssertionError("the closed screen kept its world");
+            }
+        }
+    }
+
     public static void testLeavingEndsTheDig() throws Exception {
         try (URLClassLoader loader = game()) {
             Class<?> guest = loader.loadClass(GAME + "guest.Guest");
