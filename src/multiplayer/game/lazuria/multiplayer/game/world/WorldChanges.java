@@ -282,7 +282,7 @@ public final class WorldChanges implements WorldEventListener {
             return;
         }
         byte[] nbt = nbt(be);
-        if (nbt == null && host.faults.retriesNext(faultKey(be), host.ticks)) {
+        if (nbt == null && host.faults.retriesNext(be, host.ticks)) {
             again.add(be); // saved before its first tick: tried at the next flush (ModFaults)
         }
         if (nbt == null) {
@@ -317,8 +317,7 @@ public final class WorldChanges implements WorldEventListener {
      * before its first tick): that block entity alone is left out of the sync, logged once.
      */
     private byte[] nbt(BlockEntity be) {
-        String key = faultKey(be);
-        return host.faults.call(key, "the save code of " + key, host.ticks, () -> {
+        return host.faults.call(be, () -> "the save code of " + faultKey(be), host.ticks, () -> {
             NbtCompound tag = new NbtCompound();
             be.writeNbt(tag);
             return SyncPacket.nbt(tag);

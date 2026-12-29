@@ -191,7 +191,7 @@ public final class EntityViews {
     }
 
     private void spawn(TrackedEntity t, Guest g) {
-        Packet spawn = host.faults.call(t.entity, "the spawn data of " + t.entity.getClass().getName() + " #"
+        Packet spawn = host.faults.call(t.entity, () -> "the spawn data of " + t.entity.getClass().getName() + " #"
                 + t.entity.networkId, host.ticks, () -> SpawnPackets.of(t.entity));
         if (spawn == null) {
             return;
@@ -226,7 +226,7 @@ public final class EntityViews {
         if (fields != null) {
             send(t, fields, false);
         }
-        Packet state = host.faults.call(e, "what " + e.getClass().getName() + " #" + e.networkId + " saves", host.ticks, t.state::update);
+        Packet state = host.faults.call(e, () -> "what " + e.getClass().getName() + " #" + e.networkId + " saves", host.ticks, t.state::update);
         if (state != null) {
             send(t, state, false);
         }

@@ -60,6 +60,7 @@ public final class Host {
     public final lazuria.multiplayer.modcode.ModFaults faults = new lazuria.multiplayer.modcode.ModFaults(this::log);
     /** StationAPI's and Glass Networking's messages to and from guests (rule net.mod-messages). */
     final MessageRoute messages = new MessageRoute(this);
+    public final lazuria.multiplayer.modcode.ModFaults descriptions = new lazuria.multiplayer.modcode.ModFaults(this::log);
     private long stopAt = Long.MAX_VALUE;
 
     private Host(Minecraft mc, World world, HostSettings settings) throws java.io.IOException {

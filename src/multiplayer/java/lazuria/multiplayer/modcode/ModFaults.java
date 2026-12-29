@@ -1,11 +1,10 @@
 package lazuria.multiplayer.modcode;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import lazuria.multiplayer.rules.WeakIdentities;
 
 /**
  * Mod code the host calls on its own, for its sync, where single player would not call it then (a block
@@ -22,52 +21,77 @@ public final class ModFaults {
      * sync's next try.
      */
     public static final long BACKOFF = 100;
-    private final Map<Object, Long> retryAt = new HashMap<>();
-    private final Set<Object> logged = new HashSet<>();
-    private final Set<Object> failedOnce = new HashSet<>();
+    private static final class Failure {
+        long retry;
+        boolean logged;
+    }
+
+    private final Map<String, Failure> names = new HashMap<>();
+    private final WeakIdentities<Object, Failure> objects = new WeakIdentities<>();
     private final Consumer<String> log;
 
     public ModFaults(Consumer<String> log) {
         this.log = log;
     }
 
-    /**
-     * The call's result, or {@code null} when it threw (now, or within its back-off): {@code what} names it
-     * in the one log line a {@code key} gets.
-     */
+    /** Channels are named. A machine can be replaced at the same place, or have a twin in another dimension. */
+    private Failure failure(Object key) {
+        return key instanceof String ? names.get(key) : objects.get(key);
+    }
+
     public <T> T call(Object key, String what, long now, Supplier<T> call) {
-        Long at = retryAt.get(key);
-        if (at != null && now < at) {
+        return call(key, () -> what, now, call);
+    }
+
+    /** A successful save need not build a log line, or leave any record of its subject. */
+    public <T> T call(Object key, Supplier<String> what, long now, Supplier<T> call) {
+        Failure fault = failure(key);
+        if (fault != null && now < fault.retry) {
             return null;
         }
         try {
             T out = call.get();
-            retryAt.remove(key);
-            failedOnce.remove(key);
+            if (fault != null) {
+                forget(key);
+            }
             return out;
         } catch (RuntimeException | LinkageError | StackOverflowError error) {
-            if (failedOnce.add(key)) {
-                retryAt.put(key, now + 1);
+            if (fault == null) {
+                fault = new Failure();
+                if (key instanceof String) {
+                    names.put((String) key, fault);
+                } else {
+                    objects.put(key, fault);
+                }
+            }
+            if (fault.retry == 0) {
+                fault.retry = now + 1;
                 return null;
             }
-            retryAt.put(key, now + BACKOFF);
-            if (logged.add(key)) {
-                log.accept(what + " failed, left out of the sync (logged once, tried again every " + BACKOFF / 20
+            fault.retry = now + BACKOFF;
+            if (!fault.logged) {
+                fault.logged = true;
+                log.accept(what.get() + " failed, left out of the sync (logged once, tried again every " + BACKOFF / 20
                         + " s): " + error);
             }
             return null;
         }
     }
 
-    /** Whether the call of {@code key} failed once at tick {@code now} and is tried again at the next tick. */
     public boolean retriesNext(Object key, long now) {
-        Long at = retryAt.get(key);
-        return at != null && at == now + 1;
+        Failure fault = failure(key);
+        return fault != null && fault.retry == now + 1;
     }
 
-    /** Forgets a key whose subject is gone (a block entity removed). */
+    /** A recovered subject still gets only one log line in its lifetime. */
     public void forget(Object key) {
-        retryAt.remove(key);
-        failedOnce.remove(key);
+        Failure fault = failure(key);
+        if (fault != null && fault.logged) {
+            fault.retry = 0;
+        } else if (key instanceof String) {
+            names.remove(key);
+        } else {
+            objects.remove(key);
+        }
     }
 }

@@ -174,6 +174,20 @@ public final class HostLifetimeTests {
         check(states.isEmpty(), "an explicit removal still works");
     }
 
+    public static void testAReplacementDoesNotInheritAFailedSave() {
+        java.util.List<String> log = new java.util.ArrayList<>();
+        lazuria.multiplayer.modcode.ModFaults faults = new lazuria.multiplayer.modcode.ModFaults(log::add);
+        Object old = new java.util.ArrayList<>();
+        Object replacement = new java.util.ArrayList<>();
+        java.util.function.Supplier<Integer> fails = () -> { throw new IllegalStateException(); };
+        faults.call(old, "save", 0, fails);
+        faults.call(old, "save", 1, fails);
+        check(faults.call(old, "save", 2, () -> 1) == null, "still waiting");
+        check(faults.call(replacement, () -> { throw new AssertionError("built a log line"); }, 2, () -> 2) == 2,
+                "another machine at the same coordinates works");
+        check(log.size() == 1, "only the broken one was logged");
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);
