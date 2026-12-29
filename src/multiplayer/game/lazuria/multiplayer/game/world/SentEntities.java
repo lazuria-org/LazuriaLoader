@@ -7,6 +7,7 @@ import java.util.Set;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.wire.Payloads;
+import lazuria.multiplayer.game.wire.Payloads.Description;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.rules.SentPlaces;
 import net.minecraft.block.entity.BlockEntity;
@@ -19,9 +20,9 @@ import net.minecraft.network.packet.Packet;
 final class SentEntities {
     private static final class Last {
         final byte[] nbt;
-        final byte[] description;
+        final Description description;
 
-        Last(byte[] nbt, byte[] description) {
+        Last(byte[] nbt, Description description) {
             this.nbt = nbt;
             this.description = description;
         }
@@ -46,39 +47,36 @@ final class SentEntities {
      * which block is the middle one of a machine is in no save data.
      */
     List<Packet> changed(Host host, BlockEntity be, long place, byte[] nbt) {
-        List<Packet> out = new ArrayList<>();
-        Packet described = Payloads.description(host, be);
-        byte[] now = data(described);
         Last last = sent.get(place);
+        Description before = last == null ? null : last.description;
+        Description now = Payloads.description(host, be, before);
         boolean saves = last == null || !Arrays.equals(nbt, last.nbt);
-        boolean says = !Arrays.equals(now, last == null ? null : last.description);
-        if (saves || says) {
-            sent.put(place, new Last(nbt, now));
+        if (!saves && now == before) {
+            return java.util.Collections.emptyList();
         }
+        List<Packet> out = new ArrayList<>(2);
         if (saves) {
             out.add(SyncPacket.blockEntity(be.x, be.y, be.z, nbt));
         }
-        if (described != null && (saves || says)) {
-            out.add(described);
+        if (now != null) {
+            out.add(now.packet());
         }
+        sent.put(place, new Last(nbt, now));
         return out;
     }
 
     /** All of it, for a guest that just received its chunk; the others are told of what changed since they were. */
     List<Packet> entire(Host host, BlockEntity be, long place, byte[] nbt) {
         List<Packet> out = new ArrayList<>();
-        Packet described = Payloads.description(host, be);
-        if (sent.get(place) == null) {
-            sent.put(place, new Last(nbt, data(described)));
-        }
+        Last last = sent.get(place);
+        Description now = Payloads.description(host, be, last == null ? null : last.description);
         out.add(SyncPacket.blockEntity(be.x, be.y, be.z, nbt));
-        if (described != null) {
-            out.add(described);
+        if (now != null) {
+            out.add(now.packet());
+        }
+        if (last == null) {
+            sent.put(place, new Last(nbt, now));
         }
         return out;
-    }
-
-    private static byte[] data(Packet described) {
-        return described instanceof SyncPacket ? ((SyncPacket) described).payload : null;
     }
 }

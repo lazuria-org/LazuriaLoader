@@ -53,6 +53,23 @@ public final class HostLifetimeTests {
         }
     }
 
+    public static void testCompareTheChannelAndBytesBeforePacking() throws Exception {
+        try (URLClassLoader game = game()) {
+            Class<?> type = game.loadClass(GAME + "wire.Payloads$Description");
+            Method of = type.getMethod("of", type, String.class, byte[].class);
+            byte[] buffer = {1, 2};
+            Object first = of.invoke(null, null, "valve", buffer);
+            check(first == of.invoke(null, first, "valve", buffer.clone()), "same contents, new buffer");
+            check(first != of.invoke(null, first, "tank", buffer), "only the channel changed");
+            buffer[1] = 3;
+            check(first != of.invoke(null, first, "valve", buffer), "a reused buffer changed");
+            Object packet = type.getMethod("packet").invoke(first);
+            byte[] bytes = (byte[]) packet.getClass().getField("payload").get(packet);
+            check(java.util.Arrays.equals(bytes, HostWire.payload("valve", new byte[] {1, 2})), "original wire bytes");
+            check(packet.getClass().getField("shouldDelay").getBoolean(packet), "behind save data");
+        }
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);

@@ -92,7 +92,7 @@ public final class Payloads {
      * the host calls where single player would not, so it runs through the host's {@link
      * lazuria.multiplayer.modcode.ModFaults}: one that throws leaves that description out.
      */
-    public static Packet description(Host host, BlockEntity be) {
+    public static Description description(Host host, BlockEntity be, Description last) {
         if (!ON) {
             return null;
         }
@@ -103,7 +103,7 @@ public final class Payloads {
         }
         Object[] described = (Object[]) found;
         first("to guests", (String) described[0], host::log);
-        return packet((String) described[0], (byte[]) described[1], true);
+        return Description.of(last, (String) described[0], (byte[]) described[1]);
     }
 
     /**
@@ -127,6 +127,28 @@ public final class Payloads {
             }
         }
         return true;
+    }
+
+    /** Keep the bytes before compression. A mod may reuse the buffer for its next update. */
+    public static final class Description {
+        private final String channel;
+        private final byte[] data;
+
+        private Description(String channel, byte[] data) {
+            this.channel = channel;
+            this.data = data.clone();
+        }
+
+        public static Description of(Description last, String channel, byte[] data) {
+            if (last != null && last.channel.equals(channel) && java.util.Arrays.equals(last.data, data)) {
+                return last;
+            }
+            return new Description(channel, data);
+        }
+
+        public Packet packet() {
+            return Payloads.packet(channel, data, true);
+        }
     }
 
     private static Packet packet(String channel, byte[] data, boolean delayed) {

@@ -289,7 +289,10 @@ public final class WorldChanges implements WorldEventListener {
             return; // a save that throws: guests keep what they had, as without this sync
         }
         List<Packet> packets = sent.changed(host, be, key, nbt);
-        for (Guest g : packets.isEmpty() ? new ArrayList<Guest>() : host.playingIn(world)) {
+        if (packets.isEmpty()) {
+            return;
+        }
+        for (Guest g : host.playingIn(world)) {
             if (g.view.hasBlock(be.x, be.z)) {
                 packets.forEach(g::send);
             }
