@@ -13,6 +13,7 @@ import lazuria.multiplayer.game.modcode.ReplayMask;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.rules.HeldKeys;
 import lazuria.multiplayer.rules.ScreenActs;
+import lazuria.multiplayer.rules.UseRange;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
@@ -66,9 +67,14 @@ public final class HostScreens {
 
     /** Host: a screen the guest's action opened; the one before it closes. */
     static void opened(GuestPlayer p, Screen screen) {
+        boolean within = p.guest.screen != null && p.guest.lastUse[0] == Use.NONE_KIND; // a button opened it from the one before
         closed(p.guest);
         if (ofMod(screen)) {
             p.guest.screen = screen;
+            if (!within) {
+                p.guest.screenAt = p.guest.lastUse[0] == Use.BLOCK ? p.guest.lastUse : null;
+                p.guest.screenIn = p.world;
+            }
             run(p.guest, screen, () -> screen.init(p.guest.host.mc, 427, 240)); // the guest's own size comes with its input
         }
     }
@@ -122,9 +128,10 @@ public final class HostScreens {
                 closed(g);
             }
             g.screenActs.closing(input.number, input.screenClass);
-        } else if (open && !MenuBlock.machineGone(g.player)) {
+        } else if (open && !MenuBlock.machineGone(g.player)
+                && (g.screenAt == null || !MenuBlock.left(g.player, g.screenIn, g.screenAt))) {
             boolean mouse = input.kind == PRESSED || input.kind == RELEASED;
-            boolean sized = screen.width == input.width && screen.height == input.height
+            boolean sized = !UseRange.screen(input.width, input.height) || screen.width == input.width && screen.height == input.height
                     || run(g, screen, () -> screen.init(g.host.mc, input.width, input.height));
             if (sized && drawnThen(g, screen, mouse ? input.a : NOWHERE, mouse ? input.b : NOWHERE,
                     () -> give(screen, input.kind, input.a, input.b, input.c))) {

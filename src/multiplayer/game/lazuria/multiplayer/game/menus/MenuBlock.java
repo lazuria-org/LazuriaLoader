@@ -1,6 +1,7 @@
 package lazuria.multiplayer.game.menus;
 
 import lazuria.multiplayer.game.guest.GuestPlayer;
+import lazuria.multiplayer.rules.UseRange;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.world.World;
 
@@ -8,7 +9,9 @@ import net.minecraft.world.World;
  * The machine a guest's open menu belongs to, looked at by the host itself (rule {@code menus.block-gone}). In single
  * player nobody digs a machine out under its own screen, so many 1.2.5 menus always answer that they may stay
  * (Railcraft's rolling machine, nine of ThaumCraft's machines): on a host another guest digs it out, its items drop,
- * and the menu went on giving what was in it. A mod's menu closes once its block's block entity is another or none.
+ * and the menu went on giving what was in it. A mod's menu closes once its block's block entity is another or none, and once
+ * the guest is no longer near enough to use the block (rule {@code menus.used-near}): in single player nobody walks off
+ * with a screen open, so those same menus never ask, and a guest's client may walk with one.
  */
 public final class MenuBlock {
     private final World world;
@@ -32,6 +35,11 @@ public final class MenuBlock {
     /** Whether the guest's open menu is a mod's whose machine is gone. */
     public static boolean machineGone(GuestPlayer p) {
         MenuBlock block = p.menu == p.playerMenu ? null : p.guest.menuMachine;
-        return block != null && block.world.getBlockEntity(block.at[1], block.at[2], block.at[3]) != block.entity;
+        return block != null && (left(p, block.world, block.at) || block.world.getBlockEntity(block.at[1], block.at[2], block.at[3]) != block.entity);
+    }
+
+    /** Whether the guest is in another world than the block its use named, or too far from it to use it. */
+    static boolean left(GuestPlayer p, World world, int[] use) {
+        return p.world != world || !UseRange.usable(p.x, p.y, p.z, use[1], use[2], use[3]);
     }
 }

@@ -79,6 +79,9 @@ public final class Guest {
     public int[] lastUse = Use.NONE;
     /** The 1.2.5 mod's screen the guest looks at, as the host built it (rule menus.host-screen). */
     public net.minecraft.client.gui.screen.Screen screen;
+    /** The block whose use opened it, and its world; null when no block did (rule menus.used-near). */
+    public int[] screenAt;
+    public net.minecraft.world.World screenIn;
     /** The shift, control and alt keys it holds ({@link lazuria.multiplayer.rules.HeldKeys}). */
     public int heldKeys;
     /** Which of its messages repeat what that screen did. */

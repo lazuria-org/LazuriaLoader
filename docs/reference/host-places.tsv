@@ -602,6 +602,10 @@ menus.open-order	file	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestM
 menus.open-order	pattern	p.sent.forget(opened)
 menus.close-invalid	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java
 menus.close-invalid	pattern	new net.minecraft.network.packet.CloseInventoryMenuPacket(window)
+menus.used-near	file	src/multiplayer/java/lazuria/multiplayer/rules/UseRange.java
+menus.used-near	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuBlock.java
+menus.used-near	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
+menus.used-near	method	usable
 menus.wide-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuData.java
 menus.wide-data	pattern	value != (short) value
 menus.host-screen	file	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java

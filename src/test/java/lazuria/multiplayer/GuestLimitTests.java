@@ -4,6 +4,7 @@ import lazuria.multiplayer.rules.GuestLines;
 import lazuria.multiplayer.rules.LoginWait;
 import lazuria.multiplayer.rules.MoveChecks;
 import lazuria.multiplayer.rules.PlainText;
+import lazuria.multiplayer.rules.UseRange;
 
 /** What a host takes from a guest whose client does not tell the truth, without a game. */
 public final class GuestLimitTests {
@@ -179,5 +180,13 @@ public final class GuestLimitTests {
         waiting.add(32);
         waiting.add(33);
         check(LoginWait.tooMany(waiting).equals(java.util.Arrays.asList(0, 1)), "past it the oldest go, not the newest");
+    }
+
+    public static void testAMenuIsUsedFromNearItsBlock() {
+        check(UseRange.usable(0.5, 64.0, 0.5, 0, 65, 7) && UseRange.usable(8.4, 64.5, 0.5, 0, 64, 0), "a use within 8 blocks");
+        check(!UseRange.usable(8.5, 64.5, 0.5, 0, 64, 0) && !UseRange.usable(1000.0, 64.0, 0.5, 0, 64, 0), "one past them");
+        check(!UseRange.usable(Double.NaN, 64.0, 0.5, 0, 64, 0), "a place that is no number is near nothing");
+        check(UseRange.screen(427, 240) && UseRange.screen(3840, 2160), "a client's window");
+        check(!UseRange.screen(0, 240) && !UseRange.screen(427, -1) && !UseRange.screen(427, Integer.MAX_VALUE), "none");
     }
 }
