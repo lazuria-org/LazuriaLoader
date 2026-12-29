@@ -1,0 +1,24 @@
+[round]
+id = "2026-12-29-hosts-bear-liars"
+date = "2026-12-29"
+commit = "ff9a3f991effd5c519098c16ed27ebcab117bad6"
+tree = "dirty"
+pack = "StationAPI with Stone Walls; the plays marked so ran on a Beta and a 1.2.5 pack, built from 584e004b"
+plan = "4aa5ad3f9da387b160feb264fa2ba4eaa54816decc8881d5b6381d035564e550"
+logs = "local/rounds/2026-12-29-hosts-bear-liars"
+
+[verdicts]
+station-host = "PASS: joins, a rejoin, a menu, block 256 placed, dug, set again and seen in arriving chunks, nothing left"
+guests125-timers = "Beta pack: HOLDS, 61 ok, 0 failures; Packet211TileDesc of a closing screen left"
+guests125-free = "Beta pack, 12100 82 2: HOLDS, 0 findings"
+guests125-screens = "1.2.5 pack: HOLDS, 5 ok, of one machine's screen alone"
+
+[[defect]]
+rule = "packets.guest-asks"
+state = "closed"
+note = "the site in the game's connection met StationAPI's change of it: no guest came in; closed by 584e004b"
+
+[[defect]]
+rule = "wide-ids.pending"
+state = "closed"
+note = "StationAPI's chunk has no array of low bytes: the first wide block ended a guest's game; closed by ff9a3f99"
