@@ -71,8 +71,9 @@ public final class HostAdapter implements Adapter {
         boolean proof = !env.property("host.trace", "").isEmpty() || !env.property("host.script", "").isEmpty();
         boolean commands = !mode.equals("off") || env.property("commands.singleplayer", "off").equals("on");
         boolean local = !commands && !join && !proof;
-        if (env.side() != Side.CLIENT || local && !env.gameVersion().equals("b1.7.3")) {
-            return;
+        if (env.side() != Side.CLIENT || local && (!env.gameVersion().equals("b1.7.3")
+                || !lazuria.multiplayer.rules.ClickEffects.withMods(context.archives()))) {
+            return; // alone and without mods the game runs as it is
         }
         if (!mode.equals("off") && !mode.equals("lan") && !mode.equals("dedicated")) {
             throw context.diagnostics().fatal("host.mode", mode, "host.mode is off, lan or dedicated");
