@@ -191,6 +191,7 @@ The wire formats, the rules each part follows and the guard that proves each are
   Forestry 1.4.8.6 checks backpacks in resupply mode on each guest's tick. Its normal in-game hook checks only the local inventory (`testResupplyGetsOneTurnWithEachGuestsView`).
   Classic Equivalent Exchange projectiles and the later water essence exclude the firing player from their collision or fire burst, even when a bystander is closer (`testEssenceSpareDoesNotFollowTheNearestPlayer`).
   Nether Storage may skip repeated chunk saves in one tick. A dirty inventory or changed stack count must save again, as another guest may have changed a second label since the first save (`testTwoInventoryEditsInOneTickOutliveTheNextChunkSave`).
+  A faith plate remembers the launched player. Once a guest has ticked, neither launch nor landing may rewrite the host's movement keys on that guest's behalf (`testGuestPlateCannotLockOrRestoreTheHostsKeys`).
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other
