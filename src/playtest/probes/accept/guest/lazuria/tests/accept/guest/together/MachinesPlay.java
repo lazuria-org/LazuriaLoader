@@ -17,6 +17,21 @@ import net.minecraft.item.ItemStack;
 final class MachinesPlay extends Script {
     private static final int FILLER = 287;
     private static final int PICKAXE = 278;
+    /** Machines whose mod drops nothing of what they hold as they are dug out, in single player too. */
+    private static final List<String> SWALLOW = java.util.Arrays.asList("TileEntityCombPresserBee", "TileEntityIncubatorBee",
+            "JBTileEntityDynamo");
+    /** Machines two players do not share as they do a chest, as their mod means it, and why. */
+    private static final Map<String, String> APART = new java.util.HashMap<>();
+
+    static {
+        APART.put("TileEntityPersonalChest", "opens for its owner alone");
+        APART.put("TileEntityTradeOMat", "shows its owner another screen");
+        APART.put("MLTileEntityBuilding", "cannot be dug out");
+        APART.put("R2TileEntityNetherStorage", "keeps its content where every other has it");
+        APART.put("TileEntityChanger", "gives for what is laid in (--play=bank)");
+        APART.put("TileEntityTownHall", "has a screen without a place for items");
+    }
+
     private final Mate a;
     private final Mate b;
     private String at;
@@ -101,6 +116,11 @@ final class MachinesPlay extends Script {
                 return;
             }
             at = id + ":" + meta + " " + entity().getClass().getSimpleName();
+            String apart = APART.get(entity().getClass().getSimpleName());
+            if (apart != null) {
+                System.out.println("PLAY skip " + at + " " + apart);
+                return;
+            }
             use(a);
             use(b);
             rest(4);
@@ -213,7 +233,9 @@ final class MachinesPlay extends Script {
             }
             Map<String, Long> changed = changed(before, count());
             changed.keySet().removeIf(item -> !item.startsWith(FILLER + ":"));
-            if (!changed.isEmpty()) {
+            if (!changed.isEmpty() && SWALLOW.stream().anyMatch(at::contains)) {
+                System.out.println("PLAY note " + at + " drops nothing as it is dug out, as its mod has it: " + changed);
+            } else if (!changed.isEmpty()) {
                 fail(at + ": dug out: its content changed by " + changed);
             }
             same("dug out");

@@ -50,7 +50,7 @@ final class PlacedPlay extends Script {
 
     private void place(int[] stack) {
         a.act("close");
-        world.setBlock(0, Y, 0, 0, 0);
+        air(0, Y, 0);
         stand(a, 0.5, -1.5);
         a.act("select 0");
         a.act("hold " + HostedGame.text(stack));

@@ -69,7 +69,7 @@ final class ThaumPlay extends Script {
         then(() -> a.act("use 0 " + (Y - 1) + " 0 1"));
         rest(40);
         then(() -> lit(14, "a nitor set by a guest"));
-        then(() -> world.setBlock(0, Y, 0, 0, 0));
+        then(() -> air(0, Y, 0));
         rest(40);
         then(() -> lit(0, "the nitor taken away"));
     }

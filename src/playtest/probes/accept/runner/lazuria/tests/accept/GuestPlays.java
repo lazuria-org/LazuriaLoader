@@ -30,7 +30,7 @@ final class GuestPlays {
     static void play(Guests125 runner, String kind, List<Path> cases, Path dir) throws Exception {
         Path original = runner.original(cases.get(0));
         List<String> properties = new ArrayList<>(List.of("-Daccept.play=" + kind, "-Daccept.scenario=", "-Daccept.trace=",
-                "-Daccept.guests=2", "-Daccept.machines=" + String.join(",", fields(cases, "set")),
+                "-Daccept.guests=2", "-Daccept.machines=" + (runner.all ? "all" : String.join(",", fields(cases, "set"))),
                 "-Daccept.items=" + String.join(",", fields(cases, "give"))));
         if (kind.equals("placed") || kind.equals("thaumcraft") || Oracle125.betaOnly(cases.get(0))) {
             properties.add("-Dlazuria.bridge125.beta-only=on"); // what people can have, as they play the pack

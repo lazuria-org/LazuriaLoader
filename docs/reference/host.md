@@ -340,6 +340,8 @@ null-GL LWJGL with the real LWJGL's missing GL calls as no-ops; each run is in
   behind a branch or a game class, reach guests through the replay; a hook that also advances its
   mod's own simulation is not replayed, and its player effects stay the host's player's unless a
   per-mod patch covers them. `side_split.once` can only narrow it.
+- Some mods lose what a machine holds as it is dug out, in single player too: the beekeeper's comb
+  presser and incubator and JB's dynamo. A host leaves them as they are.
 - A replay mutes the host's worlds, not the mod's own files and collections: a hook that saves its
   per-world data to a file or fills a shared map during a replay does so for that guest.
 - A dedicated host draws no world (its renderers would run on the null GL for every guest in view);

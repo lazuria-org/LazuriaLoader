@@ -170,14 +170,32 @@ abstract class Script implements HostSide.Play {
         for (int x = -8; x <= 8; x++) {
             for (int z = -8; z <= 8; z++) {
                 for (int y = Y - 1; y < Y + 12; y++) {
-                    world.setBlock(x, y, z, y < Y ? 1 : 0, 0);
+                    if (y < Y) {
+                        world.setBlock(x, y, z, 1, 0);
+                    } else {
+                        air(x, y, z);
+                    }
                 }
             }
         }
     }
 
+    /** Nothing at the place. Beta's RedPower lets nothing take the place of a gate: one goes once its block entity has. */
+    final void air(int x, int y, int z) {
+        world.setBlock(x, y, z, 0, 0);
+        int left = host.world.getBlock(x, y, z);
+        if (left != 0) {
+            host.world.removeBlockEntity(x, y, z);
+            net.minecraft.block.Block.BY_ID[left].neighborChanged(host.world, x, y, z, 0);
+            world.setBlock(x, y, z, 0, 0);
+        }
+    }
+
     /** Every block the cases set, hold or give, by number and damage, each once: what a player of the pack can place. */
     static List<int[]> blocks() {
+        if (System.getProperty("accept.machines").equals("all")) {
+            return every();
+        }
         java.util.Set<String> items = new java.util.LinkedHashSet<>(java.util.Arrays.asList(
                 System.getProperty("accept.machines").split(",")));
         for (String item : System.getProperty("accept.items").split(",")) {
@@ -192,6 +210,27 @@ abstract class Script implements HostSide.Play {
                 out.add(new int[] {id, Integer.parseInt(f[1]), 1});
             } else if (f.length > 1 && Integer.parseInt(f[0]) < 4096) {
                 System.out.println("PLAY note " + item + " is no block to place here, asked as " + id);
+            }
+        }
+        return out;
+    }
+
+    /** One of each kind of block a player can hold: a kind of its own is one its mod calls by a name of its own, and one without a name is none. */
+    private static List<int[]> every() {
+        List<int[]> out = new ArrayList<>();
+        for (int id = 1; id < net.minecraft.block.Block.BY_ID.length; id++) {
+            net.minecraft.item.Item item = net.minecraft.block.Block.BY_ID[id] == null ? null : net.minecraft.item.Item.BY_ID[id];
+            java.util.Set<String> names = new java.util.HashSet<>();
+            for (int meta = 0; item != null && meta < (item.hasCustomData() ? 16 : 1); meta++) {
+                String name;
+                try {
+                    name = item.getTranslationKey(new net.minecraft.item.ItemStack(id, 1, meta));
+                } catch (RuntimeException none) {
+                    continue; // its mod has no such kind
+                }
+                if (name != null && names.add(name) && !unheld(id, meta)) {
+                    out.add(new int[] {id, meta, 1});
+                }
             }
         }
         return out;

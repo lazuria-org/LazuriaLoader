@@ -15,6 +15,7 @@ import java.util.List;
  * <pre>
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 [--again] [--hand] [--view=CHUNKS] CASE...
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|death|far|keys|trade|stuck|steer CASE...
+ * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|screens --all CASE
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=free STOCK [ticks] [seed] [guests]
  * </pre>
  *
@@ -55,6 +56,8 @@ public final class Guests125 {
     private boolean official;
     /** Whether the host lets a guest hang in the air (its {@code allow-flight}). */
     private boolean flight = true;
+    /** Whether a play goes through each block the pack has, not the cases' alone. */
+    boolean all;
     /** The host's view distance in chunks. */
     private int view = 5;
     private int failed;
@@ -72,6 +75,7 @@ public final class Guests125 {
                 ? root.resolve("target/loader/accept/guests125") : Path.of(own));
         boolean again = List.of(args).contains("--again");
         play.hand = List.of(args).contains("--hand");
+        play.all = List.of(args).contains("--all");
         play.official = List.of(args).contains("--official-order");
         List<Path> cases = new ArrayList<>();
         String kind = null;

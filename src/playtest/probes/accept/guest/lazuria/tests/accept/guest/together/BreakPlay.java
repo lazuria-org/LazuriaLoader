@@ -42,7 +42,7 @@ final class BreakPlay extends Script {
 
     private void block(int id, int meta) {
         then(() -> {
-            world.setBlock(0, Y, 0, 0, 0);
+            air(0, Y, 0);
             for (Object each : host.world.entities.toArray()) {
                 if (each instanceof ItemEntity) {
                     ((Entity) each).remove();

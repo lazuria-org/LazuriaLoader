@@ -46,7 +46,7 @@ final class BarsPlay extends Script {
     private void machine(int id, int kind) {
         a.act("close");
         stand(a, 0.5, -1.5);
-        world.setBlock(0, Y, 0, 0, 0);
+        air(0, Y, 0);
         world.setBlock(0, Y, 0, id, kind);
         rest(3);
         then(() -> {

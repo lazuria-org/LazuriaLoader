@@ -161,7 +161,7 @@ final class LeavePlay extends Script {
             for (int i = 0; machine instanceof Inventory && i < ((Inventory) machine).getSize(); i++) {
                 ((Inventory) machine).setItem(i, null);
             }
-            world.setBlock(0, Y, 0, 0, 0);
+            air(0, Y, 0);
             if (id != 0) {
                 world.setBlock(0, Y, 0, id, meta);
             }

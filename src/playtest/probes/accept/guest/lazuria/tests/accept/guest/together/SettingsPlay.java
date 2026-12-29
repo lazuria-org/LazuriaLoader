@@ -46,7 +46,7 @@ final class SettingsPlay extends Script {
         a.act("close");
         game().heal(20); // the machine before it may hurt: a dead guest opens nothing
         floor();
-        world.setBlock(0, Y, 0, 0, 0);
+        air(0, Y, 0);
         stand(a, 0.5, -1.5);
         int[] item = {id, 0, 1};
         a.act("select 0");

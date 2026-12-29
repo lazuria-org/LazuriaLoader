@@ -3,7 +3,6 @@ package lazuria.tests.accept.guest.together;
 import java.util.List;
 import java.util.TreeSet;
 import lazuria.multiplayer.game.server.Host;
-import lazuria.tests.accept.guest.PackPlay;
 
 /**
  * Two guests with the screen of one machine open (rule {@code menus.host-screen}), for each block of
@@ -27,13 +26,8 @@ final class ScreensPlay extends Script {
         join(b, 0.5, 2.5);
         then(this::floor);
         rest(70); // a new player takes no damage for its first 60 ticks
-        for (String block : System.getProperty("accept.machines").split(",")) {
-            String[] f = block.split(":");
-            then(() -> {
-                if (!unheld(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]))) {
-                    machine(PackPlay.now(Integer.parseInt(f[0])), Integer.parseInt(f[1]));
-                }
-            });
+        for (int[] block : blocks()) {
+            then(() -> machine(block[0], block[1]));
         }
         then(() -> System.out.println("PLAY note " + seen.size() + " screens: " + seen));
     }
@@ -46,7 +40,7 @@ final class ScreensPlay extends Script {
         if (many) { // the rest of the machine before it
             floor();
         }
-        world.setBlock(0, Y, 0, 0, 0);
+        air(0, Y, 0);
         stand(a, 0.5, -1.5);
         stand(b, 0.5, 2.5);
         int[] item = {id, meta, 1}; // by hand: a machine keeps its owner's name, and a mailbox has none to open without
