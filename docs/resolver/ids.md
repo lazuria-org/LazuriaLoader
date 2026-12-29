@@ -87,6 +87,15 @@ packet; the id tables the host sends compare the numbers given.
 
 ## Classic id findings
 
+A classic pack alone keeps its numbers. Without ID Resolver the plan checks for
+collisions between config files whose names match installed root mod classes
+(after dropping the extension and optional mod_ prefix). A leftover file or
+registration record from an earlier pack cannot stop this launch. A mod whose
+file has another name may still collide at registration. No ranges are reserved.
+Back up an existing world before changing a number. Restore its original
+configuration if the world used the old number.
+
+
 **Two classic mods claiming one number is a named finding, never settled
 silently.** The plan compares the claims from config files, and from ID
 Resolver when it is installed; two files or classes of one mod (`IC2.cfg`,

@@ -173,6 +173,8 @@ public final class Resolve {
                 claimed.putAll(ResolveReserved.claimed(claims));
             }
             ResolveCollisions.find(claims, idResolver, conflicts, refusals);
+        } else if (identity() && ecosystems.containsKey("classic") && !classOwners.containsKey("IDResolver")) {
+            ResolveCollisions.classicAlone(gameDir, this);
         } else if (era125) {
             ids.addAll(ResolveReserved.entries(null, true));
         }

@@ -19,6 +19,24 @@ final class ResolveCollisions {
     private ResolveCollisions() {
     }
 
+    /** In a classic game an old config alone is no evidence that its mod still loads. */
+    static void classicAlone(java.nio.file.Path game, Resolve plan) throws java.io.IOException {
+        java.util.Set<String> installed = new java.util.HashSet<>();
+        for (String path : plan.ecosystems.get("classic")) {
+            for (String entry : ResolveModFiles.entries(game.resolve(path))) {
+                if (entry.startsWith("mod_") && entry.endsWith(".class") && entry.indexOf('/') < 0 && entry.indexOf('$') < 0) {
+                    installed.add(ResolveClaims.mod(entry.substring(0, entry.length() - 6)));
+                }
+            }
+        }
+        if (installed.size() > 1) {
+            ResolveClaims claims = ResolveClaims.read(game, false, plan.ecosystems);
+            claims.recordedConflicts.clear();
+            claims.claims.removeIf(c -> !installed.contains(ResolveClaims.mod(c.owner)));
+            find(claims, false, plan.conflicts, plan.refusals);
+        }
+    }
+
     /** Adds the findings of the claims to the plan's conflicts and refusals. */
     static void find(ResolveClaims claims, boolean idResolver, List<String[]> conflicts, List<String[]> refusals) {
         Map<String, List<ResolveClaims.Claim>> byNumber = new TreeMap<>();
