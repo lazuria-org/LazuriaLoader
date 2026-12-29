@@ -21,17 +21,72 @@ public final class GuestReplayTests {
     private GuestReplayTests() {
     }
 
+    public static void testNestedActionsKeepTheTravellersWorld() throws Exception {
+        try (URLClassLoader loader = gameTypes()) {
+            Class<?> host = loader.loadClass(GAME + "server.Host");
+            Class<?> world = loader.loadClass("net.minecraft.world.World");
+            Class<?> player = loader.loadClass(GAME + "guest.GuestPlayer");
+            Object h = bare(host);
+            Object mc = bare(loader.loadClass(GAME + "server.DedicatedHost"));
+            field(host, "mc").set(h, mc);
+            Field current = mc.getClass().getField("world");
+            Field in = player.getField("world");
+            Object p = bare(player);
+            // This body has left the connection. It can finish an action but must not send any chunks.
+            field(player, "guest").set(p, bare(loader.loadClass(GAME + "guest.Guest")));
+            Object home = bare(world);
+            Object away = bare(world);
+            in.set(p, home);
+            Method as = host.getMethod("as", player, Runnable.class);
+            RuntimeException failure = new IllegalStateException();
+            Runnable move = () -> {
+                try {
+                    in.set(p, away);
+                    current.set(mc, away);
+                } catch (IllegalAccessException error) {
+                    throw new AssertionError(error);
+                }
+                throw failure;
+            };
+            as.invoke(h, p, (Runnable) () -> {
+                try {
+                    as.invoke(h, p, move);
+                    throw new AssertionError("the action lost its failure");
+                } catch (ReflectiveOperationException error) {
+                    if (error.getCause() != failure) {
+                        throw new AssertionError(error);
+                    }
+                }
+                try {
+                    if (current.get(mc) != away) {
+                        throw new AssertionError("the rest of the action runs in the old world");
+                    }
+                } catch (IllegalAccessException error) {
+                    throw new AssertionError(error);
+                }
+            });
+            if (current.get(mc) != null || field(host, "context").get(h) != null) {
+                throw new AssertionError("the guest's world escaped the action");
+            }
+        }
+    }
+
     private static final class Counter {
         int value = 4;
     }
 
+    private static URLClassLoader gameTypes() throws Exception {
+        Path deps = Paths.get(RunTests.inputs[4]).getParent();
+        try (URLClassLoader jars = game()) {
+            URL[] paths = java.util.Arrays.copyOf(jars.getURLs(), jars.getURLs().length + 1);
+            paths[paths.length - 1] = deps.resolve("lwjgl-2.9.3.jar").toUri().toURL();
+            return new URLClassLoader(paths, jars.getParent());
+        }
+    }
+
     @SuppressWarnings("unchecked")
     public static void testTheLivingUpdateKeepsATripAndReturnsBorrowedFields() throws Exception {
-        Path deps = Paths.get(RunTests.inputs[4]).getParent();
-        try (URLClassLoader jars = game();
-                URLClassLoader types = new URLClassLoader(new URL[] {deps.resolve("lwjgl-2.9.3.jar").toUri().toURL()},
-                        jars.getParent());
-                URLClassLoader loader = new URLClassLoader(jars.getURLs(), types)) {
+        try (URLClassLoader loader = gameTypes()) {
             Class<?> host = loader.loadClass(GAME + "server.Host");
             Class<?> settings = loader.loadClass(GAME + "server.HostSettings");
             Class<?> world = loader.loadClass("net.minecraft.world.World");

@@ -26,19 +26,24 @@ final class PlayerContext {
         host.context = player;
         Object previousActor = lazuria.multiplayer.modcode.PlayerCache.enter(worldTick ? null : player);
         int trips = lazuria.multiplayer.game.world.ChunkResidency.trips();
+        boolean nested = player.inContext;
+        player.inContext = true;
         try {
             action.run();
         } finally {
             lazuria.multiplayer.game.world.ChunkResidency.tripsEnd(trips);
             mc.player = previous;
-            mc.world = previousWorld;
+            // A world tick stays in its world. An enclosing action follows its own player.
+            mc.world = previousContext == null || previousBorrowed ? previousWorld : previousContext.world;
             mc.textureManager = textures;
             host.borrowed = previousBorrowed;
             host.context = previousContext;
             lazuria.multiplayer.modcode.PlayerCache.enter(previousActor);
-        }
-        if (previousContext == null && player.world != from && player.guest.player == player) {
-            host.realms.moved(player.guest, from);
+            player.inContext = nested;
+            // Travel can have sent the respawn before a mod's call failed.
+            if (!nested && player.world != from && player.guest.player == player) {
+                host.realms.moved(player.guest, from);
+            }
         }
     }
 }
