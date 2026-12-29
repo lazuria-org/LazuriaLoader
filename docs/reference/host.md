@@ -175,6 +175,7 @@ The wire formats, the rules each part follows and the guard that proves each are
   single-ecosystem launch as they are. The core and the adapters name no mod.
   TF2's teleporter counts contacts and the return lock per traveller in that world. Eleven display ticks without a contact rearm that traveller alone (`testTwoTravellersWaitAndRearmApart`).
   BuildCraft 3.1.5 chooses the player's blueprint index when an import starts. Clearing the input and finishing it later cannot switch the destination to a bystander (`testBlueprintGoesToTheDepositorAfterTheyLeave`).
+  Wireless Redstone clockers switch in their block entity tick on a host. A separate worker could race a removal or lose every clock to one list change. Five 10 ms samples now share one game tick, so the clock slows with the game (`testClockerRunsOnGameTicksWithoutStartingItsWorker`).
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other
