@@ -174,6 +174,9 @@ entities.own-fields	caller	src/multiplayer/game/lazuria/multiplayer/game/entitie
 entities.own-fields	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/PileCount.java
 entities.own-fields	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java
 entities.own-fields	pattern	SyncPacket.entityFields(
+guest.host-classes	file	src/multiplayer/java/lazuria/multiplayer/modcode/HostNamed.java
+guest.host-classes	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/SpawnPackets.java
+guest.host-classes	pattern	Class.forName(name, false, loader)
 entities.pile-count	file	src/multiplayer/game/lazuria/multiplayer/game/entities/PileCount.java
 entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java
 entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java

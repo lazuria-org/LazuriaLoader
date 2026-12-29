@@ -129,6 +129,7 @@ public final class RunTests {
             Class.forName("lazuria.multiplayer.modcode.PlayerCacheTests"),
             Class.forName("lazuria.multiplayer.modcode.PlayerClockTests"),
             Class.forName("lazuria.multiplayer.GuestLimitTests"),
+            Class.forName("lazuria.multiplayer.HostWordTests"),
             Class.forName("lazuria.multiplayer.WireFormatTests"),
             Class.forName("lazuria.mods.patches.GridPatchTests"),
             Class.forName("lazuria.mods.patches.ModPatchTests"),

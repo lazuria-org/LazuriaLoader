@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.wire.SyncPacket;
+import lazuria.multiplayer.modcode.HostNamed;
 import lazuria.multiplayer.modcode.UnchangedSave;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -50,7 +51,11 @@ public final class SpawnPackets {
     /** A guest's copy of a mod's unregistered entity, from its class and save data; null when it cannot be built. */
     public static Entity unregistered(net.minecraft.world.World world, NbtCompound nbt) {
         try {
-            Class<?> type = Class.forName(nbt.getString(CLASS), true, SpawnPackets.class.getClassLoader());
+            Class<?> type = HostNamed.kind(nbt.getString(CLASS), Entity.class, of -> SideSplit.modClass(of)
+                    && !PlayerEntity.class.isAssignableFrom(of), SpawnPackets.class.getClassLoader());
+            if (type == null) {
+                return null;
+            }
             // the world constructor, else the world and place one (projectiles), else any taking the world first
             java.lang.reflect.Constructor<?>[] all = type.getDeclaredConstructors();
             java.util.Arrays.sort(all, java.util.Comparator.comparingInt(c -> rank(c.getParameterTypes())));
@@ -70,7 +75,7 @@ public final class SpawnPackets {
                     // this constructor needs more than defaults: the next one
                 }
             }
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+        } catch (RuntimeException | LinkageError e) {
             // no constructor of its can be found
         }
         return null;
