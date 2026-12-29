@@ -166,6 +166,10 @@ final class ThaumBench {
     void shape(String makes, String... cells) {
         w.stand(0.5, 0.5);
         h.then(() -> {
+            for (String cell : new java.util.HashSet<>(Arrays.asList(cells))) {
+                int asked = java.util.Collections.frequency(Arrays.asList(cells), cell);
+                w.store.fetch(cell, cell == null ? 0 : asked - w.has(cell)); // a full pack was put away meanwhile
+            }
             w.open(Workshop.BUILDER, w.places(At.TABLE).get(0));
             for (int i = 0; i < cells.length; i++) {
                 if (cells[i] != null) {
