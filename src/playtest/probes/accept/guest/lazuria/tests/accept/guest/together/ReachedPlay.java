@@ -12,6 +12,7 @@ import net.minecraft.entity.mob.MobEntity;
  */
 final class ReachedPlay extends Script {
     private static final int SWORD = 276;
+    private static final int LOG = 17;
     private static final String[][] SLAIN = {{"CREEPSEntityEvilSnowman", "achievesnow"}, {"CREEPSEntityPreacher", "achievegotohell"}};
     private final Mate a;
     private final Mate b;
@@ -24,6 +25,17 @@ final class ReachedPlay extends Script {
         join(a, 0.5, -1.5);
         join(b, 3.5, -1.5);
         then(this::floor);
+        then(() -> world.drop(0.5, Y + 0.5, -1.5, new int[] {LOG, 0, 1}));
+        rest(60);
+        then(() -> {
+            // the inventory it builds on is the client's own to count, and no host hears of it
+            int times = a.player().guest.stats.get(net.minecraft.stat.achievement.Achievements.GET_LOG);
+            if (times == 1) {
+                ok("reached: " + a.name + " picked a log up, and the host counts it");
+            } else {
+                fail("reached: " + a.name + " picked a log up, and the host counts " + times);
+            }
+        });
         for (String[] each : SLAIN) {
             for (int time = 1; time <= 3; time++) {
                 slay(a, each[0]);

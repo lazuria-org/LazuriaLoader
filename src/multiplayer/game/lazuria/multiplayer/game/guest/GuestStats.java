@@ -46,6 +46,12 @@ public final class GuestStats extends PlayerStats {
         return achievement != null && gained.has(achievement.id); // Portal Gun asks for one it has not made
     }
 
+    /** One the client counts by itself, as the game's first ("Taking Inventory"), is never told here: it holds back none. */
+    @Override
+    public boolean hasParentAchievement(AchievementStat achievement) {
+        return achievement.parent == null || achievement.parent.local || hasAchievement(achievement.parent);
+    }
+
     @Override
     public int get(Stat stat) {
         return stat == null ? 0 : gained.count(stat.id);

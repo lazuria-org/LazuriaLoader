@@ -102,6 +102,16 @@ public final class GuestReplayTests {
             if ((Boolean) has.invoke(first, boss)) {
                 throw new AssertionError("an achievement before the one it builds on is not gained, as the client counts");
             }
+            Object opened = bare(achievement);
+            field(loader.loadClass("net.minecraft.stat.Stat"), "id").set(opened, 79);
+            opened.getClass().getField("local").setBoolean(opened, true);
+            Object wood = bare(achievement);
+            field(loader.loadClass("net.minecraft.stat.Stat"), "id").set(wood, 80);
+            field(achievement, "parent").set(wood, opened);
+            gain.invoke(first, wood, 1);
+            if (!(Boolean) has.invoke(first, wood)) {
+                throw new AssertionError("an inventory a guest opens is its client's to count: the host hears of none");
+            }
             int[] welcomes = {0, 0};
             if ((Boolean) has.invoke(field(guest, "stats").get(field(player, "guest").get(players[0])), (Object) null)) {
                 throw new AssertionError("an achievement a mod never made is gained by nobody, as the game answers");
