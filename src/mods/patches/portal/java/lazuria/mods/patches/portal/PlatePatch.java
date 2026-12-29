@@ -45,7 +45,7 @@ public final class PlatePatch extends HostedMod implements Opcodes {
         GUESTS.add(player);
     }
 
-    public static int lock(int setting, Object player) {
+    public static int holdKeys(int setting, Object player) {
         return GUESTS.contains(player) ? 0 : setting;
     }
 
@@ -67,7 +67,7 @@ public final class PlatePatch extends HostedMod implements Opcodes {
                     check.add(new VarInsnNode(ALOAD, 0));
                     check.add(new FieldInsnNode(GETFIELD, names.mapClass("official", game),
                             names.mapField("official", game, "h", "Ldc;"), names.mapDescriptor("official", "Ldc;")));
-                    check.add(new MethodInsnNode(INVOKESTATIC, SELF, "lock", "(ILjava/lang/Object;)I", false));
+                    check.add(new MethodInsnNode(INVOKESTATIC, SELF, "holdKeys", "(ILjava/lang/Object;)I", false));
                     m.instructions.insert(i, check);
                     changed++;
                 }

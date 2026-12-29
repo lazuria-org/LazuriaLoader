@@ -7,7 +7,7 @@ public final class PlateTests {
         Object guest = new Object();
         Object host = new Object();
         PlatePatch.guest(guest);
-        if (PlatePatch.lock(1, guest) != 0 || PlatePatch.lock(1, host) != 1 || PlatePatch.lock(0, host) != 0) {
+        if (PlatePatch.holdKeys(1, guest) != 0 || PlatePatch.holdKeys(1, host) != 1 || PlatePatch.holdKeys(0, host) != 0) {
             throw new AssertionError("guest changed local bindings");
         }
         String field = "mod_PortalGun.playerAFPed";
