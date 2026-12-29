@@ -161,7 +161,10 @@ The wire formats, the rules each part follows and the guard that proves each are
   whose code writes instance fields of the mod's other classes that are not entities (its own
   simulation: villages, networks) is not replayed, since the replay would advance that state twice;
   the loader APIs mods use (ModLoader, ModLoaderMP, the player and dimension APIs) do not count. The
-  log names each decision and the first such write. A replay that throws turns that mod's replay off and is logged. The player class's own
+  log names each decision and the first such write. Stop following calls at the loader core.
+  Sending a key through its event bus can reach the loader's own startup flags
+  (`HookSurveyTests.testAnEventDispatchIsNotAnotherModsSimulation`).
+  A replay that throws turns that mod's replay off and is logged. The player class's own
   living update (where mods' player bases keep a player's effects) runs for each guest the same way,
   with each replayed mod's fields set to that guest's and the client's place, motion and falls put
   back afterwards.

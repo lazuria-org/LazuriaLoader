@@ -104,6 +104,10 @@ final class HookSurvey {
                 }
                 if (insn instanceof MethodInsnNode) {
                     MethodInsnNode call = (MethodInsnNode) insn;
+                    // A patch can send a key through the event bus. Its lifecycle flags belong to the loader.
+                    if (call.owner.startsWith("lazuria/core/")) {
+                        continue;
+                    }
                     if (call.owner.startsWith("org/lwjgl/")) {
                         found |= CLIENT;
                         continue;
