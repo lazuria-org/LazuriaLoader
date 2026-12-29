@@ -66,7 +66,12 @@ own client JAR: the loader finds it where launchers keep it, or fetches it once 
 
 3. Select version `lazuria-loader-b1.7.3` in a launcher installation and start the game.
 
-## 3. Dedicated Server
+## 3. Beta server
+
+This installs the original server with the server loader. To host client mods or 1.2.5 mods,
+use [Host a modded world](host-a-modded-world.md) instead. These scripts run in their own
+folder, even when started from elsewhere. They use sha256sum or shasum on Linux and macOS,
+and certutil on Windows. The installer checks a supplied server JAR before changing the folder.
 
 1. Obtain an official Beta 1.7.3 `minecraft_server.jar` with SHA-256
    `033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d`.
