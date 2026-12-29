@@ -130,7 +130,7 @@ public final class Launch {
             ResolveRecipes.carry(gameDir, plan.ecosystems, plan.blocked);
             plan.claimed.forEach((kind, ranges) -> System.setProperty(ResolveReserved.CLAIMED + kind, ranges));
         }
-        ResolveIds.carry(plan);
+        ResolveIds.carry(plan, server);
         ResolveSettle.record(gameDir, plan.copies());
         lazuria.launch.worlds.WorldCopies.carry(plan.copies());
         PreDiscovery.run(gameDir, server);

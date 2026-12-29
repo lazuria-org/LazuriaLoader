@@ -178,6 +178,33 @@ public final class ConfigTests {
         }
     }
 
+    /** A pack was shipped without {@code [ids] extend}: a guest saw half of a block's number, and its game ended. */
+    public static void testAPackThatWidensTheChunkCarriesWideIds() throws Exception {
+        Properties before = (Properties) System.getProperties().clone();
+        try {
+            Path game = Files.createTempDirectory("widened");
+            Path jarMod = Files.createDirectories(game.resolve("jarmods")).resolve("more-ids.jar");
+            try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(jarMod))) {
+                zip.putNextEntry(new java.util.zip.ZipEntry("lm.class"));
+                org.objectweb.asm.ClassWriter chunk = new org.objectweb.asm.ClassWriter(0);
+                chunk.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC, "lm", null, "java/lang/Object", null);
+                chunk.visitEnd();
+                zip.write(chunk.toByteArray());
+            }
+            Files.write(game.resolve("jarmods.list"), "jarmods/more-ids.jar\n".getBytes(StandardCharsets.UTF_8));
+            for (boolean server : new boolean[] {false, true}) {
+                lazuria.launch.Launch.prepare(game, server);
+                for (String mode : new String[] {"off", "dedicated"}) {
+                    Environment env = ConfiguredEnvironment.of(client(game, mode), "");
+                    check(env.property("ids.extend", "off").equals(server ? "off" : "on"), "wide packets, server " + server);
+                    check(env.property("ids.extend.storage", "").isEmpty(), "the jar-mod keeps its own high bytes");
+                }
+            }
+        } finally {
+            System.setProperties(before);
+        }
+    }
+
     public static void testWindowsSettingsKeepTheFirstKey() throws Exception {
         Path game = Files.createTempDirectory("settings");
         Files.write(game.resolve("lazuria.toml"), "\uFEFF[host]\r\njoin = true\r\n".getBytes(StandardCharsets.UTF_8));

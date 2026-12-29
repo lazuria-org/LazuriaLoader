@@ -54,13 +54,25 @@ final class ResolveIds {
         return out;
     }
 
+    /** The game's chunk under official names: a jar-mod that replaces it gives blocks numbers above 255. */
+    private static final String CHUNK = "lm";
+
+    /**
+     * A block packet has one byte for a block's number. Whether this game's blocks may have more: StationAPI numbers
+     * its own from 256, the 1.2.5 bridge from 4095 down, and a pack's jar-mods widen the game's chunk. A guest without
+     * the high bytes saw another block, or one that is none, and its game ended.
+     */
+    static boolean wide(Set<String> ecosystems, Set<String> replaced, boolean server) {
+        return ecosystems.contains("stationapi") || !server && (ecosystems.contains("bridge-1.2.5") || replaced.contains(CHUNK));
+    }
+
     /**
      * StationAPI alone keeps its numbering, so there may be no planned ranges. A block packet still needs
      * its high bytes. Supply defaults below the player's own settings, on the host and on the guest.
      */
-    static void carry(Resolve plan) {
+    static void carry(Resolve plan, boolean server) {
         boolean station = plan.ecosystems.containsKey("stationapi");
-        fallback("ids.extend", station ? "on" : null);
+        fallback("ids.extend", wide(plan.ecosystems.keySet(), plan.classOwners.keySet(), server) ? "on" : null);
         fallback("ids.extend.storage", station ? "loader" : null);
         for (String[] e : plan.ids) {
             if (e[3].equals("reserved")) {

@@ -129,4 +129,14 @@ public final class ResolveOrderTests {
             }
         }
     }
+
+    /** 1.2.5 mods' blocks are numbered from 4095 down: their guests need the high bytes without a setting. */
+    public static void testMods125CarryWideIds() {
+        java.util.Set<String> none = java.util.Collections.emptySet();
+        java.util.Set<String> era = java.util.Collections.singleton("bridge-1.2.5");
+        if (!ResolveIds.wide(era, none, false) || ResolveIds.wide(era, none, true)
+                || ResolveIds.wide(java.util.Collections.singleton("classic"), none, false)) {
+            throw new AssertionError("wide ids for the wrong games");
+        }
+    }
 }

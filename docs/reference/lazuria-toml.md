@@ -16,7 +16,7 @@ loader asks before the game starts and writes the answers here.
 | [`[mods.prefer]` `<mod>`](#modsprefer) | `"classic"`, `"stationapi"`, `"fabric"`, `"1.2.5"` | none: the world chooses, else the launch is refused | the host |
 | [`[mods.over]` `"<file>"`](#modsover) | a file, or a list of files | what the jar-mods' files show, else the launch is refused | host and guests, the same |
 | [`[recipes]` `first`](#recipes-first) | list of mod names | ecosystem order: classic, StationAPI, 1.2.5 | the host |
-| [`[ids]` `extend`](#ids-extend) | `true`, `false` | on when StationAPI mods add blocks | host and guests |
+| [`[ids]` `extend`](#ids-extend) | `true`, `false` | on when the mods can have such blocks | host and guests |
 | [`[ids]` `extend_storage`](#ids-extend_storage) | `"game"`, `"loader"` | chosen by the plan | leave unset |
 | [`[ids]` `extend_packet`](#ids-extend_packet) | packet number | `208` | host and guests, the same |
 | [`[ids]` `remap`](#ids-remap) | `"auto"`, `"on"`, `"off"` | `"auto"` | leave unset |
@@ -105,13 +105,13 @@ Here the classic mod `mod_zipline` wins the grid; with `first = ["nfc"]` the `nf
 
 ## `[ids]` `extend`
 
-Carries block numbers above 255 to guests. The original protocol sends a block as one byte, and StationAPI numbers
-its blocks from 256.
+Carries block numbers above 255 to guests. The original protocol sends a block as one byte. StationAPI numbers its
+blocks from 256, the 1.2.5 bridge from 4095 down, and some packs' jar-mods widen the game's own numbers.
 
 | | |
 | --- | --- |
 | Value | `true` or `false` |
-| Default | the plan turns it on when StationAPI mods add blocks |
+| Default | the plan turns it on with StationAPI or 1.2.5 mods, and with a jar-mod that replaces the game's chunk |
 | Set on | the host and each guest |
 
 A host with wide block ids turns away a guest without them, with `This host uses block ids above 255: join with

@@ -262,10 +262,11 @@ Craft's and BuildCraft's fluids) compare as the host's (`StationIds`, rule
 
 StationAPI's blocks above 255 do not fit the protocol's byte. A StationAPI-only
 plan has no ranges to reserve but needs the same packets as a mixed pack.
-On both host and guest the presence of StationAPI sets the defaults below
-the player's files and command line. The plan turns
-on wide ids (`ids.extend=on`, `ids.extend.storage=loader`, unless the player
-set them): the wide-ids adapter carries the full ids to guests, next to each
+The same holds for 1.2.5 mods, numbered from 4095 down, and for a pack whose
+jar-mods replace the game's chunk. On both host and guest any of the three
+sets the default below the player's files and command line. The plan turns
+on wide ids (`ids.extend=on`, `ids.extend.storage=loader` with StationAPI,
+unless the player set them): the wide-ids adapter carries the full ids to guests, next to each
 chunk and block packet. StationAPI's own worlds keep their blocks in its
 flattened chunks, and so does the world of a guest whose host shares its
 StationAPI numbering ("Guest worlds" below). Any other joined world has the
