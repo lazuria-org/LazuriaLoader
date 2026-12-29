@@ -115,6 +115,11 @@ travels through the game's stack writer under `LazuriaStolen` and returns
 through the thief's full stack drop, including damage and extra tags.
 An older save without the key gives it nothing (`ThiefPatch`).
 
+A swarm bee writes its speed, turn, angle, life, counter and two flags
+when the game saves it. Reading from the fresh tag instead zeroed them
+during play. The parent still reads and writes its own part. An old save
+without life leaves the bee's initial values alone (`SwarmPatch`).
+
 ## Classic animals
 
 **A classic mod's animal answers a player's click itself.** Better Than Modern
