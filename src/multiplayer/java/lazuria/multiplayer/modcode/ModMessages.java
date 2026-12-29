@@ -117,6 +117,7 @@ public final class ModMessages {
         String applyDesc = "(L" + names.mapClass("official", "ti") + ";)V";
         Map<String, String[][]> guards = guards(apply, applyDesc);
         String read = names.mapMethod("official", "ki", "a", "(Ljava/io/DataInputStream;)V");
+        MessageBounds.register(context, read);
         // the libraries are Fabric mods, which Knot defines: the REPLACE phase is the one that sees them
         context.transforms().register("mod-messages", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD,
                 guards.keySet(), (type, bytes) -> {

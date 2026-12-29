@@ -300,4 +300,16 @@ public final class GuestLimitTests {
             lazuria.multiplayer.modcode.ModMessages.route = null;
         }
     }
+
+    /** A reader of a stack's save data, as StationAPI's click has it, gets it looked at first; an array its length. */
+    public static void testAStacksSaveDataIsLookedAtFirst() throws Exception {
+        java.io.DataInput whole = lazuria.multiplayer.modcode.MessageBounds.headed(new java.io.DataInputStream(
+                new java.io.ByteArrayInputStream(new byte[] {10, 0, 0, 1, 0, 1, 'n', 7, 0})));
+        byte[] read = new byte[9];
+        whole.readFully(read);
+        check(read[0] == 10 && read[7] == 7 && read[8] == 0, "a stack's data goes on as it came");
+        check(refused(() -> lazuria.multiplayer.modcode.MessageBounds.headed(new java.io.DataInputStream(
+                new java.io.ByteArrayInputStream(new byte[] {10, 0, 0, 9, 0, 1, 'l', 0, 127, -1, -1, -1, 0})))),
+                "a list of nothing in a stack");
+    }
 }

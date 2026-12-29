@@ -2,9 +2,14 @@ package lazuria.multiplayer.modcode;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
+import lazuria.api.AdapterContext;
+import lazuria.api.ClassTransform;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
@@ -27,7 +32,34 @@ public final class MessageBounds {
     /** The bytes a tag of each kind takes; what has a length of its own is read by it. */
     private static final int[] SIZES = {0, 1, 2, 4, 8, 4, 8};
 
+    /** StationAPI's click and use of a block, which carry a stack with save data of its own (names as Fabric runs them). */
+    private static final List<String> STACKS = Arrays.asList(
+            "net/modificationstation/stationapi/impl/network/packet/c2s/play/StationClickSlotC2SPacket",
+            "net/modificationstation/stationapi/impl/network/packet/c2s/play/StationPlayerInteractBlockC2SPacket");
+
     private MessageBounds() {
+    }
+
+    static void register(AdapterContext context, String read) {
+        context.transforms().register("stack-bounds", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD, STACKS,
+                (type, bytes) -> bounded(type, bytes, read));
+    }
+
+    /** Save data with its head (a kind and a name), as {@link #saved} reads what is in it. */
+    public static DataInput headed(DataInput in) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try {
+            DataOutputStream out = new DataOutputStream(bytes);
+            int kind = in.readByte();
+            out.writeByte(kind);
+            if (kind != 0) {
+                out.writeUTF(in.readUTF());
+                tag(kind, in, out, bytes, 0);
+            }
+        } catch (IOException error) {
+            throw new IllegalStateException("a stack: " + error, error);
+        }
+        return new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));
     }
 
     /** A length a message names, as it is when an array may have it. */
@@ -49,7 +81,7 @@ public final class MessageBounds {
         return new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));
     }
 
-    private static void compound(DataInputStream in, DataOutputStream out, ByteArrayOutputStream so, int depth)
+    private static void compound(DataInput in, DataOutputStream out, ByteArrayOutputStream so, int depth)
             throws IOException {
         for (int kind = in.readByte(); ; kind = in.readByte()) {
             out.writeByte(kind);
@@ -61,7 +93,7 @@ public final class MessageBounds {
         }
     }
 
-    private static void tag(int kind, DataInputStream in, DataOutputStream out, ByteArrayOutputStream so, int depth)
+    private static void tag(int kind, DataInput in, DataOutputStream out, ByteArrayOutputStream so, int depth)
             throws IOException {
         if (depth > DEEP || so.size() > MOST) {
             throw new IOException("save data too deep or too long");
@@ -97,7 +129,7 @@ public final class MessageBounds {
         return length;
     }
 
-    private static void copy(DataInputStream in, DataOutputStream out, int length) throws IOException {
+    private static void copy(DataInput in, DataOutputStream out, int length) throws IOException {
         byte[] bytes = new byte[length];
         in.readFully(bytes);
         out.write(bytes);
@@ -135,6 +167,14 @@ public final class MessageBounds {
                         "(Ljava/io/DataInputStream;)Ljava/io/DataInputStream;", false);
                 super.visitVarInsn(Opcodes.ASTORE, 1);
             }
+        }
+
+        @Override
+        public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean isInterface) {
+            if (opcode == Opcodes.INVOKESTATIC && desc.startsWith("(Ljava/io/DataInput;)")) {
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "headed", "(Ljava/io/DataInput;)Ljava/io/DataInput;", false);
+            }
+            super.visitMethodInsn(opcode, owner, name, desc, isInterface);
         }
 
         @Override
