@@ -308,6 +308,8 @@ public final class JoinedSide {
                 String written = Written.frame(mc);
                 game.key(15, false);
                 return written;
+            case "engine": // a BuildCraft engine and its piston, on this client
+                return StrokePlay.engine(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3])));
             case "sky": // where this client's sun stands, and how dark it is
                 return mc.world.getTimeOfDay(1.0F) + " " + mc.world.calculateAmbientDarkness(1.0F) + " "
                         + mc.stats.hasAchievement((net.minecraft.stat.achievement.AchievementStat) GiftPlay.constant(

@@ -50,7 +50,7 @@ final class GuestPlays {
         if (leaves) {
             properties.add("-Daccept.kept=" + dir.resolveSibling("leave.kept"));
         }
-        boolean again = leaves || List.of("thaumcraft", "trunk", "enchant", "charm", "timers", "journey", "fallen", "gifts").contains(kind) && !runner.lan; // and once more on the world it saved
+        boolean again = leaves || List.of("thaumcraft", "trunk", "enchant", "charm", "timers", "journey", "fallen", "gifts", "stroke").contains(kind) && !runner.lan; // and once more on the world it saved
         Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)),
                 pack ? dir.resolve("no-config") : original.resolve("config"), properties,
                 again ? List.of("-Daccept.again=true") : null);
