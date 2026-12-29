@@ -93,6 +93,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("enchant")) {
                     plays.add(() -> new EnchantPlay(host, mates));
                 }
+                if (kind.equals("fallen")) {
+                    plays.add(() -> new FallenPlay(host, mates));
+                }
                 if (kind.equals("collect")) {
                     plays.add(() -> new CollectPlay(host, mates));
                 }

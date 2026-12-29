@@ -15,6 +15,7 @@ import net.minecraft.entity.ItemEntity;
 final class CollectPlay extends Script {
     /** A guest hears of the host's tick in one of the next. */
     private static final int LATE = 4;
+    private static final String TAKES = "(?i).*(collector|hopper|conveyor|vacuum).*";
     private final Deque<String> lately = new ArrayDeque<>();
 
     CollectPlay(Host host, List<Mate> mates) {
@@ -27,16 +28,33 @@ final class CollectPlay extends Script {
         for (int id = 1; id < Block.BY_ID.length; id++) {
             Block block = Block.BY_ID[id];
             String name = block == null ? "" : block.getClass().getSimpleName() + " " + block.getTranslationKey();
-            if (name.matches("(?i).*(collector|hopper|conveyor|vacuum).*")) {
-                machine(id, name);
+            if (name.matches(TAKES)) {
+                machine(id, 0, name);
                 found++;
+            } else if (name.startsWith("BlockFactory")) { // MineFactory's machines are one block's kinds
+                several(id, name);
             }
         }
         int machines = found;
         then(() -> System.out.println("PLAY note " + machines + " kinds of block take things from the ground"));
     }
 
-    private void machine(int id, String name) {
+    private void several(int id, String name) {
+        then(() -> {
+            for (int meta = 0; meta < 16; meta++) {
+                world.setBlock(0, Y, 0, 0, 0);
+                world.setBlock(0, Y, 0, id, meta);
+                Object entity = host.world.getBlockEntity(0, Y, 0);
+                String kind = entity == null ? "none" : entity.getClass().getSimpleName();
+                System.out.println("PLAY note " + id + ":" + meta + " " + name + " is " + kind);
+                if (kind.matches(TAKES)) {
+                    machine(id, meta, kind);
+                }
+            }
+        });
+    }
+
+    private void machine(int id, int meta, String name) {
         then(() -> {
             for (Object o : host.world.entities.toArray()) {
                 if (o instanceof ItemEntity) {
@@ -44,7 +62,7 @@ final class CollectPlay extends Script {
                 }
             }
             floor();
-            world.setBlock(0, Y, 0, id, 0);
+            world.setBlock(0, Y, 0, id, meta);
             world.setBlock(1, Y, 0, 54, 0);
             stand(mates.get(0), 0.5, -5.5);
             stand(mates.get(1), 3.5, -5.5);

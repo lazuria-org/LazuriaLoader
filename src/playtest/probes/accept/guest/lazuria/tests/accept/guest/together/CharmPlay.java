@@ -43,6 +43,25 @@ final class CharmPlay extends Script {
         death();
     }
 
+    /** When the zombie struck the first guest and when its charm wore, by ticks and by the clock the charm goes by. */
+    private final StringBuilder struck = new StringBuilder();
+    private String state = "";
+    private int ticks;
+    private long since;
+
+    @Override
+    void everyTick() {
+        ticks++;
+        if (since == 0 || a.gone()) {
+            return;
+        }
+        String now = "health " + a.player().health + " worn " + worn(a, 9);
+        if (!now.equals(state)) {
+            state = now;
+            struck.append(" | tick ").append(ticks).append(", ").append(System.currentTimeMillis() - since).append(" ms: ").append(now);
+        }
+    }
+
     private void clear() {
         then(() -> {
             world.speed(FAST);
@@ -122,12 +141,16 @@ final class CharmPlay extends Script {
         then(() -> {
             world.spawn("Zombie", -3.5, Y, 1.5);
             world.spawn("Zombie", 6.5, Y, 1.5);
+            ticks = 0;
+            since = System.currentTimeMillis();
         });
         rest(600);
         then(() -> {
             int[] worn = {worn(a, 9), worn(b, 9)};
             told(worn[0] > 0 && worn[1] > 0, "each guest's charm against the undead works on the zombie after it: worn " + worn[0]
                     + " and " + worn[1] + ", health " + a.player().health + " and " + b.player().health);
+            System.out.println("PLAY note since the zombie came:" + struck);
+            since = 0;
             monsters(false);
             host.world.setTime(1000);
         });
@@ -306,6 +329,15 @@ final class CharmPlay extends Script {
     /** A guest dies in the mod's armour with its things; all lies there for both to see, and it has all of it again. */
     private void death() {
         clear();
+        then(() -> {
+            for (int along = -8; along <= 8; along++) { // what falls rolls far, and over the floor's edge
+                for (int side : new int[] {-8, 8}) {
+                    world.setBlock(along, Y, side, 20, 0);
+                    world.setBlock(side, Y, along, 20, 0);
+                }
+            }
+            stand(a, 0.5, 0.5);
+        });
         Map<String, Integer> before = new TreeMap<>();
         then(() -> {
             for (int[] each : CARRIED) {
@@ -321,7 +353,9 @@ final class CharmPlay extends Script {
         rest(20);
         then(() -> {
             told(seesOther(a) == null, "the guest's client shows what it has on: " + seesOther(a));
-            a.player().takeDamage(null, 1000);
+            stand(b, 7.4, 7.4); // out of reach of what falls
+            a.player().health = 1;
+            a.player().takeDamage(null, 6); // a greater blow wears the armour out, in Beta
         });
         rest(40);
         then(() -> {
@@ -337,8 +371,8 @@ final class CharmPlay extends Script {
             a.act("respawn");
         });
         rest(20);
-        for (int x = -6; x <= 6; x++) {
-            for (int z = -8; z <= 4; z += 2) {
+        for (int x = -7; x <= 7; x++) {
+            for (int z = -7; z <= 7; z += 2) {
                 int[] at = {x, z};
                 then(() -> stand(a, at[0] + 0.5, at[1] + 0.5));
                 rest(4);
@@ -346,7 +380,15 @@ final class CharmPlay extends Script {
         }
         rest(20);
         then(() -> {
-            told(carried().equals(before) && a.player().health > 0, "it has all of it again: " + carried());
+            StringBuilder left = new StringBuilder();
+            for (Object o : host.world.entities) {
+                if (o instanceof ItemEntity) {
+                    left.append(' ').append(named(((ItemEntity) o).item)).append('@').append(Math.round(((Entity) o).x * 10) / 10.0).append(',')
+                            .append(Math.round(((Entity) o).y * 10) / 10.0).append(',').append(Math.round(((Entity) o).z * 10) / 10.0);
+                }
+            }
+            told(carried().equals(before) && a.player().health > 0, "it has all of it again: " + carried() + ", lying still:" + left
+                    + ", the other has " + HostedGame.held(b.player()).replace("- ", ""));
             told(seesOther(a) == null, "and its client shows the same: " + seesOther(a));
         });
     }
@@ -363,7 +405,8 @@ final class CharmPlay extends Script {
         return out;
     }
 
-    /** The stack as its save has it, with its enchantments. */
+    /** The stack as its save has it, with its enchantments; armour wears of the blow that kills, and
+     * the pickaxe mends itself. */
     private static String named(ItemStack stack) {
         net.minecraft.nbt.NbtCompound data = new net.minecraft.nbt.NbtCompound();
         stack.writeNbt(data);
@@ -375,7 +418,8 @@ final class CharmPlay extends Script {
                 tag += "+" + one.getShort("id") + "/" + one.getShort("lvl");
             }
         }
-        return stack.id + ":" + stack.getDamage() + "*" + stack.size + tag;
+        boolean changes = stack.getItem() instanceof net.minecraft.item.ArmorItem || stack.id == CARRIED[4][1];
+        return stack.id + (changes ? ":worn" : ":" + stack.getDamage()) + "*" + stack.size + tag;
     }
 
     private void holds(Mate mate, String item) {
