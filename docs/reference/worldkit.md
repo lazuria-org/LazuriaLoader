@@ -35,7 +35,8 @@ belongs to, or `game`. The game loads the last copy (jar-mods in install order, 
 earlier copies, `mods/` archives last, as a jar-mod agent orders them); a class that several archives
 ship belongs to the largest of them, so a small patch that replaces a mod's class, or a small mod
 that carries a copy of another's, does not take what the class registers. The `owner` column names
-both, `HOME<LOADED`, when they differ (`game<ARCHIVE` for a base game class an archive replaced). A
+both, `HOME<LOADED`, when they differ (`game<ARCHIVE` for a base game class an archive replaced).
+A derived copy is skipped. Its label can contain `>` and need not be a file path. A
 base-game class reused for a new id is attributed to the archive whose class holds the object in a
 static field.
 

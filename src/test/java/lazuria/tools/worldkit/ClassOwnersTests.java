@@ -21,7 +21,7 @@ public final class ClassOwnersTests {
         for (String c : classes) {
             entries.put(c + ".class", c.getBytes(StandardCharsets.UTF_8));
         }
-        return new ArchiveFile(name, Paths.get(name), name, origin, order, entries);
+        return new ArchiveFile(name, origin == Archive.Origin.DERIVED ? null : Paths.get(name), name, origin, order, entries);
     }
 
     public static void testPatchedClassStaysWithTheModThatBroughtIt() {
