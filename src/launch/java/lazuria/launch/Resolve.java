@@ -9,7 +9,6 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,11 +68,15 @@ public final class Resolve {
 
     /** The plan for the game folder on the given side. */
     public static Resolve plan(Path gameDir, boolean server) throws IOException {
+        return plan(gameDir, server, ResolvePrefs.read(gameDir));
+    }
+
+    static Resolve plan(Path gameDir, boolean server, ResolvePrefs prefs) throws IOException {
         Resolve plan = new Resolve();
         lazuria.launch.inputs.ArchiveChecks.check(gameDir, plan.refusals);
         if (plan.refusals.isEmpty()) {
             try {
-                return discover(gameDir, server, plan);
+                return discover(gameDir, server, plan, prefs);
             } catch (ClassNames.Broken bad) {
                 plan.refusals.add(new String[] {"mods.broken", bad.getMessage(),
                         "Cannot read this mod class. Replace the archive with a complete copy."});
@@ -82,7 +85,7 @@ public final class Resolve {
         return plan;
     }
 
-    private static Resolve discover(Path gameDir, boolean server, Resolve plan) throws IOException {
+    private static Resolve discover(Path gameDir, boolean server, Resolve plan, ResolvePrefs prefs) throws IOException {
         List<String> jarMods = JarModOrder.plan(gameDir, plan);
         jarMods.forEach(entry -> plan.add("classic", entry));
         Path mods = gameDir.resolve("mods");
@@ -95,7 +98,7 @@ public final class Resolve {
             for (Path path : listed) {
                 String name = path.getFileName().toString();
                 String kind = !jarMods.contains("mods/" + name) && Files.isRegularFile(path) && (name.endsWith(".jar") || name.endsWith(".zip"))
-                        ? kind(path) : null;
+                        ? ResolveModFiles.kind(path) : null;
                 if (kind != null) {
                     plan.add(kind, "mods/" + name);
                 }
@@ -103,7 +106,7 @@ public final class Resolve {
         }
         if (plan.ecosystems.size() > 1 || plan.ecosystems.getOrDefault("fabric", new ArrayList<>()).size() > 1
                 || plan.ecosystems.getOrDefault("stationapi", new ArrayList<>()).size() > 1) {
-            plan.sameMod(gameDir, jarMods);
+            plan.sameMod(gameDir, jarMods, prefs);
         }
         for (String entry : jarMods) {
             for (String name : plan.blocked.containsKey(entry) ? new ArrayList<String>() : ResolveModFiles.entries(gameDir.resolve(entry))) {
@@ -124,8 +127,8 @@ public final class Resolve {
     }
 
     /** The same mod in several ecosystems runs once ({@link ResolveMods}); a world's saved copy is kept. */
-    private void sameMod(Path gameDir, List<String> jarMods) throws IOException {
-        ResolveMods mods = ResolveMods.find(gameDir, jarMods, ResolvePrefs.read(gameDir));
+    private void sameMod(Path gameDir, List<String> jarMods, ResolvePrefs prefs) throws IOException {
+        ResolveMods mods = ResolveMods.find(gameDir, jarMods, prefs);
         blocked.putAll(mods.blocked);
         conflicts.addAll(mods.findings);
         refusals.addAll(mods.refusals);
@@ -227,36 +230,6 @@ public final class Resolve {
                 refusals.add(new String[] {"bridge125.side", archive, "1.2.5 mods run on the client only. Use Launch host with the client files or remove this mod."});
             }
         }
-    }
-
-    /** The ecosystem an archive in {@code mods/} belongs to; null when no adapter would claim it. */
-    static String kind(Path path) throws IOException {
-        try (ZipFile zip = new ZipFile(path.toFile())) {
-            ZipEntry fabric = zip.getEntry("fabric.mod.json");
-            if (fabric != null) {
-                if (zip.getEntry("META-INF/services/lazuria.api.Adapter") != null) {
-                    return null;
-                }
-                return text(zip, fabric).contains("\"stationapi\"") ? "stationapi" : "fabric";
-            }
-            String found = null;
-            for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
-                ZipEntry entry = e.nextElement();
-                String name = entry.getName();
-                String simple = name.substring(name.lastIndexOf('/') + 1);
-                if (simple.startsWith("mod_") && simple.indexOf('$') < 0 && name.endsWith(".class") && !name.startsWith("META-INF/")) {
-                    // the 1.2.5 BaseMod shape declares getVersion(), in any package as Forge 1.2.5 finds a mod class
-                    // (Forestry's); Beta's declares Version(), at the archive's root
-                    if (ClassNames.era125(zip, entry)) {
-                        return "bridge-1.2.5";
-                    }
-                    found = name.indexOf('/') < 0 ? "classic" : found;
-                }
-            }
-            return found;
-        } catch (java.util.zip.ZipException unreadable) {
-            }
-        return null;
     }
 
     static String text(ZipFile zip, ZipEntry entry) throws IOException {

@@ -88,7 +88,7 @@ final class JarModFinder {
     private void look(String name, Path archive, ZipFile original) throws IOException {
         Map<String, byte[]> classes = new TreeMap<>();
         Map<String, byte[]> replaced = new TreeMap<>();
-        String kind = Resolve.kind(archive);
+        String kind = ResolveModFiles.kind(archive);
         int alike = 0;
         try (ZipFile zip = new ZipFile(archive.toFile())) {
             ZipEntry manifest = zip.getEntry("META-INF/MANIFEST.MF");

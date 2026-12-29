@@ -71,8 +71,10 @@ java -cp lazuria-loader-launch-0.1.0.jar lazuria.launch.Launch resolve --dry-run
 ```
 
 It prints the report, or with `--json` the JSON plan, and exits 1 when
-anything is refused. `--dry-run` writes nothing into the game folder; without
-it, `resolve` writes both files as a launch does. Its log lines (the same-mod
+anything is refused. `--dry-run` leaves the game folder alone. It reads any saved host
+choices in `resolver-host-plan.txt` and makes no connection. A launch or a
+regular `resolve` can ask the host for missing choices and save its reply.
+Regular `resolve` also writes both plan files. Its log lines (the same-mod
 evidence) go to stderr, so `--json`'s stdout is the JSON alone. Worldline's
 Doctor and Playtest read the JSON; **tools call this entry instead of
 computing a plan of their own.**

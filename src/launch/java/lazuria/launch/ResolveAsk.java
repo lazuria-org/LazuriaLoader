@@ -39,7 +39,17 @@ final class ResolveAsk {
         }
         int colon = address.lastIndexOf(':');
         String name = colon > 0 ? address.substring(0, colon) : address;
-        int port = colon > 0 ? Integer.parseInt(address.substring(colon + 1)) : 25565;
+        int port;
+        try {
+            port = colon > 0 ? Integer.parseInt(address.substring(colon + 1)) : 25565;
+            if (colon == 0 || name.trim().isEmpty() || port < 1 || port > 65535) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException invalid) {
+            System.err.println("[lazuria-loader] mods.same-mod: check the server address " + address
+                    + ". Use a host name or host:port with a port from 1 to 65535.");
+            return out;
+        }
         String answer;
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(name, port), 5000);

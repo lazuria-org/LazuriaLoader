@@ -51,8 +51,38 @@ final class ResolveModFiles {
      * shape ({@code getVersion}), in any package, is 1.2.5's; one at the root otherwise is Beta's ModLoader's.
      */
     static ResolveModFiles mods(Path gameDir, String archive) throws IOException {
-        String ecosystem = Resolve.kind(gameDir.resolve(archive));
+        String ecosystem = kind(gameDir.resolve(archive));
         return ecosystem == null ? null : read(gameDir, archive, ecosystem);
+    }
+
+    /** The ecosystem an archive in {@code mods/} belongs to; null when no adapter would claim it. */
+    static String kind(Path path) throws IOException {
+        try (ZipFile zip = new ZipFile(path.toFile())) {
+            ZipEntry fabric = zip.getEntry("fabric.mod.json");
+            if (fabric != null) {
+                if (zip.getEntry("META-INF/services/lazuria.api.Adapter") != null) {
+                    return null;
+                }
+                return Resolve.text(zip, fabric).contains("\"stationapi\"") ? "stationapi" : "fabric";
+            }
+            String found = null;
+            for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
+                ZipEntry entry = e.nextElement();
+                String name = entry.getName();
+                String simple = name.substring(name.lastIndexOf('/') + 1);
+                if (simple.startsWith("mod_") && simple.indexOf('$') < 0 && name.endsWith(".class") && !name.startsWith("META-INF/")) {
+                    // the 1.2.5 BaseMod shape declares getVersion(), in any package as Forge 1.2.5 finds a mod class
+                    // (Forestry's); Beta's declares Version(), at the archive's root
+                    if (ClassNames.era125(zip, entry)) {
+                        return "bridge-1.2.5";
+                    }
+                    found = name.indexOf('/') < 0 ? "classic" : found;
+                }
+            }
+            return found;
+        } catch (java.util.zip.ZipException unreadable) {
+            return null;
+        }
     }
 
     static ResolveModFiles read(Path gameDir, String archive, String ecosystem) throws IOException {

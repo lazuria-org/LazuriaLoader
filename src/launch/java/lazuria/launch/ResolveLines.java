@@ -16,11 +16,21 @@ final class ResolveLines {
     static void resolve(String[] args) throws java.io.IOException {
         java.util.List<String> flags = java.util.Arrays.asList(args);
         java.nio.file.Path dir = Launch.gameDir(args);
-        Resolve plan = Resolve.plan(dir, flags.contains("--server"));
-        String fingerprint = flags.contains("--dry-run") ? plan.fingerprint() : plan.write(dir);
+        boolean dry = flags.contains("--dry-run");
+        Resolve plan = plan(dir, flags.contains("--server"), dry);
+        String fingerprint = dry ? plan.fingerprint() : plan.write(dir);
         System.out.print(flags.contains("--json") ? ResolveJson.plan(plan, ResolveLastLaunch.read(dir, fingerprint))
                 : plan.report(fingerprint));
         System.exit(plan.refusals.isEmpty() ? 0 : 1);
+    }
+
+    static Resolve plan(java.nio.file.Path dir, boolean server, boolean dry) throws java.io.IOException {
+        ResolvePrefs prefs = ResolvePrefs.read(dir);
+        if (dry) {
+            // A live answer would replace the saved host choices during an inspection.
+            prefs.join = false;
+        }
+        return Resolve.plan(dir, server, prefs);
     }
 
     /**
