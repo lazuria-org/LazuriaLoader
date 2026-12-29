@@ -412,6 +412,11 @@ motion.bounds	file	src/multiplayer/java/lazuria/multiplayer/rules/MoveChecks.jav
 motion.bounds	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
 motion.bounds	method	looked
 motion.bounds	method	pushed
+text.letters	file	src/multiplayer/java/lazuria/multiplayer/rules/PlainText.java
+text.letters	caller	src/multiplayer/game/lazuria/multiplayer/game/console/HostConsole.java
+text.letters	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
+text.letters	method	inFont
+text.letters	method	signLines
 motion.wrong	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
 motion.wrong	method	refused
 health.carried	file	src/multiplayer/java/lazuria/multiplayer/rules/PlayerHealth.java

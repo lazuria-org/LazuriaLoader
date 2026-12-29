@@ -25,7 +25,7 @@ public final class LoginWait {
 
     /** The name the login packet carries, read before its version is checked. */
     public void named(String loginName) {
-        this.name = loginName;
+        this.name = PlainText.logged(loginName);
     }
 
     /** How the log names the connection. */

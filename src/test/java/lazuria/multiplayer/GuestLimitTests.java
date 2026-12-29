@@ -1,6 +1,8 @@
 package lazuria.multiplayer;
 
+import lazuria.multiplayer.rules.LoginWait;
 import lazuria.multiplayer.rules.MoveChecks;
+import lazuria.multiplayer.rules.PlainText;
 
 /** What a host takes from a guest whose client does not tell the truth, without a game. */
 public final class GuestLimitTests {
@@ -28,5 +30,20 @@ public final class GuestLimitTests {
         check(MoveChecks.pushed(0.12) == 0.12 && MoveChecks.pushed(-9.5) == -9.5, "a rider steers as before");
         check(MoveChecks.pushed(1.0e300) == 0.0 && MoveChecks.pushed(Double.NaN) == 0.0
                 && MoveChecks.pushed(Double.NEGATIVE_INFINITY) == 0.0, "a push no player has moves no vehicle");
+    }
+
+    public static void testChatAndSignsTakeTheFontsLettersAlone() {
+        String font = " !?ABCabc\u00c7";
+        check(PlainText.inFont("cab \u00c7!", font), "the font's own letters");
+        for (String bad : new String[] {"a\u00a7cb", "a\nb", "a\u001b[2J", "a\u009b2J", "a\u4e00"}) {
+            check(!PlainText.inFont(bad, font), "not the font's: " + PlainText.logged(bad));
+        }
+        check(!PlainText.inFont("a\u009b2J", "") && PlainText.inFont("abc", ""), "with no font to ask");
+        String[] kept = PlainText.signLines(new String[] {"abc", "\u00a7cab", "", "a\nb"}, font);
+        check(java.util.Arrays.equals(kept, new String[] {"abc", "!?", "", "!?"}), "a sign: " + String.join("|", kept));
+        LoginWait wait = new LoginWait("/127.0.0.1:50123");
+        wait.named("a\n[host] op eve");
+        check(wait.id().equals("a?[host] op eve [/127.0.0.1:50123]"), "one line of the log: " + wait.id());
+        check(PlainText.logged(new String(new char[60000]).replace('\0', 'x')).length() == 103, "and no page of it");
     }
 }

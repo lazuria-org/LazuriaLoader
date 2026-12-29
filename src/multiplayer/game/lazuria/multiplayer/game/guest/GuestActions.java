@@ -8,6 +8,7 @@ import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.world.ChangedBlocks;
 import lazuria.multiplayer.game.world.Signs;
 import lazuria.multiplayer.rules.SpawnProtection;
+import lazuria.multiplayer.rules.PlainText;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -271,8 +272,8 @@ public final class GuestActions {
 
     static void sign(Guest g, int x, int y, int z, String[] lines) {
         World world = g.player.world;
-        BlockEntity be = world.getBlockEntity(x, y, z);
-        if (!(be instanceof SignBlockEntity) || !reach(g.player, x + 0.5, y + 0.5, z + 0.5) || lines.length != 4) {
+        BlockEntity be = reach(g.player, x + 0.5, y + 0.5, z + 0.5) ? world.getBlockEntity(x, y, z) : null;
+        if (!(be instanceof SignBlockEntity) || lines.length != 4) {
             return;
         }
         for (String line : lines) {
@@ -285,7 +286,7 @@ public final class GuestActions {
             g.host.log("Player " + g.name + " just tried to change non-editable sign");
             return;
         }
-        System.arraycopy(lines, 0, sign.lines, 0, 4);
+        System.arraycopy(PlainText.signLines(lines, net.minecraft.SharedConstants.VALID_CHAT_CHARACTERS), 0, sign.lines, 0, 4);
         Signs.lock(sign);
         sign.markDirty();
         world.notifyBlockChanged(x, y, z); // its lines go out with the tick's changes (rule block-entities.description)

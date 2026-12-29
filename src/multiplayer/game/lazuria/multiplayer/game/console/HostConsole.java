@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import lazuria.multiplayer.console.ConsoleTerminal;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.server.Host;
+import lazuria.multiplayer.rules.PlainText;
 import net.minecraft.network.packet.ChatMessagePacket;
 
 /**
@@ -107,11 +108,9 @@ public final class HostConsole {
             return;
         }
         String text = message.trim();
-        for (char c : text.toCharArray()) {
-            if (c == '§' || c < ' ') {
-                from.kick("Illegal characters in chat");
-                return;
-            }
+        if (!PlainText.inFont(text, net.minecraft.SharedConstants.VALID_CHAT_CHARACTERS)) {
+            from.kick("Illegal characters in chat");
+            return;
         }
         if (text.startsWith("/")) {
             commands.player(CommandSource.guest(host, from), text);
