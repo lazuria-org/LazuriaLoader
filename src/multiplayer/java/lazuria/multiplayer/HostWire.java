@@ -29,8 +29,8 @@ public final class HostWire {
     /** A block entity's changed plain fields ({@code host-fields.format}). */
     public static final int FIELDS = 6;
     /**
-     * Either way: a 1.2.5 mod's custom payload, its channel and data ({@code host-payload.format}),
-     * only on a connection whose plan has the same 1.2.5 mod set on both sides.
+     * Either way: a mod's custom payload, its channel and data ({@code host-payload.format}),
+     * only on a connection whose plan has the same 1.2.5 mod set on both sides, or that asked for it.
      */
     public static final int PAYLOAD = 7;
     /** The StationAPI block states of the block packet before it that are not the default ({@code host-states.format}). */

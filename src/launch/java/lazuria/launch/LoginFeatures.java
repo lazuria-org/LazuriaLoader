@@ -19,6 +19,8 @@ public final class LoginFeatures {
      * answers with its plan's same-mod lines as the disconnect reason and plays nothing.
      */
     public static final int PLAN_QUERY = 4;
+    /** Messages of mods' patches between a guest and its host, asked by a game with mods. */
+    public static final int MOD_MESSAGES = 8;
 
     private LoginFeatures() {
     }

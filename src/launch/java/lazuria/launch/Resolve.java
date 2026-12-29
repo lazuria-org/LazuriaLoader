@@ -31,6 +31,8 @@ public final class Resolve {
     public static final String FINGERPRINT = "lazuria.resolve.fingerprint";
     /** The plan's lines host and guest must share ({@link #agreement}), for the host's first packet. */
     public static final String AGREEMENT = "lazuria.resolve.agreement";
+    /** "true" when the plan has mods of any ecosystem; not a line of the agreement, which older loaders compare. */
+    public static final String MODS = "lazuria.resolve.mods";
     /** The agreement line of one 1.2.5 archive, by its SHA-256: host and guest share the 1.2.5 mod set. */
     public static final String MODS_125 = "plan bridge-1.2.5 ";
 

@@ -1,6 +1,7 @@
-# A 1.2.5 mod's custom payload (1.2.5's packet 250), carried on the host side channel because Beta
+# A mod's custom payload (1.2.5's packet 250), carried on the host side channel because Beta
 # has no such packet: the channel (1 to 16 characters) and the data (at most 32767 bytes). Written
-# only on a connection whose plan has the same 1.2.5 mod set on both sides.
+# where both sides' plans have the same 1.2.5 mod set, and with other mods to a guest that asked for mod-messages at
+# login, and by it once the host sent it the channel "Lazuria|Open" without data.
 format host-payload
 status stable
 versions 1

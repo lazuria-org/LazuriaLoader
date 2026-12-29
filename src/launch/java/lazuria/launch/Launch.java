@@ -114,6 +114,7 @@ public final class Launch {
         String fingerprint = plan.write(gameDir);
         System.setProperty(Resolve.FINGERPRINT, fingerprint);
         System.setProperty(Resolve.AGREEMENT, plan.agreement());
+        System.setProperty(Resolve.MODS, String.valueOf(!plan.ecosystems.isEmpty()));
         plan.refuseIds(); // before the record moves: a refused start changes nothing the next one reads
         if (!plan.identity()) {
             System.setProperty(ResolveSettle.HOST_PLAN_PROPERTY, gameDir.resolve(ResolveSettle.HOST_PLAN).toString());

@@ -300,7 +300,7 @@ public final class HostBridge extends ReplayHooks {
     @Override
     public void loginRequest(Object packet) {
         LoginPacket login = (LoginPacket) packet;
-        login.seed = LoginFeatures.request(login.seed, LoginFeatures.HOST_SYNC);
+        login.seed = LoginFeatures.request(login.seed, LoginFeatures.HOST_SYNC | Payloads.asks());
     }
 
     @Override

@@ -55,7 +55,8 @@ the sending thread one deflate call per field (29 ms for a chunk full of them, 2
 
 The original login request has a `long` seed the server ignores. A lazuria-loader client writes
 `Lazuria` (`0x4C617A756C69`) into its high 48 bits and one bit per feature into the low 16: bit 0
-`wide-ids`, bit 1 `host-sync`, bit 2 `plan-query`. A seed without the prefix asks for nothing. A
+`wide-ids`, bit 1 `host-sync`, bit 2 `plan-query`, bit 3 `mod-messages` (asked by a game with mods, see
+[custom payloads](#custom-payloads)). A seed without the prefix asks for nothing. A
 login asking for `plan-query` is a launch asking, before its game starts, which copy of each mod in
 several ecosystems the host runs: the host answers, before any online check, with `lazuria-plan` and
 its plan's `plan conflict mods.same-mod` lines as the disconnect reason, and plays nothing
@@ -193,8 +194,8 @@ directions.
 
 | | |
 | --- | --- |
-| Purpose | 1.2.5 mods (`bridge-1.2.5`) talk over 1.2.5's custom payload packet (250), which Beta's protocol does not have |
-| Negotiation | The resolver's agreement: with 1.2.5 mods it names each 1.2.5 archive by its SHA-256 (`plan bridge-1.2.5 <hash>`), so a guest has the same 1.2.5 mod set as its host or leaves (`ids.same-plan`). Without 1.2.5 mods the agreement has no such line and the message is never written; one that arrives anyway ends the connection |
+| Purpose | 1.2.5 mods (`bridge-1.2.5`) talk over 1.2.5's custom payload packet (250), which Beta's protocol does not have; patches of other mods tell the host what a guest did in the mod (Crafting Table II's recipe, a Zeppelin's keys) |
+| Negotiation | The resolver's agreement: with 1.2.5 mods it names each 1.2.5 archive by its SHA-256 (`plan bridge-1.2.5 <hash>`), so a guest has the same 1.2.5 mod set as its host or leaves (`ids.same-plan`). With other mods (jar mods, ModLoader's, StationAPI's) a guest asks with the login bit `mod-messages`, and the host opens the channel to it with an empty payload on the channel `Lazuria\|Open`, once it logged in; an older guest does not ask and an older host does not open, so nothing is written and a guest's patch knows its message did not go. Without mods nobody asks. A payload on a connection that did not ask ends it |
 | Format | [host-payload.format](../../src/multiplayer/formats/host-payload.format): kind 7, either way, channel (1 to 16 characters) and data (at most 32767 bytes) |
 | Host to guest | A block entity's 1.2.5 description (Forge's `getDescriptionPacket`) when it is a custom payload, right behind each send of its save data, in the delayed queue; and what a mod's block entity or player does at a moment (`hosting.payload-near`: IC2's machine starts or is cut off, a cable burns), at once, to each guest that sees the block |
 | Guest to host | What a 1.2.5 mod's client code sends (`NetClientHandler.addToSendQueue`, `ModLoader.sendPacket`) |
