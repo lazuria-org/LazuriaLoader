@@ -46,8 +46,8 @@ public final class GuestMotion {
         double x = place ? packet.x : lastX;
         double feet = place ? packet.minY : lastFeet;
         double z = place ? packet.z : lastZ;
-        float yaw = packet.hasAngles ? packet.yaw : p.yaw;
-        float pitch = packet.hasAngles ? packet.pitch : p.pitch;
+        float yaw = packet.hasAngles ? MoveChecks.looked(packet.yaw) : p.yaw;
+        float pitch = packet.hasAngles ? MoveChecks.looked(packet.pitch) : p.pitch;
         p.placed = false;
         p.movedTick();
         if ((p.placed || boxLeftBehind(p)) && p.vehicle == null && !p.isSleeping() && movedByMod(g)) {
@@ -150,8 +150,8 @@ public final class GuestMotion {
     private static void ride(Guest g, PlayerMovePacket packet) {
         GuestPlayer p = g.player;
         boolean riderInput = MoveChecks.riderInput(packet.hasPos, packet.minY, packet.y);
-        float yaw = packet.hasAngles ? packet.yaw : p.yaw;
-        float pitch = packet.hasAngles ? packet.pitch : p.pitch;
+        float yaw = packet.hasAngles ? MoveChecks.looked(packet.yaw) : p.yaw;
+        float pitch = packet.hasAngles ? MoveChecks.looked(packet.pitch) : p.pitch;
         if (p.vehicle != null) {
             p.vehicle.updateRiderPositon();
         }
@@ -168,8 +168,8 @@ public final class GuestMotion {
             return;
         }
         place(p, x, feet, z, yaw, pitch);
-        p.velocityX = riderInput ? packet.x : 0.0;
-        p.velocityZ = riderInput ? packet.z : 0.0;
+        p.velocityX = riderInput ? MoveChecks.pushed(packet.x) : 0.0;
+        p.velocityZ = riderInput ? MoveChecks.pushed(packet.z) : 0.0;
         tickVehicle(p);
         // then the official server updates the rider in its world: its riding tick zeroes its motion and
         // turns it with its vehicle (rule vehicles.rider-tick)

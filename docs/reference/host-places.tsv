@@ -405,6 +405,10 @@ spawn.protection	site	world.can-modify
 motion.checks	file	src/multiplayer/java/lazuria/multiplayer/rules/MoveChecks.java
 motion.checks	method	judge
 motion.checks	pattern	-999.0
+motion.bounds	file	src/multiplayer/java/lazuria/multiplayer/rules/MoveChecks.java
+motion.bounds	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
+motion.bounds	method	looked
+motion.bounds	method	pushed
 motion.wrong	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
 motion.wrong	method	refused
 health.carried	file	src/multiplayer/java/lazuria/multiplayer/rules/PlayerHealth.java

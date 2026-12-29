@@ -22,7 +22,29 @@ public final class MoveChecks {
         ILLEGAL_POSITION
     }
 
+    /**
+     * The widest turn a look keeps, in degrees either way: the game turns a body after its look by whole turns, one step
+     * each, and a number so wide that a turn less leaves it as it is held the tick for good (rule {@code motion.bounds}).
+     */
+    static final float TURNED = 1.0e6f;
+    /** The furthest a rider's push goes, in blocks a tick, as a walker's move does. */
+    static final double PUSHED = 10.0;
+
     private MoveChecks() {
+    }
+
+    /** The look a client sends, as the host's player takes it: a wider one by what is left of its whole turns. */
+    public static float looked(float degrees) {
+        if (Math.abs(degrees) <= TURNED) {
+            return degrees;
+        }
+        float rest = degrees % 360.0f;
+        return rest == rest ? rest : 0.0f; // of no number, or one without an end, nothing is left
+    }
+
+    /** A rider's push as its vehicle takes it: none when it is no number or further than a player goes in a move. */
+    public static double pushed(double motion) {
+        return Math.abs(motion) <= PUSHED ? motion : 0.0;
     }
 
     /** True when a move carries a rider's motion, not a place. */
