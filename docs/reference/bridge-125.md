@@ -420,6 +420,13 @@ or `getFlammability` never runs would load and quietly behave differently. Two r
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
 
+## Bundled cables
+
+A RedPower cable reads all sixteen channels even when the saved
+`pwrs` array is shorter. Beta returns an empty array for a missing
+key. Keep each supplied channel and start the missing ones unpowered,
+as on a new cable (`CablePatch`). The writer stays the same.
+
 ## Pausing
 
 Beta keeps taking screen input while the world is paused. The bridge
