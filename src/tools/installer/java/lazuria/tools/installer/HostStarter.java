@@ -39,10 +39,10 @@ public final class HostStarter {
             }
             code = run(args);
         } catch (IOException | IllegalArgumentException error) {
-            System.err.println("[host] " + error.getMessage());
+            HostBanner.fail(error.getMessage());
         }
         if (pause) {
-            System.out.println("[host] Press Enter to close this window.");
+            HostBanner.say("Press Enter to close this window.");
             System.in.read();
         }
         System.exit(code);
@@ -51,31 +51,36 @@ public final class HostStarter {
     private static int run(List<String> args) throws IOException, InterruptedException {
         String heap = "2g";
         Path dir = null;
+        String name = "";
+        boolean raw = args.remove("--raw");
         for (int i = 0; i < args.size(); i += 2) {
             String value = i + 1 < args.size() ? args.get(i + 1) : null;
             if (value != null && "--dir".equals(args.get(i))) {
                 dir = Paths.get(value);
+            } else if (value != null && "--name".equals(args.get(i))) {
+                name = value;
             } else if (value != null && "--heap".equals(args.get(i)) && value.matches("[0-9]+[mMgG]")) {
                 heap = value;
             } else {
                 throw new IllegalArgumentException("Usage: java -jar " + self().getFileName()
-                        + " [--dir <folder>] [--heap <size, such as 2g>]");
+                        + " [--dir <folder>] [--heap <size, such as 2g>] [--raw]");
             }
         }
-        Path java = HostJava.find();
         List<String> pack = packFiles();
+        HostBanner.open(pack.isEmpty() ? name : pack.get(0).replaceAll(" [0-9a-f]{12}$", ""));
+        Path java = HostJava.find();
         if (dir == null) {
             dir = pack.isEmpty() ? Paths.get("") : self().resolveSibling(folderName(self().getFileName().toString()));
         }
         dir = dir.toAbsolutePath().normalize();
-        System.out.println("[host] Folder: " + dir);
+        HostBanner.say("Folder: " + dir);
         Files.createDirectories(dir);
         if (!pack.isEmpty()) {
             unpack(dir, pack);
         }
         List<Path> classPath = HostLibraries.put(dir);
         settings(dir);
-        return start(java, heap, dir, classPath);
+        return start(java, heap, raw, dir, classPath);
     }
 
     static String folderName(String jar) {
@@ -120,7 +125,7 @@ public final class HostStarter {
             }
         }
         Files.write(begun, ArchiveWriter.utf8(build));
-        System.out.println("[host] Unpacking the mods, once");
+        HostBanner.say("Unpacking the mods, once");
         for (String name : list.subList(1, list.size())) {
             Path file = dir.resolve(name).normalize();
             if (!file.startsWith(dir)) {
@@ -143,12 +148,12 @@ public final class HostStarter {
         if (!Files.exists(file)) {
             Files.write(file, ArchiveWriter.utf8("server-ip=\nserver-port=25565\nlevel-name=world\nonline-mode=false\n"
                     + "white-list=false\n"));
-            System.out.println("[host] Wrote server.properties. Nobody checks players' names any more: let only people you"
+            HostBanner.say("Wrote server.properties. Nobody checks players' names any more: let only people you"
                     + " trust reach this port, or set white-list=true.");
         }
     }
 
-    private static int start(Path program, String heap, Path dir, List<Path> classPath) throws IOException,
+    private static int start(Path program, String heap, boolean raw, Path dir, List<Path> classPath) throws IOException,
             InterruptedException {
         StringBuilder cp = new StringBuilder();
         for (Path jar : classPath) {
@@ -158,8 +163,11 @@ public final class HostStarter {
                 "-Djava.awt.headless=true", "-Dfabric.fixPackageAccess=true", "-Dfabric.gameVersion=b1.7.3",
                 "-Dlazuria.host.join=off")); // the pack's own files are the guests', which join
         command.addAll(Arrays.asList(PackInstance.JVM_OPTIONS.split(" ")));
+        if (raw) {
+            command.add("-Dlazuria.host.console=raw");
+        }
         command.addAll(Arrays.asList("-cp", cp.toString(), "lazuria.launch.Launch", "host", "--gameDir", dir.toString()));
-        System.out.println("[host] Starting. The first start takes some minutes. Type stop to save and end.");
+        HostBanner.say("Starting the game. The first time takes some minutes.");
         final Process game = new ProcessBuilder(command).directory(dir.toFile()).inheritIO().start();
         Runtime.getRuntime().addShutdownHook(new Thread("Host end") {
             @Override
@@ -174,7 +182,11 @@ public final class HostStarter {
                 }
             }
         });
-        return game.waitFor();
+        int code = game.waitFor();
+        if (code != 0) {
+            HostBanner.fail("The server ended with an error (" + code + "). What happened is in " + dir.resolve("console.log"));
+        }
+        return code;
     }
 
     private static Path self() {

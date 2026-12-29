@@ -32,7 +32,7 @@ final class HostLibraries {
             DepsManifest.Entry entry = deps.get(key);
             Path file = libs.resolve(entry.fileName);
             if (!Files.isRegularFile(file) || !entry.sha256.equals(ArchiveWriter.sha256Hex(Files.readAllBytes(file)))) {
-                System.out.println("[host] Fetching " + entry.url);
+                HostBanner.say("Downloading " + entry.fileName);
                 Files.deleteIfExists(file);
                 Files.write(file, deps.resolveDepBytes(key, new ArrayList<Path>(), true));
             }
@@ -86,7 +86,7 @@ final class HostLibraries {
         IOException last = null;
         for (String server : new String[] {"https://piston-data.mojang.com", "https://launcher.mojang.com"}) {
             try {
-                System.out.println("[host] Fetching Minecraft Beta 1.7.3 from Mojang, once: " + server + OBJECT);
+                HostBanner.say("Downloading Minecraft Beta 1.7.3 from Mojang, once");
                 byte[] jar = DepsManifest.fetchUrl(server + OBJECT);
                 if (DepsManifest.OFFICIAL_CLIENT_SHA256.equals(ArchiveWriter.sha256Hex(jar))) {
                     Files.createDirectories(kept.getParent());

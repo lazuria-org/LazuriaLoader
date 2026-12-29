@@ -16,7 +16,7 @@ final class HostPackager {
 
     static Path write(DepsManifest deps, Path outputJar, PackInstance pack) throws IOException {
         Map<String, byte[]> entries = new TreeMap<String, byte[]>();
-        for (String name : new String[] {"ArchiveWriter", "DepsManifest", "DepsManifest$Entry", "HostJava",
+        for (String name : new String[] {"ArchiveWriter", "DepsManifest", "DepsManifest$Entry", "HostBanner", "HostJava",
             "HostLibraries", "HostStarter", "HostStarter$1", "PackInstance"}) {
             String file = "lazuria/tools/installer/" + name + ".class";
             try (java.io.InputStream in = HostPackager.class.getResourceAsStream("/" + file)) {

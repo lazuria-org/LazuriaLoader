@@ -38,7 +38,7 @@ final class HostJava {
         for (Path root : roots) {
             Path found = javaUnder(root);
             if (found != null) {
-                System.out.println("[host] Java: " + found);
+                HostBanner.say("Java: " + found);
                 return found;
             }
         }
