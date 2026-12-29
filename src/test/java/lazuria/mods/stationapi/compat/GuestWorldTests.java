@@ -182,4 +182,22 @@ public final class GuestWorldTests {
             throw new AssertionError(message);
         }
     }
+
+    /** A host's states are redrawn as one box, and its numbers fill a list: neither is as long as the host says. */
+    public static void testAHostsStatesAndNumbersAreOfASize() throws Exception {
+        byte[] far = lazuria.mods.stationapi.compat.guests.GuestStates.encode(java.util.Arrays.asList(new int[] {17, 60, 33, 300, 1},
+                new int[] {31, 61, 47, 300, 2}, new int[] {1 << 27, 60, 1 << 27, 300, 1}));
+        java.util.List<int[]> read = lazuria.mods.stationapi.compat.guests.GuestStates.decode(new java.io.DataInputStream(
+                new java.io.ByteArrayInputStream(far)));
+        if (read.size() != 2 || read.get(1)[0] != 31) {
+            throw new AssertionError("the states of one chunk: " + read.size());
+        }
+        String[] lines = {"0", "4095", "1048576", "1048577", "2147483647", "-7", "99999999999", "x"};
+        int[] numbers = {0, 4095, 1048576, -1, -1, -1, -1, -1};
+        for (int n = 0; n < lines.length; n++) {
+            if (lazuria.mods.stationapi.compat.guests.StationSync.number(lines[n]) != numbers[n]) {
+                throw new AssertionError("the number " + lines[n]);
+            }
+        }
+    }
 }

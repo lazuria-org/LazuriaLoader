@@ -44,4 +44,26 @@ public final class HostWordTests {
         }
         check(STARTED.isEmpty(), "none of them was started to find out: " + STARTED);
     }
+
+    /** A small frame that holds a great deal, and save data that names more than it holds, end as a broken stream does. */
+    public static void testAHostsMessageHoldsSoMuchAndNoMore() throws Exception {
+        java.io.ByteArrayOutputStream raw = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.DeflaterOutputStream out = new java.util.zip.DeflaterOutputStream(raw)) {
+            byte[] nothing = new byte[1 << 20];
+            for (int i = 0; i < 40; i++) {
+                out.write(nothing);
+            }
+        }
+        check(raw.size() < 100_000, "forty megabytes in " + raw.size());
+        long read = 0;
+        try (java.io.DataInputStream in = lazuria.core.net.SideFrame.inflate(raw.toByteArray())) {
+            byte[] some = new byte[8192];
+            for (int n = in.read(some); n >= 0; n = in.read(some)) {
+                read += n;
+            }
+            check(false, "all of it came out");
+        } catch (java.io.IOException ends) {
+            check(read <= lazuria.core.net.SideFrame.INFLATED, "and stops at " + read);
+        }
+    }
 }

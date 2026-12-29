@@ -34,10 +34,13 @@ public final class MessageBounds {
     /** The bytes a tag of each kind takes; what has a length of its own is read by it. */
     private static final int[] SIZES = {0, 1, 2, 4, 8, 4, 8};
 
-    /** StationAPI's click and use of a block, which carry a stack with save data of its own (names as Fabric runs them). */
+    /** StationAPI's packets that carry a stack with save data of its own, from a client and to one. */
     private static final List<String> STACKS = Arrays.asList(
             "net/modificationstation/stationapi/impl/network/packet/c2s/play/StationClickSlotC2SPacket",
-            "net/modificationstation/stationapi/impl/network/packet/c2s/play/StationPlayerInteractBlockC2SPacket");
+            "net/modificationstation/stationapi/impl/network/packet/c2s/play/StationPlayerInteractBlockC2SPacket",
+            "net/modificationstation/stationapi/impl/network/packet/s2c/play/StationInventoryS2CPacket",
+            "net/modificationstation/stationapi/impl/network/packet/s2c/play/StationItemEntitySpawnS2CPacket",
+            "net/modificationstation/stationapi/impl/network/packet/s2c/play/StationScreenHandlerSlotUpdateS2CPacket");
 
     private MessageBounds() {
     }
@@ -59,7 +62,7 @@ public final class MessageBounds {
                 tag(kind, in, out, bytes, 0);
             }
         } catch (IOException error) {
-            throw new IllegalStateException("a stack: " + error, error);
+            throw new IllegalStateException("save data: " + error, error);
         }
         return new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));
     }

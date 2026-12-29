@@ -172,6 +172,16 @@ public final class SyncPacket extends Packet {
     }
 
     public static NbtCompound readNbt(DataInputStream in) throws IOException {
-        return NbtIo.read(new DataInputStream(new java.io.ByteArrayInputStream(HostWire.readNbt(in))));
+        return readNbt(HostWire.readNbt(in));
+    }
+
+    /** Save data a host sent, once it is found to be of a size and a depth (rule {@code net.message-bounds}). */
+    public static NbtCompound readNbt(byte[] saved) throws IOException {
+        try {
+            return NbtIo.read(lazuria.multiplayer.modcode.MessageBounds.headed(new DataInputStream(
+                    new java.io.ByteArrayInputStream(saved))));
+        } catch (IllegalStateException beyond) {
+            throw new IOException(beyond.getMessage(), beyond);
+        }
     }
 }

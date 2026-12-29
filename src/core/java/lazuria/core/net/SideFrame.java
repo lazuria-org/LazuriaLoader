@@ -5,7 +5,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
@@ -48,10 +50,46 @@ public final class SideFrame {
         return bytes.toByteArray();
     }
 
+    /**
+     * The most a payload may hold once inflated (16 MiB): the largest there is, the id tables, holds two. A frame of 2 MiB
+     * inflates to two thousand, and a reader that keeps what it reads filled the memory.
+     */
+    public static final long INFLATED = 1L << 24;
+
+    /** What was inflated, up to {@link #INFLATED}; more than that ends as a broken stream does. */
+    private static final class Bounded extends FilterInputStream {
+        private long left = INFLATED;
+
+        Bounded(InputStream in) {
+            super(in);
+        }
+
+        @Override
+        public int read() throws IOException {
+            int read = super.read();
+            count(read < 0 ? 0 : 1);
+            return read;
+        }
+
+        @Override
+        public int read(byte[] bytes, int offset, int length) throws IOException {
+            int read = super.read(bytes, offset, length);
+            count(Math.max(0, read));
+            return read;
+        }
+
+        private void count(int read) throws IOException {
+            left -= read;
+            if (left < 0) {
+                throw new IOException("a payload of more than " + INFLATED + " bytes");
+            }
+        }
+    }
+
     /** The payload inflated, positioned at its kind byte, read through a buffer (one inflate call per buffer, not per field). */
     public static DataInputStream inflate(byte[] payload) {
-        return new DataInputStream(new BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(payload)),
-                BUFFER));
+        return new DataInputStream(new BufferedInputStream(new Bounded(new InflaterInputStream(
+                new ByteArrayInputStream(payload))), BUFFER));
     }
 
     private static final int BUFFER = 8192;

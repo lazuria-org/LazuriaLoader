@@ -1,6 +1,5 @@
 package lazuria.multiplayer.game.menus;
 
-import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -14,7 +13,6 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.packet.InventoryMenuContentPacket;
 import net.minecraft.network.packet.InventoryMenuSlotContentPacket;
 
@@ -104,7 +102,7 @@ public final class StackData {
             ItemStack stack = entity instanceof net.minecraft.entity.ItemEntity
                     ? ((net.minecraft.entity.ItemEntity) entity).item : window == -1 ? player.inventory.getCursorItem()
                     : menu == null || at < 0 || at >= menu.slots.size() ? null : ((InventorySlot) menu.slots.get(at)).getItem();
-            NbtCompound data = NbtIo.read(new DataInputStream(new ByteArrayInputStream(slot.getValue())));
+            NbtCompound data = SyncPacket.readNbt(slot.getValue());
             if (stack != null && stack.id == data.getShort("id")) {
                 stack.readNbt(data);
             }

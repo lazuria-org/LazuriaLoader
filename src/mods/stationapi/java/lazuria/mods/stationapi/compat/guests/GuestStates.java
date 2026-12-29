@@ -143,8 +143,11 @@ public final class GuestStates {
         }
         List<int[]> entries = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            entries.add(new int[] {in.readInt(), in.readUnsignedByte(), in.readInt(), in.readUnsignedShort(),
-                in.readUnsignedShort()});
+            int[] entry = {in.readInt(), in.readUnsignedByte(), in.readInt(), in.readUnsignedShort(), in.readUnsignedShort()};
+            // one message is one chunk's: the box it changed is redrawn whole, and one from end to end of the world never was
+            if (entries.isEmpty() || entry[0] >> 4 == entries.get(0)[0] >> 4 && entry[2] >> 4 == entries.get(0)[2] >> 4) {
+                entries.add(entry);
+            }
         }
         return entries;
     }
