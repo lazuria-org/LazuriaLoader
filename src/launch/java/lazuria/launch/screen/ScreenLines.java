@@ -164,13 +164,26 @@ final class ScreenLines {
         } else if (!plain && joined.matches()) {
             add(out, Kind.GOOD, joined.group(1) + " joined the game");
         } else if (!plain && left.matches()) {
-            String why = left.group(2);
-            add(out, Kind.INFO, left.group(1) + (why.equals("disconnect.quitting") ? " left the game" : " left the game: "
-                    + why.replace("disconnect.", "")));
+            add(out, Kind.INFO, left.group(1) + gone(left.group(2)));
         } else if (!plain && text.trim().equals("Connected players:")) {
             add(out, Kind.INFO, "Nobody is online.");
         } else if (!QUIET.matcher(text).matches() && (plain || !NOT_OURS.matcher(text).matches())) {
             add(out, Kind.INFO, text);
+        }
+    }
+
+    /** The game's words for a player's leaving say little: a game that fails says no goodbye. */
+    private static String gone(String why) {
+        switch (why.replace("disconnect.", "")) {
+            case "quitting":
+                return " left the game";
+            case "timeout":
+                return " left the game: no answer for 30 seconds";
+            case "genericReason":
+            case "endOfStream":
+                return " left the game without a goodbye: the game was closed or failed, or the line was cut";
+            default:
+                return " left the game: " + why;
         }
     }
 

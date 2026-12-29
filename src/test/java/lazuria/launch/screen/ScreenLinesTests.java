@@ -41,7 +41,7 @@ public final class ScreenLinesTests {
         String in = "[host] Steve [/127.0.0.1:5000] logged in with entity id 9 at (1.0, 2.0, 3.0)";
         check(all(new ScreenLines(false), in, "[host] Steve lost connection: disconnect.quitting",
                 "[host] Steve lost connection: disconnect.timeout"), "GOOD Steve joined the game|INFO Steve left the game|"
-                + "INFO Steve left the game: timeout");
+                + "INFO Steve left the game: no answer for 30 seconds");
         check(all(new ScreenLines(false), "[host] Connected players: "), "INFO Nobody is online.");
         check(all(new ScreenLines(true), in), "INFO " + in.substring(7)); // a panel reads the official line
         check(all(new ScreenLines(true), "[host] Done (12ns)! For help"), "GOOD Done (12ns)! For help");
