@@ -597,7 +597,9 @@ The table has ordinary world keys for `LeftWorlds` to release
     of Thaumcraft's charm of souls, which eats the experience Beta's mobs do not drop.
   - `recipes.as-drawn` (`DrawnRecipes`): Beta takes a shaped recipe also as its mirror image, so of two mods' recipes that
     are each other's mirror image the first made both ways round and the other's result could not be had (RedPower's
-    screwdriver beside a classic mod's scepter). The later one is taken as it is drawn, the first as it is drawn too.
+    screwdriver beside a classic mod's scepter). Where both would match, each takes only its own drawing. A wildcard
+    alone still takes either orientation. Keep each recipe in place with its original owner so that the recipe plan
+    cannot pick the other tool or restore the unrestricted recipe as a removal. Read each shape once at startup.
   - The furnace loses recipes that name one on either side, in Beta's table by id and Forge's by metadata.
     Withdrawing a metadata recipe also withdraws the recipe plan's copy. IC2's rubber wood would otherwise
     cook into jungle wood, a fourth kind of log that Beta does not have.

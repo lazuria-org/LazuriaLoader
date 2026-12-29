@@ -1,7 +1,11 @@
 package lazuria.mods.bridge125;
 
+import java.lang.reflect.Array;
 import java.lang.reflect.Method;
 import java.util.Collections;
+import java.util.List;
+import lazuria.mods.stationapi.compat.recipes.RecipeList;
+import lazuria.mods.stationapi.compat.recipes.RecipePlan;
 
 public final class Era125HandCraftingTests {
     private enum Cart {
@@ -9,6 +13,43 @@ public final class Era125HandCraftingTests {
     }
 
     private Era125HandCraftingTests() {
+    }
+
+    public static void testThePlanCannotChooseTheOtherDrawing() throws Exception {
+        ClassLoader game = Bridge125Tests.client(Collections.emptyMap());
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        beta.staticField("C_81592558", "f_44428008");
+        Class<?> shaped = game.loadClass("is");
+        Class<?> stack = game.loadClass("iz");
+        RecipeList recipes = new RecipeList(Collections.emptyList());
+        String[] owners = {"bridge-1.2.5:tool", "classic:wand"};
+        for (int i = 0; i < 2; i++) {
+            Object cells = Array.newInstance(stack, 2);
+            Array.set(cells, i, stack.getConstructor(int.class, int.class, int.class).newInstance(1, 1, -i));
+            Array.set(cells, 1 - i, beta.stack(2, 1));
+            Object recipe = shaped.getConstructor(int.class, int.class, cells.getClass(), stack)
+                    .newInstance(2, 1, cells, beta.stack(3 + i, 1));
+            recipes.add(recipe);
+            recipes.owners.put(recipe, owners[i]);
+        }
+        Method order = game.loadClass("lazuria.mods.bridge125.api.DrawnRecipes").getDeclaredMethod("order", List.class);
+        order.setAccessible(true);
+        order.invoke(null, RecipePlan.readers(recipes));
+        Method matches = shaped.getMethod("a", game.loadClass("mq"));
+        for (int i = 0; i < 2; i++) {
+            Object[] cells = new Object[9];
+            cells[4 + i] = beta.stack(1, 1);
+            cells[5 - i] = beta.stack(2, 1);
+            Object grid = beta.grid(cells);
+            if (!owners[i].equals(recipes.owners.get(recipes.get(i))) || !(Boolean) matches.invoke(recipes.get(i), grid)
+                    || (Boolean) matches.invoke(recipes.get(1 - i), grid)) {
+                throw new AssertionError("the plan sees only the drawn recipe with its own owner");
+            }
+            cells[4 + i] = stack.getConstructor(int.class, int.class, int.class).newInstance(1, 1, 1);
+            if (!(Boolean) matches.invoke(recipes.get(1), beta.grid(cells))) {
+                throw new AssertionError("a different metadata has no rival");
+            }
+        }
     }
 
     public static void testARecipeThatNeedsThePlayerKeepsItsIngredients() throws Exception {

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import lazuria.api.RecipeWrapper;
 
 /**
  * The game's crafting recipe list, keeping who added each recipe ({@link RecipeOwners}) and who removed one
@@ -44,6 +45,12 @@ public final class RecipeList extends ArrayList<Object> {
 
     @Override
     public Object set(int index, Object recipe) {
+        if (recipe instanceof RecipeWrapper && ((RecipeWrapper) recipe).original() == get(index)) {
+            // No mod removed a recipe here. Restoring the old one would let it take both orientations again.
+            version++;
+            owners.put(recipe, owner(get(index)));
+            return super.set(index, recipe);
+        }
         own(recipe);
         Object old = super.set(index, recipe);
         if (old != recipe) {
