@@ -17,6 +17,11 @@ final class EquivalentLeg implements Leg {
     }
 
     @Override
+    public String[] keeps() {
+        return new String[] {"item.philStone"};
+    }
+
+    @Override
     public void again(Workshop w) {
         turn(w);
     }

@@ -102,6 +102,15 @@ public final class Workshop extends Clicks {
         }
     }
 
+    /** Out of the store, what is there of each. */
+    void bring(String[] names) {
+        for (String name : names) {
+            String thing = thing(name);
+            store.fetch(thing, store.kept().getOrDefault(thing, 0));
+            h.note("out of the store: " + has(thing) + " " + RecipeBook.name(split(thing)));
+        }
+    }
+
     @Override
     void room() {
         int free = 0;

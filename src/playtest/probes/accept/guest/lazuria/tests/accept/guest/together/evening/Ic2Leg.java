@@ -44,6 +44,11 @@ final class Ic2Leg implements Leg {
     }
 
     @Override
+    public String[] keeps() {
+        return new String[] {"item.itemToolDrill"};
+    }
+
+    @Override
     public void again(Workshop w) {
         walk(w);
         ores(w, 2);

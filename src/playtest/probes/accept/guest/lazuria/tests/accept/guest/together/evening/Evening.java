@@ -69,6 +69,8 @@ public final class Evening {
             h.then(() -> h.note("--- " + leg.name() + (again ? ", the host started again" : "")));
             h.then(w::putAway);
             if (again) {
+                h.then(() -> w.bring(leg.keeps()));
+                h.rest(5); // a thing of EE2's is ready after its first tick in a pack
                 leg.again(w);
             } else {
                 leg.build(w);

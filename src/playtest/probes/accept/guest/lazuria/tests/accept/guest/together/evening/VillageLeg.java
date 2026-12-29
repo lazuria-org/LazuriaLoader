@@ -60,6 +60,11 @@ final class VillageLeg implements Leg {
     }
 
     @Override
+    public String[] keeps() {
+        return new String[] {PARCHMENT};
+    }
+
+    @Override
     public void again(Workshop w) {
         go(w);
         w.h.then(() -> {
