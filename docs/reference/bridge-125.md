@@ -475,6 +475,11 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Recipes needing a player.** A BuildCraft automatic table has no crafting slot to wear a
+  registered tool, move charge between stars, return cart fittings or exchange tank filters.
+  Decline these recipes at preview and collection so the table refunds the inputs. Use a
+  player bench for them. Making the first star or building a tank cart still works automatically.
+
 - **Tube batches.** A RedPower filter may select different variants. Once the first slot supplies
   the stack, collect only matching damage and tags, up to the item's limit. Add only the count
   actually handed over by each further slot. Leave the other variants for another pulse.

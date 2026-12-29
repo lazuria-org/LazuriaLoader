@@ -1,7 +1,15 @@
 package lazuria.mods.patches.railcraft;
 
 import lazuria.api.AdapterContext;
+import lazuria.api.Mappings;
 import lazuria.mods.patches.InventoryPatch;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 public final class StoragePatch extends InventoryPatch {
     static final String SHA = "994bda2ca960fd931482b47858a74a46ebd3fef7684c1213ed1a52846c8f56b6";
@@ -13,7 +21,27 @@ public final class StoragePatch extends InventoryPatch {
 
     @Override
     public void configure(AdapterContext context) {
+        install(context, SHA, "railcraft/common/carts/ItemCart", StoragePatch::carts);
         transfers(context, SHA, "railcraft/common/api/InventoryTools",
                 "isRoomForStack", "moveItemStack");
+    }
+
+    public static boolean carts(ClassNode node, Mappings names) {
+        for (MethodNode m : node.methods) {
+            if (m.name.equals("<init>") && m.desc.startsWith("(IL") && m.desc.endsWith("/EnumCart;)V")) {
+                for (AbstractInsnNode i : m.instructions) {
+                    if (i.getOpcode() == Opcodes.RETURN) {
+                        InsnList remember = new InsnList();
+                        remember.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                        remember.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                        remember.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "HandCrafting", "cart",
+                                "(L" + names.mapClass("intermediary", ITEM) + ";Ljava/lang/Enum;)V", false));
+                        m.instructions.insertBefore(i, remember);
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }

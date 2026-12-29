@@ -14,13 +14,16 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 /** Only count transfers need the full stack. Filters and recipe lookups may deliberately ignore tags. */
 public abstract class InventoryPatch implements Adapter {
     protected static final String ERA = "lazuria/mods/bridge125/api/era/";
     protected static final String STACK = "net/minecraft/unmapped/C_88708284";
+    protected static final String ITEM = "net/minecraft/unmapped/C_98888256";
     protected static final String INVENTORY = "net/minecraft/unmapped/C_43616774";
 
     @Override
@@ -59,6 +62,24 @@ public abstract class InventoryPatch implements Adapter {
 
     protected final void transfers(AdapterContext context, String sha, String target, String... methods) {
         install(context, sha, target, (node, names) -> compare(node, names, methods));
+    }
+
+    /** Remember actual items as their crafting handlers register them. Numeric ids can move. */
+    public static boolean ingredients(ClassNode node, Mappings names, String... hooks) {
+        String item = "L" + names.mapClass("intermediary", ITEM) + ";";
+        int found = 0;
+        for (MethodNode m : node.methods) {
+            if ((m.access & Opcodes.ACC_STATIC) != 0 && m.desc.startsWith("(" + item)
+                    && Arrays.asList(hooks).subList(1, hooks.length).contains(m.name)) {
+                InsnList remember = new InsnList();
+                remember.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                remember.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "HandCrafting", hooks[0],
+                        "(" + item + ")V", false));
+                m.instructions.insert(remember);
+                found++;
+            }
+        }
+        return found == hooks.length - 1;
     }
 
     public static boolean compare(ClassNode node, Mappings names, String... methods) {

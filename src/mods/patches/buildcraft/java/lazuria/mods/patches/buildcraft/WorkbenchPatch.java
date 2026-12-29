@@ -67,10 +67,29 @@ public final class WorkbenchPatch extends InventoryPatch {
                     paid.add(new JumpInsnNode(Opcodes.IFNULL, empty.label));
                     m.instructions.remove(i.getNext());
                     m.instructions.insert(i, paid);
-                    return true;
+                    return automatic(node, names, stack, inventory);
                 }
             }
         }
         return false;
+    }
+
+    private static boolean automatic(ClassNode node, Mappings names, String stack, String inventory) {
+        String grid = names.mapClass("intermediary", "net/minecraft/unmapped/C_11727459");
+        int checks = 0;
+        for (MethodNode m : node.methods) {
+            if (!m.name.equals("extractItem") && !m.name.equals("findRecipe")) {
+                continue;
+            }
+            for (AbstractInsnNode i : m.instructions.toArray()) {
+                if (i.getOpcode() == Opcodes.INVOKEVIRTUAL && ((MethodInsnNode) i).desc.equals("(L" + grid + ";)" + stack)) {
+                    m.instructions.insertBefore(i, new InsnNode(Opcodes.DUP_X1));
+                    m.instructions.insert(i, new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "HandCrafting",
+                            "automatic", "(L" + inventory + ";" + stack + ")" + stack, false));
+                    checks++;
+                }
+            }
+        }
+        return checks == 2;
     }
 }

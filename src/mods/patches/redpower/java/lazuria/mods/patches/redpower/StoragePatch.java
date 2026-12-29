@@ -20,6 +20,8 @@ public final class StoragePatch extends InventoryPatch {
 
     @Override
     public void configure(AdapterContext context) {
+        install(context, SHA, "eloraam/core/CraftLib",
+                (node, names) -> ingredients(node, names, "tool", "addDamageOnCraft", "addDamageContainer"));
         install(context, SHA, "eloraam/core/MachineLib", StoragePatch::transfers);
     }
 
