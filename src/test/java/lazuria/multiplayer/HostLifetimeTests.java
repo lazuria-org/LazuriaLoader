@@ -114,6 +114,31 @@ public final class HostLifetimeTests {
         check(view.waitingForData() == 0 && view.leave().size() == 441 && !view.has(first), "empty after travel");
     }
 
+    public static void testASaveKeepsChunksLoadedWhileItRan() throws Exception {
+        try (URLClassLoader game = game()) {
+            Class<?> type = game.loadClass(GAME + "world.SaveOrder");
+            Object order = type.getConstructor().newInstance();
+            Method only = type.getDeclaredMethod("only", java.util.List.class, java.util.Collection.class);
+            Method restored = type.getDeclaredMethod("restored", java.util.List.class);
+            only.setAccessible(true);
+            restored.setAccessible(true);
+            java.util.List<Integer> chunks = new java.util.ArrayList<>(java.util.Arrays.asList(1, 2, 3));
+            only.invoke(order, chunks, java.util.Arrays.asList(3, 4, 1));
+            check(chunks.equals(java.util.Arrays.asList(3, 1)), "in order, without an unloaded chunk");
+            chunks.add(5);
+            restored.invoke(order, chunks);
+            check(chunks.equals(java.util.Arrays.asList(1, 2, 3, 5)), "another chunk loaded during the save");
+            lazuria.multiplayer.rules.SaveTurns<Integer> turns = new lazuria.multiplayer.rules.SaveTurns<>();
+            only.invoke(order, chunks, java.util.Collections.singleton(2));
+            turns.written(2);
+            restored.invoke(order, chunks);
+            turns.after(chunks);
+            turns.written(4);
+            turns.after(chunks);
+            check(chunks.equals(java.util.Arrays.asList(1, 3, 5, 2)), "only the written chunk went to the back");
+        }
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);

@@ -103,22 +103,29 @@ public final class SaveOrder {
 
     /** The world's list of chunks while a save sees a part of it alone; null else. */
     private List<WorldChunk> all;
+    private Set<WorldChunk> saving;
 
     private void only(List<WorldChunk> chunks, java.util.Collection<WorldChunk> part) {
         all = new java.util.ArrayList<>(chunks);
-        Set<WorldChunk> there = new LinkedHashSet<>(part);
-        there.retainAll(new LinkedHashSet<>(chunks));
+        saving = SaveTurns.present(chunks, part);
         chunks.clear();
-        chunks.addAll(there);
+        chunks.addAll(saving);
     }
 
     /** The list is whole again, with what a mod loaded as the world saved. */
     private void restored(List<WorldChunk> chunks) {
         if (all != null) {
-            Set<WorldChunk> now = new LinkedHashSet<>(all);
-            now.addAll(chunks);
-            chunks.clear();
-            chunks.addAll(now);
+            // Normally every chunk here came from the original list. Only a load during the save needs a union.
+            if (!saving.containsAll(chunks)) {
+                Set<WorldChunk> now = new LinkedHashSet<>(all);
+                now.addAll(chunks);
+                chunks.clear();
+                chunks.addAll(now);
+            } else {
+                chunks.clear();
+                chunks.addAll(all);
+            }
+            saving = null;
             all = null;
         }
     }

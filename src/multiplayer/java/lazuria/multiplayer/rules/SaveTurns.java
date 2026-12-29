@@ -20,9 +20,7 @@ public final class SaveTurns<T> {
         if (first.isEmpty()) {
             return;
         }
-        Set<T> ahead = new LinkedHashSet<>(first);
-        ahead.retainAll(new LinkedHashSet<>(chunks)); // one let go since is in the list no more
-        arrange(chunks, ahead, true);
+        arrange(chunks, present(chunks, first), true);
     }
 
     /** One is written, by a save or as it is let go. */
@@ -35,15 +33,37 @@ public final class SaveTurns<T> {
         Set<T> done = new LinkedHashSet<>(written);
         written.clear();
         if (!done.isEmpty()) {
-            Set<T> behind = new LinkedHashSet<>(done);
-            behind.retainAll(new LinkedHashSet<>(chunks));
-            arrange(chunks, behind, false);
+            arrange(chunks, present(chunks, done), false);
         }
         return done;
     }
 
+    /** A chunk let go since must not return. The set of candidates is usually one, the world thousands. */
+    public static <T> Set<T> present(List<T> chunks, Collection<T> candidates) {
+        Set<T> kept = new LinkedHashSet<>(candidates);
+        if (kept.size() <= 1) {
+            kept.retainAll(chunks);
+        } else {
+            Set<T> missing = new java.util.HashSet<>(kept);
+            for (T chunk : chunks) {
+                missing.remove(chunk);
+                if (missing.isEmpty()) {
+                    break;
+                }
+            }
+            kept.removeAll(missing);
+        }
+        return kept;
+    }
+
     private static <T> void arrange(List<T> chunks, Set<T> moved, boolean front) {
         if (moved.isEmpty()) {
+            return;
+        }
+        if (moved.size() == 1) {
+            T chunk = moved.iterator().next();
+            chunks.remove(chunk);
+            chunks.add(front ? 0 : chunks.size(), chunk);
             return;
         }
         List<T> order = new ArrayList<>(chunks.size());
