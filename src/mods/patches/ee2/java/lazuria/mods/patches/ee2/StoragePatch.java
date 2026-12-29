@@ -14,7 +14,7 @@ public final class StoragePatch extends InventoryPatch {
     @Override
     public void configure(AdapterContext context) {
         install(context, SHA, "ee/EEMergeLib",
-                (node, names) -> ingredients(node, names, "charged", "addMergeOnCraft"));
+                (node, names) -> remember(node, names, "points", "charged", "addMergeOnCraft"));
         transfers(context, SHA, "ee/TileAlchChest",
                 "addItem", "roomFor", "PushStack");
         transfers(context, SHA, "ee/AlchemyBagData",

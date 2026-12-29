@@ -520,7 +520,10 @@ The table has ordinary world keys for `LeftWorlds` to release
 - **Recipes needing a player.** A BuildCraft automatic table has no crafting slot to wear a
   registered tool, move charge between stars, return cart fittings or exchange tank filters.
   Decline these recipes at preview and collection so the table refunds the inputs. Use a
-  player bench for them. Making the first star or building a tank cart still works automatically.
+  player bench for them. The table logs the reason once per output item. Making the first star,
+  upgrading empty stars and building a tank cart still work automatically. Check the stack actually
+  withdrawn from each neighbour in the crafting grid. An empty pattern can draw a charged star
+  with the same id and damage (`testAnEmptyUpgradeNeedsNoChargeTransfer`).
 
 - **Tube batches.** A RedPower filter may select different variants. Once the first slot supplies
   the stack, collect only matching damage and tags, up to the item's limit. Add only the count

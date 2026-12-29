@@ -52,6 +52,31 @@ public final class Era125HandCraftingTests {
         }
     }
 
+    public static void testAnEmptyUpgradeNeedsNoChargeTransfer() throws Exception {
+        ClassLoader game = Bridge125Tests.client(Collections.emptyMap());
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        beta.staticField("C_81592558", "f_44428008");
+        Class<?> craft = game.loadClass("lazuria.mods.bridge125.api.era.machines.HandCrafting");
+        Method check = craft.getMethod("automatic", game.loadClass("lw"), game.loadClass("iz"));
+        Method type = beta.method("C_88708284", "m_23235460", "()Lnet/minecraft/unmapped/C_98888256;");
+        Method register = craft.getMethod("charged", beta.type("C_98888256"), String.class);
+        Object[] inputs = new Object[9];
+        for (int i : new int[] {0, 1, 3, 4}) {
+            inputs[i] = beta.stack(2, 1);
+        }
+        Object result = beta.stack(3, 1);
+        register.invoke(null, type.invoke(inputs[0]), "energy");
+        register.invoke(null, type.invoke(result), "energy");
+        Object tag = game.loadClass("nu").getConstructor().newInstance();
+        inputs[4].getClass().getField("lazuria$tag").set(inputs[4], tag);
+        for (int energy : new int[] {0, 17, 0}) {
+            tag.getClass().getMethod("a", String.class, int.class).invoke(tag, "energy", energy);
+            if (check.invoke(null, beta.grid(inputs), result) != (energy == 0 ? result : null)) {
+                throw new AssertionError("charge on the last ingredient");
+            }
+        }
+    }
+
     public static void testARecipeThatNeedsThePlayerKeepsItsIngredients() throws Exception {
         ClassLoader game = Bridge125Tests.client(Collections.emptyMap());
         Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);

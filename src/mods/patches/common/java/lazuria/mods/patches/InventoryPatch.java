@@ -15,6 +15,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
@@ -66,6 +67,10 @@ public abstract class InventoryPatch implements Adapter {
 
     /** Remember actual items as their crafting handlers register them. Numeric ids can move. */
     public static boolean ingredients(ClassNode node, Mappings names, String... hooks) {
+        return remember(node, names, null, hooks);
+    }
+
+    protected static boolean remember(ClassNode node, Mappings names, String key, String... hooks) {
         String item = "L" + names.mapClass("intermediary", ITEM) + ";";
         int found = 0;
         for (MethodNode m : node.methods) {
@@ -73,8 +78,11 @@ public abstract class InventoryPatch implements Adapter {
                     && Arrays.asList(hooks).subList(1, hooks.length).contains(m.name)) {
                 InsnList remember = new InsnList();
                 remember.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                if (key != null) {
+                    remember.add(new LdcInsnNode(key));
+                }
                 remember.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "machines/HandCrafting", hooks[0],
-                        "(" + item + ")V", false));
+                        "(" + item + (key == null ? "" : "Ljava/lang/String;") + ")V", false));
                 m.instructions.insert(remember);
                 found++;
             }
