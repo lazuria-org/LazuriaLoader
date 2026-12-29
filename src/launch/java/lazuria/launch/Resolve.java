@@ -24,6 +24,8 @@ import java.util.zip.ZipFile;
  * refusal. A single ecosystem keeps its files unless a duplicate has to be left out.
  */
 public final class Resolve {
+    /** Launch defaults for the running game, below the player's settings. */
+    public static final String DEFAULT = "lazuria.resolve.default.";
     public static final String SCHEMA = "lazuria.resolve.v1";
     public static final String PLAN = "resolver-plan.json";
     public static final String REPORT = "resolver-report.txt";

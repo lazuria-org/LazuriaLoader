@@ -424,7 +424,7 @@ number only falls, so a new rule comes with its guard.
 | `side-frame.bounds` | end a connection on a frame outside 0 to 2 MiB | `SideFrame` | `testSideFrameMatchesItsFormat` |
 | `side-frame.one-pass` | deflate a side frame's payload whole, in one pass at the fastest level, and inflate it through a buffer | `SideFrame` | `testASideFrameIsDeflatedAtTheFastestLevelAndReadsBack` |
 | `host-wire.codec` | write and read every host message in one place | `HostWire` | `testHostWriterMatchesItsFormats`, `testHostReaderMatchesItsFormats` |
-| `wide-ids.precede` | send a packet's wide ids right before it, in its queue | `WideWire.precede` | scene `wide-ids`; `testWideIdsMatchTheirFormat`; `StationHostAcceptance` |
+| `wide-ids.precede` | send a packet's wide ids right before it, in its queue, including with StationAPI alone | `WideWire.precede` | scene `wide-ids`; `testWideIdsMatchTheirFormat`; `StationHostAcceptance`, `testStationAloneCarriesWideIdsForHostAndGuest` |
 | `wide-ids.arrival` | give a block or blocks packet's low byte the full id of its own packet's entry there | `WideWire.arrived` | scenes `wide-low-byte-blockless`, `rp-wireless-receiver`; `testABlockPacketsLowByteTakesItsWaitingFullId` |
 | `wide-ids.pending` | apply a packet's entries when its handler returns, where the world shows their low byte, and keep none past that packet | `WideWire.applyPending` | scene `wide-ids`; `StationHostAcceptance`; `testAnEntryAnswersOnlyThePacketItCameAheadOf` |
 | `wide-ids.stale-high-byte` | clear a stale high byte raw, without block callbacks | `WideRegions.clearStale` | scene `wide-chunks-walk`; `testAStaleForeignHighByteClearsRawWithNoCallbacks` |

@@ -139,7 +139,7 @@ public final class ConfiguredEnvironment implements Environment {
             return value;
         }
         value = values.get(key);
-        return value != null ? value : host.property(key, fallback);
+        return value != null ? value : host.property(key, System.getProperty(lazuria.launch.Resolve.DEFAULT + key, fallback));
     }
 
     @Override

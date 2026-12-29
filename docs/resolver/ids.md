@@ -260,7 +260,10 @@ registries, so entries its own start numbered in another order (New Frontier
 Craft's and BuildCraft's fluids) compare as the host's (`StationIds`, rule
 `ids.renumbered-agreement`).
 
-StationAPI's blocks above 255 do not fit the protocol's byte. The plan turns
+StationAPI's blocks above 255 do not fit the protocol's byte. A StationAPI-only
+plan has no ranges to reserve but needs the same packets as a mixed pack.
+On both host and guest the presence of StationAPI sets the defaults below
+the player's files and command line. The plan turns
 on wide ids (`ids.extend=on`, `ids.extend.storage=loader`, unless the player
 set them): the wide-ids adapter carries the full ids to guests, next to each
 chunk and block packet. StationAPI's own worlds keep their blocks in its

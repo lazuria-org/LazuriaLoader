@@ -149,6 +149,35 @@ public final class ConfigTests {
         check(text.contains("server.properties:1") && text.contains("host.spawn_protection"), text);
     }
 
+    public static void testStationAloneCarriesWideIdsForHostAndGuest() throws Exception {
+        Properties before = (Properties) System.getProperties().clone();
+        try {
+            Path game = Files.createTempDirectory("station");
+            Path station = Files.createDirectories(game.resolve("mods")).resolve("station.jar");
+            try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(station))) {
+                zip.putNextEntry(new java.util.zip.ZipEntry("fabric.mod.json"));
+                zip.write("{\"id\":\"stationapi\",\"version\":\"1\"}".getBytes(StandardCharsets.UTF_8));
+            }
+            check(lazuria.launch.Resolve.plan(game, false).identity(), "a sole pack still owns its numbering");
+            lazuria.launch.Launch.prepare(game, false);
+            for (String mode : new String[] {"off", "dedicated"}) {
+                Environment env = ConfiguredEnvironment.of(client(game, mode), "[host]\njoin = true\n");
+                check(env.property("ids.extend", "off").equals("on"), "wide packets on " + mode);
+                check(env.property("ids.extend.storage", "").equals("loader"), "the high byte on " + mode);
+            }
+            Environment own = ConfiguredEnvironment.of(client(game, "off"),
+                    "[ids]\nextend = false\nextend_storage = \"game\"\n");
+            check(own.property("ids.extend", "on").equals("off") && own.property("ids.extend.storage", "").equals("game"),
+                    "the plan forced its defaults over the player's settings");
+            Files.delete(station);
+            lazuria.launch.Launch.prepare(game, false);
+            check(ConfiguredEnvironment.of(client(game, "off"), "").property("ids.extend", "off").equals("off"),
+                    "a later vanilla launch kept wide ids");
+        } finally {
+            System.setProperties(before);
+        }
+    }
+
     public static void testSystemPropertiesWin() throws Exception {
         Path game = Files.createTempDirectory("cfg");
         System.setProperty("lazuria.host.motd", "cli");

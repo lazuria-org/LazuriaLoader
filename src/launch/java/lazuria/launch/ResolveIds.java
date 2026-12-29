@@ -55,25 +55,25 @@ final class ResolveIds {
     }
 
     /**
-     * StationAPI's blocks above 255 reach guests through wide ids. StationAPI widens the block table and keeps
-     * the blocks of its own worlds' chunks, but a guest's world is the game's chunk class, one byte per block,
-     * so the loader keeps the high bytes there: sets
-     * {@code lazuria.ids.extend} and {@code ids.extend.storage} unless the player set them. The classic
-     * numbers the plan reserves go to StationAPI's adapter ({@link ResolveReserved#PROPERTY}).
+     * StationAPI alone keeps its numbering, so there may be no planned ranges. A block packet still needs
+     * its high bytes. Supply defaults below the player's own settings, on the host and on the guest.
      */
-    static void carry(List<String[]> entries) {
-        for (String[] e : entries) {
+    static void carry(Resolve plan) {
+        boolean station = plan.ecosystems.containsKey("stationapi");
+        fallback("ids.extend", station ? "on" : null);
+        fallback("ids.extend.storage", station ? "loader" : null);
+        for (String[] e : plan.ids) {
             if (e[3].equals("reserved")) {
                 System.setProperty(ResolveReserved.PROPERTY + e[0], e[1]);
             }
-            if (e[0].equals("block") && e[2].equals("stationapi")) {
-                if (System.getProperty("lazuria.ids.extend") == null) {
-                    System.setProperty("lazuria.ids.extend", "on");
-                }
-                if (System.getProperty("lazuria.ids.extend.storage") == null) {
-                    System.setProperty("lazuria.ids.extend.storage", "loader");
-                }
-            }
+        }
+    }
+
+    private static void fallback(String key, String value) {
+        if (value == null) {
+            System.clearProperty(Resolve.DEFAULT + key);
+        } else {
+            System.setProperty(Resolve.DEFAULT + key, value);
         }
     }
 
