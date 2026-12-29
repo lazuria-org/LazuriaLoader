@@ -317,7 +317,7 @@ public final class Guests125 {
                         "lazuria.tests.accept.guest.GuestBoot", guest.game.toString());
             }
             for (int i = 1; i <= plays; i++) {
-                host.await("TOGETHER over " + i + "\n", properties.contains("-Daccept.play=evening") ? 9000 : 3000);
+                host.await("TOGETHER over " + i + "\n", seconds(properties));
                 over.compare();
             }
             host.waitFor(120);
@@ -327,5 +327,12 @@ public final class Guests125 {
             }
             host.stop();
         }
+    }
+
+    /** How long a play may take: an evening its hours, a free play a fifth of a second for each tick of six guests. */
+    private static int seconds(List<String> properties) {
+        int ticks = properties.stream().filter(each -> each.startsWith("-Daccept.ticks=")).mapToInt(each -> Integer.parseInt(
+                each.substring(each.indexOf('=') + 1))).max().orElse(0);
+        return properties.contains("-Daccept.play=evening") ? 9000 : Math.max(3000, ticks / 5);
     }
 }
