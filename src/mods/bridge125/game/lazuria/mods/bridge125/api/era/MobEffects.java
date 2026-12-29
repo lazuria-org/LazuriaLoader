@@ -17,13 +17,15 @@ import net.minecraft.nbt.NbtList;
  * {@code activePotionsMap}, so they tick and save in 1.2.5's order); a second effect of an id combines with the
  * first; the undead take no regeneration or poison; each tick of the mob's base tick ticks each effect (the
  * translated 1.2.5 {@code PotionEffect.onUpdate}: poison's damage, regeneration's healing) and drops the ended
- * ones; and the mob saves and loads them as {@code ActiveEffects}. Speed and slowness do not change how fast a mob
- * moves on Beta, and no effect shows on the screen.
+ * ones; and the mob saves and loads them as {@code ActiveEffects}. Speed and slowness change its walk
+ * ({@code moves/Walk}). No effect shows on the screen.
  */
 public final class MobEffects {
     /** 1.2.5's {@code PotionEffect} and {@code Potion}, in intermediary names. */
     private static final String INSTANCE = "C_30281404";
     private static final String EFFECT = "C_26934808";
+    private static final int SPEED = 1;
+    private static final int SLOWNESS = 2;
     private static final int REGENERATION = 10;
     private static final int POISON = 19;
     private static final Map<MobEntity, Map<Integer, Object>> ACTIVE = new WeakHashMap<>();
@@ -101,6 +103,27 @@ public final class MobEffects {
     /** 1.2.5's {@code isPotionActive(potion)}. */
     public static synchronized boolean hasEffect(MobEntity mob, Object potion) {
         return effect(mob, potion) != null;
+    }
+
+    /** What the mob's speed and slowness make of its walk: 1.2.5's {@code getSpeedModifier()}, 1 without either. */
+    public static float pace(MobEntity mob) {
+        int[] paces = paces(mob);
+        return pace(paces[0], paces[1]);
+    }
+
+    /** The mob's levels of speed and slowness, 0 without. */
+    public static synchronized int[] paces(MobEntity mob) {
+        Map<Integer, Object> active = ACTIVE.isEmpty() ? null : ACTIVE.get(mob);
+        return active == null ? new int[2] : new int[] {level(active.get(SPEED)), level(active.get(SLOWNESS))};
+    }
+
+    private static int level(Object effect) {
+        return effect == null ? 0 : of(amplifier, effect) + 1;
+    }
+
+    /** A fifth more for each level of speed, then 15% less for each of slowness: past the sixth it walks backwards. */
+    public static float pace(int speed, int slowness) {
+        return (1 + 0.2F * speed) * (1 - 0.15F * slowness);
     }
 
     /** 1.2.5's {@code removePotionEffect(id)}. */

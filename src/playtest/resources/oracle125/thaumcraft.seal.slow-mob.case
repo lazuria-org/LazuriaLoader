@@ -1,0 +1,77 @@
+about Thaumcraft: an air seal of lightning with a water rune strikes a pigman, a mob without 1.2.5's AI, in a passage before it; hit, it goes after the player at a quarter of its pace while the slowness lasts
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+tolerate (Rotation|AttackTime) # it turns by the hundredth part of a degree as the seal strikes it a tick sooner or later
+ticks 160
+sample 5
+pad 18
+box -1 0 -2 14 3 2
+@1 difficulty 1
+@1 time 14000
+@12 set 0 0 -1 20 0
+@12 set 0 1 -1 20 0
+@12 set 0 0 1 20 0
+@12 set 0 1 1 20 0
+@12 set 1 0 -1 20 0
+@12 set 1 1 -1 20 0
+@12 set 1 0 1 20 0
+@12 set 1 1 1 20 0
+@12 set 2 0 -1 20 0
+@12 set 2 1 -1 20 0
+@12 set 2 0 1 20 0
+@12 set 2 1 1 20 0
+@12 set 3 0 -1 20 0
+@12 set 3 1 -1 20 0
+@12 set 3 0 1 20 0
+@12 set 3 1 1 20 0
+@12 set 4 0 -1 20 0
+@12 set 4 1 -1 20 0
+@12 set 4 0 1 20 0
+@12 set 4 1 1 20 0
+@12 set 5 0 -1 20 0
+@12 set 5 1 -1 20 0
+@12 set 5 0 1 20 0
+@12 set 5 1 1 20 0
+@12 set 6 0 -1 20 0
+@12 set 6 1 -1 20 0
+@12 set 6 0 1 20 0
+@12 set 6 1 1 20 0
+@12 set 7 0 -1 20 0
+@12 set 7 1 -1 20 0
+@12 set 7 0 1 20 0
+@12 set 7 1 1 20 0
+@12 set 8 0 -1 20 0
+@12 set 8 1 -1 20 0
+@12 set 8 0 1 20 0
+@12 set 8 1 1 20 0
+@12 set 9 0 -1 20 0
+@12 set 9 1 -1 20 0
+@12 set 9 0 1 20 0
+@12 set 9 1 1 20 0
+@12 set 10 0 -1 20 0
+@12 set 10 1 -1 20 0
+@12 set 10 0 1 20 0
+@12 set 10 1 1 20 0
+@12 set 11 0 -1 20 0
+@12 set 11 1 -1 20 0
+@12 set 11 0 1 20 0
+@12 set 11 1 1 20 0
+@12 set 12 0 -1 20 0
+@12 set 12 1 -1 20 0
+@12 set 12 0 1 20 0
+@12 set 12 1 1 20 0
+@12 set 13 0 -1 20 0
+@12 set 13 1 -1 20 0
+@12 set 13 0 1 20 0
+@12 set 13 1 1 20 0
+@2 tp 0.5 0 -4.5 0 30
+@2 set -1 0 0 1 0
+@2 set -1 1 0 1 0
+@4 use -1 0 0 5 2658
+@6 use 0 0 0 1 2659:1
+@8 use 0 0 0 1 2659:4
+@10 use 0 0 0 1 2659:2
+@76 tp 5.4 0 0.5 90 20
+@80 spawn PigZombie 2.5 0 0.5
+@82 attack 2.5 1 0.5
+@84 tp 12.5 0 0.5 90 0

@@ -1,0 +1,24 @@
+about Thaumcraft: an air seal of lightning with a dark rune strikes the player who stands before it, and they walk away slower than one it did not strike. A seal opens some 60 ticks after its last rune
+mods ThaumCraft-2.1.6d.zip
+player
+biome Forest
+ticks 150
+sample 2
+pad 14
+box -1 0 -1 5 2 12
+@1 difficulty 1
+@2 tp 0.5 0 -4.5 0 30
+@2 set -1 0 0 1 0
+@4 use -1 0 0 5 2658
+@6 use 0 0 0 1 2659:1
+@8 use 0 0 0 1 2659:4
+@10 use 0 0 0 1 2659:5
+@14 tp 2.5 0 0.5 0 0
+@20 press 17
+@30 release 17
+@34 tp 2.5 0 0.5 0 0
+@90 heal 20
+@100 heal 20
+@106 press 17
+@136 release 17
+@120 heal 20

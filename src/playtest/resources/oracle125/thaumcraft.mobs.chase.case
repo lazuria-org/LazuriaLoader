@@ -1,0 +1,11 @@
+about Thaumcraft: a brainy zombie, which runs 1.2.5's AI, sees the player from twelve blocks off and walks to them over open ground at its own speed
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 120
+sample 5
+pad 16
+box -3 0 -3 3 3 14
+@1 difficulty 1
+@1 time 14000
+@2 tp 0.5 0 -1.5 0 0
+@10 spawn Brainy%20Zombie 0.5 0 12.5

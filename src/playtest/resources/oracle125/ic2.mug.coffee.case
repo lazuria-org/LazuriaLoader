@@ -1,0 +1,15 @@
+about IndustrialCraft: a mug of coffee drunk, the player walks a fifth faster
+mods industrialcraft-2-client_1.97.jar
+player
+biome Forest
+tolerate ^I # Beta drinks at once, 1.2.5 in 32 ticks
+ticks 130
+sample 2
+pad 14
+box -1 0 -10 1 1 9
+@2 tp 0.5 0 -8.5 0 0
+@4 hold 30110:1
+@10 press -99
+@50 release -99
+@60 press 17
+@90 release 17

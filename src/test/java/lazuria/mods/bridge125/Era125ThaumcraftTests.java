@@ -109,6 +109,18 @@ public final class Era125ThaumcraftTests {
         }
     }
 
+    /** Thaumcraft's lightning seal slows by its runes, its mask of cruelty so far that a mob steps back. */
+    public static void testSpeedAndSlownessChangeAWalk() throws Exception {
+        java.lang.reflect.Method pace = Bridge125Tests.client(java.util.Collections.<String, byte[]>emptyMap())
+                .loadClass("lazuria.mods.bridge125.api.era.MobEffects")
+                .getMethod("pace", int.class, int.class);
+        float[][] walks = {{0, 0, 1}, {1, 0, 1.2f}, {2, 0, 1.4f}, {0, 1, 0.85f}, {0, 5, 0.25f}, {0, 7, -0.05f}, {1, 5, 0.3f}};
+        for (float[] walk : walks) {
+            float told = (Float) pace.invoke(null, (int) walk[0], (int) walk[1]);
+            check(Math.abs(told - walk[2]) < 1e-6, "speed " + walk[0] + ", slowness " + walk[1] + ": " + told);
+        }
+    }
+
     /** A mod mob's armor gets Beta's applyDamage, and a mod renderer's pass number answers Beta's bindTexture. */
     public static void testBetaAsksAModMobsArmorAndRenderPass() throws Exception {
         ClassWriter mob = new ClassWriter(ClassWriter.COMPUTE_MAXS);
