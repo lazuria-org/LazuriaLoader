@@ -196,9 +196,13 @@ public final class GuestWorldTests {
         String[] lines = {"0", "4095", "1048576", "1048577", "2147483647", "-7", "99999999999", "x"};
         int[] numbers = {0, 4095, 1048576, -1, -1, -1, -1, -1};
         for (int n = 0; n < lines.length; n++) {
-            if (lazuria.mods.stationapi.compat.guests.StationSync.number(lines[n]) != numbers[n]) {
+            if (lazuria.mods.stationapi.compat.guests.StationSync.number("stationapi:blocks", lines[n]) != numbers[n]) {
                 throw new AssertionError("the number " + lines[n]);
             }
+        }
+        if (lazuria.mods.stationapi.compat.guests.StationSync.number("stationapi:stats", "17039374") != 17039374
+                || lazuria.mods.stationapi.compat.guests.StationSync.number("stationapi:stats", "2147483647") != -1) {
+            throw new AssertionError("a statistic's number, as the game gives it");
         }
     }
 }

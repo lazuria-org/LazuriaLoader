@@ -120,12 +120,14 @@ public final class StationSync {
 
     /** No registry numbers an entry higher: it keeps its entries in a list as long as the highest number. */
     private static final int HIGHEST = 1 << 20;
+    /** But the game's own statistics, which it numbers from 16,777,216 on by what they count. */
+    private static final int HIGHEST_STAT = 1 << 25;
 
     /** The number of a line, or -1 for one no registry gives: a host's word made a list of two thousand million places. */
-    public static int number(String written) {
+    public static int number(String registry, String written) {
         try {
             int number = Integer.parseInt(written);
-            return number > HIGHEST ? -1 : Math.max(-1, number);
+            return number > (registry.equals(STATS) ? HIGHEST_STAT : HIGHEST) ? -1 : Math.max(-1, number);
         } catch (NumberFormatException none) {
             return -1;
         }
@@ -146,7 +148,7 @@ public final class StationSync {
                 }
                 Object registry = parse.invoke(null, part[1]);
                 Object entry = parse.invoke(null, part[2]);
-                int number = number(part[3]);
+                int number = number(part[1], part[3]);
                 if (registry == null || entry == null || number < 0) {
                     return "this host's StationAPI numbering has a line no registry writes";
                 }
