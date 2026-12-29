@@ -38,7 +38,8 @@ to replace. This keeps a Beta mod that mentions getVersion on the Beta side.
 - a ModLoader mod with a class another of these archives has in a different copy: a mod and its patch.
 
 Any other ModLoader mod is left to ModLoader. The game's classes come from its JAR on the class path; a plan made with
-no launch needs `-Dlazuria.game.jar=<the game's JAR>`, and without it no jar-mod is found.
+no launch needs `-Dlazuria.game.jar=<the game's JAR>`. The installed Beta server supplies its game JAR
+through `-Dfabric.gameJarPath`. An explicit `lazuria.game.jar` takes precedence over it.
 
 ## The order
 

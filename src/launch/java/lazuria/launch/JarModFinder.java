@@ -125,7 +125,8 @@ final class JarModFinder {
 
     /** The JAR the game's main class comes from. */
     static File gameJar() {
-        String named = System.getProperty(GAME);
+        // An installed server keeps the game off the loader class path.
+        String named = System.getProperty(GAME, System.getProperty("fabric.gameJarPath"));
         if (named != null) {
             return new File(named);
         }

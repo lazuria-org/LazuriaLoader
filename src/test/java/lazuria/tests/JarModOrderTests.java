@@ -112,6 +112,25 @@ public final class JarModOrderTests {
         expect(game);
     }
 
+    public static void testInstalledServerFindsItsJarMods() throws IOException {
+        java.util.Properties before = System.getProperties();
+        System.setProperties((java.util.Properties) before.clone());
+        try {
+            Path game = folder();
+            zip(game, "stairs.zip", "aa", type("Object", "game", "stairs"));
+            System.clearProperty("lazuria.game.jar");
+            System.setProperty("fabric.gameJarPath", game.resolve("game.jar").toString());
+            Resolve.plan(game, true);
+            check(JarMods.of(game).equals(Arrays.asList("mods/stairs.zip")), JarMods.of(game).toString());
+
+            System.setProperty("lazuria.game.jar", game.resolve("game.jar").toString());
+            System.setProperty("fabric.gameJarPath", game.resolve("missing.jar").toString());
+            expect(game, "mods/stairs.zip");
+        } finally {
+            System.setProperties(before);
+        }
+    }
+
     private static void expect(Path game, String... order) throws IOException {
         Resolve.plan(game, false);
         check(JarMods.of(game).equals(Arrays.asList(order)), JarMods.of(game).toString());
