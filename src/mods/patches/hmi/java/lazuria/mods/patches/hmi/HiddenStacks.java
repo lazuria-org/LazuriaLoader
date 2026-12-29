@@ -74,7 +74,9 @@ public final class HiddenStacks {
                 make = type.getConstructor(int.class, int.class, int.class);
                 key = type.getMethod(name);
             }
-            return (String) key.invoke(make.newInstance(item, 1, damage));
+            Object kind = make.newInstance(item, 1, damage);
+            String own = Era125Kinds.known ? Era125Kinds.name(kind) : null;
+            return own != null ? own : (String) key.invoke(kind);
         } catch (java.lang.reflect.InvocationTargetException refused) {
             return null; // the mod knows no such kind
         } catch (ReflectiveOperationException error) {

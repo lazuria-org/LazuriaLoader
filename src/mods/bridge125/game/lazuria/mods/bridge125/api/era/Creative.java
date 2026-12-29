@@ -3,7 +3,10 @@ package lazuria.mods.bridge125.api.era;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.List;
+import lazuria.core.KeptOut;
 import net.minecraft.block.Block;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
@@ -14,6 +17,36 @@ import net.minecraft.item.ItemStack;
  */
 public final class Creative {
     private Creative() {
+    }
+
+    /**
+     * Every kind the 1.2.5 mods show a creative player, for a list that shows all items: blocks and items by number, but
+     * what is kept out of the game. A mod whose list fails has none here.
+     */
+    public static List<ItemStack> kinds() {
+        List<ItemStack> kinds = new ArrayList<>();
+        for (Item item : Item.BY_ID) {
+            if (item == null || !ItemProbes.isEra125(item) || KeptOut.contains(item.id)) {
+                continue;
+            }
+            ArrayList<Object> list = new ArrayList<>();
+            try {
+                if (item instanceof BlockItem && item.id < Block.BY_ID.length && Block.BY_ID[item.id] != null) {
+                    block(Block.BY_ID[item.id], list);
+                } else {
+                    item(item, list);
+                }
+            } catch (RuntimeException broken) {
+                System.err.println("1.2.5 bridge: the creative list of " + item.getClass().getName() + " fails: " + broken);
+            }
+            for (Object stack : list) {
+                if (stack instanceof ItemStack && ((ItemStack) stack).getItem() != null && !KeptOut.contains(((ItemStack) stack).id)) {
+                    ((ItemStack) stack).size = 1;
+                    kinds.add((ItemStack) stack);
+                }
+            }
+        }
+        return kinds;
     }
 
     /** A block adds nothing by default. */

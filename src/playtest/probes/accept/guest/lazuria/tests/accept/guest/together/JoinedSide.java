@@ -441,6 +441,8 @@ public final class JoinedSide {
                 return "";
             case "listed": // how many items How Many Items lists, and how many of them are kept out of the game
                 return listed();
+            case "lists": // every kind the 1.2.5 mods give, and whether How Many Items shows it, into a file of this client's
+                return ItemLists.of(f[1]);
             case "why": // the open screen and what it says: why this client is not in the world
                 return said(mc.screen);
             case "slots":

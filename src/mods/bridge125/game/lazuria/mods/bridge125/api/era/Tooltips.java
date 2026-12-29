@@ -90,6 +90,12 @@ public final class Tooltips {
         return own != null ? (String) Overrides.call(own, item, stack) : displayNameSuper(item, stack);
     }
 
+    /** The name the stack's item gives it itself, for a list made for Beta's items; null when it leaves that to its key. */
+    public static String ownName(ItemStack stack) {
+        Method own = stack == null || stack.getItem() == null ? null : NAME.of(stack.getItem());
+        return own == null ? null : (String) Overrides.call(own, stack.getItem(), stack);
+    }
+
     public static String displayNameSuper(Item item, ItemStack stack) {
         String key = item.getTranslationKey(stack);
         return key == null ? "" : ("" + Language.getInstance().translateName(key)).trim();

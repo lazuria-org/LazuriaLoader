@@ -228,6 +228,12 @@ ecosystems, keep the choices that do so starting:
   makes is compared only with the hidden stacks of its item and damage
   (`HiddenStacks`): walking the whole hidden list held a three-pack guest's
   first screen until its host dropped it.
+- How Many Items' names (`HmiNamesPatch`): beside 1.2.5 mods it asks each of
+  their items for a stack's own name (`getItemDisplayName`), in its list, its
+  tooltip and its search, and its list takes in each kind of the mods' creative
+  lists (`Creative.kinds`). By the translated key alone all kinds of such an
+  item were one: of Thaumcraft's 189, 97 were in no list, nitor among them, and
+  40 stood there under their key, as the vis conduit did.
 
 **A mod's thread that marks blocks to be drawn anew** (`RedrawMarksPatch`, on every client): the game keeps them in a plain
 list, and a mark from another thread left a gap in it that ended the game at the next frame. Such marks wait for the
