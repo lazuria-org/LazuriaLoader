@@ -67,9 +67,18 @@ public final class Resolve {
     public static Resolve plan(Path gameDir, boolean server) throws IOException {
         Resolve plan = new Resolve();
         lazuria.launch.inputs.ArchiveChecks.check(gameDir, plan.refusals);
-        if (!plan.refusals.isEmpty()) {
-            return plan;
+        if (plan.refusals.isEmpty()) {
+            try {
+                return discover(gameDir, server, plan);
+            } catch (ClassNames.Broken bad) {
+                plan.refusals.add(new String[] {"mods.broken", bad.getMessage(),
+                        "Cannot read this mod class. Replace the archive with a complete copy."});
+            }
         }
+        return plan;
+    }
+
+    private static Resolve discover(Path gameDir, boolean server, Resolve plan) throws IOException {
         List<String> jarMods = JarModOrder.plan(gameDir, plan);
         jarMods.forEach(entry -> plan.add("classic", entry));
         Path mods = gameDir.resolve("mods");
@@ -231,10 +240,10 @@ public final class Resolve {
                 ZipEntry entry = e.nextElement();
                 String name = entry.getName();
                 String simple = name.substring(name.lastIndexOf('/') + 1);
-                if (simple.startsWith("mod_") && name.endsWith(".class") && !name.startsWith("META-INF/")) {
+                if (simple.startsWith("mod_") && simple.indexOf('$') < 0 && name.endsWith(".class") && !name.startsWith("META-INF/")) {
                     // the 1.2.5 BaseMod shape declares getVersion(), in any package as Forge 1.2.5 finds a mod class
                     // (Forestry's); Beta's declares Version(), at the archive's root
-                    if (text(zip, entry).contains("getVersion")) {
+                    if (ClassNames.era125(zip, entry)) {
                         return "bridge-1.2.5";
                     }
                     found = name.indexOf('/') < 0 ? "classic" : found;

@@ -207,7 +207,8 @@ public final class SameModTests {
     }
 
     static void zip(Path path, String entry, String body) throws IOException {
-        zip(path, entry, body.getBytes(StandardCharsets.ISO_8859_1));
+        zip(path, entry, body.equals("getVersion load") ? lazuria.launch.ModEntryTests.entry(entry.replace(".class", ""), true)
+                : body.getBytes(StandardCharsets.ISO_8859_1));
     }
 
     static void zip(Path path, String entry, byte[] body) throws IOException {

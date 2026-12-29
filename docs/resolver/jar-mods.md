@@ -20,6 +20,14 @@ different loader. In `mods/` two byte-for-byte copies of an unlisted ModLoader
 archive need only one file. A class shared by a mod and its patch is no such proof.
 Correct the files and check the plan again to see the ordering decisions.
 
+## Which mod classes belong to the bridge
+
+A mod_ class outside META-INF belongs to 1.2.5 if it declares or inherits both
+load() returning void and getVersion() returning String in that archive. The plan
+follows up to 16 classes, as the adapter does. A mention of a method name or
+an inner class is no entry point. An unreadable entry names the file and class
+to replace. This keeps a Beta mod that mentions getVersion on the Beta side.
+
 ## Which archives are jar-mods
 
 `JarModFinder` reads each archive of `mods/` that is not a Fabric, StationAPI, JarModAgent or 1.2.5 mod. A jar-mod is

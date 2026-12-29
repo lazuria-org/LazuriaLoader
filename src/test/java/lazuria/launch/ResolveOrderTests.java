@@ -36,6 +36,7 @@ public final class ResolveOrderTests {
         try (OutputStream out = Files.newOutputStream(path); ZipOutputStream zip = new ZipOutputStream(out)) {
             for (String entry : entries) {
                 zip.putNextEntry(new ZipEntry(entry));
+                zip.write(ModEntryTests.entry(entry.replace(".class", ""), false));
                 zip.closeEntry();
             }
         }

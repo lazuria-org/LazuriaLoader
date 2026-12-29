@@ -202,7 +202,8 @@ public final class QuestionTests {
     private static void zip(Path file, String entry, String body) throws IOException {
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file))) {
             zip.putNextEntry(new ZipEntry(entry));
-            zip.write(body.getBytes(StandardCharsets.ISO_8859_1));
+            zip.write(body.isEmpty() || body.equals("getVersion load")
+                    ? ModEntryTests.entry(entry.replace(".class", ""), !body.isEmpty()) : body.getBytes(StandardCharsets.ISO_8859_1));
             zip.closeEntry();
         }
     }

@@ -97,7 +97,7 @@ public final class ResolveTests {
         try (OutputStream file = Files.newOutputStream(game.resolve("mods/redpower.zip"));
                 ZipOutputStream zip = new ZipOutputStream(file)) {
             zip.putNextEntry(new ZipEntry("mod_RedPowerCore.class"));
-            zip.write("getVersion load".getBytes(StandardCharsets.UTF_8));
+            zip.write(lazuria.launch.ModEntryTests.entry("mod_RedPowerCore", true));
             zip.putNextEntry(new ZipEntry("eloraam/core/default.cfg"));
             zip.write("items {\n\tbase {\n\t\tlumar.id=1000\n\t}\n}\n".getBytes(StandardCharsets.UTF_8));
         }
@@ -118,7 +118,7 @@ public final class ResolveTests {
         try (OutputStream file = Files.newOutputStream(game.resolve("mods/railcraft.zip"));
                 ZipOutputStream zip = new ZipOutputStream(file)) {
             zip.putNextEntry(new ZipEntry("mod_Railcraft.class"));
-            zip.write("getVersion load".getBytes(StandardCharsets.UTF_8));
+            zip.write(lazuria.launch.ModEntryTests.entry("mod_Railcraft", true));
         }
         Files.write(game.resolve("config/railcraft/railcraft.cfg"), "block {\n   block.utility=4094\n}\n"
                 .getBytes(StandardCharsets.UTF_8));
@@ -269,8 +269,9 @@ public final class ResolveTests {
             for (String entry : entries) {
                 zip.putNextEntry(new ZipEntry(entry));
                 String body = entry.equals("fabric.mod.json") ? "{\"depends\":{\"stationapi\":\"*\"}}"
-                        : entry.startsWith("mod_") ? "getVersion load" : "";
-                zip.write(body.getBytes(StandardCharsets.UTF_8));
+                        : "";
+                zip.write(entry.startsWith("mod_") ? lazuria.launch.ModEntryTests.entry(entry.substring(0, entry.length() - 6), true)
+                        : body.getBytes(StandardCharsets.UTF_8));
                 zip.closeEntry();
             }
         }

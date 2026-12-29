@@ -92,9 +92,9 @@ public final class JarModOrderTests {
     /** A 1.2.5 mod is no jar-mod wherever its mod class is, and whatever the first one in its archive looks like. */
     public static void testA125ModIsNoJarMod() throws Exception {
         Path game = folder();
-        zip(game, "forestry.jar", "forestry/Plugin", type("Object"), "forestry/mod_Forestry", type("BaseMod", "getVersion"));
-        zip(game, "buildcraft.zip", "mod_Core$Index", type("Object"), "mod_Core", type("BaseMod", "getVersion"), "api/Pipe", type("Object", "one"));
-        zip(game, "pipes.zip", "mod_Pipes", type("BaseMod", "getVersion"), "api/Pipe", type("Object", "two"));
+        zip(game, "forestry.jar", "forestry/Plugin", type("Object"), "forestry/mod_Forestry", lazuria.launch.ModEntryTests.entry("forestry/mod_Forestry", true));
+        zip(game, "buildcraft.zip", "mod_Core$Index", type("Object"), "mod_Core", lazuria.launch.ModEntryTests.entry("mod_Core", true), "api/Pipe", type("Object", "one"));
+        zip(game, "pipes.zip", "mod_Pipes", lazuria.launch.ModEntryTests.entry("mod_Pipes", true), "api/Pipe", type("Object", "two"));
         expect(game);
         String report = Resolve.plan(game, false).report("f");
         check(report.contains("ecosystem bridge-1.2.5 mods/buildcraft.zip mods/forestry.jar mods/pipes.zip\n")

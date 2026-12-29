@@ -5,7 +5,6 @@ import static lazuria.tests.SameModTests.pack;
 import static lazuria.tests.SameModTests.prefer;
 import static lazuria.tests.SameModTests.zip;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -213,18 +212,14 @@ public final class SameModWorldTests {
     }
 
     private static byte[] pool(String text, boolean literal) throws IOException {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
-        out.writeInt(0xCAFEBABE);
-        out.writeInt(50);
-        out.writeShort(literal ? 3 : 2);
-        out.writeByte(1);
-        out.writeUTF(text);
+        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
+        writer.visit(52, 1, "mod_Machines", null, "java/lang/Object", null);
         if (literal) {
-            out.writeByte(8);
-            out.writeShort(1);
+            writer.newConst(text);
+        } else {
+            writer.newUTF8(text);
         }
-        return bytes.toByteArray();
+        return writer.toByteArray();
     }
 
     static void level(Path world, byte[] nbt) throws IOException {

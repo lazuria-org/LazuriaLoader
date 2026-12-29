@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * What one class file names: each class, member, text and number in its constants and each member it declares. Two
@@ -21,6 +23,35 @@ final class ClassNames {
     /** The members of other classes it uses: the class, a line end, the name with its descriptor. */
     final Set<String> uses = new HashSet<>();
     String parent = "";
+
+    static final class Broken extends IOException {
+        private static final long serialVersionUID = 1L;
+
+        Broken(ZipFile zip, ZipEntry entry, Exception cause) {
+            super(new java.io.File(zip.getName()).getName() + "!" + entry.getName(), cause);
+        }
+    }
+
+    /** Match ModArchives.baseMod125 without loading a mod or requiring ASM in the standalone launch JAR. */
+    static boolean era125(ZipFile zip, ZipEntry entry) throws IOException {
+        boolean load = false;
+        boolean version = false;
+        for (int depth = 0; entry != null && depth < 16; depth++) {
+            ClassNames type;
+            try {
+                type = read(Resolve.text(zip, entry).getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+                if (type.parent.isEmpty()) {
+                    throw new IOException("missing class header");
+                }
+            } catch (IOException | RuntimeException invalid) {
+                throw new Broken(zip, entry, invalid);
+            }
+            load |= type.members.contains("load()V");
+            version |= type.members.contains("getVersion()Ljava/lang/String;");
+            entry = zip.getEntry(type.parent + ".class");
+        }
+        return load && version;
+    }
 
     static ClassNames read(byte[] file) throws IOException {
         ClassNames out = new ClassNames();
@@ -42,7 +73,7 @@ final class ClassNames {
                 i++;
             } else if (tag == 3 || tag == 4) {
                 out.all.add("number " + tag + ' ' + in.readInt());
-            } else if (tag == 7 || tag == 8 || tag == 16) {
+            } else if (tag == 7 || tag == 8 || tag == 16 || tag == 19 || tag == 20) {
                 links[i] = new int[] {in.readUnsignedShort()};
             } else if (tag == 15) {
                 in.skipBytes(3);

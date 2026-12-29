@@ -60,6 +60,7 @@ public final class RunTests {
             Class.forName("lazuria.multiplayer.ModMenuTests"),
             Class.forName("lazuria.launch.ArchiveCheckTests"),
             Class.forName("lazuria.tests.ClassicClaimsTests"),
+            Class.forName("lazuria.launch.ModEntryTests"),
             Class.forName("lazuria.multiplayer.HostTests"),
             Class.forName("lazuria.multiplayer.HostLifetimeTests"),
             Class.forName("lazuria.multiplayer.WireFormatTests"),

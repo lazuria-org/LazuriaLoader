@@ -51,27 +51,7 @@ final class ResolveModFiles {
      * shape ({@code getVersion}), in any package, is 1.2.5's; one at the root otherwise is Beta's ModLoader's.
      */
     static ResolveModFiles mods(Path gameDir, String archive) throws IOException {
-        String ecosystem = null;
-        try (ZipFile zip = new ZipFile(gameDir.resolve(archive).toFile())) {
-            ZipEntry fabric = zip.getEntry("fabric.mod.json");
-            if (fabric != null) {
-                boolean loader = zip.getEntry("META-INF/services/lazuria.api.Adapter") != null;
-                ecosystem = loader ? null : Resolve.text(zip, fabric).contains("\"stationapi\"") ? "stationapi" : "fabric";
-            } else {
-                for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements() && !"bridge-1.2.5".equals(ecosystem);) {
-                    ZipEntry entry = e.nextElement();
-                    String name = entry.getName();
-                    String simple = name.substring(name.lastIndexOf('/') + 1);
-                    if (simple.startsWith("mod_") && simple.endsWith(".class") && simple.indexOf('$') < 0
-                            && !name.startsWith("META-INF/")) {
-                        boolean era = Resolve.text(zip, entry).contains("getVersion");
-                        ecosystem = era ? "bridge-1.2.5" : name.indexOf('/') < 0 ? "classic" : ecosystem;
-                    }
-                }
-            }
-        } catch (java.util.zip.ZipException unreadable) {
-            return null;
-        }
+        String ecosystem = Resolve.kind(gameDir.resolve(archive));
         return ecosystem == null ? null : read(gameDir, archive, ecosystem);
     }
 
