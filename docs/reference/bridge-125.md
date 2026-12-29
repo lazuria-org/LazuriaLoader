@@ -475,6 +475,11 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Distant links.** IC2 checks the other teleporter in its chunk. If it gets no chunk or the
+  dedicated host's empty stand-in, stay inactive and keep both the machine's and transmitter's
+  coordinates. A loaded chunk where the block is gone still clears the link. This grants no
+  chunk loads and no travel between dimensions.
+
 - **Compacting pipe.** The powered pipe saves only numbers and emits batches of up to 64.
   Let tagged items and items with a smaller stack limit travel through it as they entered.
   It still accumulates ordinary stacks of fewer than 16.
