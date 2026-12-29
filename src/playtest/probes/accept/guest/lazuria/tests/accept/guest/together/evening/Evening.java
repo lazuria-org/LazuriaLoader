@@ -67,6 +67,7 @@ public final class Evening {
                 continue;
             }
             h.then(() -> h.note("--- " + leg.name() + (again ? ", the host started again" : "")));
+            h.then(w::putAway);
             if (again) {
                 leg.again(w);
             } else {

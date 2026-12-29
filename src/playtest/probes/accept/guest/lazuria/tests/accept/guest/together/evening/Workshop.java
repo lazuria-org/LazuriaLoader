@@ -18,6 +18,10 @@ import net.minecraft.item.ItemStack;
 public final class Workshop extends Clicks {
     /** The most of a thing laid on a table at once. */
     private static final int AT_ONCE = 16;
+    /** Beta's own numbers: its last block, then its items but the records. */
+    private static final int LAST_BLOCK = 96;
+    private static final int BLOCKS = 255;
+    private static final int LAST_ITEM = 359;
     /** Eight for one coal. */
     private static final int PER_COAL = 8;
     private final Map<At, List<int[]>> places = new HashMap<>();
@@ -74,6 +78,22 @@ public final class Workshop extends Clicks {
 
     String called(String name) {
         return called(book, name);
+    }
+
+    /**
+     * Before the next leg the builder is rid of what lies about: raw things and Beta's own that no wear tells apart, which
+     * are had or made again at need. What the mods' legs made stays, for the host's restart. After fourteen legs the pack was
+     * full and nothing more could be had.
+     */
+    void putAway() {
+        h.act(BUILDER, "close");
+        ItemStack[] items = h.player(BUILDER).inventory.items;
+        for (int i = 0; i < items.length; i++) {
+            if (items[i] != null && (book.isRaw(key(items[i])) || (items[i].id <= LAST_BLOCK || items[i].id > BLOCKS
+                    && items[i].id <= LAST_ITEM) && !items[i].getItem().isDamageable())) {
+                h.give(BUILDER, i, null);
+            }
+        }
     }
 
     /** Makes the thing, and what it is made of, and has it in the builder's inventory. */
