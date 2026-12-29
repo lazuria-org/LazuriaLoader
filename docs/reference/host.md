@@ -179,6 +179,7 @@ The wire formats, the rules each part follows and the guard that proves each are
   BuildCraft 3.1.5 chooses the player's blueprint index when an import starts. Clearing the input and finishing it later cannot switch the destination to a bystander (`testBlueprintGoesToTheDepositorAfterTheyLeave`).
   Wireless Redstone clockers switch in their block entity tick on a host. A separate worker could race a removal or lose every clock to one list change. Five 10 ms samples now share one game tick, so the clock slows with the game (`testClockerRunsOnGameTicksWithoutStartingItsWorker`).
   The Aether's poison duration and world follow the player struck by a dart or needle. The next replay and a cure use that player's effect even though the hit came during the world's tick (`testPoisonAndCureFollowTheTargetBetweenTicks`).
+  More Creeps keeps the sky gem's remaining use and lift and the guinea pig radio's next order per player. Two stacks of the same kind in one player's hands still share the item's notes (`testGemsAndRadiosStartFreshForEachGuest`).
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other
