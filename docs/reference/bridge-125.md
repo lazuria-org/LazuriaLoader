@@ -475,6 +475,11 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Saving a transfer.** An in-place count change bypasses the inventory setter. After a
+  BuildCraft or Railcraft top-up, notify the destination. After a Logistics provider splits a
+  stack, notify the source. Otherwise an idle chunk can reload its old count after the other
+  end has saved the new one.
+
 - **Pouring by hand.** A BuildCraft tank or refinery can take part of a pipe transfer, but
   the player would spend an entire can or bucket for that part. Ask the same fill path with
   storage disabled first and pour only if all of it fits across the available tanks or slots.

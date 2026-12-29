@@ -2,6 +2,7 @@ package lazuria.mods.patches.railcraft;
 
 import lazuria.api.AdapterContext;
 import lazuria.api.Mappings;
+import lazuria.mods.patches.InventoryChanges;
 import lazuria.mods.patches.InventoryPatch;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -22,8 +23,14 @@ public final class StoragePatch extends InventoryPatch {
     @Override
     public void configure(AdapterContext context) {
         install(context, SHA, "railcraft/common/carts/ItemCart", StoragePatch::carts);
-        transfers(context, SHA, "railcraft/common/api/InventoryTools",
-                "isRoomForStack", "moveItemStack");
+        install(context, SHA, "railcraft/common/api/InventoryTools", StoragePatch::receive);
+    }
+
+    public static boolean receive(ClassNode node, Mappings names) {
+        String stack = "L" + names.mapClass("intermediary", STACK) + ";";
+        String inventory = names.mapClass("intermediary", INVENTORY);
+        return compare(node, names, "isRoomForStack", "moveItemStack")
+                && InventoryChanges.transfer(node, names, "moveItemStack", "(" + stack + "L" + inventory + ";)" + stack);
     }
 
     public static boolean carts(ClassNode node, Mappings names) {

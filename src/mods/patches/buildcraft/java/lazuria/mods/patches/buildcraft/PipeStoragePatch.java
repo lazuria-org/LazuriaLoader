@@ -2,6 +2,7 @@ package lazuria.mods.patches.buildcraft;
 
 import lazuria.api.AdapterContext;
 import lazuria.api.Mappings;
+import lazuria.mods.patches.InventoryChanges;
 import lazuria.mods.patches.InventoryPatch;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -20,7 +21,13 @@ public final class PipeStoragePatch extends InventoryPatch {
     @Override
     public void configure(AdapterContext context) {
         install(context, "37baebd2a66fa06c387401dc2582975ddc9bce02d1a6688d21988e346f164e9c",
-                "buildcraft/core/StackUtil", PipeStoragePatch::compareItems);
+                "buildcraft/core/StackUtil", PipeStoragePatch::receive);
+    }
+
+    public static boolean receive(ClassNode node, Mappings names) {
+        String inventory = names.mapClass("intermediary", INVENTORY);
+        return compareItems(node, names)
+                && InventoryChanges.transfer(node, names, "tryAdding", "(L" + inventory + ";IZZ)Z");
     }
 
     public static boolean compareItems(ClassNode node, Mappings names) {
