@@ -66,6 +66,10 @@ public final class Resolve {
     /** The plan for the game folder on the given side. */
     public static Resolve plan(Path gameDir, boolean server) throws IOException {
         Resolve plan = new Resolve();
+        lazuria.launch.inputs.ArchiveChecks.check(gameDir, plan.refusals);
+        if (!plan.refusals.isEmpty()) {
+            return plan;
+        }
         List<String> jarMods = JarModOrder.plan(gameDir, plan);
         jarMods.forEach(entry -> plan.add("classic", entry));
         Path mods = gameDir.resolve("mods");

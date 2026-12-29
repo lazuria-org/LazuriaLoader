@@ -7,6 +7,19 @@ memory, as each class loads.
 **Nothing is looked for when there is a `jarmods.list`.** It names the jar-mods, one path a line, in the order they go
 into the game, and a pack that has one plays as it always did.
 
+## Check the files first
+
+Before ordering, both a dry run and a launch stop for a missing or repeated path in
+`jarmods.list`, a broken archive, or a download that just wraps mod archives. Replace
+a wrapper with the mod files it contains. Leave a Fabric mod's nested modules intact.
+A plain file such as a settings file in `mods/` stays there. A JAR or ZIP containing
+only instructions belongs outside it. A resource overlay can have no classes.
+
+Modern Forge, NeoForge and Quilt descriptors without Fabric metadata ask for a
+different loader. In `mods/` two byte-for-byte copies of an unlisted ModLoader
+archive need only one file. A class shared by a mod and its patch is no such proof.
+Correct the files and check the plan again to see the ordering decisions.
+
 ## Which archives are jar-mods
 
 `JarModFinder` reads each archive of `mods/` that is not a Fabric, StationAPI, JarModAgent or 1.2.5 mod. A jar-mod is

@@ -1,0 +1,86 @@
+package lazuria.launch;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+public final class ArchiveCheckTests {
+    private ArchiveCheckTests() {
+    }
+
+    public static void testBadDownloadsAreNamedBeforeDiscovery() throws Exception {
+        Path game = Files.createTempDirectory("downloads");
+        Path mods = Files.createDirectories(game.resolve("mods"));
+        Files.write(mods.resolve("bad.jar"), bytes("download failed"));
+        Files.write(mods.resolve("notes.zip"), zip("readme.txt", bytes("read me")));
+        Files.write(mods.resolve("wrong.jar"), zip("META-INF/mods.toml", bytes("modLoader")));
+        byte[] mod = zip("mod_Gear.class", bytes("Version"));
+        Files.write(mods.resolve("outer.zip"), zip("folder/gear.jar", mod));
+        Files.write(mods.resolve("one.jar"), mod);
+        Files.write(mods.resolve("two.zip"), mod);
+        Files.write(game.resolve(JarMods.LIST), bytes("missing.jar\n"));
+        String report = Resolve.plan(game, false).report("test");
+        for (String line : new String[] {"broken mods/bad.jar", "empty mods/notes.zip", "version mods/wrong.jar",
+                "wrapped mods/outer.zip", "duplicate mods/two.zip", "list missing.jar"}) {
+            check(report.contains("refused mods." + line), report);
+        }
+        check(report.contains("folder/gear.jar") && report.contains("mods/one.jar"), report);
+        check(!Files.exists(game.resolve(Resolve.REPORT)), "planning wrote a file");
+        try {
+            Launch.prepare(game, false);
+            throw new AssertionError("the launch ran past a bad download");
+        } catch (IllegalStateException stopped) {
+            check(stopped.getMessage().contains("Replace it"), stopped.toString());
+            check(Files.isRegularFile(game.resolve(Resolve.REPORT)), "launch report missing");
+        }
+    }
+
+    public static void testKeepResourcesAndFabricModules() throws Exception {
+        Path game = Files.createTempDirectory("archives");
+        Path mods = Files.createDirectories(game.resolve("mods"));
+        Files.write(mods.resolve("config.txt"), bytes("plain file"));
+        Files.write(mods.resolve("textures.zip"), zip("gui/icons.png", bytes("pixels")));
+        Files.write(mods.resolve("library.jar"), zip("fabric.mod.json", bytes("{\"id\":\"library\"}"),
+                "META-INF/jars/bundled.jar", zip("fabric.mod.json", bytes("{\"id\":\"bundled\"}"))));
+        String report = Resolve.plan(game, false).report("test");
+        check(report.endsWith("0 unresolved\n") && !report.contains("config.txt"), report);
+    }
+
+    public static void testTruncatedClassAttributeStopsAtTheEndOfTheFile() throws IOException {
+        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
+        writer.visit(52, 1, "A", null, "java/lang/Object", null);
+        writer.visitField(25, "x", "I", null, 1).visitEnd();
+        byte[] file = writer.toByteArray();
+        try {
+            ClassNames.read(java.util.Arrays.copyOf(file, file.length - 5));
+            throw new AssertionError("a truncated field was read");
+        } catch (java.io.EOFException stopped) {
+            check(stopped.getMessage().contains("attribute"), stopped.toString());
+        }
+    }
+
+    static byte[] zip(Object... entries) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream out = new ZipOutputStream(bytes)) {
+            for (int i = 0; i < entries.length; i += 2) {
+                out.putNextEntry(new ZipEntry((String) entries[i]));
+                out.write((byte[]) entries[i + 1]);
+                out.closeEntry();
+            }
+        }
+        return bytes.toByteArray();
+    }
+
+    static byte[] bytes(String text) {
+        return text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    static void check(boolean ok, String message) {
+        if (!ok) {
+            throw new AssertionError(message);
+        }
+    }
+}

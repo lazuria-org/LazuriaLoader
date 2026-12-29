@@ -78,7 +78,11 @@ final class ClassNames {
                 for (int attributes = in.readUnsignedShort(); attributes > 0; attributes--) {
                     in.readUnsignedShort();
                     for (int left = in.readInt(); left > 0; ) {
-                        left -= in.skipBytes(left);
+                        int skipped = in.skipBytes(left);
+                        if (skipped == 0) {
+                            throw new java.io.EOFException("truncated class attribute");
+                        }
+                        left -= skipped;
                     }
                 }
             }
