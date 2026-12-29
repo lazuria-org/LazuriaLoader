@@ -70,14 +70,14 @@ public final class GuestReplay {
             ModState.write(mod, fields, own != null ? own : hosts);
             try {
                 sandboxed(host, p, call, draws);
-            } catch (RuntimeException error) {
+                p.replay.states.put(mod, ModState.read(mod, fields));
+            } catch (RuntimeException | LinkageError | StackOverflowError error) {
                 OFF.add(mod.getClass());
                 host.log("replay of " + mod.getClass().getName() + "'s tick hook turned off: " + cause(error));
-                ModState.write(mod, fields, hosts);
                 return;
+            } finally {
+                ModState.write(mod, fields, hosts);
             }
-            p.replay.states.put(mod, ModState.read(mod, fields));
-            ModState.write(mod, fields, hosts);
         }
     }
 
@@ -102,7 +102,8 @@ public final class GuestReplay {
                 ModState.write(e.getKey(), fields, own);
             }
         }
-        double[] at = {p.x, p.y, p.z, p.velocityX, p.velocityY, p.velocityZ, p.prevX, p.prevY, p.prevZ};
+        World from = p.world;
+        double[] at = {p.x, p.y, p.z, p.prevX, p.prevY, p.prevZ};
         float[] look = {p.yaw, p.pitch, p.lastYaw, p.lastPitch, p.fallDistance, p.portalTime, p.lastPortalTime};
         int cooldown = p.portalCooldown;
         p.fallDistance = 0.0f;
@@ -110,35 +111,41 @@ public final class GuestReplay {
         try {
             sandboxed(host, p, update, !host.settings.dedicated());
         } catch (RuntimeException error) {
-            if (!livingOff) {
-                livingOff = true;
-                host.log("the player living update for guests turned off: " + cause(error));
+            if (!livingLogged) {
+                livingLogged = true;
+                host.log("a guest living update failed (logged once): " + cause(error));
             }
         } finally {
             // what the official server's player touches after its living update moved it (rule guest.server-player)
-            moved.run();
-            p.setPosition(at[0], at[1], at[2]);
-            p.prevX = at[6];
-            p.prevY = at[7];
-            p.prevZ = at[8];
-            p.yaw = look[0];
-            p.pitch = look[1];
-            p.lastYaw = look[2];
-            p.lastPitch = look[3];
-            p.fallDistance = look[4];
-            p.portalTime = look[5];
-            p.lastPortalTime = look[6];
-            p.portalCooldown = cooldown;
-            for (Object[] s : swapped) {
-                Field[] fields = ModState.fields(s[0].getClass());
-                p.replay.states.put(s[0], ModState.read(s[0], fields));
-                ModState.write(s[0], fields, (Object[]) s[1]);
+            try {
+                moved.run();
+            } finally {
+                for (Object[] s : swapped) {
+                    Field[] fields = ModState.fields(s[0].getClass());
+                    p.replay.states.put(s[0], ModState.read(s[0], fields));
+                    ModState.write(s[0], fields, (Object[]) s[1]);
+                }
+                // A player base may have travelled. The client's last move belongs to its old world.
+                if (p.world == from) {
+                    p.setPosition(at[0], at[1], at[2]);
+                    p.prevX = at[3];
+                    p.prevY = at[4];
+                    p.prevZ = at[5];
+                    p.yaw = look[0];
+                    p.pitch = look[1];
+                    p.lastYaw = look[2];
+                    p.lastPitch = look[3];
+                    p.fallDistance = look[4];
+                    p.portalTime = look[5];
+                    p.lastPortalTime = look[6];
+                    p.portalCooldown = cooldown;
+                }
             }
         }
         return true;
     }
 
-    private static boolean livingOff;
+    private static boolean livingLogged;
 
     private static void sandboxed(Host host, GuestPlayer p, Runnable call, boolean draws) {
         World world = p.world;
