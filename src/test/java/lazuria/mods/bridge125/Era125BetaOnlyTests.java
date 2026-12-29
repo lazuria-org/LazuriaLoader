@@ -48,6 +48,20 @@ public final class Era125BetaOnlyTests {
         check(result.invoke(null, manager, birch) == wood, "a recipe for another kind stays");
     }
 
+    /** Iron over a stick to its right is one mod's tool, to its left another's: Beta gave the first for both. */
+    public static void testARecipeIsNotHiddenByItsMirrorImage() {
+        java.util.function.BiPredicate<String, String> same = String::equals;
+        String[] right = {"iron", null, null, "stick"};
+        String[] left = {null, "iron", "stick", null};
+        check(lazuria.core.MirroredGrids.hides(left, right, 2, same), "one is the other's mirror image");
+        check(!lazuria.core.MirroredGrids.hides(right, right, 2, same), "the same grid twice cannot be told apart");
+        String[] even = {"iron", "iron", "stick", "stick"};
+        check(!lazuria.core.MirroredGrids.hides(even, even, 2, same), "nor can one that is its own mirror image");
+        String[] tall = {"iron", null, null, "stick", null, "stick"};
+        check(!lazuria.core.MirroredGrids.hides(tall, right, 2, same), "another size is another recipe");
+        check(!lazuria.core.MirroredGrids.hides(new String[] {null, "iron", null, null}, right, 2, same), "nor one with a cell less");
+    }
+
     /**
      * Thaumcraft keeps its infusions in lists side by side: with six of them taken out of the ingredients alone, gold
      * and redstone made another recipe's runes, at another's cost.

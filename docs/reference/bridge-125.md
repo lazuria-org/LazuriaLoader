@@ -140,6 +140,7 @@ The relocated API calls the Beta game's own tables, which have the same shape as
 | `forge.DimensionManager` | the ids -1, 0 and those registered; each id's provider; the client's world when its dimension is that id |
 | `forge.IShearable`, `IThrowableEntity` | the interfaces; Beta's shears ask no block |
 | `forge.ForgeHooks.toolClasses`, `toolHarvestLevels`, read by reflection | the bridge's harvest tables, as the `HashMap`s Forge has, by item id and by block, metadata and tool class (`Harvest`); IC2's miner reads them before each block it digs |
+| A classic tool on a 1.2.5 block | Where the bridge has no class for the tool, `Harvest` asks the classic Forge for its registered class and level. A wooden paxel knows stone by material alone, so without its level it could take a ruby that needs iron. The block's metadata decides the required level. |
 | `forge.MinecraftForge.registerEntity` | true: a Lazuria host spawns entities on guests as Beta's server does; the name and number come from `ModLoader.registerEntityID` |
 | `forge.MinecraftForge.registerBonemealHandler`, `forge.IBonemealHandler` | asked, in registration order, when bonemeal is used on a block, before Beta's own use; the first that answers true uses one bonemeal (`BonemealSites`, `Grass`) |
 | `forge.MinecraftForge.addGrassPlant(id, metadata, weight)`, `addGrassSeed(id, metadata, quantity, weight)` | bonemeal on grass grows a mod plant where Beta grows a flower, weighted against Beta's dandelion (20) and rose (10); tall grass drops a mod seed where it drops seeds, weighted against Beta's (10). Until a mod adds one, Beta's choice and random numbers are unchanged. A seed of another metadata or quantity stops the game |
@@ -468,6 +469,9 @@ the running game instead, because they depend on a value: a configured block id 
     may stand for what a recipe asks, never for what it makes (Forestry's carpenter made a diamond of what bees give). So are the farms and
     harvesters of Forestry for melons, nether wart and huge mushrooms, which would have nothing to grow, and the research
     of Thaumcraft's charm of souls, which eats the experience Beta's mobs do not drop.
+  - `recipes.as-drawn` (`DrawnRecipes`): Beta takes a shaped recipe also as its mirror image, so of two mods' recipes that
+    are each other's mirror image the first made both ways round and the other's result could not be had (RedPower's
+    screwdriver beside a classic mod's scepter). The later one is taken as it is drawn, the first as it is drawn too.
   - The furnace loses recipes that name one on either side, in Beta's table by id and Forge's by metadata.
     Withdrawing a metadata recipe also withdraws the recipe plan's copy. IC2's rubber wood would otherwise
     cook into jungle wood, a fourth kind of log that Beta does not have.

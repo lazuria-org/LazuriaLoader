@@ -55,6 +55,9 @@ public final class BetaContent {
         if (rolled != null) {
             BetaIngredients.swap((List<?>) read(rolling, "recipes", rolled), found, "rolling machine");
         }
+        @SuppressWarnings("unchecked")
+        List<Object> crafting = (List<Object>) CraftingManager.getInstance().getRecipes();
+        DrawnRecipes.order(crafting);
         own = found;
         int out = purge(SmeltingManager.getInstance().getRecipes());
         out += Smelting.removeIf(BetaContent::era);

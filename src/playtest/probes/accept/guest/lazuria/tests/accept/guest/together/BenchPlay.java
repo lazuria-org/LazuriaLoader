@@ -6,7 +6,8 @@ import net.minecraft.block.Block;
 
 /**
  * A guest lays eight stones in the grid of each bench of the pack and closes it, or leaves the game with it open: eight
- * stones fall, not sixteen and not none.
+ * stones fall, not sixteen and not none. Iron over a stick to its right and to its left are two mods' tools
+ * ({@code recipes.as-drawn}).
  */
 final class BenchPlay extends Script {
     private static final String STONE = "4:0";
@@ -30,6 +31,7 @@ final class BenchPlay extends Script {
                 then(() -> bench(bench, true));
             }
         }
+        then(this::drawn);
         then(() -> {
             if (played < 3) {
                 fail("bench: only " + played + " benches took stones");
@@ -99,5 +101,42 @@ final class BenchPlay extends Script {
                 }
             });
         });
+    }
+
+    private void drawn() {
+        HostedGame game = new HostedGame(host, a);
+        floor();
+        world.setBlock(0, Y, 0, 58, 0);
+        stand(a, 0.5, -1.5);
+        rest(3);
+        then(() -> {
+            for (int slot = 0; slot < 36; slot++) {
+                game.give(slot, null);
+            }
+            game.give(9, new int[] {265, 0, 1});
+            game.give(10, new int[] {280, 0, 1});
+            a.act("select 8");
+            a.act("use 0 " + Y + " 0 1");
+            a.act("declare");
+            rest(6);
+            then(() -> laid(10, 11, 1, 5, right -> laid(1, 5, 2, 4, left -> {
+                if (right.equals("-") || left.equals("-") || right.equals(left)) {
+                    fail("drawn: iron over a stick makes " + right + " to one side and " + left + " to the other");
+                } else {
+                    ok("drawn: iron over a stick makes " + right + " to one side and " + left + " to the other");
+                }
+                a.act("close");
+            })));
+        });
+    }
+
+    /** Takes the iron and the stick from their slots to two of the grid, and tells what the bench shows for them. */
+    private void laid(int iron, int stick, int ironTo, int stickTo, java.util.function.Consumer<String> made) {
+        for (int[] move : new int[][] {{iron, ironTo}, {stick, stickTo}}) {
+            a.act("click " + move[0] + " 0 false");
+            a.act("click " + move[1] + " 0 false");
+        }
+        rest(4);
+        then(() -> made.accept(a.act("slots").split(" ")[0]));
     }
 }
