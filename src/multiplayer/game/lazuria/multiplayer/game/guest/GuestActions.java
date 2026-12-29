@@ -133,8 +133,13 @@ public final class GuestActions {
 
     /** How much of the block the guest mines in a tick: a 1.2.5 mod's by Forge's tools (hook), else as the official. */
     private static float miningSpeed(Block block, GuestPlayer p, int x, int y, int z) {
-        Object speed = lazuria.core.Hooks.fire("hosting.mining-speed", block, p, x, y, z).result();
-        return speed instanceof Float ? (Float) speed : block.getMiningSpeed(p);
+        // A mod tool can ask about its wielder even in the check before the actual dig.
+        float[] answer = new float[1];
+        p.guest.host.as(p, () -> {
+            Object speed = lazuria.core.Hooks.fire("hosting.mining-speed", block, p, x, y, z).result();
+            answer[0] = speed instanceof Float ? (Float) speed : block.getMiningSpeed(p);
+        });
+        return answer[0];
     }
 
     /**

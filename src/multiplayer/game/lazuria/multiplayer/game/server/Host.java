@@ -195,6 +195,7 @@ public final class Host {
         mc.world = player.world;
         mc.textureManager = GuestTextures.forGuests(mc);
         context = player;
+        Object previousActor = lazuria.multiplayer.modcode.PlayerCache.enter(player);
         int trips = lazuria.multiplayer.game.world.ChunkResidency.trips();
         try {
             action.run();
@@ -204,6 +205,7 @@ public final class Host {
             mc.world = previousWorld;
             mc.textureManager = textures;
             context = previousContext;
+            lazuria.multiplayer.modcode.PlayerCache.enter(previousActor);
         }
         if (previousContext == null && player.world != from && player.guest.player == player) {
             realms.moved(player.guest, from);

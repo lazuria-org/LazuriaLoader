@@ -111,6 +111,7 @@ public final class HostAdapter implements Adapter {
         }
         if (!mode.equals("off")) {
             sideSplit(context);
+            lazuria.multiplayer.modcode.PlayerCache.register(context);
             lazuria.multiplayer.modcode.PlayerClocks.register(context);
             if (env.property("side-split.replay", "on").equals("on")) {
                 replay(context, context.events());
