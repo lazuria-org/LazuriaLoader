@@ -143,19 +143,30 @@ public final class GuestStates {
         }
         List<int[]> entries = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            int[] entry = {in.readInt(), in.readUnsignedByte(), in.readInt(), in.readUnsignedShort(), in.readUnsignedShort()};
-            // one message is one chunk's: the box it changed is redrawn whole, and one from end to end of the world never was
-            if (entries.isEmpty() || entry[0] >> 4 == entries.get(0)[0] >> 4 && entry[2] >> 4 == entries.get(0)[2] >> 4) {
-                entries.add(entry);
-            }
+            entries.add(new int[] {in.readInt(), in.readUnsignedByte(), in.readInt(), in.readUnsignedShort(),
+                in.readUnsignedShort()});
         }
         return entries;
+    }
+
+    /**
+     * Those in the chunk of the first: one message is one chunk's. The box it changed is redrawn whole, and one from end to
+     * end of the world never was done.
+     */
+    public static List<int[]> ofOneChunk(List<int[]> entries) {
+        List<int[]> out = new ArrayList<>();
+        for (int[] e : entries) {
+            if (e[0] >> 4 == entries.get(0)[0] >> 4 && e[2] >> 4 == entries.get(0)[2] >> 4) {
+                out.add(e);
+            }
+        }
+        return out;
     }
 
     private static int[] apply(Object world, DataInputStream in) {
         int[] box = null;
         try {
-            List<int[]> entries = decode(in);
+            List<int[]> entries = ofOneChunk(decode(in));
             for (int[] e : entries) {
                 Object chunk = GuestChunks.at(world, e[0] >> 4, e[2] >> 4);
                 if (!GuestChunks.flattened(chunk)) {

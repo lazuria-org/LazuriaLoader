@@ -187,8 +187,9 @@ public final class GuestWorldTests {
     public static void testAHostsStatesAndNumbersAreOfASize() throws Exception {
         byte[] far = lazuria.mods.stationapi.compat.guests.GuestStates.encode(java.util.Arrays.asList(new int[] {17, 60, 33, 300, 1},
                 new int[] {31, 61, 47, 300, 2}, new int[] {1 << 27, 60, 1 << 27, 300, 1}));
-        java.util.List<int[]> read = lazuria.mods.stationapi.compat.guests.GuestStates.decode(new java.io.DataInputStream(
-                new java.io.ByteArrayInputStream(far)));
+        java.util.List<int[]> read = lazuria.mods.stationapi.compat.guests.GuestStates.ofOneChunk(
+                lazuria.mods.stationapi.compat.guests.GuestStates.decode(new java.io.DataInputStream(
+                        new java.io.ByteArrayInputStream(far))));
         if (read.size() != 2 || read.get(1)[0] != 31) {
             throw new AssertionError("the states of one chunk: " + read.size());
         }
