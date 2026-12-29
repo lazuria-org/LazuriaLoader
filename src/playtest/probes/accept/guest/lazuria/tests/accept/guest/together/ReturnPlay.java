@@ -102,8 +102,11 @@ final class ReturnPlay extends Script {
     private void look(String when) {
         then(() -> {
             long there = host.world.entities.stream().filter(e -> e instanceof ItemEntity && near((ItemEntity) e)).count();
-            long seen = java.util.Arrays.stream(a.act("entities").split(" ")).filter(e -> e.contains("@"))
-                    .filter(e -> !e.startsWith("player:")).filter(e -> near(e)).count();
+            // of its items alone: a creature that walks over the line made thirteen of twelve
+            long seen = java.util.Arrays.stream(a.act("items").split("; ")).filter(e -> e.contains("@")).filter(e -> {
+                String[] at = e.substring(e.indexOf('@') + 1, e.indexOf(" age ")).split(",");
+                return near("@" + (int) Math.floor(Double.parseDouble(at[0])) + "," + (int) Math.floor(Double.parseDouble(at[2])));
+            }).count();
             if (a.player().health < 20) {
                 fail("return, " + when + ": " + a.name + " is hurt");
             }

@@ -68,7 +68,7 @@ public final class HostEntities {
         waiting.clear();
         for (Object each : all) {
             Entity entity = (Entity) each;
-            if (!entity.removed && world.getEntity(entity.networkId) == entity && !there.contains(entity)) {
+            if (!entity.removed && world.getEntity(entity.networkId) == entity && there.add(entity)) {
                 world.addEntity(entity); // it waits on where its chunk is not there yet
             }
         }

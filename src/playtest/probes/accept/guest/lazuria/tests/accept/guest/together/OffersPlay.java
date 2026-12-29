@@ -83,10 +83,14 @@ final class OffersPlay extends Script {
         String[] wanted = {null, null};
         then(() -> {
             mate.act("roll " + roll);
-            wanted[0] = mate.act("slots").split(" ")[slot];
+            int from = slot;
+            while (all && single(offers(mate).get(from))) {
+                from++;
+            }
+            wanted[0] = offers(mate).get(from);
             wanted[1] = wanted[0].contains("*") ? wanted[0].substring(0, wanted[0].indexOf('*')) : "nothing";
             wanted[0] = held(mate, wanted[1]) + "";
-            mate.act("click " + slot + " 0 " + all);
+            mate.act("click " + from + " 0 " + all);
         });
         rest(10);
         then(() -> {
@@ -99,6 +103,12 @@ final class OffersPlay extends Script {
             mate.act("click -999 0 false");
         });
         rest(5);
+    }
+
+    /** The mod makes no more than one at a time of what does not stack: asked for all of it, it makes none. */
+    private static boolean single(String offer) {
+        return offer.contains(":") && net.minecraft.item.Item.BY_ID[Integer.parseInt(offer.substring(0, offer.indexOf(':')))]
+                .getMaxStackSize() == 1;
     }
 
     private static void check(String what, boolean holds) {
