@@ -91,4 +91,22 @@ public final class HostWordTests {
         String shown = PlainText.logged("a\nb" + page);
         check(shown.length() == 203 && shown.startsWith("a?b"), "one line, cut short: " + shown.length());
     }
+
+    public static void testWhatIsTypedInAScreenOfOnesOwnStaysHere() {
+        java.util.Set<String> causes = java.util.Collections.singleton("game.Uses");
+        StackTraceElement[] key = {new StackTraceElement("mod.Map", "key", "Map.java", 1), new StackTraceElement("game.Game", "tick", "Game.java", 1)};
+        StackTraceElement[] use = {new StackTraceElement("mod.Timer", "use", "Timer.java", 1),
+            new StackTraceElement("game.Uses", "block", "Uses.java", 1)};
+        lazuria.multiplayer.rules.SharedScreen shared = new lazuria.multiplayer.rules.SharedScreen();
+        Object timer = new Object();
+        Object map = new Object();
+        Object page = new Object();
+        check(!shared.has(null) && !shared.has(timer), "none yet");
+        shared.opens(timer, false, use, causes);
+        check(shared.has(timer) && !shared.has(map), "a machine's, by its use");
+        shared.opens(page, true, key, causes);
+        check(shared.has(page) && !shared.has(timer), "its next page, by its button");
+        shared.opens(map, false, key, causes);
+        check(!shared.has(map) && !shared.has(page), "a map's, by a key of the player's");
+    }
 }

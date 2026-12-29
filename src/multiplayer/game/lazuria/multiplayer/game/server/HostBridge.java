@@ -82,7 +82,11 @@ public final class HostBridge extends ReplayHooks {
     @Override
     public boolean screen(Object minecraft, Object screen) {
         Host host = Host.running;
-        return host != null && GuestMenus.captured(host, (Screen) screen);
+        if (host == null) {
+            HostScreens.opens((Screen) screen);
+            return false;
+        }
+        return GuestMenus.captured(host, (Screen) screen);
     }
 
     @Override

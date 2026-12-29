@@ -13,6 +13,7 @@ import lazuria.multiplayer.game.modcode.ReplayMask;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.rules.HeldKeys;
 import lazuria.multiplayer.rules.ScreenActs;
+import lazuria.multiplayer.rules.SharedScreen;
 import lazuria.multiplayer.rules.UseRange;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
@@ -57,6 +58,23 @@ public final class HostScreens {
     private static boolean wheeling;
 
     private HostScreens() {
+    }
+
+    /** Guest: the open screen when the host has it too, and what runs when the host has a part in its opening. */
+    private static final SharedScreen SHARED = new SharedScreen();
+    private static final java.util.Set<String> CAUSES = new java.util.HashSet<>(java.util.Arrays.asList(
+            net.minecraft.client.MultiplayerInteractionManager.class.getName(), net.minecraft.network.Connection.class.getName()));
+
+    /** Guest: a screen is about to open. */
+    public static void opens(Screen screen) {
+        if (GuestSync.joined() && screen != null && ofMod(screen)) {
+            SHARED.opens(screen, running != 0, new Throwable().getStackTrace(), CAUSES);
+        }
+    }
+
+    /** Guest: whether the host is told of what is done in the screen: a mod's, with a menu or known to the host. */
+    private static boolean told(Screen screen) {
+        return ofMod(screen) && (SHARED.has(screen) || GuestMenus.menuOf(screen) != null);
     }
 
     private static boolean ofMod(Screen screen) {
@@ -187,7 +205,7 @@ public final class HostScreens {
     /** Guest: its open screen, a mod's, read that turn of the wheel: the host's copy is given the same. */
     public static void wheeled(int turned) {
         Minecraft mc = GuestSync.minecraft;
-        if (GuestSync.joined() && mc != null && mc.getNetworkHandler() != null && mc.screen != null && ofMod(mc.screen)) {
+        if (GuestSync.joined() && mc != null && mc.getNetworkHandler() != null && mc.screen != null && told(mc.screen)) {
             tellHeldKeys(mc);
             send(mc, mc.screen.getClass().getName(), WHEEL, ++inputs, turned, 0, 0, mc.screen.width, mc.screen.height);
         }
@@ -258,7 +276,7 @@ public final class HostScreens {
             return true; // the host's own mouse, as a guest's wheel is given to its screen
         }
         Minecraft mc = GuestSync.minecraft;
-        if (!GuestSync.joined() || mc == null || mc.getNetworkHandler() == null || !ofMod(screen)) {
+        if (!GuestSync.joined() || mc == null || mc.getNetworkHandler() == null || !told(screen)) {
             return false;
         }
         int before = running;

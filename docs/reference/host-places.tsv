@@ -185,6 +185,9 @@ guest.host-places	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/
 guest.host-places	pattern	WORLD = 3.2e7
 guest.host-words	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java
 guest.host-words	pattern	LINES.next("the host", line, ticks)
+guest.own-screens	file	src/multiplayer/java/lazuria/multiplayer/rules/SharedScreen.java
+guest.own-screens	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
+guest.own-screens	pattern	causes.contains(running[i].getClassName())
 entities.pile-count	file	src/multiplayer/game/lazuria/multiplayer/game/entities/PileCount.java
 entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java
 entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java

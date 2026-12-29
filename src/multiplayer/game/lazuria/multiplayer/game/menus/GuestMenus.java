@@ -173,6 +173,10 @@ public final class GuestMenus {
     }
 
     /** The menu a screen that is not a menu screen keeps in an instance field of its own classes, else null. */
+    static InventoryMenu menuOf(Screen screen) {
+        return screen instanceof InventoryMenuScreen ? ((InventoryMenuScreen) screen).menu : heldMenu(screen);
+    }
+
     private static InventoryMenu heldMenu(Screen screen) {
         for (Class<?> type = screen == null ? Screen.class : screen.getClass(); type != Screen.class;
                 type = type.getSuperclass()) {
