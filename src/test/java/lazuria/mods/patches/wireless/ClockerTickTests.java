@@ -32,7 +32,7 @@ public final class ClockerTickTests {
         add.visitMethodInsn(Opcodes.INVOKESPECIAL, worker.name, "start", "()V", false);
         add.visitInsn(Opcodes.RETURN);
         worker.methods.add(add);
-        if (!ClockerTickPatch.tick(worker, "Lfd;", "d") || add.instructions.size() != 1
+        if (!ClockerTickPatch.tick(worker, "Lfd;", "d", "B") || add.instructions.size() != 1
                 || add.instructions.getFirst().getOpcode() != Opcodes.RETURN) {
             throw new AssertionError("a clocker still starts its worker");
         }

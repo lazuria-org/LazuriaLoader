@@ -229,6 +229,10 @@ ecosystems, keep the choices that do so starting:
   (`HiddenStacks`): walking the whole hidden list held a three-pack guest's
   first screen until its host dropped it.
 
+**A mod's thread that marks blocks to be drawn anew** (`RedrawMarksPatch`, on every client): the game keeps them in a plain
+list, and a mark from another thread left a gap in it that ended the game at the next frame. Such marks wait for the
+game's next look at the list (`RedrawMarksTests`).
+
 **A mod's block that cannot be drawn** (`DrawFaultsPatch`, on every client): one
 whose drawing throws is left out of its chunk's picture and named in the log
 once. It ended the game while the chunk was drawn, and again at each start near

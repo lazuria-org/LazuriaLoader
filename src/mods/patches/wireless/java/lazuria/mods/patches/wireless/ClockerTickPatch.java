@@ -17,7 +17,8 @@ import org.objectweb.asm.tree.MethodNode;
 
 /**
  * Wireless Redstone's worker changes blocks while guests break them and iterates a list the game
- * modifies under it. A clocker already gets its own block entity tick while its world runs.
+ * modifies under it. A clocker already gets its own block entity tick while its world runs. The worker ran in a player's
+ * own game and in a guest's too, where it tore the list of what is to be drawn anew and ended the game.
  */
 public final class ClockerTickPatch extends HostedMod implements Opcodes {
     private static final String SHA = "0dc5b173a8c924f60d84894e3c98e8d4993d76281b2eaafd55e7cd57bedbf982";
@@ -39,14 +40,15 @@ public final class ClockerTickPatch extends HostedMod implements Opcodes {
 
     @Override
     public void configure(AdapterContext context) {
-        if (!GuestMessages.plays(context, SHA) || context.environment().property("host.mode", "off").equals("off")) {
+        if (!GuestMessages.plays(context, SHA)) {
             return;
         }
         Mappings names = context.mappings();
         String world = names.mapDescriptor("official", "Lfd;");
         String field = names.mapField("official", "ow", "d", "Lfd;");
         context.events().on(Lifecycle.CLIENT_TICK, 0, e -> advance());
-        patch(context, SHA, n -> tick(n, world, field), WORKER, TILE);
+        String remote = names.mapField("official", "fd", "B", "Z");
+        inWorld(context, SHA, 1, n -> tick(n, world, field, remote), WORKER, TILE);
     }
 
     static void advance() {
@@ -79,7 +81,7 @@ public final class ClockerTickPatch extends HostedMod implements Opcodes {
         return true;
     }
 
-    static boolean tick(ClassNode node, String world, String field) {
+    static boolean tick(ClassNode node, String world, String field, String remote) {
         if (node.name.equals(WORKER)) {
             for (MethodNode m : node.methods) {
                 if (m.name.equals("addTileEntity") && m.desc.equals("(L" + TILE + ";)V")) {
@@ -114,6 +116,11 @@ public final class ClockerTickPatch extends HostedMod implements Opcodes {
         update.instructions.insert(new org.objectweb.asm.tree.VarInsnNode(ALOAD, 0));
         MethodVisitor v = node.visitMethod(ACC_PRIVATE, name, "()V", null, null);
         v.visitCode();
+        Label done = new Label();
+        v.visitVarInsn(ALOAD, 0);
+        v.visitFieldInsn(GETFIELD, TILE, field, world);
+        v.visitFieldInsn(GETFIELD, world.substring(1, world.length() - 1), remote, "Z");
+        v.visitJumpInsn(IFNE, done); // in a guest's game the host says how the clock stands
         v.visitVarInsn(ALOAD, 0);
         place(v, clock, world, field);
         v.visitMethodInsn(INVOKEVIRTUAL, BLOCK, "getState", "(" + world + "III)Z", false);
@@ -122,7 +129,6 @@ public final class ClockerTickPatch extends HostedMod implements Opcodes {
         v.visitVarInsn(ALOAD, 0);
         v.visitMethodInsn(INVOKEVIRTUAL, TILE, "getClockFreq", "()I", false);
         v.visitMethodInsn(INVOKESTATIC, SELF, "switchNow", "(Ljava/lang/Object;ZZI)Z", false);
-        Label done = new Label();
         v.visitJumpInsn(IFEQ, done);
         place(v, clock, world, field);
         v.visitMethodInsn(INVOKEVIRTUAL, BLOCK, "toggleState", "(" + world + "III)V", false);
