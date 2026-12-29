@@ -28,6 +28,13 @@ public final class ItemProbes {
         ERA125.add(item);
     }
 
+    /** The items 1.2.5 mods made. */
+    public static java.util.List<Item> era125() {
+        synchronized (ERA125) {
+            return new java.util.ArrayList<>(ERA125);
+        }
+    }
+
     /** Whether a 1.2.5 mod made the item. */
     public static boolean isEra125(Item item) {
         return ERA125.contains(item);

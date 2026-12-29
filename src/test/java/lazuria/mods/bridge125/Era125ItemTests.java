@@ -290,4 +290,63 @@ public final class Era125ItemTests {
                 carried, new Object[] {4});
         check(Integer.valueOf(5).equals(answer), "the class's own answer: " + answer);
     }
+
+    /**
+     * A 1.2.5 item that names itself in {@code getItemDisplayName} alone has its line in Beta's language table, where What's
+     * This and other Beta mods look: it showed "tile.harvester.0.name" for a Forestry machine.
+     */
+    public static void testAModItemsOwnNameIsInTheLanguageTable() throws Exception {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "NamedItem", null, "yr", null);
+        MethodVisitor init = w.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(I)V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitVarInsn(Opcodes.ILOAD, 1);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "yr", "<init>", "(I)V", false);
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitVarInsn(Opcodes.ILOAD, 1);
+        init.visitFieldInsn(Opcodes.PUTFIELD, "NamedItem", "number", "I");
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        w.visitField(Opcodes.ACC_PUBLIC, "number", "I", null, null).visitEnd();
+        for (String[] m : new String[][] {{"a", "tile.harvester.0", ""}, {"d", "Logger ", "number"}}) {
+            MethodVisitor own = w.visitMethod(Opcodes.ACC_PUBLIC, m[0], "(Laan;)Ljava/lang/String;", null, null);
+            own.visitCode();
+            own.visitLdcInsn(m[1]);
+            if (!m[2].isEmpty()) { // each item of the class has a name of its own, under the one key
+                own.visitVarInsn(Opcodes.ALOAD, 0);
+                own.visitFieldInsn(Opcodes.GETFIELD, "NamedItem", m[2], "I");
+                own.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/String", "valueOf", "(I)Ljava/lang/String;", false);
+                own.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/String", "concat",
+                        "(Ljava/lang/String;)Ljava/lang/String;", false);
+            }
+            own.visitInsn(Opcodes.ARETURN);
+            own.visitMaxs(0, 0);
+            own.visitEnd();
+        }
+        w.visitEnd();
+        SortedMap<String, byte[]> classes = new TreeMap<>();
+        classes.put("NamedItem.class", w.toByteArray());
+        ModTranslation.Result result = ModTranslation.translate(classes, Collections.emptyMap(),
+                Collections.singletonList("NamedItem"), Bridge125Tests.tiny(), "clientOfficial",
+                Bridge125Tests.mappings("clientOfficial"), Bridge125Tests.game("clientOfficial")::get,
+                Bridge125Tests.api("clientOfficial")::get, Game125.of(StandIn125.jar()));
+        check(result.problems.isEmpty(), "the item translates: " + result.problems);
+        ClassLoader game = Bridge125Tests.client(result.entries);
+        new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game).staticField("C_81592558", "f_44428008");
+        java.lang.reflect.Constructor<?> make = game.loadClass("NamedItem").getConstructor(int.class);
+        Object one = make.newInstance(9000);
+        Method fill = game.loadClass("lazuria.mods.bridge125.api.era.names.NameTable").getMethod("fill", Iterable.class,
+                java.util.Map.class);
+        TreeMap<Object, Object> table = new TreeMap<>();
+        fill.invoke(null, Collections.singletonList(one), table);
+        check(table.equals(Collections.singletonMap("tile.harvester.0.name", "Logger 9000")), "the item's own name: " + table);
+        table.put("tile.harvester.0.name", "Holzer");
+        fill.invoke(null, Collections.singletonList(one), table);
+        check(table.containsValue("Holzer"), "a line the table has stays: " + table);
+        table.clear();
+        fill.invoke(null, java.util.Arrays.asList(one, make.newInstance(9001)), table);
+        check(table.isEmpty(), "a line that would name another kind wrong is left out: " + table);
+    }
 }

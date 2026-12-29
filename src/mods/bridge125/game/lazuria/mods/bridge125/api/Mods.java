@@ -180,6 +180,7 @@ public final class Mods {
             mod.modsLoaded();
             recordAdded(blocks, items);
         }
+        lazuria.mods.bridge125.api.era.names.NameTable.fill(lazuria.mods.bridge125.api.era.ItemProbes.era125(), ModLoader.translations());
     }
 
     /** FML's {@code fuelLookup}: the largest burn time the loaded mods' {@code addFuel} give a stack, 0 for none. */

@@ -313,6 +313,8 @@ public final class JoinedSide {
             case "say": // as typed in the chat, a command too
                 ((LocalClientPlayerEntity) p).sendChat(String.join(" ", java.util.Arrays.asList(f).subList(1, f.length)));
                 return "";
+            case "names": // the 1.2.5 items a Beta mod of this client finds no name for
+                return NamesPlay.nameless();
             case "compass": // where this client's compass points
                 net.minecraft.util.math.Vec3i spawn = mc.world.getSpawnPoint();
                 return spawn.x + "," + spawn.y + "," + spawn.z;
