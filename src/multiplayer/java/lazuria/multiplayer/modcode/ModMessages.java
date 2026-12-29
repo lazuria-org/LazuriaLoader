@@ -122,8 +122,9 @@ public final class ModMessages {
         context.transforms().register("mod-messages", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD,
                 guards.keySet(), (type, bytes) -> {
                     byte[] out = guards.containsKey(type) ? rewrite(bytes, guards.get(type)) : null;
-                    return out == null || !type.equals(GLASS_PACKET) && !type.equals(STATION_MESSAGE) ? out
-                            : MessageBounds.bounded(type, out, read);
+                    byte[] looked = out == null || !type.equals(GLASS_PACKET) && !type.equals(STATION_MESSAGE) ? null
+                            : MessageBounds.bounded(type, out, read, context.diagnostics());
+                    return looked == null ? out : looked;
                 });
     }
 

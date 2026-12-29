@@ -10,6 +10,8 @@ import java.util.Arrays;
 import java.util.List;
 import lazuria.api.AdapterContext;
 import lazuria.api.ClassTransform;
+import lazuria.api.Diagnostics;
+import lazuria.api.Severity;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
@@ -42,7 +44,7 @@ public final class MessageBounds {
 
     static void register(AdapterContext context, String read) {
         context.transforms().register("stack-bounds", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD, STACKS,
-                (type, bytes) -> bounded(type, bytes, read));
+                (type, bytes) -> bounded(type, bytes, read, context.diagnostics()));
     }
 
     /** Save data with its head (a kind and a name), as {@link #saved} reads what is in it. */
@@ -135,33 +137,46 @@ public final class MessageBounds {
         out.write(bytes);
     }
 
-    /** The message class with the lengths its {@code read} takes looked at; as it was for a class of another shape. */
-    static byte[] bounded(String type, byte[] bytes, String read) {
+    /**
+     * The message class with the lengths its {@code read} takes looked at. One of another shape, a later version's, stays
+     * as it is and the log says that it is not looked at: its messages work, and an owner knows what is open.
+     */
+    static byte[] bounded(String type, byte[] bytes, String read, Diagnostics log) {
+        int[] found = new int[1];
         ClassReader reader = new ClassReader(bytes);
         ClassWriter writer = new ClassWriter(reader, 0);
         reader.accept(new ClassVisitor(Opcodes.ASM9, writer) {
             @Override
             public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
                 MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
-                return name.equals(read) && desc.equals(READS) ? new Reading(mv, type.equals(ModMessages.GLASS_PACKET)) : mv;
+                return name.equals(read) && desc.equals(READS) ? new Reading(mv, type.equals(ModMessages.GLASS_PACKET), found)
+                        : mv;
             }
         }, 0);
+        if (found[0] == 0) {
+            log.log(Severity.WARNING, "net.message-bounds: " + type.replace('/', '.') + " is not read as known; what its "
+                    + "messages say they hold is not looked at");
+            return null;
+        }
         return writer.toByteArray();
     }
 
     /** The method that reads a message: save data goes through {@link #saved}, an array's length through {@link #length}. */
     private static final class Reading extends MethodVisitor {
         private final boolean saves;
+        private final int[] found;
 
-        Reading(MethodVisitor next, boolean saves) {
+        Reading(MethodVisitor next, boolean saves, int[] found) {
             super(Opcodes.ASM9, next);
             this.saves = saves;
+            this.found = found;
         }
 
         @Override
         public void visitCode() {
             super.visitCode();
             if (saves) {
+                found[0]++;
                 super.visitVarInsn(Opcodes.ALOAD, 1);
                 super.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "saved",
                         "(Ljava/io/DataInputStream;)Ljava/io/DataInputStream;", false);
@@ -172,6 +187,7 @@ public final class MessageBounds {
         @Override
         public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean isInterface) {
             if (opcode == Opcodes.INVOKESTATIC && desc.startsWith("(Ljava/io/DataInput;)")) {
+                found[0]++;
                 super.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "headed", "(Ljava/io/DataInput;)Ljava/io/DataInput;", false);
             }
             super.visitMethodInsn(opcode, owner, name, desc, isInterface);
@@ -180,6 +196,7 @@ public final class MessageBounds {
         @Override
         public void visitIntInsn(int opcode, int operand) {
             if (opcode == Opcodes.NEWARRAY) {
+                found[0]++;
                 super.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "length", "(I)I", false);
             }
             super.visitIntInsn(opcode, operand);
@@ -188,6 +205,7 @@ public final class MessageBounds {
         @Override
         public void visitTypeInsn(int opcode, String type) {
             if (opcode == Opcodes.ANEWARRAY) {
+                found[0]++;
                 super.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "length", "(I)I", false);
             }
             super.visitTypeInsn(opcode, type);
