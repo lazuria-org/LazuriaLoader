@@ -3,9 +3,42 @@ package lazuria.mods.bridge125;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Collections;
+import lazuria.mods.patches.railcraft.CartBatchPatch;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.tree.MethodNode;
 
 public final class Era125BatchTests {
     private Era125BatchTests() {
+    }
+
+    public static void testAFilterCannotCopyTheLastRejectedSlot() throws Exception {
+        ClassNode tools = new ClassNode();
+        MethodNode m = new MethodNode(Opcodes.ACC_STATIC, "moveOneItem", "(Llw;ILlw;ILiz;)Z", null, null);
+        tools.methods.add(m);
+        LabelNode insert = new LabelNode();
+        LabelNode stop = new LabelNode();
+        m.visitTypeInsn(Opcodes.INSTANCEOF, "api/ISpecialInventory");
+        m.visitMethodInsn(Opcodes.INVOKEINTERFACE, "lw", "a", "()I", true);
+        JumpInsnNode exhausted = new JumpInsnNode(Opcodes.IF_ICMPGE, insert);
+        JumpInsnNode match = new JumpInsnNode(Opcodes.IFNE, insert);
+        m.instructions.add(exhausted);
+        m.instructions.add(match);
+        m.instructions.add(insert);
+        m.visitVarInsn(Opcodes.ALOAD, 5);
+        m.visitVarInsn(Opcodes.ALOAD, 2);
+        m.visitVarInsn(Opcodes.ILOAD, 3);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, "Tools", "moveItemStack", "(Liz;Llw;I)Liz;", false);
+        m.visitVarInsn(Opcodes.ASTORE, 6);
+        m.visitVarInsn(Opcodes.ALOAD, 6);
+        m.instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, stop));
+        m.instructions.add(stop);
+        if (!CartBatchPatch.guard(tools, Bridge125Tests.mappings("clientOfficial"))
+                || exhausted.label != stop || match.label != insert) {
+            throw new AssertionError("only a match can reach insertion");
+        }
     }
 
     public static void testAWholeRecipeMustFitOnTheCartSide() throws Exception {

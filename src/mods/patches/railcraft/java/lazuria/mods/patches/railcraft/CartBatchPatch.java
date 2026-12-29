@@ -33,9 +33,16 @@ public final class CartBatchPatch extends InventoryPatch {
                 continue;
             }
             String special = null;
+            JumpInsnNode exhausted = null;
             for (AbstractInsnNode i : m.instructions.toArray()) {
                 if (i.getOpcode() == Opcodes.INSTANCEOF && ((TypeInsnNode) i).desc.endsWith("/ISpecialInventory")) {
                     special = ((TypeInsnNode) i).desc;
+                }
+                if (i.getOpcode() == Opcodes.IF_ICMPGE && i.getPrevious() instanceof MethodInsnNode) {
+                    MethodInsnNode size = (MethodInsnNode) i.getPrevious();
+                    if (inv.equals("L" + size.owner + ";") && size.desc.equals("()I")) {
+                        exhausted = (JumpInsnNode) i;
+                    }
                 }
                 if (special == null || i.getOpcode() != Opcodes.INVOKESTATIC
                         || !((MethodInsnNode) i).name.equals("moveItemStack")) {
@@ -45,10 +52,12 @@ public final class CartBatchPatch extends InventoryPatch {
                 AbstractInsnNode dest = side.getPrevious();
                 AbstractInsnNode batch = dest.getPrevious();
                 AbstractInsnNode refused = next(next(next(i)));
-                if (batch.getOpcode() != Opcodes.ALOAD || dest.getOpcode() != Opcodes.ALOAD
+                if (exhausted == null || batch.getOpcode() != Opcodes.ALOAD || dest.getOpcode() != Opcodes.ALOAD
                         || side.getOpcode() != Opcodes.ILOAD || refused.getOpcode() != Opcodes.IFNONNULL) {
                     return false;
                 }
+                // The last rejected stack is still in the local when the loop runs out of slots.
+                exhausted.label = ((JumpInsnNode) refused).label;
                 // A frame may stand just before the loads. Reuse the original refusal with its empty stack.
                 InsnList check = new InsnList();
                 check.add(batch.clone(null));
