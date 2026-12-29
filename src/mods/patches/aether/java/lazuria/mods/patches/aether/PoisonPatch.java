@@ -56,11 +56,9 @@ public final class PoisonPatch extends HostedMod implements Opcodes {
         String entity = names.mapClass("official", "sn");
         String hit = "(L" + entity + ";)Z";
         int changed = 0;
+        MethodNode struck = node.name.equals(POISON) ? strikes(node, hit) : null;
         for (MethodNode m : node.methods) {
-            boolean strike = m.name.equals("afflictPoison") && m.desc.equals("()Z");
-            if (strike) {
-                m.desc = hit;
-            }
+            boolean strike = m == struck;
             for (AbstractInsnNode i : m.instructions.toArray()) {
                 if (m.name.equals("onHitTarget") && m.desc.equals(hit) && i.getOpcode() == INVOKESTATIC) {
                     MethodInsnNode call = (MethodInsnNode) i;
@@ -87,6 +85,20 @@ public final class PoisonPatch extends HostedMod implements Opcodes {
             }
         }
         return node.name.equals(POISON) ? changed > 0 : changed == 1;
+    }
+
+    /** The method that is told whom it strikes. The mod's own stays beside it: a bucket of poison has its drinker take it. */
+    private static MethodNode strikes(ClassNode node, String hit) {
+        for (MethodNode m : node.methods) {
+            if (m.name.equals("afflictPoison") && m.desc.equals("()Z")) {
+                MethodNode own = new MethodNode(ASM9, m.access, m.name, m.desc, m.signature, null);
+                m.accept(own);
+                node.methods.add(own);
+                m.desc = hit;
+                return m;
+            }
+        }
+        return null;
     }
 
     private static void personalize(MethodNode m, FieldInsnNode f, boolean strike, Mappings names) {
