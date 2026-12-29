@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.WeakHashMap;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestPlayer;
 import lazuria.multiplayer.game.menus.Stacks;
@@ -52,11 +51,10 @@ public final class GuestReplay {
     private static Random[] step;
     private static final Set<Object> OWNED = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
     private static final Set<Class<?>> OFF = new HashSet<>();
-    private static final Map<Object, Map<GuestPlayer, Object[]>> STATES = new IdentityHashMap<>();
-    private static final Map<GuestPlayer, Random> RANDOM = new WeakHashMap<>();
-
-    private GuestReplay() {
-    }
+    // A mod field can be the player itself. A weak key in a static map would still keep that player alive.
+    private final Map<Object, Object[]> states = new IdentityHashMap<>();
+    private Random random;
+    private boolean collided;
 
     /** Each playing guest's replay of {@code call}, a run of {@code mod}'s tick hook. */
     static void replay(Host host, Object mod, Runnable call) {
@@ -65,11 +63,10 @@ public final class GuestReplay {
         }
         Field[] fields = ModState.fields(mod.getClass());
         Object[] hosts = ModState.read(mod, fields);
-        Map<GuestPlayer, Object[]> states = STATES.computeIfAbsent(mod, k -> new WeakHashMap<>());
         boolean draws = !host.settings.dedicated();
         for (Guest g : host.playing()) {
             GuestPlayer p = g.player;
-            Object[] own = states.get(p);
+            Object[] own = p.replay.states.get(mod);
             ModState.write(mod, fields, own != null ? own : hosts);
             try {
                 sandboxed(host, p, call, draws);
@@ -79,7 +76,7 @@ public final class GuestReplay {
                 ModState.write(mod, fields, hosts);
                 return;
             }
-            states.put(p, ModState.read(mod, fields));
+            p.replay.states.put(mod, ModState.read(mod, fields));
             ModState.write(mod, fields, hosts);
         }
     }
@@ -97,8 +94,8 @@ public final class GuestReplay {
             return false;
         }
         List<Object[]> swapped = new ArrayList<>();
-        for (Map.Entry<Object, Map<GuestPlayer, Object[]>> e : STATES.entrySet()) {
-            Object[] own = e.getValue().get(p);
+        for (Map.Entry<Object, Object[]> e : p.replay.states.entrySet()) {
+            Object[] own = e.getValue();
             if (own != null) {
                 Field[] fields = ModState.fields(e.getKey().getClass());
                 swapped.add(new Object[] {e.getKey(), ModState.read(e.getKey(), fields)});
@@ -109,7 +106,7 @@ public final class GuestReplay {
         float[] look = {p.yaw, p.pitch, p.lastYaw, p.lastPitch, p.fallDistance, p.portalTime, p.lastPortalTime};
         int cooldown = p.portalCooldown;
         p.fallDistance = 0.0f;
-        collided = null;
+        p.replay.collided = false;
         try {
             sandboxed(host, p, update, !host.settings.dedicated());
         } catch (RuntimeException error) {
@@ -134,7 +131,7 @@ public final class GuestReplay {
             p.portalCooldown = cooldown;
             for (Object[] s : swapped) {
                 Field[] fields = ModState.fields(s[0].getClass());
-                STATES.get(s[0]).put(p, ModState.read(s[0], fields));
+                p.replay.states.put(s[0], ModState.read(s[0], fields));
                 ModState.write(s[0], fields, (Object[]) s[1]);
             }
         }
@@ -152,7 +149,10 @@ public final class GuestReplay {
         start = world;
         discarded = 0;
         step = new Random[] {random, null};
-        world.random = RANDOM.computeIfAbsent(p, k -> new Random(world.getSeed() ^ p.name.hashCode()));
+        if (p.replay.random == null) {
+            p.replay.random = new Random(world.getSeed() ^ p.name.hashCode());
+        }
+        world.random = p.replay.random;
         ReplayMask.mask(draws, false);
         try {
             host.as(p, call);
@@ -194,17 +194,15 @@ public final class GuestReplay {
      */
     public static void collideKept(Object entity, boolean on) {
         if (on && player != null && entity == player) {
-            collided = player;
+            player.replay.collided = true;
         }
         stepKept(entity, on);
     }
 
     /** Whether {@code p}'s last replay touched the entities around it itself. */
     public static boolean collided(GuestPlayer p) {
-        return collided == p;
+        return p.replay.collided;
     }
-
-    private static GuestPlayer collided;
 
     /** True when the world must not keep a write: a replay runs and its player is still in its world. */
     public static boolean muted() {

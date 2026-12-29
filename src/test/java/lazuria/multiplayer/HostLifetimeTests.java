@@ -139,6 +139,21 @@ public final class HostLifetimeTests {
         }
     }
 
+    @SuppressWarnings("unchecked")
+    public static void testAReplayBelongsToOnePlayerLife() throws Exception {
+        try (URLClassLoader game = game()) {
+            Class<?> type = game.loadClass(GAME + "modcode.GuestReplay");
+            Object old = type.getConstructor().newInstance();
+            Object next = type.getConstructor().newInstance();
+            Field states = field(type, "states");
+            Object mod = new Object();
+            ((Map<Object, Object[]>) states.get(old)).put(mod, new Object[] {old});
+            field(type, "collided").setBoolean(old, true);
+            check(((Map<?, ?>) states.get(next)).isEmpty(), "a respawn gets no previous mod fields");
+            check(!field(type, "collided").getBoolean(next), "a collision cannot keep the last player");
+        }
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);

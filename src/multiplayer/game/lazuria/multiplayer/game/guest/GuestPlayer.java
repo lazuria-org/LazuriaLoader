@@ -38,6 +38,7 @@ public final class GuestPlayer extends ClientPlayerEntity implements InventoryMe
     /** The original server's player eye height, above its y (its feet). */
     public static final float SERVER_EYE_HEIGHT = 1.62f;
     public final Guest guest;
+    public final GuestReplay replay = new GuestReplay();
     /** Slot changes the guest already predicted (a click it sent) are not echoed. */
     public boolean quantityOnly;
     /** What the guest's client was last sent per slot, compared as the protocol carries stacks. */
