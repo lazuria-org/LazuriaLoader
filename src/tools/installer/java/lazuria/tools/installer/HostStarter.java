@@ -155,7 +155,8 @@ public final class HostStarter {
             cp.append(cp.length() == 0 ? "" : java.io.File.pathSeparator).append(jar);
         }
         List<String> command = new ArrayList<String>(Arrays.asList(program.toString(), "-Xmx" + heap,
-                "-Djava.awt.headless=true", "-Dfabric.fixPackageAccess=true", "-Dfabric.gameVersion=b1.7.3"));
+                "-Djava.awt.headless=true", "-Dfabric.fixPackageAccess=true", "-Dfabric.gameVersion=b1.7.3",
+                "-Dlazuria.host.join=off")); // the pack's own files are the guests', which join
         command.addAll(Arrays.asList(PackInstance.JVM_OPTIONS.split(" ")));
         command.addAll(Arrays.asList("-cp", cp.toString(), "lazuria.launch.Launch", "host", "--gameDir", dir.toString()));
         System.out.println("[host] Starting. The first start takes some minutes. Type stop to save and end.");
