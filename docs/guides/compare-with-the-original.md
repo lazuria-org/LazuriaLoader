@@ -3,7 +3,7 @@
 With no mods, the loader must leave the game as it is. Worldline plays the same case on the original game and on the
 game with the loader, twice each, and compares what the world, the player and the network did at every tick.
 
-You need a [Worldline](https://github.com/lucasrgt/worldline3) checkout with its prepared evidence, a JDK 21 and a
+You need a [Worldline](https://github.com/lazuria-org/Worldline) checkout with its prepared evidence, a JDK 21 and a
 Java 8.
 
 ```sh
