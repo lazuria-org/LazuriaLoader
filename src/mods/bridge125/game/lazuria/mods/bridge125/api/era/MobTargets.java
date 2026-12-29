@@ -1,8 +1,6 @@
 package lazuria.mods.bridge125.api.era;
 
-import java.util.Map;
 import java.util.Random;
-import java.util.WeakHashMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 
@@ -13,32 +11,15 @@ import net.minecraft.entity.mob.MobEntity;
  * anywhere; the forward speed, jumping and random are Beta's own fields.
  */
 public final class MobTargets {
-    /** A mob's 1.2.5 state. */
-    private static final class State {
-        MobEntity target;
-        MobEntity attacker;
-        MobEntity attacked;
-        float headYaw;
-        float lastHeadYaw;
-        float speed;
-        int xp;
-    }
-
-    private static final Map<MobEntity, State> STATES = new WeakHashMap<>();
-
     private MobTargets() {
     }
 
-    private static synchronized State of(MobEntity mob) {
-        return STATES.computeIfAbsent(mob, m -> new State());
-    }
-
     public static MobEntity getAttackTarget(MobEntity mob) {
-        return of(mob).target;
+        return MobMemory.of(mob).target;
     }
 
     public static void setAttackTarget(MobEntity mob, MobEntity target) {
-        of(mob).target = target;
+        MobMemory.of(mob).target = target;
     }
 
     public static MobEntity attackTarget(MobEntity mob) {
@@ -50,7 +31,7 @@ public final class MobTargets {
     }
 
     public static MobEntity getAttacker(MobEntity mob) {
-        return of(mob).attacker;
+        return MobMemory.of(mob).attacker;
     }
 
     private static final Overrides SET_ATTACKER = new Overrides("m_00266645", MobEntity.class);
@@ -67,7 +48,7 @@ public final class MobTargets {
     }
 
     public static void setAttackerSuper(MobEntity mob, MobEntity attacker) {
-        of(mob).attacker = attacker;
+        MobMemory.of(mob).attacker = attacker;
     }
 
     public static MobEntity attacker(MobEntity mob) {
@@ -75,46 +56,46 @@ public final class MobTargets {
     }
 
     public static void attacker(MobEntity mob, MobEntity attacker) {
-        of(mob).attacker = attacker;
+        MobMemory.of(mob).attacker = attacker;
     }
 
     public static MobEntity getLastAttackedMob(MobEntity mob) {
-        return of(mob).attacked;
+        return MobMemory.of(mob).attacked;
     }
 
     /** As 1.2.5's: only a mob is kept. */
     public static void setLastAttackedMob(MobEntity mob, Entity attacked) {
         if (attacked instanceof MobEntity) {
-            of(mob).attacked = (MobEntity) attacked;
+            MobMemory.of(mob).attacked = (MobEntity) attacked;
         }
     }
 
     public static float headYaw(MobEntity mob) {
-        return of(mob).headYaw;
+        return MobMemory.of(mob).headYaw;
     }
 
     public static void headYaw(MobEntity mob, float yaw) {
-        State s = of(mob);
+        MobMemory s = MobMemory.of(mob);
         s.lastHeadYaw = s.headYaw;
         s.headYaw = yaw;
     }
 
     public static float lastHeadYaw(MobEntity mob) {
-        return of(mob).lastHeadYaw;
+        return MobMemory.of(mob).lastHeadYaw;
     }
 
     public static void lastHeadYaw(MobEntity mob, float yaw) {
-        of(mob).lastHeadYaw = yaw;
+        MobMemory.of(mob).lastHeadYaw = yaw;
     }
 
     /** 1.2.5's {@code getAIMoveSpeed()} and {@code setAIMoveSpeed}: the speed the movement control moves the mob at. */
     public static float getSpeed(MobEntity mob) {
-        return of(mob).speed;
+        return MobMemory.of(mob).speed;
     }
 
     /** {@code setAIMoveSpeed(speed)}: kept, and the mob walks forward at it, as 1.2.5's moves it on. */
     public static void setSpeed(MobEntity mob, float speed) {
-        of(mob).speed = speed;
+        MobMemory.of(mob).speed = speed;
         mob.forwardSpeed = speed;
     }
 
@@ -131,11 +112,11 @@ public final class MobTargets {
     }
 
     public static int xpDrop(MobEntity mob) {
-        return of(mob).xp;
+        return MobMemory.of(mob).xp;
     }
 
     public static void xpDrop(MobEntity mob, int xp) {
-        of(mob).xp = xp;
+        MobMemory.of(mob).xp = xp;
     }
 
     /** Beta's mobs have no house: any place is within reach, there is none to keep or forget. */

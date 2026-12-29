@@ -29,25 +29,7 @@ public final class MobAi {
     private static final Overrides AI_TICK = new Overrides("m_60264081");
     private static final Map<String, Method> TICKS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** A mob's 1.2.5 AI parts, made when first asked. */
-    private static final class Parts {
-        Object goals;
-        Object targetGoals;
-        Object navigation;
-        Object look;
-        Object movement;
-        Object jump;
-        Object visibility;
-        Object body;
-    }
-
-    private static final Map<MobEntity, Parts> PARTS = new WeakHashMap<>();
-
     private MobAi() {
-    }
-
-    private static synchronized Parts of(MobEntity mob) {
-        return PARTS.computeIfAbsent(mob, m -> new Parts());
     }
 
     private static Object make(String type, MobEntity mob) {
@@ -67,47 +49,47 @@ public final class MobAi {
 
     /** 1.2.5's {@code tasks}: the mob's goal selector. */
     public static synchronized Object goals(MobEntity mob) {
-        Parts p = of(mob);
+        MobMemory p = MobMemory.of(mob);
         return p.goals != null ? p.goals : (p.goals = make(GOALS, mob));
     }
 
     /** 1.2.5's {@code targetTasks}: the mob's target goal selector. */
     public static synchronized Object targetGoals(MobEntity mob) {
-        Parts p = of(mob);
+        MobMemory p = MobMemory.of(mob);
         return p.targetGoals != null ? p.targetGoals : (p.targetGoals = make(GOALS, mob));
     }
 
     /** A mod that makes its own goal selector puts it in {@code tasks}. */
     public static synchronized void goals(MobEntity mob, Object goals) {
-        of(mob).goals = goals;
+        MobMemory.of(mob).goals = goals;
     }
 
     public static synchronized void targetGoals(MobEntity mob, Object goals) {
-        of(mob).targetGoals = goals;
+        MobMemory.of(mob).targetGoals = goals;
     }
 
     public static synchronized Object navigation(MobEntity mob) {
-        Parts p = of(mob);
+        MobMemory p = MobMemory.of(mob);
         return p.navigation != null ? p.navigation : (p.navigation = make(NAVIGATION, mob));
     }
 
     public static synchronized Object look(MobEntity mob) {
-        Parts p = of(mob);
+        MobMemory p = MobMemory.of(mob);
         return p.look != null ? p.look : (p.look = make(LOOK, mob));
     }
 
     public static synchronized Object movement(MobEntity mob) {
-        Parts p = of(mob);
+        MobMemory p = MobMemory.of(mob);
         return p.movement != null ? p.movement : (p.movement = make(MOVEMENT, mob));
     }
 
     public static synchronized Object jump(MobEntity mob) {
-        Parts p = of(mob);
+        MobMemory p = MobMemory.of(mob);
         return p.jump != null ? p.jump : (p.jump = make(JUMP, mob));
     }
 
     public static synchronized Object visibility(MobEntity mob) {
-        Parts p = of(mob);
+        MobMemory p = MobMemory.of(mob);
         return p.visibility != null ? p.visibility : (p.visibility = make(VISIBILITY, mob));
     }
 
@@ -116,33 +98,33 @@ public final class MobAi {
      * Beta's does, so a body helper's own turning is not run.
      */
     public static synchronized Object body(MobEntity mob) {
-        Parts p = of(mob);
+        MobMemory p = MobMemory.of(mob);
         return p.body != null ? p.body : (p.body = make(BODY, mob));
     }
 
     /** A mod's own part in place of 1.2.5's (Dragon Mounts sets its move and body helpers by reflection). */
     public static synchronized void navigation(MobEntity mob, Object part) {
-        of(mob).navigation = part;
+        MobMemory.of(mob).navigation = part;
     }
 
     public static synchronized void look(MobEntity mob, Object part) {
-        of(mob).look = part;
+        MobMemory.of(mob).look = part;
     }
 
     public static synchronized void movement(MobEntity mob, Object part) {
-        of(mob).movement = part;
+        MobMemory.of(mob).movement = part;
     }
 
     public static synchronized void jump(MobEntity mob, Object part) {
-        of(mob).jump = part;
+        MobMemory.of(mob).jump = part;
     }
 
     public static synchronized void visibility(MobEntity mob, Object part) {
-        of(mob).visibility = part;
+        MobMemory.of(mob).visibility = part;
     }
 
     public static synchronized void body(MobEntity mob, Object part) {
-        of(mob).body = part;
+        MobMemory.of(mob).body = part;
     }
 
     /** The Beta mob a mod mob is built on (runtime name) to the starter of its 1.2.5 AI tasks (adapter's VanillaAi). */

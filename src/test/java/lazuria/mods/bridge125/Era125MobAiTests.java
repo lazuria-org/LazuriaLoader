@@ -66,6 +66,37 @@ public final class Era125MobAiTests {
                 "MobTargets.getAttackTarget", "MobTargets.setAttackTarget"))), "the mob AI members go to the bridge: " + calls);
     }
 
+    public static void testAControlAndItsMobCanLeaveTogether() throws Exception {
+        MobSites sites = new MobSites(Bridge125Tests.mappings("clientOfficial"));
+        String name = sites.targets().iterator().next();
+        TreeMap<String, byte[]> classes = new TreeMap<>();
+        classes.put(name + ".class", sites.transform(name, Bridge125Tests.game("clientOfficial").get(name)));
+        ClassWriter child = new ClassWriter(0);
+        child.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "TestCreature", null, name, null);
+        child.visitEnd();
+        classes.put("TestCreature.class", child.toByteArray());
+        ClassLoader game = Bridge125Tests.client(classes);
+        Class<?> mob = game.loadClass(name.replace('/', '.'));
+        Class<?> creature = game.loadClass("TestCreature");
+        java.lang.reflect.Field unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        unsafe.setAccessible(true);
+        java.lang.reflect.Method bare = unsafe.getType().getMethod("allocateInstance", Class.class);
+        Object a = bare.invoke(unsafe.get(null), creature);
+        Object b = bare.invoke(unsafe.get(null), creature);
+        Class<?> ai = game.loadClass("lazuria.mods.bridge125.api.era.MobAi");
+        Class<?> targets = game.loadClass("lazuria.mods.bridge125.api.era.MobTargets");
+        Object control = new Object[] {a};
+        ai.getMethod("movement", mob, Object.class).invoke(null, a, control);
+        targets.getMethod("setAttackTarget", mob, mob).invoke(null, a, b);
+        targets.getMethod("setAttackTarget", mob, mob).invoke(null, b, a);
+        check(ai.getMethod("movement", mob).invoke(null, a) == control, "the live mob keeps its controls");
+        java.lang.reflect.Field mind = mob.getField("lazuria$mind");
+        check(java.lang.reflect.Modifier.isTransient(mind.getModifiers()) && mind.get(a) != mind.get(b), "per mob");
+        mind.set(a, null);
+        check(targets.getMethod("getAttackTarget", mob).invoke(null, a) == null, "no static copy remains");
+        check(targets.getMethod("getAttackTarget", mob).invoke(null, b) == a, "the other mob's target stayed");
+    }
+
     /** Beta's mob tick asks the bridge for its AI tick, once. */
     public static void testBetaMobTickAsksTheBridgeForTheAiTick() throws Exception {
         MobSites sites = new MobSites(Bridge125Tests.mappings("clientOfficial"));

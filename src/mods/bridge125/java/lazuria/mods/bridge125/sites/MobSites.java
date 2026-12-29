@@ -60,6 +60,14 @@ public final class MobSites implements ClassTransform {
                         ? ladder(next) : n.equals(mobTick) && d.equals("()V") ? ai(next)
                         : n.equals(baseTick) && d.equals("()V") ? effects(next) : next;
             }
+
+            @Override
+            public void visitEnd() {
+                // A goal selector may itself hold the mob. Its lifetime must be the mob's.
+                visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_TRANSIENT | Opcodes.ACC_SYNTHETIC, "lazuria$mind",
+                        "Ljava/lang/Object;", null, null).visitEnd();
+                super.visitEnd();
+            }
         }, 0);
         return writer.toByteArray();
     }
