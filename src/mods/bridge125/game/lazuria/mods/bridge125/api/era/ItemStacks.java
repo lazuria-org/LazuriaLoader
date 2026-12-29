@@ -93,12 +93,17 @@ public final class ItemStacks {
         return equal && tagsEqual(a, b);
     }
 
-    /** 1.2.5's {@code areItemStackTagsEqual}. */
+    /** A transfer keeps the damage check even for items whose recipes ignore damage. */
+    public static boolean sameContents(ItemStack a, ItemStack b) {
+        return a.matchesItem(b) && tagsEqual(a, b);
+    }
+
     /** Whether two stacks of Beta's inventories and menus may become one: of one item, and with the same tag. */
     public static boolean mergeable(ItemStack a, ItemStack b) {
         return a.id == b.id && tagsEqual(a, b);
     }
 
+    /** 1.2.5's {@code areItemStackTagsEqual}. */
     public static boolean tagsEqual(ItemStack a, ItemStack b) {
         if (a == null || b == null) {
             return a == b;

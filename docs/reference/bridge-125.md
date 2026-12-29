@@ -475,6 +475,12 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Stored stacks**. In BuildCraft 3.1.5 pipe insertion, RedPower 2.0pr5b2 tube insertion and Railcraft 5.4.7b
+  inventory moves, a count may join another count only when the tags match too. The same applies to Forestry
+  1.4.8.6 backpack transfers and stack utilities, and EE2 1.4.6.7 bag, alchemical chest and condenser storage.
+  Otherwise a drone can acquire another drone's genes. Keep recipe and filter comparisons separate
+  (`testTwoDroneTagsAtTheSamePipe`).
+
 - **Texture files**: the held item, dropped items, inventory slots and world chunks draw a block
   or item from its own file (`TextureSites`, a patch of Beta's renderers). A chunk draws such a
   block on its own, so many of them cost more than in Forge, which batches them per file. Block
