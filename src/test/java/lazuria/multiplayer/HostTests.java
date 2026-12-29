@@ -766,6 +766,19 @@ public final class HostTests {
         }
     }
 
+    /** What a guest kept over its death goes to its places once; what finds its place taken is answered, and none stays. */
+    public static void testThingsKeptOverADeathComeBackOnce() {
+        String[] kept = {"boots", null, "pick", "ball"};
+        String[] places = {null, null, "apple"};
+        List<String> left = lazuria.multiplayer.rules.KeptThings.back(places, kept);
+        check(java.util.Arrays.asList(places).equals(java.util.Arrays.asList("boots", null, "apple")), "each in its place: " + java.util.Arrays.asList(places));
+        check(left.equals(java.util.Arrays.asList("pick", "ball")), "the rest is for wherever there is room: " + left);
+        check(lazuria.multiplayer.rules.KeptThings.none(kept), "none is kept any longer");
+        String[] again = new String[3];
+        check(lazuria.multiplayer.rules.KeptThings.back(again, kept).isEmpty() && lazuria.multiplayer.rules.KeptThings.none(again),
+                "a second time there is nothing");
+    }
+
     public static void testAThrowingDeathHookStillCompletesTheDeath() {
         List<String> logs = new ArrayList<>();
         DeathFaults deaths = new DeathFaults(logs::add);

@@ -562,6 +562,11 @@ players.sleep-move	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/Gu
 players.sleep-move	method	sleeping
 players.use-block	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
 players.use-block	pattern	if (!g.placement.pending() && UseRange.usable(p.x, p.y, p.z, x, y, z) && !protectedSpawn(g, x, z)) {
+players.kept-things	file	src/multiplayer/game/lazuria/multiplayer/game/guest/KeptBag.java
+players.kept-things	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java
+players.kept-things	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
+players.kept-things	caller	src/multiplayer/game/lazuria/multiplayer/game/server/PlayerFiles.java
+players.kept-things	pattern	KeptBag.
 players.own-mod-files	file	src/multiplayer/java/lazuria/multiplayer/modcode/PlayerOwnFiles.java
 players.own-mod-files	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapter.java
 players.own-mod-files	pattern	PlayerOwnFiles.register(

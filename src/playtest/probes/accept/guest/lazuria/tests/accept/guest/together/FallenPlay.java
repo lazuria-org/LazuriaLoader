@@ -39,6 +39,10 @@ final class FallenPlay extends Script {
         super(host, mates);
         a = mates.get(0);
         b = mates.get(1);
+        if (Boolean.getBoolean("accept.again")) {
+            restarted();
+            return;
+        }
         then(this::floor);
         join(a, 0.5, 0.5);
         join(b, 7.4, 7.4);
@@ -60,9 +64,11 @@ final class FallenPlay extends Script {
                 return;
             }
             for (int i = 1; i <= 3; i++) {
-                kept("keeping its things, " + i, false);
+                kept("keeping its things, " + i, () -> { });
             }
-            kept("keeping its things and leaving dead", true);
+            kept("keeping its things and leaving dead", this::comesBack);
+            kept("keeping its things, and turning that off while dead", () -> switched(a));
+            stopsDead();
         });
     }
 
@@ -281,8 +287,22 @@ final class FallenPlay extends Script {
         then(() -> count(how + ", home again: ", a, FIRST));
     }
 
-    private void kept(String how, boolean leaves) {
+    private void kept(String how, Runnable whileDead) {
         begin(true);
+        die(how);
+        then(() -> b.act("respawn"));
+        rest(20);
+        then(whileDead::run);
+        then(() -> a.act("respawn"));
+        rest(40);
+        then(() -> {
+            count(how + ", the first: ", a, FIRST);
+            count(how + ", the second: ", b, SECOND);
+            filed(how + ", alive: ", false);
+        });
+    }
+
+    private void die(String how) {
         then(() -> {
             for (Mate mate : mates) {
                 GuestPlayer p = mate.player();
@@ -293,24 +313,75 @@ final class FallenPlay extends Script {
         then(() -> {
             kill(a);
             kill(b);
+            filed(how + ", dead: ", true); // at once: a host that is killed now has no more than this
         });
         rest(60);
-        then(() -> System.out.println("PLAY note " + how + ", both dead: " + where));
+    }
+
+    private void comesBack() {
+        then(a::leave);
+        rest(40);
+        then(() -> a.ask("join"));
+        until(2400, a::arrived, () -> fail(a.name + " did not come back"));
+        rest(40);
+    }
+
+    private void switched(Mate mate) {
+        host.as(mate.player(), () -> turn(mate));
+    }
+
+    /** The host stops with the first dead, its things kept; {@link #restarted} goes on. */
+    private void stopsDead() {
+        begin(true);
+        die("before the host stops");
         then(() -> b.act("respawn"));
-        rest(20);
-        if (leaves) {
-            then(a::leave);
-            rest(40);
-            then(() -> a.ask("join"));
-            until(2400, a::arrived, () -> fail(a.name + " did not come back"));
-            rest(40);
-        }
-        then(() -> a.act("respawn"));
+        rest(40);
+        then(() -> count("before the host stops, the second: ", b, SECOND));
+    }
+
+    private void restarted() {
+        then(() -> a.ask("join"));
+        until(2400, a::arrived, () -> fail(a.name + " did not come back"));
+        join(b, 7.4, 7.4);
         rest(40);
         then(() -> {
-            count(how + ", the first: ", a, FIRST);
-            count(how + ", the second: ", b, SECOND);
+            if (helper(a) == null) {
+                return;
+            }
+            for (int[][] things : new int[][][] {FIRST, SECOND}) {
+                for (int[] thing : things) {
+                    way.put(thing[1], new StringBuilder());
+                }
+            }
+            follows = true;
+            rest(5);
+            then(() -> a.act("respawn"));
+            rest(40);
+            then(() -> {
+                count("the host stopped and started, the first: ", a, FIRST);
+                count("the host stopped and started, the second: ", b, SECOND);
+            });
+            comesBack();
+            then(() -> count("and once it left alive and came back: ", a, FIRST));
         });
+    }
+
+    /** What the first guest's file has: its things as kept while it is dead, and in its pack alone once it lives. */
+    private void filed(String when, boolean dead) {
+        try (java.io.InputStream in = java.nio.file.Files.newInputStream(((net.minecraft.world.storage.AlphaWorldStorage)
+                host.world.storage).getDirectory().toPath().resolve("players").resolve(a.name + ".dat"))) {
+            net.minecraft.nbt.NbtCompound file = net.minecraft.nbt.NbtIo.readCompressed(in);
+            int kept = file.contains("lazuria:kept") ? file.getCompound("lazuria:kept").getList("Inventory").size() : 0;
+            int pack = file.getList("Inventory").size();
+            String is = when + "its file has " + pack + " in its pack and " + kept + " kept";
+            if (pack == (dead ? 0 : 10) && kept == (dead ? 10 : 0)) {
+                ok(is);
+            } else {
+                fail(is);
+            }
+        } catch (java.io.IOException error) {
+            fail(when + "its file: " + error);
+        }
     }
 
     /** What Single Player Commands keeps for the player, or null without that mod. */
@@ -336,9 +407,19 @@ final class FallenPlay extends Script {
             Object helper = helper(mate);
             java.lang.reflect.Field keeps = helper.getClass().getField("keepitems");
             if (!keeps.getBoolean(helper)) {
-                helper.getClass().getMethod("processCommand", String.class).invoke(helper, "/keepitems");
+                turn(mate);
             }
             System.out.println("PLAY note " + mate.name + " keeps its things: " + keeps.getBoolean(helper));
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    private static void turn(Mate mate) {
+        try {
+            Object helper = helper(mate);
+            helper.getClass().getMethod("processCommand", String.class).invoke(helper, "/keepitems");
+            System.out.println("PLAY note " + mate.name + " keeps its things now: " + helper.getClass().getField("keepitems").getBoolean(helper));
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException(error);
         }

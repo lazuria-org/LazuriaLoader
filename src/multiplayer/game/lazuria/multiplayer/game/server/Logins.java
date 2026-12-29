@@ -6,6 +6,7 @@ import lazuria.multiplayer.game.entities.EntityViews;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestBody;
 import lazuria.multiplayer.game.guest.GuestPlayer;
+import lazuria.multiplayer.game.guest.KeptBag;
 import lazuria.multiplayer.game.wire.Payloads;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.rules.LoginWorld;
@@ -55,6 +56,7 @@ public final class Logins {
         NbtCompound saved = host.files.load(g.name);
         if (saved != null) {
             player.readNbt(saved);
+            KeptBag.read(g, saved);
         } else {
             placeAtSpawn(player);
         }
@@ -80,7 +82,7 @@ public final class Logins {
         g.view.join();
         g.place();
         g.sendTime(world.getTime());
-        player.listen(player.playerMenu);
+        KeptBag.begins(player);
         Payloads.joined(g);
         host.log(g.login.id() + " logged in with entity id " + player.networkId + " at ("
                 + player.x + ", " + EntityViews.feet(player) + ", " + player.z + ")");
@@ -240,7 +242,7 @@ public final class Logins {
         sendWorldState(g, host.world);
         g.view.join();
         host.world.addEntity(player);
-        player.listen(player.playerMenu);
+        KeptBag.begins(player);
     }
 
     /**

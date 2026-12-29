@@ -205,8 +205,8 @@ The wire formats, the rules each part follows and the guard that proves each are
   With the Single Player Commands player class, each command helper has its own waypoint table. World settings
   and waypoint files, including the two files used during a rename, follow the helper's player through
   `players.own-mod-files`. Global defaults stay shared (`testAnotherLoginLeavesTheFirstWaypointAlone`).
-  Its keep-items inventory belongs to the connection during death and the replacement player's setup.
-  After setup the new life gets a fresh inventory for its next death (`testTwoDeathsBeforeEitherRespawn`).
+  What a guest keeps with its keep-items is in the guest's own file from its death on, and back in its inventory once,
+  as it lives again: it may leave dead, or the host stop, in between (`players.kept-things`, `KeptBag`).
   With the payload channel active, Aether's Gain Lore key sends an empty `LazuriaLore` message. The host
   invokes its registered binding in the guest's turn so the guest's dimension chooses the book. A key sent
   successfully gives no local copy (`testALoreKeyUsesTheDimensionAtDelivery`). A mod handling

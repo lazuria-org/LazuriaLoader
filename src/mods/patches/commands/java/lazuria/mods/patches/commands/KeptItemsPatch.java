@@ -1,8 +1,6 @@
 package lazuria.mods.patches.commands;
 
 import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
 import lazuria.api.AdapterContext;
 import lazuria.api.ClassTransform;
 import lazuria.mods.patches.GuestMessages;
@@ -20,11 +18,13 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/** Single Player Commands saves a death in an ownerless inventory until the replacement player's setup. */
+/**
+ * Single Player Commands saves a death in an ownerless inventory until the replacement player's setup. A guest's is the
+ * host's to keep and to give back ({@code KeptBag}, rule {@code players.kept-things}): the mod's death code fills it, and its
+ * code for a new player finds none.
+ */
 public final class KeptItemsPatch extends HostedMod implements Opcodes {
-    private static final String SELF = "lazuria/mods/patches/commands/KeptItemsPatch";
-    private static final String BODY = "lazuria/multiplayer/game/guest/GuestBody";
-    private static final Map<Object, Object> BAGS = new WeakHashMap<>();
+    private static final String BAG = "lazuria/multiplayer/game/guest/KeptBag";
 
     @Override
     public String id() {
@@ -52,27 +52,6 @@ public final class KeptItemsPatch extends HostedMod implements Opcodes {
                 });
     }
 
-    public static Object saved(Object local, Object connection) {
-        return connection == null ? local : BAGS.get(connection);
-    }
-
-    /** The constructor tests for a bag after setup. Give the new life a fresh one. */
-    public static Object fresh(Object local, Object connection) {
-        if (connection == null) {
-            return local;
-        }
-        BAGS.remove(connection);
-        return null;
-    }
-
-    public static Object put(Object bag, Object connection, Object local) {
-        if (connection == null) {
-            return bag;
-        }
-        BAGS.put(connection, bag);
-        return local;
-    }
-
     static boolean separate(ClassNode node) {
         String ep = node.fields.stream().filter(f -> f.name.equals("ep")).map(f -> f.desc).findFirst().orElse(null);
         int changed = 0;
@@ -93,13 +72,12 @@ public final class KeptItemsPatch extends HostedMod implements Opcodes {
                 if (node.name.equals("PlayerHelper")) {
                     own.add(new FieldInsnNode(GETFIELD, node.name, "ep", ep));
                 }
-                own.add(new MethodInsnNode(INVOKESTATIC, BODY, "connection", "(Ljava/lang/Object;)Ljava/lang/Object;", false));
                 boolean put = f.getOpcode() == PUTSTATIC;
                 if (put) {
                     own.add(new FieldInsnNode(GETSTATIC, f.owner, f.name, f.desc));
                 }
-                String action = put ? "put" : method.name.equals("<init>") ? "fresh" : "saved";
-                own.add(new MethodInsnNode(INVOKESTATIC, SELF, action,
+                String action = put ? "put" : node.name.equals("PlayerHelper") ? "emptied" : "filled";
+                own.add(new MethodInsnNode(INVOKESTATIC, BAG, action,
                         "(Ljava/lang/Object;Ljava/lang/Object;" + (put ? "Ljava/lang/Object;" : "") + ")Ljava/lang/Object;", false));
                 own.add(new TypeInsnNode(CHECKCAST, Type.getType(f.desc).getInternalName()));
                 if (put) {

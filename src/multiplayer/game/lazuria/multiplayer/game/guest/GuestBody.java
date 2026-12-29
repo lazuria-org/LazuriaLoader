@@ -11,16 +11,6 @@ import net.minecraft.item.ItemStack;
 public final class GuestBody {
     /** True while a guest's player dies: its death shows nothing and counts no statistic. */
     public static boolean dying;
-    private static final ThreadLocal<Guest> building = new ThreadLocal<>();
-
-    /** The same connection owns both players across a respawn, even in the superclass constructor. */
-    public static Object connection(Object player) {
-        if (!(player instanceof GuestPlayer)) {
-            return null;
-        }
-        Guest guest = ((GuestPlayer) player).guest;
-        return guest == null ? building.get() : guest;
-    }
 
     private GuestBody() {
     }
@@ -53,18 +43,9 @@ public final class GuestBody {
      */
     public static GuestPlayer create(net.minecraft.client.Minecraft minecraft, net.minecraft.world.World world, Guest guest) {
         net.minecraft.entity.mob.MobEntity camera = minecraft.camera;
-        Guest before = building.get();
-        building.set(guest);
-        try {
-            return new GuestPlayer(minecraft, world, guest);
-        } finally {
-            if (before == null) {
-                building.remove();
-            } else {
-                building.set(before);
-            }
-            minecraft.camera = camera;
-        }
+        GuestPlayer player = new GuestPlayer(minecraft, world, guest);
+        minecraft.camera = camera;
+        return player;
     }
 
     /** A swing lasts eight of the player's own ticks, as the player's action tick counts it (rule {@code players.swing}). */
@@ -121,6 +102,7 @@ public final class GuestBody {
      */
     static void die(GuestPlayer p, Entity killer, Runnable classDeath) {
         GuestActions.stopDigging(p.guest);
+        KeptBag.dies(p);
         String name = p.name;
         Runnable death = () -> p.guest.host.logins.deaths.die(name, classDeath, () -> p.inventory.dropAll());
         double[] motion = {p.velocityX, p.velocityY, p.velocityZ, p.x, p.y, p.z};
@@ -144,6 +126,7 @@ public final class GuestBody {
         p.velocityX = motion[0];
         p.velocityY = motion[1];
         p.velocityZ = motion[2];
+        KeptBag.died(p);
     }
 
     /**

@@ -44,6 +44,8 @@ public final class Guest {
     boolean inPortal;
     /** Why it leaves, as the official server logs it. */
     public String leaveReason = "disconnect.quitting";
+    /** What it keeps over its death and has not back yet, or null ({@link KeptBag}). */
+    net.minecraft.entity.mob.player.PlayerInventory kept;
     /** Its player left the world (a kick, a lost connection): once. */
     public boolean loggedOut;
     /** Its wait for a login: the ticks it waited and the name the log knows it by. */

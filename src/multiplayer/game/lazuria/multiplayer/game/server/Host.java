@@ -38,7 +38,7 @@ public final class Host {
     public final Logins logins = new Logins(this);
     public final ModActs acts = new ModActs(this);
     public final Conservation conservation = new Conservation(this);
-    final PlayerFiles files;
+    public final PlayerFiles files;
     public final AccessLists lists;
     public final HostConsole console;
     final String registry = Registry.snapshot();

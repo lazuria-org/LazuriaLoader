@@ -20,7 +20,7 @@ import net.minecraft.world.storage.AlphaWorldStorage;
  * Guests' player files in the world's folder, {@code players/<name>.dat}, compressed, as an original
  * server keeps them. The client's own player stays in {@code level.dat}, as single player keeps it.
  */
-final class PlayerFiles {
+public final class PlayerFiles {
     private final File dir;
     /** What mods' player bases keep per guest, beside {@code players/}, which tools read as player files alone. */
     private final File mods;
@@ -92,7 +92,7 @@ final class PlayerFiles {
      * then keeps what the game wrote, when that holds the player's place and inventory; otherwise the old file
      * stays. Logged once per player; the other players' saves go on.
      */
-    void save(PlayerEntity player) {
+    public void save(PlayerEntity player) {
         NbtCompound tag = new NbtCompound();
         try {
             player.writeNbtWithoutId(tag);
@@ -108,6 +108,9 @@ final class PlayerFiles {
         }
         if (tag.contains("Health")) {
             tag.putShort("Health", lazuria.multiplayer.rules.PlayerHealth.carried(player.health));
+        }
+        if (player instanceof GuestPlayer) {
+            lazuria.multiplayer.game.guest.KeptBag.write(((GuestPlayer) player).guest, tag);
         }
         File file = new File(dir, player.name + ".dat");
         try (OutputStream out = new FileOutputStream(WholeFile.beside(file))) {
