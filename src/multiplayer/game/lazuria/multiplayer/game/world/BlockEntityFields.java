@@ -57,6 +57,8 @@ public final class BlockEntityFields {
     static final int PER_TICK = 200;
     /** Ticks a block entity whose state flipped is compared every tick. */
     static final int HOT = 100;
+    // A chunk can go out in the middle of a change that ends before this machine's next turn.
+    private final Map<BlockEntity, Long> different = new IdentityHashMap<>();
     private final Map<BlockEntity, long[]> seen = new IdentityHashMap<>();
     private final Map<BlockEntity, String[]> texts = new IdentityHashMap<>();
     private final List<String> skip = new ArrayList<>();
@@ -84,6 +86,7 @@ public final class BlockEntityFields {
         List<Guest> guests = host.playingIn(world);
         if (guests.isEmpty()) {
             seen.clear();
+            different.clear();
             texts.clear();
             hot.clear();
             shown.clear();
@@ -93,6 +96,7 @@ public final class BlockEntityFields {
         int phase = (int) (ticks % EVERY);
         if (phase == 0) {
             seen.keySet().removeIf(be -> be.isRemoved() || !viewed(guests, be));
+            different.keySet().removeIf(be -> be.isRemoved() || !viewed(guests, be));
             texts.keySet().retainAll(seen.keySet());
             hot.keySet().retainAll(seen.keySet());
             shown.keySet().retainAll(guests);
@@ -141,6 +145,8 @@ public final class BlockEntityFields {
     private void compare(List<Guest> guests, BlockEntity be, Field[] fields) {
         long[] bits = seen.get(be);
         String[] strings = texts.get(be);
+        Long pending = different.remove(be);
+        long correct = pending == null ? 0 : pending;
         boolean first = bits == null;
         if (first) {
             bits = new long[fields.length];
@@ -157,16 +163,17 @@ public final class BlockEntityFields {
                         texts.put(be, strings);
                     }
                     String now = (String) fields[i].get(be);
-                    if (!first && !Objects.equals(now, strings[i])) {
+                    if ((correct & 1L << i) != 0 || !first && !Objects.equals(now, strings[i])) {
                         changed[count++] = i;
                     }
                     strings[i] = now;
                     continue;
                 }
                 long now = PlainFields.bits(fields[i], t, be);
-                if (!first && now != bits[i]) {
+                boolean differs = !first && now != bits[i];
+                if (differs || (correct & 1L << i) != 0) {
                     changed[count++] = i;
-                    flipped |= now == 0 || bits[i] == 0;
+                    flipped |= differs && (now == 0 || bits[i] == 0);
                 }
                 bits[i] = now;
             }
@@ -213,14 +220,21 @@ public final class BlockEntityFields {
      */
     void sendMoved(Guest g, BlockEntity be) {
         if (!skipped(be.getClass())) {
-            sendFields(g, be, moved.since(be));
+            long sent = sendFields(g, be, moved.since(be));
+            if (sent != 0) {
+                different.merge(be, sent, (a, b) -> a | b);
+            }
         }
     }
 
-    private void sendFields(Guest g, BlockEntity be, long mask) {
+    /** Returns the fields sent outside the last common snapshot. */
+    private long sendFields(Guest g, BlockEntity be, long mask) {
         if (mask == 0) {
-            return;
+            return 0;
         }
+        long[] before = seen.get(be);
+        String[] text = texts.get(be);
+        long changedMask = 0;
         Field[] fields = PlainFields.of(be.getClass());
         long[] bits = new long[fields.length];
         String[] strings = new String[fields.length];
@@ -236,12 +250,16 @@ public final class BlockEntityFields {
                 } else {
                     bits[i] = PlainFields.bits(fields[i], t, be);
                 }
+                if (before == null || before[i] != bits[i] || !Objects.equals(text == null ? null : text[i], strings[i])) {
+                    changedMask |= 1L << i;
+                }
                 changed[count++] = i;
             }
         } catch (IllegalAccessException error) {
             throw new IllegalStateException(error);
         }
         g.send(packet(be, fields, bits, strings, count));
+        return changedMask;
     }
 
     private boolean skipped(Class<?> type) {

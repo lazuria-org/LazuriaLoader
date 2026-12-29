@@ -132,6 +132,44 @@ public final class HostTransitionTests {
         }
     }
 
+    public static void testASecondGuestSeesTheSettledGauge() throws Exception {
+        try (URLClassLoader loader = game()) {
+            Class<?> guest = loader.loadClass(GAME + "guest.Guest");
+            Class<?> settings = loader.loadClass(GAME + "server.HostSettings");
+            Class<?> mirror = loader.loadClass(GAME + "world.BlockEntityFields");
+            Class<?> tile = loader.loadClass("net.minecraft.block.entity.BlockEntity");
+            Object furnace = bare(loader.loadClass("net.minecraft.block.entity.FurnaceBlockEntity"));
+            Object g = bare(guest);
+            field(guest, "closed").setBoolean(g, true);
+            Object config = bare(settings);
+            field(settings, "mirrorSkip").set(config, "");
+            Object book = mirror.getConstructors()[0].newInstance(config, null);
+            Method of = loader.loadClass(GAME + "world.PlainFields").getDeclaredMethod("of", Class.class);
+            of.setAccessible(true);
+            java.lang.reflect.Field[] fields = (java.lang.reflect.Field[]) of.invoke(null, furnace.getClass());
+            Method compare = mirror.getDeclaredMethod("compare", java.util.List.class, tile, fields.getClass());
+            Method full = mirror.getDeclaredMethod("sendMoved", guest, tile);
+            compare.setAccessible(true);
+            full.setAccessible(true);
+            int[] changed = (int[]) field(mirror, "changed").get(book);
+            java.lang.reflect.Field gauge = fields[0];
+            for (int reading : new int[] {12, 18}) {
+                gauge.setInt(furnace, reading);
+                compare.invoke(book, Collections.emptyList(), furnace, fields);
+            }
+            gauge.setInt(furnace, 21);
+            full.invoke(book, g, furnace);
+            gauge.setInt(furnace, 18);
+            for (int expected : new int[] {0, -1}) {
+                changed[0] = -1;
+                compare.invoke(book, Collections.emptyList(), furnace, fields);
+                if (changed[0] != expected) {
+                    throw new AssertionError("correct the gauge after a short change once");
+                }
+            }
+        }
+    }
+
     public static void testLeavingEndsTheDig() throws Exception {
         try (URLClassLoader loader = game()) {
             Class<?> guest = loader.loadClass(GAME + "guest.Guest");
