@@ -31,6 +31,8 @@ public final class ScreenLinesTests {
         check(all(lines, thrown), "WARNING A mod failed and goes on: ClassCastException, a cannot be cast to b, in"
                 + " fizz.Breaker.update. Told once.");
         check(all(lines, thrown), "");
+        check(all(lines, "Exception in thread \"Thread-7\" java.lang.NullPointerException: no answer",
+                "\tat SPCCheckVersion.run(SPCCheckVersion.java:58)"), ""); // its site is gone
         check(all(lines, "Exception in thread \"main\" java.lang.IllegalStateException: no world", "\tat a.b.C.d(C.java:1)"),
                 "ERROR IllegalStateException, no world, in a.b.C.d");
     }

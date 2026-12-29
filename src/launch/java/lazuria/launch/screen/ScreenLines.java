@@ -43,6 +43,7 @@ final class ScreenLines {
     private static final Pattern GIVEN = Pattern.compile("(java|javax|jdk|sun|net\\.minecraft|net\\.fabricmc|lazuria)\\..*|\\w{1,3}");
     /** The addresses these mods ask have been gone for years: no news to anybody. */
     private static final Pattern OFFLINE = Pattern.compile("java\\.net\\..*|javax\\.net\\..*|org\\.xml\\.sax\\..*");
+    private static final Pattern NEWER = Pattern.compile("(?i).*(check\\w*(version|update)|(version|update)\\w*check).*");
     private static final Pattern JOINED = Pattern.compile("(\\S+) \\[.*] logged in with entity id .*");
     private static final Pattern LEFT = Pattern.compile("(\\S+) lost connection: (.*)");
     private static final Pattern STATS = Pattern.compile("stats tps=([0-9]+).*guests=([0-9]+).*");
@@ -117,6 +118,9 @@ final class ScreenLines {
     private void complain(List<Shown> out, String where) {
         String what = shorter(thrown) + (where == null ? "" : ", in " + where);
         thrown = null;
+        if (where != null && NEWER.matcher(where).matches()) {
+            return;
+        }
         if (ends) {
             ends = false;
             add(out, Kind.ERROR, what);
