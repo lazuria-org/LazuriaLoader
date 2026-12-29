@@ -191,6 +191,9 @@ The wire formats, the rules each part follows and the guard that proves each are
   Forestry 1.4.8.6 checks backpacks in resupply mode on each guest's tick. Its normal in-game hook checks only the local inventory (`testResupplyGetsOneTurnWithEachGuestsView`).
   Classic Equivalent Exchange projectiles and the later water essence exclude the firing player from their collision or fire burst, even when a bystander is closer (`testEssenceSpareDoesNotFollowTheNearestPlayer`).
   Nether Storage may skip repeated chunk saves in one tick. A dirty inventory or changed stack count must save again, as another guest may have changed a second label since the first save (`testTwoInventoryEditsInOneTickOutliveTheNextChunkSave`).
+  With the Single Player Commands player class, each command helper has its own waypoint table. World settings
+  and waypoint files, including the two files used during a rename, follow the helper's player through
+  `players.own-mod-files`. Global defaults stay shared (`testAnotherLoginLeavesTheFirstWaypointAlone`).
   A faith plate remembers the launched player. Once a guest has ticked, neither launch nor landing may rewrite the host's movement keys on that guest's behalf (`testGuestPlateCannotLockOrRestoreTheHostsKeys`).
   Crafting Table II remembers favourite recipes across table opens by the menu's player. A single craft or a batch by another guest cannot reorder them (`testRecipeHistoryFollowsThePlayerAcrossTableOpens`).
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
