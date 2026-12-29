@@ -95,6 +95,7 @@ public final class SideSplit {
      * marked; the game's own blocks keep their marks. Returns how many were marked.
      */
     public static int markModBlocks() {
+        modBlocks = false;
         int marked = 0;
         boolean[] table = net.minecraft.block.Block.UPDATE_CLIENTS;
         net.minecraft.block.Block[] blocks = net.minecraft.block.Block.BY_ID;
@@ -103,6 +104,7 @@ public final class SideSplit {
             if (b == null || game(b.getClass().getName().replace('.', '/'))) {
                 continue;
             }
+            modBlocks = true;
             for (int slot : new int[] {id, id & 0xFF}) {
                 net.minecraft.block.Block owner = slot < blocks.length ? blocks[slot] : null;
                 boolean gameSlot = owner != null && game(owner.getClass().getName().replace('.', '/'));
@@ -113,6 +115,12 @@ public final class SideSplit {
             }
         }
         return marked;
+    }
+
+    private static boolean modBlocks;
+
+    public static boolean hasModBlocks() {
+        return modBlocks;
     }
 
     /** Whether a mod, not the game, made the block. */

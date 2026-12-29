@@ -36,6 +36,23 @@ public final class HostLifetimeTests {
         return f;
     }
 
+    public static void testOnlyTheLastWatcherDropsAChunksHistory() {
+        long a = (-17L & 0x3ffffff) << 38 | (-1L & 0x3ffffff) << 12 | 64;
+        long b = 64;
+        long chunk = lazuria.multiplayer.rules.ChunkPacing.key(-2, -1);
+        for (boolean separate : new boolean[] {true, false}) {
+            lazuria.multiplayer.rules.SentPlaces<String> sent = new lazuria.multiplayer.rules.SentPlaces<>(separate);
+            sent.put(a, "first");
+            sent.put(b, "second");
+            check(sent.places(chunk).contains(a) && sent.places(chunk).size() == (separate ? 1 : 2), "negative column");
+            sent.drop(chunk);
+            check((sent.get(a) == null) == separate && "second".equals(sent.get(b)), "only this chunk, only with mods");
+            sent.put(a, "again");
+            sent.forget(a);
+            check(sent.get(a) == null && sent.get(b) != null, "a machine was broken");
+        }
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);

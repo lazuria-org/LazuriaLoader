@@ -185,6 +185,7 @@ public final class WorldChanges implements WorldEventListener {
     /** The chunk's last watcher let it go: its changes not yet sent go with it. */
     void drop(long key) {
         blocks.remove(key);
+        sent.drop(key);
     }
 
     /** Once per tick, after the world ticked. */
@@ -252,7 +253,7 @@ public final class WorldChanges implements WorldEventListener {
      * told with empty save data (rule {@code guest.block-entity-gone}).
      */
     private void gone(long chunk) {
-        for (long at : new ArrayList<>(sent.places())) {
+        for (long at : new ArrayList<>(sent.places(chunk))) {
             int x = (int) (at >> 38), y = (int) (at << 52 >> 52), z = (int) (at << 26 >> 38);
             if (ChunkView.key(x >> 4, z >> 4) != chunk) {
                 continue;
