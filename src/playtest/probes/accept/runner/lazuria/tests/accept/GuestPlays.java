@@ -92,8 +92,8 @@ final class GuestPlays {
      */
     static void free(Guests125 runner, List<String> args, Path run) throws Exception {
         String seed = args.size() > 2 ? args.get(2) : "1";
-        List<String> guests = List.of("GuestA", "GuestB", "GuestC", "GuestD").subList(0, args.size() > 3
-                ? Integer.parseInt(args.get(3)) : 3);
+        List<String> guests = List.of("GuestA", "GuestB", "GuestC", "GuestD", "GuestE", "GuestF", "GuestG",
+                "GuestH").subList(0, args.size() > 3 ? Integer.parseInt(args.get(3)) : 3);
         Path dir = run.resolve("free-" + seed);
         List<String> properties = new ArrayList<>(List.of("-Daccept.play=free", "-Dlazuria.bridge125.beta-only=on", "-Daccept.scenario=", "-Daccept.trace=",
                 "-Daccept.guests=" + guests.size(), "-Daccept.stock=" + Path.of(args.get(0)).toAbsolutePath(),
