@@ -116,7 +116,7 @@ final class JourneyPlay extends Script {
         });
     }
 
-    private static void level(GuestPlayer p) {
+    static void level(GuestPlayer p) {
         for (int x = -4; x <= 7; x++) {
             for (int z = -5; z <= 4; z++) {
                 for (int y = Y - 1; y < Y + 4; y++) {

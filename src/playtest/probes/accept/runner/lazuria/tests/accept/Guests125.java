@@ -16,6 +16,7 @@ import java.util.List;
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 [--again] [--hand] [--view=CHUNKS] CASE...
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|death|far|keys|trade|stuck|steer CASE...
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|screens --all CASE
+ * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=gifts --lan CASE
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=free STOCK [ticks] [seed] [guests]
  * </pre>
  *
@@ -58,6 +59,8 @@ public final class Guests125 {
     private boolean flight = true;
     /** Whether a play goes through each block the pack has, not the cases' alone. */
     boolean all;
+    /** Whether the host is a player's own game, open to the guests, and not a dedicated one. */
+    boolean lan;
     /** The host's view distance in chunks. */
     private int view = 5;
     private int failed;
@@ -76,6 +79,7 @@ public final class Guests125 {
         boolean again = List.of(args).contains("--again");
         play.hand = List.of(args).contains("--hand");
         play.all = List.of(args).contains("--all");
+        play.lan = List.of(args).contains("--lan");
         play.official = List.of(args).contains("--official-order");
         List<Path> cases = new ArrayList<>();
         String kind = null;
@@ -282,7 +286,7 @@ public final class Guests125 {
             Files.copy(mod, peer.game.resolve("mods").resolve(mod.getFileName()), StandardCopyOption.REPLACE_EXISTING);
         }
         pack.layConfig(config, peer.game);
-        if (!peer.name.equals("host")) { // which needs no word to be silent (rule dedicated.no-sound)
+        if (lan || !peer.name.equals("host")) { // a dedicated host needs no word to be silent (rule dedicated.no-sound)
             peer.writeFile("options.txt", pack.options("music:0.0\nsound:0.0\n"));
         }
     }
@@ -307,7 +311,13 @@ public final class Guests125 {
         hosting.add("-Dlazuria.host.tick-order=" + (official ? "official" : "single"));
         Oracle125.awaitMemory();
         try {
-            host.start(in, pack.jvm(in), List.of(fixtures.guestBoot), hosting, "lazuria.tests.accept.guest.HostBoot",
+            if (lan) { // its player stands in its world; the guests' join is the only thing that differs
+                hosting.addAll(List.of("-Dlazuria.host.mode=lan", "-Dlazuria.host.port=" + port, "-Dlazuria.host.allow-flight=true",
+                        "-Dlazuria.host.spawn-monsters=false", "-Daccept.world=world", "-Daccept.seed=125",
+                        "-Daccept.ticks=1000000", "-Daccept.lan=true"));
+            }
+            host.start(in, pack.jvm(in), List.of(fixtures.guestBoot), hosting, lan
+                    ? "lazuria.tests.accept.guest.GuestBoot" : "lazuria.tests.accept.guest.HostBoot",
                     host.game.toString());
             for (Peer guest : guests) {
                 List<String> joining = new ArrayList<>(properties);

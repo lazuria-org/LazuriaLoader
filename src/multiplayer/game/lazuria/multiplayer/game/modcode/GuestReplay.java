@@ -161,6 +161,10 @@ public final class GuestReplay {
         }
         world.random = p.replay.random;
         ReplayMask.mask(draws, false);
+        lazuria.multiplayer.modcode.GainedStats gained = p.guest == null || p.guest.stats == null ? null : p.guest.stats.gained;
+        if (gained != null) {
+            gained.begin();
+        }
         try {
             host.as(p, call);
         } finally {
@@ -171,8 +175,12 @@ public final class GuestReplay {
             start = null;
             OWNED.clear();
             // a pickup is the host's own work: the item left the world, so it is never undone
-            if (discarded > 0 && near.entrySet().stream().noneMatch(e -> e.getKey().removed || e.getKey().item == null
-                    || e.getKey().item.size < e.getValue()) && (!Stacks.same(before[0], p.inventory.items) || !Stacks.same(before[1], p.inventory.armor))) {
+            boolean undone = discarded > 0 && near.entrySet().stream().noneMatch(e -> e.getKey().removed || e.getKey().item == null
+                    || e.getKey().item.size < e.getValue()) && (!Stacks.same(before[0], p.inventory.items) || !Stacks.same(before[1], p.inventory.armor));
+            if (gained != null) {
+                gained.end(!undone); // what a gift came with is not gained before the gift is kept
+            }
+            if (undone) {
                 Stacks.restore(before[0], p.inventory.items);
                 Stacks.restore(before[1], p.inventory.armor);
                 host.log("replay for " + p.name + ": inventory change undone (its world work was discarded)");

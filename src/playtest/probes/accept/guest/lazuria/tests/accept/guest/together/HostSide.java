@@ -11,7 +11,7 @@ import lazuria.multiplayer.game.server.Host;
 /**
  * The dedicated host's side of a play with guests: at the end of each host tick it lets each guest's client run one
  * tick of its own, then the play acts ({@link Play}). The two games so run in step, as fast as the machine allows, and
- * a play is the same each time. Named to the host by {@code lazuria.host.driver}.
+ * a play is the same each time. The host may be a player's own game, open to others (a LAN host). Named to the host by {@code lazuria.host.driver}.
  */
 public final class HostSide implements Runnable {
     private static final PrintStream OUT = System.out;
@@ -173,6 +173,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("tables")) {
                     plays.add(() -> new TablesPlay(host, mates));
                 }
+                if (kind.equals("gifts")) {
+                    plays.add(() -> new GiftPlay(host, mates));
+                }
                 if (kind.equals("journey")) {
                     plays.add(() -> new JourneyPlay(host, mates));
                 }
@@ -214,6 +217,11 @@ public final class HostSide implements Runnable {
                 if (plays.isEmpty()) {
                     OUT.println("TOGETHER done");
                     host.requestStop();
+                    if (!host.settings.dedicated()) { // whose own game goes on
+                        OUT.flush();
+                        host.saveAll();
+                        Runtime.getRuntime().halt(0);
+                    }
                     Play last = play;
                     play = () -> {
                         last.after();

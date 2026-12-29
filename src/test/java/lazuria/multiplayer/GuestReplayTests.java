@@ -61,6 +61,65 @@ public final class GuestReplayTests {
         }
     }
 
+    /** The Aether asks the game whether its player has been there: that is the guest, not who sits before the host. */
+    public static void testAModFindsTheGuestsOwnStatistics() throws Exception {
+        try (URLClassLoader loader = gameTypes()) {
+            Class<?> host = loader.loadClass(GAME + "server.Host");
+            Class<?> guest = loader.loadClass(GAME + "guest.Guest");
+            Class<?> player = loader.loadClass(GAME + "guest.GuestPlayer");
+            Class<?> achievement = loader.loadClass("net.minecraft.stat.achievement.AchievementStat");
+            Object h = bare(host);
+            Object mc = bare(loader.loadClass(GAME + "server.DedicatedHost"));
+            field(host, "mc").set(h, mc);
+            Path dir = java.nio.file.Files.createTempDirectory("guest-stats");
+            Class<?> session = loader.loadClass("net.minecraft.client.Session");
+            Class<?> kind = loader.loadClass("net.minecraft.stat.PlayerStats");
+            Field stats = mc.getClass().getField("stats");
+            Object owners = kind.getConstructor(session, java.io.File.class).newInstance(session.getConstructor(String.class,
+                    String.class).newInstance("owner", ""), dir.toFile());
+            stats.set(mc, owners);
+            Object been = bare(achievement);
+            field(loader.loadClass("net.minecraft.stat.Stat"), "id").set(been, 77);
+            Object[] players = new Object[2];
+            for (int i = 0; i < 2; i++) {
+                Object g = bare(guest);
+                field(guest, "host").set(g, h);
+                field(guest, "closed").setBoolean(g, true); // its client hears nothing here
+                field(guest, "stats").set(g, loader.loadClass(GAME + "guest.GuestStats").getConstructor(guest,
+                        java.io.File.class).newInstance(g, dir.toFile()));
+                players[i] = bare(player);
+                field(player, "guest").set(players[i], g);
+                field(guest, "player").set(g, players[i]);
+            }
+            Method as = host.getMethod("as", player, Runnable.class);
+            Method has = kind.getMethod("hasAchievement", achievement);
+            Method gain = kind.getMethod("increment", loader.loadClass("net.minecraft.stat.Stat"), int.class);
+            int[] welcomes = {0, 0};
+            if ((Boolean) has.invoke(field(guest, "stats").get(field(player, "guest").get(players[0])), (Object) null)) {
+                throw new AssertionError("an achievement a mod never made is gained by nobody, as the game answers");
+            }
+            gain.invoke(owners, been, 1);
+            for (int tick = 0; tick < 6; tick++) {
+                int who = tick % 2;
+                as.invoke(h, players[who], (Runnable) () -> {
+                    try {
+                        if (!(Boolean) has.invoke(stats.get(mc), been)) {
+                            player.getMethod("incrementStat", loader.loadClass("net.minecraft.stat.Stat"), int.class)
+                                    .invoke(players[who], been, 1);
+                            welcomes[who]++;
+                        }
+                    } catch (ReflectiveOperationException error) {
+                        throw new AssertionError(error);
+                    }
+                });
+            }
+            if (welcomes[0] != 1 || welcomes[1] != 1 || stats.get(mc) != owners) {
+                throw new AssertionError("each guest is welcomed once, whatever the owner has reached: " + welcomes[0] + ", "
+                        + welcomes[1]);
+            }
+        }
+    }
+
     public static void testAChangeOfBodyOrWorldIsNotAJump() throws Exception {
         Path bridge = Paths.get(RunTests.inputs[7]).resolve("classes/bridge125-game-named.jar");
         try (URLClassLoader types = gameTypes();

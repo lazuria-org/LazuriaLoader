@@ -19,8 +19,10 @@ final class PlayerContext {
         GuestPlayer previousContext = host.context;
         World from = player.world;
         net.minecraft.client.render.texture.TextureManager textures = mc.textureManager;
+        net.minecraft.stat.PlayerStats stats = mc.stats;
         mc.player = player;
         mc.world = player.world;
+        mc.stats = player.guest == null || player.guest.stats == null ? stats : player.guest.stats;
         mc.textureManager = GuestTextures.forGuests(mc);
         host.borrowed = worldTick;
         host.context = player;
@@ -36,6 +38,7 @@ final class PlayerContext {
             // A world tick stays in its world. An enclosing action follows its own player.
             mc.world = previousContext == null || previousBorrowed ? previousWorld : previousContext.world;
             mc.textureManager = textures;
+            mc.stats = stats;
             host.borrowed = previousBorrowed;
             host.context = previousContext;
             lazuria.multiplayer.modcode.PlayerCache.enter(previousActor);

@@ -60,7 +60,7 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
     @Override
     public void tick() {
         drawAfterThis();
-        if (System.getProperty("accept.together") != null) {
+        if (System.getProperty("accept.together") != null && System.getProperty("accept.world") == null) {
             together();
             return;
         }
@@ -101,7 +101,7 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         if (++inWorld == 1) {
             OUT.println("GUEST joined as " + player.name + " at " + player.x + " " + player.y + " " + player.z);
         }
-        if (System.getProperty("accept.scenario") != null) {
+        if (!System.getProperty("accept.scenario", "").isEmpty()) {
             scenario();
             return;
         }

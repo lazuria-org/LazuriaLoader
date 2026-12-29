@@ -779,6 +779,22 @@ public final class HostTests {
                 "a second time there is nothing");
     }
 
+    public static void testAStatisticGainedWithAnUndoneGiftIsNotGained() {
+        lazuria.multiplayer.modcode.GainedStats stats = new lazuria.multiplayer.modcode.GainedStats();
+        stats.gain(7, 2);
+        stats.begin();
+        stats.gain(7, 1);
+        stats.gain(9, 1);
+        stats.gain(9, 1);
+        check(stats.has(9) && stats.count(9) == 2, "gained at once: a mod asks again in the same tick");
+        stats.end(false);
+        check(!stats.has(9) && stats.count(7) == 2, "the gift was undone, so it is still to come: " + stats.all());
+        stats.begin();
+        stats.gain(9, 1);
+        stats.end(true);
+        check(stats.has(9) && stats.count(9) == 1 && !stats.has(8), "the gift was kept: none comes again: " + stats.all());
+    }
+
     public static void testAThrowingDeathHookStillCompletesTheDeath() {
         List<String> logs = new ArrayList<>();
         DeathFaults deaths = new DeathFaults(logs::add);

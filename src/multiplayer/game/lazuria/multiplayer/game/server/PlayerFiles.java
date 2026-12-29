@@ -111,6 +111,7 @@ public final class PlayerFiles {
         }
         if (player instanceof GuestPlayer) {
             lazuria.multiplayer.game.guest.KeptBag.write(((GuestPlayer) player).guest, tag);
+            lazuria.multiplayer.game.guest.GuestStats.write(((GuestPlayer) player).guest, tag);
         }
         File file = new File(dir, player.name + ".dat");
         try (OutputStream out = new FileOutputStream(WholeFile.beside(file))) {

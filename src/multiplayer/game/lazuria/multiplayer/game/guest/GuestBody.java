@@ -132,9 +132,13 @@ public final class GuestBody {
     /**
      * A statistic the player gained goes to its guest as the official server sends it, in steps of at
      * most 100, unless the client counts it itself or the player is dying (rule {@code stats.sync});
-     * none goes to the host's own statistics.
+     * none goes to the host's own statistics. Each one is among the guest's own here, which mods ask
+     * ({@link GuestStats}).
      */
     static void stat(GuestPlayer p, net.minecraft.stat.Stat stat, int amount) {
+        if (stat != null && !dying && p.guest.stats != null) {
+            p.guest.stats.gained.gain(stat.id, amount);
+        }
         if (stat == null || stat.local || dying) {
             return;
         }

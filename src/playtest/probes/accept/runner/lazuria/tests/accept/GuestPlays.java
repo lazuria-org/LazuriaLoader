@@ -35,12 +35,12 @@ final class GuestPlays {
     static void play(Guests125 runner, String kind, List<Path> cases, Path dir) throws Exception {
         Path original = runner.original(cases.get(0));
         List<String> properties = new ArrayList<>(List.of("-Daccept.play=" + kind, "-Daccept.scenario=", "-Daccept.trace=",
-                "-Daccept.guests=2", "-Daccept.machines=" + (runner.all ? "all" : String.join(",", fields(cases, "set"))),
+                "-Daccept.guests=" + (kind.equals("gifts") ? 3 : 2), "-Daccept.machines=" + (runner.all ? "all" : String.join(",", fields(cases, "set"))),
                 "-Daccept.items=" + String.join(",", fields(cases, "give"))));
         if (kind.equals("placed") || kind.equals("thaumcraft") || Oracle125.betaOnly(cases.get(0))) {
             properties.add("-Dlazuria.bridge125.beta-only=on"); // what people can have, as they play the pack
         }
-        List<String> guests = List.of("GuestA", "GuestB");
+        List<String> guests = kind.equals("gifts") ? List.of("GuestA", "GuestB", "GuestC") : List.of("GuestA", "GuestB");
         boolean pack = !OracleBase.fromEnvironment().tag.isEmpty();
         if (pack) {
             properties.add("-Daccept.original=" + original.resolve("config"));
@@ -50,7 +50,7 @@ final class GuestPlays {
         if (leaves) {
             properties.add("-Daccept.kept=" + dir.resolveSibling("leave.kept"));
         }
-        boolean again = leaves || List.of("thaumcraft", "trunk", "enchant", "charm", "timers", "journey", "fallen").contains(kind); // and once more on the world it saved
+        boolean again = leaves || List.of("thaumcraft", "trunk", "enchant", "charm", "timers", "journey", "fallen", "gifts").contains(kind) && !runner.lan; // and once more on the world it saved
         Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)),
                 pack ? dir.resolve("no-config") : original.resolve("config"), properties,
                 again ? List.of("-Daccept.again=true") : null);

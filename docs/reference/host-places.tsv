@@ -567,6 +567,15 @@ players.kept-things	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/G
 players.kept-things	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
 players.kept-things	caller	src/multiplayer/game/lazuria/multiplayer/game/server/PlayerFiles.java
 players.kept-things	pattern	KeptBag.
+guest.own-statistics	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestStats.java
+guest.own-statistics	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java
+guest.own-statistics	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java
+guest.own-statistics	caller	src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java
+guest.own-statistics	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
+guest.own-statistics	caller	src/multiplayer/game/lazuria/multiplayer/game/server/PlayerContext.java
+guest.own-statistics	caller	src/multiplayer/game/lazuria/multiplayer/game/server/PlayerFiles.java
+guest.own-statistics	pattern	GuestStats
+guest.own-statistics	pattern	guest.stats.gained
 players.own-mod-files	file	src/multiplayer/java/lazuria/multiplayer/modcode/PlayerOwnFiles.java
 players.own-mod-files	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapter.java
 players.own-mod-files	pattern	PlayerOwnFiles.register(

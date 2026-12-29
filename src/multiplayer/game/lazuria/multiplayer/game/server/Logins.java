@@ -54,6 +54,7 @@ public final class Logins {
         }
         GuestPlayer player = GuestBody.create(host.mc, host.world, g);
         NbtCompound saved = host.files.load(g.name);
+        lazuria.multiplayer.game.guest.GuestStats.begins(g, saved);
         if (saved != null) {
             player.readNbt(saved);
             KeptBag.read(g, saved);
