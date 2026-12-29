@@ -18,7 +18,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 /** Classic Equivalent Exchange keeps one set of controls and one copy of every charged tool. */
 public final class EquipmentPatch extends HostedMod implements Opcodes {
-    private static final String SHA = "4da22f6a90bd81de27bcbdaa4fb6a5c2d17d7f1a0bd8f22819a6f198bdaf340c";
+    static final String SHA = "4da22f6a90bd81de27bcbdaa4fb6a5c2d17d7f1a0bd8f22819a6f198bdaf340c";
     private static final String MOD = "mod_EE";
     private static final Set<String> ITEMS = new HashSet<>(Arrays.asList(
             "ItemAttractionRing", "ItemCatalystStone", "ItemDarkAxe", "ItemDarkHammer", "ItemDarkHoe",
