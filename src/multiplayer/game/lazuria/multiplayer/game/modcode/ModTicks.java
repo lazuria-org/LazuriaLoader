@@ -2,10 +2,10 @@ package lazuria.multiplayer.game.modcode;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lazuria.core.WeakIdentities;
 import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.modcode.TickFaults;
-import lazuria.multiplayer.rules.WeakIdentities;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;

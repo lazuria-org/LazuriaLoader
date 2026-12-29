@@ -33,7 +33,7 @@ public final class LoreTests extends ClassLoader {
         }
         Mappings names = (Mappings) Proxy.newProxyInstance(LoreTests.class.getClassLoader(),
                 new Class<?>[] {Mappings.class}, (p, m, a) -> "(Ljava/lang/Object;)V");
-        if (!LorePatch.outside(n, names)) {
+        if (!LorePatch.onlyInWorld(n, names)) {
             throw new AssertionError("no key");
         }
         for (MethodNode m : n.methods) {

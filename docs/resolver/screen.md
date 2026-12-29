@@ -120,6 +120,11 @@ The Aether lore key gives a book only with no screen open
 box leaves world time running. A letter typed there must stay a letter.
 Other mods can still bind actions meant for their screens.
 
+A ridden Horse Head polls the jump key itself. In a local game a
+screen takes that key, so typing spaces cannot lift the mount
+(`MountKeyPatch`). The host keeps using the rider's keys. Its own
+screen says nothing about what a guest is doing.
+
 ## Sounds
 
 The game fetches its sounds from an index that is gone, then registers each

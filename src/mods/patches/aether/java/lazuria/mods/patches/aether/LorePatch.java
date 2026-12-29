@@ -19,11 +19,11 @@ public final class LorePatch extends HostedMod implements Opcodes {
 
     @Override
     public void configure(AdapterContext context) {
-        inWorld(context, SHA, 1, n -> outside(n, context.mappings()), "mod_Aether");
+        inWorld(context, SHA, 1, n -> onlyInWorld(n, context.mappings()), "mod_Aether");
     }
 
     /** Leave ModLoader's key history and the bindings that belong to screens alone. */
-    static boolean outside(ClassNode node, Mappings names) {
+    static boolean onlyInWorld(ClassNode node, Mappings names) {
         for (MethodNode m : node.methods) {
             if (m.name.equals("KeyboardEvent") && m.desc.equals(names.mapDescriptor("official", "(Lqb;)V"))) {
                 MethodNode check = new MethodNode();
