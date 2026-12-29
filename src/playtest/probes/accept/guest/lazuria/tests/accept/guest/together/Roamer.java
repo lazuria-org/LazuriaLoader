@@ -123,12 +123,21 @@ final class Roamer {
 
     /**
      * What its client shows otherwise than the host holds, or null. A crafting grid's result alone is left out: the host
-     * never tells of that slot, as Beta's own server, and a client may keep the last one until it is clicked.
+     * never tells of that slot, as Beta's own server, and a client may keep the last one until it is clicked. So is a lit
+     * nano saber of Beta's IC2: a client drains it each tick, as single player does, and the host once a frame, which in a
+     * play at full speed is every tenth tick. Both come to the same.
      */
     String sees() {
         String other = Script.seesOther(mate);
         return other != null && other.matches("menu  0: \\S+ shown as \\S+") && mate.player().menu.slots.get(0)
-                instanceof net.minecraft.inventory.slot.CraftingResultSlot ? null : other;
+                instanceof net.minecraft.inventory.slot.CraftingResultSlot || other != null && saber(other) ? null : other;
+    }
+
+    private boolean saber(String other) {
+        java.util.regex.Matcher one = java.util.regex.Pattern.compile("menu  (\\d+): \\S+ shown as \\S+").matcher(other);
+        net.minecraft.item.ItemStack stack = one.matches() ? ((net.minecraft.inventory.slot.InventorySlot) mate.player().menu
+                .slots.get(Integer.parseInt(one.group(1)))).getItem() : null;
+        return stack != null && stack.getItem().getClass().getName().equals("ic2.ItemNanoSaber");
     }
 
     /** Whether its client has the chunks the floor lies in. */
