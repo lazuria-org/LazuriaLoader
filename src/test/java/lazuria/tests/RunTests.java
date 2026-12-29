@@ -65,6 +65,7 @@ public final class RunTests {
             Class.forName("lazuria.tools.installer.ServerInstallTests"),
             Class.forName("lazuria.multiplayer.HostTests"),
             Class.forName("lazuria.multiplayer.HostLifetimeTests"),
+            Class.forName("lazuria.mods.patches.ic2.ClassicToolsTests"),
             Class.forName("lazuria.mods.patches.creeps.GemTests"),
             Class.forName("lazuria.mods.patches.aether.PoisonTests"),
             Class.forName("lazuria.multiplayer.modcode.ItemClockTests"),
