@@ -35,6 +35,7 @@ The `lazuria` wrapper needs a POSIX shell. Playtest needs the separate runner on
 | see how the ecosystems share one game | [Several mod ecosystems in one game](docs/concepts/mod-ecosystems.md) |
 | host a world with mods of several ecosystems | [Host a modded world](docs/guides/host-a-modded-world.md) |
 | install the loader | [install.md](docs/guides/install.md) |
+| test an experimental build | [Test an experimental build](docs/guides/test-an-experimental-build.md) |
 | write an adapter | [adapters.md](docs/reference/adapters.md) |
 | work on multiplayer | [host.md](docs/reference/host.md) and its [contract](docs/reference/host-contract.md) |
 | change the code | [The rules](docs/reference/rules.md) |
