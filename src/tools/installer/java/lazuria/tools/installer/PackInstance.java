@@ -44,8 +44,15 @@ final class PackInstance {
     final Path gameDir;
     final List<Path> libraries;
     final String name;
+    /** More options of the pack's own for Java, as its author gives them to players; empty for none. */
+    final String javaArgs;
 
     PackInstance(Path gameDir, Path libs, String name) throws IOException {
+        this(gameDir, libs, name, "");
+    }
+
+    PackInstance(Path gameDir, Path libs, String name, String javaArgs) throws IOException {
+        this.javaArgs = javaArgs;
         if (!Files.isDirectory(gameDir)) {
             throw new IOException("--pack must name the game folder to ship: " + gameDir);
         }
@@ -182,7 +189,8 @@ final class PackInstance {
                 + "MinMemAlloc=512\n"
                 + "MaxMemAlloc=1536\n"
                 + "OverrideJavaArgs=true\n"
-                + "JvmArgs=-Dfabric.fixPackageAccess=true -Dfabric.gameVersion=b1.7.3 " + JVM_OPTIONS + "\n"
+                + "JvmArgs=-Dfabric.fixPackageAccess=true -Dfabric.gameVersion=b1.7.3 " + JVM_OPTIONS
+                + (javaArgs.isEmpty() ? "" : " " + javaArgs) + "\n"
                 + "name=" + name + "\n"
                 + "notes=Lazuria Loader with a combined mod pack. Needs Java " + JAVA_MAJOR + " (Edit, Settings, Java); "
                 + "supply your own official Minecraft b1.7.3 through the launcher.\n";

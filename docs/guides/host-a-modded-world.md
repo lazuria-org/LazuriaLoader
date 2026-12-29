@@ -28,6 +28,9 @@ Minecraft Beta 1.7.3 from your launcher or from Mojang, and writes a `server.pro
 same world.
 
 - It needs Java 21, and looks for one your launcher has when it is started with an older one.
+- Files that only the host gets go into a folder of their own, given with `--server-files FOLDER`. A `before-start.txt` in
+  it names programs to run in the host's folder before each start: a jar and what it is given, a line each.
+- `prism --java-args "OPTIONS"` gives the friends' instance the pack's own options for Java.
 - `--dir FOLDER` picks another folder, `--heap 3g` gives it more memory than 2 GB.
 - The screen shows what an owner needs: the official server's lines, players, warnings and errors. All that the mods
   print goes to `console.log` in the server's folder, the start before it to `console-before.log`. `--raw` puts

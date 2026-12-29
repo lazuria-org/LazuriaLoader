@@ -14,7 +14,8 @@ final class HostPackager {
     private HostPackager() {
     }
 
-    static Path write(DepsManifest deps, Path outputJar, PackInstance pack) throws IOException {
+    /** With {@code serverFiles}, a folder laid over the pack on a host alone; null for none. */
+    static Path write(DepsManifest deps, Path outputJar, PackInstance pack, Path serverFiles) throws IOException {
         Map<String, byte[]> entries = new TreeMap<String, byte[]>();
         for (String name : new String[] {"ArchiveWriter", "DepsManifest", "DepsManifest$Entry", "HostBanner", "HostJava",
             "HostLibraries", "HostStarter", "HostStarter$1", "PackInstance"}) {
@@ -35,7 +36,13 @@ final class HostPackager {
             StringBuilder list = new StringBuilder();
             StringBuilder extra = new StringBuilder();
             StringBuilder digests = new StringBuilder();
-            for (Map.Entry<String, Path> file : pack.files(outputJar).entrySet()) {
+            Map<String, Path> all = new TreeMap<String, Path>(pack.files(outputJar));
+            if (serverFiles != null) {
+                for (Path file : (Iterable<Path>) Files.walk(serverFiles).filter(Files::isRegularFile)::iterator) {
+                    all.put(GAME + serverFiles.relativize(file).toString().replace('\\', '/'), file);
+                }
+            }
+            for (Map.Entry<String, Path> file : all.entrySet()) {
                 String name = file.getKey();
                 boolean library = name.startsWith(LIBRARIES);
                 String path = name.substring((library ? LIBRARIES : GAME).length());

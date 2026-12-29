@@ -46,16 +46,23 @@ public final class HostJarTests {
                     java.util.Collections.singletonMap("a.txt", new byte[0]), null);
         }
         DepsManifest deps = DepsManifest.load(root);
+        Files.createDirectories(root.resolve("only/mods"));
+        Files.write(root.resolve("only/mods/host.zip"), new byte[] {2});
         Path jar = HostPackager.write(deps, root.resolve("out/server.jar"),
-                new PackInstance(root.resolve("game"), null, "A pack"));
+                new PackInstance(root.resolve("game"), null, "A pack"), Files.createDirectories(root.resolve("only/mods")).getParent());
         try (ZipFile zip = new ZipFile(jar.toFile())) {
             check(zip.getEntry(HostStarter.PACK + "mods/a mod.zip") != null, "the pack is missing");
             check(zip.getEntry("lazuria-installer/jars/lazuria-loader-nullgl-0.1.0.jar") != null, "no null GL");
             check(zip.stream().noneMatch(e -> e.getName().startsWith("net/minecraft")
                     || e.getName().contains("minecraft-b1.7.3")), "the game is in it");
             String list = new String(ArchiveWriter.readAll(zip.getInputStream(zip.getEntry(HostStarter.LIST))), "UTF-8");
-            check(list.matches("A pack [0-9a-f]{12}\nmods/a mod.zip\n"), list);
+            check(list.matches("A pack [0-9a-f]{12}\nmods/a mod.zip\nmods/host.zip\n"), list);
         }
+    }
+
+    public static void testAPacksOwnJavaOptionsReachItsPlayers() throws IOException {
+        PackInstance pack = new PackInstance(Files.createTempDirectory("args"), null, "A pack", "-javaagent:agent/ears.jar");
+        check(pack.instanceCfg().contains("-Duser.country=US -javaagent:agent/ears.jar\n"), pack.instanceCfg());
     }
 
     public static void testTheJavaOfAHostIsReadFromItsVersion() throws IOException {

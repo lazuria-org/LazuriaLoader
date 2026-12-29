@@ -40,9 +40,11 @@ public final class InstallerCli {
             String name = optionalString(arguments, "--name");
             PackInstance pack = packDir == null ? null : new PackInstance(packDir.toAbsolutePath().normalize(),
                     libs != null ? libs.toAbsolutePath().normalize() : null,
-                    name != null ? name : "Lazuria Loader pack (Beta 1.7.3)");
+                    name != null ? name : "Lazuria Loader pack (Beta 1.7.3)",
+                    optionalString(arguments, "--java-args") == null ? "" : optionalString(arguments, "--java-args"));
             if (host) {
-                HostPackager.write(deps, out, pack);
+                Path only = optionalPath(arguments, "--server-files");
+                HostPackager.write(deps, out, pack, only == null ? null : only.toAbsolutePath().normalize());
                 System.out.println("Wrote host: " + out + " (start it with java -jar)");
             } else {
                 PrismPackager.packageInstance(deps, out, pack);
@@ -80,8 +82,10 @@ public final class InstallerCli {
         List<String> options;
         switch (args[0]) {
             case "prism":
+                options = java.util.Arrays.asList("--out", "--pack", "--libs", "--name", "--java-args");
+                break;
             case "host":
-                options = java.util.Arrays.asList("--out", "--pack", "--libs", "--name");
+                options = java.util.Arrays.asList("--out", "--pack", "--libs", "--name", "--server-files");
                 break;
             case "client":
                 options = java.util.Collections.singletonList("--mc-dir");
@@ -98,12 +102,14 @@ public final class InstallerCli {
             if (!options.contains(option) || !seen.add(option)) {
                 throw new IllegalArgumentException("Unknown or repeated option " + option + ". See --help.");
             }
-            if (!option.equals("--fetch") && (++i == args.length || args[i].startsWith("--") || args[i].trim().isEmpty())) {
+            if (!option.equals("--fetch") && (++i == args.length || args[i].startsWith("--") && !option.equals("--java-args")
+                    || args[i].trim().isEmpty())) {
                 throw new IllegalArgumentException("Supply a value after " + option + ".");
             }
         }
-        if ((seen.contains("--libs") || seen.contains("--name")) && !seen.contains("--pack")) {
-            throw new IllegalArgumentException("Supply --pack with --libs or --name.");
+        if (seen.size() > (seen.contains("--out") ? 1 : 0) && !seen.contains("--pack") && !args[0].equals("client")
+                && !args[0].equals("server")) {
+            throw new IllegalArgumentException("Supply --pack with --libs, --name, --java-args or --server-files.");
         }
     }
 
@@ -161,8 +167,8 @@ public final class InstallerCli {
     private static void printUsage() {
         System.out.println("Lazuria Loader Installer " + DepsManifest.LOADER_VERSION + " (Beta 1.7.3)");
         System.out.println("Usage:");
-        System.out.println("  prism  --out <file.zip> [--pack <gameDir> [--libs <dir>] [--name <name>]]");
-        System.out.println("  host   --out <file.jar> [--pack <gameDir> [--libs <dir>] [--name <name>]]");
+        System.out.println("  prism  --out <file.zip> [--pack <gameDir> [--libs <dir>] [--name <name>] [--java-args <options>]]");
+        System.out.println("  host   --out <file.jar> [--pack <gameDir> [--libs <dir>] [--name <name>] [--server-files <dir>]]");
         System.out.println("  client --mc-dir <minecraftDir>");
         System.out.println("  server --dir <serverDir> [--server-jar <minecraft_server.jar>] "
                 + "[--deps-dir <dir>] [--fetch]");

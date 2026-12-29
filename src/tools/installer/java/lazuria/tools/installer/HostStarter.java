@@ -22,6 +22,7 @@ public final class HostStarter {
     static final String EXTRA = "lazuria-installer/pack-libraries/";
     static final String LIST = "lazuria-installer/pack.list";
     static final String BUILD = "host-build.txt";
+    private static final String BEFORE = "before-start.txt";
     private static final String UNFINISHED = BUILD + ".part";
 
     private HostStarter() {
@@ -80,7 +81,27 @@ public final class HostStarter {
         }
         List<Path> classPath = HostLibraries.put(dir);
         settings(dir);
+        before(java, dir);
         return start(java, heap, raw, dir, classPath);
+    }
+
+    /**
+     * A pack's own programs that prepare its folder at each start, as {@code before-start.txt} names them: a jar and what it
+     * is given, a line each, run in the folder. MangoPack's writes one settings file into those of its mods.
+     */
+    private static void before(Path java, Path dir) throws IOException, InterruptedException {
+        Path list = dir.resolve(BEFORE);
+        for (String line : Files.exists(list) ? Files.readAllLines(list, StandardCharsets.UTF_8) : new ArrayList<String>()) {
+            if (line.trim().isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            List<String> command = new ArrayList<String>(Arrays.asList(java.toString(), "-Duser.language=en", "-jar"));
+            command.addAll(Arrays.asList(line.trim().split("\\s+")));
+            int code = new ProcessBuilder(command).directory(dir.toFile()).inheritIO().start().waitFor();
+            if (code != 0) {
+                throw new IOException(BEFORE + ": \"" + line.trim() + "\" ended with an error (" + code + ").");
+            }
+        }
     }
 
     static String folderName(String jar) {
