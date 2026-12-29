@@ -37,6 +37,7 @@ public final class BowSite implements ClassTransform {
     public byte[] transform(String name, byte[] bytes) {
         ClassReader reader = new ClassReader(bytes);
         int version = reader.readInt(4);
+        boolean[] found = {false};
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         reader.accept(new ClassVisitor(Opcodes.ASM9, writer) {
             @Override
@@ -45,6 +46,7 @@ public final class BowSite implements ClassTransform {
                 return !(n + d).equals(use) ? next : new MethodVisitor(Opcodes.ASM9, next) {
                     @Override
                     public void visitCode() {
+                        found[0] = true;
                         super.visitCode();
                         for (int local = 0; local < 4; local++) {
                             super.visitVarInsn(Opcodes.ALOAD, local);
@@ -63,6 +65,6 @@ public final class BowSite implements ClassTransform {
                 };
             }
         }, 0);
-        return writer.toByteArray();
+        return found[0] ? writer.toByteArray() : null;
     }
 }

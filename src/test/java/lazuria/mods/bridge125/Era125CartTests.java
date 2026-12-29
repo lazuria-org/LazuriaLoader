@@ -239,5 +239,7 @@ public final class Era125CartTests {
             }
         }
         check(asked == 1, "the bow asks whether it is drawn: " + asked);
+        check(site.transform(target, Bridge125Tests.game("clientOfficial").get("nu")) == null,
+                "an overlay without the bow use must report a miss");
     }
 }

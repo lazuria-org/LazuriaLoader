@@ -44,7 +44,7 @@ public final class KeptItemsPatch extends HostedMod implements Opcodes {
                     ClassNode node = new ClassNode();
                     new ClassReader(bytes).accept(node, 0);
                     if (!separate(node)) {
-                        return null; // a different player class won the overlay
+                        return missed(context.diagnostics(), "death-inventory", name);
                     }
                     ClassWriter out = new ClassWriter(ClassWriter.COMPUTE_MAXS);
                     node.accept(out);

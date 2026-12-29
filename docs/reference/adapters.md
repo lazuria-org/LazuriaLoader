@@ -168,6 +168,10 @@ A transform that changes a class outside its declared targets is a FATAL `transf
 The core keeps the input and output SHA-256 of every changed class, by transform id, in the
 report, so a Worldline run can show which transforms touched what.
 
+An archive can match even when an overlay or a preceding edit has changed a method. When a hosted or inventory
+patch, the lore or portal key, death inventory or bridge bow cannot find its site, warn with the patch and class
+and leave the preceding bytes in place. An unchanged class must not count as a successful bow edit.
+
 ## The player's own ModLoader, ModLoaderMP and Forge
 
 Jar-mods are applied as the player installed them, the original loaders included:

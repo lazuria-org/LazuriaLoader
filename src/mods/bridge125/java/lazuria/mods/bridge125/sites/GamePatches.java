@@ -94,7 +94,13 @@ public final class GamePatches {
         TickSite tick = new TickSite(m);
         patch(context, "forge-tick-start", tick.targets(), tick);
         BowSite bow = new BowSite(m);
-        patch(context, "era125-bow", bow.targets(), bow);
+        patch(context, "era125-bow", bow.targets(), (name, bytes) -> {
+            byte[] out = bow.transform(name, bytes);
+            if (out == null) {
+                context.diagnostics().log(lazuria.api.Severity.WARNING, "era125-bow missed " + name + ", left unchanged");
+            }
+            return out;
+        });
         ItemProbeSites probes = new ItemProbeSites(m);
         patch(context, "era125-item-probes", probes.targets(), probes);
     }

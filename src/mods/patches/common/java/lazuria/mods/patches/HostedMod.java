@@ -6,6 +6,7 @@ import lazuria.api.AdapterContext;
 import lazuria.api.Archive;
 import lazuria.api.Claim;
 import lazuria.api.ClassTransform;
+import lazuria.api.Diagnostics;
 import lazuria.api.Environment;
 import lazuria.api.Severity;
 import org.objectweb.asm.ClassReader;
@@ -26,6 +27,12 @@ public abstract class HostedMod implements Adapter {
 
     protected interface Change {
         boolean apply(ClassNode node);
+    }
+
+    /** An overlay or an earlier edit can move a known site without changing the archive hash. */
+    public static byte[] missed(Diagnostics log, String id, String name) {
+        log.log(Severity.WARNING, id + " missed " + name + ", left unchanged");
+        return null;
     }
 
     protected final void patch(AdapterContext context, String sha256, Change change, String... targets) {
@@ -49,8 +56,7 @@ public abstract class HostedMod implements Adapter {
                     ClassNode node = new ClassNode();
                     new ClassReader(bytes).accept(node, 0);
                     if (!change.apply(node)) {
-                        context.diagnostics().log(Severity.WARNING, name + " differs, left unchanged");
-                        return null;
+                        return missed(context.diagnostics(), id(), name);
                     }
                     ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
                     node.accept(writer);

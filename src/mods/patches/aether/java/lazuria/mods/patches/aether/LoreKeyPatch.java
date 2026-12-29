@@ -10,6 +10,7 @@ import lazuria.api.ClassTransform;
 import lazuria.api.Environment;
 import lazuria.core.Hooks;
 import lazuria.mods.patches.GuestMessages;
+import lazuria.mods.patches.HostedMod;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -55,7 +56,7 @@ public final class LoreKeyPatch implements Adapter {
                     ClassNode node = new ClassNode();
                     new ClassReader(bytes).accept(node, 0);
                     if (!route(node)) {
-                        return null;
+                        return HostedMod.missed(context.diagnostics(), "lore-key", name);
                     }
                     ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
                     node.accept(writer);

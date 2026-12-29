@@ -8,7 +8,6 @@ import lazuria.api.Claim;
 import lazuria.api.ClassTransform;
 import lazuria.api.Environment;
 import lazuria.api.Mappings;
-import lazuria.api.Severity;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -52,8 +51,7 @@ public abstract class InventoryPatch implements Adapter {
                     ClassNode node = new ClassNode();
                     new ClassReader(bytes).accept(node, 0);
                     if (!change.apply(node, context.mappings())) {
-                        context.diagnostics().log(Severity.WARNING, name + " differs, left unchanged");
-                        return null;
+                        return HostedMod.missed(context.diagnostics(), id(), name);
                     }
                     ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
                     node.accept(writer);

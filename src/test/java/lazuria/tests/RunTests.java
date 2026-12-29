@@ -130,6 +130,7 @@ public final class RunTests {
             Class.forName("lazuria.multiplayer.WireFormatTests"),
             Class.forName("lazuria.mods.patches.GridPatchTests"),
             Class.forName("lazuria.mods.patches.ModPatchTests"),
+            Class.forName("lazuria.mods.patches.MissedSiteTests"),
             Class.forName("lazuria.tools.worldkit.ClassOwnersTests"),
             Class.forName("lazuria.tools.worldkit.StorageTests"),
             Class.forName("lazuria.tools.worldkit.FlattenedTests")};
