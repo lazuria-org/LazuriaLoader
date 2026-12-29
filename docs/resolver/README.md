@@ -47,6 +47,12 @@ one can answer, the same words stop the launch, once.
 **Nothing is asked where no one can answer**: on a server, a dedicated host or a machine with no screen, and with
 `-Dlazuria.launch.ask=off`. There, and when the player closes the screen, the refusal stops the launch as before.
 
+A refused launch writes its reasons to the launch log and exits with status 1 before
+Fabric starts. A client also shows the first reason in the game window when a screen
+is available. Long file names wrap. The Beta server refuses a 1.2.5 mod here too.
+Use the client-based host for those mods. A failure after Fabric starts belongs to
+Fabric or the game.
+
 ## Rule authority
 
 When two owners both answer a rule, one answer wins per block. Today the

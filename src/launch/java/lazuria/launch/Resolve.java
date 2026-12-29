@@ -205,7 +205,7 @@ public final class Resolve {
         ResolveOwners.ownersBeforeGame(gameDir, this);
         if (server && ecosystems.containsKey("bridge-1.2.5")) {
             for (String archive : ecosystems.get("bridge-1.2.5")) {
-                refusals.add(new String[] {"bridge125.side", archive, "1.2.5 mods run on the client only"});
+                refusals.add(new String[] {"bridge125.side", archive, "1.2.5 mods run on the client only. Use Launch host with the client files or remove this mod."});
             }
         }
     }

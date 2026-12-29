@@ -24,22 +24,25 @@ final class Answers {
         List<Question> open = Question.of(plan);
         GameScreen screen = server || open.isEmpty() ? null : GameScreen.open(gameDir);
         Set<String> given = new HashSet<>();
-        while (screen != null && !open.isEmpty()) {
-            List<Question.Answer> answers = screen.ask(open);
-            if (answers == null || answers.stream().allMatch(a -> given.contains(a.line))) {
-                break; // closed, or the answers did not settle their questions
+        try {
+            while (screen != null && !open.isEmpty()) {
+                List<Question.Answer> answers = screen.ask(open);
+                if (answers == null || answers.stream().allMatch(a -> given.contains(a.line))) {
+                    break; // closed, or the answers did not settle their questions
+                }
+                for (Question.Answer answer : answers) {
+                    given.add(answer.line);
+                    keep(gameDir.resolve("lazuria.toml"), answer.line);
+                }
+                plan = Resolve.plan(gameDir, false);
+                open = Question.of(plan);
             }
-            for (Question.Answer answer : answers) {
-                given.add(answer.line);
-                keep(gameDir.resolve("lazuria.toml"), answer.line);
+            return plan;
+        } finally {
+            if (screen != null) {
+                screen.close();
             }
-            plan = Resolve.plan(gameDir, false);
-            open = Question.of(plan);
         }
-        if (screen != null) {
-            screen.close();
-        }
-        return plan;
     }
 
     /** Writes a line, or several, given under their table's name, and leaves the rest of the file as it is. */

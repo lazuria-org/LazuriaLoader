@@ -153,6 +153,32 @@ public final class QuestionTests {
                 + "[host]\r\njoin = true\r\n"), read(file));
     }
 
+    public static void testServerRefusalStopsBeforeKnotAndNamesTheFix() throws Exception {
+        Path game = Files.createTempDirectory("notice");
+        Files.createDirectories(game.resolve("mods"));
+        zip(game.resolve("mods/machine.jar"), "mod_Machine.class", "getVersion load");
+        java.io.PrintStream old = System.err;
+        java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
+        try {
+            System.setErr(new java.io.PrintStream(output, true, "UTF-8"));
+            check(!Launch.ready(game, true, false), "a client mod reached the Beta server");
+        } finally {
+            System.setErr(old);
+        }
+        String log = output.toString("UTF-8");
+        check(log.contains("bridge125.side mods/machine.jar") && log.contains("Use Launch host")
+                && !log.contains("Exception"), log);
+        check(Files.isRegularFile(game.resolve(Resolve.REPORT)), "the log points to a missing report");
+        String reason = "mods.broken " + String.join("", java.util.Collections.nCopies(15, "long-file-name-"))
+                + ".jar. Replace the file.";
+        String notice = Launch.notice(reason + "; ids.conflict more");
+        check(notice.contains("Replace the file") && notice.contains("launch log"), notice);
+        GameLook look = new GameLook(textures(game.resolve("game.jar")), game);
+        for (String line : look.font.wrap(notice, 340)) {
+            check(look.font.width(line) <= 340, "file name runs off the screen");
+        }
+    }
+
     /** A game with a letter sheet, buttons and dirt of its own. */
     private static File textures(Path jar) throws IOException {
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(jar))) {

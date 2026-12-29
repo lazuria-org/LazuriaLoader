@@ -31,7 +31,10 @@ public final class Launch {
         boolean server = args[0].equals("server");
         String[] game = new String[args.length - 1];
         System.arraycopy(args, 1, game, 0, game.length);
-        prepare(gameDir(game), server);
+        if (!ready(gameDir(game), server, !server)) {
+            System.exit(1);
+            return;
+        }
         String knot = "net.fabricmc.loader.impl.launch.knot." + (server ? "KnotServer" : "KnotClient");
         try {
             Class.forName(knot).getMethod("main", String[].class).invoke(null, (Object) game);
@@ -52,7 +55,10 @@ public final class Launch {
         if (System.getProperty("lazuria.host.mode") == null) {
             System.setProperty("lazuria.host.mode", "dedicated");
         }
-        prepare(dir, false);
+        if (!ready(dir, false, false)) {
+            System.exit(1);
+            return;
+        }
         try {
             Class<?> envType = Class.forName("net.fabricmc.api.EnvType");
             Class<?> knot = Class.forName("net.fabricmc.loader.impl.launch.knot.Knot");
@@ -68,6 +74,32 @@ public final class Launch {
         } catch (InvocationTargetException error) {
             throw error.getCause();
         }
+    }
+
+    /** Only the part before Knot belongs to our window. A host runs the client code without that window. */
+    static boolean ready(Path dir, boolean server, boolean window) {
+        try {
+            prepare(dir, server);
+            return true;
+        } catch (IOException | RuntimeException error) {
+            String reason = error.getMessage();
+            if (reason == null || reason.trim().isEmpty()) {
+                reason = error.toString();
+            }
+            System.err.println("[lazuria-loader] Cannot start the game in " + dir + ". " + reason);
+            if (window) {
+                GameScreen.notice("Cannot start the game", notice(reason));
+            }
+            return false;
+        }
+    }
+
+    static String notice(String reason) {
+        String first = reason.split("; (?=(?:mods|ids|bridge125)\\.)", 2)[0];
+        if (first.length() > 350) {
+            first = first.substring(0, 347) + "...";
+        }
+        return first.equals(reason) ? first : first + "\nSee the launch log for the full message.";
     }
 
     /**

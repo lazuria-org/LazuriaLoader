@@ -82,6 +82,14 @@ final class GameFont {
                     out.add(line);
                     longer = word;
                 }
+                while (longer.length() > 1 && width(longer) > width) {
+                    int cut = 1;
+                    while (cut < longer.length() && width(longer.substring(0, cut + 1)) <= width) {
+                        cut++;
+                    }
+                    out.add(longer.substring(0, cut));
+                    longer = longer.substring(cut);
+                }
                 line = longer;
             }
             out.add(line);
