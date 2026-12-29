@@ -117,9 +117,7 @@ public final class HostAdapter implements Adapter {
         if (!mode.equals("off") || join) {
             ModInput.register(context); // a mod asks for the keys and the wheel of who acts
         }
-        if (join) {
-            GameFailure.register(context); // a joined client whose game fails tells its host why
-        }
+        GameFailure.register(context, join); // a joined client whose game fails tells its host why
         if (!mode.equals("off")) {
             sideSplit(context);
             lazuria.multiplayer.modcode.ItemClocks.register(context);

@@ -40,7 +40,10 @@ public final class GameFailure implements Opcodes {
     private GameFailure() {
     }
 
-    public static void register(AdapterContext context) {
+    public static void register(AdapterContext context, boolean join) {
+        if (!join) {
+            return;
+        }
         context.transforms().register("game-failure", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 Collections.singleton("net/minecraft/client/Minecraft"), (name, bytes) -> {
                     ClassNode node = new ClassNode();
