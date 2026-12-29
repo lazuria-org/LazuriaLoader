@@ -369,6 +369,11 @@ public final class HostTests {
                 }
 
                 @Override
+                public boolean guests(Object handler) {
+                    return false;
+                }
+
+                @Override
                 public boolean received(Object message, Object handler) {
                     return false;
                 }

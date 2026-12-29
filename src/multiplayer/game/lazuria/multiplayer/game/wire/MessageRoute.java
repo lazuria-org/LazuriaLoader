@@ -50,6 +50,11 @@ public final class MessageRoute implements ModMessages.Route {
     }
 
     @Override
+    public boolean guests(Object handler) {
+        return handler instanceof GuestHandler;
+    }
+
+    @Override
     public boolean received(Object message, Object handler) {
         if (!(handler instanceof GuestHandler)) {
             return false;

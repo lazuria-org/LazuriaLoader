@@ -247,4 +247,57 @@ public final class GuestLimitTests {
         java.util.List<String> two = lazuria.multiplayer.rules.NameCheck.unchecked(2);
         check(two.size() == 3 && two.get(2).contains("(2 now)"), "what an operator's name gives away: " + two);
     }
+
+    /** StationAPI's own messages renumber every block of a client's game: from a guest they reach no reader on a host. */
+    public static void testAGuestSpeaksNotAsStationApisServer() throws Exception {
+        String type = "net/modificationstation/stationapi/api/network/packet/MessagePacket";
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        w.visit(org.objectweb.asm.Opcodes.V1_8, 1, type, null, "java/lang/Object", null);
+        w.visitField(1, "identifier", "Ljava/lang/String;", null, null).visitEnd();
+        org.objectweb.asm.MethodVisitor init = w.visitMethod(1, "<init>", "()V", null, null);
+        init.visitCode();
+        init.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        init.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        init.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        w.visitEnd();
+        Object message = new ClassLoader(null) {
+            Class<?> made() {
+                return defineClass(type.replace('/', '.'), w.toByteArray(), 0, w.toByteArray().length);
+            }
+        }.made().getConstructor().newInstance();
+        java.util.List<Object> acted = new java.util.ArrayList<>();
+        lazuria.multiplayer.modcode.ModMessages.route = new lazuria.multiplayer.modcode.ModMessages.Route() {
+            @Override
+            public boolean toPlayer(Object player, Object sent) {
+                return false;
+            }
+
+            @Override
+            public boolean toWatchers(Object entity, Object sent) {
+                return false;
+            }
+
+            @Override
+            public boolean guests(Object handler) {
+                return "guest".equals(handler);
+            }
+
+            @Override
+            public boolean received(Object sent, Object handler) {
+                return acted.add(sent);
+            }
+        };
+        try {
+            java.lang.reflect.Field name = message.getClass().getField("identifier");
+            name.set(message, "stationapi:server_registry_sync");
+            check(lazuria.multiplayer.modcode.ModMessages.handled(message, "guest") && acted.isEmpty(), "left, and done with");
+            check(!lazuria.multiplayer.modcode.ModMessages.handled(message, "a joined client"), "a server's is the library's");
+            name.set(message, "flags:paint");
+            check(lazuria.multiplayer.modcode.ModMessages.handled(message, "guest") && acted.size() == 1, "a mod's acts");
+        } finally {
+            lazuria.multiplayer.modcode.ModMessages.route = null;
+        }
+    }
 }

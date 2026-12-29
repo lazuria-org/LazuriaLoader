@@ -31,6 +31,9 @@ public final class ModMessages {
 
         /** Handles a guest's {@code message} read by the guest's {@code handler}; false when it is no guest's. */
         boolean received(Object message, Object handler);
+
+        /** Whether the handler is a guest's connection on this host. */
+        boolean guests(Object handler);
     }
 
     /** The running host's route; null while no host runs, when the libraries do as they always do. */
@@ -61,7 +64,12 @@ public final class ModMessages {
     /** The rewritten head of a message's {@code apply(handler)}: true when it was a guest's, handled. */
     public static boolean handled(Object message, Object handler) {
         Route r = route;
-        return r != null && handler != null && modsOwn(message) && r.received(message, handler);
+        if (r == null || handler == null || !r.guests(handler)) {
+            return false;
+        }
+        // StationAPI's own are its server's to a client: one renumbers every block and item, one puts an entity in the
+        // world (rule net.message-asks); and Glass Networking writes each kind it has no reader for into the log
+        return !modsOwn(message) || !read(message) || r.received(message, handler);
     }
 
     /**
@@ -84,6 +92,22 @@ public final class ModMessages {
             return !String.valueOf(id.get(message)).startsWith("stationapi:");
         } catch (ReflectiveOperationException | RuntimeException unreadable) {
             return false;
+        }
+    }
+
+    /** Whether a mod reads that kind of Glass Networking packet; any other message is asked of its library. */
+    private static boolean read(Object message) {
+        Class<?> type = message.getClass();
+        if (!type.getName().replace('.', '/').equals(GLASS_PACKET)) {
+            return true;
+        }
+        try {
+            java.lang.reflect.Field readers = Class.forName(type.getName().replace("GlassPacket", "GlassNetworking"), true,
+                    type.getClassLoader()).getDeclaredField("PACKET_HANDLERS");
+            readers.setAccessible(true);
+            return ((Map<?, ?>) readers.get(null)).containsKey(type.getMethod("getFullId").invoke(message));
+        } catch (ReflectiveOperationException | RuntimeException unreadable) {
+            return true;
         }
     }
 

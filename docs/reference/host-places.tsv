@@ -355,6 +355,8 @@ net.mod-messages	pattern	guest.send((Packet) message)
 net.message-bounds	file	src/multiplayer/java/lazuria/multiplayer/modcode/MessageBounds.java
 net.message-bounds	caller	src/multiplayer/java/lazuria/multiplayer/modcode/ModMessages.java
 net.message-bounds	method	bounded
+net.message-asks	file	src/multiplayer/java/lazuria/multiplayer/modcode/ModMessages.java
+net.message-asks	pattern	!r.guests(handler)
 guest.world-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.world-owned	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
 guest.world-owned	pattern	GuestWorld.refuse(
