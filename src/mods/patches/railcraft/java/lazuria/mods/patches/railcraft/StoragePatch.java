@@ -29,7 +29,7 @@ public final class StoragePatch extends InventoryPatch {
     public static boolean receive(ClassNode node, Mappings names) {
         String stack = "L" + names.mapClass("intermediary", STACK) + ";";
         String inventory = names.mapClass("intermediary", INVENTORY);
-        return compare(node, names, "isRoomForStack", "moveItemStack")
+        return withTags(node, names, "isRoomForStack", "moveItemStack")
                 && InventoryChanges.transfer(node, names, "moveItemStack", "(" + stack + "L" + inventory + ";)" + stack);
     }
 
@@ -41,7 +41,7 @@ public final class StoragePatch extends InventoryPatch {
                         InsnList remember = new InsnList();
                         remember.add(new VarInsnNode(Opcodes.ALOAD, 0));
                         remember.add(new VarInsnNode(Opcodes.ALOAD, 2));
-                        remember.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "HandCrafting", "cart",
+                        remember.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "machines/HandCrafting", "cart",
                                 "(L" + names.mapClass("intermediary", ITEM) + ";Ljava/lang/Enum;)V", false));
                         m.instructions.insertBefore(i, remember);
                         return true;

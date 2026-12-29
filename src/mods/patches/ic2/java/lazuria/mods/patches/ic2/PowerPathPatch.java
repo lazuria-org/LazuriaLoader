@@ -62,7 +62,7 @@ public final class PowerPathPatch extends InventoryPatch {
                     guard.add(new VarInsnNode(Opcodes.ALOAD, saved.var));
                     guard.add(new FieldInsnNode(Opcodes.GETFIELD, path, "conductors", "Ljava/util/Set;"));
                 }
-                guard.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "PowerPaths", "connected",
+                guard.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "machines/PowerPaths", "connected",
                         "(Ljava/util/Map;Ljava/lang/Object;" + tile + "Ljava/util/Set;)Z", false));
                 guard.add(new JumpInsnNode(Opcodes.IFEQ, next));
                 m.instructions.insert(saved, guard);

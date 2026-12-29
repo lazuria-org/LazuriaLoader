@@ -47,7 +47,7 @@ public final class Era125PowerPathTests {
         Field provider = world.getClass().getDeclaredField("v");
         provider.setAccessible(true);
         provider.set(world, cache);
-        Method check = game.loadClass("lazuria.mods.bridge125.api.era.PowerPaths")
+        Method check = game.loadClass("lazuria.mods.bridge125.api.era.machines.PowerPaths")
                 .getMethod("connected", Map.class, Object.class, tile, Set.class);
         Map<Object, Object> routes = new HashMap<>();
         routes.put(world, cable);

@@ -41,7 +41,7 @@ public final class TankPatch extends InventoryPatch implements Opcodes {
                         && i.getPrevious().getOpcode() == ICONST_1) {
                     String desc = "(L" + call.owner + ";" + call.desc.substring(1);
                     m.instructions.set(call, new MethodInsnNode(INVOKESTATIC, node.name, POUR, desc, false));
-                    whole(node.visitMethod(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, POUR, desc, null, null), call);
+                    fits(node.visitMethod(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, POUR, desc, null, null), call);
                     return true;
                 }
             }
@@ -49,7 +49,7 @@ public final class TankPatch extends InventoryPatch implements Opcodes {
         return false;
     }
 
-    private static void whole(MethodVisitor m, MethodInsnNode call) {
+    private static void fits(MethodVisitor m, MethodInsnNode call) {
         Label fits = new Label();
         m.visitCode();
         fill(m, call, false);

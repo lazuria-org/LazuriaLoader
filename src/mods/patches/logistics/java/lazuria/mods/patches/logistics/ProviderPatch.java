@@ -22,10 +22,10 @@ public final class ProviderPatch extends InventoryPatch {
     @Override
     public void configure(AdapterContext context) {
         install(context, "f61fc5e2ad079a8821d74754a1479b9123092e7ec88b3ad5aa929feaa010b7777",
-                "krapht/InventoryUtil", ProviderPatch::withdraw);
+                "krapht/InventoryUtil", ProviderPatch::changes);
     }
 
-    public static boolean withdraw(ClassNode node, Mappings names) {
+    public static boolean changes(ClassNode node, Mappings names) {
         String type = "L" + names.mapClass("intermediary", INVENTORY) + ";";
         for (MethodNode m : node.methods) {
             if (!m.name.equals("getSingleItem")) {

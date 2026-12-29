@@ -26,7 +26,7 @@ public final class StoragePatch extends InventoryPatch {
     }
 
     public static boolean transfers(ClassNode node, Mappings names) {
-        boolean changed = compare(node, names, "addToInventoryCore");
+        boolean changed = withTags(node, names, "addToInventoryCore");
         String source = names.mapClass("intermediary", INVENTORY);
         String stack = "L" + names.mapClass("intermediary", STACK) + ";";
         for (MethodNode m : node.methods) {

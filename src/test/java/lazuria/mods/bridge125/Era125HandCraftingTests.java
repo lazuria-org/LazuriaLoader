@@ -15,7 +15,7 @@ public final class Era125HandCraftingTests {
         ClassLoader game = Bridge125Tests.client(Collections.emptyMap());
         Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
         beta.staticField("C_81592558", "f_44428008");
-        Class<?> craft = game.loadClass("lazuria.mods.bridge125.api.era.HandCrafting");
+        Class<?> craft = game.loadClass("lazuria.mods.bridge125.api.era.machines.HandCrafting");
         Class<?> item = beta.type("C_98888256");
         Method check = craft.getMethod("automatic", game.loadClass("lw"), game.loadClass("iz"));
         Method type = beta.method("C_88708284", "m_23235460", "()Lnet/minecraft/unmapped/C_98888256;");

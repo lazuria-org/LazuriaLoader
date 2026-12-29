@@ -19,7 +19,7 @@ public final class Era125TransferTests {
     public static void testTwoDroneTagsAtTheSamePipe() throws Exception {
         Mappings names = Bridge125Tests.mappings("clientOfficial");
         ClassNode pipe = fixture();
-        if (!PipeStoragePatch.compareItems(pipe, names) || !InventoryPatch.compare(pipe, names, "store")) {
+        if (!PipeStoragePatch.compareItems(pipe, names) || !InventoryPatch.withTags(pipe, names, "store")) {
             throw new AssertionError("the two forms of comparison");
         }
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);

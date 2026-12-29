@@ -1,4 +1,4 @@
-package lazuria.mods.bridge125.api.era;
+package lazuria.mods.bridge125.api.era.machines;
 
 import java.util.Map;
 import java.util.Set;

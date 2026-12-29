@@ -96,7 +96,7 @@ public final class TradePatch extends InventoryPatch {
                 }
             }
         }
-        return limits == 2 && copies == 1 && compare(node, names, "putInInventory");
+        return limits == 2 && copies == 1 && withTags(node, names, "putInInventory");
     }
 
     private static boolean maximum(MethodInsnNode call, Mappings names) {

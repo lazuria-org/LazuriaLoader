@@ -85,7 +85,7 @@ public final class WorkbenchPatch extends InventoryPatch {
             for (AbstractInsnNode i : m.instructions.toArray()) {
                 if (i.getOpcode() == Opcodes.INVOKEVIRTUAL && ((MethodInsnNode) i).desc.equals("(L" + grid + ";)" + stack)) {
                     m.instructions.insertBefore(i, new InsnNode(Opcodes.DUP_X1));
-                    m.instructions.insert(i, new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "HandCrafting",
+                    m.instructions.insert(i, new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "machines/HandCrafting",
                             "automatic", "(L" + inventory + ";" + stack + ")" + stack, false));
                     checks++;
                 }

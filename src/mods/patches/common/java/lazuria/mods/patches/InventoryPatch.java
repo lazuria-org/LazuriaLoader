@@ -61,7 +61,7 @@ public abstract class InventoryPatch implements Adapter {
     }
 
     protected final void transfers(AdapterContext context, String sha, String target, String... methods) {
-        install(context, sha, target, (node, names) -> compare(node, names, methods));
+        install(context, sha, target, (node, names) -> withTags(node, names, methods));
     }
 
     /** Remember actual items as their crafting handlers register them. Numeric ids can move. */
@@ -73,7 +73,7 @@ public abstract class InventoryPatch implements Adapter {
                     && Arrays.asList(hooks).subList(1, hooks.length).contains(m.name)) {
                 InsnList remember = new InsnList();
                 remember.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                remember.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "HandCrafting", hooks[0],
+                remember.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ERA + "machines/HandCrafting", hooks[0],
                         "(" + item + ")V", false));
                 m.instructions.insert(remember);
                 found++;
@@ -82,7 +82,7 @@ public abstract class InventoryPatch implements Adapter {
         return found == hooks.length - 1;
     }
 
-    public static boolean compare(ClassNode node, Mappings names, String... methods) {
+    public static boolean withTags(ClassNode node, Mappings names, String... methods) {
         String owner = names.mapClass("intermediary", STACK);
         String test = names.mapMethod("intermediary", STACK, "m_52048659", "(L" + STACK + ";)Z");
         String type = "L" + owner + ";";
