@@ -45,6 +45,20 @@ public final class Inventories {
         return Math.min(stack.getMaxSize(), inventory.getMaxStackSize());
     }
 
+    /** A filter may match many variants. A packet of items can carry only the first one's data. */
+    public static int collect(Inventory source, int slot, int wanted, ItemStack first) {
+        ItemStack next = source.getItem(slot);
+        if (next == null || !ItemStacks.sameContents(first, next)) {
+            return 0;
+        }
+        int amount = Math.min(wanted, first.getMaxSize() - first.size);
+        if (amount <= 0) {
+            return 0;
+        }
+        ItemStack taken = source.removeItem(slot, amount);
+        return taken == null ? 0 : taken.size;
+    }
+
     /** Only a complete batch can be charged to a source that offers one indivisible result. */
     public static boolean fits(ItemStack batch, Inventory inventory, int side, boolean special) {
         if (batch == null || inventory == null || batch.size <= 0) {

@@ -475,6 +475,10 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Tube batches.** A RedPower filter may select different variants. Once the first slot supplies
+  the stack, collect only matching damage and tags, up to the item's limit. Add only the count
+  actually handed over by each further slot. Leave the other variants for another pulse.
+
 - **Automatic table supplies.** Only the slots exposed towards a BuildCraft table may refill its
   pattern. Keep the actual withdrawal for a refund and skip a refusal. Refunding the preview could
   otherwise create an ingredient even when a pipe merely asked what the table could make.
