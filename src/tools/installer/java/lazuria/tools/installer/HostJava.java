@@ -17,8 +17,8 @@ final class HostJava {
     }
 
     /** This Java when it is new enough, else one a launcher or an installer left on the computer. */
-    static Path find() throws IOException {
-        if (major(System.getProperty("java.version")) >= PackInstance.JAVA_MAJOR) {
+    static Path find(int least) throws IOException {
+        if (major(System.getProperty("java.version")) >= least) {
             return program(Paths.get(System.getProperty("java.home")));
         }
         List<Path> roots = new ArrayList<Path>();
@@ -36,18 +36,18 @@ final class HostJava {
         roots.addAll(Arrays.asList(Paths.get("/usr/lib/jvm"), Paths.get("/Library/Java/JavaVirtualMachines"),
                 Paths.get(home, ".local/share/PrismLauncher/java"), Paths.get(home, ".sdkman/candidates/java")));
         for (Path root : roots) {
-            Path found = javaUnder(root);
+            Path found = javaUnder(root, least);
             if (found != null) {
                 HostBanner.say("Java: " + found);
                 return found;
             }
         }
-        throw new IOException("This host needs Java " + PackInstance.JAVA_MAJOR + " and was started with Java "
+        throw new IOException("This host needs Java " + least + " or newer and was started with Java "
                 + System.getProperty("java.version") + ". Install it from https://adoptium.net and start again.");
     }
 
     /** The program of a new enough Java at most four folders under {@code root}, by its {@code release} file. */
-    static Path javaUnder(Path root) {
+    static Path javaUnder(Path root, int least) {
         if (!Files.isDirectory(root)) {
             return null;
         }
@@ -58,7 +58,7 @@ final class HostJava {
                     told.load(in);
                 }
                 Path java = program(release.getParent());
-                if (major(told.getProperty("JAVA_VERSION", "0").replace("\"", "")) >= PackInstance.JAVA_MAJOR
+                if (major(told.getProperty("JAVA_VERSION", "0").replace("\"", "")) >= least
                         && Files.isRegularFile(java)) {
                     return java;
                 }

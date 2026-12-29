@@ -54,6 +54,7 @@ final class HostPackager {
                 digests.append(entry.getKey()).append(ArchiveWriter.sha256Hex(entry.getValue())).append('\n');
             }
             String build = pack.name + " " + ArchiveWriter.sha256Hex(ArchiveWriter.utf8(digests.toString())).substring(0, 12);
+            entries.put(HostStarter.JAVA, ArchiveWriter.utf8(String.valueOf(pack.least)));
             entries.put(HostStarter.LIST, ArchiveWriter.utf8(build + "\n" + list));
             entries.put(HostStarter.EXTRA + "list", ArchiveWriter.utf8(extra.toString()));
         }

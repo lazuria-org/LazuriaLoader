@@ -41,7 +41,8 @@ public final class InstallerCli {
             PackInstance pack = packDir == null ? null : new PackInstance(packDir.toAbsolutePath().normalize(),
                     libs != null ? libs.toAbsolutePath().normalize() : null,
                     name != null ? name : "Lazuria Loader pack (Beta 1.7.3)",
-                    optionalString(arguments, "--java-args") == null ? "" : optionalString(arguments, "--java-args"));
+                    optionalString(arguments, "--java-args") == null ? "" : optionalString(arguments, "--java-args"),
+                    java(optionalString(arguments, "--java")));
             if (host) {
                 Path only = optionalPath(arguments, "--server-files");
                 HostPackager.write(deps, out, pack, only == null ? null : only.toAbsolutePath().normalize());
@@ -82,10 +83,10 @@ public final class InstallerCli {
         List<String> options;
         switch (args[0]) {
             case "prism":
-                options = java.util.Arrays.asList("--out", "--pack", "--libs", "--name", "--java-args");
+                options = java.util.Arrays.asList("--out", "--pack", "--libs", "--name", "--java-args", "--java");
                 break;
             case "host":
-                options = java.util.Arrays.asList("--out", "--pack", "--libs", "--name", "--server-files");
+                options = java.util.Arrays.asList("--out", "--pack", "--libs", "--name", "--server-files", "--java");
                 break;
             case "client":
                 options = java.util.Collections.singletonList("--mc-dir");
@@ -109,8 +110,19 @@ public final class InstallerCli {
         }
         if (seen.size() > (seen.contains("--out") ? 1 : 0) && !seen.contains("--pack") && !args[0].equals("client")
                 && !args[0].equals("server")) {
-            throw new IllegalArgumentException("Supply --pack with --libs, --name, --java-args or --server-files.");
+            throw new IllegalArgumentException("Supply --pack with --libs, --name, --java, --java-args or --server-files.");
         }
+    }
+
+    /** The oldest Java a pack says its mods run on. */
+    private static int java(String least) {
+        if (least == null) {
+            return PackInstance.JAVA_MAJOR;
+        }
+        if (!least.matches("[0-9]{1,2}") || Integer.parseInt(least) < PackInstance.OLDEST) {
+            throw new IllegalArgumentException("Supply " + PackInstance.OLDEST + " or a newer Java after --java.");
+        }
+        return Integer.parseInt(least);
     }
 
     private static List<Path> collectDepDirs(Path repoRoot, Path extraDeps) {
@@ -167,8 +179,8 @@ public final class InstallerCli {
     private static void printUsage() {
         System.out.println("Lazuria Loader Installer " + DepsManifest.LOADER_VERSION + " (Beta 1.7.3)");
         System.out.println("Usage:");
-        System.out.println("  prism  --out <file.zip> [--pack <gameDir> [--libs <dir>] [--name <name>] [--java-args <options>]]");
-        System.out.println("  host   --out <file.jar> [--pack <gameDir> [--libs <dir>] [--name <name>] [--server-files <dir>]]");
+        System.out.println("  prism  --out <file.zip> [--pack <gameDir> [--libs <dir>] [--name <name>] [--java-args <options>] [--java 8]]");
+        System.out.println("  host   --out <file.jar> [--pack <gameDir> [--libs <dir>] [--name <name>] [--server-files <dir>] [--java 8]]");
         System.out.println("  client --mc-dir <minecraftDir>");
         System.out.println("  server --dir <serverDir> [--server-jar <minecraft_server.jar>] "
                 + "[--deps-dir <dir>] [--fetch]");

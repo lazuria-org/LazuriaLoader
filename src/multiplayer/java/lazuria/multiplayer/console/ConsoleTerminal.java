@@ -106,7 +106,7 @@ public final class ConsoleTerminal {
     public void read(Consumer<String> lines, Supplier<Collection<String>> commands, Supplier<Collection<String>> players)
             throws IOException {
         Reader in = new InputStreamReader(System.in, keys < 0 ? StandardCharsets.UTF_8 : java.nio.charset.Charset.forName(
-                System.getProperty("stdout.encoding", "UTF-8")));
+                System.getProperty("stdout.encoding", System.getProperty("sun.stdout.encoding", "UTF-8"))));
         for (int c; (c = in.read()) >= 0;) {
             synchronized (lock) {
                 if (c == '\r' || c == '\n') {

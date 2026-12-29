@@ -27,7 +27,8 @@ Minecraft Beta 1.7.3 from your launcher or from Mojang, and writes a `server.pro
 [Let friends in](#let-friends-in) before you open the port. Type `stop` to save and end. The next start goes on with the
 same world.
 
-- It needs Java 21, and looks for one your launcher has when it is started with an older one.
+- It needs Java 21, and looks for one your launcher has when it is started with an older one. A pack whose mods are as
+  old as the game runs on Java 8 as well: write it with `--java 8`, and the friends' instance too.
 - Files that only the host gets go into a folder of their own, given with `--server-files FOLDER`. A `before-start.txt` in
   it names programs to run in the host's folder before each start: a jar and what it is given, a line each.
 - `prism --java-args "OPTIONS"` gives the friends' instance the pack's own options for Java.

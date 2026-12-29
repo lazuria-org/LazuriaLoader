@@ -21,6 +21,7 @@ public final class HostStarter {
     static final String PACK = "lazuria-installer/pack/";
     static final String EXTRA = "lazuria-installer/pack-libraries/";
     static final String LIST = "lazuria-installer/pack.list";
+    static final String JAVA = "lazuria-installer/java.txt";
     static final String BUILD = "host-build.txt";
     private static final String BEFORE = "before-start.txt";
     private static final String UNFINISHED = BUILD + ".part";
@@ -54,12 +55,15 @@ public final class HostStarter {
         Path dir = null;
         String name = "";
         boolean raw = args.remove("--raw");
+        int least = least();
         for (int i = 0; i < args.size(); i += 2) {
             String value = i + 1 < args.size() ? args.get(i + 1) : null;
             if (value != null && "--dir".equals(args.get(i))) {
                 dir = Paths.get(value);
             } else if (value != null && "--name".equals(args.get(i))) {
                 name = value;
+            } else if (value != null && "--java".equals(args.get(i)) && value.matches("[0-9]{1,2}")) {
+                least = Integer.parseInt(value);
             } else if (value != null && "--heap".equals(args.get(i)) && value.matches("[0-9]+[mMgG]")) {
                 heap = value;
             } else {
@@ -69,7 +73,7 @@ public final class HostStarter {
         }
         List<String> pack = packFiles();
         HostBanner.open(pack.isEmpty() ? name : pack.get(0).replaceAll(" [0-9a-f]{12}$", ""));
-        Path java = HostJava.find();
+        Path java = HostJava.find(least);
         if (dir == null) {
             dir = pack.isEmpty() ? Paths.get("") : self().resolveSibling(folderName(self().getFileName().toString()));
         }
@@ -101,6 +105,14 @@ public final class HostStarter {
             if (code != 0) {
                 throw new IOException(BEFORE + ": \"" + line.trim() + "\" ended with an error (" + code + ").");
             }
+        }
+    }
+
+    /** The oldest Java the pack in this jar runs on. */
+    private static int least() throws IOException {
+        try (InputStream in = HostStarter.class.getResourceAsStream("/" + JAVA)) {
+            return in == null ? PackInstance.JAVA_MAJOR
+                    : Integer.parseInt(new String(ArchiveWriter.readAll(in), StandardCharsets.UTF_8).trim());
         }
     }
 

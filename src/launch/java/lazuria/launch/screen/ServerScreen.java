@@ -60,7 +60,7 @@ public final class ServerScreen {
         boolean terminal = System.console() != null;
         Charset charset = StandardCharsets.UTF_8;
         try {
-            charset = Charset.forName(System.getProperty("stdout.encoding", "UTF-8"));
+            charset = Charset.forName(System.getProperty("stdout.encoding", System.getProperty("sun.stdout.encoding", "UTF-8")));
         } catch (IllegalArgumentException unknown) {
             // UTF-8 then
         }

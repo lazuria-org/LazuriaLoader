@@ -38,7 +38,7 @@ final class HostBanner {
         }
         boolean blocks = false;
         try {
-            Charset charset = Charset.forName(System.getProperty("stdout.encoding", "UTF-8"));
+            Charset charset = Charset.forName(System.getProperty("stdout.encoding", System.getProperty("sun.stdout.encoding", "UTF-8")));
             out = new PrintStream(System.out, true, charset.name());
             blocks = charset.newEncoder().canEncode(String.join("", NAME));
         } catch (IOException | IllegalArgumentException unknown) {

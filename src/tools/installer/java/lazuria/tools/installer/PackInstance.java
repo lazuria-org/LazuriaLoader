@@ -17,8 +17,10 @@ import java.util.stream.Stream;
  * Java the combined pack runs on: Java 21 and the options below, kept in the instance so players pass none.
  */
 final class PackInstance {
-    /** The Java version the combined pack needs: some StationAPI mods are built for Java 21. */
+    /** The Java a combined pack needs when it says nothing: some StationAPI mods are built for Java 21. */
     static final int JAVA_MAJOR = 21;
+    /** The oldest Java that runs the loader: a pack whose mods are as old as the game says it is enough for it. */
+    static final int OLDEST = 8;
     /**
      * The JVM options of a combined pack on Java 17 and later: ModLoader opens {@code URLClassLoader.addURL}
      * ({@code java.net}) and jar-mods read private fields of {@code java.lang}; InfSprites reaches into
@@ -27,10 +29,10 @@ final class PackInstance {
      * launcher profiles export it. In English: Java translates its log lines, and its numbers' decimal point, into the
      * computer's language, and testers send one another logs and settings files.
      */
-    static final String JVM_OPTIONS = "--add-opens java.base/java.net=ALL-UNNAMED"
-            + " --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED"
-            + " --add-opens java.base/java.util=ALL-UNNAMED --add-exports java.base/sun.net.www.protocol.http=ALL-UNNAMED"
-            + " --add-exports java.base/sun.net.www.protocol.https=ALL-UNNAMED"
+    static final String JVM_OPTIONS = "-XX:+IgnoreUnrecognizedVMOptions --add-opens=java.base/java.net=ALL-UNNAMED"
+            + " --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED"
+            + " --add-opens=java.base/java.util=ALL-UNNAMED --add-exports=java.base/sun.net.www.protocol.http=ALL-UNNAMED"
+            + " --add-exports=java.base/sun.net.www.protocol.https=ALL-UNNAMED"
             + " -Duser.language=en -Duser.country=US";
 
     /**
@@ -46,13 +48,16 @@ final class PackInstance {
     final String name;
     /** More options of the pack's own for Java, as its author gives them to players; empty for none. */
     final String javaArgs;
+    /** The oldest Java its mods run on. */
+    final int least;
 
     PackInstance(Path gameDir, Path libs, String name) throws IOException {
-        this(gameDir, libs, name, "");
+        this(gameDir, libs, name, "", JAVA_MAJOR);
     }
 
-    PackInstance(Path gameDir, Path libs, String name, String javaArgs) throws IOException {
+    PackInstance(Path gameDir, Path libs, String name, String javaArgs, int least) throws IOException {
         this.javaArgs = javaArgs;
+        this.least = least;
         if (!Files.isDirectory(gameDir)) {
             throw new IOException("--pack must name the game folder to ship: " + gameDir);
         }
@@ -69,6 +74,11 @@ final class PackInstance {
             }
         }
         this.libraries = jars;
+    }
+
+    /** The Javas a launcher may pick for it. */
+    String majors() {
+        return least < JAVA_MAJOR ? least + ", " + JAVA_MAJOR : String.valueOf(least);
     }
 
     /** The game folder's files by their place in the instance zip, under {@code .minecraft/}. */
@@ -192,7 +202,7 @@ final class PackInstance {
                 + "JvmArgs=-Dfabric.fixPackageAccess=true -Dfabric.gameVersion=b1.7.3 " + JVM_OPTIONS
                 + (javaArgs.isEmpty() ? "" : " " + javaArgs) + "\n"
                 + "name=" + name + "\n"
-                + "notes=Lazuria Loader with a combined mod pack. Needs Java " + JAVA_MAJOR + " (Edit, Settings, Java); "
+                + "notes=Lazuria Loader with a combined mod pack. Needs Java " + majors().replace(", ", " or ") + " (Edit, Settings, Java); "
                 + "supply your own official Minecraft b1.7.3 through the launcher.\n";
     }
 }

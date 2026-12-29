@@ -61,14 +61,16 @@ public final class HostJarTests {
     }
 
     public static void testAPacksOwnJavaOptionsReachItsPlayers() throws IOException {
-        PackInstance pack = new PackInstance(Files.createTempDirectory("args"), null, "A pack", "-javaagent:agent/ears.jar");
+        PackInstance pack = new PackInstance(Files.createTempDirectory("args"), null, "A pack", "-javaagent:agent/ears.jar", 8);
+        check(pack.majors().equals("8, 21"), pack.majors());
+        check(!pack.instanceCfg().contains("--add-opens java"), "Java 8 takes what follows the space for the game's class");
         check(pack.instanceCfg().contains("-Duser.country=US -javaagent:agent/ears.jar\n"), pack.instanceCfg());
     }
 
     public static void testTheJavaOfAHostIsReadFromItsVersion() throws IOException {
         check(HostJava.major("1.8.0_402") == 8 && HostJava.major("21.0.13") == 21 && HostJava.major("22-ea") == 22,
                 "versions misread");
-        check(HostJava.javaUnder(Files.createTempDirectory("no java")) == null, "found a Java in an empty folder");
+        check(HostJava.javaUnder(Files.createTempDirectory("no java"), 8) == null, "found a Java in an empty folder");
         check("server".equals(HostStarter.folderName("server.jar")), "folder name");
     }
 

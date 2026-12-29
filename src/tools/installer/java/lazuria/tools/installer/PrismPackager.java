@@ -89,7 +89,7 @@ final class PrismPackager {
                 + "  \"version\": \"" + DepsManifest.LOADER_VERSION + "\",\n"
                 + "  \"order\": 10,\n"
                 // Prism picks (or downloads, java-runtime-delta) a Java the pack runs on
-                + (pack == null ? "" : "  \"compatibleJavaMajors\": [" + PackInstance.JAVA_MAJOR + "],\n"
+                + (pack == null ? "" : "  \"compatibleJavaMajors\": [" + pack.majors() + "],\n"
                         + "  \"compatibleJavaName\": \"java-runtime-delta\",\n")
                 + "  \"requires\": [{\"equals\": \"b1.7.3\", \"uid\": \"net.minecraft\"}],\n"
                 + "  \"+jvmArgs\": [\"-Dfabric.fixPackageAccess=true\", \"-Dfabric.gameVersion=b1.7.3\"],\n"
