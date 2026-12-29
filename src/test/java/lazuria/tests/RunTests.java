@@ -120,6 +120,7 @@ public final class RunTests {
             Class.forName("lazuria.mods.patches.buildcraft.PipeWorldsTests"),
             Class.forName("lazuria.mods.patches.buildcraft.PathMarkerTests"),
             Class.forName("lazuria.mods.patches.CopiedGridTests"),
+            Class.forName("lazuria.mods.patches.minecolony.BankTests"),
             Class.forName("lazuria.mods.patches.redpower.CableTests"),
             Class.forName("lazuria.mods.patches.buildcraft.BuilderWorldTests"),
             Class.forName("lazuria.mods.patches.buildcraft.WorkbenchTests"),

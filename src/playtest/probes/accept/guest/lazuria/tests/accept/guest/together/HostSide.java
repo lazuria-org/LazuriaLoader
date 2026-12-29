@@ -162,6 +162,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("elsewhere")) {
                     plays.add(() -> new ElsewherePlay(host, mates));
                 }
+                if (kind.equals("bank")) {
+                    plays.add(() -> new BankPlay(host, mates));
+                }
                 if (kind.equals("tables")) {
                     plays.add(() -> new TablesPlay(host, mates));
                 }
