@@ -96,6 +96,7 @@ public final class RunTests {
             Class.forName("lazuria.mods.patches.buildcraft.BlueprintTests"),
             Class.forName("lazuria.mods.patches.buildcraft.PipeWorldsTests"),
             Class.forName("lazuria.mods.patches.buildcraft.PathMarkerTests"),
+            Class.forName("lazuria.mods.patches.buildcraft.BuilderWorldTests"),
             Class.forName("lazuria.mods.patches.teleporter.TravellerTests"),
             Class.forName("lazuria.multiplayer.modcode.BlockReadTests"),
             Class.forName("lazuria.multiplayer.modcode.PlayerCacheTests"),

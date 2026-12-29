@@ -420,6 +420,13 @@ or `getFlammability` never runs would load and quietly behave differently. Two r
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
 
+## A builder in another world
+
+BuildCraft uses an artificial player when a filler, robot or stripes
+pipe uses an item. Reuse that player while its world matches. Ask the
+mod to make another when it differs, so both the item and its user
+see the world of the machine (`BuilderWorldPatch`).
+
 ## Path markers
 
 A BuildCraft path marker saves each neighbour under its own three
