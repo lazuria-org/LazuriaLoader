@@ -181,6 +181,7 @@ The wire formats, the rules each part follows and the guard that proves each are
   The Aether's poison duration and world follow the player struck by a dart or needle. The next replay and a cure use that player's effect even though the hit came during the world's tick (`testPoisonAndCureFollowTheTargetBetweenTicks`).
   More Creeps keeps the sky gem's remaining use and lift and the guinea pig radio's next order per player. Two stacks of the same kind in one player's hands still share the item's notes (`testGemsAndRadiosStartFreshForEachGuest`).
   Classic IC2's meter samples and mining laser mode belong to the user. A change of mode on one client still needs the corresponding key on the host (`testInterleavedMeterReadingsKeepTheirOwnMachineAndTime`).
+  Classic Equivalent Exchange repairs dark matter armour during the equipment check that runs for each guest. Its tools, rings, controls and charge timers keep separate notes for each player. Keyboard and mouse input stays on the client (`testEquipmentPassIncludesRepairAndLeavesInputAlone`).
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other
