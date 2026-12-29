@@ -15,12 +15,13 @@ import java.util.function.Supplier;
 /**
  * The dedicated host's console on a terminal: a {@code > } prompt with line editing, history (up and
  * down) and tab completion ({@link LineEditor}). The terminal is put in character mode with
- * {@code stty} and given back at exit; log lines print above the prompt, which is drawn again under
+ * {@code stty} ({@link WindowsKeys} on Windows) and given back at exit; log lines print above the prompt, which is drawn again under
  * them. Off a terminal (input from a pipe or a panel, or no {@code stty}) the console reads plain
  * lines, as the official server does.
  */
 public final class ConsoleTerminal {
     private static volatile String saved;
+    private static volatile long keys = -1;
     private final LineEditor editor = new LineEditor();
     private final PrintStream out;
     private final Object lock = new Object();
@@ -31,14 +32,21 @@ public final class ConsoleTerminal {
 
     /** Character mode when standard input and output are a terminal; null otherwise. */
     public static ConsoleTerminal open() {
-        if (System.console() == null || System.getProperty("os.name", "").startsWith("Windows")) {
+        if (System.console() == null) {
             return null;
         }
-        String settings = stty("-g");
-        if (settings == null || stty("-icanon -echo min 1") == null) {
-            return null;
+        if (System.getProperty("os.name", "").startsWith("Windows")) {
+            keys = WindowsKeys.each();
+            if (keys < 0) {
+                return null;
+            }
+        } else {
+            String settings = stty("-g");
+            if (settings == null || stty("-icanon -echo min 1") == null) {
+                return null;
+            }
+            saved = settings.trim();
         }
-        saved = settings.trim();
         Runtime.getRuntime().addShutdownHook(new Thread(ConsoleTerminal::restore, "Console restore"));
         Object[] screen = (Object[]) System.getProperties().get("lazuria.host.screen"); // launch's ServerScreen
         ConsoleTerminal terminal = new ConsoleTerminal(screen == null ? System.out : (PrintStream) screen[0]);
@@ -60,6 +68,11 @@ public final class ConsoleTerminal {
 
     /** Gives the terminal back its line mode (also before a halt, which runs no shutdown hook). */
     public static void restore() {
+        long mode = keys;
+        keys = -1;
+        if (mode >= 0) {
+            WindowsKeys.restore(mode);
+        }
         String settings = saved;
         saved = null;
         if (settings != null) {
@@ -92,7 +105,8 @@ public final class ConsoleTerminal {
     /** Reads keys until input ends; each entered line goes to {@code lines}. */
     public void read(Consumer<String> lines, Supplier<Collection<String>> commands, Supplier<Collection<String>> players)
             throws IOException {
-        Reader in = new InputStreamReader(System.in, StandardCharsets.UTF_8);
+        Reader in = new InputStreamReader(System.in, keys < 0 ? StandardCharsets.UTF_8 : java.nio.charset.Charset.forName(
+                System.getProperty("stdout.encoding", "UTF-8")));
         for (int c; (c = in.read()) >= 0;) {
             synchronized (lock) {
                 if (c == '\r' || c == '\n') {
