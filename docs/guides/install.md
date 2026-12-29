@@ -23,12 +23,22 @@ Lazuria never redistributes Mojang game binaries. You must supply your own offic
 
 ### A combined mod pack (joining a host)
 
-To join a host that runs mods of several ecosystems (jar-mods, StationAPI mods, 1.2.5 mods), pack the
-host's game folder, without its world, as an instance:
+To join a host, make a separate folder called `friend-files`. Copy only the mods and settings to share,
+including the jar-mod order and the Babric mappings when used. Create a fresh `lazuria.toml` in that folder.
+
+```toml
+[host]
+join = true
+```
+
+Follow [the host guide](host-a-modded-world.md#5-give-your-friends-an-instance) for the address and other
+shared settings. The installer includes every file in the folder. It refuses common private files such as
+worlds, server settings and account records. Check the contents yourself too, including mod configs.
+Keep the output outside that folder. Omit `--libs extra-jars` if no extra libraries are needed.
 
 ```sh
 java -jar lazuria-loader-installer-0.1.0.jar prism --out friend.zip \
-  --pack <game folder> --libs <folder of extra JARs> --name "<instance name>"
+  --pack friend-files --libs extra-jars --name "Our world"
 ```
 
 | Option | What it does |

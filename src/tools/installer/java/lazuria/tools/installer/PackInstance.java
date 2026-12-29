@@ -47,12 +47,15 @@ final class PackInstance {
         if (!Files.isDirectory(gameDir)) {
             throw new IOException("--pack must name the game folder to ship: " + gameDir);
         }
+        if (libs != null && !Files.isDirectory(libs)) {
+            throw new IOException("--libs must name a folder of extra JARs: " + libs);
+        }
         this.gameDir = gameDir;
         this.name = name;
         List<Path> jars = new ArrayList<Path>();
         if (libs != null) {
             try (Stream<Path> list = Files.list(libs)) {
-                jars = list.filter(p -> p.getFileName().toString().endsWith(".jar")).sorted()
+                jars = list.filter(p -> Files.isRegularFile(p) && p.getFileName().toString().endsWith(".jar")).sorted()
                         .collect(Collectors.toList());
             }
         }
@@ -60,17 +63,44 @@ final class PackInstance {
     }
 
     /** The game folder's files by their place in the instance zip, under {@code .minecraft/}. */
-    Map<String, Path> files() throws IOException {
+    Map<String, Path> files(Path output) throws IOException {
+        if (output.toAbsolutePath().normalize().startsWith(gameDir)) {
+            throw new IOException("Choose --out outside the --pack folder so the ZIP cannot include itself.");
+        }
         Map<String, Path> out = new TreeMap<String, Path>();
         try (Stream<Path> walk = Files.walk(gameDir)) {
             for (Path file : walk.filter(Files::isRegularFile).collect(Collectors.toList())) {
-                out.put(".minecraft/" + gameDir.relativize(file).toString().replace('\\', '/'), file);
+                String name = gameDir.relativize(file).toString().replace('\\', '/');
+                check(file, name);
+                out.put(".minecraft/" + name, file);
             }
         }
         for (Path jar : libraries) {
+            check(jar, jar.getFileName().toString());
             out.put("libraries/" + jar.getFileName(), jar);
         }
         return out;
+    }
+
+    /** The installer ships every file. Stop on a host folder rather than quietly sending a world or password. */
+    private static void check(Path file, String name) throws IOException {
+        String path = name.toLowerCase(java.util.Locale.ROOT);
+        String first = path.split("/", 2)[0];
+        if (Files.isSymbolicLink(file) || java.util.Arrays.asList("saves", "versions", "server.properties", "ops.txt",
+                "white-list.txt", "banned-players.txt", "banned-ips.txt", "launcher_accounts.json", "launcher_profiles.json",
+                "server.log", "level.dat", "minecraft.jar", "minecraft_server.jar").contains(first)
+                || path.endsWith("/level.dat") || path.equals("lazuria.toml") && hasPassword(file)) {
+            throw new IOException("Leave " + name + " out of the instance. Use --pack with a separate folder of client files.");
+        }
+    }
+
+    private static boolean hasPassword(Path file) throws IOException {
+        for (String line : Files.readAllLines(file, java.nio.charset.StandardCharsets.UTF_8)) {
+            if (line.trim().matches("(?:rcon\\.)?password\\s*=.*")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The patch's entries for the extra libraries: local files of the instance's {@code libraries/}. */

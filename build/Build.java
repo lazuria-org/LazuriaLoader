@@ -145,7 +145,8 @@ public final class Build {
         Path bridge = compile("bridge125", cp(asm, spi, mlCommon), "src/mods/bridge125/java");
         Map<String, byte[]> bridgeGame = gameHalf("bridge125-game", "src/mods/bridge125/game", tools, cp(asm,
                 spi, core, hooks, wideIds, named.get("client"), dep("lwjgl")), named.get("client"));
-        List<Path> testPath = cp(asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient,
+        Path installer = compile("installer", cp(), "src/tools/installer/java");
+        List<Path> testPath = cp(installer, asm, spi, launch, core, idl, hooks, jarmod, jarmodAgent, wideIds, mlCommon, mlClient,
                 hostSpi, worldKit, stationLaunch, stationApi, bridge);
         testPath.add(compile("tests", testPath, "src/test/java"));
         run(testPath, "lazuria.tests.RunTests", inter.get("server").toString(), inter.get("client").toString(),
@@ -215,7 +216,7 @@ public final class Build {
         run(cp(asm, compile("nullgl", cp(asm), "src/tools/nullgl/java")), "lazuria.tools.nullgl.NullGl",
                 dep("lwjgl").toString(), compile("nullgl-stubs", cp(dep("lwjgl")), "src/tools/nullgl/stubs").toString(),
                 out.resolve("dist/lazuria-loader-nullgl-" + VERSION + ".jar").toString(), "src/tools/installer/NOTICES");
-        run(cp(compile("installer", cp(), "src/tools/installer/java")), "lazuria.tools.installer.InstallerBuilder");
+        run(cp(installer), "lazuria.tools.installer.InstallerBuilder");
     }
 
     /**

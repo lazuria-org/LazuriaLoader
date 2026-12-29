@@ -35,7 +35,7 @@ final class PrismPackager {
         files.put("NOTICES", deps.readNotices());
         files.put("LICENSE", deps.readLicense());
 
-        ArchiveWriter.writeZip(outputZip, files, pack != null ? pack.files() : new java.util.TreeMap<String, Path>());
+        ArchiveWriter.writeZip(outputZip, files, pack != null ? pack.files(outputZip) : new java.util.TreeMap<String, Path>());
         return outputZip;
     }
 

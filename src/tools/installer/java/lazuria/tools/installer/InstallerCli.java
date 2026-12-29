@@ -27,6 +27,7 @@ public final class InstallerCli {
             return;
         }
         String mode = arguments[0];
+        validate(arguments);
         Path repoRoot = findRepoRoot();
         DepsManifest deps = DepsManifest.load(repoRoot);
 
@@ -65,6 +66,37 @@ public final class InstallerCli {
             return;
         }
         throw new IllegalArgumentException("unknown mode '" + mode + "' (expected prism, client, or server)");
+    }
+
+    /** A misspelt --pack or a missing directory must never turn into a different installation. */
+    private static void validate(String[] args) {
+        List<String> options;
+        switch (args[0]) {
+            case "prism":
+                options = java.util.Arrays.asList("--out", "--pack", "--libs", "--name");
+                break;
+            case "client":
+                options = java.util.Collections.singletonList("--mc-dir");
+                break;
+            case "server":
+                options = java.util.Arrays.asList("--dir", "--server-jar", "--deps-dir", "--fetch");
+                break;
+            default:
+                throw new IllegalArgumentException("unknown mode '" + args[0] + "'. Choose prism, client or server.");
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 1; i < args.length; i++) {
+            String option = args[i];
+            if (!options.contains(option) || !seen.add(option)) {
+                throw new IllegalArgumentException("Unknown or repeated option " + option + ". See --help.");
+            }
+            if (!option.equals("--fetch") && (++i == args.length || args[i].startsWith("--") || args[i].trim().isEmpty())) {
+                throw new IllegalArgumentException("Supply a value after " + option + ".");
+            }
+        }
+        if ((seen.contains("--libs") || seen.contains("--name")) && !seen.contains("--pack")) {
+            throw new IllegalArgumentException("Supply --pack with --libs or --name.");
+        }
     }
 
     private static List<Path> collectDepDirs(Path repoRoot, Path extraDeps) {
