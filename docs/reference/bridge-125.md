@@ -475,6 +475,9 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Empty drop lists.** A block's drop hook can answer null when its block entity is missing.
+  Give the breaker a fresh empty list. It can then iterate safely without inventing a default drop.
+
 - **Distant links.** IC2 checks the other teleporter in its chunk. If it gets no chunk or the
   dedicated host's empty stand-in, stay inactive and keep both the machine's and transmitter's
   coordinates. A loaded chunk where the block is gone still clears the link. This grants no

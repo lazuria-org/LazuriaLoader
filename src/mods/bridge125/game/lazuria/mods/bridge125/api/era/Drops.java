@@ -32,8 +32,13 @@ public final class Drops {
     public static ArrayList<ItemStack> dropped(Block block, World world, int x, int y, int z, int metadata,
             int fortune) {
         Method own = DROPPED.of(block);
-        return own != null ? (ArrayList<ItemStack>) Overrides.call(own, block, world, x, y, z, metadata, fortune)
-                : droppedSuper(block, world, x, y, z, metadata, fortune);
+        if (own == null) {
+            return droppedSuper(block, world, x, y, z, metadata, fortune);
+        }
+        ArrayList<ItemStack> stacks = (ArrayList<ItemStack>) Overrides.call(own, block, world, x, y, z, metadata,
+                fortune);
+        // A missing tile can leave a block with nothing to return. Breakers iterate the answer unconditionally.
+        return stacks == null ? new ArrayList<>() : stacks;
     }
 
     /** Forge's default: {@code quantityDropped} stacks of Beta's drop item and drop metadata. */
