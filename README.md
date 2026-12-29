@@ -6,6 +6,12 @@ bridge. It can also host a modded world for other players.
 
 Part of the [Lazuria](https://lazuria.org) ecosystem.
 
+**Experimental.** There is no release yet. It plays, and may still surprise you: copy your world first, and read
+[what testers should know](docs/guides/test-an-experimental-build.md).
+
+Most of the code is written with AI, directed and answered for by its author. It is checked by unit tests, by bots that play
+whole mod packs in multiplayer, and against the original game with [Worldline](https://github.com/lazuria-org/Worldline).
+
 ## First game
 
 With a built installer, start at [Install](docs/guides/install.md). For a world with friends use
