@@ -3,10 +3,11 @@ package lazuria.multiplayer.game.joined;
 import lazuria.multiplayer.game.menus.HostScreens;
 import lazuria.multiplayer.rules.HeldLines;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MultiplayerInteractionManager;
 
 /**
- * Guest: the chat lines its own copy of a mod's screen says, which wait for the host's (rule {@code menus.screen-lines},
- * {@link HeldLines}).
+ * Guest: the chat lines its own copy of a mod's screen says, or a mod's code as this player uses what it holds, which
+ * wait for the host's (rule {@code menus.screen-lines}, {@link HeldLines}).
  */
 public final class ScreenLines {
     private static final HeldLines LINES = new HeldLines();
@@ -21,11 +22,21 @@ public final class ScreenLines {
         if (showing || !GuestSync.joined()) {
             return false;
         }
-        if (HostScreens.taking()) {
+        if (HostScreens.taking() || using()) {
             LINES.said(line, ticks);
             return true;
         }
         LINES.heard(line);
+        return false;
+    }
+
+    /** Whether the line is said in this player's use of a block, an item or an entity, which the host runs too. */
+    private static boolean using() {
+        for (StackTraceElement caller : new Throwable().getStackTrace()) {
+            if (caller.getClassName().equals(MultiplayerInteractionManager.class.getName())) {
+                return true;
+            }
+        }
         return false;
     }
 
