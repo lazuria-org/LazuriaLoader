@@ -264,7 +264,9 @@ abstract class Script implements HostSide.Play {
         net.minecraft.block.Block block = id < net.minecraft.block.Block.BY_ID.length
                 ? net.minecraft.block.Block.BY_ID[id] : null;
         String type = block == null ? "" : block.getClass().getSimpleName();
-        return type.equals("LegacyBlock") || type.equals("BlockApparatusStone") && meta == 0;
+        // the engines of BuildCraft and Forestry have three kinds and names for sixteen: no machine stands at the others
+        return type.equals("LegacyBlock") || type.equals("BlockApparatusStone") && meta == 0
+                || type.equals("BlockEngine") && meta > 2;
     }
 
     static void ok(String what) {

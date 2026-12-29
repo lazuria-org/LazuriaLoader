@@ -10,16 +10,18 @@ import net.minecraft.item.ItemStack;
 
 /**
  * Two guests at each block of {@code accept.machines} ({@code id:meta,...}) that holds items, its slots filled with
- * string, which no machine uses up: both open it at once, click the same slot in the same tick, one mines it while
- * the other has its screen open, and one leaves with its screen open and a stack on the cursor. Every item is counted
- * before and after each.
+ * string, which no machine uses up but EE2's relays (bedrock there): both open it at once, click the same slot in the
+ * same tick, one mines it while the other has its screen open, and one leaves with its screen open and a stack on the
+ * cursor. Every item is counted before and after each.
  */
 final class MachinesPlay extends Script {
-    private static final int FILLER = 287;
+    private static final int STRING = 287;
+    private static final int BEDROCK = 7;
     private static final int PICKAXE = 278;
-    /** Machines whose mod drops nothing of what they hold as they are dug out, in single player too. */
+    /** Machines whose mod drops nothing of what they hold, or one stack alone, as they are dug out, alone too. */
     private static final List<String> SWALLOW = java.util.Arrays.asList("TileEntityCombPresserBee", "TileEntityIncubatorBee",
-            "JBTileEntityDynamo");
+            "JBTileEntityDynamo", "TileBlueprintLibrary", "TileAssemblyTable", "TileDetectorTank", "TileDetectorSheep",
+            "TileEntityRotaryMacerator", "TileEntitySingularityCompressor", "TileEntityCentrifugeExtractor");
     /** Machines two players do not share as they do a chest, as their mod means it, and why. */
     private static final Map<String, String> APART = new java.util.HashMap<>();
 
@@ -29,12 +31,14 @@ final class MachinesPlay extends Script {
         APART.put("MLTileEntityBuilding", "cannot be dug out");
         APART.put("R2TileEntityNetherStorage", "keeps its content where every other has it");
         APART.put("TileEntityChanger", "gives for what is laid in (--play=bank)");
+        APART.put("TileEnderChest", "is hard as bedrock while open, and keeps its content where every other has it");
         APART.put("TileEntityTownHall", "has a screen without a place for items");
     }
 
     private final Mate a;
     private final Mate b;
     private String at;
+    private int filler = STRING;
     private Map<String, Long> before;
 
     MachinesPlay(Host host, List<Mate> mates) {
@@ -76,8 +80,9 @@ final class MachinesPlay extends Script {
         rest(5);
         then(() -> {
             Inventory inventory = (Inventory) entity();
+            filler = inventory != null && inventory.getClass().getSimpleName().startsWith("TileRelay") ? BEDROCK : STRING;
             for (int i = 0; inventory != null && i < inventory.getSize(); i++) {
-                inventory.setItem(i, new ItemStack(FILLER, 8, 0));
+                inventory.setItem(i, new ItemStack(filler, 8, 0));
             }
         });
         rest(3);
@@ -93,9 +98,9 @@ final class MachinesPlay extends Script {
             java.util.Arrays.fill(mate.player().inventory.items, null);
             mate.player().inventory.setCursorItem(null);
         }
-        BlockEntity entity = host.world.getBlockEntity(0, Y, 0);
-        for (int i = 0; entity instanceof Inventory && i < ((Inventory) entity).getSize(); i++) {
-            ((Inventory) entity).setItem(i, null);
+        Inventory last = (Inventory) entity();
+        for (int i = 0; last != null && i < last.getSize(); i++) {
+            last.setItem(i, null);
         }
         floor();
         for (Object o : host.world.entities.toArray()) {
@@ -149,7 +154,7 @@ final class MachinesPlay extends Script {
         List<Integer> slots = new java.util.ArrayList<>();
         for (int i = 0; i < a.player().menu.slots.size(); i++) {
             ItemStack stack = ((InventorySlot) a.player().menu.slots.get(i)).getItem();
-            if (stack != null && stack.id == FILLER) {
+            if (stack != null && stack.id == filler) {
                 slots.add(i);
             }
         }
@@ -187,7 +192,7 @@ final class MachinesPlay extends Script {
 
     private void counted(String what) {
         Map<String, Long> changed = changed(before, count());
-        changed.keySet().removeIf(item -> !item.startsWith(FILLER + ":")); // leaves drop in the world below
+        changed.keySet().removeIf(item -> !item.startsWith(filler + ":")); // leaves drop in the world below
         if (!changed.isEmpty()) {
             fail(at + ": " + what + ": items changed by " + changed);
         }
@@ -232,7 +237,7 @@ final class MachinesPlay extends Script {
                 fail(at + ": dug out, but " + b.name + " still has " + open + " open");
             }
             Map<String, Long> changed = changed(before, count());
-            changed.keySet().removeIf(item -> !item.startsWith(FILLER + ":"));
+            changed.keySet().removeIf(item -> !item.startsWith(filler + ":"));
             if (!changed.isEmpty() && SWALLOW.stream().anyMatch(at::contains)) {
                 System.out.println("PLAY note " + at + " drops nothing as it is dug out, as its mod has it: " + changed);
             } else if (!changed.isEmpty()) {
@@ -292,7 +297,7 @@ final class MachinesPlay extends Script {
         rest(3);
         then(() -> {
             Map<String, Long> changed = changed(before, count());
-            changed.keySet().removeIf(item -> !item.startsWith(FILLER + ":"));
+            changed.keySet().removeIf(item -> !item.startsWith(filler + ":"));
             if (!changed.isEmpty()) {
                 fail(at + ": left with the screen open and a stack on the cursor: items changed by " + changed);
             }
