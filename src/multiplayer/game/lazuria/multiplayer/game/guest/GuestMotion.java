@@ -117,7 +117,11 @@ public final class GuestMotion {
         double fromZ = p.z;
         boolean free = p.world.getCollisions(p, p.shape.copy().contract(0.0625, 0.0625, 0.0625)).isEmpty();
         p.placed = false;
-        p.move(dx, dy, dz);
+        // The move touches blocks after the guest tick has given back the game.
+        g.host.as(p, () -> p.move(dx, dy, dz));
+        if (g.placement.pending()) {
+            return true;
+        }
         if ((p.placed || boxLeftBehind(p)) && movedByMod(g)) {
             return true; // a block it touches took it elsewhere: a teleporter it stands on
         }

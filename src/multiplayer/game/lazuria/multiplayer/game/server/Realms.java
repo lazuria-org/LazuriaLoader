@@ -159,7 +159,7 @@ public final class Realms {
                 continue;
             }
             r.emptySince = -1;
-            host.as(there.get(0).player, () -> tickWorld(r));
+            PlayerContext.run(host, there.get(0).player, () -> tickWorld(r), true);
         }
     }
 

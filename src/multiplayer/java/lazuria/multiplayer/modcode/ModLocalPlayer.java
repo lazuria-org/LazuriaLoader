@@ -22,11 +22,23 @@ import org.objectweb.asm.tree.VarInsnNode;
  * a host the game's player is the host's own (on a dedicated host one that stands for no one), so an
  * entity ticking next to a guest reads a player far away: an ally that should let go of its player keeps
  * it as its target. A read in a mod's instance method answers the real player nearest that object when it
- * is an entity of a host's world and no guest's action runs; every other read is the original one.
+ * is an entity, a block entity or a block at a known place and no guest's action runs.
  */
 public final class ModLocalPlayer {
     /** (the game's player, the object whose method reads it) to the player it means; set while a host runs. */
     public static volatile BinaryOperator<Object> nearest;
+
+    /** A block is shared by every place it stands, so only its method arguments give its place. */
+    public interface BlockRead {
+        Object at(Object player, Object reader, Object world, int x, int y, int z);
+    }
+
+    public static volatile BlockRead block;
+
+    public static Object at(Object player, Object reader, Object world, int x, int y, int z) {
+        BlockRead read = block;
+        return read == null ? of(player, reader) : read.at(player, reader, world, x, y, z);
+    }
 
     private static final String SELF = "lazuria/multiplayer/modcode/ModLocalPlayer";
 
@@ -44,11 +56,16 @@ public final class ModLocalPlayer {
         String game = names.mapClass("official", "net/minecraft/client/Minecraft");
         String field = names.mapField("official", "net/minecraft/client/Minecraft", "h", "Ldc;");
         String type = names.mapDescriptor("official", "Ldc;");
-        NetworkWorldTest.register(context, "mod-local-player", (name, bytes) -> rewrite(bytes, game, field, type), game);
+        String world = names.mapDescriptor("official", "Lfd;");
+        NetworkWorldTest.register(context, "mod-local-player", (name, bytes) -> rewrite(bytes, game, field, type, world), game);
     }
 
     /** A mod class with each read of the game's player in its instance methods rewritten, else null. */
     public static byte[] rewrite(byte[] bytes, String game, String field, String type) {
+        return rewrite(bytes, game, field, type, "Lfd;");
+    }
+
+    static byte[] rewrite(byte[] bytes, String game, String field, String type, String world) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         boolean changed = false;
@@ -57,12 +74,20 @@ public final class ModLocalPlayer {
                 continue; // no reader, or one not built yet
             }
             InsnList code = method.instructions;
+            boolean place = method.desc.startsWith("(" + world + "III") && keptArguments(method);
             for (AbstractInsnNode insn = code.getFirst(); insn != null; insn = insn.getNext()) {
                 if (insn.getOpcode() == Opcodes.GETFIELD && read(insn, game, field, type)) {
                     InsnList call = new InsnList();
                     call.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                    call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, "of",
-                            "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", false));
+                    if (place) {
+                        call.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                        for (int axis = 2; axis <= 4; axis++) {
+                            call.add(new VarInsnNode(Opcodes.ILOAD, axis));
+                        }
+                    }
+                    String args = place ? "Ljava/lang/Object;III" : "";
+                    call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, place ? "at" : "of",
+                            "(Ljava/lang/Object;Ljava/lang/Object;" + args + ")Ljava/lang/Object;", false));
                     call.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getType(type).getInternalName()));
                     AbstractInsnNode last = call.getLast();
                     code.insert(insn, call);
@@ -77,6 +102,20 @@ public final class ModLocalPlayer {
         ClassWriter out = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(out);
         return out.toByteArray();
+    }
+
+    /** A mod may reuse a parameter slot for another type or move the coordinates while it works. */
+    private static boolean keptArguments(MethodNode method) {
+        for (AbstractInsnNode i : method.instructions) {
+            if (i instanceof VarInsnNode && ((VarInsnNode) i).var <= 4
+                    && i.getOpcode() >= Opcodes.ISTORE && i.getOpcode() <= Opcodes.ASTORE) {
+                return false;
+            }
+            if (i instanceof org.objectweb.asm.tree.IincInsnNode && ((org.objectweb.asm.tree.IincInsnNode) i).var <= 4) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean read(AbstractInsnNode insn, String game, String field, String type) {

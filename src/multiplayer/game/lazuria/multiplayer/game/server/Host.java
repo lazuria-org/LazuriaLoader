@@ -16,7 +16,6 @@ import lazuria.multiplayer.game.wire.MessageRoute;
 import lazuria.multiplayer.game.world.ChunkUnloader;
 import lazuria.multiplayer.game.world.Weather;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 
@@ -51,6 +50,8 @@ public final class Host {
     public final Entity hidden;
     /** The guest whose action runs now; the game's player context points at it. */
     public GuestPlayer context;
+    /** The first guest in another dimension lends the game a player for the whole world tick. */
+    public boolean borrowed;
     final Autosave autosave = new Autosave(this);
     public final lazuria.multiplayer.modcode.TickFaults tickFaults = lazuria.multiplayer.game.modcode.ModTicks.forHost(this);
     /** {@code save-off}: the world does not save until {@code save-on}. */
@@ -102,6 +103,7 @@ public final class Host {
             return;
         }
         lazuria.multiplayer.modcode.ModLocalPlayer.nearest = running == null ? null : NearestPlayer::of;
+        lazuria.multiplayer.modcode.ModLocalPlayer.block = running == null ? null : NearestPlayer::block;
         lazuria.multiplayer.modcode.ModPlayerY.guests = running == null ? null : GuestPlayer.class;
         lazuria.multiplayer.modcode.PlayerOwnFiles.own = running == null ? null : running.files::own;
         lazuria.multiplayer.modcode.ModMessages.route = running == null ? null : running.messages;
@@ -186,30 +188,7 @@ public final class Host {
      * that guest. When the action took the guest to another world, the guest's client follows.
      */
     public void as(GuestPlayer player, Runnable action) {
-        ClientPlayerEntity previous = mc.player;
-        World previousWorld = mc.world;
-        GuestPlayer previousContext = context;
-        World from = player.world;
-        net.minecraft.client.render.texture.TextureManager textures = mc.textureManager;
-        mc.player = player;
-        mc.world = player.world;
-        mc.textureManager = GuestTextures.forGuests(mc);
-        context = player;
-        Object previousActor = lazuria.multiplayer.modcode.PlayerCache.enter(player);
-        int trips = lazuria.multiplayer.game.world.ChunkResidency.trips();
-        try {
-            action.run();
-        } finally {
-            lazuria.multiplayer.game.world.ChunkResidency.tripsEnd(trips);
-            mc.player = previous;
-            mc.world = previousWorld;
-            mc.textureManager = textures;
-            context = previousContext;
-            lazuria.multiplayer.modcode.PlayerCache.enter(previousActor);
-        }
-        if (previousContext == null && player.world != from && player.guest.player == player) {
-            realms.moved(player.guest, from);
-        }
+        PlayerContext.run(this, player, action, false);
     }
 
     public List<Guest> playingIn(World in) {
