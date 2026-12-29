@@ -29,6 +29,7 @@ final class ReturnPlay extends Script {
         });
         rest(40);
         look("at first");
+        pile();
         for (int i = 0; i < 3; i++) {
             numbers();
         }
@@ -54,6 +55,53 @@ final class ReturnPlay extends Script {
             });
             rest(30);
             look("a tick away again");
+        }
+    }
+
+    /** A machine draws from a pile: the host's makes it smaller for the guest, the guest's own copy of it does not. */
+    private void pile() {
+        ItemEntity[] pile = new ItemEntity[1];
+        then(() -> {
+            pile[0] = lay(2.5, 3.5);
+            pile[0].item.size = 6;
+        });
+        rest(10);
+        then(() -> {
+            lies(pile[0], 6, "at first");
+            pile[0].item.size = 3;
+        });
+        rest(10);
+        then(() -> {
+            lies(pile[0], 3, "after the host's machine took three");
+            a.act("pile " + pile[0].networkId + " 1");
+        });
+        rest(10);
+        then(() -> {
+            lies(pile[0], 3, "after its own machine took two");
+            a.act("pile " + pile[0].networkId + " 0");
+        });
+        rest(10);
+        then(() -> {
+            lies(pile[0], 3, "after its own machine took all");
+            pile[0].remove();
+        });
+        rest(10);
+        then(() -> {
+            String seen = a.act("pile " + pile[0].networkId);
+            if (seen.equals("none")) {
+                ok("return, a pile the host took away is gone");
+            } else {
+                fail("return, a pile the host took away: the guest sees " + seen);
+            }
+        });
+    }
+
+    private void lies(ItemEntity pile, int count, String when) {
+        String what = "return, a pile " + when + ": the host has " + pile.item.size + ", the guest " + a.act("pile " + pile.networkId);
+        if (what.endsWith("has " + count + ", the guest " + count)) {
+            ok(what);
+        } else {
+            fail(what);
         }
     }
 
@@ -87,12 +135,13 @@ final class ReturnPlay extends Script {
         look("with those gone again");
     }
 
-    private void lay(double x, double z) {
+    private ItemEntity lay(double x, double z) {
         ItemEntity item = new ItemEntity(host.world, x, Y + 0.5, z, new ItemStack(4, 1, 0));
         item.velocityX = 0;
         item.velocityZ = 0;
         item.pickUpDelay = 100_000;
         host.world.addEntity(item);
+        return item;
     }
 
     private static boolean near(ItemEntity item) {

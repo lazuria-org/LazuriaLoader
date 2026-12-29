@@ -141,6 +141,10 @@ public final class EntityViews {
         // is tracked from its join and updated from the next tick (rule entities.tracker-pass)
         List<TrackedEntity> pass = new ArrayList<>(tracked);
         for (TrackedEntity t : pass) {
+            Packet count = t.count.update();
+            if (count != null) {
+                send(t, count, false);
+            }
             if (t.rescan()) {
                 for (Guest g : guests()) {
                     watch(t, g);

@@ -171,8 +171,13 @@ entities.spawn-data	file	src/multiplayer/game/lazuria/multiplayer/game/entities/
 entities.spawn-data	pattern	SyncPacket.spawn(
 entities.own-fields	file	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java
 entities.own-fields	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/CreatureState.java
+entities.own-fields	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/PileCount.java
 entities.own-fields	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java
 entities.own-fields	pattern	SyncPacket.entityFields(
+entities.pile-count	file	src/multiplayer/game/lazuria/multiplayer/game/entities/PileCount.java
+entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java
+entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java
+entities.pile-count	pattern	lazuria:count
 entities.creature-state	file	src/multiplayer/game/lazuria/multiplayer/game/entities/CreatureState.java
 entities.creature-state	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java
 entities.creature-state	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java
@@ -398,6 +403,10 @@ guest.entities-owned	method	refuseSpawn
 guest.own-jumps	file	src/multiplayer/game/lazuria/multiplayer/game/joined/OwnJumps.java
 guest.own-jumps	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
 guest.own-jumps	pattern	OwnJumps.ends(
+guest.pile-kept	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GroundPiles.java
+guest.pile-kept	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/HostEntities.java
+guest.pile-kept	caller	src/multiplayer/game/lazuria/multiplayer/game/modcode/ModTicks.java
+guest.pile-kept	pattern	GroundPiles.tick(
 guest.refused-removal	file	src/multiplayer/game/lazuria/multiplayer/game/joined/HostEntities.java
 guest.refused-removal	pattern	!e.removed && world.getEntity(e.networkId) != e
 guest.waiting-entities	file	src/multiplayer/game/lazuria/multiplayer/game/joined/HostEntities.java

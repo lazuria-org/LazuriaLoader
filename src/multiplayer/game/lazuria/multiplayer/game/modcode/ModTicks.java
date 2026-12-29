@@ -3,6 +3,7 @@ package lazuria.multiplayer.game.modcode;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import lazuria.core.WeakIdentities;
+import lazuria.multiplayer.game.joined.GroundPiles;
 import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.modcode.TickFaults;
@@ -62,6 +63,9 @@ public final class ModTicks {
         TickFaults faults = record(entity, entity.world);
         if (faults == null) {
             return false;
+        }
+        if (Host.running == null && GuestSync.joined()) { // alone, a machine finds its piles as ever
+            GroundPiles.hide();
         }
         faults.run(entity, () -> "the block entity " + name(entity) + " at " + entity.x + " " + entity.y + " " + entity.z
                 + where(entity.world), now(), entity::tick);

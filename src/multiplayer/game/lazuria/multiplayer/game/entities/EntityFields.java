@@ -155,6 +155,8 @@ public final class EntityFields {
         NbtCompound nbt = SyncPacket.readNbt(in);
         if (entity != null && nbt.contains(CreatureState.KEY)) {
             CreatureState.take(nbt, entity);
+        } else if (entity != null && nbt.contains(PileCount.KEY)) {
+            PileCount.take(nbt, entity);
         } else if (entity != null) {
             take(nbt, entity);
             if (nbt.contains(AT + 0)) {

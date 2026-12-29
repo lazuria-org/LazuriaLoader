@@ -16,6 +16,7 @@ final class OldSelves {
     static void disconnected() {
         GuestDeath.left();
         LostEntities.left();
+        GroundPiles.left();
         lazuria.multiplayer.game.menus.HostScreens.left();
     }
 

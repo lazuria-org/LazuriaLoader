@@ -40,6 +40,7 @@ public final class TrackedEntity {
     public final Entity entity;
     final EntityFields fields;
     final CreatureState state;
+    final PileCount count;
     final int range;
     final int interval;
     private final boolean syncVelocity;
@@ -68,6 +69,7 @@ public final class TrackedEntity {
         this.entity = entity;
         this.fields = new EntityFields(entity);
         this.state = new CreatureState(entity);
+        this.count = new PileCount(entity);
         int[] kind = kind(entity);
         this.range = kind[0];
         this.interval = kind[1];

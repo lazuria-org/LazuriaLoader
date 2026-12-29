@@ -41,6 +41,9 @@ public final class HostEntities {
             hosts.remove(entity);
             hosts.add(entity);
         }
+        if (entity instanceof ItemEntity && ((ItemEntity) entity).item != null) {
+            GroundPiles.told((ItemEntity) entity, ((ItemEntity) entity).item.size);
+        }
     }
 
     static void tick(MultiplayerWorld world) {
@@ -54,6 +57,7 @@ public final class HostEntities {
             }
         }
         back(world);
+        GroundPiles.tick(world);
     }
 
     /** All that wait are tried, and those that are not the host's any more go. */
