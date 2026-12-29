@@ -19,6 +19,7 @@ import lazuria.core.Hooks;
 public final class CraftingTable {
     static final String CHANNEL = "LazuriaTableII";
     private static final int MOST = 64;
+    private static final int OUTSIDE = -999;
     /** The recipe each guest named last, until its click comes. */
     private static final Map<Object, int[]> ASKED = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Class<?>, Method> MAKES = new ConcurrentHashMap<>();
@@ -78,6 +79,11 @@ public final class CraftingTable {
         } catch (ReflectiveOperationException | IOException error) {
             throw new IllegalStateException(error);
         }
+    }
+
+    /** Whether the menu leaves a click to its server: in a guest's world, but for one outside the window. */
+    public static boolean leaves(boolean remote, int slot) {
+        return remote && slot != OUTSIDE;
     }
 
     private static void send(int[] recipe) throws IOException {

@@ -23,18 +23,24 @@ final class CraftingTableCode {
     static final String SLOT = "SlotCraftingTableII";
     static final String SCREEN = "GuiCraftingTableII";
     private static final String STORE = "inventory";
+    private static final String ALL = "onRequestMaximumRecipeOutput";
     private static final String OWN = "lazuria$offers";
     private static final String SELF = "lazuria/mods/patches/craftingtable/CraftingTable";
     private static final int OFFERS = 40;
     private final String setItem;
     private final String takesItem;
     private final String remote;
+    private final String tells;
 
-    /** The runtime names of a slot's {@code setItem} and what it takes, and of whether a world is a network's. */
-    CraftingTableCode(String setItem, String takesItem, String remote) {
+    /**
+     * The runtime names of a slot's {@code setItem} and what it takes, of whether a world is a network's, and of a
+     * menu's telling who looks at it what changed.
+     */
+    CraftingTableCode(String setItem, String takesItem, String remote, String tells) {
         this.setItem = setItem;
         this.takesItem = takesItem;
         this.remote = remote;
+        this.tells = tells;
     }
 
     /** The class changed, or null when it has not the shape known. */
@@ -115,8 +121,36 @@ final class CraftingTableCode {
         asks.add(new FieldInsnNode(Opcodes.GETFIELD, isRemote.owner, isRemote.name, isRemote.desc));
         asks.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, "click",
                 "(Ljava/lang/Object;Ljava/util/List;ILjava/lang/Object;Z)V", false));
+        thrownByTheGuest(click, isRemote);
         click.instructions.insert(asks);
+        node.methods.stream().filter(method -> method.name.equals(ALL)).forEach(method -> toldAtItsEnd(node, method));
         return true;
+    }
+
+    /**
+     * A click outside the window throws what the cursor holds. The mod leaves a guest's clicks to its server, which
+     * answers with what it gave; here it gives nothing, and the guest went on seeing the stack on its cursor. As in any
+     * other menu, the guest's client throws it too.
+     */
+    private static void thrownByTheGuest(MethodNode click, FieldInsnNode isRemote) {
+        InsnList leaves = new InsnList();
+        leaves.add(new VarInsnNode(Opcodes.ILOAD, 1));
+        leaves.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, "leaves", "(ZI)Z", false));
+        click.instructions.insert(isRemote, leaves);
+    }
+
+    /**
+     * As many as can be made: the mod's menu tells what changed as it takes the things for each, and then lays the thing
+     * made in the bag. The last one stayed untold, and a guest saw one less than it had.
+     */
+    private void toldAtItsEnd(ClassNode node, MethodNode method) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn.getOpcode() == Opcodes.RETURN) {
+                method.instructions.insertBefore(insn, new VarInsnNode(Opcodes.ALOAD, 0));
+                method.instructions.insertBefore(insn, new MethodInsnNode(Opcodes.INVOKEVIRTUAL, node.superName, tells,
+                        "()V", false));
+            }
+        }
     }
 
     /** {@code setItem(stack) { if (player.world.remote) CraftingTable.stale(); else super.setItem(stack); }} */

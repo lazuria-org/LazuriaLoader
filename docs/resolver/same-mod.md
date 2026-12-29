@@ -191,7 +191,9 @@ ecosystems, keep the choices that do so starting:
   rolls. Two guests at two tables saw one another's offers, and a click, which
   names a slot alone, made what the host's own list had there: trousers for a
   pickaxe. Each table has a store of its own, each guest's client lists its own
-  offers, and it says which recipe it clicks right before the click.
+  offers, and it says which recipe it clicks right before the click. Of all that
+  a click with shift made, the last one was told to no guest, and a stack thrown
+  out of the window stayed on the guest's cursor; both are mended.
 - Zeppelin's way with machines aboard (`ZeppelinCargoPatch`): it asks a new one of
   the machine's class how much it holds, which a Forestry engine cannot say, and
   runs the machines on in a small world without chunks, where Railcraft's item

@@ -57,7 +57,8 @@ public final class CraftingTablePatch implements Adapter {
                 names.mapField("intermediary", U + "C_88708284", "f_60602012", "I"),
                 names.mapMethod("intermediary", U + "C_88708284", "m_21098843", "()I"));
         CraftingTableCode code = new CraftingTableCode(names.mapMethod("intermediary", U + "C_12356698", "m_06487241", stack),
-                names.mapDescriptor("intermediary", stack), names.mapField("intermediary", U + "C_64041439", "f_50876584", "Z"));
+                names.mapDescriptor("intermediary", stack), names.mapField("intermediary", U + "C_64041439", "f_50876584", "Z"),
+                names.mapMethod("official", "dw", "a", "()V"));
         context.transforms().register("crafting-table-guests", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, TYPES,
                 (name, bytes) -> {
                     byte[] out = code.patch(name, bytes);
