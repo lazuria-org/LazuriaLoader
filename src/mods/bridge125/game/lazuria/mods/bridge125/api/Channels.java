@@ -146,16 +146,21 @@ public final class Channels {
 
     /** {@code hosting.disconnected}: Forge's connection handlers; on a guest, ModLoader's {@code serverDisconnect}. */
     public static void disconnected(Object connection, Object player, String reason) {
-        for (IConnectionHandler handler : MinecraftForge.connectionHandlers()) {
-            handler.onDisconnect((Connection) connection, reason, new Object[0]);
-        }
-        if (player instanceof net.minecraft.entity.mob.player.PlayerEntity) {
-            GuestKeys.left((net.minecraft.entity.mob.player.PlayerEntity) player);
-            lazuria.mods.bridge125.api.era.worlds.LeftWorlds.leftBy(player);
-        }
-        if (player == null) {
-            for (BaseMod mod : Mods.LOADED) {
-                mod.serverDisconnect();
+        try {
+            for (IConnectionHandler handler : MinecraftForge.connectionHandlers()) {
+                handler.onDisconnect((Connection) connection, reason, new Object[0]);
+            }
+            if (player == null) {
+                for (BaseMod mod : Mods.LOADED) {
+                    mod.serverDisconnect();
+                }
+            }
+        } finally {
+            // Some handlers unregister only their own channel. Even an empty entry keeps the guest alive.
+            MessageManager.getInstance().removeConnection((Connection) connection);
+            if (player instanceof net.minecraft.entity.mob.player.PlayerEntity) {
+                GuestKeys.left((net.minecraft.entity.mob.player.PlayerEntity) player);
+                lazuria.mods.bridge125.api.era.worlds.LeftWorlds.leftBy(player);
             }
         }
     }

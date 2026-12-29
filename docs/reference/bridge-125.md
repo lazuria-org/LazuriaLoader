@@ -576,7 +576,7 @@ payloads](host-contract.md#custom-payloads)):
 | Received on the host | the channel's Forge handlers on that guest's connection, run as that guest's action |
 | What only a mod's server build reads | IC2's, EE2's and GraviSuite's guests tell of the keys they hold and of their clicks in messages the client build a host runs cannot read. Each mod's patch reads them (`mods/patches/ic2`, `ee2`, `gravisuite`) and the host acts as that guest (`api/guests/GuestActs`): the keys each guest holds answer the mod's questions about that player (`GuestKeys`), EE2's keys do what they do in single player, and GraviSuite's chestplate ticks for each guest |
 | Fields an IC2 block entity names (`getNetworkedFields`: whether it works, a crop's size) | behind its save data on the bridge's `Lazuria125Fields` channel; the guest sets them and tells the block entity, `onNetworkUpdate` (`NetworkFields`) |
-| Connections | Forge's `IConnectionHandler.onConnect` and `onLogin` (with no login packet) when a guest joins, on both sides; `onDisconnect` when it leaves; on a guest also ModLoader's `serverConnect` and `serverDisconnect` |
+| Connections | Forge's `IConnectionHandler.onConnect` and `onLogin` (with no login packet) when a guest joins, on both sides; `onDisconnect` when it leaves; on a guest also ModLoader's `serverConnect` and `serverDisconnect`. After the callbacks, even if one throws, the bridge removes that connection and its remaining channels so the guest can be collected (`Era125PacketTests.testAClosedConnectionLosesItsChannels`) |
 | Code | `api/Channels`, wired to the host's `hosting.payload`, `hosting.description`, `hosting.connected` and `hosting.disconnected` sites; the host's `Payloads` |
 
 ## Live check

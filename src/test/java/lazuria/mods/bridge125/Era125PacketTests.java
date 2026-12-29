@@ -21,6 +21,41 @@ public final class Era125PacketTests {
         }
     }
 
+    public static void testAClosedConnectionLosesItsChannels() throws Exception {
+        ClassLoader game = Bridge125Tests.client(new TreeMap<>());
+        String api = "lazuria.mods.bridge125.api.";
+        Class<?> manager = game.loadClass(api + "forge.MessageManager");
+        Object messages = manager.getMethod("getInstance").invoke(null);
+        Class<?> handler = game.loadClass(api + "forge.IConnectionHandler");
+        Class<?> connection = handler.getDeclaredMethods()[0].getParameterTypes()[0];
+        java.lang.reflect.Field unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        unsafe.setAccessible(true);
+        java.lang.reflect.Method bare = unsafe.getType().getMethod("allocateInstance", Class.class);
+        Object left = bare.invoke(unsafe.get(null), connection);
+        Object stays = bare.invoke(unsafe.get(null), connection);
+        java.lang.reflect.Method register = manager.getMethod("registerChannel", connection,
+                game.loadClass(api + "forge.IPacketHandler"), String.class);
+        java.lang.reflect.Method open = manager.getMethod("getRegisteredChannels", connection);
+        java.lang.reflect.Method leave = game.loadClass(api + "Channels").getMethod("disconnected",
+                Object.class, Object.class, String.class);
+        register.invoke(messages, left, null, "work");
+        register.invoke(messages, stays, null, "work");
+        leave.invoke(null, left, null, "quit");
+        check(((String[]) open.invoke(messages, left)).length == 0, "a client that left");
+        check(((String[]) open.invoke(messages, stays)).length == 1, "the other guest stays");
+
+        Object fails = java.lang.reflect.Proxy.newProxyInstance(game, new Class<?>[] {handler},
+                (proxy, method, args) -> { throw new IllegalStateException("failed to close"); });
+        game.loadClass(api + "forge.MinecraftForge").getMethod("registerConnectionHandler", handler).invoke(null, fails);
+        try {
+            leave.invoke(null, stays, new Object(), "kick");
+            check(false, "the handler ran");
+        } catch (java.lang.reflect.InvocationTargetException failure) {
+            check(failure.getCause() instanceof IllegalStateException, "the handler's failure reached the caller");
+        }
+        check(((String[]) open.invoke(messages, stays)).length == 0, "a failed handler cannot hold its guest");
+    }
+
     private static void end(MethodVisitor m, int returnOp) {
         m.visitInsn(returnOp);
         m.visitMaxs(0, 0);
