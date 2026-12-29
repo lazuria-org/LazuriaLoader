@@ -115,6 +115,11 @@ creative world had no list. A ModLoader mod's tick that looks for the game's
 screen does not find it while the creative list is open in it (`CreativeInventory`, rule `screens.creative-inventory`). The
 list's inventory tab closes the list, and Aether's inventory comes as before.
 
+The Aether lore key gives a book only with no screen open
+(`LorePatch`). ModLoader still polls bindings while a note or search
+box leaves world time running. A letter typed there must stay a letter.
+Other mods can still bind actions meant for their screens.
+
 ## Sounds
 
 The game fetches its sounds from an index that is gone, then registers each

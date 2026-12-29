@@ -92,6 +92,7 @@ public final class RunTests {
             Class.forName("lazuria.mods.patches.aether.PoisonTests"),
             Class.forName("lazuria.multiplayer.HostTransitionTests"),
             Class.forName("lazuria.multiplayer.GuestReplayTests"),
+            Class.forName("lazuria.mods.patches.aether.LoreTests"),
             Class.forName("lazuria.multiplayer.modcode.ItemClockTests"),
             Class.forName("lazuria.mods.patches.wireless.ClockerTickTests"),
             Class.forName("lazuria.mods.patches.buildcraft.BlueprintTests"),
