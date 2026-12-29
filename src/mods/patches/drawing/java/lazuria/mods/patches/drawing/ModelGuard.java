@@ -19,7 +19,7 @@ final class ModelGuard {
     }
 
     /** The class with the method guarded, or null when it has none by that name. */
-    static byte[] guard(byte[] bytes, String draws, String desc) {
+    static byte[] guard(byte[] bytes, String draws, String desc, int thing) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         MethodNode own = null;
@@ -32,7 +32,7 @@ final class ModelGuard {
         MethodVisitor guard = node.visitMethod(own.access, draws, desc, null, null);
         own.name = OWN;
         own.access = own.access & ~(Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED) | Opcodes.ACC_PRIVATE;
-        write(guard, node, desc);
+        write(guard, node, desc, thing);
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
         return writer.toByteArray();
@@ -42,7 +42,7 @@ final class ModelGuard {
      * {@code before = before(this, thing); if (before == null) return; try { model(...); } catch (Throwable t) {
      * failed(before, this, thing, t); return; } drawn();}
      */
-    private static void write(MethodVisitor m, ClassNode node, String desc) {
+    private static void write(MethodVisitor m, ClassNode node, String desc, int thing) {
         boolean frames = (node.version & 0xFFFF) >= Opcodes.V1_6;
         int before = Type.getArgumentsAndReturnSizes(desc) >> 2;
         Label from = new Label();
@@ -51,7 +51,7 @@ final class ModelGuard {
         m.visitCode();
         m.visitTryCatchBlock(from, to, caught, "java/lang/Throwable");
         m.visitVarInsn(Opcodes.ALOAD, 0);
-        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitVarInsn(Opcodes.ALOAD, thing);
         m.visitMethodInsn(Opcodes.INVOKESTATIC, FAULTS, "before", "(" + OBJECT + OBJECT + ")" + OBJECT, false);
         m.visitVarInsn(Opcodes.ASTORE, before);
         m.visitVarInsn(Opcodes.ALOAD, before);
@@ -78,7 +78,7 @@ final class ModelGuard {
         m.visitVarInsn(Opcodes.ASTORE, before + 1);
         m.visitVarInsn(Opcodes.ALOAD, before);
         m.visitVarInsn(Opcodes.ALOAD, 0);
-        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitVarInsn(Opcodes.ALOAD, thing);
         m.visitVarInsn(Opcodes.ALOAD, before + 1);
         m.visitMethodInsn(Opcodes.INVOKESTATIC, FAULTS, "failed", "(" + OBJECT + OBJECT + OBJECT + "Ljava/lang/Throwable;)V",
                 false);

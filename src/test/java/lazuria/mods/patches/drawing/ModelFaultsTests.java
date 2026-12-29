@@ -112,8 +112,8 @@ public final class ModelFaultsTests {
         m.visitMaxs(0, 0);
         m.visitEnd();
         w.visitEnd();
-        byte[] guarded = ModelGuard.guard(w.toByteArray(), "draw", desc);
-        check(ModelGuard.guard(guarded, "other", desc) == null, "a dispatcher without the method is left alone");
+        byte[] guarded = ModelGuard.guard(w.toByteArray(), "draw", desc, 1);
+        check(ModelGuard.guard(guarded, "other", desc, 1) == null, "a dispatcher without the method is left alone");
         return new ClassLoader(ModelFaultsTests.class.getClassLoader()) {
             Class<?> type() {
                 return defineClass("lazuria.mods.patches.drawing.Dispatcher", guarded, 0, guarded.length);

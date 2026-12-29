@@ -14,11 +14,14 @@ import lazuria.api.ClassTransform;
 import lazuria.api.Environment;
 import lazuria.api.Mappings;
 import lazuria.api.Side;
+import lazuria.hooks.b173.Access;
 
 /**
- * An entity or a block entity that a mod's code fails to draw, on every client. The error ended the frame, and a guest was
+ * An entity, a block entity or an item that a mod's code fails to draw, on every client. The error ended the frame, and a guest was
  * out of its host's world: BuildCraft's beam without a picture. It is left out for 5 s instead and then tried again, what
- * it left half done in OpenGL is undone, and the log names it once for each cause. An error with no mod's code in it is
+ * it left half done in OpenGL is undone, and the log names it once for each cause. An item in a slot or a hand counts by its
+ * number and damage: Railcraft lists a balancer whose picture asks for a class it no longer has, and whoever leafed to it in
+ * the item list was out of the world. An error with no mod's code in it is
  * the game's own and goes on as before.
  */
 public final class ModelFaultsPatch implements Adapter {
@@ -35,6 +38,7 @@ public final class ModelFaultsPatch implements Adapter {
     private static FaultLines lines;
     private static DrawState state;
     private static Class<?> gl;
+    private static String stacks;
     private static int level;
 
     /** How all stands before something is drawn. */
@@ -71,17 +75,22 @@ public final class ModelFaultsPatch implements Adapter {
                 return true;
             }
         }, DrawState.of(context.mappings()), null, new FaultLines(context.diagnostics()));
-        guard(context, "C_32232284", "m_81887182", "(L" + U + "C_42232651;DDDFF)V");
-        guard(context, "C_73390696", "m_95164519", "(L" + U + "C_40735137;DDDF)V");
+        String stack = "L" + U + "C_88708284;";
+        stacks = context.mappings().mapClass("intermediary", U + "C_88708284").replace('/', '.');
+        guard(context, "C_32232284", "m_81887182", "(L" + U + "C_42232651;DDDFF)V", 1);
+        guard(context, "C_73390696", "m_95164519", "(L" + U + "C_40735137;DDDF)V", 1);
+        guard(context, "C_84615110", "m_28591838", "(L" + U + "C_23014920;L" + U + "C_82920792;" + stack + "II)V", 3);
+        guard(context, "C_35412243", "m_36303312", "(L" + U + "C_74425583;" + stack + ")V", 2);
     }
 
-    private static void guard(AdapterContext context, String type, String draws, String desc) {
+    /** Guards the drawing of what the method takes in its local {@code thing}. */
+    private static void guard(AdapterContext context, String type, String draws, String desc, int thing) {
         Mappings names = context.mappings();
         String runtime = names.mapMethod("intermediary", U + type, draws, desc);
         String takes = names.mapDescriptor("intermediary", desc);
         context.transforms().register("model-faults", ClassTransform.Phase.PATCH, 900, ClassTransform.Scope.GAME,
                 java.util.Collections.singletonList(names.mapClass("intermediary", U + type)),
-                (name, bytes) -> ModelGuard.guard(bytes, runtime, takes));
+                (name, bytes) -> ModelGuard.guard(bytes, runtime, takes, thing));
     }
 
     static void using(Predicate<String> games, DrawState of, Class<?> calls, FaultLines log) {
@@ -99,7 +108,7 @@ public final class ModelFaultsPatch implements Adapter {
     public static Object before(Object dispatcher, Object thing) {
         long now = System.nanoTime();
         if (!LEFT_OUT.isEmpty()) {
-            Long since = LEFT_OUT.get(thing);
+            Long since = LEFT_OUT.get(key(thing));
             if (since != null && now - since < OUT) {
                 return null;
             }
@@ -142,8 +151,15 @@ public final class ModelFaultsPatch implements Adapter {
         ((Before) before).open.restore();
         long now = System.nanoTime();
         LEFT_OUT.values().removeIf(since -> now - since >= OUT);
-        LEFT_OUT.put(thing, now);
-        lines.tell(thing.getClass(), thing.getClass().getName() + MARK, error);
+        Object key = key(thing);
+        LEFT_OUT.put(key, now);
+        lines.tell(thing.getClass(), (key == thing ? thing.getClass().getName() : key) + MARK, error);
+    }
+
+    /** What a thing is known by: itself, or an item's number and damage, as a screen makes new stacks of the same item. */
+    private static Object key(Object thing) {
+        return thing != null && thing.getClass().getName().equals(stacks) ? ("the item " + Access.stack_id(thing) + ":"
+                + Access.stack_metadata(thing)).intern() : thing;
     }
 
     /** Whether the thing is a mod's, or a mod's code was at work on it: a dropped item is the game's, its picture is not. */

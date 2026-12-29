@@ -344,6 +344,8 @@ public final class JoinedSide {
                 return "";
             case "saved":
                 return Saved.value(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3])), f[4]);
+            case "pictures": // each item of the item list, drawn in a slot, in a hand and on the ground
+                return Pictures.all(mc);
             case "drawn":
                 return Saved.value(Saved.drawn(mc.screen), f[1]);
             case "screen":
