@@ -448,6 +448,44 @@ public final class HostTests {
         check(MovedFields.numbers(new Class<?>[0], new long[0], 0) == 0, "a block entity without fields sends none");
     }
 
+    /** Rule {@code guest.told-numbers}: an oven's total time is told once, and its save data leaves it out. */
+    public static void testAMachineBuiltAnewKeepsWhatItWasTold() throws Exception {
+        lazuria.multiplayer.rules.ToldNumbers<Oven> told = new lazuria.multiplayer.rules.ToldNumbers<>();
+        Oven first = new Oven();
+        check(!told.any(first), "nothing was told of a new one");
+        told.told(first, ovens("total"), 3000);
+        told.told(first, ovens("done"), 40);
+        told.told(first, ovens("formed"), true);
+        Oven second = new Oven();
+        told.lay(first, second);
+        second.done = 50; // its save data carries that one
+        check(second.total == 3000 && second.done == 50, "what the save data leaves out stays: " + second.total + ", " + second.done);
+        check(!second.formed, "a flag is the machine's own to set");
+        told.told(second, ovens("total"), 1800);
+        Oven third = new Oven();
+        told.lay(second, third);
+        check(third.total == 1800, "the last word, also of one built anew before");
+        Oven other = new Oven();
+        told.lay(new Oven(), other);
+        check(other.total == 3600 && !told.any(other), "one that comes for a machine nothing was told of starts as every oven");
+        Oven large = new Oven() {
+        };
+        told.lay(third, large);
+        check(large.total == 3600, "nor does another kind take them");
+    }
+
+    private static java.lang.reflect.Field ovens(String name) throws Exception {
+        java.lang.reflect.Field field = Oven.class.getDeclaredField(name);
+        field.setAccessible(true); // as the field mirror's are
+        return field;
+    }
+
+    static class Oven {
+        int total = 3600;
+        int done;
+        boolean formed;
+    }
+
     /** Stand-ins for two kinds of block entity: a machine's and a chest's. */
     private static final class Machine {
     }

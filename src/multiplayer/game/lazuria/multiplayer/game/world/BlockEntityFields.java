@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Set;
 import lazuria.multiplayer.HostWire;
 import lazuria.multiplayer.game.guest.Guest;
+import lazuria.multiplayer.game.joined.BuiltAnew;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.server.HostSettings;
@@ -315,6 +316,7 @@ public final class BlockEntityFields {
             try {
                 redraw |= fields[i].getType() == boolean.class && !value.equals(fields[i].get(be));
                 fields[i].set(be, value);
+                BuiltAnew.told(be, fields[i], value);
             } catch (IllegalAccessException error) {
                 throw new IllegalStateException(error);
             }

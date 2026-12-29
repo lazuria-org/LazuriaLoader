@@ -133,7 +133,7 @@ public final class GuestSync {
         int id = world.getBlock(x, y, z);
         if (id > 0 && id < net.minecraft.block.Block.HAS_BLOCK_ENTITY.length
                 && net.minecraft.block.Block.HAS_BLOCK_ENTITY[id]) {
-            BlockEntity built = BlockEntity.fromNbt(nbt);
+            BlockEntity built = BuiltAnew.of(existing, nbt);
             if (built != null) {
                 world.setBlockEntity(x, y, z, built);
                 if (existing != null) {
