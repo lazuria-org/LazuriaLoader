@@ -139,4 +139,13 @@ public final class ResolveOrderTests {
             throw new AssertionError("wide ids for the wrong games");
         }
     }
+
+    public static void testTheJarsOfJavaAgentsAreFound() {
+        java.util.List<java.nio.file.Path> found = lazuria.launch.inputs.AgentOptions.jars(java.util.Arrays.asList("-Xmx1g",
+                "-javaagent:agent/ears.jar", "-Dx=-javaagent:no.jar", "-javaagent:/opt/other.jar=port=80"));
+        if (!found.equals(java.util.Arrays.asList(java.nio.file.Paths.get("agent/ears.jar").toAbsolutePath(),
+                java.nio.file.Paths.get("/opt/other.jar").toAbsolutePath()))) {
+            throw new AssertionError(found);
+        }
+    }
 }
