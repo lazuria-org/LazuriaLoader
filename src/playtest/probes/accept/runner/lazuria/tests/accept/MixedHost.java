@@ -288,10 +288,20 @@ public final class MixedHost {
         return n;
     }
 
+    /**
+     * A free port below those the system hands to outgoing connections (32768 and up): a host binds it minutes later, and a
+     * port asked of the system had gone to some other game's connection by then.
+     */
     static int freePort() throws IOException {
-        try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
-            return socket.getLocalPort();
+        for (int tries = 0; tries < 100; tries++) {
+            int port = java.util.concurrent.ThreadLocalRandom.current().nextInt(20000, 32000);
+            try (ServerSocket socket = new ServerSocket(port, 1, InetAddress.getLoopbackAddress())) {
+                return socket.getLocalPort();
+            } catch (java.net.BindException taken) {
+                // the next one
+            }
         }
+        throw new IOException("no free port between 20000 and 32000");
     }
 
     static void delete(Path dir) throws IOException {
