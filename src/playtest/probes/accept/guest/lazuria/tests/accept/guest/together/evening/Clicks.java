@@ -244,7 +244,7 @@ class Clicks {
                 for (int i = 0, x = -WIDE; x <= WIDE; x++) {
                     for (int z = -WIDE; z <= WIDE; z++, i++) {
                         String hosts = h.world().getBlock(x, y, z) + ":" + h.world().getBlockMetadata(x, y, z);
-                        if (!shown[i].equals(hosts) && !shown[i].startsWith("-") && ++count <= 4) {
+                        if (!shown[i].equals(hosts) && !shown[i].startsWith("-") && !untold(hosts, shown[i]) && ++count <= 4) {
                             other.append(' ').append(x).append(',').append(y).append(',').append(z).append(" is ").append(hosts)
                                     .append(" shown as ").append(shown[i]).append(';');
                         }
@@ -255,6 +255,12 @@ class Clicks {
                 h.fail("after " + leg + " guest " + guest + " sees " + count + " blocks otherwise:" + other);
             }
         }
+    }
+
+    /** Farmland drying, a cactus and reeds growing: the game changes their count and tells none of its listeners. */
+    private static boolean untold(String hosts, String shown) {
+        String block = hosts.substring(0, hosts.indexOf(':') + 1);
+        return shown.startsWith(block) && (block.equals("60:") || block.equals("81:") || block.equals("83:"));
     }
 
     static String key(ItemStack stack) {

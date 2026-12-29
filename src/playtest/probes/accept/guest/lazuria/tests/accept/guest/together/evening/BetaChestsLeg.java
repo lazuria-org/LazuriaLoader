@@ -24,25 +24,38 @@ final class BetaChestsLeg implements Leg {
 
     @Override
     public void build(Workshop w) {
-        w.make("blockGoldChest", 1); // of an iron one
-        w.make("blockIronChest", 1);
+        if (iron(w)) {
+            w.make("blockGoldChest", 1); // of an iron one
+            w.make("blockIronChest", 1);
+        }
         w.make("tile.r2NetherStorageBlock", 2);
         w.stand(-8.5, 2.5);
-        w.set("blockIronChest", IRON[0], Y, IRON[2]);
-        w.set("blockGoldChest", GOLD[0], Y, GOLD[2]);
+        if (iron(w)) {
+            w.set("blockIronChest", IRON[0], Y, IRON[2]);
+            w.set("blockGoldChest", GOLD[0], Y, GOLD[2]);
+        }
         w.set("tile.r2NetherStorageBlock", NEAR[0], Y, NEAR[2]);
         w.set("tile.r2NetherStorageBlock", FAR[0], Y, FAR[2]);
         through(w, 40);
         // what stays in them over the start
-        w.fill(IRON, 5, "3:0", 30);
-        w.fill(GOLD, 7, "12:0", 20);
+        if (iron(w)) {
+            w.fill(IRON, 5, "3:0", 30);
+            w.fill(GOLD, 7, "12:0", 20);
+        }
+    }
+
+    /** Beside 1.2.5's copy of the iron chests Beta's stay out, and the nether storage is here alone. */
+    private static boolean iron(Workshop w) {
+        return w.there("blockIronChest");
     }
 
     @Override
     public void again(Workshop w) {
         w.stand(-8.5, 2.5);
-        kept(w, IRON, "3:0", 30);
-        kept(w, GOLD, "12:0", 20);
+        if (iron(w)) {
+            kept(w, IRON, "3:0", 30);
+            kept(w, GOLD, "12:0", 20);
+        }
         through(w, 24);
     }
 
@@ -58,7 +71,7 @@ final class BetaChestsLeg implements Leg {
     }
 
     private static void through(Workshop w, int count) {
-        for (int[][] way : new int[][][] {{IRON, IRON}, {GOLD, GOLD}, {NEAR, FAR}}) {
+        for (int[][] way : iron(w) ? new int[][][] {{IRON, IRON}, {GOLD, GOLD}, {NEAR, FAR}} : new int[][][] {{NEAR, FAR}}) {
             w.fill(way[0], 0, STONE, count);
             w.h.rest(5);
             w.h.then(() -> {
