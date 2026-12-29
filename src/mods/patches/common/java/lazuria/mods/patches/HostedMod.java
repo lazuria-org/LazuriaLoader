@@ -12,7 +12,7 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
 
-/** A version of a single-player mod whose code needs a change only on the machine serving the world. */
+/** A version of a single-player mod whose code needs a change on a host or in every world. */
 public abstract class HostedMod implements Adapter {
     @Override
     public int priority() {
@@ -34,7 +34,14 @@ public abstract class HostedMod implements Adapter {
 
     /** A helper with an explicit victim can replace a local player read before the nearest-player rule. */
     protected final void patchAt(AdapterContext context, String sha256, int order, Change change, String... targets) {
-        if (context.environment().property("host.mode", "off").equals("off") || !GuestMessages.plays(context, sha256)) {
+        if (!context.environment().property("host.mode", "off").equals("off")) {
+            inWorld(context, sha256, order, change, targets);
+        }
+    }
+
+    /** A save method can run in a local world, a hosted one or for a copy on the client. */
+    protected final void inWorld(AdapterContext context, String sha256, int order, Change change, String... targets) {
+        if (!GuestMessages.plays(context, sha256)) {
             return;
         }
         context.transforms().register(id(), ClassTransform.Phase.PATCH, order, ClassTransform.Scope.MOD,
@@ -47,7 +54,7 @@ public abstract class HostedMod implements Adapter {
                     }
                     ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
                     node.accept(writer);
-                    context.diagnostics().log(Severity.INFO, name + " changed for guests by " + id());
+                    context.diagnostics().log(Severity.INFO, name + " changed by " + id());
                     return writer.toByteArray();
                 });
     }

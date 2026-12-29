@@ -107,6 +107,14 @@ Not built: carrying a classic world saved without StationAPI into
 StationAPI's store. Its high bytes are under the jar-mod's own chunk tag, which
 StationAPI's conversion does not read.
 
+## Saved creatures
+
+A More Creeps thief keeps a copy of just the stolen count. Sharing the
+remainder with the player would let later edits change the loot. The copy
+travels through the game's stack writer under `LazuriaStolen` and returns
+through the thief's full stack drop, including damage and extra tags.
+An older save without the key gives it nothing (`ThiefPatch`).
+
 ## Classic animals
 
 **A classic mod's animal answers a player's click itself.** Better Than Modern
