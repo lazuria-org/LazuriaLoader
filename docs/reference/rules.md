@@ -21,6 +21,21 @@ needs a C compiler and git.
 
 `src/mods/bridge125/.../api/era` is whole on purpose: each file is named after the one thing it covers.
 
+## What is not ours
+
+The loader is offered to everybody, so the repository and what is built from it hold nothing of Mojang's and nothing of
+a mod's author:
+
+- No game JAR, no mod archive, no class file, picture, sound or world out of one, not in a test either. They stay under
+  `local/`, which Git ignores, or in the player's own folders.
+- No decompiled code, of the game or of a mod, copied, translated or retyped. A class that stands in for one of a
+  mod's or of another loader's API is written from what it does: its documentation, its names and signatures, and plays
+  against the original.
+- A mod is mended by a patch: a change made to its classes as they load, on the player's machine. Its archive stays the
+  author's own file, and nobody is asked to install a changed one.
+
+The hook before a commit refuses archives, class files, pictures, sounds and the names a decompiler gives.
+
 ## A commit
 
 - The subject is `type(scope): what changed`, one topic, up to 72 characters. It claims nothing: a test does.

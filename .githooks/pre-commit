@@ -1,2 +1,6 @@
 #!/bin/sh
+# nothing of Mojang's or of a mod's author (docs/reference/rules.md, "What is not ours")
+foreign=$(git diff --cached --name-only --diff-filter=AM | grep -iE '\.(jar|zip|class|png|jpe?g|gif|ogg|wav|mus|mcr|mca|nbt|dat|gz)$' || true)
+named=$(git diff --cached --diff-filter=AM -U0 -- '*.java' | grep -E '^\+.*[^{@`.a-zA-Z](func_[0-9]+_[a-z]|field_[0-9]+_[a-z])' | grep -v '{@code' || true)
+[ -z "$foreign$named" ] || { echo "not ours: $foreign $named" >&2; exit 1; }
 exec ./lazuria rules
