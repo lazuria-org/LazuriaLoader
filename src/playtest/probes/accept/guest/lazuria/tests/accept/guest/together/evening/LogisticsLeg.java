@@ -16,7 +16,7 @@ final class LogisticsLeg implements Leg {
 
     @Override
     public String needs() {
-        return "logisticspipes.mod_LogisticsPipes";
+        return "mod_LogisticsPipes";
     }
 
     @Override
