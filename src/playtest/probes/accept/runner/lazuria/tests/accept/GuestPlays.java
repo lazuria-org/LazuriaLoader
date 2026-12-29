@@ -19,8 +19,8 @@ import java.util.Map;
  * guest places every block with a block entity by hand and opens it ({@code guest/together/PlacedPlay}). {@code broken}:
  * a guest digs out each block as another stands by ({@code guest/together/BreakPlay}). {@code leave}: a guest's line is
  * cut with a stack in every place it can be, then the host stops so ({@code guest/together/LeavePlay}). {@code thaumcraft}:
- * what is each player's own in Thaumcraft, and what is the world's ({@code guest/together/ThaumPlay}). A play fails
- * when a line of it says
+ * what is each player's own in Thaumcraft, and what is the world's ({@code guest/together/ThaumPlay}). {@code timers}:
+ * what a guest sets on the screens of Beta's RedPower ({@code guest/together/TimersPlay}). A play fails when a line of it says
  * {@code PLAY FAIL}, or it does not come to its end.
  */
 final class GuestPlays {
@@ -40,7 +40,7 @@ final class GuestPlays {
         if (leaves) {
             properties.add("-Daccept.kept=" + dir.resolveSibling("leave.kept"));
         }
-        boolean again = leaves || List.of("thaumcraft", "trunk", "enchant", "charm").contains(kind); // and once more on the world it saved
+        boolean again = leaves || List.of("thaumcraft", "trunk", "enchant", "charm", "timers").contains(kind); // and once more on the world it saved
         Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)),
                 // a play that asks for no number has the pack's own: the original's files put two mods on one
                 kind.equals("elsewhere") ? dir.resolve("no-config") : original.resolve("config"), properties,
