@@ -27,6 +27,7 @@ import net.minecraft.world.World;
  */
 public final class Host {
     public static Host running;
+    public final Thread gameThread = Thread.currentThread();
     public final Minecraft mc;
     /** The home world: the one the host opened, where guests log in. The game may tick another ({@link Realms#game}). */
     public final World world;

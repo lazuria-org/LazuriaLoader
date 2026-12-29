@@ -13,25 +13,29 @@ public final class NearestPlayer {
     }
 
     public static Object of(Object player, Object reader) {
-        if (reader instanceof BlockEntity) {
-            BlockEntity at = (BlockEntity) reader;
-            return near(player, at.world, at.x + 0.5, at.y + 0.5, at.z + 0.5);
-        }
-        if (reader instanceof Entity && !(reader instanceof ClientPlayerEntity)) {
-            Entity at = (Entity) reader;
-            return near(player, at.world, at.x, at.y, at.z);
-        }
-        return player;
+        return block(player, reader, null, 0, 0, 0);
     }
 
     public static Object block(Object player, Object reader, Object world, int x, int y, int z) {
+        Host host = Host.running;
+        // A mod's worker can run this same bytecode while the host changes dimensions or guests.
+        if (host == null || Thread.currentThread() != host.gameThread || host.context != null && !host.borrowed) {
+            return player;
+        }
+        if (reader instanceof BlockEntity) {
+            BlockEntity at = (BlockEntity) reader;
+            return near(host, player, at.world, at.x + 0.5, at.y + 0.5, at.z + 0.5);
+        }
+        if (reader instanceof Entity && !(reader instanceof ClientPlayerEntity)) {
+            Entity at = (Entity) reader;
+            return near(host, player, at.world, at.x, at.y, at.z);
+        }
         return reader instanceof Block && world instanceof World
-                ? near(player, (World) world, x + 0.5, y + 0.5, z + 0.5) : of(player, reader);
+                ? near(host, player, (World) world, x + 0.5, y + 0.5, z + 0.5) : player;
     }
 
-    private static Object near(Object player, World world, double x, double y, double z) {
-        Host host = Host.running;
-        if (host == null || (host.context != null && !host.borrowed) || world == null || host.realms.of(world) == null) {
+    private static Object near(Host host, Object player, World world, double x, double y, double z) {
+        if (world == null || host.realms.of(world) == null) {
             return player;
         }
         Object best = player;

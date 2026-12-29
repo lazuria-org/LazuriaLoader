@@ -21,6 +21,42 @@ public final class GuestReplayTests {
     private GuestReplayTests() {
     }
 
+    public static void testAWorkerDoesNotWalkTheWorldForAPlayer() throws Exception {
+        try (URLClassLoader loader = gameTypes()) {
+            Class<?> host = loader.loadClass(GAME + "server.Host");
+            Class<?> realms = loader.loadClass(GAME + "server.Realms");
+            Class<?> realm = loader.loadClass(GAME + "server.Realms$Realm");
+            Class<?> world = loader.loadClass("net.minecraft.world.World");
+            Object h = bare(host);
+            Object worlds = bare(realms);
+            Object home = bare(realm);
+            Object w = bare(world);
+            Object tile = bare(loader.loadClass("net.minecraft.block.entity.FurnaceBlockEntity"));
+            Object p = bare(loader.loadClass(GAME + "guest.GuestPlayer"));
+            Object own = bare(p.getClass());
+            field(host, "gameThread").set(h, Thread.currentThread());
+            field(host, "realms").set(h, worlds);
+            field(realms, "home").set(worlds, home);
+            field(realm, "world").set(home, w);
+            field(world, "players").set(w, java.util.Collections.singletonList(p));
+            tile.getClass().getField("world").set(tile, w);
+            Method read = loader.loadClass(GAME + "modcode.NearestPlayer").getMethod("of", Object.class, Object.class);
+            Field running = field(host, "running");
+            Object before = running.get(null);
+            running.set(null, h);
+            try {
+                java.util.concurrent.FutureTask<Object> work = new java.util.concurrent.FutureTask<>(
+                        () -> read.invoke(null, own, tile));
+                new Thread(work).start();
+                if (work.get() != own || read.invoke(null, own, tile) != p) {
+                    throw new AssertionError("only the game thread may select a nearby guest");
+                }
+            } finally {
+                running.set(null, before);
+            }
+        }
+    }
+
     public static void testNestedActionsKeepTheTravellersWorld() throws Exception {
         try (URLClassLoader loader = gameTypes()) {
             Class<?> host = loader.loadClass(GAME + "server.Host");
