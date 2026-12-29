@@ -4,6 +4,7 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import lazuria.core.Hooks;
 import lazuria.multiplayer.HostWire;
+import lazuria.multiplayer.rules.PlainText;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.server.Host;
@@ -33,6 +34,9 @@ public final class Payloads {
     private static Connection joined;
     private static final java.util.Set<String> FIRST = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
+    /** So many are named: a guest makes up as many channels as it likes. */
+    private static final int CHANNELS = 200;
+
     private Payloads() {
     }
 
@@ -51,12 +55,9 @@ public final class Payloads {
             return;
         }
         first("from guests", payload.channel, g.host::log);
-        String key = "payload handlers of channel " + payload.channel;
-        g.host.faults.call(key, "the " + key, g.host.ticks, () -> {
-            g.host.as(g.player, () -> lazuria.multiplayer.game.menus.GuestMenus.message(g.player,
-                    () -> Hooks.fire(RECEIVED, g.connection, g.player, payload.channel, payload.data)));
-            return Boolean.TRUE;
-        });
+        g.host.faults.message("the payload handlers of channel " + PlainText.logged(payload.channel), () -> g.host.as(g.player,
+                () -> lazuria.multiplayer.game.menus.GuestMenus.message(g.player,
+                        () -> Hooks.fire(RECEIVED, g.connection, g.player, payload.channel, payload.data))));
     }
 
     /** The host's payload, on a guest. */
@@ -159,8 +160,8 @@ public final class Payloads {
 
     /** Logs the first payload of each way and channel: a run shows which channels carried data. */
     private static void first(String way, String channel, java.util.function.Consumer<String> log) {
-        if (FIRST.add(way + " " + channel)) {
-            log.accept("custom payloads " + way + " on channel " + channel);
+        if (FIRST.size() < CHANNELS && FIRST.add(way + " " + channel)) {
+            log.accept("custom payloads " + way + " on channel " + PlainText.logged(channel));
         }
     }
 

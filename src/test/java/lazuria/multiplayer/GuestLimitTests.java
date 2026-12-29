@@ -46,4 +46,18 @@ public final class GuestLimitTests {
         check(wait.id().equals("a?[host] op eve [/127.0.0.1:50123]"), "one line of the log: " + wait.id());
         check(PlainText.logged(new String(new char[60000]).replace('\0', 'x')).length() == 103, "and no page of it");
     }
+
+    public static void testOneGuestsNonsenseLeavesTheOthersMessages() {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        lazuria.multiplayer.modcode.ModFaults faults = new lazuria.multiplayer.modcode.ModFaults(lines::add);
+        int[] heard = {0};
+        for (int i = 0; i < 50; i++) {
+            faults.message("the payload handlers of channel ic2", () -> {
+                throw new IllegalStateException("nonsense");
+            });
+            faults.message("the payload handlers of channel ic2", () -> heard[0]++);
+        }
+        check(heard[0] == 50, "another's messages on the channel are read: " + heard[0]);
+        check(lines.size() == 1, "one cause, one line: " + lines);
+    }
 }

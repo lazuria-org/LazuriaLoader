@@ -441,6 +441,8 @@ faults.tick-isolated	pattern	new TickFaults(
 faults.isolated	file	src/multiplayer/java/lazuria/multiplayer/modcode/ModFaults.java
 faults.isolated	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Host.java
 faults.isolated	pattern	new lazuria.multiplayer.modcode.ModFaults(
+faults.message-alone	file	src/multiplayer/java/lazuria/multiplayer/modcode/ModFaults.java
+faults.message-alone	pattern	failed at a guest's message
 side-split.muted-replay	file	src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java
 side-split.muted-replay	method	sandboxed
 side-split.muted-replay	method	spawnMuted

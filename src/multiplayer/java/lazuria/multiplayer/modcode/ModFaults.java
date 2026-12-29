@@ -28,6 +28,9 @@ public final class ModFaults {
 
     private final Map<String, Failure> names = new HashMap<>();
     private final WeakIdentities<Object, Failure> objects = new WeakIdentities<>();
+    /** The causes a guest's message failed of that the log told, and the most it tells. */
+    private final Set<String> messages = new HashSet<>();
+    private static final int CAUSES = 200;
     private final Consumer<String> log;
 
     public ModFaults(Consumer<String> log) {
@@ -78,6 +81,23 @@ public final class ModFaults {
         }
     }
 
+    /**
+     * What a guest's message has a mod do (rule {@code faults.message-alone}): one that throws fails alone, and the next is
+     * read, whoever sent it. With a wait after a failure, one guest that sent nonsense kept every guest's keys and buttons
+     * of that mod from the host. Each cause is logged once.
+     */
+    public void message(String what, Runnable call) {
+        try {
+            call.run();
+        } catch (RuntimeException | LinkageError | StackOverflowError error) {
+            StackTraceElement[] at = error.getStackTrace();
+            if (messages.size() < CAUSES && messages.add(what + error.getClass().getName() + (at.length == 0 ? "" : at[0]))) {
+                log.accept(what + " failed at a guest's message, left at that (logged once): " + error);
+            }
+        }
+    }
+
+    /** Whether the call of {@code key} failed once at tick {@code now} and is tried again at the next tick. */
     public boolean retriesNext(Object key, long now) {
         Failure fault = failure(key);
         return fault != null && fault.retry == now + 1;

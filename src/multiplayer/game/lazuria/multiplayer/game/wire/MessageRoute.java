@@ -58,11 +58,8 @@ public final class MessageRoute implements ModMessages.Route {
         if (g.player == null || g.loggedOut) {
             return true;
         }
-        String key = "mod message " + message.getClass().getName();
-        host.faults.call(key, "the handler of the " + key, host.ticks, () -> {
-            host.as(g.player, () -> ((Packet) message).handle(null));
-            return Boolean.TRUE;
-        });
+        host.faults.message("the handler of the mod message " + message.getClass().getName(),
+                () -> host.as(g.player, () -> ((Packet) message).handle(null)));
         return true;
     }
 }
