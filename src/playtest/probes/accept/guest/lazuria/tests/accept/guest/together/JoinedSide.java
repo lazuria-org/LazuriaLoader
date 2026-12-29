@@ -28,6 +28,7 @@ public final class JoinedSide {
     private final DataInputStream in;
     private final DataOutputStream out;
     private CountedQueues counted;
+    private boolean over;
     private Views views;
     private final HeldButton button = new HeldButton();
 
@@ -90,6 +91,14 @@ public final class JoinedSide {
         }
     }
 
+    /** The game ended with the error a play asked for ({@code fail}): it answers on, without a game. */
+    public void failed(Throwable error) {
+        while (error.getMessage() != null && error.getMessage().equals(FailedPlay.MESSAGE)) {
+            over = true;
+            tick();
+        }
+    }
+
     /** The packets the host sent before it asked, handled as the game's tick handles them. */
     private void handle(long expected) {
         if (counted == null || expected < 0 || mc.getNetworkHandler() == null) {
@@ -105,6 +114,9 @@ public final class JoinedSide {
         ClientPlayerEntity p = mc.player;
         switch (f[0]) {
             case "tick":
+                if (over) {
+                    return "over";
+                }
                 gameTick.run();
                 return mc.world != null && mc.player != null ? "in" : "out";
             case "quiet":
@@ -132,6 +144,9 @@ public final class JoinedSide {
                 mc.setWorld(null);
                 mc.openScreen(new net.minecraft.client.gui.screen.TitleScreen());
                 return "";
+            case "fail": // the next frame throws, as a mod's code that draws does
+                counted = null;
+                return FailedPlay.fail(mc, f[1]);
             case "quit":
                 return "";
             case "loaded":

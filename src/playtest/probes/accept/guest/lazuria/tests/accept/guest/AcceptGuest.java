@@ -634,6 +634,9 @@ public final class AcceptGuest extends net.minecraft.client.Minecraft {
         OUT.println("GUEST crashed: " + report.description);
         report.exception.printStackTrace(OUT);
         OUT.flush();
+        if (together != null) {
+            together.failed(report.exception); // one the play asked for: its game is over, its player's machine is not
+        }
         Runtime.getRuntime().halt(3);
     }
 

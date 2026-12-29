@@ -143,6 +143,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("bags")) {
                     plays.add(() -> new BagPlay(host, mates));
                 }
+                if (kind.equals("failed")) {
+                    plays.add(() -> new FailedPlay(host, mates));
+                }
                 if (kind.equals("bars")) {
                     plays.add(() -> new BarsPlay(host, mates));
                 }

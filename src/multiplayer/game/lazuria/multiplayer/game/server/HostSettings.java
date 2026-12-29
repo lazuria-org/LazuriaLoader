@@ -17,7 +17,7 @@ public final class HostSettings {
     public final int viewDistance;
     final int maxPlayers;
     final boolean broadcast;
-    final boolean discover;
+    public final boolean discover;
     final String motd;
     final String world;
     final long seed;

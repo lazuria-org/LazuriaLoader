@@ -42,6 +42,8 @@ public final class ScreenLinesTests {
         check(all(new ScreenLines(false), in, "[host] Steve lost connection: disconnect.quitting",
                 "[host] Steve lost connection: disconnect.timeout"), "GOOD Steve joined the game|INFO Steve left the game|"
                 + "INFO Steve left the game: no answer for 30 seconds");
+        check(all(new ScreenLines(false), "[host] Steve lost connection: game failed: ClassCastException, in some.Mod.draw"),
+                "INFO Steve's game failed: ClassCastException, in some.Mod.draw");
         check(all(new ScreenLines(false), "[host] Connected players: "), "INFO Nobody is online.");
         check(all(new ScreenLines(true), in), "INFO " + in.substring(7)); // a panel reads the official line
         check(all(new ScreenLines(true), "[host] Done (12ns)! For help"), "GOOD Done (12ns)! For help");

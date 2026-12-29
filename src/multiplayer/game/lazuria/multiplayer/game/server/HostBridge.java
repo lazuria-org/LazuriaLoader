@@ -11,6 +11,7 @@ import lazuria.multiplayer.game.guest.GuestBody;
 import lazuria.multiplayer.game.guest.GuestMotion;
 import lazuria.multiplayer.game.guest.GuestPlayer;
 import lazuria.multiplayer.game.joined.GuestDeath;
+import lazuria.multiplayer.game.joined.FailedGame;
 import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.joined.ScreenLines;
 import lazuria.multiplayer.game.joined.GuestWorld;
@@ -52,9 +53,8 @@ public final class HostBridge extends ReplayHooks {
         GuestSync.settings = settings;
         GuestSync.minecraft = (Minecraft) minecraft;
         Proof.start(settings, (Minecraft) minecraft);
-        if (settings.discover) {
-            LanDiscovery.start(settings, (Minecraft) minecraft);
-        }
+        LanDiscovery.start(settings, (Minecraft) minecraft);
+        FailedGame.listen(context);
         context.diagnostics().log(Severity.INFO, "host side channel packet " + settings.packet + " registered");
     }
 

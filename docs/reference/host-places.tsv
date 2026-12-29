@@ -404,6 +404,10 @@ guest.block-entity-gone	file	src/multiplayer/game/lazuria/multiplayer/game/world
 guest.block-entity-gone	method	gone
 guest.block-entity-retired	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.block-entity-retired	pattern	failed on this guest
+guest.failure-told	file	src/multiplayer/java/lazuria/multiplayer/modcode/GameFailure.java
+guest.failure-told	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/FailedGame.java
+guest.failure-told	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestHandler.java
+guest.failure-told	pattern	MARK = "game failed: "
 guest.menu-left	file	src/multiplayer/game/lazuria/multiplayer/game/joined/LeftMenus.java
 guest.menu-left	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java
 guest.menu-left	pattern	new LeftMenu(

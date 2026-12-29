@@ -156,15 +156,15 @@ final class ScreenLines {
             add(out, Kind.INFO, "Preparing level \"" + text.substring("opening world ".length()) + "\"");
         } else if (text.startsWith("Done (")) {
             done(out, text);
+        } else if (!plain && joined.matches()) {
+            add(out, Kind.GOOD, joined.group(1) + " joined the game");
+        } else if (!plain && left.matches()) { // before the words of a failure: a player's game may have failed
+            add(out, Kind.INFO, left.group(1) + farewell(left.group(2)));
         } else if (text.startsWith("crashed") || text.startsWith("**** FAILED")) {
             add(out, Kind.ERROR, text);
         } else if (text.startsWith("****") || text.startsWith("The server will make no attempt")
                 || text.contains(" failed") || text.startsWith("cannot ")) {
             add(out, Kind.WARNING, text);
-        } else if (!plain && joined.matches()) {
-            add(out, Kind.GOOD, joined.group(1) + " joined the game");
-        } else if (!plain && left.matches()) {
-            add(out, Kind.INFO, left.group(1) + farewell(left.group(2)));
         } else if (!plain && text.trim().equals("Connected players:")) {
             add(out, Kind.INFO, "Nobody is online.");
         } else if (!QUIET.matcher(text).matches() && (plain || !NOT_OURS.matcher(text).matches())) {
@@ -174,6 +174,9 @@ final class ScreenLines {
 
     /** The game's words for a player's leaving say little: a game that fails says no goodbye. */
     private static String farewell(String why) {
+        if (why.startsWith("game failed: ")) { // GameFailure.MARK: this one did say it
+            return "'s " + why;
+        }
         switch (why.replace("disconnect.", "")) {
             case "quitting":
                 return " left the game";

@@ -19,6 +19,7 @@ import lazuria.api.LoaderException;
 import lazuria.api.Severity;
 import lazuria.api.Side;
 import lazuria.multiplayer.console.ChatCommandScan;
+import lazuria.multiplayer.modcode.GameFailure;
 import lazuria.multiplayer.modcode.ModInput;
 import lazuria.multiplayer.modcode.ModLocalPlayer;
 import lazuria.multiplayer.modcode.ModMessages;
@@ -115,6 +116,9 @@ public final class HostAdapter implements Adapter {
         ModMessages.register(context); // StationAPI and Glass Networking messages reach guests as from their server
         if (!mode.equals("off") || join) {
             ModInput.register(context); // a mod asks for the keys and the wheel of who acts
+        }
+        if (join) {
+            GameFailure.register(context); // a joined client whose game fails tells its host why
         }
         if (!mode.equals("off")) {
             sideSplit(context);

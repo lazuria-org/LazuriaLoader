@@ -184,6 +184,10 @@ public final class GuestHandler extends PacketHandler {
             playing(); // a quit before the login is one more packet the official login handler refuses
             return;
         }
+        String failed = lazuria.multiplayer.modcode.GameFailure.told(packet.reason); // rule guest.failure-told
+        if (failed != null && !guest.quitting) {
+            guest.leaveReason = failed;
+        }
         // as the official server: the packets already read this tick still run, then the leave (rule guests.quit)
         guest.quitting = true;
     }

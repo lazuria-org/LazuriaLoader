@@ -23,6 +23,9 @@ public final class LanDiscovery {
     }
 
     public static void start(HostSettings settings, Minecraft mc) {
+        if (!settings.discover) {
+            return;
+        }
         Thread listen = new Thread(() -> listen(settings, mc), "Host LAN discovery");
         listen.setDaemon(true);
         listen.start();

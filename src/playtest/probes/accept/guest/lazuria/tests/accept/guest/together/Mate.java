@@ -106,6 +106,11 @@ final class Mate {
         counted = null;
     }
 
+    /** What the host logs as the reason it left. */
+    String why() {
+        return guest.leaveReason;
+    }
+
     boolean gone() {
         return guest == null || !guest.playing();
     }

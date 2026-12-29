@@ -40,7 +40,8 @@ public final class HostPlans {
     private static final ActFaults MODS = new ActFaults(line -> GuestSync.settings.diagnostics.log(
             lazuria.api.Severity.WARNING, line), HostPlans::mod, ActFaults.HEARD);
 
-    private static boolean mod(String name) {
+    /** Whether a class of that name is a mod's. */
+    static boolean mod(String name) {
         try {
             return SideSplit.modClass(Class.forName(name, false, HostPlans.class.getClassLoader()));
         } catch (ClassNotFoundException | LinkageError unknown) {
