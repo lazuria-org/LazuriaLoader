@@ -2,6 +2,13 @@ package lazuria.multiplayer.modcode;
 
 import java.io.InputStream;
 import java.lang.reflect.Method;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 public final class ItemClockTests extends ClassLoader {
     private ItemClockTests() {
@@ -20,6 +27,29 @@ public final class ItemClockTests extends ClassLoader {
             }
             if (uses > 100) {
                 uses = 1;
+            }
+        }
+    }
+
+    public static void testAClockCannotUseAnOverwrittenPlayer() throws Exception {
+        for (int store : new int[] {Opcodes.ISTORE, Opcodes.LSTORE, Opcodes.DSTORE}) {
+            ClassNode node = new ClassNode();
+            try (InputStream in = Charm.class.getResourceAsStream("ItemClockTests$Charm.class")) {
+                new ClassReader(in).accept(node, 0);
+            }
+            MethodNode wear = node.methods.stream().filter(m -> m.name.equals("wear")).findFirst().get();
+            // A wide store in the preceding slot also takes the player's slot.
+            wear.instructions.insert(new VarInsnNode(store, store == Opcodes.ISTORE ? 3 : 2));
+            wear.instructions.insert(new InsnNode(store == Opcodes.ISTORE ? Opcodes.ICONST_0
+                    : store == Opcodes.LSTORE ? Opcodes.LCONST_0 : Opcodes.DCONST_0));
+            ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
+            node.accept(writer);
+            byte[] original = writer.toByteArray();
+            new ItemClockTests().defineClass(null, original, 0, original.length).getDeclaredMethods();
+            byte[] bytes = ItemClocks.rewrite(original, wear.desc);
+            if (bytes != null) {
+                new ItemClockTests().defineClass(null, bytes, 0, bytes.length).getDeclaredMethods();
+                throw new AssertionError("a job with no player left was split");
             }
         }
     }

@@ -9,6 +9,8 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.FrameNode;
+import org.objectweb.asm.tree.IincInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -67,14 +69,15 @@ public final class ModLocalPlayer {
 
     static byte[] rewrite(byte[] bytes, String game, String field, String type, String world) {
         ClassNode node = new ClassNode();
-        new ClassReader(bytes).accept(node, 0);
+        new ClassReader(bytes).accept(node, ClassReader.EXPAND_FRAMES);
         boolean changed = false;
         for (MethodNode method : node.methods) {
-            if ((method.access & Opcodes.ACC_STATIC) != 0 || method.name.equals("<init>")) {
+            if ((method.access & Opcodes.ACC_STATIC) != 0 || method.name.equals("<init>")
+                    || !kept(method, 0, 0)) {
                 continue; // no reader, or one not built yet
             }
             InsnList code = method.instructions;
-            boolean place = method.desc.startsWith("(" + world + "III") && keptArguments(method);
+            boolean place = method.desc.startsWith("(" + world + "III") && kept(method, 1, 4);
             for (AbstractInsnNode insn = code.getFirst(); insn != null; insn = insn.getNext()) {
                 if (insn.getOpcode() == Opcodes.GETFIELD && read(insn, game, field, type)) {
                     InsnList call = new InsnList();
@@ -104,15 +107,34 @@ public final class ModLocalPlayer {
         return out.toByteArray();
     }
 
-    /** A mod may reuse a parameter slot for another type or move the coordinates while it works. */
-    private static boolean keptArguments(MethodNode method) {
+    /** Only reload arguments the mod left intact. A long or double also takes the next slot.
+     * A stack map can discard an unused argument even without a store. These signatures start with
+     * single-slot arguments, a reference at first and any following coordinates as ints.
+     */
+    static boolean kept(MethodNode method, int first, int last) {
         for (AbstractInsnNode i : method.instructions) {
-            if (i instanceof VarInsnNode && ((VarInsnNode) i).var <= 4
-                    && i.getOpcode() >= Opcodes.ISTORE && i.getOpcode() <= Opcodes.ASTORE) {
-                return false;
-            }
-            if (i instanceof org.objectweb.asm.tree.IincInsnNode && ((org.objectweb.asm.tree.IincInsnNode) i).var <= 4) {
-                return false;
+            int op = i.getOpcode();
+            if (op >= Opcodes.ISTORE && op <= Opcodes.ASTORE) {
+                int slot = ((VarInsnNode) i).var;
+                int end = op == Opcodes.LSTORE || op == Opcodes.DSTORE ? slot + 1 : slot;
+                if (slot <= last && end >= first) {
+                    return false;
+                }
+            } else if (i instanceof IincInsnNode) {
+                int slot = ((IincInsnNode) i).var;
+                if (slot >= first && slot <= last) {
+                    return false;
+                }
+            } else if (i instanceof FrameNode) {
+                java.util.List<Object> locals = ((FrameNode) i).local;
+                if (locals.size() <= last || !(locals.get(first) instanceof String)) {
+                    return false;
+                }
+                for (int slot = first + 1; slot <= last; slot++) {
+                    if (!Opcodes.INTEGER.equals(locals.get(slot))) {
+                        return false;
+                    }
+                }
             }
         }
         return true;

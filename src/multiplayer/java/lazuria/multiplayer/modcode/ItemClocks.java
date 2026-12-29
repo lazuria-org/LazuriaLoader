@@ -43,7 +43,7 @@ public final class ItemClocks {
 
     static byte[] rewrite(byte[] bytes, String job) {
         ClassNode node = new ClassNode();
-        new ClassReader(bytes).accept(node, 0);
+        new ClassReader(bytes).accept(node, ClassReader.EXPAND_FRAMES);
         boolean changed = false;
         for (MethodNode m : node.methods) {
             if ((m.access & Opcodes.ACC_STATIC) != 0 || !m.desc.equals(job) || m.name.startsWith("<")) {
@@ -72,14 +72,11 @@ public final class ItemClocks {
     private static boolean periodic(ClassNode node, MethodNode job, FieldInsnNode clock) {
         boolean gate = false;
         AbstractInsnNode increment = clock.getNext().getNext().getNext();
-        if (!same(increment, clock)) {
+        if (!same(increment, clock) || !ModLocalPlayer.kept(job, 3, 3)) {
             return false;
         }
         for (MethodNode m : node.methods) {
             for (AbstractInsnNode i : m.instructions) {
-                if (m == job && i.getOpcode() == Opcodes.ASTORE && ((VarInsnNode) i).var == 3) {
-                    return false;
-                }
                 if (!same(i, clock) || i == clock || i == increment) {
                     continue;
                 }

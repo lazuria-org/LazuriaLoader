@@ -21,7 +21,7 @@ public final class BlockReadTests extends ClassLoader implements Opcodes {
         try {
             ModLocalPlayer.block = (player, reader, at, x, y, z) ->
                     reader == block && at == world && x == -7 && y == 8 && z == 11 ? near : player;
-            for (String name : new String[] {"tick", "changed"}) {
+            for (String name : new String[] {"tick", "changed", "reused"}) {
                 Object answer = type.getMethod(name, BlockReadTests.class, int.class, int.class, int.class)
                         .invoke(block, world, -7, 8, 11);
                 if (answer != (name.equals("tick") ? near : world.player)) {
@@ -45,11 +45,14 @@ public final class BlockReadTests extends ClassLoader implements Opcodes {
         init.visitInsn(RETURN);
         init.visitMaxs(0, 0);
         init.visitEnd();
-        for (String name : new String[] {"tick", "changed"}) {
+        for (String name : new String[] {"tick", "changed", "reused"}) {
             MethodVisitor m = w.visitMethod(1, name, "(" + desc + "III)Ljava/lang/Object;", null, null);
             m.visitCode();
             if (name.equals("changed")) {
                 m.visitIincInsn(3, 1);
+            } else if (name.equals("reused")) {
+                m.visitInsn(ICONST_0);
+                m.visitVarInsn(ISTORE, 0);
             }
             m.visitVarInsn(ALOAD, 1);
             m.visitFieldInsn(GETFIELD, world, "player", "Ljava/lang/Object;");
