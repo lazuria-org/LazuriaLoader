@@ -558,8 +558,9 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 - **Texture files**: the held item, dropped items, inventory slots and world chunks draw a block
   or item from its own file (`TextureSites`, a patch of Beta's renderers). A chunk draws such a
-  block on its own, so many of them cost more than in Forge, which batches them per file. Block
-  break particles and a piston moving such a block still use the terrain sheet.
+  block on its own, so many of them cost more than in Forge, which batches them per file. So do the
+  bits of a block dug or broken (`ParticleSites`, `digs/BlockBits`): from the terrain sheet a Thaumcraft log
+  threw bits of whatever Beta has there. A piston moving such a block still uses that sheet.
   `ModLoader.addOverride` puts a picture in a free place of the game's sheet, kept by Beta's ModLoader when it is there.
 - **Rendering**: Beta has no light map. A 1.2.5 light value carries Beta's light level of the place, and
   a 1.2.5 class's tesselator colours are drawn times that level's brightness (`Lights`, `Tesselators`),

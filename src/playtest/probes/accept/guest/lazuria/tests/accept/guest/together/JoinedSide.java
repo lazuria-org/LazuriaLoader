@@ -443,6 +443,10 @@ public final class JoinedSide {
                 return listed();
             case "lists": // every kind the 1.2.5 mods give, and whether How Many Items shows it, into a file of this client's
                 return ItemLists.of(f[1]);
+            case "sides": // sides X Y Z: the picture of each side of the block there
+                return Bits.sides(mc, i(f[1]), i(f[2]), i(f[3]));
+            case "bits": // bits X Y Z: what flies off the block there, and from which files it is drawn
+                return Bits.of(mc, i(f[1]), i(f[2]), i(f[3]));
             case "why": // the open screen and what it says: why this client is not in the world
                 return said(mc.screen);
             case "slots":

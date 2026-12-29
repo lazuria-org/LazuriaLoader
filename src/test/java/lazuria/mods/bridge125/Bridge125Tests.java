@@ -513,6 +513,25 @@ public final class Bridge125Tests {
                 + patched);
     }
 
+    /** Every particle of the drawn layers and the end of their batch go through the bridge, which picks a block's file. */
+    public static void testABlocksBitsAreDrawnFromItsFile() throws Exception {
+        lazuria.mods.bridge125.sites.ParticleSites sites = new lazuria.mods.bridge125.sites.ParticleSites(mappings("clientOfficial"));
+        for (String target : sites.targets()) {
+            List<String> asked = new java.util.ArrayList<>();
+            for (MethodNode m : fullNode(sites.transform(target, game("clientOfficial").get(target))).methods) {
+                new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier())
+                        .analyze(target, m);
+                for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+                    if (insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                            && ((org.objectweb.asm.tree.MethodInsnNode) insn).owner.endsWith("/BlockBits")) {
+                        asked.add(((org.objectweb.asm.tree.MethodInsnNode) insn).name);
+                    }
+                }
+            }
+            check(asked.equals(java.util.Arrays.asList("draw", "end")), "asked: " + asked);
+        }
+    }
+
     public static void testDrawsModBlockModels() throws Exception {
         ModTranslation.Result result = ModTranslation.translate(ForgeFixture.models(), Collections.<String>emptyList(),
                 tiny(), "clientOfficial", mappings("clientOfficial"), game("clientOfficial")::get,

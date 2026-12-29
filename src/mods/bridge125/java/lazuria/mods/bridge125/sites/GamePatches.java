@@ -30,6 +30,8 @@ public final class GamePatches {
         patch(context, "block-models", Collections.singleton(models.target()), models);
         TextureSites textures = new TextureSites(m);
         patch(context, "forge-texture-files", textures.targets(), textures);
+        ParticleSites particles = new ParticleSites(m);
+        patch(context, "forge-block-particles", particles.targets(), particles);
         ForgeSites forge = new ForgeSites(m);
         patch(context, "forge-hook-sites", forge.targets(), forge);
         CallSites calls = new CallSites(m);

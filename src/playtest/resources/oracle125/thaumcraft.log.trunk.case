@@ -1,0 +1,32 @@
+about Thaumcraft: a greatwood log placed by hand is the quarter of a trunk its player's look tells: four of them, each placed looking another way, are one log cut across, three high; then one is dug out
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 134
+sample 5
+pad 8
+box -1 0 0 2 4 4
+@6 tp 0.5 0 -3.5 180 30
+@8 use 0 -1 1 1 247:9
+@10 tp 0.5 0 -3.5 270 30
+@12 use 1 -1 1 1 247:9
+@14 tp 0.5 0 -3.5 90 30
+@16 use 0 -1 2 1 247:9
+@18 tp 0.5 0 -3.5 0 30
+@20 use 1 -1 2 1 247:9
+@22 tp 0.5 0 -3.5 180 30
+@24 use 0 0 1 1 247:9
+@26 tp 0.5 0 -3.5 270 30
+@28 use 1 0 1 1 247:9
+@30 tp 0.5 0 -3.5 90 30
+@32 use 0 0 2 1 247:9
+@34 tp 0.5 0 -3.5 0 30
+@36 use 1 0 2 1 247:9
+@38 tp 0.5 0 -3.5 180 30
+@40 use 0 1 1 1 247:9
+@42 tp 0.5 0 -3.5 270 30
+@44 use 1 1 1 1 247:9
+@46 tp 0.5 0 -3.5 90 30
+@48 use 0 1 2 1 247:9
+@50 tp 0.5 0 -3.5 0 30
+@52 use 1 1 2 1 247:9
+@54 mine 1 2 1 1
