@@ -48,7 +48,7 @@ public final class GuestLimitTests {
         LoginWait wait = new LoginWait("/127.0.0.1:50123");
         wait.named("a\n[host] op eve");
         check(wait.id().equals("a?[host] op eve [/127.0.0.1:50123]"), "one line of the log: " + wait.id());
-        check(PlainText.logged(new String(new char[60000]).replace('\0', 'x')).length() == 103, "and no page of it");
+        check(PlainText.logged(new String(new char[60000]).replace('\0', 'x')).length() == 203, "and no page of it");
     }
 
     public static void testOneGuestsNonsenseLeavesTheOthersMessages() {

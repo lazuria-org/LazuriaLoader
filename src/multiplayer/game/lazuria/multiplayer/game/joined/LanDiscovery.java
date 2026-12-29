@@ -39,8 +39,8 @@ public final class LanDiscovery {
                 socket.receive(packet);
                 Matcher m = AD.matcher(new String(packet.getData(), 0, packet.getLength(), StandardCharsets.UTF_8));
                 String address = packet.getAddress().getHostAddress() + ":" + (m.find() ? m.group(2) : "?");
-                if (seen.add(address)) {
-                    settings.diagnostics.log(Severity.INFO, "LAN host " + address + " \"" + (m.find(0) ? m.group(1) : "") + "\"");
+                if (seen.size() < 100 && seen.add(address)) {
+                    settings.diagnostics.log(Severity.INFO, "LAN host " + address + " \"" + (m.find(0) ? lazuria.multiplayer.rules.PlainText.logged(m.group(1)) : "") + "\"");
                     System.out.println("[host] found LAN host " + address);
                     if (mc.options != null && (mc.options.lastServer == null || mc.options.lastServer.isEmpty())) {
                         mc.options.lastServer = address.replace(':', '_');

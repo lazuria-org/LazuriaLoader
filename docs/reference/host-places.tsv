@@ -179,6 +179,12 @@ guest.host-classes	caller	src/multiplayer/game/lazuria/multiplayer/game/entities
 guest.host-classes	pattern	Class.forName(name, false, loader)
 guest.host-fields	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/guests/NetworkFields.java
 guest.host-fields	pattern	names.contains(name) ? field(entity, name)
+guest.host-places	file	src/multiplayer/java/lazuria/multiplayer/rules/ToldPlace.java
+guest.host-places	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/HostSpawns.java
+guest.host-places	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java
+guest.host-places	pattern	WORLD = 3.2e7
+guest.host-words	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java
+guest.host-words	pattern	LINES.next("the host", line, ticks)
 entities.pile-count	file	src/multiplayer/game/lazuria/multiplayer/game/entities/PileCount.java
 entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java
 entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java
@@ -442,6 +448,8 @@ motion.checks	method	judge
 motion.checks	pattern	-999.0
 motion.bounds	file	src/multiplayer/java/lazuria/multiplayer/rules/MoveChecks.java
 motion.bounds	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
+motion.bounds	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/HostSpawns.java
+motion.bounds	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java
 motion.bounds	method	looked
 motion.bounds	method	pushed
 text.letters	file	src/multiplayer/java/lazuria/multiplayer/rules/PlainText.java

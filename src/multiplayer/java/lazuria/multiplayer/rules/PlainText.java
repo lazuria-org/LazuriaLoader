@@ -6,7 +6,7 @@ package lazuria.multiplayer.rules;
  * sign that colours is none of them, nor are the control characters a terminal obeys.
  */
 public final class PlainText {
-    private static final int SHOWN = 100;
+    private static final int SHOWN = 200;
 
     private PlainText() {
     }

@@ -1,6 +1,9 @@
 package lazuria.multiplayer;
 
 import lazuria.multiplayer.modcode.HostNamed;
+import lazuria.multiplayer.rules.GuestLines;
+import lazuria.multiplayer.rules.PlainText;
+import lazuria.multiplayer.rules.ToldPlace;
 
 /** What a client that joins takes from a host that does not tell the truth, without a game. */
 public final class HostWordTests {
@@ -65,5 +68,27 @@ public final class HostWordTests {
         } catch (java.io.IOException ends) {
             check(read <= lazuria.core.net.SideFrame.INFLATED, "and stops at " + read);
         }
+    }
+
+    public static void testAnEntityIsToldNowherePastTheWorld() {
+        check(ToldPlace.there(-3.0e7, 300.5, 12.0) && ToldPlace.there(0.0, -64.0, 0.0), "a place in the world");
+        for (double far : new double[] {1.0e300, -1.0e9, Double.NaN, Double.POSITIVE_INFINITY}) {
+            check(!ToldPlace.there(far, 64.0, 0.0) && !ToldPlace.there(0.0, far, 0.0) && !ToldPlace.there(0.0, 64.0, far),
+                    "a place at " + far);
+            check(ToldPlace.motion(far) == 0.0, "a motion of " + far);
+        }
+        check(ToldPlace.motion(-3.9) == -3.9, "an arrow's motion");
+    }
+
+    public static void testAHostWritesNoPageIntoAPlayersLog() {
+        GuestLines lines = new GuestLines();
+        int written = 0;
+        for (int i = 0; i < 1000; i++) {
+            written += lines.next("the host", "host menu", 5) == null ? 0 : 1;
+        }
+        check(written == 20, "lines of one tick: " + written);
+        String page = new String(new char[65000]).replace('\0', 'x') + "\n[host] a line of its own";
+        String shown = PlainText.logged("a\nb" + page);
+        check(shown.length() == 203 && shown.startsWith("a?b"), "one line, cut short: " + shown.length());
     }
 }

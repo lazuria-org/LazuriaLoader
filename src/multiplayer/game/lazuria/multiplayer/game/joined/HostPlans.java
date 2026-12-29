@@ -9,6 +9,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lazuria.multiplayer.game.server.Registry;
+import lazuria.multiplayer.rules.PlainText;
 
 /**
  * A joining client keeps the copy of each mod in several ecosystems its host runs (docs/resolver/README.md, "The
@@ -30,7 +31,7 @@ final class HostPlans {
      * terrain screen, and the closed connection's handler shows nothing more: {@link #left} says why after the tick.
      */
     static void leave(String reason) {
-        leaving = "This host's mods differ from yours: " + reason;
+        leaving = "This host's mods differ from yours: " + PlainText.logged(reason);
     }
 
     /** At the end of a tick: the reason of a refusal on the game's disconnected screen, as a kick opens it. */

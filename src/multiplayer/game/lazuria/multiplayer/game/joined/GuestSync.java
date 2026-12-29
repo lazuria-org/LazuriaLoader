@@ -7,7 +7,6 @@ import lazuria.api.Severity;
 import lazuria.multiplayer.game.menus.HostScreens;
 import lazuria.multiplayer.HostWire;
 import lazuria.multiplayer.game.entities.EntityFields;
-import lazuria.multiplayer.game.entities.SpawnPackets;
 import lazuria.multiplayer.game.guest.Use;
 import lazuria.multiplayer.game.menus.ForgeMenus;
 import lazuria.multiplayer.game.menus.MenuData;
@@ -22,13 +21,11 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.world.MultiplayerWorld;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketHandler;
-import net.minecraft.util.math.MathHelper;
 
 /** A guest's side of the host side channel: applies what the host sends, declares its open menu. */
 public final class GuestSync {
@@ -56,7 +53,7 @@ public final class GuestSync {
                 blockEntity(world, HostWire.readPlace(in), SyncPacket.readNbt(in));
                 return;
             case SyncPacket.SPAWN:
-                spawn(world, in.readInt(), SyncPacket.readNbt(in));
+                HostSpawns.spawn(world, in.readInt(), SyncPacket.readNbt(in));
                 return;
             case SyncPacket.ENTITY_FIELDS:
                 EntityFields.received(world, in);
@@ -86,7 +83,7 @@ public final class GuestSync {
                 Payloads.fromHost(in);
                     return;
             default:
-                settings.diagnostics.log(Severity.WARNING, "host side channel kind " + kind + " ignored");
+                note(Severity.WARNING, "host side channel kind " + kind + " ignored");
         }
     }
 
@@ -104,7 +101,7 @@ public final class GuestSync {
             return;
         }
         for (String line : differences) {
-            settings.diagnostics.log(Severity.ERROR, "id table: " + line);
+            settings.diagnostics.log(Severity.ERROR, "id table: " + lazuria.multiplayer.rules.PlainText.logged(line));
         }
         client.disconnect();
         HostPlans.leave(differences.get(0));
@@ -146,22 +143,15 @@ public final class GuestSync {
         }
     }
 
-    /** An entity the original protocol cannot spawn: built from its own save data, as a mob packet builds one. */
-    private static void spawn(MultiplayerWorld world, int id, NbtCompound nbt) {
-        Entity entity = nbt.contains(SpawnPackets.CLASS) ? SpawnPackets.unregistered(world, nbt)
-                : Entities.create(nbt, world);
-        if (entity == null) {
-            settings.diagnostics.log(Severity.WARNING, "host spawned an unknown entity " + nbt.getString("id"));
-            return;
+    private static final lazuria.multiplayer.rules.GuestLines LINES = new lazuria.multiplayer.rules.GuestLines();
+    private static long ticks;
+
+    /** A line for this client's log that the host's word brought about, and may bring about again at once. */
+    public static void note(Severity severity, String line) {
+        String next = LINES.next("the host", line, ticks);
+        if (next != null) {
+            settings.diagnostics.log(severity, next);
         }
-        entity.networkId = id;
-        entity.lastKnownX = MathHelper.floor(entity.x * 32.0);
-        entity.lastKnownY = MathHelper.floor(entity.y * 32.0);
-        entity.lastKnownZ = MathHelper.floor(entity.z * 32.0);
-        if (entity instanceof MobEntity) {
-            ((MobEntity) entity).interpolateOnly = true;
-        }
-        world.forceEntity(id, entity);
     }
 
     /**
@@ -172,6 +162,7 @@ public final class GuestSync {
     private static void menu(MultiplayerWorld world, HostWire.Menu message) {
         int windowId = message.windowId;
         String menuClass = message.menuClass;
+        String named = lazuria.multiplayer.rules.PlainText.logged(menuClass);
         int[] use = message.use;
         if (minecraft.player == null) {
             return;
@@ -190,7 +181,7 @@ public final class GuestSync {
         }
         if (open.getClass().getName().equals(menuClass)) {
             open.networkId = windowId;
-            settings.diagnostics.log(Severity.INFO, "host menu " + menuClass + " window " + windowId + " (use kind "
+            note(Severity.INFO, "host menu " + named + " window " + windowId + " (use kind "
                     + use[0] + ")");
             return;
         }
@@ -200,7 +191,7 @@ public final class GuestSync {
             at = " (block " + world.getBlock(use[1], use[2], use[3]) + " at " + use[1] + " " + use[2] + " " + use[3]
                     + ", block entity " + (be == null ? "none" : be.getClass().getName()) + ")";
         }
-        settings.diagnostics.log(Severity.WARNING, "host opened " + menuClass + " but this client has "
+        note(Severity.WARNING, "host opened " + named + " but this client has "
                 + (open == null ? "none" : open.getClass().getName()) + at);
     }
 
@@ -304,6 +295,7 @@ public final class GuestSync {
      * has open, when it changed.
      */
     public static void tick(Minecraft mc) {
+        ticks++;
         HostPlans.left(mc);
         if (!joined || !(mc.world instanceof MultiplayerWorld) || mc.player == null) {
             if (joined && !(mc.world instanceof MultiplayerWorld)) {

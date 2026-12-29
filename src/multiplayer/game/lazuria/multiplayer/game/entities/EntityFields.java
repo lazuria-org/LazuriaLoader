@@ -7,10 +7,13 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Objects;
+import lazuria.multiplayer.game.joined.HostSpawns;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.wire.SyncPacket;
 import lazuria.multiplayer.game.world.PlainFields;
 import lazuria.multiplayer.rules.FieldValues;
+import lazuria.multiplayer.rules.MoveChecks;
+import lazuria.multiplayer.rules.ToldPlace;
 import net.minecraft.client.world.MultiplayerWorld;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -158,14 +161,21 @@ public final class EntityFields {
         Entity entity = world.getEntity(in.readInt());
         NbtCompound nbt = SyncPacket.readNbt(in);
         if (entity != null && nbt.contains(CreatureState.KEY)) {
+            double[] at = {entity.x, entity.y, entity.z};
             CreatureState.take(nbt, entity);
+            if (!HostSpawns.settled(entity)) {
+                entity.setPosition(at[0], at[1], at[2]);
+            }
         } else if (entity != null && nbt.contains(PileCount.KEY)) {
             PileCount.take(nbt, entity);
         } else if (entity != null) {
             take(nbt, entity);
+            if (nbt.contains(AT + 0) && !ToldPlace.there(nbt.getDouble(AT + 0), nbt.getDouble(AT + 1), nbt.getDouble(AT + 2))) {
+                return;
+            }
             if (nbt.contains(AT + 0)) {
                 entity.setPositionAndAngles(nbt.getDouble(AT + 0), nbt.getDouble(AT + 1), nbt.getDouble(AT + 2),
-                        (float) nbt.getDouble(AT + 3), (float) nbt.getDouble(AT + 4));
+                        MoveChecks.looked((float) nbt.getDouble(AT + 3)), MoveChecks.looked((float) nbt.getDouble(AT + 4)));
             } else {
                 entity.setPosition(entity.x, entity.y, entity.z); // a beam works its box out of its ends there
             }
