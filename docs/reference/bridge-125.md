@@ -475,6 +475,10 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Pouring by hand.** A BuildCraft tank or refinery can take part of a pipe transfer, but
+  the player would spend an entire can or bucket for that part. Ask the same fill path with
+  storage disabled first and pour only if all of it fits across the available tanks or slots.
+
 - **Empty drop lists.** A block's drop hook can answer null when its block entity is missing.
   Give the breaker a fresh empty list. It can then iterate safely without inventing a default drop.
 

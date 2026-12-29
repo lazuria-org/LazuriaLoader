@@ -14,6 +14,8 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 public final class WorkbenchPatch extends InventoryPatch {
+    static final String FACTORY = "d0d6d13c971b326e1a77d55feb85a2bf47899b94a0a6fc81e4ab8c0d6ac8bd17";
+
     @Override
     public String id() {
         return "mod-patch.workbench-supplies";
@@ -21,8 +23,7 @@ public final class WorkbenchPatch extends InventoryPatch {
 
     @Override
     public void configure(AdapterContext context) {
-        install(context, "d0d6d13c971b326e1a77d55feb85a2bf47899b94a0a6fc81e4ab8c0d6ac8bd17",
-                "buildcraft/factory/TileAutoWorkbench", WorkbenchPatch::supplies);
+        install(context, FACTORY, "buildcraft/factory/TileAutoWorkbench", WorkbenchPatch::supplies);
     }
 
     public static boolean supplies(ClassNode node, Mappings names) {
