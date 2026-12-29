@@ -159,6 +159,17 @@ public final class Era125BetaOnlyTests {
         }
     }
 
+    /** Dirt stands for mycelium by its own type too: named as 1.2.5's class it was not there, and no mushroom grew at a hive. */
+    public static void testDirtStandsForMyceliumByItsOwnType() {
+        String code = swapped(type("forestry/apiculture/FlowerProviderMushroom", "growFlower", "()I", m -> {
+            m.visitFieldInsn(Opcodes.GETSTATIC, "pb", "by", "Lalr;");
+            m.visitFieldInsn(Opcodes.GETFIELD, "alr", "bO", "I");
+            m.visitInsn(Opcodes.IRETURN);
+        }), true).stream().filter(i -> i instanceof FieldInsnNode).map(i -> ((FieldInsnNode) i).owner + "." + ((FieldInsnNode) i).name
+                + ((FieldInsnNode) i).desc).collect(Collectors.joining(" "));
+        check(code.equals("pb.vLpb; pb.bOI"), code);
+    }
+
     private static List<String> fields(List<AbstractInsnNode> code) {
         return code.stream().filter(i -> i instanceof FieldInsnNode)
                 .map(i -> ((FieldInsnNode) i).owner + "." + ((FieldInsnNode) i).name).collect(Collectors.toList());
@@ -222,18 +233,6 @@ public final class Era125BetaOnlyTests {
         check(fields(swapped(box, true)).equals(java.util.Arrays.asList("yr.aX", "yr.bQ", "yr.ar", "yr.bQ", "yr.n", "yr.bQ")),
                 "a bone, cooked porkchop and the diamond it had: " + fields(swapped(box, true)));
         check(fields(swapped(box, false)).contains("yr.bm"), "left as it was with the setting off");
-    }
-
-    /** Another stand-in keeps the type it is read with: Forestry's mushroom flower reads mycelium's number of its class. */
-    public static void testAStandInKeepsTheTypeItIsReadWith() {
-        byte[] flower = type("forestry/apiculture/FlowerProviderMushroom", "growFlower", "()V", m -> {
-            m.visitFieldInsn(Opcodes.GETSTATIC, "pb", "by", "Lez;");
-            m.visitFieldInsn(Opcodes.GETFIELD, "ez", "bO", "I");
-            m.visitInsn(Opcodes.POP);
-            m.visitInsn(Opcodes.RETURN);
-        });
-        FieldInsnNode dirt = (FieldInsnNode) swapped(flower, true).get(0);
-        check((dirt.name + " " + dirt.desc).equals("v Lez;"), "dirt, as the class that reads it knows it: " + dirt.name + dirt.desc);
     }
 
     /**

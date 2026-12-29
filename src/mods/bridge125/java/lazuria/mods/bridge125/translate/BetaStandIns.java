@@ -29,7 +29,7 @@ public final class BetaStandIns extends ClassVisitor {
         // rotten flesh: a feather, as Beta's zombies drop
         {"thaumcraft/world/EntityBrainyZombie.a", "yr.bm", "L"},
         // mycelium: dirt
-        {"forestry/apiculture/FlowerProviderMushroom.growFlower", "pb.by", "v"},
+        {"forestry/apiculture/FlowerProviderMushroom.growFlower", "pb.by", "v:Lpb;"},
     };
     /** 1.2.5's own mobs and the Beta mob in the place of each. */
     private static final String[][] MOBS = {
@@ -81,8 +81,13 @@ public final class BetaStandIns extends ClassVisitor {
                         String beta = read == null ? null : swaps.get(read.owner + "." + read.name);
                         if (beta != null && (!recipes || ingredient(insn))) {
                             int typed = beta.indexOf(':'); // the potion has a class of its own, the bucket none
+                            String was = read.desc;
                             read.name = typed < 0 ? beta : beta.substring(0, typed);
                             read.desc = typed < 0 ? read.desc : beta.substring(typed + 1);
+                            if (insn.getNext() instanceof FieldInsnNode) { // its number, asked of the class it had
+                                FieldInsnNode asked = (FieldInsnNode) insn.getNext();
+                                asked.owner = was.equals("L" + asked.owner + ";") ? read.desc.substring(1, read.desc.length() - 1) : asked.owner;
+                            }
                         }
                     }
                     accept(next);
