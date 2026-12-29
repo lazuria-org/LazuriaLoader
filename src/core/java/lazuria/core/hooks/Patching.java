@@ -2,6 +2,10 @@ package lazuria.core.hooks;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lazuria.api.LoaderException;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -46,16 +50,35 @@ public final class Patching {
         if (ordinal >= 0) {
             if (ordinal >= found.size()) {
                 throw new LoaderException("hooks.no-point", site + ": " + point + " #" + ordinal + " in "
-                        + m.name + m.desc + " has " + found.size() + " matches");
+                        + m.name + m.desc + " has " + found.size() + " matches" + takenBy(m));
             }
             AbstractInsnNode one = found.get(ordinal);
             found.clear();
             found.add(one);
         }
         if (found.isEmpty()) {
-            throw new LoaderException("hooks.no-point", site + ": no " + point + " in " + m.name + m.desc);
+            throw new LoaderException("hooks.no-point", site + ": no " + point + " in " + m.name + m.desc + takenBy(m));
         }
         return found;
+    }
+
+    /** The names Mixin gives what it puts in for a mod: what it does, a number, the mod's id, the mod's own name for it. */
+    private static final Pattern MIXED_IN = Pattern.compile("[a-zA-Z]+\\$[a-z0-9]{6}\\$([^$]+)\\$.+");
+
+    /**
+     * Whose changes the method carries: a call a site looks for and does not find was most likely taken over by one of
+     * them. StationAPI took the call in the game's connection that a site of the host's wrapped, and the error named
+     * neither.
+     */
+    private static String takenBy(MethodNode m) {
+        Set<String> mods = new TreeSet<>();
+        for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            Matcher mixed = insn instanceof MethodInsnNode ? MIXED_IN.matcher(((MethodInsnNode) insn).name) : null;
+            if (mixed != null && mixed.matches()) {
+                mods.add(mixed.group(1));
+            }
+        }
+        return mods.isEmpty() ? "" : "; changed there by " + String.join(", ", mods);
     }
 
     private static boolean matches(AbstractInsnNode insn, String point, String owner, String name,

@@ -147,4 +147,21 @@ public final class HookTests {
         }
         check(found == expected, "site rows " + found + " != " + expected);
     }
+
+    /** A mod's mixin took the call a site wraps: the error says which mod's, so an owner knows what met. */
+    public static void testAMissingPointNamesTheModThatTookIt() {
+        org.objectweb.asm.tree.MethodNode m = new org.objectweb.asm.tree.MethodNode(1, "tick", "()V", null, null);
+        m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "Connection", "redirect$bkn000$station-networking-v0$take",
+                "(LPacket;LHandler;)V", false);
+        m.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "Connection", "access$000", "()V", false);
+        m.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        try {
+            lazuria.core.hooks.Patching.points(m, "wrap-invoke", "Packet", "handle", "(LHandler;)V", -1, -1, "a.site");
+            throw new AssertionError("a point that is not there");
+        } catch (lazuria.api.LoaderException missing) {
+            if (!missing.getMessage().endsWith("; changed there by station-networking-v0")) {
+                throw new AssertionError(missing.getMessage());
+            }
+        }
+    }
 }
