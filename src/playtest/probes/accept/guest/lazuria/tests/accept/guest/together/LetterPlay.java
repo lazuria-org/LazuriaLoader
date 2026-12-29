@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
  * of its mailbox, reads it and takes the stack out. Every act is the guest's client's: the name and the text are typed.
  */
 final class LetterPlay extends MailScript {
-    private static final int MAILBOX = 208;
+    private static final int MAILBOX = named("tile.mill.0")[0];
     private static final int BOX_META = 5;
     private static final String TEXT = "hello there";
     private final Mate a;
@@ -41,9 +41,9 @@ final class LetterPlay extends MailScript {
     }
 
     private void placed(Mate mate, int x) {
-        give(mate, 0, PackPlay.now(MAILBOX), BOX_META, 1);
+        give(mate, 0, MAILBOX, BOX_META, 1);
         mate.act("use " + x + " " + (Y - 1) + " 0 1");
-        check(mate.name + " places its mailbox", world.block(x, Y, 0) == PackPlay.now(MAILBOX));
+        check(mate.name + " places its mailbox", world.block(x, Y, 0) == MAILBOX);
     }
 
     private void write() {

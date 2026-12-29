@@ -14,8 +14,8 @@ import net.minecraft.item.ItemStack;
  */
 final class TrunkPlay extends Script {
     private static final int STONE = 4;
-    private static final int TRUNK = 243;
-    private static final int UPGRADE = 2657;
+    private static final int TRUNK = own(243);
+    private static final int UPGRADE = own(2657);
     private static final int GREEDY = 1;
     private static final int ROW = -9;
     private static final int CHEST_X = -3;
@@ -129,14 +129,14 @@ final class TrunkPlay extends Script {
             stand(a, -8.5, ROW + 2.5);
         });
         rest(4);
-        for (String item : new String[] {"2658:0", "2659:1", "2659:1"}) {
+        for (String item : new String[] {own(2658) + ":0", own(2659) + ":1", own(2659) + ":1"}) {
             then(() -> {
                 String[] f = item.split(":");
                 new HostedGame(host, a).give(0, new int[] {Integer.parseInt(f[0]), Integer.parseInt(f[1]), 1});
                 a.act("select 0");
             });
             rest(3);
-            then(() -> a.act("use " + (item.equals("2658:0") ? -9 + " " + Y + " " + ROW + " 5" : -8 + " " + Y + " " + ROW + " 1")));
+            then(() -> a.act("use " + (item.equals(own(2658) + ":0") ? -9 + " " + Y + " " + ROW + " 5" : -8 + " " + Y + " " + ROW + " 1")));
             rest(3);
         }
         for (int time = 0; time < 10; time++) {

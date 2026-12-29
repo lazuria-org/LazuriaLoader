@@ -269,6 +269,22 @@ abstract class Script implements HostSide.Play {
                 || type.equals("BlockEngine") && meta > 2;
     }
 
+    /** The number the pack gives what the original numbers {@code asked} ({@code PackPlay.now}). */
+    static int own(int asked) {
+        return lazuria.tests.accept.guest.PackPlay.now(asked);
+    }
+
+    /** The number and damage of the block whose stack has that name, or null: a number two mods ask tells neither. */
+    static int[] named(String key) {
+        for (int[] each : every()) {
+            net.minecraft.item.ItemStack stack = new net.minecraft.item.ItemStack(each[0], 1, each[1]);
+            if (key.equals(net.minecraft.item.Item.BY_ID[each[0]].getTranslationKey(stack))) {
+                return each;
+            }
+        }
+        return null;
+    }
+
     static void ok(String what) {
         System.out.println("PLAY ok " + what);
     }

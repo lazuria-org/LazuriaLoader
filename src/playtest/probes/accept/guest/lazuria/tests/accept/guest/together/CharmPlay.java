@@ -100,8 +100,8 @@ final class CharmPlay extends Script {
                     world.setBlock(x, y, 0, 9, 0);
                 }
             }
-            give(a, 9, 2679, 0, 1);
-            give(b, 9, 2679, 0, 1);
+            give(a, 9, own(2679), 0, 1);
+            give(b, 9, own(2679), 0, 1);
             stand(a, -2.5, 0.5);
             stand(b, 3.5, 0.5);
             world.speed(1);
@@ -121,8 +121,8 @@ final class CharmPlay extends Script {
         then(() -> {
             monsters(true);
             host.world.setTime(18000);
-            give(a, 9, 2680, 0, 1);
-            give(b, 9, 2680, 0, 1);
+            give(a, 9, own(2680), 0, 1);
+            give(b, 9, own(2680), 0, 1);
             for (int at : new int[] {-5, 5}) { // a pen for each, that no blow throws it off the floor
                 for (int along = -3; along <= 3; along++) {
                     for (int y = Y; y < Y + 3; y++) {
@@ -160,13 +160,13 @@ final class CharmPlay extends Script {
     private void network() {
         clear();
         then(() -> world.setBlock(0, Y, 1, 1, 0));
-        for (String item : new String[] {"2658:0", "2659:0", "2659:1", "2659:2"}) {
+        for (String item : new String[] {own(2658) + ":0", own(2659) + ":0", own(2659) + ":1", own(2659) + ":2"}) {
             holds(a, item);
-            then(() -> a.act("use 0 " + Y + (item.equals("2658:0") ? " 1 2" : " 0 1")));
+            then(() -> a.act("use 0 " + Y + (item.equals(own(2658) + ":0") ? " 1 2" : " 0 1")));
             rest(2);
         }
         rest(20);
-        holds(a, "2665:0");
+        holds(a, own(2665) + ":0");
         then(() -> a.act("use 0 " + Y + " 0 1"));
         rest(5);
         then(() -> {
@@ -190,7 +190,7 @@ final class CharmPlay extends Script {
             stand(a, 0.5, -3.5);
         });
         rest(10);
-        holds(a, "2668:0");
+        holds(a, own(2668) + ":0");
         then(() -> a.act("use 0 " + Y + " 0 1"));
         rest(10);
         then(() -> {
@@ -209,7 +209,7 @@ final class CharmPlay extends Script {
 
     /** A crystal ball used in the air shows what the runes the world's players have read mean. */
     private void ball(Mate mate, String who) {
-        holds(mate, "2668:0");
+        holds(mate, own(2668) + ":0");
         then(() -> mate.act("useitem"));
         rest(10);
         then(() -> {
@@ -237,7 +237,7 @@ final class CharmPlay extends Script {
     private void compass() {
         clear();
         then(() -> {
-            world.setBlock(6, Y, 0, 240, 2);
+            world.setBlock(6, Y, 0, own(240), 2);
             try {
                 Class<?> type = Kept.type("thaumcraft.SISpecialTile");
                 Object mark = null;
@@ -250,7 +250,7 @@ final class CharmPlay extends Script {
             } catch (ReflectiveOperationException error) {
                 throw new IllegalStateException(error);
             }
-            give(a, 9, 2739, 0, 1);
+            give(a, 9, own(2739), 0, 1);
         });
         rest(500);
         then(() -> {
@@ -276,7 +276,7 @@ final class CharmPlay extends Script {
             world.spawn("Cow", 0.5, Y, 4.5);
             give(a, 9, 262, 0, 8);
         });
-        holds(a, "2722:0");
+        holds(a, own(2722) + ":0");
         then(() -> a.act("aim 0.5 " + (Y + 1.2) + " 4.5"));
         rest(3);
         then(() -> a.act("key -99 true"));
@@ -307,7 +307,7 @@ final class CharmPlay extends Script {
         clear();
         then(() -> host.world.setTime(18000));
         rest(60);
-        holds(a, "2746:0");
+        holds(a, own(2746) + ":0");
         then(() -> a.act("useitem"));
         int[] took = {0};
         until(2400, () -> took[0]++ > 20 && host.world.getTime() % 24000 < 2000, () -> { });
@@ -323,8 +323,9 @@ final class CharmPlay extends Script {
         });
     }
 
-    private static final int[][] CARRIED = {{36, 2699, 6}, {37, 2698, 5}, {38, 2697, 4}, {39, 2696, 3}, {0, 2707, 77},
-            {9, 2680, 7}, {10, 2665, 4}, {11, 2656, 2}, {12, 2668, 0}, {13, 2678, 9}};
+    private static final int[][] CARRIED = {{36, own(2699), 6}, {37, own(2698), 5}, {38, own(2697), 4}, {39, own(2696), 3},
+            {0, own(2707), 77}, {9, own(2680), 7}, {10, own(2665), 4}, {11, own(2656), 2}, {12, own(2668), 0},
+            {13, own(2678), 9}};
 
     /** A guest dies in the mod's armour with its things; all lies there for both to see, and it has all of it again. */
     private void death() {

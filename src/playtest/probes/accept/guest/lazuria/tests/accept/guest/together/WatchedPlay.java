@@ -35,7 +35,7 @@ final class WatchedPlay extends Script {
     }
 
     private void sorter() {
-        by(a, 0, Y - 1, 0, 1, 150, 5);
+        by(a, 0, Y - 1, 0, 1, own(150), 5);
         by(b, 0, Y, 0, 2, 0, 0);
         by(a, 0, Y, 0, 2, 0, 0);
         then(() -> screens(SORTER, "GuiSorter"));
@@ -55,15 +55,15 @@ final class WatchedPlay extends Script {
     }
 
     private void computer() {
-        by(a, 0, Y - 1, 1, 1, 148, 0);
-        by(a, 0, Y, 1, 1, 148, 1);
-        by(a, 0, Y - 1, 0, 1, 149, 1);
-        by(a, 1, Y - 1, 0, 1, 149, 0);
-        by(a, -1, Y - 1, 0, 1, 149, 2);
-        by(a, 0, Y - 1, -1, 1, 136, 1280);
-        by(a, 1, Y - 1, -1, 1, 150, 6);
-        then(() -> world.put(1, Y, -1, 1, new int[] {1328, 1, 1}));
-        by(a, -1, Y, 0, 2, 1333, 1);
+        by(a, 0, Y - 1, 1, 1, own(148), 0);
+        by(a, 0, Y, 1, 1, own(148), 1);
+        by(a, 0, Y - 1, 0, 1, own(149), 1);
+        by(a, 1, Y - 1, 0, 1, own(149), 0);
+        by(a, -1, Y - 1, 0, 1, own(149), 2);
+        by(a, 0, Y - 1, -1, 1, own(136), 1280);
+        by(a, 1, Y - 1, -1, 1, own(150), 6);
+        then(() -> world.put(1, Y, -1, 1, new int[] {own(1328), 1, 1}));
+        by(a, -1, Y, 0, 2, own(1333), 1);
         rest(40);
         by(b, 1, Y, 0, 2, 0, 0);
         by(a, 0, Y, 0, 2, 0, 0);

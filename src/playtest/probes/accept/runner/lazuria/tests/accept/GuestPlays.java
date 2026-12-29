@@ -22,6 +22,11 @@ import java.util.Map;
  * what is each player's own in Thaumcraft, and what is the world's ({@code guest/together/ThaumPlay}). {@code timers}:
  * what a guest sets on the screens of Beta's RedPower ({@code guest/together/TimersPlay}). A play fails when a line of it says
  * {@code PLAY FAIL}, or it does not come to its end.
+ *
+ * <p>A pack keeps its own numbers: the configuration of a case's original is laid over the game only where the 1.2.5 mods
+ * play alone. Over a pack it gave Forestry's soil the number of the Aether's flower, and each such block of Beta's was
+ * missing from the play. What a play names by the original's numbers it finds by name ({@code PackPlay.beside}), and one
+ * where a mod takes another's number, beyond those the pack says itself, fails.
  */
 final class GuestPlays {
     private GuestPlays() {
@@ -36,14 +41,18 @@ final class GuestPlays {
             properties.add("-Dlazuria.bridge125.beta-only=on"); // what people can have, as they play the pack
         }
         List<String> guests = List.of("GuestA", "GuestB");
+        boolean pack = !OracleBase.fromEnvironment().tag.isEmpty();
+        if (pack) {
+            properties.add("-Daccept.original=" + original.resolve("config"));
+            properties.add("-Daccept.case=" + String.join(":", cases.stream().map(Path::toString).toList()));
+        }
         boolean leaves = List.of("leave", "evening").contains(kind); // its host stops and is started again
         if (leaves) {
             properties.add("-Daccept.kept=" + dir.resolveSibling("leave.kept"));
         }
         boolean again = leaves || List.of("thaumcraft", "trunk", "enchant", "charm", "timers", "journey", "fallen").contains(kind); // and once more on the world it saved
         Peer host = runner.play(dir, guests, Oracle125.mods(cases.get(0)),
-                // a play that asks for no number has the pack's own: the original's files put two mods on one
-                kind.equals("elsewhere") ? dir.resolve("no-config") : original.resolve("config"), properties,
+                pack ? dir.resolve("no-config") : original.resolve("config"), properties,
                 again ? List.of("-Daccept.again=true") : null);
         int failed = 0;
         int ok = 0;
@@ -78,6 +87,9 @@ final class GuestPlays {
             failed += faults.size();
             faults.forEach(fault -> System.out.println("  FAIL " + fault));
         }
+        List<String> taken = taken(List.of(first + host.logText()));
+        taken.forEach(line -> System.out.println("  " + line));
+        failed += taken.size() - 1; // behind the count, a failure
         boolean over = host.logText().contains("TOGETHER done");
         System.out.println("guests125: " + kind + (over && failed == 0 && ok > 0 ? " HOLDS" : " FAILS") + ": " + ok
                 + " ok, " + failed + " failures" + (over ? "" : ", not played to its end: " + host.log));
@@ -108,6 +120,7 @@ final class GuestPlays {
         }
         List<String> found = new ArrayList<>(end.isEmpty() ? List.of() : List.of(end));
         List<Path> logs = new ArrayList<>();
+        List<String> hosts = new ArrayList<>();
         for (String name : java.util.stream.Stream.concat(java.util.stream.Stream.of("host"), guests.stream()).toList()) {
             logs.add(dir.resolve(name).resolve(name + "-first.log"));
             logs.add(dir.resolve(name).resolve(name + ".log"));
@@ -120,6 +133,9 @@ final class GuestPlays {
             Map<String, Integer> threw = new LinkedHashMap<>();
             String[] lines = Files.readString(log,
                     java.nio.charset.StandardCharsets.ISO_8859_1).split("\n");
+            if (name.startsWith("host")) {
+                hosts.add(String.join("\n", lines));
+            }
             for (int i = 0; i < lines.length; i++) {
                 if (lines[i].startsWith("PLAY ")) {
                     found.add(lines[i].substring(5));
@@ -131,12 +147,29 @@ final class GuestPlays {
             }
             threw.forEach((what, times) -> found.add("threw on " + name + ", " + times + " times: " + what));
         }
+        found.addAll(taken(hosts));
         found.forEach(line -> System.out.println("  " + line));
         long failed = found.stream().filter(line -> line.startsWith("FAIL")).count();
         System.out.println("guests125: free " + seed + (failed == 0 ? " HOLDS" : " FAILS") + ": " + failed + " findings");
         if (failed > 0) {
             throw new IllegalStateException("free play " + seed + " does not hold: " + dir);
         }
+    }
+
+    /** What the hosts' logs tell of numbers a mod took from another ({@code ids.replaced}): how many, and a failure. */
+    private static List<String> taken(List<String> logs) throws IOException {
+        java.util.Set<String> lines = new java.util.LinkedHashSet<>();
+        for (String log : logs) {
+            log.lines().filter(line -> line.contains("ids.replaced "))
+                    .forEach(line -> lines.add(line.substring(line.indexOf("ids.replaced "))));
+        }
+        OracleBase pack = OracleBase.fromEnvironment();
+        List<String> out = new ArrayList<>(List.of("ids.replaced: " + lines.size()));
+        if (!pack.tag.isEmpty() && lines.size() > pack.replaced) {
+            out.add("FAIL " + lines.size() + " numbers taken from another mod, the pack alone has " + pack.replaced
+                    + "; the first: " + lines.iterator().next());
+        }
+        return out;
     }
 
     /** Each block the cases set ({@code id:meta}), or each stack their player gets ({@code id:damage*count}), once. */

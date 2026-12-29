@@ -56,7 +56,8 @@ final class TablesPlay extends Script {
         int stone = 0;
         for (int i = 256; i < net.minecraft.item.Item.BY_ID.length; i++) {
             net.minecraft.item.Item item = net.minecraft.item.Item.BY_ID[i];
-            stone = item != null && item.getClass().getName().endsWith("ItemPhilosopherStone") && i > stone ? i : stone;
+            // EE2's, of 1.2.5, makes no refined iron
+            stone = item != null && item.getClass().getName().equals("ItemPhilosopherStone") && i > stone ? i : stone;
         }
         if (stone == 0) {
             System.out.println("PLAY note tables: the pack has no philosopher's stone");

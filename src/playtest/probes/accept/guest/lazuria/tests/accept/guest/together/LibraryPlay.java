@@ -15,7 +15,7 @@ import net.minecraft.item.ItemStack;
  * was not there as they were drawn sees none.
  */
 final class LibraryPlay extends Script {
-    private static final int BLANK = 4074;
+    private static final int BLANK = own(4074);
     private final Mate a;
     private final Mate b;
 

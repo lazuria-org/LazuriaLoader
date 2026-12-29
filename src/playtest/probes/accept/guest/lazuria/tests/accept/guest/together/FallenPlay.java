@@ -21,11 +21,13 @@ import net.minecraft.world.World;
  */
 final class FallenPlay extends Script {
     /** Slot, item, damage: the boots to the helmet, then what it carries. */
-    private static final int[][] FIRST = {{36, 2699, 6}, {37, 2698, 5}, {38, 2697, 4}, {39, 2696, 3}, {0, 2707, 77},
-            {9, 2680, 7}, {10, 2665, 4}, {11, 2656, 2}, {12, 2668, 0}, {13, 2678, 9}};
-    private static final int[][] SECOND = {{36, 2717, 6}, {37, 2716, 5}, {38, 2715, 4}, {39, 2714, 3}, {0, 2722, 77},
-            {9, 2681, 7}, {10, 2739, 0}, {11, 2659, 2}, {12, 2746, 0}, {13, 2679, 9}};
-    private static final int CRYSTAL = 2656;
+    private static final int[][] FIRST = {{36, own(2699), 6}, {37, own(2698), 5}, {38, own(2697), 4}, {39, own(2696), 3},
+            {0, own(2707), 77}, {9, own(2680), 7}, {10, own(2665), 4}, {11, own(2656), 2}, {12, own(2668), 0},
+            {13, own(2678), 9}};
+    private static final int[][] SECOND = {{36, own(2717), 6}, {37, own(2716), 5}, {38, own(2715), 4}, {39, own(2714), 3},
+            {0, own(2722), 77}, {9, own(2681), 7}, {10, own(2739), 0}, {11, own(2659), 2}, {12, own(2746), 0},
+            {13, own(2679), 9}};
+    private static final int CRYSTAL = own(2656);
     private static final int WAY = 700;
     private final Mate a;
     private final Mate b;
@@ -51,7 +53,7 @@ final class FallenPlay extends Script {
             plain("as it stands, " + i, () -> { });
         }
         for (int i = 1; i <= 2; i++) {
-            plain("with an infuser open, " + i, () -> open(244, 1));
+            plain("with an infuser open, " + i, () -> open(own(244), 1));
             plain("with a chest open, " + i, () -> open(54, 0));
             plain("with a stack in its grid, " + i, this::grid);
         }

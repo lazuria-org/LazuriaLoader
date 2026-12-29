@@ -15,8 +15,8 @@ import net.minecraft.item.ItemStack;
  */
 final class ThaumPlay extends Script {
     private static final String MOD = "mod_ThaumCraft";
-    private static final int CHARM = 2678;
-    private static final int TRADE = 2744;
+    private static final int CHARM = own(2678);
+    private static final int TRADE = own(2744);
     private static final int FAR = 40;
     private final Mate a;
     private final Mate b;
@@ -62,7 +62,7 @@ final class ThaumPlay extends Script {
             floor();
             stand(a, 0.5, -2.5);
             stand(b, 2.5, -2.5);
-            new HostedGame(host, a).give(0, new int[] {2660, 10, 1});
+            new HostedGame(host, a).give(0, new int[] {own(2660), 10, 1});
             a.act("select 0");
         });
         rest(5);
@@ -103,14 +103,14 @@ final class ThaumPlay extends Script {
         for (int x : new int[] {-4, 4}) {
             then(() -> stand(a, x + 0.5, -2.5));
             rest(4);
-            for (String item : new String[] {"2658:0", "2659:0", "2659:1", "2659:2"}) {
+            for (String item : new String[] {own(2658) + ":0", own(2659) + ":0", own(2659) + ":1", own(2659) + ":2"}) {
                 then(() -> {
                     a.act("hold " + item + "*1");
                     a.player().inventory.items[a.player().inventory.selectedSlot] = new ItemStack(
                             Integer.parseInt(item.split(":")[0]), 1, Integer.parseInt(item.split(":")[1]));
                 });
                 rest(2);
-                then(() -> a.act("use " + x + " " + Y + (item.equals("2658:0") ? " 1 2" : " 0 1")));
+                then(() -> a.act("use " + x + " " + Y + (item.equals(own(2658) + ":0") ? " 1 2" : " 0 1")));
                 rest(2);
             }
         }
@@ -144,7 +144,7 @@ final class ThaumPlay extends Script {
             }
             for (int x : new int[] {-4, 4}) {
                 nether[0].setBlock(x, Y, 1, 1);
-                nether[0].setBlockWithMetadata(x, Y, 0, 244, host.world.getBlockMetadata(x, Y, 0));
+                nether[0].setBlockWithMetadata(x, Y, 0, own(244), host.world.getBlockMetadata(x, Y, 0));
                 net.minecraft.block.entity.BlockEntity seal = host.world.getBlockEntity(x, Y, 0);
                 net.minecraft.nbt.NbtCompound runes = new net.minecraft.nbt.NbtCompound();
                 seal.writeNbt(runes);
@@ -205,7 +205,7 @@ final class ThaumPlay extends Script {
         then(() -> {
             empty();
             stand(b, AWAY + 0.5, -1.5);
-            give(b, b.player().inventory.selectedSlot, 2745, 0, 1);
+            give(b, b.player().inventory.selectedSlot, own(2745), 0, 1);
         });
         until(1200, () -> { // it stands in the air until its client has the land there
             stand(b, AWAY + 0.5, -1.5);
@@ -243,7 +243,7 @@ final class ThaumPlay extends Script {
 
     private static final String INFUSER = "thaumcraft.api.RecipesInfuser";
     private static final String RESEARCH = "thaumcraft.api.ThaumCraftApi";
-    private static final int EXTRACT = 2660;
+    private static final int EXTRACT = own(2660);
     private static final int WATER_BUCKET = 326;
 
     /** The six extracts are infused with a bucket of water, as the game holds their recipes; the first is made. */
@@ -253,19 +253,20 @@ final class ThaumPlay extends Script {
             floor();
             for (int kind = 0; kind < 6; kind++) {
                 String recipe = String.valueOf(infusion(EXTRACT, 13 + kind));
-                told(recipe.equals("2656:" + kind + " 2661:0 " + WATER_BUCKET + ":0"), "extract " + kind + " is made of " + recipe);
+                told(recipe.equals(own(2656) + ":" + kind + " " + own(2661) + ":0 " + WATER_BUCKET + ":0"), "extract " + kind
+                        + " is made of " + recipe);
             }
-            world.setBlock(0, Y, 0, 242, 0);
-            world.setBlock(1, Y, 0, 243, 0);
-            world.setBlock(1, Y, 1, 244, 1);
-            world.put(1, Y, 1, 2, new int[] {2656, 0, 1});
-            world.put(1, Y, 1, 3, new int[] {2661, 0, 1});
+            world.setBlock(0, Y, 0, own(242), 0);
+            world.setBlock(1, Y, 0, own(243), 0);
+            world.setBlock(1, Y, 1, own(244), 1);
+            world.put(1, Y, 1, 2, new int[] {own(2656), 0, 1});
+            world.put(1, Y, 1, 3, new int[] {own(2661), 0, 1});
             world.put(1, Y, 1, 4, new int[] {WATER_BUCKET, 0, 1});
             stand(a, 1.5, -3.5);
             world.drop(0.5, Y + 1.2, 0.5, new int[] {264, 0, 12});
         });
         until(4000, () -> made() != null, () -> { });
-        then(() -> told("2660:13".equals(made()), "an infuser makes one with the bucket: " + made()));
+        then(() -> told((own(2660) + ":13").equals(made()), "an infuser makes one with the bucket: " + made()));
     }
 
     /** What lies in the infuser's two places for a result. */
@@ -311,7 +312,7 @@ final class ThaumPlay extends Script {
         }
     }
 
-    private static final int SOULS = 2743;
+    private static final int SOULS = own(2743);
 
     /** With every other research known the charm of souls still cannot be come upon, and nothing makes it. */
     private void charm() {
@@ -377,8 +378,8 @@ final class ThaumPlay extends Script {
     private void tables() {
         then(() -> {
             for (int i = 0; i < 2; i++) {
-                world.setBlock(4 * i, Y, 1, 244, 4);
-                world.put(4 * i, Y, 1, 0, new int[] {2691, i, 8});
+                world.setBlock(4 * i, Y, 1, own(244), 4);
+                world.put(4 * i, Y, 1, 0, new int[] {own(2691), i, 8});
                 world.put(4 * i, Y, 1, 3, new int[] {339, 0, 8});
             }
             a.act("hold -");
@@ -478,7 +479,7 @@ final class ThaumPlay extends Script {
             floor();
             stand(a, 0.5, -2.5);
             stand(b, 6.5, -2.5);
-            give(a, 39, 2740, 0, 1);
+            give(a, 39, own(2740), 0, 1);
             for (int[] wall : new int[][] {{0, 1}, {0, 3}, {-1, 2}, {1, 2}}) { // it would walk out of the look
                 world.setBlock(wall[0], Y, wall[1], 20, 0);
                 world.setBlock(wall[0], Y + 1, wall[1], 20, 0);
@@ -504,8 +505,8 @@ final class ThaumPlay extends Script {
     private void discovery() {
         then(() -> {
             empty();
-            a.act("hold 2693:3*1");
-            a.player().inventory.items[a.player().inventory.selectedSlot] = new ItemStack(2693, 1, 3);
+            a.act("hold " + own(2693) + ":3*1");
+            a.player().inventory.items[a.player().inventory.selectedSlot] = new ItemStack(own(2693), 1, 3);
         });
         rest(2);
         then(() -> a.act("useitem"));
@@ -562,9 +563,9 @@ final class ThaumPlay extends Script {
     private void auras() {
         then(() -> {
             empty();
-            give(a, 9, 2666, 2, 1);
-            give(a, 39, 2667, 0, 1);
-            give(b, 9, 2666, 0, 1);
+            give(a, 9, own(2666), 2, 1);
+            give(a, 39, own(2667), 0, 1);
+            give(b, 9, own(2666), 0, 1);
             stand(b, FAR + 0.5, 0.5);
             for (int x = -2; x <= 2; x++) {
                 for (int z = -2; z <= 2; z++) {

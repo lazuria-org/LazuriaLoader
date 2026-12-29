@@ -16,7 +16,8 @@ import net.minecraft.item.Item;
 
 /**
  * The numbers the case's mods had in the original, and have beside a pack, matched by the names their configuration
- * files give them: Forge's files ({@code block} and {@code item} groups), RedPower's and EnderStorage's own. A number
+ * files give them: Forge's and Forestry's files ({@code block} and {@code item} groups), RedPower's and EnderStorage's
+ * own. A number
  * may differ from the one a mod asks (BuildCraft's tank had 165 in the original and asks another), and two mods may ask
  * one number, so what a mod asked does not tell which block a case means.
  */
@@ -37,7 +38,7 @@ public final class OwnNumbers {
         }
         Path from = Paths.get(original);
         try (java.util.stream.Stream<Path> files = Files.walk(from)) {
-            for (Path asked : files.filter(f -> f.toString().endsWith(".cfg")).sorted().toArray(Path[]::new)) {
+            for (Path asked : files.filter(f -> f.toString().matches(".*[.](cfg|conf)")).sorted().toArray(Path[]::new)) {
                 String name = from.relativize(asked).toString();
                 Path own = game.resolve("era125").resolve(name); // its folder beside a classic pack's own copy
                 own = Files.exists(own) ? own : game.resolve(name);

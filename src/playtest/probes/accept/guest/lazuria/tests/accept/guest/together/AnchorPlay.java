@@ -2,7 +2,6 @@ package lazuria.tests.accept.guest.together;
 
 import java.util.List;
 import lazuria.multiplayer.game.server.Host;
-import lazuria.tests.accept.guest.PackPlay;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.item.ItemStack;
 
@@ -12,7 +11,7 @@ import net.minecraft.item.ItemStack;
  * the first's too once the anchor is gone.
  */
 final class AnchorPlay extends Script {
-    private static final int ANCHOR = 209;
+    private static final String ANCHOR = "cube.world.anchor";
     private static final int FURNACE = 62;
     private static final int KEPT = 600;
     private static final int ALONE = 900;
@@ -28,8 +27,8 @@ final class AnchorPlay extends Script {
         then(this::floor);
         there(KEPT);
         then(() -> {
-            int anchor = PackPlay.now(ANCHOR);
-            int[] item = {anchor, 0, 1};
+            int anchor = named(ANCHOR)[0];
+            int[] item = named(ANCHOR);
             furnace(KEPT);
             a.act("select 0");
             a.act("hold " + HostedGame.text(item));

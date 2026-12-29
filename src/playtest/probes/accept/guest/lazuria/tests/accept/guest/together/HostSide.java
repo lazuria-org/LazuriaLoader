@@ -54,6 +54,8 @@ public final class HostSide implements Runnable {
                 String[] cases = System.getProperty("accept.scenario").split(":");
                 String[] traces = System.getProperty("accept.trace").split(":");
                 String kind = System.getProperty("accept.play", "cases");
+                lazuria.tests.accept.guest.PackPlay.beside(kind.equals("cases") ? null
+                        : System.getProperty("accept.original"), System.getProperty("accept.case"), host.settings.gameDir);
                 for (int i = 0; kind.equals("cases") && i < cases.length; i++) {
                     String file = cases[i];
                     String trace = traces[i];

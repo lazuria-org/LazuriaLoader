@@ -17,7 +17,10 @@ import net.minecraft.item.ItemStack;
  */
 final class MonolithPlay extends Script {
     private static final String MOD = "mod_ThaumCraft";
-    private static final int HIDDEN = 240;
+    private static final int HIDDEN = own(240);
+    /** Thaumcraft's blocks, ten in a row by its own numbers. */
+    private static final java.util.Set<Integer> THAUMCRAFTS = java.util.stream.IntStream.range(240, 250).map(Script::own)
+            .boxed().collect(java.util.stream.Collectors.toSet());
     private static final int STEP = 64;
     private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     private final Mate a;
@@ -148,8 +151,8 @@ final class MonolithPlay extends Script {
                 beside(a);
                 beside(b);
                 int crystal = asked()[of];
-                mate.act("hold 2656:" + crystal + "*1");
-                mate.player().inventory.items[mate.player().inventory.selectedSlot] = new ItemStack(2656, 1, crystal);
+                mate.act("hold " + own(2656) + ":" + crystal + "*1");
+                mate.player().inventory.items[mate.player().inventory.selectedSlot] = new ItemStack(own(2656), 1, crystal);
             });
             rest(3);
             then(() -> mate.act("use " + (core[0] + by[0]) + " " + core[1] + " " + (core[2] + by[1]) + " 1"));
@@ -212,10 +215,10 @@ final class MonolithPlay extends Script {
                     if (id == HIDDEN && meta == 4) {
                         lock = new int[] {core[0] + x, y, core[2] + z};
                     }
-                    if (id >= HIDDEN && id < 250) {
+                    if (THAUMCRAFTS.contains(id)) {
                         blocks.merge(id + ":" + meta, 1, Integer::sum);
                     }
-                    if (id == 242 && meta == 8) {
+                    if (id == own(242) && meta == 8) {
                         Inventory chest = (Inventory) host.world.getBlockEntity(core[0] + x, y, core[2] + z);
                         int full = 0;
                         for (int slot = 0; slot < chest.getSize(); slot++) {
@@ -240,8 +243,8 @@ final class MonolithPlay extends Script {
             for (Mate mate : mates) {
                 stands(mate, lock[0] + (int) Math.signum(core[0] - lock[0]) * 2, lock[2] + (int) Math.signum(core[2] - lock[2]) * 2);
             }
-            b.act("hold 2737:1*1");
-            b.player().inventory.items[b.player().inventory.selectedSlot] = new ItemStack(2737, 1, 1);
+            b.act("hold " + own(2737) + ":1*1");
+            b.player().inventory.items[b.player().inventory.selectedSlot] = new ItemStack(own(2737), 1, 1);
         });
         rest(5);
         then(() -> {

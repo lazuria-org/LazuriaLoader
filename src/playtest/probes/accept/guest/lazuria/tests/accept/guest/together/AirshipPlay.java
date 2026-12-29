@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
 import lazuria.multiplayer.game.server.Host;
-import lazuria.tests.accept.guest.PackPlay;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 
@@ -20,7 +19,7 @@ final class AirshipPlay extends Script {
     /** A client's own player is told by its eyes, the host's by its feet. */
     private static final double EYES = 1.62;
     /** A chest, a furnace, Railcraft's item unloader (which looks for carts beside it) and Forestry's engine. */
-    private static final int[][] CARGO = {{54, 0}, {61, 0}, {4094, 1}, {204, 1}};
+    private static final String[] CARGO = {"tile.chest", "tile.furnace", "utility.unloader.item", "tile.engine.1"};
     private final Mate a;
 
     AirshipPlay(Host host, List<Mate> mates) {
@@ -30,8 +29,13 @@ final class AirshipPlay extends Script {
         join(a, 0.5, -1.5);
         join(mates.get(1), 4.5, -3.5);
         rest(70);
-        for (int[] cargo : CARGO) {
-            then(() -> voyage(PackPlay.now(cargo[0]), cargo[1]));
+        for (String cargo : CARGO) {
+            int[] block = named(cargo);
+            if (block == null) {
+                System.out.println("PLAY note airship: this pack has no " + cargo);
+            } else {
+                then(() -> voyage(block[0], block[1]));
+            }
         }
     }
 

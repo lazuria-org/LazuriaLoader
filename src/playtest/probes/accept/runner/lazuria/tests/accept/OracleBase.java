@@ -41,6 +41,8 @@ final class OracleBase {
     private final String classPath;
     private final String java;
     private final String skip;
+    /** How many numbers one mod of the pack takes from another as its players start it ({@code replaced}, else none). */
+    final int replaced;
 
     private OracleBase(UnaryOperator<String> value) {
         tag = value.apply("ORACLE125_TAG");
@@ -50,6 +52,8 @@ final class OracleBase {
         classPath = value.apply("ORACLE125_CLASSPATH");
         java = value.apply("ORACLE125_JAVA");
         skip = value.apply("ORACLE125_SKIP");
+        String taken = value.apply("ORACLE125_REPLACED");
+        replaced = taken.isEmpty() ? 0 : Integer.parseInt(taken);
     }
 
     /**
@@ -64,7 +68,8 @@ final class OracleBase {
     /**
      * A pack kept as a folder, so a combined run is played again the same way: {@code .minecraft} (the base),
      * {@code lazuria.toml}, and {@code pack.properties} with {@code tag}, {@code java} (a Java home),
-     * {@code mods} (archives, space separated), {@code skip} (the base's {@code mods/} archives left out) and
+     * {@code mods} (archives, space separated), {@code skip} (the base's {@code mods/} archives left out),
+     * {@code replaced} (how many numbers its own mods take from one another) and
      * {@code classpath} (entries, colon separated; an entry ending in {@code /*.jar} is each archive of that folder,
      * in name order, but those whose name holds {@code classpath.skip}). A relative path is the folder's.
      */
@@ -95,7 +100,7 @@ final class OracleBase {
                 dir.getFileName().toString()), "ORACLE125_BASE", dir.resolve(".minecraft").toString(),
                 "ORACLE125_EXTRA_MODS", mods.toString().trim(), "ORACLE125_TOML", lines,
                 "ORACLE125_CLASSPATH", String.join(":", entries), "ORACLE125_JAVA", pack.getProperty("java", ""),
-                "ORACLE125_SKIP", pack.getProperty("skip", ""));
+                "ORACLE125_SKIP", pack.getProperty("skip", ""), "ORACLE125_REPLACED", pack.getProperty("replaced", ""));
         return new OracleBase(values::get);
     }
 

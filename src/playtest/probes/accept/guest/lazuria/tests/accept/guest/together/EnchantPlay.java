@@ -17,8 +17,8 @@ import net.minecraft.nbt.NbtList;
  * stays on after the host's restart, when the table goes on working.
  */
 final class EnchantPlay extends Script {
-    private static final int TABLE = 244;
-    private static final int CRUCIBLE = 242;
+    private static final int TABLE = own(244);
+    private static final int CRUCIBLE = own(242);
     private static final int[] AT = {0, Y, 1};
     private static final int[] BRAINS = {-4, Y, 1};
     private static final int SWORD = 267;
@@ -79,7 +79,7 @@ final class EnchantPlay extends Script {
         summary("before any discovery");
         for (int each : DISCOVERIES) {
             then(() -> {
-                new HostedGame(host, a).give(0, new int[] {2693, each, 1});
+                new HostedGame(host, a).give(0, new int[] {own(2693), each, 1});
                 a.act("select 0");
             });
             rest(3);

@@ -35,7 +35,24 @@ public final class PackPlay {
     private static final Pattern NUMBER = Pattern.compile("^-?\\d+");
     private static final Pattern STATION_ID = Pattern.compile("^(\\d+ \\S+ \\S+ )(.*/)?stationapi:id=\"([^\"]+)\"$");
 
+    /** The numbers of the case's own mods in a play that is no case's trace ({@link #beside}). */
+    private static final BitSet OWN = new BitSet();
+    private static final java.util.Set<Integer> TOLD = new java.util.HashSet<>();
+
     private PackPlay() {
+    }
+
+    /**
+     * A play in a pack that keeps its own numbers: what it names by the original's ({@link #now}) is found by the names
+     * the original's files ({@code original}) and the pack's give it, and by the mods of the cases.
+     */
+    public static void beside(String original, String cases, Path game) throws IOException {
+        if (original != null && cases != null) {
+            OwnNumbers.tell(original, game);
+            for (String caseFile : cases.split(":")) {
+                OWN.or(OwnNumbers.held(Paths.get(caseFile), game));
+            }
+        }
     }
 
     /**
@@ -80,7 +97,24 @@ public final class PackPlay {
     /** The number a block or item of a case has in this game: its own, or the one the bridge moved it to. */
     public static int now(int asked) {
         Method now = bridgeIds("now");
-        return now == null ? asked : number(now, asked);
+        if (now == null) {
+            return asked;
+        }
+        int here = here(asked, now, OWN);
+        if (OwnNumbers.now(asked) == null && !OWN.get(here) && TOLD.add(asked) && askers(asked) > 1) {
+            System.out.println("PLAY FAIL number " + asked + " is asked by several mods here:"
+                    + " play a case of the one it means");
+        }
+        return here;
+    }
+
+    private static int askers(int asked) {
+        Method before = bridgeIds("before");
+        int askers = 0;
+        for (int number = 1; before != null && number < Item.BY_ID.length; number++) {
+            askers += number != asked && number(before, number) == asked ? 1 : 0;
+        }
+        return askers;
     }
 
     /** The bridge's {@code Ids.<name>(int)}, or null when the 1.2.5 bridge is not in this game. */
@@ -109,15 +143,17 @@ public final class PackPlay {
             if (i < f.length) {
                 Matcher m = NUMBER.matcher(f[i]);
                 if (m.find()) {
-                    int asked = Integer.parseInt(m.group());
-                    Integer told = OwnNumbers.now(asked); // a file keeps a number the bridge then moved from: another's here
-                    int own = told != null ? told : asked;
-                    f[i] = (own > 0 && held.get(own) || told != null && own != asked ? own : moved(own, now, held))
-                            + f[i].substring(m.end());
+                    f[i] = here(Integer.parseInt(m.group()), now, held) + f[i].substring(m.end());
                 }
             }
         }
         return String.join(" ", f);
+    }
+
+    private static int here(int asked, Method now, BitSet held) {
+        Integer told = OwnNumbers.now(asked); // a file keeps a number the bridge then moved from: another's here
+        int own = told != null ? told : asked;
+        return own > 0 && held.get(own) || told != null && own != asked ? own : moved(own, now, held);
     }
 
     /**

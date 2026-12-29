@@ -33,9 +33,9 @@ final class SightPlay extends Script {
         seal("lightning", 1, 4);
         seal("cold", 2, 1);
         seal("healing", 2, 0);
-        wand("fire", 2662);
-        wand("lightning", 2663);
-        wand("water", 2745);
+        wand("fire", own(2662));
+        wand("lightning", own(2663));
+        wand("water", own(2745));
         hole();
     }
 
@@ -95,7 +95,7 @@ final class SightPlay extends Script {
         int[] gone = {-1, -1, -1};
         then(() -> {
             world.setBlock(0, Y - 1, 0, 11, 0);
-            world.setBlock(0, Y, 0, 242, 0);
+            world.setBlock(0, Y, 0, own(242), 0);
         });
         rest(200);
         then(() -> world.drop(0.5, Y + 1.2, 0.5, new int[] {264, 0, 12}));
@@ -131,11 +131,11 @@ final class SightPlay extends Script {
         clear();
         then(() -> {
             world.setBlock(0, Y - 1, 0, 11, 0);
-            world.setBlock(0, Y, 0, 242, 0);
-            world.setBlock(1, Y, 0, 243, 0);
-            world.setBlock(2, Y, 0, 244, 1);
-            world.put(2, Y, 0, 2, new int[] {2656, 0, 8});
-            world.put(2, Y, 0, 3, new int[] {2661, 0, 8});
+            world.setBlock(0, Y, 0, own(242), 0);
+            world.setBlock(1, Y, 0, own(243), 0);
+            world.setBlock(2, Y, 0, own(244), 1);
+            world.put(2, Y, 0, 2, new int[] {own(2656), 0, 8});
+            world.put(2, Y, 0, 3, new int[] {own(2661), 0, 8});
             world.put(2, Y, 0, 4, new int[] {326, 0, 1});
         });
         rest(200);
@@ -146,8 +146,8 @@ final class SightPlay extends Script {
     private void brazier() {
         clear();
         then(() -> {
-            world.setBlock(0, Y, 0, 242, 11);
-            world.put(0, Y, 0, 0, new int[] {2660, 19, 2});
+            world.setBlock(0, Y, 0, own(242), 11);
+            world.put(0, Y, 0, 0, new int[] {own(2660), 19, 2});
         });
         watch("a soul brazier", 200);
     }
@@ -155,7 +155,7 @@ final class SightPlay extends Script {
     private void seal(String what, int first, int second) {
         clear();
         then(() -> world.setBlock(-1, Y, 0, 1, 0));
-        for (String item : new String[] {"2658:0", "2659:" + first, "2659:" + second}) {
+        for (String item : new String[] {own(2658) + ":0", own(2659) + ":" + first, own(2659) + ":" + second}) {
             then(() -> {
                 String[] of = item.split(":");
                 a.act("hold " + item + "*1");
@@ -163,7 +163,7 @@ final class SightPlay extends Script {
                         Integer.parseInt(of[0]), 1, Integer.parseInt(of[1]));
             });
             rest(2);
-            then(() -> a.act("use " + (item.equals("2658:0") ? "-1 " + Y + " 0 5" : "0 " + Y + " 0 1")));
+            then(() -> a.act("use " + (item.equals(own(2658) + ":0") ? "-1 " + Y + " 0 5" : "0 " + Y + " 0 1")));
             rest(2);
         }
         then(() -> {
@@ -207,8 +207,8 @@ final class SightPlay extends Script {
                     world.setBlock(x, Y + y, 0, 4, 0);
                 }
             }
-            a.act("hold 2672:0*1");
-            a.player().inventory.items[a.player().inventory.selectedSlot] = new net.minecraft.item.ItemStack(2672, 1, 0);
+            a.act("hold " + own(2672) + ":0*1");
+            a.player().inventory.items[a.player().inventory.selectedSlot] = new net.minecraft.item.ItemStack(own(2672), 1, 0);
             stand(a, 0.5, -1.5);
         });
         rest(3);

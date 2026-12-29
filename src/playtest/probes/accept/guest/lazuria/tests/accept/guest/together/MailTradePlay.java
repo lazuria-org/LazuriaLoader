@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
  * stones in the station. Every act is the guest's client's.
  */
 final class MailTradePlay extends MailScript {
-    private static final int MILL = 208;
+    private static final int MILL = named("tile.mill.0")[0];
     private static final int TRADER = 6;
     private static final int BOX = 5;
     private static final int DIAMOND = 264;
@@ -54,9 +54,9 @@ final class MailTradePlay extends MailScript {
     }
 
     private void placed(Mate mate, int x, int meta) {
-        give(mate, 0, PackPlay.now(MILL), meta, 1);
+        give(mate, 0, MILL, meta, 1);
         mate.act("use " + x + " " + (Y - 1) + " 0 1");
-        check(mate.name + " places its block", world.block(x, Y, 0) == PackPlay.now(MILL));
+        check(mate.name + " places its block", world.block(x, Y, 0) == MILL);
     }
 
     private void name() {
