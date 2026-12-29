@@ -72,6 +72,7 @@ public final class Guest {
      * opens afterwards takes clicks.
      */
     public final java.util.Map<net.minecraft.inventory.menu.InventoryMenu, Short> refused = new java.util.WeakHashMap<>();
+    public final lazuria.multiplayer.rules.LateRefusal lateRefusal = new lazuria.multiplayer.rules.LateRefusal();
     /**
      * What the guest's current action uses, so a menu it opens can be replayed on the guest's client:
      * {@link Use#BLOCK} x y z, {@link Use#ITEM} slot, {@link Use#ENTITY} id, or {@link Use#NONE}.

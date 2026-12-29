@@ -38,6 +38,21 @@ public final class HostLifetimeTests {
         return f;
     }
 
+    public static void testAClosedMenuStillHearsOfItsRefusal() {
+        lazuria.multiplayer.rules.LateRefusal late = new lazuria.multiplayer.rules.LateRefusal();
+        if (late.answerLost(5)) {
+            throw new AssertionError("no click was refused");
+        }
+        late.clickRefused(100);
+        if (!late.answerLost(140) || late.answerLost(140)) {
+            throw new AssertionError("told once, while the answer may be under way");
+        }
+        late.clickRefused(100);
+        if (late.answerLost(141)) {
+            throw new AssertionError("the answer came long before");
+        }
+    }
+
     public static void testOnlyTheLastWatcherDropsAChunksHistory() {
         long a = (-17L & 0x3ffffff) << 38 | (-1L & 0x3ffffff) << 12 | 64;
         long b = 64;

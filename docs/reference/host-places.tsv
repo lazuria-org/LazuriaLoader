@@ -663,6 +663,8 @@ menus.block-gone	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/Host
 menus.pending-first	file	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java
 menus.pending-first	method	tellPending
 menus.pending-first	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
+menus.refused-close	file	src/multiplayer/java/lazuria/multiplayer/rules/LateRefusal.java
+menus.refused-close	method	answerLost
 menus.crossed-move	file	src/multiplayer/java/lazuria/multiplayer/rules/SlotsInFlight.java
 menus.crossed-move	method	crossed
 menus.crossed-move	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java

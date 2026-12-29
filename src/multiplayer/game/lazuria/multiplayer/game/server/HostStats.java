@@ -13,6 +13,7 @@ public final class HostStats {
     private long windowWork = work();
     private long lastWork = windowWork;
     private long longest;
+    private boolean started;
     long packets;
     long bytes;
 
@@ -46,7 +47,8 @@ public final class HostStats {
             return;
         }
         long work = work();
-        longest = Math.max(longest, work - lastWork);
+        longest = started ? Math.max(longest, work - lastWork) : 0; // the first has the making of the world in it
+        started = true;
         lastWork = work;
         if (++windowTicks < every) {
             return;

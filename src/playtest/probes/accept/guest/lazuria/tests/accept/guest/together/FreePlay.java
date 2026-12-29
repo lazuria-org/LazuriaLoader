@@ -309,7 +309,9 @@ final class FreePlay implements HostSide.Play {
                 if (foreign.contains(id)) {
                     found("a block of 1.2.5's own", here + " " + world.blockName(id) + " at " + x + " " + y + " " + z, guest);
                 }
-                if (!here.equals(shown[i])) {
+                // cactus and reeds count their growth unseen: the game tells none of its listeners
+                boolean grows = (id == 81 || id == 83) && shown[i].startsWith(id + ":");
+                if (!here.equals(shown[i]) && !grows) {
                     suspect(before, guest, "a guest sees another block " + world.blockName(id), x + " " + y + " " + z + " "
                             + here + " shown as " + shown[i]);
                 }

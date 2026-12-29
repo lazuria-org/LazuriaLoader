@@ -123,6 +123,7 @@ public final class GuestMenus {
     private static void refuse(Guest g, InventoryMenuClickSlotPacket packet, int window) {
         g.send(new InventoryMenuConfirmPacket(window, packet.interactionId, false));
         g.refused.put(g.player.menu, packet.interactionId);
+        g.lateRefusal.clickRefused(g.host.ticks);
         g.player.sendContent(g.player.menu);
     }
 
@@ -130,7 +131,11 @@ public final class GuestMenus {
         GuestPlayer p = g.player;
         java.util.Map<String, Long> before = g.host.conservation.totals();
         String menu = p.menu.getClass().getName();
+        boolean other = p.menu != p.playerMenu;
         g.host.as(p, p::closeMenu);
+        if (g.lateRefusal.answerLost(g.host.ticks) && other && g.host.settings.modded) {
+            p.sendContent(p.playerMenu);
+        }
         g.host.conservation.moved(g.name + " close of " + menu, before, false);
     }
 
