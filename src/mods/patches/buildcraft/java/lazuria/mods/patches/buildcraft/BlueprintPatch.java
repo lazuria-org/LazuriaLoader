@@ -31,6 +31,9 @@ public final class BlueprintPatch extends HostedMod {
 
     /** Keep the index, not a reference to the player and the world it was in. */
     static boolean remember(ClassNode node) {
+        if (node.fields.stream().anyMatch(field -> field.name.equals(INDEX))) {
+            return false;
+        }
         MethodNode start = null;
         MethodNode finish = null;
         AbstractInsnNode progress = null;
@@ -40,7 +43,8 @@ public final class BlueprintPatch extends HostedMod {
         for (MethodNode method : node.methods) {
             for (AbstractInsnNode i : method.instructions) {
                 if (method.desc.startsWith("(IL") && i.getOpcode() == Opcodes.PUTFIELD
-                        && ((FieldInsnNode) i).name.equals("progressIn") && i.getPrevious().getOpcode() == Opcodes.ICONST_1) {
+                        && ((FieldInsnNode) i).owner.equals(node.name) && ((FieldInsnNode) i).name.equals("progressIn")
+                        && i.getPrevious() != null && i.getPrevious().getOpcode() == Opcodes.ICONST_1) {
                     start = method;
                     progress = i;
                 }
@@ -50,6 +54,7 @@ public final class BlueprintPatch extends HostedMod {
                 if (i.getOpcode() == Opcodes.INVOKESTATIC && ((MethodInsnNode) i).name.equals("getPlayerIndex")) {
                     finish = method;
                     index = (MethodInsnNode) i;
+                    game = null;
                     for (AbstractInsnNode p = i.getPrevious(); p != null; p = p.getPrevious()) {
                         if (p.getOpcode() == Opcodes.GETFIELD && p.getPrevious() instanceof MethodInsnNode
                                 && p.getPrevious().getOpcode() == Opcodes.INVOKESTATIC) {
@@ -62,10 +67,17 @@ public final class BlueprintPatch extends HostedMod {
             }
         }
         if (start == null || finish == null || game == null || !finish.instructions.contains(game)
-                || !game.desc.equals("()L" + player.owner + ";")) {
+                || !game.desc.equals("()L" + player.owner + ";") || ((start.access | finish.access) & Opcodes.ACC_STATIC) != 0) {
             return false;
         }
-        String type = Type.getReturnType(index.desc).getDescriptor();
+        // The saved call supplies only the player, and the replacement pops exactly one reference.
+        Type[] args = Type.getArgumentTypes(index.desc);
+        Type result = Type.getReturnType(index.desc);
+        if (args.length != 1 || args[0].getSort() != Type.OBJECT || result.getSort() != Type.OBJECT
+                || Type.getType(player.desc).getSort() != Type.OBJECT) {
+            return false;
+        }
+        String type = result.getDescriptor();
         node.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT, INDEX, type, null, null).visitEnd();
         InsnList save = new InsnList();
         save.add(new VarInsnNode(Opcodes.ALOAD, 0));

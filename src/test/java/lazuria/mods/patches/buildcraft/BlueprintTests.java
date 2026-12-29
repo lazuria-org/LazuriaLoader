@@ -21,6 +21,33 @@ public final class BlueprintTests extends ClassLoader {
         return player + ".list";
     }
 
+    public static String getPlayerIndex(String player, long page) {
+        return player + page;
+    }
+
+    public static final class Paged {
+        public int progressIn;
+        public String file;
+
+        public void put(int slot, Object stack) {
+            progressIn = 1;
+        }
+
+        public void finish() {
+            file = getPlayerIndex(game().player, 1L);
+        }
+    }
+
+    public static void testAnIndexWithAnotherArgumentIsLeftAlone() throws Exception {
+        ClassNode node = new ClassNode();
+        try (InputStream in = Paged.class.getResourceAsStream("BlueprintTests$Paged.class")) {
+            new ClassReader(in).accept(node, 0);
+        }
+        if (BlueprintPatch.remember(node)) {
+            throw new AssertionError("another index signature cannot use the saved player alone");
+        }
+    }
+
     public static final class Library {
         public int progressIn;
         public String file;
@@ -47,6 +74,9 @@ public final class BlueprintTests extends ClassLoader {
         }
         if (!BlueprintPatch.remember(node)) {
             throw new AssertionError("no depositor");
+        }
+        if (BlueprintPatch.remember(node)) {
+            throw new AssertionError("the same library acquired a second depositor field");
         }
         ClassWriter out = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(out);
