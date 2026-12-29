@@ -1,6 +1,8 @@
 package lazuria.tests.accept.guest.together.evening;
 
 import java.util.List;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -41,13 +43,29 @@ class Clicks {
                 return;
             }
             h.use(BUILDER, on[0], on[1], on[2], side);
-            int id = h.world().getBlock(x, y, z);
-            if (id == 0) {
+            if (h.world().getBlock(x, y, z) == 0 && cleared(name, x, y, z)) {
+                h.use(BUILDER, on[0], on[1], on[2], side);
+            }
+            if (h.world().getBlock(x, y, z) == 0) {
                 h.fail("set " + name + ": nothing stands at " + x + " " + y + " " + z);
             }
         });
         h.rest(3);
         h.then(() -> seen(x, y, z));
+    }
+
+    /** The game sets no block where a creature stands: one that walked there is sent away, and told of. */
+    private boolean cleared(String name, int x, int y, int z) {
+        boolean any = false;
+        for (Object each : h.world().entities.toArray()) {
+            if (each instanceof MobEntity && !(each instanceof PlayerEntity) && Math.abs(((MobEntity) each).x - x - 0.5) < 1.5
+                    && Math.abs(((MobEntity) each).z - z - 0.5) < 1.5 && Math.abs(((MobEntity) each).y - y) < 2.5) {
+                h.note("set " + name + ": " + each.getClass().getSimpleName() + " stood in the way at " + x + " " + y + " " + z);
+                ((MobEntity) each).remove();
+                any = true;
+            }
+        }
+        return any;
     }
 
     /** A raw thing in the first free places of the builder's inventory. */
