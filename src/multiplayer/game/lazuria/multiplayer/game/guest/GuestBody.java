@@ -26,6 +26,20 @@ public final class GuestBody {
     }
 
     /**
+     * A mod's window goes before its guest's things do (rule {@code menus.put-away}). A bag like Forestry's letter and
+     * backpack writes what it holds into its item as it closes, and only while its owner has the item: with the inventory
+     * on the ground first, a stack just put in was lost and one just taken out was there twice.
+     */
+    static void putAway(GuestPlayer p) {
+        boolean open = p.menu != p.playerMenu && lazuria.multiplayer.game.modcode.SideSplit.modClass(p.menu.getClass());
+        int window = p.menu.networkId;
+        if (open) {
+            p.guest.host.as(p, p::closeMenu);
+            p.guest.send(new net.minecraft.network.packet.CloseInventoryMenuPacket(window));
+        }
+    }
+
+    /**
      * In a portal the official player closes the menu it has open, each tick it stands there, after
      * its chunk and before its trip (rule {@code dimensions.portal-menu}).
      */
@@ -101,6 +115,7 @@ public final class GuestBody {
      * statistic, and its motion, place and shape as they were.
      */
     static void die(GuestPlayer p, Entity killer, Runnable classDeath) {
+        putAway(p);
         GuestActions.stopDigging(p.guest);
         KeptBag.dies(p);
         String name = p.name;

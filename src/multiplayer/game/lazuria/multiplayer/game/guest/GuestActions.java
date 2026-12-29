@@ -43,6 +43,7 @@ public final class GuestActions {
         GuestPlayer p = g.player;
         Host host = g.host;
         if (action == 4) {
+            GuestBody.putAway(p);
             host.as(p, p::dropItem);
             return;
         }

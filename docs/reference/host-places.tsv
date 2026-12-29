@@ -663,6 +663,9 @@ commands.guest-original	file	src/multiplayer/java/lazuria/multiplayer/console/Co
 commands.guest-original	pattern	public String winner(String name, boolean guest)
 menus.open-order	file	src/multiplayer/game/lazuria/multiplayer/game/menus/GuestMenus.java
 menus.open-order	pattern	p.sent.forget(opened)
+menus.put-away	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java
+menus.put-away	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
+menus.put-away	method	putAway
 menus.close-invalid	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestBody.java
 menus.close-invalid	pattern	new net.minecraft.network.packet.CloseInventoryMenuPacket(window)
 menus.used-near	file	src/multiplayer/java/lazuria/multiplayer/rules/UseRange.java
