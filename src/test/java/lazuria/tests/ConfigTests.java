@@ -103,6 +103,21 @@ public final class ConfigTests {
         check(!Files.exists(game.resolve("server.properties")), "LAN writes no server.properties");
     }
 
+    public static void testTheFirstHostAndGuestInTheGuide() throws Exception {
+        String guide = new String(Files.readAllBytes(java.nio.file.Paths.get("docs/guides/host-a-modded-world.md")),
+                StandardCharsets.UTF_8).replace("\r", "");
+        Path host = Files.createTempDirectory("first-host");
+        String properties = guide.split("```properties\n", 2)[1].split("```", 2)[0];
+        Files.write(host.resolve("server.properties"), properties.getBytes(StandardCharsets.ISO_8859_1));
+        Environment settings = ConfiguredEnvironment.of(client(host, "dedicated"), "");
+        check(settings.property("host.online-mode", "true").equals("false"), "the retired login service");
+        check(settings.property("host.white-list", "false").equals("true"), "friends only");
+        check(settings.property("host.world", "").equals("world"), "the save folder");
+        String guest = guide.substring(guide.indexOf("## 5. Give")).split("```toml\n", 2)[1].split("```", 2)[0];
+        Environment joined = ConfiguredEnvironment.of(client(Files.createTempDirectory("guest"), "off"), guest);
+        check(joined.property("host.join", "off").equals("on"), "the guest must request host sync");
+    }
+
     public static void testDedicatedWritesOfficialDefaultsAndRefusesBothFiles() throws Exception {
         Path game = Files.createTempDirectory("cfg");
         Files.write(game.resolve("server.properties"), "#x\nlevel-name=town\nserver-port=25570\n"

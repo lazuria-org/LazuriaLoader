@@ -1,7 +1,11 @@
 # Installing Lazuria Loader (Minecraft Beta 1.7.3)
 
 Lazuria never redistributes Mojang game binaries. You must supply your own official Minecraft Beta
-1.7.3 client or server JAR, which is verified by SHA-256 before loading.
+1.7.3 JAR. The server scripts check its SHA-256. The client installer writes a profile
+and leaves the game download to the launcher. The installer is in `target/loader/dist`
+after [building](../../README.md#build-and-test). Run the commands below from that folder.
+The shell examples use a trailing backslash for line breaks. In PowerShell put the command
+on one line without those backslashes. Use absolute paths for your game and pack files.
 
 ## 1. Prism Launcher / MultiMC (Client)
 
@@ -64,7 +68,12 @@ own client JAR: the loader finds it where launchers keep it, or fetches it once 
    java -jar lazuria-loader-installer-0.1.0.jar client --mc-dir ~/.minecraft
    ```
 
-3. Select version `lazuria-loader-b1.7.3` in a launcher installation and start the game.
+   On Windows use `java -jar lazuria-loader-installer-0.1.0.jar client --mc-dir "$env:APPDATA\.minecraft"` in PowerShell.
+
+3. Reopen the launcher, create an installation for `lazuria-loader-b1.7.3` and start it. Use
+   that same Minecraft directory for the game. The loader is installed under `mods/` there.
+   If you pick a separate game directory, put the matching client loader there too.
+   For a combined pack the Prism export includes the Java 21 settings and extra libraries.
 
 ## 3. Beta server
 

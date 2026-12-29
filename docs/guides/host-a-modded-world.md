@@ -26,20 +26,60 @@ You need a JDK 21 and a checkout with the loader built: `./lazuria fetch`, then 
 | `server.properties` | `server-port`, `level-name`, `view-distance` and the other settings of the official server |
 
 Take client builds of the 1.2.5 mods: the bridge does not run server builds. Copy a world to `saves/<level-name>` to
-go on with it.
+go on with it. Stop the old game first and work on a copy with the same mod settings and id files.
+Keep window-only mods that replace LWJGL Display off the host. For Babric mods, put
+`intermediary-upstream-b1.7.3-v2.jar` in the game folder and the Babric platform libraries in
+a separate folder named `extra-jars` beside the checkout's `build` directory. Use only extra
+libraries there. The bridge names each missing library on startup.
+
+### Let friends in
+
+Beta's name service has shut down. The dedicated default `online-mode=true` rejects every
+login. For a trusted private network use these lines in `server.properties` before first start.
+Leave `server-ip` empty to listen on all interfaces only if the firewall restricts access to
+your trusted network. Otherwise set it to this machine's private address.
+
+```properties
+server-ip=
+server-port=25565
+level-name=world
+online-mode=false
+white-list=true
+```
+
+Put each friend's exact player name on its own line in `white-list.txt` before starting.
+Offline names can be impersonated, even names on that list or in `ops.txt`. Keep the port off
+the public internet. Give each guest a different name. A later `whitelist on` or `off` takes
+effect at the next start by default. The first 16 blocks around spawn are protected for
+non-operators. Walk farther out to try placing a block.
 
 ## 2. Check the plan
 
 The plan is the loader's decision for this folder, one line for each; the
 [concept page](../concepts/mod-ecosystems.md#the-plan) explains it. Make it without starting the game:
 
+In Bash, start in the checkout and substitute the folder you prepared for `my-host`.
+
 ```bash
-LOADER=~/Projects/LazuriaLoader HOST=~/my-host
-java -Dlazuria.game.jar=$LOADER/local/game/minecraft-b1.7.3-client.jar \
-  -cp $LOADER/target/loader/dist/lazuria-loader-launch-0.1.0.jar lazuria.launch.Launch \
-  resolve --dry-run --gameDir $HOST > plan.txt
-tail -n 1 plan.txt                   # how many lines you must fix
-grep -E '^(refused|fix) ' plan.txt   # what refuses the launch, and the lines that settle it
+LOADER="$PWD" HOST="$HOME/my-host"
+DIST="$LOADER/target/loader/dist" DEPS="$LOADER/local/loader-deps"
+java "-Dlazuria.game.jar=$LOADER/local/game/minecraft-b1.7.3-client.jar" \
+  -cp "$DIST/lazuria-loader-launch-0.1.0.jar" lazuria.launch.Launch \
+  resolve --dry-run --gameDir "$HOST" > plan.txt
+tail -n 1 plan.txt
+grep -E '^(refused|fix) ' plan.txt
+```
+
+In PowerShell start in the same place. Keep these variables for step 4.
+
+```powershell
+$Loader = (Get-Location).Path
+$WorldDir = Join-Path $HOME my-host
+$Dist = "$Loader/target/loader/dist"
+$Deps = "$Loader/local/loader-deps"
+$GameJar = "$Loader/local/game/minecraft-b1.7.3-client.jar"
+$LaunchJar = "$Dist/lazuria-loader-launch-0.1.0.jar"
+java "-Dlazuria.game.jar=$GameJar" -cp $LaunchJar lazuria.launch.Launch resolve --dry-run --gameDir $WorldDir
 ```
 
 It exits 1 while something is refused. With `--json` it prints the same plan for tools, in the
@@ -80,24 +120,48 @@ fix mods.jar-mod-order mods/Arrows.zip mods/Wolves.zip: [mods.over] "Arrows.zip"
 
 ## 4. Start the host
 
+Use the same terminal as step 2. These examples put the windowless library first and
+include the Java options for a mixed pack. In Bash run
+
 ```bash
-DEPS=$LOADER/local/loader-deps DIST=$LOADER/target/loader/dist
-FABRIC=$(ls $DEPS/fabric-loader-*.jar $DEPS/asm*.jar $DEPS/sponge-mixin-*.jar \
-  $DEPS/calamus-intermediary-gen2-b1.7.3-v2.jar | tr '\n' ':')
-cd $HOST
+cp="$DIST/lazuria-loader-nullgl-0.1.0.jar:$DEPS/lwjgl-2.9.3.jar:$DIST/lazuria-loader-launch-0.1.0.jar"
+for jar in "$DEPS"/fabric-loader-*.jar "$DEPS"/asm*.jar "$DEPS"/sponge-mixin-*.jar \
+           "$DEPS"/calamus-intermediary-gen2-b1.7.3-v2.jar "$LOADER"/extra-jars/*.jar; do
+  if [ -f "$jar" ]; then cp="$cp:$jar"; fi
+done
+cp="$cp:$LOADER/local/game/minecraft-b1.7.3-client.jar"
+cd "$HOST" || exit 1
 java -Xmx2g -Djava.awt.headless=true -Dfabric.gameVersion=b1.7.3 \
-  -cp "$DIST/lazuria-loader-nullgl-0.1.0.jar:$DEPS/lwjgl-2.9.3.jar:$DIST/lazuria-loader-launch-0.1.0.jar:$FABRIC$LOADER/local/game/minecraft-b1.7.3-client.jar" \
-  lazuria.launch.Launch host --gameDir $HOST
+  --add-opens=java.base/java.net=ALL-UNNAMED \
+  --add-opens=java.base/java.lang=ALL-UNNAMED \
+  --add-opens=java.base/java.lang.invoke=ALL-UNNAMED \
+  --add-opens=java.base/java.util=ALL-UNNAMED \
+  --add-exports=java.base/sun.net.www.protocol.http=ALL-UNNAMED \
+  --add-exports=java.base/sun.net.www.protocol.https=ALL-UNNAMED \
+  -cp "$cp" lazuria.launch.Launch host --gameDir "$HOST"
 ```
 
-Libraries your mods need, as StationAPI's, go on the class path too. With mods of several ecosystems, add the Java
-options an instance for them has:
+In PowerShell run
 
-```text
---add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED
---add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED
---add-exports java.base/sun.net.www.protocol.http=ALL-UNNAMED
---add-exports java.base/sun.net.www.protocol.https=ALL-UNNAMED
+```powershell
+$Libraries = @("$Dist/lazuria-loader-nullgl-0.1.0.jar", "$Deps/lwjgl-2.9.3.jar", $LaunchJar)
+$Libraries += (Get-ChildItem "$Deps/fabric-loader-*.jar","$Deps/asm*.jar","$Deps/sponge-mixin-*.jar").FullName
+$Libraries += "$Deps/calamus-intermediary-gen2-b1.7.3-v2.jar"
+if (Test-Path "$Loader/extra-jars") { $Libraries += (Get-ChildItem "$Loader/extra-jars/*.jar" -File).FullName }
+$Libraries += $GameJar
+$JavaOptions = @(
+    "-Xmx2g"
+    "-Djava.awt.headless=true"
+    "-Dfabric.gameVersion=b1.7.3"
+    "--add-opens=java.base/java.net=ALL-UNNAMED"
+    "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED"
+    "--add-opens=java.base/java.util=ALL-UNNAMED"
+    "--add-exports=java.base/sun.net.www.protocol.http=ALL-UNNAMED"
+    "--add-exports=java.base/sun.net.www.protocol.https=ALL-UNNAMED"
+)
+Set-Location -LiteralPath $WorldDir -ErrorAction Stop
+java @JavaOptions -cp ($Libraries -join [IO.Path]::PathSeparator) lazuria.launch.Launch host --gameDir $WorldDir
 ```
 
 The host is up when it prints a line like this one:
@@ -117,27 +181,63 @@ knows their addresses).
 
 ## 5. Give your friends an instance
 
-Copy the host's folder without its world, `server.properties`, `lazuria.toml`, `ops.txt`, `versions/`, `.lazuria/`,
-`.fabric/`, logs, the `resolver-*` files and the loader's own JAR. In the copy, write `options.txt` with your address,
-an underscore in place of the colon: `lastServer:your-address_25565`. If your `lazuria.toml` has a `[mods.over]` table,
-write a `lazuria.toml` with that table alone in the copy. Then pack it:
+In a second terminal in the checkout, create a new folder `friend-files`. Copy only the
+client mods in their original paths, `jarmods.list` and its files if used, the Babric mappings
+if needed, and shared mod configuration including assigned ids. Include any window-only mods
+the client needs. Omit the loader, Mojang JARs, saves, host files, logs, caches, resolver
+reports and personal files. Check that you may share each file.
 
-```bash
-java -jar $DIST/lazuria-loader-installer-0.1.0.jar prism --out friend.zip \
-  --pack <the copy> --libs <folder of extra JARs> --name "My world"
+Create `friend-files/lazuria.toml` with these lines.
+
+```toml
+[host]
+join = true
 ```
 
-It holds no Mojang JAR. Send `friend.zip` to each friend, who then:
+Keep any custom `packet` value in that table. Copy the shared `[ids]`, `[bridge125]`,
+`[recipes]` and `[mods.over]` settings if used. Leave `[mods.prefer]` to the host.
+In `friend-files/options.txt` put one line such as `lastServer:192.168.1.20_25565` with
+the host's reachable address. Use an underscore here and a colon on the Multiplayer screen.
+
+Run this from the checkout in either shell. Omit `--libs extra-jars` when there are no extra libraries.
+
+```sh
+java -jar target/loader/dist/lazuria-loader-installer-0.1.0.jar prism --out friend.zip --pack friend-files --libs extra-jars --name "Our world"
+```
+
+Inspect the ZIP before sharing. Send `friend.zip` to each friend, who then:
 
 1. Imports it in MultiMC or Prism (Add Instance, Import) and signs in, so the launcher downloads Beta 1.7.3.
 2. Picks Java 21 (Prism picks or downloads it; in MultiMC, Edit, Settings, Java).
 3. Launches the instance while your host is running, and joins your address from Multiplayer.
 
-A friend chooses no copy: before their game starts it asks the host which copy of each shared mod to run, and keeps
-the answer in `resolver-host-plan.txt`. Pack and send a new `friend.zip` whenever you add, remove or update a mod or
-change a configuration file: a friend whose files differ leaves at login and names the first difference.
+A guest with no saved answer can ask a running host about duplicate mods before launch.
+A previous choice can come from `resolver-host-plan.txt`. If it no longer fits, close the game,
+move that file aside and relaunch while the host is running. Remove any conflicting guest
+`[mods.prefer]` first. The login checks id tables, relevant plan lines and 1.2.5 archive hashes.
+It does not compare every mod, setting or loader build. Use the same loader release, mods and
+shared settings on every machine. Rebuild and reimport the instance when they change.
+
+## Back up, update and restore
+
+1. Type `stop` and wait for the process to exit. Close the clients too. Copy the entire host folder
+   to a dated folder outside the game directory. Keep a copy of the working loader distribution and
+   extra libraries with it. Check that `saves/<level-name>/level.dat`, the dimension folders and
+   `players/` and any `player-mods/` for returning guests are present. Keep these files private.
+2. Update a separate working copy. Replace the client loader in `mods/` and use the matching
+   launch and null-GL JARs. Keep the level name, configs, id files and world together. Avoid
+   two releases of the loader in `mods/`. Run the plan again with the new files.
+3. Start only the copy. Check an old machine, its inventory and each returning player's items.
+   Stop and reopen before making it the live folder. If content disappears or ids change unexpectedly,
+   stop and restore the entire backup with its matching loader and mods. Never merge save files.
 
 ## If the launch is refused
+
+If login says `Failed to verify username!`, check the dedicated host's `online-mode` setting
+and the private-network precautions in step 1. Check `white-list.txt` for the exact name.
+If the host asks for a client with hosting support, check the guest's `[host] join = true`
+and relaunch that instance. When a port is taken, stop the old host or choose another
+`server-port` and update both the guest's saved address and the address used to connect.
 
 A refusal stops the launch before the game loads, and the plan prints it as `refused <code> <subject>: <reason>`. The
 last two entries below come from a friend's game at login.

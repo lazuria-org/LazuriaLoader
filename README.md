@@ -6,6 +6,12 @@ bridge. It can also host a modded world for other players.
 
 Part of the [Lazuria](https://lazuria.org) ecosystem.
 
+## First game
+
+With a built installer, start at [Install](docs/guides/install.md). For a world with friends use
+[Host a modded world](docs/guides/host-a-modded-world.md). The installer's `server` mode starts
+the original Beta server. The modded host runs the client without a window.
+
 ## Build and test
 
 You need a JDK 21 and your own official Beta 1.7.3 JARs. No Mojang or mod file is in this repository.
@@ -16,6 +22,11 @@ mkdir -p local/game                        # copy minecraft-b1.7.3-client.jar an
 ./lazuria check         # build and test into target/loader/dist
 ./lazuria playtest      # run the specs on the built JARs
 ```
+
+In PowerShell create `local/game` with `New-Item -ItemType Directory -Force local/game`,
+put the two JARs there and run `java build/Build.java fetch` and `java build/Build.java check`
+from the checkout. Skip fetch with the pinned libraries already under `local/loader-deps`.
+The `lazuria` wrapper needs a POSIX shell. Playtest needs the separate runner on PATH.
 
 ## Read next
 
