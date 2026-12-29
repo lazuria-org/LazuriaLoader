@@ -334,4 +334,19 @@ public final class ModPatchTests {
                     return reached;
                 });
     }
+
+    /** A key's act is a hand's, a few in a tick's time at most; one guest's many are not another's. */
+    public static void testAGuestsKeyActsAsOftenAsAHand() {
+        Object eve = new Object();
+        int acts = 0;
+        for (int i = 0; i < 100; i++) {
+            acts += lazuria.mods.patches.ee2.Ee2GuestKeysPatch.often(eve, 3, 1_000_000_000L + i) ? 0 : 1;
+        }
+        check(acts == 5, "a hundred at once: " + acts);
+        check(!lazuria.mods.patches.ee2.Ee2GuestKeysPatch.often(eve, 5, 1_000_000_100L)
+                && !lazuria.mods.patches.ee2.Ee2GuestKeysPatch.often(new Object(), 3, 1_000_000_100L), "another key, another guest");
+        for (int tick = 1; tick < 100; tick++) {
+            check(!lazuria.mods.patches.ee2.Ee2GuestKeysPatch.often(eve, 3, 1_000_000_100L + tick * 50_000_000L), "each tick once");
+        }
+    }
 }
