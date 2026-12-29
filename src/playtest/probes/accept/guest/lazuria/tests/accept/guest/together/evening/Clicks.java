@@ -23,6 +23,10 @@ class Clicks {
         this.book = book;
     }
 
+    /** Room in the builder's pack for what comes next; what it has and needs comes back out of the store. */
+    void room() {
+    }
+
     /** Sets a made block down by hand: on the block under the place, or against {@code side} of the one at {@code on}. */
     void set(String name, int x, int y, int z) {
         set(name, x, y, z, new int[] {x, y - 1, z}, 1);
@@ -276,6 +280,7 @@ class Clicks {
     void fill(int[] at, int index, String name, int count) {
         h.then(() -> {
             String thing = thing(name);
+            room();
             store.fetch(thing, count - has(thing));
             int more = count - has(thing);
             if (more > 0 && book.isRaw(thing)) {

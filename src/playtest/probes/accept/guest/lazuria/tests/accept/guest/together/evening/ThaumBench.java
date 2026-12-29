@@ -313,6 +313,7 @@ final class ThaumBench {
             String[] thing = new String[1];
             h.then(() -> {
                 thing[0] = h.world().getBlock(at[0], at[1], at[2]) + ":" + h.world().getBlockMetadata(at[0], at[1], at[2]);
+                w.room();
                 w.hold(tool());
             });
             h.rest(3);

@@ -18,6 +18,8 @@ import net.minecraft.item.ItemStack;
 public final class Workshop extends Clicks {
     /** The most of a thing laid on a table at once. */
     private static final int AT_ONCE = 16;
+    /** With fewer free places than this the pack is cleared before the next work. */
+    private static final int ROOM = 10;
     /** Beta's own numbers: its last block, then its items but the records. */
     private static final int LAST_BLOCK = 96;
     private static final int BLOCKS = 255;
@@ -100,11 +102,23 @@ public final class Workshop extends Clicks {
         }
     }
 
+    @Override
+    void room() {
+        int free = 0;
+        for (ItemStack stack : h.player(BUILDER).inventory.items) {
+            free += stack == null ? 1 : 0;
+        }
+        if (free < ROOM) {
+            putAway();
+        }
+    }
+
     /** Makes the thing, and what it is made of, and has it in the builder's inventory. */
     void make(String name, int count) {
         stand(0.5, 0.5);
         h.then(() -> {
             String thing = thing(name);
+            room();
             List<Step> steps = new ArrayList<>();
             planned.clear();
             used.clear();
