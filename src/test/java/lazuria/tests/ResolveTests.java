@@ -268,7 +268,7 @@ public final class ResolveTests {
         try (OutputStream file = Files.newOutputStream(path); ZipOutputStream zip = new ZipOutputStream(file)) {
             for (String entry : entries) {
                 zip.putNextEntry(new ZipEntry(entry));
-                String body = entry.equals("fabric.mod.json") ? "{\"depends\":{\"stationapi\":\"*\"}}"
+                String body = entry.equals("fabric.mod.json") ? "{\"id\":\"walls\",\"depends\":{\"stationapi\":\"*\"}}"
                         : "";
                 zip.write(entry.startsWith("mod_") ? lazuria.launch.ModEntryTests.entry(entry.substring(0, entry.length() - 6), true)
                         : body.getBytes(StandardCharsets.UTF_8));

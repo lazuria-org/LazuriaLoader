@@ -7,6 +7,9 @@ player's Beta ModLoader. A dedicated host is a client too. The original Beta ser
 supplies the API. When making a plan away from the game, set `-Dlazuria.game.jar`
 to the official Beta JAR so jar-mod discovery can see the loader.
 
+If `fabric.mod.json` lacks a mod id or ends inside a string or object, the plan
+names the archive. Replace it with a complete copy. Fabric checks the rest of the format.
+
 A Fabric mod that requires an exact numbered 1.x Minecraft release needs a Beta build.
 The plan also lists required mod ids missing among the top-level mods and their
 `provides` names. These are warnings, including in the launch log and the JSON

@@ -3,8 +3,10 @@ package lazuria.launch;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -51,6 +53,42 @@ final class ClassNames {
             entry = zip.getEntry(type.parent + ".class");
         }
         return load && version;
+    }
+
+    /** The super class and interfaces a class file names, read from its header. */
+    static List<String> supers(DataInputStream in) throws IOException {
+        List<String> out = new ArrayList<>();
+        if (in.readInt() != 0xCAFEBABE) {
+            return out;
+        }
+        in.readInt();
+        int count = in.readUnsignedShort();
+        String[] utf8 = new String[count];
+        int[] classIndex = new int[count];
+        for (int i = 1; i < count; i++) {
+            int tag = in.readUnsignedByte();
+            if (tag == 1) {
+                utf8[i] = in.readUTF();
+            } else if (tag == 7) {
+                classIndex[i] = in.readUnsignedShort();
+            } else if (tag == 5 || tag == 6) {
+                in.readLong();
+                i++;
+            } else {
+                in.skipBytes(tag == 15 ? 3 : tag == 8 || tag == 16 || tag == 19 || tag == 20 ? 2 : 4);
+            }
+        }
+        in.readUnsignedShort();
+        in.readUnsignedShort();
+        int parent = in.readUnsignedShort();
+        if (parent != 0) {
+            out.add(utf8[classIndex[parent]]);
+        }
+        int interfaces = in.readUnsignedShort();
+        for (int i = 0; i < interfaces; i++) {
+            out.add(utf8[classIndex[in.readUnsignedShort()]]);
+        }
+        return out;
     }
 
     static ClassNames read(byte[] file) throws IOException {

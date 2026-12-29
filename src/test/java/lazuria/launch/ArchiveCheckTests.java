@@ -92,6 +92,24 @@ public final class ArchiveCheckTests {
         check(fixed.warnings.isEmpty() && fixed.refusals.isEmpty(), fixed.report("f"));
     }
 
+    public static void testFabricFileNamesTheBrokenDescriptor() throws Exception {
+        Path game = Files.createTempDirectory("descriptor");
+        Path archive = Files.createDirectories(game.resolve("mods")).resolve("wheels.jar");
+        for (String bad : new String[] {"{}", "not json", "{\"id\":\"", "{\"id\":\"wheel\"", "{\"id\":\"wheel\",\""}) {
+            Files.write(archive, zip("fabric.mod.json", bytes(bad)));
+            String report = Resolve.plan(game, false).report("f");
+            check(report.contains("refused mods.broken mods/wheels.jar") && report.contains("fabric.mod.json"), report);
+            try {
+                Launch.prepare(game, false);
+                throw new AssertionError("started a broken mod");
+            } catch (IllegalStateException stopped) {
+                check(stopped.getMessage().contains("Replace the archive"), stopped.toString());
+            }
+        }
+        Files.write(archive, zip("fabric.mod.json", bytes("{\"name\":\"\\\"Wheel\\\"\",\"id\":\"wheel\"}")));
+        check(Resolve.plan(game, false).refusals.isEmpty(), "escaped quotes in a name");
+    }
+
     static byte[] zip(Object... entries) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream out = new ZipOutputStream(bytes)) {

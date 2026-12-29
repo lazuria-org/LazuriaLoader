@@ -138,7 +138,12 @@ final class ResolveModFiles {
                     continue;
                 }
                 ResolveModFiles file = read(game, path, family);
-                if (file.fabricId == null || (server ? "client" : "server").equals(file.environment)) {
+                if (file.fabricId == null || file.fabricId.trim().isEmpty()) {
+                    plan.refusals.add(new String[] {"mods.broken", file.archive,
+                            "Cannot read a mod id from fabric.mod.json. Replace the archive with a complete Fabric mod."});
+                    continue;
+                }
+                if ((server ? "client" : "server").equals(file.environment)) {
                     continue;
                 }
                 active.add(file);
@@ -166,7 +171,7 @@ final class ResolveModFiles {
                 String name = entry.getName();
                 if (name.startsWith("mod_") && name.endsWith(".class") && name.indexOf('/') < 0 && name.indexOf('$') < 0) {
                     try (DataInputStream data = new DataInputStream(zip.getInputStream(entry))) {
-                        List<String> parents = supers(data);
+                        List<String> parents = ClassNames.supers(data);
                         if (parents.contains("BaseMod") || parents.contains("BaseModMp")) {
                             return true;
                         }
@@ -191,49 +196,13 @@ final class ResolveModFiles {
                 ZipEntry entry = zip.getEntry(type + ".class");
                 if (entry != null) {
                     try (InputStream in = zip.getInputStream(entry)) {
-                        supers.put(type, supers(new DataInputStream(in)));
+                        supers.put(type, ClassNames.supers(new DataInputStream(in)));
                     } catch (java.io.EOFException cut) {
                         supers.put(type, new ArrayList<>()); // no class file: the game could not load it either
                     }
                 }
             }
         }
-    }
-
-    /** The super class and interfaces a class file names, read from its header. */
-    static List<String> supers(DataInputStream in) throws IOException {
-        List<String> out = new ArrayList<>();
-        if (in.readInt() != 0xCAFEBABE) {
-            return out;
-        }
-        in.readInt();
-        int count = in.readUnsignedShort();
-        String[] utf8 = new String[count];
-        int[] classIndex = new int[count];
-        for (int i = 1; i < count; i++) {
-            int tag = in.readUnsignedByte();
-            if (tag == 1) {
-                utf8[i] = in.readUTF();
-            } else if (tag == 7) {
-                classIndex[i] = in.readUnsignedShort();
-            } else if (tag == 5 || tag == 6) {
-                in.readLong();
-                i++;
-            } else {
-                in.skipBytes(tag == 15 ? 3 : tag == 8 || tag == 16 || tag == 19 || tag == 20 ? 2 : 4);
-            }
-        }
-        in.readUnsignedShort();
-        in.readUnsignedShort();
-        int parent = in.readUnsignedShort();
-        if (parent != 0) {
-            out.add(utf8[classIndex[parent]]);
-        }
-        int interfaces = in.readUnsignedShort();
-        for (int i = 0; i < interfaces; i++) {
-            out.add(utf8[classIndex[in.readUnsignedShort()]]);
-        }
-        return out;
     }
 
     /** The top-level {@code id}, {@code name} and the keys of {@code depends} of a {@code fabric.mod.json}. */
@@ -245,6 +214,10 @@ final class ResolveModFiles {
             char c = json.charAt(i);
             if (c == '"') {
                 int end = stringEnd(json, i);
+                if (end < 0) {
+                    fabricId = null;
+                    return;
+                }
                 String text = json.substring(i + 1, end);
                 boolean isKey = json.substring(end + 1).trim().startsWith(":");
                 if (isKey && depth == 1) {
@@ -274,6 +247,9 @@ final class ResolveModFiles {
                 depth--;
             }
         }
+        if (depth != 0) {
+            fabricId = null;
+        }
         depends.removeIf(id -> !mod(id));
     }
 
@@ -287,7 +263,7 @@ final class ResolveModFiles {
         while (i < json.length() && json.charAt(i) != '"') {
             i += json.charAt(i) == '\\' ? 2 : 1;
         }
-        return Math.min(i, json.length() - 1);
+        return i < json.length() ? i : -1;
     }
 
     /** Every entry name of an archive; none for one that is no zip (the jar-mod adapter reports it). */
