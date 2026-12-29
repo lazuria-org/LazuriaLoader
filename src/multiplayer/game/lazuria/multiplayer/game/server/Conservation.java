@@ -43,6 +43,11 @@ public final class Conservation {
         return total;
     }
 
+    /** A craft changes the counts by design. Reading every machine in the world can itself wake a machine. */
+    public Map<String, Long> beforeClick(boolean crafting) {
+        return crafting ? Collections.emptyMap() : totals();
+    }
+
     /** Items by {@code id:metadata}. */
     public Map<String, Long> totals() {
         World world = host.world;

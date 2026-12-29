@@ -50,9 +50,9 @@ public final class GuestMenus {
             return;
         }
         tellPending(p);
-        java.util.Map<String, Long> before = g.host.conservation.totals();
         boolean crafting = packet.slot >= 0 && packet.slot < menu.slots.size()
                 && menu.getSlot(packet.slot) instanceof CraftingResultSlot;
+        java.util.Map<String, Long> before = g.host.conservation.beforeClick(crafting);
         ItemStack in = packet.slot >= 0 && packet.slot < menu.slots.size() ? menu.getSlot(packet.slot).getItem() : null;
         boolean modMenu = g.host.settings.modded && lazuria.multiplayer.game.modcode.SideSplit.modClass(menu.getClass());
         p.effects.begin(modMenu, packet.slot, packet.quickMove, in == null ? 0 : in.id);

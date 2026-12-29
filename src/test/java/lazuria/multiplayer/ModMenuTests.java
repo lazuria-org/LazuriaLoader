@@ -11,6 +11,19 @@ public final class ModMenuTests {
     private ModMenuTests() {
     }
 
+    public static void testTakingACraftNeedsNoWorldInventoryWalk() throws Exception {
+        try (java.net.URLClassLoader loader = HostLifetimeTests.game()) {
+            Class<?> type = loader.loadClass("lazuria.multiplayer.game.server.Conservation");
+            Object check = HostLifetimeTests.bare(type); // no world to count, even on the first half of a click
+            Object before = type.getMethod("beforeClick", boolean.class).invoke(check, true);
+            type.getMethod("moved", String.class, java.util.Map.class, boolean.class).invoke(check, "craft", before, true);
+            if (HostLifetimeTests.field(type, "crafts").getInt(check) != 1
+                    || HostLifetimeTests.field(type, "moves").getInt(check) != 0) {
+                throw new AssertionError("count the craft separately");
+            }
+        }
+    }
+
     public static void testMenuUpdatesWithAnyModFamily() {
         Archive loader = archive(Archive.Origin.HOST, "META-INF/services/lazuria.api.Adapter");
         Archive overlay = archive(Archive.Origin.DERIVED, "game.class");
