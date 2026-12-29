@@ -110,6 +110,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("collect")) {
                     plays.add(() -> new CollectPlay(host, mates));
                 }
+                if (kind.equals("taint")) {
+                    plays.add(() -> new TaintPlay(host, mates));
+                }
                 if (kind.equals("charm")) {
                     plays.add(() -> new CharmPlay(host, mates));
                 }

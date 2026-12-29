@@ -24,6 +24,7 @@ loader asks before the game starts and writes the answers here.
 | [`[bridge125]` `fetch_jar`](#bridge125-fetch_jar) | `true`, `false` | `true` | each machine its own |
 | [`[host]` `join`](#host-join) | `true`, `false` | `false` | guests |
 | [`[host]` `guest_channels`](#host-guest_channels) | list of channel names | `[]` | the host |
+| [`mod-options.properties`](#mod-optionsproperties) | choices for single mods | the mods as they were made | the host |
 
 ```toml title="lazuria.toml"
 [ids]
@@ -166,3 +167,19 @@ left`. If you trust everyone who joins, open that channel:
 [host]
 guest_channels = ["<name>"]
 ```
+
+## `mod-options.properties`
+
+A file of its own beside `lazuria.toml`, for choices a mod does not give itself. Each line is `<mod>.<option>=<value>`; a
+line that is left out keeps the mod as it was made, and a wrong one is named in the log. In multiplayer only the host's file
+counts. A change holds from the next start on.
+
+| Option | Values | Without it | What it does |
+| --- | --- | --- | --- |
+| `thaumcraft.taint.natural` | `0`, `1`, `2` | the mod's `aura.taintspawn`, `1` | tainted places in new land: none, a few, many (a little taint is in the air everywhere) |
+| `thaumcraft.taint.pollution` | `0` to `200` | `100` | percent of what machines, spills and bursts add to a chunk's taint |
+| `thaumcraft.taint.spread` | `0` to `200` | `100` | percent of the taint that flows from a chunk to its neighbours |
+| `thaumcraft.taint.land` | `true`, `false` | `true` | whether taint turns plants, wood and ground into tainted ones |
+
+Taint inside crucibles, tubes and tanks is never changed: recipes ask for it. Taint that is in the world already stays, and
+goes away as the mod lets it.

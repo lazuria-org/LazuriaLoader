@@ -66,6 +66,7 @@ public final class ThaumcraftGuestsPatch extends GuestTickPatch {
         }
         super.configure(context);
         ThaumcraftCode.patch(context);
+        ThaumcraftTaint.patch(context);
         ThaumcraftClient.listen(context);
         GuestMessages.on(context, Thaumcraft.CHANNEL, (player, in) -> {
             int kind = in.readByte();
