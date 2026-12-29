@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
+import lazuria.mods.bridge125.api.era.moves.Swirl;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -18,7 +19,7 @@ import net.minecraft.nbt.NbtList;
  * first; the undead take no regeneration or poison; each tick of the mob's base tick ticks each effect (the
  * translated 1.2.5 {@code PotionEffect.onUpdate}: poison's damage, regeneration's healing) and drops the ended
  * ones; and the mob saves and loads them as {@code ActiveEffects}. Speed and slowness change its walk
- * ({@code moves/Walk}). No effect shows on the screen.
+ * ({@code moves/Walk}). No effect shows on the screen, but its swirls are there ({@link Swirl}).
  */
 public final class MobEffects {
     /** 1.2.5's {@code PotionEffect} and {@code Potion}, in intermediary names. */
@@ -158,6 +159,14 @@ public final class MobEffects {
                     }
                 }
             }
+        }
+        boolean left;
+        synchronized (MobEffects.class) {
+            Map<Integer, Object> active = ACTIVE.get(mob);
+            left = active != null && !active.isEmpty();
+        }
+        if (left && mob.random.nextBoolean()) {
+            Swirl.from(mob);
         }
     }
 

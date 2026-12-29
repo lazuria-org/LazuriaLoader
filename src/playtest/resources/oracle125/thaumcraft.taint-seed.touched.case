@@ -1,0 +1,21 @@
+about Thaumcraft's taint seed: the player steps on it, it bursts and poisons the tainted pig penned beside it, and from then on it bursts again each time it has swelled to 50, for the swirls a poisoned mob gives off touch it. The pig is Thaumcraft's own, which runs 1.2.5's AI in both games
+mods ThaumCraft-2.1.6d.zip
+biome Forest
+ticks 500
+sample 10
+box -1 0 -1 2 1 1
+@0 set 0 0 0 250 10
+@0 set 2 0 0 20 0
+@0 set 1 0 -1 20 0
+@0 set 1 0 1 20 0
+@0 set 2 1 0 20 0
+@0 set 1 1 -1 20 0
+@0 set 1 1 1 20 0
+@0 set 0 1 0 20 0
+@1 difficulty 1
+@2 tp 0.5 0 -3.5 0 30
+@4 spawn Tainted%20Pig 1.5 0 0.5
+@196 set 0 1 0 0 0
+@200 tp 0.5 -1.4 0.5 0 30
+@206 tp 0.5 0 -5.5 0 30
+@208 set 0 1 0 20 0
