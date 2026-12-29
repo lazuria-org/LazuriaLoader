@@ -242,10 +242,26 @@ public final class Guest {
                 connection.tick();
             }
         } catch (RuntimeException | LinkageError | StackOverflowError error) {
-            if (error instanceof RuntimeException && ClientHalves.left(host, (RuntimeException) error)
-                    || ModActs.left(this, error)) {
-                return;
-            }
+            failed(error);
+        }
+    }
+
+    /** A delayed finish is still this guest's action, even though it now runs outside the network loop. */
+    void tickDig() {
+        if (lateBreak == null) {
+            return;
+        }
+        try {
+            GuestActions.lateBreak(this);
+        } catch (RuntimeException | LinkageError | StackOverflowError error) {
+            lateBreak = null;
+            failed(error);
+        }
+    }
+
+    private void failed(Throwable error) {
+        if (!(error instanceof RuntimeException && ClientHalves.left(host, (RuntimeException) error))
+                && !ModActs.left(this, error)) {
             host.settings.diagnostics.log(Severity.ERROR, "guest " + name + ": " + ServerLog.stack(error));
             failPacket(error.toString());
         }

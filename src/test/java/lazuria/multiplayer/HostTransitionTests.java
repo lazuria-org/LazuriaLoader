@@ -1,0 +1,77 @@
+package lazuria.multiplayer;
+
+import static lazuria.multiplayer.HostLifetimeTests.bare;
+import static lazuria.multiplayer.HostLifetimeTests.field;
+import static lazuria.multiplayer.HostLifetimeTests.game;
+
+import java.lang.reflect.Method;
+import java.net.URLClassLoader;
+import java.util.ArrayList;
+import java.util.Collections;
+
+/** The bodies and worlds here need no connection, client or chunk source. */
+public final class HostTransitionTests {
+    private static final String GAME = "lazuria.multiplayer.game.";
+
+    private HostTransitionTests() {
+    }
+
+    public static void testAFailedDelayedDigEndsAtThatGuest() throws Exception {
+        try (URLClassLoader loader = game()) {
+            Class<?> guest = loader.loadClass(GAME + "guest.Guest");
+            Class<?> host = loader.loadClass(GAME + "server.Host");
+            Class<?> settings = loader.loadClass(GAME + "server.HostSettings");
+            Object g = bare(guest);
+            Object h = bare(host);
+            Object config = bare(settings);
+            Class<?> log = lazuria.api.Diagnostics.class;
+            StringBuilder lines = new StringBuilder();
+            field(settings, "diagnostics").set(config, java.lang.reflect.Proxy.newProxyInstance(loader,
+                    new Class<?>[] {log}, (proxy, method, args) -> lines.append(args[1])));
+            field(settings, "mode").set(config, "lan");
+            field(host, "settings").set(h, config);
+            field(guest, "host").set(g, h);
+            field(guest, "closed").setBoolean(g, true);
+            // No player left to finish this dig. The same failure must not come back each tick.
+            field(guest, "lateBreak").set(g, new int[] {1, 60, 1, 0, 1});
+            Method tick = guest.getDeclaredMethod("tickDig");
+            tick.setAccessible(true);
+            tick.invoke(g);
+            int first = lines.length();
+            tick.invoke(g);
+            if (first == 0 || lines.length() != first || field(guest, "lateBreak").get(g) != null) {
+                throw new AssertionError("a failed dig was lost or tried again");
+            }
+        }
+    }
+
+    public static void testLeavingEndsTheDig() throws Exception {
+        try (URLClassLoader loader = game()) {
+            Class<?> guest = loader.loadClass(GAME + "guest.Guest");
+            Class<?> player = loader.loadClass(GAME + "guest.GuestPlayer");
+            Class<?> host = loader.loadClass(GAME + "server.Host");
+            Class<?> realms = loader.loadClass(GAME + "server.Realms");
+            Class<?> world = loader.loadClass("net.minecraft.world.World");
+            Object g = bare(guest);
+            Object p = bare(player);
+            Object h = bare(host);
+            Object w = bare(world);
+            Object worlds = bare(realms);
+            field(host, "realms").set(h, worlds);
+            field(realms, "home").set(worlds, bare(loader.loadClass(GAME + "server.Realms$Realm")));
+            field(realms, "others").set(worlds, Collections.emptyMap());
+            field(world, "entities").set(w, new ArrayList<>());
+            field(world, "players").set(w, new ArrayList<>());
+            field(player, "guest").set(p, g);
+            field(guest, "lateBreak").set(g, new int[] {1, 60, 1, 0, 1});
+            field(guest, "digY").setInt(g, 62);
+            Method leave = loader.loadClass(GAME + "server.DimensionTravel").getDeclaredMethod("leave", host,
+                    loader.loadClass("net.minecraft.entity.mob.player.PlayerEntity"), world);
+            leave.setAccessible(true);
+            leave.invoke(null, h, p, w);
+            if (field(guest, "lateBreak").get(g) != null || field(guest, "digY").getInt(g) != -1) {
+                throw new AssertionError("the old dig followed the player");
+            }
+        }
+    }
+}

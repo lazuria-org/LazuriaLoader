@@ -101,6 +101,7 @@ public final class GuestBody {
      * statistic, and its motion, place and shape as they were.
      */
     static void die(GuestPlayer p, Entity killer, Runnable classDeath) {
+        GuestActions.stopDigging(p.guest);
         String name = p.name;
         Runnable death = () -> p.guest.host.logins.deaths.die(name, classDeath, () -> p.inventory.dropAll());
         double[] motion = {p.velocityX, p.velocityY, p.velocityZ, p.x, p.y, p.z};

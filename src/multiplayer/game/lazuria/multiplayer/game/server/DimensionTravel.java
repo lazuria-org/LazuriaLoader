@@ -81,6 +81,9 @@ public final class DimensionTravel {
      * never notices (it drops the whole old world).
      */
     static void leave(Host host, PlayerEntity p, World old) {
+        if (p instanceof GuestPlayer) {
+            lazuria.multiplayer.game.guest.GuestActions.stopDigging(((GuestPlayer) p).guest);
+        }
         if (p.inChunk) {
             old.getChunkAt(p.chunkX, p.chunkZ).removeEntity(p);
             p.inChunk = false;

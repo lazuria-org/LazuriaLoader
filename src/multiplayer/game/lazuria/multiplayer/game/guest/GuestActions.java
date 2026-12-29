@@ -145,20 +145,23 @@ public final class GuestActions {
 
     /**
      * Each tick: a dig the guest finished too early breaks once the block's mining time from the
-     * dig's start is up, as the official server completes it ({@code ItemInWorldManager}'s delayed
-     * removal); a dig of something else meanwhile replaces it.
+     * dig's start is up. The first such finish stays pending even if another dig starts.
      */
     public static void lateBreaks(Host host) {
         for (Guest g : host.playing()) {
-            lateBreak(g);
+            g.tickDig();
         }
     }
 
-    private static void lateBreak(Guest g) {
+    /** Coordinates and the interaction manager belong to the body in the world it mined in. */
+    public static void stopDigging(Guest g) {
+        g.lateBreak = null;
+        g.digY = -1;
+        g.manager = null;
+    }
+
+    static void lateBreak(Guest g) {
         int[] b = g.lateBreak;
-        if (b == null) {
-            return;
-        }
         GuestPlayer p = g.player;
         int id = p.world.getBlock(b[0], b[1], b[2]);
         if (id <= 0 || id >= Block.BY_ID.length || Block.BY_ID[id] == null) {

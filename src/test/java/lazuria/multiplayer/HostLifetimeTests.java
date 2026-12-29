@@ -20,19 +20,19 @@ public final class HostLifetimeTests {
     private HostLifetimeTests() {
     }
 
-    private static URLClassLoader game() throws Exception {
+    static URLClassLoader game() throws Exception {
         Path out = Paths.get(RunTests.inputs[7]);
         return new URLClassLoader(new URL[] {out.resolve("game/client-named.jar").toUri().toURL(),
                 out.resolve("classes/host-game-named.jar").toUri().toURL()}, HostLifetimeTests.class.getClassLoader());
     }
 
-    private static Object bare(Class<?> type) throws Exception {
+    static Object bare(Class<?> type) throws Exception {
         Field unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
         unsafe.setAccessible(true);
         return unsafe.getType().getMethod("allocateInstance", Class.class).invoke(unsafe.get(null), type);
     }
 
-    private static Field field(Class<?> type, String name) throws Exception {
+    static Field field(Class<?> type, String name) throws Exception {
         Field f = type.getDeclaredField(name);
         f.setAccessible(true);
         return f;
