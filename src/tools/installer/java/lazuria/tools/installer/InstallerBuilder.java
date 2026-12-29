@@ -55,7 +55,8 @@ public final class InstallerBuilder {
         String[] loaderJars = {
                 "lazuria-loader-launch-" + VERSION + ".jar",
                 "lazuria-loader-b1.7.3-client-" + VERSION + ".jar",
-                "lazuria-loader-b1.7.3-server-" + VERSION + ".jar"
+                "lazuria-loader-b1.7.3-server-" + VERSION + ".jar",
+                "lazuria-loader-nullgl-" + VERSION + ".jar"
         };
         Map<String, byte[]> entries = new LinkedHashMap<String, byte[]>();
         for (Path p : Files.walk(classes).filter(Files::isRegularFile).sorted()

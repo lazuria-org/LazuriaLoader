@@ -12,6 +12,29 @@ MultiMC or Prism. The host is a dedicated one: the game with Lazuria Loader and 
 [Several mod ecosystems in one game](../concepts/mod-ecosystems.md) explains what the loader settles on its own and
 why it asks you about a mod you have twice.
 
+## The short way: one file
+
+The installer writes a host as one jar, with your pack in it:
+
+```sh
+java -jar lazuria-loader-installer-0.1.0.jar host --out server.jar --pack my-pack --name "Our world"
+java -jar server.jar
+```
+
+`my-pack` is the prepared folder of [step 5](#5-give-your-friends-an-instance), so host and friends have the same files.
+The first start makes the folder `server` beside the jar, unpacks the mods into it, downloads the libraries, takes
+Minecraft Beta 1.7.3 from your launcher or from Mojang, and writes a `server.properties` with `online-mode=false`: read
+[Let friends in](#let-friends-in) before you open the port. Type `stop` to save and end. The next start goes on with the
+same world.
+
+- It needs Java 21, and looks for one your launcher has when it is started with an older one.
+- `--dir FOLDER` picks another folder, `--heap 3g` gives it more memory than 2 GB.
+- Written without `--pack`, the jar hosts the folder you start it in, prepared as below.
+- A folder made by another build is refused. Rename it, start the new jar once, stop it, and copy `saves`,
+  `server.properties`, `ops.txt` and `white-list.txt` over. Keep the old folder until the world has opened.
+
+The rest of this guide does the same by hand, from a checkout.
+
 ## 1. Make the host's folder
 
 You need a JDK 21 and a checkout with the loader built: `./lazuria fetch`, then `./lazuria check`

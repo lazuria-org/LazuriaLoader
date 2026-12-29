@@ -36,9 +36,12 @@ final class DepsManifest {
 
     private final Map<String, Entry> entries;
     private final Path repoRoot;
+    /** The manifest as it was read. */
+    final String text;
 
-    private DepsManifest(Map<String, Entry> entries, Path repoRoot) {
+    private DepsManifest(Map<String, Entry> entries, Path repoRoot, String text) {
         this.entries = entries;
+        this.text = text;
         this.repoRoot = repoRoot;
     }
 
@@ -70,7 +73,7 @@ final class DepsManifest {
                     "1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c",
                     "https://repo1.maven.org/maven2/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar"));
         }
-        return new DepsManifest(parsed, repoRoot);
+        return new DepsManifest(parsed, repoRoot, text);
     }
 
     Entry get(String key) throws IOException {
@@ -130,7 +133,7 @@ final class DepsManifest {
         return downloaded;
     }
 
-    private static byte[] fetchUrl(String urlText) throws IOException {
+    static byte[] fetchUrl(String urlText) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(urlText).openConnection();
         conn.setConnectTimeout(15000);
         conn.setReadTimeout(30000);

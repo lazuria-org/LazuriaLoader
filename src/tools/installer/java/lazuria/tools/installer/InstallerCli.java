@@ -7,7 +7,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Command-line installer for Lazuria Loader (Prism/MultiMC zip, vanilla client, and server). */
+/** Command-line installer for Lazuria Loader (Prism/MultiMC zip, host jar, vanilla client, and server). */
 public final class InstallerCli {
     private InstallerCli() {
     }
@@ -31,16 +31,23 @@ public final class InstallerCli {
         Path repoRoot = findRepoRoot();
         DepsManifest deps = DepsManifest.load(repoRoot);
 
-        if ("prism".equals(mode)) {
-            Path outZip = optionPath(arguments, "--out", Paths.get("lazuria-loader-b1.7.3-prism-0.1.0.zip"));
+        if ("prism".equals(mode) || "host".equals(mode)) {
+            boolean host = "host".equals(mode);
+            Path out = optionPath(arguments, "--out", Paths.get(host ? "server.jar"
+                    : "lazuria-loader-b1.7.3-prism-0.1.0.zip")).toAbsolutePath().normalize();
             Path packDir = optionalPath(arguments, "--pack");
             Path libs = optionalPath(arguments, "--libs");
             String name = optionalString(arguments, "--name");
             PackInstance pack = packDir == null ? null : new PackInstance(packDir.toAbsolutePath().normalize(),
                     libs != null ? libs.toAbsolutePath().normalize() : null,
                     name != null ? name : "Lazuria Loader pack (Beta 1.7.3)");
-            PrismPackager.packageInstance(deps, outZip.toAbsolutePath().normalize(), pack);
-            System.out.println("Wrote Prism/MultiMC instance zip: " + outZip.toAbsolutePath().normalize());
+            if (host) {
+                HostPackager.write(deps, out, pack);
+                System.out.println("Wrote host: " + out + " (start it with java -jar)");
+            } else {
+                PrismPackager.packageInstance(deps, out, pack);
+                System.out.println("Wrote Prism/MultiMC instance zip: " + out);
+            }
             return;
         }
         if ("client".equals(mode)) {
@@ -65,7 +72,7 @@ public final class InstallerCli {
                     + " (launch script: " + launch + ")");
             return;
         }
-        throw new IllegalArgumentException("unknown mode '" + mode + "' (expected prism, client, or server)");
+        throw new IllegalArgumentException("unknown mode '" + mode + "' (expected prism, host, client, or server)");
     }
 
     /** A misspelt --pack or a missing directory must never turn into a different installation. */
@@ -73,6 +80,7 @@ public final class InstallerCli {
         List<String> options;
         switch (args[0]) {
             case "prism":
+            case "host":
                 options = java.util.Arrays.asList("--out", "--pack", "--libs", "--name");
                 break;
             case "client":
@@ -82,7 +90,7 @@ public final class InstallerCli {
                 options = java.util.Arrays.asList("--dir", "--server-jar", "--deps-dir", "--fetch");
                 break;
             default:
-                throw new IllegalArgumentException("unknown mode '" + args[0] + "'. Choose prism, client or server.");
+                throw new IllegalArgumentException("unknown mode '" + args[0] + "'. Choose prism, host, client or server.");
         }
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (int i = 1; i < args.length; i++) {
@@ -154,6 +162,7 @@ public final class InstallerCli {
         System.out.println("Lazuria Loader Installer " + DepsManifest.LOADER_VERSION + " (Beta 1.7.3)");
         System.out.println("Usage:");
         System.out.println("  prism  --out <file.zip> [--pack <gameDir> [--libs <dir>] [--name <name>]]");
+        System.out.println("  host   --out <file.jar> [--pack <gameDir> [--libs <dir>] [--name <name>]]");
         System.out.println("  client --mc-dir <minecraftDir>");
         System.out.println("  server --dir <serverDir> [--server-jar <minecraft_server.jar>] "
                 + "[--deps-dir <dir>] [--fetch]");

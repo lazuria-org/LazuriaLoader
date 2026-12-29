@@ -1,0 +1,186 @@
+package lazuria.tools.installer;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * The one file a host is started with ({@code java -jar NAME.jar}, written by {@code host --out NAME.jar}): puts its pack
+ * and its libraries into the host's folder, gets Minecraft Beta 1.7.3 from the player's launcher or once from Mojang, and
+ * starts the game with no window as a dedicated host. A jar with no pack in it hosts the folder it is started in.
+ */
+public final class HostStarter {
+    static final String PACK = "lazuria-installer/pack/";
+    static final String EXTRA = "lazuria-installer/pack-libraries/";
+    static final String LIST = "lazuria-installer/pack.list";
+    static final String BUILD = "host-build.txt";
+    private static final String UNFINISHED = BUILD + ".part";
+
+    private HostStarter() {
+    }
+
+    public static void main(String[] arguments) throws Exception {
+        boolean pause = false;
+        int code = 1;
+        try {
+            List<String> args = new ArrayList<String>(Arrays.asList(arguments));
+            pause = args.remove("--pause");
+            if (!pause && HostJava.openedWithNoConsole()) {
+                HostJava.openConsole(self());
+                return;
+            }
+            code = run(args);
+        } catch (IOException | IllegalArgumentException error) {
+            System.err.println("[host] " + error.getMessage());
+        }
+        if (pause) {
+            System.out.println("[host] Press Enter to close this window.");
+            System.in.read();
+        }
+        System.exit(code);
+    }
+
+    private static int run(List<String> args) throws IOException, InterruptedException {
+        String heap = "2g";
+        Path dir = null;
+        for (int i = 0; i < args.size(); i += 2) {
+            String value = i + 1 < args.size() ? args.get(i + 1) : null;
+            if (value != null && "--dir".equals(args.get(i))) {
+                dir = Paths.get(value);
+            } else if (value != null && "--heap".equals(args.get(i)) && value.matches("[0-9]+[mMgG]")) {
+                heap = value;
+            } else {
+                throw new IllegalArgumentException("Usage: java -jar " + self().getFileName()
+                        + " [--dir <folder>] [--heap <size, such as 2g>]");
+            }
+        }
+        Path java = HostJava.find();
+        List<String> pack = packFiles();
+        if (dir == null) {
+            dir = pack.isEmpty() ? Paths.get("") : self().resolveSibling(folderName(self().getFileName().toString()));
+        }
+        dir = dir.toAbsolutePath().normalize();
+        System.out.println("[host] Folder: " + dir);
+        Files.createDirectories(dir);
+        if (!pack.isEmpty()) {
+            unpack(dir, pack);
+        }
+        List<Path> classPath = HostLibraries.put(dir);
+        settings(dir);
+        return start(java, heap, dir, classPath);
+    }
+
+    static String folderName(String jar) {
+        return jar.toLowerCase(Locale.ROOT).endsWith(".jar") ? jar.substring(0, jar.length() - 4) : jar + "-folder";
+    }
+
+    /** The pack's files by their path in the folder; none in a jar written without {@code --pack}. */
+    private static List<String> packFiles() throws IOException {
+        List<String> out = new ArrayList<String>();
+        try (InputStream in = HostStarter.class.getResourceAsStream("/" + LIST)) {
+            if (in != null) {
+                for (String line : new String(ArchiveWriter.readAll(in), StandardCharsets.UTF_8).split("\n")) {
+                    if (!line.isEmpty()) {
+                        out.add(line);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Writes the pack once, the first line of the list being its build. A folder of another build, or with files that
+     * are not this jar's, is left as it is: a world opened with other mods loses what the missing ones owned.
+     */
+    static void unpack(Path dir, List<String> list) throws IOException {
+        Path done = dir.resolve(BUILD);
+        Path begun = dir.resolve(UNFINISHED);
+        String build = list.get(0);
+        if (Files.exists(done)) {
+            if (!build.equals(new String(Files.readAllBytes(done), StandardCharsets.UTF_8).trim())) {
+                throw new IOException("This folder was made by another build of the host. Rename it, start this one again, stop"
+                        + " it, and copy saves, server.properties, ops.txt and white-list.txt from the old folder.");
+            }
+            return;
+        }
+        if (!Files.exists(begun)) {
+            try (java.nio.file.DirectoryStream<Path> any = Files.newDirectoryStream(dir)) {
+                if (any.iterator().hasNext()) {
+                    throw new IOException("This folder has files of its own. Name an empty or a new one with --dir.");
+                }
+            }
+        }
+        Files.write(begun, ArchiveWriter.utf8(build));
+        System.out.println("[host] Unpacking the mods, once");
+        for (String name : list.subList(1, list.size())) {
+            Path file = dir.resolve(name).normalize();
+            if (!file.startsWith(dir)) {
+                throw new IOException("The pack names a file outside its folder: " + name);
+            }
+            Files.createDirectories(file.getParent());
+            try (InputStream in = HostStarter.class.getResourceAsStream("/" + PACK + name)) {
+                if (in == null) {
+                    throw new IOException("This jar is not whole, " + name + " is missing. Download it again.");
+                }
+                Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+        Files.move(begun, done, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /** Beta's name service is gone, so the official default would refuse everybody. */
+    private static void settings(Path dir) throws IOException {
+        Path file = dir.resolve("server.properties");
+        if (!Files.exists(file)) {
+            Files.write(file, ArchiveWriter.utf8("server-ip=\nserver-port=25565\nlevel-name=world\nonline-mode=false\n"
+                    + "white-list=false\n"));
+            System.out.println("[host] Wrote server.properties. Nobody checks players' names any more: let only people you"
+                    + " trust reach this port, or set white-list=true.");
+        }
+    }
+
+    private static int start(Path program, String heap, Path dir, List<Path> classPath) throws IOException,
+            InterruptedException {
+        StringBuilder cp = new StringBuilder();
+        for (Path jar : classPath) {
+            cp.append(cp.length() == 0 ? "" : java.io.File.pathSeparator).append(jar);
+        }
+        List<String> command = new ArrayList<String>(Arrays.asList(program.toString(), "-Xmx" + heap,
+                "-Djava.awt.headless=true", "-Dfabric.fixPackageAccess=true", "-Dfabric.gameVersion=b1.7.3"));
+        command.addAll(Arrays.asList(PackInstance.JVM_OPTIONS.split(" ")));
+        command.addAll(Arrays.asList("-cp", cp.toString(), "lazuria.launch.Launch", "host", "--gameDir", dir.toString()));
+        System.out.println("[host] Starting. The first start takes some minutes. Type stop to save and end.");
+        final Process game = new ProcessBuilder(command).directory(dir.toFile()).inheritIO().start();
+        Runtime.getRuntime().addShutdownHook(new Thread("Host end") {
+            @Override
+            public void run() {
+                if (!HostJava.windows()) { // there a console's Ctrl+C reaches the game itself, and destroy() would cut its saving short
+                    game.destroy();
+                }
+                try {
+                    game.waitFor();
+                } catch (InterruptedException ended) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        });
+        return game.waitFor();
+    }
+
+    private static Path self() {
+        try {
+            return Paths.get(HostStarter.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        } catch (java.net.URISyntaxException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+}

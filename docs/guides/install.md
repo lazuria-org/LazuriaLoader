@@ -78,7 +78,7 @@ own client JAR: the loader finds it where launchers keep it, or fetches it once 
 ## 3. Beta server
 
 This installs the original server with the server loader. To host client mods or 1.2.5 mods,
-use [Host a modded world](host-a-modded-world.md) instead. These scripts run in their own
+use the installer's `host` mode ([Host a modded world](host-a-modded-world.md)) instead. These scripts run in their own
 folder, even when started from elsewhere. They use sha256sum or shasum on Linux and macOS,
 and certutil on Windows. The installer checks a supplied server JAR before changing the folder.
 
