@@ -86,8 +86,8 @@ final class MonolithPlay extends Script {
         rest(100);
         then(() -> {
             int high = 0;
-            while (world.block(core[0], core[1] + 1 + high, core[2]) == HIDDEN) {
-                high++;
+            for (int y = core[1] + 1; y < core[1] + 12; y++) {
+                high += world.block(core[0], y, core[2]) == HIDDEN ? 1 : 0;
             }
             same("a monolith " + high + " blocks high at " + core[0] + "," + core[1] + "," + core[2] + ", found after " + walked
                     + " ticks", 4, 9);
@@ -163,14 +163,31 @@ final class MonolithPlay extends Script {
         });
         until(200, () -> {
             for (Mate mate : mates) {
-                new HostedGame(host, mate).stand(core[0] + (mate == a ? 1.5 : -0.5), core[1] - 19, core[2] + 0.5, 0.0F, 30.0F);
+                stands(mate, core[0], core[2]);
             }
             return false;
         }, () -> { });
         then(() -> {
             room("the room below");
-            same("the room below", 24, 9);
+            same("the room below", core[1] - 3, 9);
         });
+    }
+
+    /** On the floor of the room nearest to there: the shaft goes down to where the rooms are, whatever the land's height. */
+    private void stands(Mate mate, int x, int z) {
+        for (int far = 0; far < 6; far++) {
+            for (int[] way : SIDES) {
+                for (int y = 3; y < 16; y++) {
+                    int px = x + way[0] * far;
+                    int pz = z + way[1] * far;
+                    if (world.block(px, y - 1, pz) != 0 && world.block(px, y, pz) == 0 && world.block(px, y + 1, pz) == 0) {
+                        new HostedGame(host, mate).stand(px + 0.5, y, pz + 0.5, 0.0F, 30.0F);
+                        return;
+                    }
+                }
+            }
+        }
+        new HostedGame(host, mate).stand(x + 0.5, 40, z + 0.5, 0.0F, 30.0F);
     }
 
     private int[] asked() {
@@ -189,7 +206,7 @@ final class MonolithPlay extends Script {
         StringBuilder chests = new StringBuilder();
         for (int x = -24; x <= 24; x++) {
             for (int z = -24; z <= 24; z++) {
-                for (int y = core[1] - 26; y < core[1] - 8; y++) {
+                for (int y = 1; y < core[1] - 8; y++) {
                     int id = host.world.getBlock(core[0] + x, y, core[2] + z);
                     int meta = host.world.getBlockMetadata(core[0] + x, y, core[2] + z);
                     if (id == HIDDEN && meta == 4) {
@@ -220,10 +237,8 @@ final class MonolithPlay extends Script {
                 fail("the room has no lock");
                 return;
             }
-            double x = lock[0] + Math.signum(core[0] - lock[0]) * 2 + 0.5;
-            double z = lock[2] + Math.signum(core[2] - lock[2]) * 2 + 0.5;
             for (Mate mate : mates) {
-                new HostedGame(host, mate).stand(x, lock[1] - 1, z, 0.0F, 0.0F);
+                stands(mate, lock[0] + (int) Math.signum(core[0] - lock[0]) * 2, lock[2] + (int) Math.signum(core[2] - lock[2]) * 2);
             }
             b.act("hold 2737:1*1");
             b.player().inventory.items[b.player().inventory.selectedSlot] = new ItemStack(2737, 1, 1);
@@ -241,7 +256,7 @@ final class MonolithPlay extends Script {
                 told(world.block(lock[0], lock[1], lock[2]) != HIDDEN, "a keystone opens the lock: " + world.block(lock[0], lock[1],
                         lock[2]) + ", the stack left " + b.player().inventory.items[b.player().inventory.selectedSlot]);
                 room("with the next room open it");
-                same("both rooms", 24, 22);
+                same("both rooms", core[1] - 3, 22);
             }
         });
     }
@@ -262,7 +277,7 @@ final class MonolithPlay extends Script {
                         + (core[2] + wide)).split(" ");
                 String[] is = own.toString().split(" ");
                 for (int i = 0; i < is.length; i++) {
-                    if (!is[i].equals(shown[i])) {
+                    if (!is[i].equals(shown[i]) && !is[i].startsWith("18:")) { // a leaf notes its decay, and tells nobody
                         wrong++;
                         first = first.isEmpty() ? mate.name + " at " + (i / (2 * wide + 1) - wide) + "," + (y - core[1]) + ","
                                 + (i % (2 * wide + 1) - wide) + " has " + shown[i] + " for " + is[i] : first;
