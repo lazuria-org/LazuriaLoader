@@ -12,6 +12,12 @@ public final class PlayerCacheTests extends ClassLoader implements Opcodes {
 
     public Object player;
 
+    public static byte[] cachedFactory(org.objectweb.asm.ClassReader reader, String player) {
+        ClassWriter writer = new ClassWriter(0);
+        reader.accept(writer, 0);
+        return PlayerCache.rewrite(writer.toByteArray(), "Game", "local", "LLocal;", player);
+    }
+
     public static void testAOnceCachedPlayerFollowsTheGuestAndAFakeDoesNot() throws Exception {
         PlayerCacheTests game = new PlayerCacheTests();
         game.player = new Object();

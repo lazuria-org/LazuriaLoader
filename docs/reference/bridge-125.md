@@ -441,7 +441,9 @@ A screen that lets the world run still gets a world tick.
 BuildCraft uses an artificial player when a filler, robot or stripes
 pipe uses an item. Reuse that player while its world matches. Ask the
 mod to make another when it differs, so both the item and its user
-see the world of the machine (`BuilderWorldPatch`).
+see the world of the machine. The same check applies on a host after
+the player cache has wrapped the factory's read
+(`BuilderWorldTests.testTheFillerPlayerBelongsToItsWorld`).
 
 ## Path markers
 

@@ -30,9 +30,19 @@ public final class BuilderWorldTests extends ClassLoader {
     }
 
     public static void testTheFillerPlayerBelongsToItsWorld() throws Exception {
+        check(false);
+        check(true);
+    }
+
+    private static void check(boolean host) throws Exception {
         ClassNode n = new ClassNode();
         try (java.io.InputStream in = Factory.class.getResourceAsStream("BuilderWorldTests$Factory.class")) {
-            new ClassReader(in).accept(n, 0);
+            ClassReader reader = new ClassReader(in);
+            if (host) {
+                reader = new ClassReader(lazuria.multiplayer.modcode.PlayerCacheTests.cachedFactory(reader,
+                        Type.getDescriptor(Actor.class)));
+            }
+            reader.accept(n, 0);
         }
         Mappings names = (Mappings) Proxy.newProxyInstance(BuilderWorldTests.class.getClassLoader(),
                 new Class<?>[] {Mappings.class}, (p, m, a) -> {

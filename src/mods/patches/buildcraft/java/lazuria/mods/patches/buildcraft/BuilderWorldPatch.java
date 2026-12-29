@@ -12,6 +12,7 @@ import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /** A filler must give an item a player whose world is the one it asks the item to change. */
@@ -37,11 +38,22 @@ public final class BuilderWorldPatch extends HostedMod implements Opcodes {
                 continue;
             }
             for (AbstractInsnNode i : m.instructions) {
-                if (i.getOpcode() != GETSTATIC || !((FieldInsnNode) i).name.equals("buildCraftPlayer")
-                        || i.getNext().getOpcode() != IFNONNULL) {
+                if (i.getOpcode() != GETSTATIC || !((FieldInsnNode) i).name.equals("buildCraftPlayer")) {
                     continue;
                 }
-                JumpInsnNode reuse = (JumpInsnNode) i.getNext();
+                AbstractInsnNode branch = i.getNext();
+                // On a host the player cache asks about the read before the factory tests it.
+                if (branch.getOpcode() == LDC && branch.getNext() instanceof MethodInsnNode) {
+                    MethodInsnNode call = (MethodInsnNode) branch.getNext();
+                    if (call.owner.equals("lazuria/multiplayer/modcode/PlayerCache") && call.name.equals("read")
+                            && call.getNext().getOpcode() == CHECKCAST) {
+                        branch = call.getNext().getNext();
+                    }
+                }
+                if (branch.getOpcode() != IFNONNULL) {
+                    continue;
+                }
+                JumpInsnNode reuse = (JumpInsnNode) branch;
                 LabelNode create = new LabelNode();
                 InsnList check = new InsnList();
                 check.add(new JumpInsnNode(IFNULL, create));
