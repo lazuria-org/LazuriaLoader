@@ -40,6 +40,11 @@ public final class GuestDeath {
         }
     }
 
+    static void left() {
+        watch.died(null, 0, 0);
+        dead = 0;
+    }
+
     static void tick(Minecraft mc) {
         ClientPlayerEntity p = mc.player;
         stay(mc, p);

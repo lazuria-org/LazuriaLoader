@@ -12,6 +12,13 @@ final class OldSelves {
     private OldSelves() {
     }
 
+    /** At the title screen there may never be another player tick to replace these references. */
+    static void disconnected() {
+        GuestDeath.left();
+        LostEntities.left();
+        lazuria.multiplayer.game.menus.HostScreens.left();
+    }
+
     static void leave(Minecraft mc) {
         for (java.util.Iterator<?> players = mc.world.players.iterator(); players.hasNext();) {
             Object each = players.next();

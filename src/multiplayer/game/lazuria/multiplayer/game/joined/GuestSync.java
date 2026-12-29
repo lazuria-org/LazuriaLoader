@@ -306,6 +306,10 @@ public final class GuestSync {
     public static void tick(Minecraft mc) {
         HostPlans.left(mc);
         if (!joined || !(mc.world instanceof MultiplayerWorld) || mc.player == null) {
+            if (joined && !(mc.world instanceof MultiplayerWorld)) {
+                declared = null;
+                OldSelves.disconnected();
+            }
             Payloads.stillJoined(joined &= mc.world instanceof MultiplayerWorld);
             ScreenLines.clear();
             return;

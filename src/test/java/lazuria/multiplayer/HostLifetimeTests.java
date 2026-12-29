@@ -220,6 +220,25 @@ public final class HostLifetimeTests {
         }
     }
 
+    @SuppressWarnings("unchecked")
+    public static void testTheTitleScreenDoesNotHoldAJoinedWorld() throws Exception {
+        try (URLClassLoader game = game()) {
+            Object player = new Object();
+            Field handler = field(game.loadClass(GAME + "menus.HostScreens"), "toldOn");
+            handler.set(null, player);
+            Object watch = field(game.loadClass(GAME + "joined.GuestDeath"), "watch").get(null);
+            ((lazuria.multiplayer.rules.OwnDeath) watch).died(player, 10, 0);
+            Map<Object, Integer> lost = (Map<Object, Integer>) field(game.loadClass(GAME + "joined.LostEntities"),
+                    "gone").get(null);
+            lost.put(player, 1);
+            Method leave = game.loadClass(GAME + "joined.OldSelves").getDeclaredMethod("disconnected");
+            leave.setAccessible(true);
+            leave.invoke(null);
+            check(handler.get(null) == null && lost.isEmpty(), "the old connection and waiting entities went");
+            check(!((lazuria.multiplayer.rules.OwnDeath) watch).died(player, 0, 1), "no previous player");
+        }
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);

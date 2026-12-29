@@ -24,6 +24,10 @@ final class LostEntities {
     private LostEntities() {
     }
 
+    static void left() {
+        gone.clear();
+    }
+
     static void tick(MultiplayerWorld world) {
         Map<Entity, Integer> still = new IdentityHashMap<>();
         for (Object each : new ArrayList<>((java.util.Collection<?>) Access.world_forced_entities(world))) {

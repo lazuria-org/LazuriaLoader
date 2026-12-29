@@ -193,8 +193,11 @@ public final class Payloads {
     /** Each tick of a joined client: once it left its host's world, the bridge hears of it. */
     public static void stillJoined(boolean still) {
         if (ON && !still && joined != null) {
-            Hooks.fire(DISCONNECTED, joined, null, "disconnect.quitting");
-            joined = null;
+            try {
+                Hooks.fire(DISCONNECTED, joined, null, "disconnect.quitting");
+            } finally {
+                joined = null;
+            }
         }
     }
 

@@ -47,6 +47,10 @@ public final class HostScreens {
     /** Guest: the held keys the host last heard of, and the connection it heard of them on. */
     private static int told;
     private static Object toldOn;
+
+    public static void left() {
+        toldOn = null;
+    }
     /** Host: the turn of a guest's wheel its screen has not asked for yet, and whether it is being given. */
     private static int wheel;
     private static boolean wheeling;
