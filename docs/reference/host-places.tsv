@@ -177,6 +177,8 @@ entities.own-fields	pattern	SyncPacket.entityFields(
 guest.host-classes	file	src/multiplayer/java/lazuria/multiplayer/modcode/HostNamed.java
 guest.host-classes	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/SpawnPackets.java
 guest.host-classes	pattern	Class.forName(name, false, loader)
+guest.host-fields	file	src/mods/bridge125/game/lazuria/mods/bridge125/api/guests/NetworkFields.java
+guest.host-fields	pattern	names.contains(name) ? field(entity, name)
 entities.pile-count	file	src/multiplayer/game/lazuria/multiplayer/game/entities/PileCount.java
 entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/TrackedEntity.java
 entities.pile-count	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityFields.java

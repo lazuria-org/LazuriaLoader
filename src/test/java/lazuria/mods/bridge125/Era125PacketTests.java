@@ -192,4 +192,37 @@ public final class Era125PacketTests {
         check(lines.size() == 32 && lines.stream().noneMatch(l -> l.contains("\n")), "made up ones end: " + lines.size());
         check(new GuestWords("Shop, Bank", lines::add).goesOn("Bank"), "one the owner opened");
     }
+
+    /** A machine as IC2 makes one: it names what its players are told. */
+    public static class Machine {
+        public static int everybody = 1;
+        public final int made = 2;
+        public short facing;
+        public boolean active;
+        public String owner = "";
+        public Object inside = "its own";
+
+        public java.util.List<String> getNetworkedFields() {
+            return Arrays.asList("facing", "made", "everybody", "inside");
+        }
+    }
+
+    public static void testAHostSetsNoFieldButThoseNamed() throws Exception {
+        Class<?> fields = Bridge125Tests.client(Collections.<String, byte[]>emptyMap()).loadClass(
+                "lazuria.mods.bridge125.api.guests.NetworkFields");
+        java.lang.reflect.Method named = fields.getDeclaredMethod("named", Object.class);
+        java.lang.reflect.Method plain = fields.getDeclaredMethod("plain", java.lang.reflect.Field.class);
+        named.setAccessible(true);
+        plain.setAccessible(true);
+        java.util.Set<?> names = (java.util.Set<?>) named.invoke(null, new Machine());
+        check(names.contains("facing") && names.contains("active") && !names.contains("owner"), "what it names: " + names);
+        java.util.List<String> set = new java.util.ArrayList<>();
+        for (java.lang.reflect.Field field : Machine.class.getFields()) {
+            if (names.contains(field.getName()) && Boolean.TRUE.equals(plain.invoke(null, field))) {
+                set.add(field.getName());
+            }
+        }
+        Collections.sort(set);
+        check(set.equals(Arrays.asList("active", "facing")), "none that is everybody's, final or an object: " + set);
+    }
 }

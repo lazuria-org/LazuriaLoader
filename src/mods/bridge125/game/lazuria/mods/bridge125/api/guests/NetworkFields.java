@@ -7,6 +7,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -47,9 +48,7 @@ public final class NetworkFields {
         out.writeInt(entity.x);
         out.writeInt(entity.y);
         out.writeInt(entity.z);
-        Set<Object> names = new LinkedHashSet<>((List<?>) named.invoke(entity));
-        names.add("active"); // the mass fabricator leaves out that it works, and sends it by name as it changes
-        for (Object name : names) {
+        for (Object name : named(entity)) {
             Field field = field(entity, (String) name);
             Object value = field == null ? null : field.get(entity);
             if (value instanceof Boolean || value instanceof Number || value instanceof String) {
@@ -60,6 +59,25 @@ public final class NetworkFields {
         return new Object[] {CHANNEL, bytes.toByteArray()};
     }
 
+    /** The names a block entity gives, on the host and on the guest alike (rule {@code guest.host-fields}); null for none. */
+    static Set<Object> named(Object entity) throws ReflectiveOperationException {
+        Method named = NAMED.get(entity.getClass());
+        if (named == null) {
+            return null;
+        }
+        Set<Object> names = new LinkedHashSet<>((List<?>) named.invoke(entity));
+        names.add("active"); // the mass fabricator leaves out that it works, and sends it by name as it changes
+        return names;
+    }
+
+    /** Whether the wire's text can be the field's value: a number, a flag or a text of the object's own. */
+    static boolean plain(Field field) {
+        Class<?> type = field.getType();
+        return !Modifier.isStatic(field.getModifiers()) && !Modifier.isFinal(field.getModifiers()) && (type == String.class
+                || type == boolean.class || type == byte.class || type == short.class || type == int.class
+                || type == float.class);
+    }
+
     /** On a guest: the fields set in its block entity there. */
     public static void received(byte[] data) throws ReflectiveOperationException, IOException {
         World world = ModLoader.getMinecraftInstance().world;
@@ -68,12 +86,13 @@ public final class NetworkFields {
         int y = in.readInt();
         int z = in.readInt();
         BlockEntity entity = world == null ? null : world.getBlockEntity(x, y, z);
-        while (entity != null && in.available() > 0) {
+        Set<Object> names = entity == null ? null : named(entity);
+        while (names != null && in.available() > 0) {
             String name = in.readUTF();
             String text = in.readUTF();
-            Field field = field(entity, name);
-            if (field == null) {
-                continue;
+            Field field = names.contains(name) ? field(entity, name) : null;
+            if (field == null || !plain(field)) {
+                continue; // a host sets what the block entity itself names for its players, and nothing else of it
             }
             field.set(entity, value(field.getType(), text));
             Method told = TOLD.get(entity.getClass());

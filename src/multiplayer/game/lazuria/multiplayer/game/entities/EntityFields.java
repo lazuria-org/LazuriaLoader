@@ -141,7 +141,11 @@ public final class EntityFields {
         byte[] bytes = nbt.getByteArray(KEY);
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(bytes))) {
             while (in.available() > 0) {
-                Field field = fields[in.readUnsignedByte()];
+                int at = in.readUnsignedByte();
+                if (at >= fields.length) {
+                    return; // a field this class has not: the rest cannot be read
+                }
+                Field field = fields[at];
                 field.set(entity, FieldValues.read(in, field.getType()));
             }
         } catch (IOException | IllegalAccessException error) {
