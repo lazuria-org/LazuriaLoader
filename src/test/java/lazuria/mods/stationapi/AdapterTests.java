@@ -41,6 +41,21 @@ public final class AdapterTests {
         check(findings.isEmpty(), "findings: " + findings);
     }
 
+    public static void testStationRegistriesNeedNoBabricRewrite() throws Exception {
+        System.clearProperty(StationApiAdapter.REPORT);
+        List<String> findings = new ArrayList<>();
+        String registry = "net/modificationstation/stationapi/api/registry/RemappableRegistry";
+        Archive user = host("pump.jar", "p", registry);
+        new StationApiAdapter().configure(context(Collections.singletonList(user), "intermediary", findings));
+        check(findings.isEmpty(), "a reference enabled StationAPI");
+        Archive api = host("api.jar", "s", registry + ".class", "net/minecraft/unmapped/C_1");
+        new StationApiAdapter().configure(context(Arrays.asList(api, user), "intermediary", findings));
+        for (String event : Arrays.asList("id-lines", "host-ids", "states", "states-received")) {
+            check(findings.contains("listen hosting." + event), findings.toString());
+        }
+        nested(api, "stationapi.names", "clientOfficial");
+    }
+
     public static void testUnbridgedBabricArchiveFailsClosed() throws Exception {
         System.clearProperty(StationApiAdapter.REPORT);
         nested(host("StationAPI.jar", "abc", BABRIC_CLASS), "stationapi.unbridged", "intermediary");
@@ -81,7 +96,11 @@ public final class AdapterTests {
 
     /** A host archive whose one class names {@code text}, nested under META-INF/jars as StationAPI's are. */
     private static Archive host(String file, String sha, String text) throws IOException {
-        byte[] inner = zip("a/A.class", text.getBytes(StandardCharsets.ISO_8859_1));
+        return host(file, sha, "a/A.class", text);
+    }
+
+    private static Archive host(String file, String sha, String entry, String text) throws IOException {
+        byte[] inner = zip(entry, text.getBytes(StandardCharsets.ISO_8859_1));
         Map<String, byte[]> entries = new TreeMap<>();
         entries.put("META-INF/jars/inner.jar", inner);
         entries.put("fabric.mod.json", "{}".getBytes(StandardCharsets.UTF_8));

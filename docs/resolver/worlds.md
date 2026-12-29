@@ -37,6 +37,11 @@ still ask only their own API.
 
 ## Guest worlds
 
+A StationAPI build already using the loader's intermediary names needs the same
+guest chunks, registry numbers and block states as one remapped at launch. The
+adapter looks for the registry interface itself, including inside a nested
+module. A mod that only mentions the interface leaves those handlers off.
+
 **A guest's world is StationAPI's, as on StationAPI's own server.** StationAPI
 takes a server that does not greet it for one without StationAPI and gives its
 client the game's chunks. Those hold no block state, and none of the mixins

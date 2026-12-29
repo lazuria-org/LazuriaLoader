@@ -61,21 +61,22 @@ public final class StationApiAdapter implements Adapter {
     public void configure(AdapterContext context) {
         Diagnostics diagnostics = context.diagnostics();
         Map<String, String> bridged = readReport(diagnostics);
+        Contents contents = new Contents();
         for (Archive archive : context.archives()) {
             if (archive.origin() != Archive.Origin.HOST || bridged.containsKey(archive.sha256())) {
                 continue;
             }
-            if (namesBabric(archive, diagnostics)) {
+            if (contents.namesBabric(archive, diagnostics)) {
                 throw diagnostics.fatal("stationapi.unbridged", archive.fileName(), "names Babric intermediary classes;"
                         + " start the game through lazuria.launch.Launch, whose StationAPI step remaps it");
             }
         }
-        if (bridged.isEmpty()) {
+        if (bridged.isEmpty() && !contents.station) {
             return;
         }
         String runtime = context.mappings().runtimeNamespace();
         if (!runtime.equals("intermediary")) {
-            throw diagnostics.fatal("stationapi.names", runtime, "the bridged StationAPI archives name intermediary"
+            throw diagnostics.fatal("stationapi.names", runtime, "StationAPI needs intermediary"
                     + " classes; set runtime-names to auto or intermediary");
         }
         for (Map.Entry<String, String> entry : bridged.entrySet()) {
@@ -138,48 +139,54 @@ public final class StationApiAdapter implements Adapter {
         return new String[] {file, part[n - 4], part[n - 3], part[n - 2], part[n - 1]};
     }
 
-    private static boolean namesBabric(Archive archive, Diagnostics diagnostics) {
-        try {
-            for (String entry : archive.entries()) {
-                if (scanned(entry) && babric(archive.read(entry))) {
-                    return true;
+    /** A native build still supplies the registry a guest renumbers. A mod merely referring to it does not. */
+    private static final class Contents {
+        boolean station;
+
+        boolean namesBabric(Archive archive, Diagnostics diagnostics) {
+            try {
+                for (String entry : archive.entries()) {
+                    if (scanned(entry) && babric(entry, archive.read(entry))) {
+                        return true;
+                    }
+                }
+                return false;
+            } catch (IOException error) {
+                throw diagnostics.fatal("stationapi.unreadable", archive.fileName(), error.toString());
+            }
+        }
+
+        private static boolean scanned(String entry) {
+            return entry.endsWith(".class") || entry.endsWith(".json")
+                    || entry.startsWith("META-INF/jars/") && entry.endsWith(".jar");
+        }
+
+        /** Whether the bytes, or a class or JSON entry of a nested archive, name a Babric class. */
+        private boolean babric(String name, byte[] bytes) throws IOException {
+            station |= name.equals("net/modificationstation/stationapi/api/registry/RemappableRegistry.class");
+            String text = new String(bytes, StandardCharsets.ISO_8859_1);
+            if (text.contains(BABRIC) || text.contains(BABRIC_BINARY)) {
+                return true;
+            }
+            if (bytes.length < 4 || bytes[0] != 'P' || bytes[1] != 'K') {
+                return false;
+            }
+            try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
+                byte[] buffer = new byte[1 << 16];
+                for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                    if (!scanned(entry.getName())) {
+                        continue;
+                    }
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    for (int n = zip.read(buffer); n > 0; n = zip.read(buffer)) {
+                        out.write(buffer, 0, n);
+                    }
+                    if (babric(entry.getName(), out.toByteArray())) {
+                        return true;
+                    }
                 }
             }
             return false;
-        } catch (IOException error) {
-            throw diagnostics.fatal("stationapi.unreadable", archive.fileName(), error.toString());
         }
-    }
-
-    private static boolean scanned(String entry) {
-        return entry.endsWith(".class") || entry.endsWith(".json")
-                || entry.startsWith("META-INF/jars/") && entry.endsWith(".jar");
-    }
-
-    /** Whether the bytes, or a class or JSON entry of a nested archive, name a Babric class. */
-    static boolean babric(byte[] bytes) throws IOException {
-        String text = new String(bytes, StandardCharsets.ISO_8859_1);
-        if (text.contains(BABRIC) || text.contains(BABRIC_BINARY)) {
-            return true;
-        }
-        if (bytes.length < 4 || bytes[0] != 'P' || bytes[1] != 'K') {
-            return false;
-        }
-        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
-            byte[] buffer = new byte[1 << 16];
-            for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
-                if (!scanned(entry.getName())) {
-                    continue;
-                }
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                for (int n = zip.read(buffer); n > 0; n = zip.read(buffer)) {
-                    out.write(buffer, 0, n);
-                }
-                if (babric(out.toByteArray())) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 }
