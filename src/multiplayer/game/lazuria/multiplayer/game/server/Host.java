@@ -5,7 +5,6 @@ import java.util.List;
 import lazuria.api.Severity;
 import lazuria.multiplayer.game.console.AccessLists;
 import lazuria.multiplayer.game.console.HostConsole;
-import lazuria.multiplayer.game.entities.EntityViews;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestActions;
 import lazuria.multiplayer.game.guest.GuestPlayer;
@@ -35,8 +34,6 @@ public final class Host {
     final List<Guest> guests = new ArrayList<>();
     public final Realms realms;
     public final HostStats stats = new HostStats(this);
-    /** The home world's sync. */
-    final EntityViews entities;
     public final Logins logins = new Logins(this);
     public final Conservation conservation = new Conservation(this);
     final PlayerFiles files;
@@ -53,6 +50,7 @@ public final class Host {
     /** The guest whose action runs now; the game's player context points at it. */
     public GuestPlayer context;
     final Autosave autosave = new Autosave(this);
+    public final lazuria.multiplayer.modcode.TickFaults tickFaults = lazuria.multiplayer.game.modcode.ModTicks.forHost(this);
     /** {@code save-off}: the world does not save until {@code save-on}. */
     public boolean savingOff;
     /** While an RCON command runs: the lines it logs, for its reply. */
@@ -73,9 +71,8 @@ public final class Host {
         this.lists = new AccessLists(settings.gameDir, settings.whiteList, settings.whitelistLive);
         this.console = new HostConsole(this);
         this.realms = new Realms(this);
-        this.entities = realms.home.entities;
         for (Object e : lazuria.multiplayer.rules.ListSnapshot.taken(world.entities)) {
-            entities.add((Entity) e);
+            realms.home.entities.add((Entity) e);
         }
         Proof.ids(registry);
         this.net = settings.hosting() ? new HostNet(this) : null;

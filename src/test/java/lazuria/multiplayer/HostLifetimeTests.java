@@ -154,6 +154,26 @@ public final class HostLifetimeTests {
         }
     }
 
+    public static void testAnUnloadedMachineNeedNotMarkItselfRemoved() throws Exception {
+        lazuria.multiplayer.rules.WeakIdentities<String, Integer> states = new lazuria.multiplayer.rules.WeakIdentities<>();
+        String left = new String("same");
+        String stays = new String("same");
+        states.put(left, 1);
+        states.put(stays, 2);
+        Map<?, ?> entries = (Map<?, ?>) field(states.getClass(), "entries").get(states);
+        for (Object key : entries.keySet()) {
+            java.lang.ref.Reference<?> reference = (java.lang.ref.Reference<?>) key;
+            if (reference.get() == left) {
+                reference.clear();
+                reference.enqueue();
+            }
+        }
+        check(states.get(left) == null && entries.size() == 1, "collected without a removal notice");
+        check(states.get(stays) == 2, "equal machines keep their own state");
+        states.removeIf((key, value) -> key == stays);
+        check(states.isEmpty(), "an explicit removal still works");
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);

@@ -15,35 +15,33 @@ import net.minecraft.entity.Entity;
  */
 public final class ModTicks {
     private static final Map<Class<?>, Boolean> MODS = new ConcurrentHashMap<>();
-    /** The host whose ticks {@link #faults} keeps, or the class for a joined client's. */
-    private static Object of;
-    private static TickFaults faults;
+    private static final TickFaults CLIENT = new TickFaults(line -> System.out.println("[lazuria-loader] " + line), ModTicks::left);
 
     private ModTicks() {
     }
 
-    private static boolean hosted(Object ticking) {
-        Host host = Host.running;
-        if (host == null && !GuestSync.joined() || !MODS.computeIfAbsent(ticking.getClass(), SideSplit::modClass)) {
-            return false;
-        }
-        Object now = host == null ? ModTicks.class : host;
-        if (now != of) {
-            of = now;
-            faults = new TickFaults(host == null ? line -> System.out.println("[lazuria-loader] " + line) : host::log,
-                    ModTicks::left);
-        }
-        return true;
+    /** A static log callback bound to a host would keep its worlds after a LAN game closed. */
+    public static TickFaults forHost(Host host) {
+        return new TickFaults(host::log, ModTicks::left);
     }
 
-    /** The host's tick; a client has no count of its own, and its time serves. */
+    private static TickFaults hosted(Object ticking) {
+        Host host = Host.running;
+        if (host == null && !GuestSync.joined() || !MODS.computeIfAbsent(ticking.getClass(), SideSplit::modClass)) {
+            return null;
+        }
+        return host == null ? CLIENT : host.tickFaults;
+    }
+
     private static long now() {
-        return of instanceof Host ? ((Host) of).ticks : System.nanoTime() / 50_000_000L;
+        Host host = Host.running;
+        return host == null ? System.nanoTime() / 50_000_000L : host.ticks;
     }
 
     /** Runs a block entity's tick; false when the world shall run it itself. */
     public static boolean blockEntity(Object ticking) {
-        if (!hosted(ticking)) {
+        TickFaults faults = hosted(ticking);
+        if (faults == null) {
             return false;
         }
         BlockEntity entity = (BlockEntity) ticking;
@@ -54,7 +52,8 @@ public final class ModTicks {
 
     /** Runs an entity's tick, or its tick on a mount; false when the world shall run it itself. */
     public static boolean entity(Object ticking, boolean rides) {
-        if (!hosted(ticking)) {
+        TickFaults faults = hosted(ticking);
+        if (faults == null) {
             return false;
         }
         Entity entity = (Entity) ticking;

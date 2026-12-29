@@ -1,12 +1,10 @@
 package lazuria.multiplayer.modcode;
 
 import java.util.HashSet;
-import java.util.IdentityHashMap;
-import java.util.Iterator;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import lazuria.multiplayer.rules.WeakIdentities;
 
 /**
  * A mod's block entity or entity that throws in its tick (rule {@code faults.tick-isolated}). In single player that ends
@@ -20,7 +18,7 @@ public final class TickFaults {
     /** In each line that tells of a failure: what a play looks for in a host's log. */
     public static final String MARK = " failed in its tick, left out for 5 s at a time: ";
     private static final int FRAMES = 14;
-    private final Map<Object, Fault> faults = new IdentityHashMap<>();
+    private final WeakIdentities<Object, Fault> faults = new WeakIdentities<>();
     private final Set<String> told = new HashSet<>();
     private final Consumer<String> log;
     private final Predicate<Object> gone;
@@ -89,15 +87,14 @@ public final class TickFaults {
     }
 
     private void forget() {
-        for (Iterator<Map.Entry<Object, Fault>> all = faults.entrySet().iterator(); all.hasNext();) {
-            Map.Entry<Object, Fault> one = all.next();
-            Fault fault = one.getValue();
-            if (gone.test(one.getKey())) {
-                all.remove();
-                if (fault.said) {
-                    log.accept(fault.what + " is gone");
-                }
+        faults.removeIf((object, fault) -> {
+            if (!gone.test(object)) {
+                return false;
             }
-        }
+            if (fault.said) {
+                log.accept(fault.what + " is gone");
+            }
+            return true;
+        });
     }
 }

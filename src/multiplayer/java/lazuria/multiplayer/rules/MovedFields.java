@@ -1,7 +1,5 @@
 package lazuria.multiplayer.rules;
 
-import java.util.IdentityHashMap;
-import java.util.Map;
 import java.util.function.Predicate;
 
 /**
@@ -12,7 +10,7 @@ import java.util.function.Predicate;
  * send of its chunk's data ({@link #since}) at their values then.
  */
 public final class MovedFields<B> {
-    private final Map<B, Long> moved = new IdentityHashMap<>();
+    private final WeakIdentities<B, Long> moved = new WeakIdentities<>();
 
     /** Whether a change reaches a guest: only once its chunk's data went out. */
     public static boolean reaches(boolean chunkDataSent) {
@@ -34,7 +32,10 @@ public final class MovedFields<B> {
     /** Fields of {@code be} changed on the host; bit {@code i} is field {@code i}. */
     public void changed(B be, long mask) {
         if (mask != 0) {
-            moved.merge(be, mask, (a, b) -> a | b);
+            long before = since(be);
+            if ((before | mask) != before) {
+                moved.put(be, before | mask);
+            }
         }
     }
 
@@ -46,6 +47,6 @@ public final class MovedFields<B> {
 
     /** Drops the block entities that left the world. */
     public void forget(Predicate<B> gone) {
-        moved.keySet().removeIf(gone);
+        moved.removeIf((be, mask) -> gone.test(be));
     }
 }
