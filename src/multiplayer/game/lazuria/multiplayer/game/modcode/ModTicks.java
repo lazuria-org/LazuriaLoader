@@ -5,17 +5,22 @@ import java.util.concurrent.ConcurrentHashMap;
 import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.modcode.TickFaults;
+import lazuria.multiplayer.rules.WeakIdentities;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.world.World;
 
 /**
- * The ticks of mods' block entities and entities on a host, and in the world a joined client shows ({@link TickFaults}).
+ * The ticks of mod objects in local and network worlds ({@link TickFaults}).
  * One of the game's own runs as on the official server: what it throws stops the host. A guest's client runs the same
  * mods' code on what the host told it, which may lack what the code asks: the error ended the guest's game.
  */
 public final class ModTicks {
     private static final Map<Class<?>, Boolean> MODS = new ConcurrentHashMap<>();
     private static final TickFaults CLIENT = new TickFaults(line -> System.out.println("[lazuria-loader] " + line), ModTicks::left);
+
+    private static final WeakIdentities<World, TickFaults> LOCAL = new WeakIdentities<>();
 
     private ModTicks() {
     }
@@ -25,12 +30,25 @@ public final class ModTicks {
         return new TickFaults(host::log, ModTicks::left);
     }
 
-    private static TickFaults hosted(Object ticking) {
-        Host host = Host.running;
-        if (host == null && !GuestSync.joined() || !MODS.computeIfAbsent(ticking.getClass(), SideSplit::modClass)) {
+    private static TickFaults record(Object ticking, World world) {
+        if (!MODS.computeIfAbsent(ticking.getClass(), SideSplit::modClass)) {
             return null;
         }
-        return host == null ? CLIENT : host.tickFaults;
+        if (Host.running != null) {
+            return Host.running.tickFaults;
+        }
+        if (GuestSync.joined()) {
+            return CLIENT;
+        }
+        if (world == null || world.isMultiplayer || ticking instanceof PlayerEntity) {
+            return null;
+        }
+        TickFaults local = LOCAL.get(world);
+        if (local == null) {
+            local = TickFaults.local(line -> System.out.println("[lazuria-loader] " + line), ModTicks::left);
+            LOCAL.put(world, local);
+        }
+        return local;
     }
 
     private static long now() {
@@ -40,11 +58,11 @@ public final class ModTicks {
 
     /** Runs a block entity's tick; false when the world shall run it itself. */
     public static boolean blockEntity(Object ticking) {
-        TickFaults faults = hosted(ticking);
+        BlockEntity entity = (BlockEntity) ticking;
+        TickFaults faults = record(entity, entity.world);
         if (faults == null) {
             return false;
         }
-        BlockEntity entity = (BlockEntity) ticking;
         faults.run(entity, () -> "the block entity " + name(entity) + " at " + entity.x + " " + entity.y + " " + entity.z
                 + where(entity.world), now(), entity::tick);
         return true;
@@ -52,11 +70,11 @@ public final class ModTicks {
 
     /** Runs an entity's tick, or its tick on a mount; false when the world shall run it itself. */
     public static boolean entity(Object ticking, boolean rides) {
-        TickFaults faults = hosted(ticking);
+        Entity entity = (Entity) ticking;
+        TickFaults faults = record(entity, entity.world);
         if (faults == null) {
             return false;
         }
-        Entity entity = (Entity) ticking;
         faults.run(entity, () -> "the entity " + name(entity) + " at " + Math.round(entity.x) + " " + Math.round(entity.y)
                 + " " + Math.round(entity.z) + where(entity.world), now(), rides ? entity::rideTick : entity::tick);
         return true;

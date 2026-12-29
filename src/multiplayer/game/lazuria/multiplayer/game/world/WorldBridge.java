@@ -1,5 +1,6 @@
 package lazuria.multiplayer.game.world;
 
+import lazuria.api.AdapterContext;
 import lazuria.multiplayer.WorldHooks;
 import lazuria.multiplayer.game.modcode.ModTicks;
 import lazuria.multiplayer.modcode.ModQuietSets;
@@ -7,6 +8,10 @@ import net.minecraft.world.World;
 
 /** What mods do in a host's world, handed to its rules. */
 public final class WorldBridge implements WorldHooks {
+    public WorldBridge(AdapterContext context) {
+        lazuria.multiplayer.game.modcode.SideSplit.start(context);
+    }
+
     @Override
     public boolean blockEntityRuns(Object blockEntity) {
         return ModTicks.blockEntity(blockEntity);

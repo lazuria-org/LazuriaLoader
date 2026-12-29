@@ -7,9 +7,9 @@ import java.util.function.Predicate;
 import lazuria.core.WeakIdentities;
 
 /**
- * A mod's block entity or entity that throws in its tick (rule {@code faults.tick-isolated}). In single player that ends
- * one player's game; on a host it ended everybody's, and any player could do it: a Railcraft item unloader taken aboard an
- * airship stopped the server. It is left out for {@link #WAIT} ticks and tried again. The log tells of each class and
+ * A mod's block entity or entity that throws in its tick (rule {@code faults.tick-isolated}). A Railcraft item unloader
+ * taken aboard an airship stopped the server. A host retries after {@link #WAIT} ticks. In a solo game, leave the
+ * failed object still, since a transfer may have started. The log tells of each class and
  * cause once, with its stack, and when what failed runs again or is gone.
  */
 public final class TickFaults {
@@ -22,6 +22,7 @@ public final class TickFaults {
     private final Set<String> told = new HashSet<>();
     private final Consumer<String> log;
     private final Predicate<Object> gone;
+    private final boolean retry;
     private long looked;
 
     private static final class Fault {
@@ -36,6 +37,16 @@ public final class TickFaults {
 
     /** {@code gone}: whether something that failed is no longer in the world. */
     public TickFaults(Consumer<String> log, Predicate<Object> gone) {
+        this(log, gone, true);
+    }
+
+    /** A new record for each local world. A replacement machine can run immediately. */
+    public static TickFaults local(Consumer<String> log, Predicate<Object> gone) {
+        return new TickFaults(log, gone, false);
+    }
+
+    private TickFaults(Consumer<String> log, Predicate<Object> gone, boolean retry) {
+        this.retry = retry;
         this.log = log;
         this.gone = gone;
     }
@@ -47,13 +58,13 @@ public final class TickFaults {
             forget();
         }
         Fault fault = faults.isEmpty() ? null : faults.get(ticking);
-        if (fault != null && now < fault.until) {
+        if (fault != null && (!retry || now < fault.until)) {
             return;
         }
         try {
             tick.run();
         } catch (Throwable error) {
-            if (error instanceof VirtualMachineError && !(error instanceof StackOverflowError)
+            if (error instanceof VirtualMachineError && (!retry || !(error instanceof StackOverflowError))
                     || error instanceof ThreadDeath) {
                 throw error; // out of memory: nothing here can go on
             }
@@ -79,7 +90,8 @@ public final class TickFaults {
         }
         told.add(kind);
         fault.said = true;
-        StringBuilder out = new StringBuilder(fault.what).append(MARK).append(error);
+        StringBuilder out = new StringBuilder(fault.what)
+                .append(retry ? MARK : " failed in its tick, stopped until reloaded: ").append(error);
         for (int i = 0; i < stack.length && i < FRAMES; i++) {
             out.append("\n\tat ").append(stack[i]);
         }

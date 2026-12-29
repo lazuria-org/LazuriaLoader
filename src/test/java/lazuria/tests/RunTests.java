@@ -67,6 +67,7 @@ public final class RunTests {
             Class.forName("lazuria.multiplayer.HostTests"),
             Class.forName("lazuria.multiplayer.HostLifetimeTests"),
             Class.forName("lazuria.multiplayer.modcode.HookSurveyTests"),
+            Class.forName("lazuria.multiplayer.SoloTickTests"),
             Class.forName("lazuria.mods.patches.craftingtable.FavouritesTests"),
             Class.forName("lazuria.mods.patches.portal.PlateTests"),
             Class.forName("lazuria.mods.patches.netherstorage.StorageTests"),

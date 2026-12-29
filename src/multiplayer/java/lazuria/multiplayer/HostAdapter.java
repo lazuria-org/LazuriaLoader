@@ -30,8 +30,8 @@ import lazuria.multiplayer.modcode.RandomTickEdge;
 
 /**
  * Hosting a client's world for guests, and joining such a host. Off by default: with
- * {@code host.mode=off} and {@code host.join=off} this adapter registers nothing and the game is
- * untouched. {@code host.mode=lan} serves the single-player world the player opens ("play with
+ * {@code host.mode=off} and {@code host.join=off} only local world and folder tracking
+ * and protection from failing mod ticks remain. {@code host.mode=lan} serves the single-player world the player opens ("play with
  * friends"); {@code host.mode=dedicated} is the same world in a headless client run as a service.
  * {@code host.join=on} lets this client join a host: it asks for the host side channel at login.
  * {@code host.script} and {@code host.trace} (proof hooks) work in any of these, single player included.
@@ -70,7 +70,8 @@ public final class HostAdapter implements Adapter {
         boolean join = env.property("host.join", "off").equals("on");
         boolean proof = !env.property("host.trace", "").isEmpty() || !env.property("host.script", "").isEmpty();
         boolean commands = !mode.equals("off") || env.property("commands.singleplayer", "off").equals("on");
-        if (env.side() != Side.CLIENT || (!commands && !join && !proof)) {
+        boolean local = !commands && !join && !proof;
+        if (env.side() != Side.CLIENT || local && !env.gameVersion().equals("b1.7.3")) {
             return;
         }
         if (!mode.equals("off") && !mode.equals("lan") && !mode.equals("dedicated")) {
@@ -82,6 +83,10 @@ public final class HostAdapter implements Adapter {
         String namespace = context.mappings().runtimeNamespace();
         String names = namespace.equals("intermediary") ? "intermediary" : "clientOfficial";
         context.classPath().add(context.derive("host-game-" + names + ".jar", gameClasses(names)));
+        WorldSites.ticks(context);
+        if (local) {
+            return;
+        }
         context.diagnostics().log(Severity.INFO, "host mode " + mode + ", join " + join + ", names " + namespace);
         listen(context, context.events(), join);
         if (env.property("host.render-probe", "off").equals("on")) {
