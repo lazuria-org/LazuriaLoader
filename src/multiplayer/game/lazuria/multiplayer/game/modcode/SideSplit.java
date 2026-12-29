@@ -119,8 +119,8 @@ public final class SideSplit {
 
     private static boolean modBlocks;
 
-    public static boolean hasModBlocks() {
-        return modBlocks;
+    public static boolean moddedMachines() {
+        return modBlocks || lazuria.multiplayer.game.wire.Payloads.on();
     }
 
     /** Whether a mod, not the game, made the block. */

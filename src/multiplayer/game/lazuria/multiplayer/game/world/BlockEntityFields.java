@@ -11,9 +11,11 @@ import java.util.Objects;
 import java.util.Set;
 import lazuria.multiplayer.HostWire;
 import lazuria.multiplayer.game.guest.Guest;
+import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.server.HostSettings;
 import lazuria.multiplayer.game.wire.SyncPacket;
+import lazuria.multiplayer.rules.FieldTurns;
 import lazuria.multiplayer.rules.FieldValues;
 import lazuria.multiplayer.rules.MovedFields;
 import net.minecraft.block.entity.BlockEntity;
@@ -51,7 +53,7 @@ import net.minecraft.world.World;
 public final class BlockEntityFields {
     static final int EVERY = 10;
     private static final int RANGE = 80;
-    /** Block entities compared in one tick at most; the rest wait for their next turn. */
+    /** Block entities compared in one tick at most; a crowded modded phase resumes at the first one left out. */
     static final int PER_TICK = 200;
     /** Ticks a block entity whose state flipped is compared every tick. */
     static final int HOT = 100;
@@ -65,6 +67,7 @@ public final class BlockEntityFields {
     /** The block entity whose screen each guest has open, once told its numbers. */
     private final Map<Guest, BlockEntity> shown = new IdentityHashMap<>();
     private final WorldChanges changes;
+    private final FieldTurns turns = new FieldTurns(EVERY, PER_TICK);
     private boolean flipped;
 
     public BlockEntityFields(HostSettings settings, WorldChanges changes) {
@@ -112,18 +115,10 @@ public final class BlockEntityFields {
                 compare(guests, be, PlainFields.of(be.getClass()));
             }
         }
-        int budget = PER_TICK;
-        for (Object o : lazuria.multiplayer.rules.ListSnapshot.taken(world.blockEntities)) {
-            BlockEntity be = (BlockEntity) o;
-            if ((System.identityHashCode(be) & 0x7fffffff) % EVERY != phase || be.isRemoved() || every.contains(be)
-                    || near(guests, be) == null || skipped(be.getClass()) || !ChunkView.placed(world, be)) {
-                continue;
-            }
-            if (budget-- <= 0) {
-                break;
-            }
-            compare(guests, be, PlainFields.of(be.getClass()));
-        }
+        turns.visit(lazuria.multiplayer.rules.ListSnapshot.taken(world.blockEntities), phase, SideSplit.moddedMachines(),
+                BlockEntity.class, be -> !be.isRemoved() && !every.contains(be) && near(guests, be) != null
+                        && !skipped(be.getClass()) && ChunkView.placed(world, be),
+                be -> compare(guests, be, PlainFields.of(be.getClass())));
         every.clear();
     }
 

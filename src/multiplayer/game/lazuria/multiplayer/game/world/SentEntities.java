@@ -28,7 +28,7 @@ final class SentEntities {
         }
     }
 
-    private final SentPlaces<Last> sent = new SentPlaces<>(Payloads.on() || SideSplit.hasModBlocks());
+    private final SentPlaces<Last> sent = new SentPlaces<>(SideSplit.moddedMachines());
 
     Set<Long> places(long chunk) {
         return sent.places(chunk);

@@ -83,7 +83,7 @@ The wire formats, the rules each part follows and the guard that proves each are
 - **Block entity state.** Besides its save data, a block entity's plain fields (primitives and
   strings, not static or final) are compared every 10 ticks within 80 blocks of a guest, and those
   that changed on the host go to the guest, which redraws the block when a flag changed. Each block
-  entity has its own tick of the ten, at most 200 are compared in a tick, and the last values are
+  entity has its own tick of the ten, at most 200 ordinary ones are compared in a tick, and a crowded phase with mod blocks or the 1.2.5 bridge resumes at the first one left out on its next turn. The last values are
   kept as raw bits updated in place, so a steady world allocates nothing for it. A change that flips a
   state (a flag, or a number leaving or reaching zero) goes out on its tick with the save data, and
   that block entity is then compared every tick for 100 ticks, as is the block entity of a menu a

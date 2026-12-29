@@ -188,6 +188,22 @@ public final class HostLifetimeTests {
         check(log.size() == 1, "only the broken one was logged");
     }
 
+    public static void testACrowdedFieldPhaseReachesTheLastMachine() {
+        lazuria.multiplayer.rules.FieldTurns turns = new lazuria.multiplayer.rules.FieldTurns(1, 2);
+        java.util.List<Integer> seen = new java.util.ArrayList<>();
+        Object[] machines = {1, 2, 3, 4, 5, 6};
+        for (int i = 0; i < 3; i++) {
+            turns.visit(machines, 0, true, Integer.class, m -> m != 3, seen::add);
+        }
+        check(seen.equals(java.util.Arrays.asList(1, 2, 4, 5, 6, 1)), "ineligible machines cost no turn");
+        seen.clear();
+        turns.visit(new Object[0], 0, true, Integer.class, m -> true, seen::add);
+        for (int i = 0; i < 2; i++) {
+            turns.visit(machines, 0, false, Integer.class, m -> true, seen::add);
+        }
+        check(seen.equals(java.util.Arrays.asList(1, 2, 1, 2)), "original order without mods");
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);
