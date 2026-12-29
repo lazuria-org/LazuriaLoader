@@ -342,6 +342,12 @@ public final class JoinedSide {
                                 ? "player:" + ((net.minecraft.entity.mob.player.PlayerEntity) e).name
                                 : e.getClass().getName()) + "@" + (int) Math.floor(e.x) + "," + (int) Math.floor(e.z))
                         .collect(Collectors.joining(" "));
+            case "items": // each item on the ground: its number, place and age, and whether that number and a chunk have it
+                return ((java.util.List<?>) mc.world.entities).stream().filter(e -> e instanceof net.minecraft.entity.ItemEntity)
+                        .map(e -> (net.minecraft.entity.ItemEntity) e).map(e -> e.networkId + "@" + e.x + "," + e.y + "," + e.z
+                                + " age " + e.ticks + (((net.minecraft.client.world.MultiplayerWorld) mc.world)
+                                .getEntity(e.networkId) == e ? "" : " NOT ITS NUMBER'S") + (e.removed ? " removed" : ""))
+                        .collect(Collectors.joining("; "));
             case "size": // how much the store at a place holds, which many mods ask of an inner machine
                 return Saved.size(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3])));
             case "blocks": // blocks FROM-X Y FROM-Z TO: one layer of a square, as this client has it

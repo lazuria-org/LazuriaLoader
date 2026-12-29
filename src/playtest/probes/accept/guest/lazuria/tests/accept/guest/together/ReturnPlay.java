@@ -47,6 +47,14 @@ final class ReturnPlay extends Script {
             rest(60);
             look("after a tick away");
         }
+        for (int round = 1; round <= 4 * ROUNDS; round++) {
+            then(() -> {
+                stand(a, AWAY, AWAY);
+                stand(a, 0.5, -1.5);
+            });
+            rest(30);
+            look("a tick away again");
+        }
     }
 
     /**
@@ -103,7 +111,9 @@ final class ReturnPlay extends Script {
             if (seen == there) {
                 ok(what);
             } else {
-                fail(what);
+                fail(what + "; the host has " + host.world.entities.stream().filter(e -> e instanceof ItemEntity
+                        && near((ItemEntity) e)).map(e -> String.valueOf(((ItemEntity) e).networkId))
+                        .collect(java.util.stream.Collectors.joining(" ")) + ", the guest " + a.act("items"));
             }
         });
     }

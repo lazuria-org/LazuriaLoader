@@ -120,12 +120,15 @@ final class HookSurvey {
     /**
      * The loader APIs mods are written against (ModLoader and ModLoaderMP, the player and dimension
      * APIs): their own fields are caches and the current call's state (a packet being built, the
-     * dimension being travelled to), not a mod's simulation.
+     * dimension being travelled to), not a mod's simulation. Nor are the notes our own patches keep for each player.
      */
     private static final String[] FRAMEWORK = {"ModLoader", "ModLoaderMp", "BaseMod", "BaseModMp", "Packet230ModLoader",
         "PlayerAPI", "PlayerBase", "DimensionBase"};
 
     static boolean framework(String owner) {
+        if (owner.startsWith("lazuria/mods/patches/")) {
+            return true;
+        }
         for (String name : FRAMEWORK) {
             if (owner.equals(name)) {
                 return true;
