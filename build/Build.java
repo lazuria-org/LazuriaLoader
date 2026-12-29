@@ -244,7 +244,7 @@ public final class Build {
         deleteTree(dest);
         Files.createDirectories(dest);
         List<String> files = new ArrayList<>();
-        for (String dir : sources.split(":")) {
+        for (String dir : sources.split(":(?![/\\\\])")) { // not a drive's colon
             try (Stream<Path> walk = Files.walk(root.resolve(dir))) {
                 walk.filter(p -> p.toString().endsWith(".java")).map(Path::toString).sorted().forEach(files::add);
             }
