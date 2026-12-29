@@ -27,6 +27,8 @@ public final class Workshop extends Clicks {
     private final Map<At, List<int[]>> places = new HashMap<>();
     /** What the builder will have once all that is planned is done. */
     private final Map<String, Integer> planned = new LinkedHashMap<>();
+    /** What the plan takes of what is there. */
+    private final Map<String, Integer> used = new LinkedHashMap<>();
     int made;
 
     /** One step: a way taken some times, or, without one, a raw thing had. */
@@ -82,8 +84,8 @@ public final class Workshop extends Clicks {
 
     /**
      * Before the next leg the builder is rid of what lies about: raw things and Beta's own that no wear tells apart, which
-     * are had or made again at need. What the mods' legs made stays, for the host's restart. After fourteen legs the pack was
-     * full and nothing more could be had.
+     * are had or made again at need. What the mods' legs made is kept in a {@link Store}, for the host's restart. After
+     * fourteen legs the pack was full and nothing more could be had.
      */
     void putAway() {
         h.act(BUILDER, "close");
@@ -92,6 +94,8 @@ public final class Workshop extends Clicks {
             if (items[i] != null && (book.isRaw(key(items[i])) || (items[i].id <= LAST_BLOCK || items[i].id > BLOCKS
                     && items[i].id <= LAST_ITEM) && !items[i].getItem().isDamageable())) {
                 h.give(BUILDER, i, null);
+            } else if (items[i] != null) {
+                store.keep(i);
             }
         }
     }
@@ -103,17 +107,21 @@ public final class Workshop extends Clicks {
             String thing = thing(name);
             List<Step> steps = new ArrayList<>();
             planned.clear();
+            used.clear();
             for (ItemStack stack : h.player(BUILDER).inventory.items) {
                 if (stack != null) {
                     planned.merge(key(stack), stack.size, Integer::sum);
                 }
             }
+            Map<String, Integer> carried = new HashMap<>(planned);
+            store.kept().forEach((each, n) -> planned.merge(each, n, Integer::sum));
             try {
                 plan(thing, count, steps, 0);
             } catch (IllegalStateException cannot) {
                 h.fail("make " + RecipeBook.name(split(thing)) + ": " + cannot.getMessage());
                 return;
             }
+            used.forEach((each, n) -> store.fetch(each, n - carried.getOrDefault(each, 0)));
             for (Step step : steps) {
                 step(step);
             }
@@ -134,7 +142,9 @@ public final class Workshop extends Clicks {
 
     private void plan(String thing, int count, List<Step> steps, int depth) {
         int need = count - planned.getOrDefault(thing, 0);
-        planned.merge(thing, -Math.min(count, planned.getOrDefault(thing, 0)), Integer::sum);
+        int there = Math.min(count, planned.getOrDefault(thing, 0));
+        planned.merge(thing, -there, Integer::sum);
+        used.merge(thing, there, Integer::sum);
         if (need <= 0) {
             return;
         }

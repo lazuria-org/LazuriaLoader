@@ -15,9 +15,11 @@ class Clicks {
     private static final String COAL = "263:0";
     final Hands h;
     final RecipeBook book;
+    final Store store;
 
     Clicks(Hands h, RecipeBook book) {
         this.h = h;
+        store = new Store(h);
         this.book = book;
     }
 
@@ -162,6 +164,9 @@ class Clicks {
     boolean hold(int guest, String thing) {
         ItemStack[] items = h.player(guest).inventory.items;
         h.act(guest, "close");
+        if (guest == BUILDER && has(thing) == 0) {
+            store.fetch(thing, 1);
+        }
         for (int i = 0; i < items.length; i++) {
             if (items[i] == null || !key(items[i]).equals(thing)) {
                 continue;
@@ -271,6 +276,7 @@ class Clicks {
     void fill(int[] at, int index, String name, int count) {
         h.then(() -> {
             String thing = thing(name);
+            store.fetch(thing, count - has(thing));
             int more = count - has(thing);
             if (more > 0 && book.isRaw(thing)) {
                 have(thing, more);
