@@ -31,6 +31,24 @@ public final class Era125ApiTests {
         }
     }
 
+    public static void testAKeyInAScreenWaitsForRelease() throws Exception {
+        Class<?> press = Bridge125Tests.client(new TreeMap<>()).loadClass("lazuria.mods.bridge125.api.Keys$Press");
+        java.lang.reflect.Constructor<?> create = press.getDeclaredConstructor(boolean.class);
+        create.setAccessible(true);
+        Method send = press.getDeclaredMethod("send", boolean.class, boolean.class);
+        send.setAccessible(true);
+        for (boolean repeats : new boolean[] {true, false}) {
+            Object key = create.newInstance(repeats);
+            check(!(Boolean) send.invoke(key, true, true), "typing in a screen");
+            check(!(Boolean) send.invoke(key, true, false), "still held after closing");
+            check(!(Boolean) send.invoke(key, false, false), "released");
+            check((Boolean) send.invoke(key, true, false), "a new press");
+            check((Boolean) send.invoke(key, true, false) == repeats, "the mod chooses repeat");
+            check(!(Boolean) send.invoke(key, true, true), "opened a screen mid-press");
+            check(!(Boolean) send.invoke(key, true, false), "no delayed repeat");
+        }
+    }
+
     public static void testMovesA125ArchiveWhoseClassesAClassicModHas() throws Exception {
         Map<String, java.util.Set<String>> era = new java.util.LinkedHashMap<>();
         era.put("core.zip", new java.util.TreeSet<>(Arrays.asList("mod_Core", "buildcraft/Core", "net/minecraft/client/Minecraft")));

@@ -74,7 +74,7 @@ public final class Callbacks {
             lazuria.mods.bridge125.api.era.Players.finishUses();
             BetaContent.takeAway(game.world);
             FMLCommonHandler.instance().gameTick(false, game.screen, game.world);
-            Keys.tick();
+            Keys.tick(game);
         }
         ticked = true;
     }

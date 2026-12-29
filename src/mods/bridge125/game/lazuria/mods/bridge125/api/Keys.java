@@ -31,22 +31,39 @@ final class Keys {
                 game.options.load();
             }
         }
-        BOUND.add(new Object[] {mod, binding, repeat, false});
+        BOUND.add(new Object[] {mod, binding, new Press(repeat)});
+    }
+
+    /** A press used in a screen belongs to it until release, even for a repeating binding. */
+    static final class Press {
+        private final boolean repeat;
+        private boolean held;
+        private boolean used;
+
+        Press(boolean repeat) {
+            this.repeat = repeat;
+        }
+
+        boolean send(boolean down, boolean screen) {
+            used = down && (screen || used);
+            boolean send = down && !used && (!held || repeat);
+            held = down;
+            return send;
+        }
     }
 
     /** Each bound key's state this tick, and the events of those that went down or repeat. */
-    static void tick() {
+    static void tick(Minecraft game) {
         List<Object[]> bound;
         synchronized (Keys.class) {
             bound = new ArrayList<>(BOUND);
         }
         for (Object[] key : bound) {
             KeyBinding binding = (KeyBinding) key[1];
-            boolean down = binding.keyCode < 0 ? Mouse.isButtonDown(binding.keyCode + 100)
-                    : Keyboard.isKeyDown(binding.keyCode);
-            boolean was = (Boolean) key[3];
-            key[3] = down;
-            if (down && (!was || (Boolean) key[2])) {
+            int code = binding.keyCode;
+            boolean down = code < 0 ? code >= -100 && Mouse.isButtonDown(code + 100)
+                    : code > 0 && code < Keyboard.KEYBOARD_SIZE && Keyboard.isKeyDown(code);
+            if (((Press) key[2]).send(down, game.screen != null)) {
                 ((BaseMod) key[0]).keyboardEvent(binding);
             }
         }
