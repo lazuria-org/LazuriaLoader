@@ -122,7 +122,9 @@ Other mods can still bind actions meant for their screens.
 
 A ridden Horse Head polls the jump key itself. In a local game a
 screen takes that key, so typing spaces cannot lift the mount
-(`MountKeyPatch`). The host keeps using the rider's keys. Its own
+(`MountKeyPatch`). Check the screen even if the joined client's input patch has
+already redirected the key poll (`testTypingASpaceTakesTheSamePathAsJumpReleased`).
+The host keeps using the rider's keys. Its own
 screen says nothing about what a guest is doing.
 
 ## Sounds

@@ -15,6 +15,12 @@ public final class MountKeyTests implements Opcodes {
     }
 
     public static void testTypingASpaceTakesTheSamePathAsJumpReleased() {
+        check("org/lwjgl/input/Keyboard", "isKeyDown", "(I)Z");
+        check("lazuria/multiplayer/game/modcode/GuestInput", "keyDown", "(I)Z");
+        check("lazuria/multiplayer/game/modcode/GuestInput", "riderKey", "(ILjava/lang/Object;)Z");
+    }
+
+    private static void check(String owner, String key, String desc) {
         ClassNode n = new ClassNode();
         MethodNode m = new MethodNode(ACC_PUBLIC, "ride", "()V", null, null);
         n.methods.add(m);
@@ -22,7 +28,11 @@ public final class MountKeyTests implements Opcodes {
         m.visitFieldInsn(GETFIELD, "Mount", "passenger", "Ljava/lang/Object;");
         m.visitInsn(POP);
         m.visitIntInsn(BIPUSH, 57);
-        m.visitMethodInsn(INVOKESTATIC, "org/lwjgl/input/Keyboard", "isKeyDown", "(I)Z", false);
+        if (key.equals("riderKey")) {
+            m.visitVarInsn(ALOAD, 0);
+            m.visitFieldInsn(GETFIELD, "Mount", "passenger", "Ljava/lang/Object;");
+        }
+        m.visitMethodInsn(INVOKESTATIC, owner, key, desc, false);
         Label rest = new Label();
         m.visitJumpInsn(IFEQ, rest);
         JumpInsnNode released = (JumpInsnNode) m.instructions.getLast();

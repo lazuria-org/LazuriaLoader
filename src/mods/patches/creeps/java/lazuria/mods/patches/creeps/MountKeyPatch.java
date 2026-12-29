@@ -38,7 +38,7 @@ public final class MountKeyPatch extends HostedMod implements Opcodes {
                 }
                 if (mounted && i.getOpcode() == INVOKESTATIC && i.getNext().getOpcode() == IFEQ) {
                     MethodInsnNode call = (MethodInsnNode) i;
-                    if (call.owner.equals("org/lwjgl/input/Keyboard") && call.name.equals("isKeyDown")) {
+                    if (jumpKey(call)) {
                         JumpInsnNode up = (JumpInsnNode) i.getNext();
                         MethodNode check = new MethodNode();
                         check.visitInsn(ACONST_NULL);
@@ -51,5 +51,15 @@ public final class MountKeyPatch extends HostedMod implements Opcodes {
             }
         }
         return false;
+    }
+
+    /** On a joined client the rider rewrite can already have replaced the physical key poll. */
+    private static boolean jumpKey(MethodInsnNode call) {
+        if (call.owner.equals("org/lwjgl/input/Keyboard")) {
+            return call.name.equals("isKeyDown") && call.desc.equals("(I)Z");
+        }
+        return call.owner.equals("lazuria/multiplayer/game/modcode/GuestInput")
+                && (call.name.equals("riderKey") && call.desc.equals("(ILjava/lang/Object;)Z")
+                || call.name.equals("keyDown") && call.desc.equals("(I)Z"));
     }
 }
