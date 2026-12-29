@@ -30,6 +30,8 @@ import net.minecraft.world.dimension.Dimension;
 public final class Realms {
     /** One dimension's world with its block and entity sync. */
     public static final class Realm {
+        /** Its spawn as its guests were last told ({@link WorldSpawn}). */
+        net.minecraft.util.math.Vec3i spawn;
         public final World world;
         public final EntityViews entities;
         public final WorldChanges changes;

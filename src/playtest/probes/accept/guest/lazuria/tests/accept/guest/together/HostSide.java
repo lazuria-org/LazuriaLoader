@@ -203,6 +203,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("stroke")) {
                     plays.add(() -> new StrokePlay(host, mates));
                 }
+                if (kind.equals("compass")) {
+                    plays.add(() -> new CompassPlay(host, mates));
+                }
                 if (kind.equals("gifts")) {
                     plays.add(() -> new GiftPlay(host, mates));
                 }

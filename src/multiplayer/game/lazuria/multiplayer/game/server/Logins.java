@@ -67,12 +67,7 @@ public final class Logins {
         response.seed = world.getSeed();
         response.dimension = (byte) world.dimension.id;
         g.send(response);
-        Vec3i spawn = world.getSpawnPoint();
-        SpawnPointPacket point = new SpawnPointPacket();
-        point.x = spawn.x;
-        point.y = spawn.y;
-        point.z = spawn.z;
-        g.send(point);
+        g.send(WorldSpawn.at(new SpawnPointPacket(), world));
         if (g.wide()) {
             g.send((Packet) WideWire.hello());
         }

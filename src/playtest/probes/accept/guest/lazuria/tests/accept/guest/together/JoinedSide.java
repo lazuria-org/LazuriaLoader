@@ -310,6 +310,12 @@ public final class JoinedSide {
                 return written;
             case "engine": // a BuildCraft engine and its piston, on this client
                 return StrokePlay.engine(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3])));
+            case "say": // as typed in the chat, a command too
+                ((LocalClientPlayerEntity) p).sendChat(String.join(" ", java.util.Arrays.asList(f).subList(1, f.length)));
+                return "";
+            case "compass": // where this client's compass points
+                net.minecraft.util.math.Vec3i spawn = mc.world.getSpawnPoint();
+                return spawn.x + "," + spawn.y + "," + spawn.z;
             case "sky": // where this client's sun stands, and how dark it is
                 return mc.world.getTimeOfDay(1.0F) + " " + mc.world.calculateAmbientDarkness(1.0F) + " "
                         + mc.stats.hasAchievement((net.minecraft.stat.achievement.AchievementStat) GiftPlay.constant(

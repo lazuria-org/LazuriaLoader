@@ -152,6 +152,7 @@ public final class Host {
         }
         guests.removeIf(g -> g.gone);
         PlayerDirectory.tick(this);
+        WorldSpawn.tick(this);
         autosave.tick();
         ChunkUnloader.tick(this);
         lazuria.multiplayer.game.world.KeptChunks.tick(this);

@@ -11,6 +11,7 @@ login.refusal	pattern	host.join=on
 login.order	file	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
 login.order	method	sendWorldState
 login.order	method	placeAtSpawn
+login.order	caller	src/multiplayer/game/lazuria/multiplayer/game/server/WorldSpawn.java
 login.order	pattern	new LoginPacket(
 login.order	pattern	new SpawnPointPacket(
 login.plan-query	file	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
@@ -629,6 +630,10 @@ dimensions.nether-start	caller	src/multiplayer/game/lazuria/multiplayer/game/ser
 dimensions.nether-start	method	keepsNether
 dimensions.lighting	file	src/multiplayer/game/lazuria/multiplayer/game/server/Realms.java
 dimensions.lighting	pattern	host.settings.dedicated() && r.world.doLightUpdates()
+worlds.spawn-moved	file	src/multiplayer/game/lazuria/multiplayer/game/server/WorldSpawn.java
+worlds.spawn-moved	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Host.java
+worlds.spawn-moved	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
+worlds.spawn-moved	pattern	WorldSpawn.
 guests.quit	file	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
 guests.quit	pattern	if (g.quitting && !g.gone) {
 guests.built-before-read	file	src/multiplayer/java/lazuria/multiplayer/HeldSocket.java
