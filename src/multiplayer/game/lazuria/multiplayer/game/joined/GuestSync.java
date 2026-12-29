@@ -170,6 +170,8 @@ public final class GuestSync {
         if (windowId == lazuria.multiplayer.game.menus.HostScreens.NO_MENU) { // a mod's screen that has no menu
             if (minecraft.screen == null || !minecraft.screen.getClass().getName().equals(menuClass)) {
                 replay(world, use);
+            } else {
+                lazuria.multiplayer.game.menus.HostScreens.hosts(minecraft.screen); // a mod may open it a tick after the use
             }
             return;
         }

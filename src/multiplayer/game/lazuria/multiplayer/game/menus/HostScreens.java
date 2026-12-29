@@ -72,6 +72,11 @@ public final class HostScreens {
         }
     }
 
+    /** Guest: the host says that it has the open screen too. */
+    public static void hosts(Screen screen) {
+        SHARED.opens(screen, true, new StackTraceElement[0], CAUSES);
+    }
+
     /** Guest: whether the host is told of what is done in the screen: a mod's, with a menu or known to the host. */
     private static boolean told(Screen screen) {
         return ofMod(screen) && (SHARED.has(screen) || GuestMenus.menuOf(screen) != null);
