@@ -1,6 +1,7 @@
 package lazuria.mods.bridge125.jar125;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -8,7 +9,9 @@ import java.util.function.Predicate;
 import lazuria.mods.bridge125.Bridge125Adapter;
 import lazuria.mods.bridge125.translate.ModTranslation;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -24,7 +27,8 @@ import org.objectweb.asm.tree.MethodNode;
  * game class a mod mob extends whose 1.2.5 {@code isAIEnabled()} answers true, the 1.2.5 constructor's code after
  * its parent's constructor call, out of the player's JAR, becomes a static {@code start(mob, world)} of a class of
  * its own, translated like a mod's code; the bridge calls it right after the mod mob's game parent is built
- * ({@code Mobs.startHealth}, {@code MobAi.start}) and runs 1.2.5's AI for that mob. Beta's own mobs never call it.
+ * ({@code Mobs.startHealth}, {@code MobAi.start}) and runs 1.2.5's AI for that mob. Beta's own mob calls it once a mod gives
+ * it a goal selector: Thaumcraft's charm against the undead turns a zombie on its own kind so.
  */
 public final class VanillaAi {
     /** The package of the built classes, in 1.2.5 names and at run time alike. */
@@ -33,23 +37,52 @@ public final class VanillaAi {
     private static final String LIVING = "acq";
     private static final String ENABLED = "b_";
     private static final String CTOR = "(Lxd;)V";
+    /** {@code EntityMob}, and the type of a mob's two goal selectors. */
+    private static final String MONSTER = "yy";
+    private static final String GOALS = "Lnb;";
 
     private VanillaAi() {
     }
 
     /**
      * The game classes the mod classes extend (their parent outside the archives) whose 1.2.5 {@code isAIEnabled()},
-     * its own or the nearest parent's, answers true.
+     * its own or the nearest parent's, answers true; and the game's monsters whose does, when a mod class gives any
+     * mob a goal selector of its own making.
      */
     public static TreeSet<String> parents(Collection<byte[]> modClasses, Predicate<String> inArchives, Game125 game125) {
         TreeSet<String> out = new TreeSet<>();
+        boolean gives = false;
         for (byte[] bytes : modClasses) {
-            String parent = new ClassReader(bytes).getSuperName();
+            ClassReader reader = new ClassReader(bytes);
+            String parent = reader.getSuperName();
             if (parent != null && !inArchives.test(parent) && enabled(parent, game125)) {
                 out.add(parent);
             }
+            gives |= gives(reader);
+        }
+        for (String type : gives ? game125.classNames() : Collections.<String>emptySet()) {
+            if (MONSTER.equals(new ClassReader(game125.classBytes(type)).getSuperName()) && enabled(type, game125)) {
+                out.add(type);
+            }
         }
         return out;
+    }
+
+    /** Whether the class puts a goal selector into a mob it knows as no more than that. */
+    private static boolean gives(ClassReader reader) {
+        boolean[] found = new boolean[1];
+        reader.accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] thrown) {
+                return new MethodVisitor(Opcodes.ASM9) {
+                    @Override
+                    public void visitFieldInsn(int opcode, String owner, String field, String of) {
+                        found[0] |= opcode == Opcodes.PUTFIELD && owner.equals(LIVING) && of.equals(GOALS);
+                    }
+                };
+            }
+        }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        return found[0];
     }
 
     /** Whether the 1.2.5 class's {@code isAIEnabled()}, its own or the nearest parent's, answers a constant true. */

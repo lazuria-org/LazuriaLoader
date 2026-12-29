@@ -99,6 +99,17 @@ public final class Game125 {
         return entries == null || name.startsWith("java/") ? null : entries.get(name + ".class");
     }
 
+    /** The 1.2.5 game's classes in no package, by name; none when it is absent. */
+    java.util.Set<String> classNames() {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (String name : entries == null ? java.util.Collections.<String>emptySet() : entries.keySet()) {
+            if (name.endsWith(".class") && name.indexOf('/') < 0) {
+                out.add(name.substring(0, name.length() - 6));
+            }
+        }
+        return out;
+    }
+
     /** A resource of the JAR ({@code terrain.png}, {@code lang/en_US.lang}), or {@code null}. */
     public byte[] resource(String name) {
         return entries == null ? null : entries.get(name);

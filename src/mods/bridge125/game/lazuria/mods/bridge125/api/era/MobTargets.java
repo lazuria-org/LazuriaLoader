@@ -4,6 +4,7 @@ import java.util.Random;
 import lazuria.mods.bridge125.api.era.moves.MobMemory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.PathFinderMobEntity;
 
 /**
  * 1.2.5's mob state the AI reads and writes, which Beta's mobs keep none of: the attack target, the attacker
@@ -15,11 +16,22 @@ public final class MobTargets {
     private MobTargets() {
     }
 
+    /**
+     * Whom the mob's AI is after. One of Beta's own that runs Beta's AI, of a kind whose 1.2.5 AI has such a target, is
+     * after whom Beta's has it go for.
+     */
     public static MobEntity getAttackTarget(MobEntity mob) {
+        if (MobAi.betas(mob)) {
+            Entity target = ((PathFinderMobEntity) mob).getWalkTarget();
+            return target instanceof MobEntity ? (MobEntity) target : null;
+        }
         return MobMemory.of(mob).target;
     }
 
     public static void setAttackTarget(MobEntity mob, MobEntity target) {
+        if (MobAi.betas(mob)) {
+            ((PathFinderMobEntity) mob).setWalkTarget(target);
+        }
         MobMemory.of(mob).target = target;
     }
 

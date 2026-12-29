@@ -7,6 +7,7 @@ import net.minecraft.client.render.entity.MobRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.monster.MonsterEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -99,14 +100,15 @@ public final class Mounts {
         }
     }
 
-    /** 1.2.5's {@code attackEntityAsMob(target)}: the mob's override, else no attack (1.2.5's own answers false). */
+    /** 1.2.5's {@code attackEntityAsMob(target)}: the mob's override, else as 1.2.5's own. */
     public static boolean attack(MobEntity mob, Entity target) {
         Method own = ATTACK.of(mob);
-        return own != null && (Boolean) Overrides.call(own, mob, target);
+        return own != null ? (Boolean) Overrides.call(own, mob, target) : attackSuper(mob, target);
     }
 
+    /** A monster hits as hard as it is; any other mob does not. */
     public static boolean attackSuper(MobEntity mob, Entity target) {
-        return false;
+        return mob instanceof MonsterEntity && target.takeDamage(mob, ((MonsterEntity) mob).attackDamage);
     }
 
     /** Beta's step sound in {@code move}: the entity's own {@code playStepSound}, else Beta's. */

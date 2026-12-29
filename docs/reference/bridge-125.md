@@ -254,7 +254,7 @@ Redirected game members (`Era125Members`):
 | `EntityPlayer.foodStats` read as a field | the player's food stats, as `getFoodStats()` |
 | `Container.retrySlotClick`, `GuiContainer.handleMouseClick` | the menu's or screen's override, asked by Beta's shift-click that goes round again and by a click on a slot (`Menus`, `MenuSites`) |
 | `ModelRenderer.addBox(name, ...)`, `childModels`, `cubeList`, `boxName`, `ModelBase.setTextureOffset`, `RenderLiving.renderModel` | 1.2.5's part tree beside Beta's part: named boxes take the model's texture offsets, the box list holds 1.2.5's translated `ModelBox` (`ModelPiece`, `Pieces`, `EntityModels`); a mob renderer's override draws the model (`Mounts`) |
-| `Entity.getParts()`, `isEntityEqual(entity)`, `EntityLiving.onDeathUpdate()`, `attackEntityAsMob(entity)`, `Entity.playStepSound(...)` | the mob's override, asked by Beta's chunk box search, its dead mob tick, its move's steps (`Mounts`, `MountSites`); Beta's own mobs answer as Beta |
+| `Entity.getParts()`, `isEntityEqual(entity)`, `EntityLiving.onDeathUpdate()`, `attackEntityAsMob(entity)`, `Entity.playStepSound(...)` | the mob's override, asked by Beta's chunk box search, its dead mob tick, its move's steps (`Mounts`, `MountSites`); Beta's own mobs answer as Beta. A monster with no attack of its own hits as hard as it is, as 1.2.5's |
 | `FMLClientHandler.instance().onItemCrafted(player, stack, grid)` | each mod's `takenFromCrafting`, then Forge's crafting handlers |
 | Forge's `Block.isDefaultTexture` | what the block set, else whether it named no texture file of its own (`Textures`) |
 | `KeyBinding.pressed` | whether the binding's key, or mouse button, is down now (`Screens.keyPressed`) |
@@ -571,7 +571,10 @@ The table has ordinary world keys for `LeftWorlds` to release
   built (`MobAi.start`), and the mob answers `isAIEnabled()` true unless it overrides it. Before, the Brainy
   Zombie ran Beta's zombie AI and turned to the player where 1.2.5's stays still in its cell. A parent whose
   constructor the bridge cannot translate is named in the log (`mobs.era125-ai: ... left out`), and its mod mobs
-  keep Beta's AI. The navigation's path asks go to
+  keep Beta's AI. One of Beta's own zombies, skeletons or creepers runs 1.2.5's AI from the moment a mod gives it a goal
+  selector (`MobAi.given`), and until then its attack target is the one Beta's AI has: Thaumcraft's charm against
+  the undead turned nothing away, for the zombie went on with Beta's AI, and in 1.2.5 it goes for its own kind. The
+  navigation's path asks go to
   Beta's path finder without 1.2.5's door and water flags, its path members work on Beta's path (`Paths`), a
   mob's age is Beta's despawn count and `canAttackClass` answers as 1.2.5's (`MobTargets`). Potions, brewing stands and
   enchanting tables load (a mod's blueprints and recipes name them) but stop the game when one is drunk,

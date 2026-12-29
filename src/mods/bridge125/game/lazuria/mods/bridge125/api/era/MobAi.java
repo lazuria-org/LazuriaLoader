@@ -10,7 +10,7 @@ import net.minecraft.entity.mob.MobEntity;
  * look, movement and jump controls and the visibility cache, translated from the player's 1.2.5 JAR and made per mob
  * when first asked; and the tick that runs them. A mob whose 1.2.5 {@code isAIEnabled()} answers true runs 1.2.5's
  * AI tick in place of Beta's own ({@code aiTick}, which Beta's patched {@code mobTick} asks through {@link #aiTick});
- * any other mob, Beta's own included, runs Beta's.
+ * any other mob, Beta's own included, runs Beta's, until a mod gives it a goal selector ({@link #given}).
  */
 public final class MobAi {
     /**
@@ -60,12 +60,28 @@ public final class MobAi {
     }
 
     /** A mod that makes its own goal selector puts it in {@code tasks}. */
-    public static synchronized void goals(MobEntity mob, Object goals) {
-        MobMemory.of(mob).goals = goals;
+    public static void goals(MobEntity mob, Object goals) {
+        given(mob);
+        synchronized (MobAi.class) {
+            MobMemory.of(mob).goals = goals;
+        }
     }
 
-    public static synchronized void targetGoals(MobEntity mob, Object goals) {
-        MobMemory.of(mob).targetGoals = goals;
+    public static void targetGoals(MobEntity mob, Object goals) {
+        given(mob);
+        synchronized (MobAi.class) {
+            MobMemory.of(mob).targetGoals = goals;
+        }
+    }
+
+    /**
+     * A mod gives a mob a goal selector. One of Beta's own whose 1.2.5 kind has the AI on would never look at it: from
+     * now on it runs 1.2.5's, begun as 1.2.5 makes it.
+     */
+    private static void given(MobEntity mob) {
+        if (!aiEnabled(mob)) {
+            start(mob);
+        }
     }
 
     public static synchronized Object navigation(MobEntity mob) {
@@ -158,6 +174,12 @@ public final class MobAi {
             MobMemory.of(mob).started = true;
         }
         Overrides.call(starter, null, mob, mob.world);
+    }
+
+    /** Whether it is one of Beta's own mobs that runs Beta's AI, where its 1.2.5 kind runs the tasks of 1.2.5's. */
+    static synchronized boolean betas(MobEntity mob) {
+        return mob instanceof net.minecraft.entity.mob.PathFinderMobEntity && STARTERS.containsKey(mob.getClass().getName())
+                && !MobMemory.started(mob);
     }
 
     /**
