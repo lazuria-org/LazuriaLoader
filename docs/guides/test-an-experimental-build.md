@@ -42,7 +42,8 @@ Tell us, for the host and for whoever saw it:
 
 1. what you did, what you saw and what you had expected, and whether it comes again;
 2. whether the others saw it too, and whether joining again puts it right;
-3. the files `.minecraft/lazuria-loader.log`, `.minecraft/resolver-report.txt` and, of a host, `.minecraft/server.log`.
+3. the files `.minecraft/lazuria-loader.log`, `.minecraft/resolver-report.txt` and, of a host, `server.log` and
+   `console.log`.
 
 Look into these files before you post them: they name folders on your computer, players and their addresses.
 

@@ -29,6 +29,9 @@ same world.
 
 - It needs Java 21, and looks for one your launcher has when it is started with an older one.
 - `--dir FOLDER` picks another folder, `--heap 3g` gives it more memory than 2 GB.
+- The screen shows what an owner needs: the official server's lines, players, warnings and errors. All that the mods
+  print goes to `console.log` in the server's folder, the start before it to `console-before.log`. `--raw` puts
+  everything on the screen. Where the output is no terminal, as in a hosting panel, the lines are plain.
 - Written without `--pack`, the jar hosts the folder you start it in, prepared as below.
 - A folder made by another build is refused. Rename it, start the new jar once, stop it, and copy `saves`,
   `server.properties`, `ops.txt` and `white-list.txt` over. Keep the old folder until the world has opened.

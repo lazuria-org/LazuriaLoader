@@ -40,11 +40,22 @@ public final class ConsoleTerminal {
         }
         saved = settings.trim();
         Runtime.getRuntime().addShutdownHook(new Thread(ConsoleTerminal::restore, "Console restore"));
-        ConsoleTerminal terminal = new ConsoleTerminal(System.out);
-        System.setOut(new PrintStream(terminal.new Above(), true));
-        System.setErr(new PrintStream(terminal.new Above(), true));
+        Object[] screen = (Object[]) System.getProperties().get("lazuria.host.screen"); // launch's ServerScreen
+        ConsoleTerminal terminal = new ConsoleTerminal(screen == null ? System.out : (PrintStream) screen[0]);
+        if (screen == null) {
+            System.setOut(new PrintStream(terminal.new Above(), true));
+            System.setErr(new PrintStream(terminal.new Above(), true));
+        } else {
+            above(screen[1], new PrintStream(terminal.new Above(), true));
+        }
         terminal.draw();
         return terminal;
+    }
+
+    /** What the screen shows goes above the prompt; what mods print by themselves goes to its file. */
+    @SuppressWarnings("unchecked")
+    private static void above(Object screen, PrintStream lines) {
+        ((Consumer<PrintStream>) screen).accept(lines);
     }
 
     /** Gives the terminal back its line mode (also before a halt, which runs no shutdown hook). */

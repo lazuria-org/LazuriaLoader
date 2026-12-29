@@ -178,11 +178,19 @@ public final class DedicatedHost extends Minecraft {
      */
     static void loadStartRegion(net.minecraft.world.World world) {
         net.minecraft.util.math.Vec3i spawn = world.getSpawnPoint();
+        int side = 2 * START_REGION / 16 + 1;
+        int done = 0;
+        long told = System.currentTimeMillis();
         for (int dx = -START_REGION; dx <= START_REGION; dx += 16) {
             for (int dz = -START_REGION; dz <= START_REGION; dz += 16) {
                 world.getChunkSource().loadChunk(spawn.x + dx >> 4, spawn.z + dz >> 4);
                 while (world.doLightUpdates()) {
                     // lights the chunk just loaded, as the official server does before the next
+                }
+                done++;
+                if (System.currentTimeMillis() - told > 1000) { // as the official server: a line a second
+                    told = System.currentTimeMillis();
+                    OUT.println("[host] Preparing spawn area: " + done * 100 / (side * side) + "%");
                 }
             }
         }

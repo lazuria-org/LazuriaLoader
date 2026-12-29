@@ -34,6 +34,8 @@ public final class Resolve {
     public static final String AGREEMENT = "lazuria.resolve.agreement";
     /** "true" when the plan has mods of any ecosystem; not a line of the agreement, which older loaders compare. */
     public static final String MODS = "lazuria.resolve.mods";
+    /** How many archives of each ecosystem load, for an owner to read. */
+    static final String COUNTED = "lazuria.resolve.counted";
     /** The agreement line of one 1.2.5 archive, by its SHA-256: host and guest share the 1.2.5 mod set. */
     public static final String MODS_125 = "plan bridge-1.2.5 ";
 
@@ -161,6 +163,20 @@ public final class Resolve {
         List<Path> out = new ArrayList<>();
         blocked.keySet().forEach(archive -> out.add(gameDir.resolve(archive).toAbsolutePath().normalize()));
         return out;
+    }
+
+    String counted() {
+        List<String> out = new ArrayList<>();
+        long all = 0;
+        for (String[] kind : new String[][] {{"classic", "classic"}, {"stationapi", "for StationAPI"}, {"bridge-1.2.5", "for 1.2.5"},
+            {"fabric", "for Fabric"}}) {
+            long loaded = ecosystems.getOrDefault(kind[0], new ArrayList<>()).stream().filter(a -> !blocked.containsKey(a)).count();
+            all += loaded;
+            if (loaded > 0) {
+                out.add(loaded + " " + kind[1]);
+            }
+        }
+        return all + (all == 1 ? " mod" : " mods") + (out.isEmpty() ? "" : ": " + String.join(", ", out));
     }
 
     /** Whether the plan changes nothing: at most one ecosystem and no copy left out. */

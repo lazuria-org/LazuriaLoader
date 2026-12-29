@@ -55,10 +55,12 @@ public final class Launch {
         if (System.getProperty("lazuria.host.mode") == null) {
             System.setProperty("lazuria.host.mode", "dedicated");
         }
+        lazuria.launch.screen.ServerScreen.open(dir);
         if (!ready(dir, false, false)) {
             System.exit(1);
             return;
         }
+        System.out.println("[host] Loading " + System.getProperty(Resolve.COUNTED));
         try {
             Class<?> envType = Class.forName("net.fabricmc.api.EnvType");
             Class<?> knot = Class.forName("net.fabricmc.loader.impl.launch.knot.Knot");
@@ -115,6 +117,7 @@ public final class Launch {
         System.setProperty(Resolve.FINGERPRINT, fingerprint);
         System.setProperty(Resolve.AGREEMENT, plan.agreement());
         System.setProperty(Resolve.MODS, String.valueOf(!plan.ecosystems.isEmpty()));
+        System.setProperty(Resolve.COUNTED, plan.counted());
         plan.warnings.forEach(line -> System.err.println("[lazuria-loader] " + line));
         plan.refuseIds(); // before the record moves: a refused start changes nothing the next one reads
         if (!plan.identity()) {
