@@ -44,6 +44,9 @@ public final class HostSide implements Runnable {
         if (host == null) {
             return;
         }
+        if (!host.settings.dedicated() && host.mc.screen != null && host.mc.screen.getClass().getName().contains("MainMenu")) {
+            host.mc.openScreen(null); // BetaTweaks' menu, which comes late, holds the host's own player still
+        }
         try {
             if (play == null) {
                 List<Mate> mates = new ArrayList<>();
@@ -185,6 +188,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("tables")) {
                     plays.add(() -> new TablesPlay(host, mates));
                 }
+                if (kind.equals("bunny")) {
+                    plays.add(() -> new BunnyPlay(host, mates));
+                }
                 if (kind.equals("sky")) {
                     plays.add(() -> new SkyPlay(host, mates));
                 }
@@ -231,6 +237,9 @@ public final class HostSide implements Runnable {
                 play = plays.remove().open();
             }
             if (play.tick()) {
+                for (lazuria.multiplayer.game.guest.Guest guest : host.playing()) {
+                    OUT.println("PLAY note " + guest.name + " has reached" + Script.achievements(guest));
+                }
                 OUT.println("TOGETHER over " + ++over);
                 if (plays.isEmpty()) {
                     OUT.println("TOGETHER done");

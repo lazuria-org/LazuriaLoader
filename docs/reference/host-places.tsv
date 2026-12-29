@@ -209,6 +209,10 @@ entities.tracking	file	src/multiplayer/game/lazuria/multiplayer/game/entities/En
 entities.tracking	method	unwatchAll
 entities.riders	file	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java
 entities.riders	pattern	host.settings.showRiders
+entities.on-a-head	file	src/multiplayer/game/lazuria/multiplayer/game/joined/HeadMob.java
+entities.on-a-head	caller	src/mods/patches/aether/java/lazuria/mods/patches/aether/BunnyPatch.java
+entities.on-a-head	caller	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java
+entities.on-a-head	pattern	HeadMob
 entities.tracker-pass	file	src/multiplayer/game/lazuria/multiplayer/game/entities/EntityViews.java
 entities.tracker-pass	pattern	List<TrackedEntity> pass = new ArrayList<>(tracked);
 entities.tick-thread	file	src/multiplayer/game/lazuria/multiplayer/game/server/TickThread.java

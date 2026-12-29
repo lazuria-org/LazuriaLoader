@@ -59,6 +59,8 @@ public final class TrackedEntity {
     private boolean moved;
     private boolean turned;
     int vehicle = -1;
+    /** Whether what it rode at the last update was a player: a mod's creature on a head. */
+    boolean onPlayer;
     /** Where the watchers were last worked out; none before the first update. */
     private boolean scanned;
     private double scanX;

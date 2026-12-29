@@ -163,6 +163,13 @@ public final class Guest {
         }
     }
 
+    /** What the entity rides, when there is one. */
+    public void ride(net.minecraft.entity.Entity rider) {
+        if (rider != null) {
+            send(lazuria.multiplayer.game.entities.EntityViews.ride(rider));
+        }
+    }
+
     /** A chunk, block or blocks packet: preceded by the full ids above 255 it carries, when negotiated. */
     public void sendBlocks(Packet packet) {
         if (wide()) {

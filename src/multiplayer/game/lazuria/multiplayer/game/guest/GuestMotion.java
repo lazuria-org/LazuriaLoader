@@ -233,7 +233,8 @@ public final class GuestMotion {
     private static boolean floatedTooLong(Guest g) {
         GuestPlayer p = g.player;
         if (g.host.settings.allowFlight || !onlyAir(p.world, p.shape.copy().grown(0.0625, 0.0625, 0.0625)
-                .expanded(0.0, -0.55, 0.0)) || ModBodies.modBodyIn(p, p.shape.copy().grown(1.0, 1.0, 1.0))) {
+                .expanded(0.0, -0.55, 0.0)) || ModBodies.modBodyIn(p, p.shape.copy().grown(1.0, 1.0, 1.0))
+                || p.rider != null) { // a mod's creature on its head, which may well glide with it
             g.floating = 0;
             return false;
         }

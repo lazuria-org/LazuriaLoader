@@ -98,7 +98,8 @@ public final class Guests125 {
             GuestPlays.free(play, List.of(args).stream().filter(arg -> !arg.startsWith("--")).toList(), play.run);
             return;
         } else if (kind != null) {
-            play.flight = !kind.equals("steer"); // on a deck a guest stands: a host must not take it for flying
+            // on a deck a guest stands, under a bunny it glides: a host must not take it for flying
+            play.flight = !List.of("steer", "bunny").contains(kind);
             play.monsters = kind.equals("reached");
             GuestPlays.play(play, kind, cases, play.run.resolve(kind));
             return;

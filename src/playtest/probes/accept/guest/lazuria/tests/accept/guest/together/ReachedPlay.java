@@ -35,7 +35,6 @@ final class ReachedPlay extends Script {
                 });
             }
         }
-        then(() -> mates.forEach(mate -> System.out.println("PLAY note reached: " + mate.name + " has" + achievements(mate))));
     }
 
     private void slay(Mate mate, String type) {

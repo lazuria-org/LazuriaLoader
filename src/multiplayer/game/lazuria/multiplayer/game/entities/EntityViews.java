@@ -208,11 +208,11 @@ public final class EntityViews {
         if (velocity != null) {
             g.send(velocity);
         }
-        if (t.entity.vehicle != null && host.settings.showRiders) {
-            g.send(ride(t.entity));
-        }
+        g.ride(host.settings.showRiders && t.entity.vehicle != null || lazuria.multiplayer.game.joined.HeadMob.on(t.entity)
+                ? t.entity : null);
         if (t.entity instanceof PlayerEntity) {
             PlayerEntity p = (PlayerEntity) t.entity;
+            g.ride(p.rider); // a mod's creature on its head, which the guest may have got first
             for (int slot = 0; slot < 5; slot++) {
                 // a guest's: the equipment last sent, as the official server's player keeps it
                 g.send(equipment(p, slot, p instanceof GuestPlayer ? ((GuestPlayer) p).shownEquipment[slot] : stack(p, slot)));
@@ -254,9 +254,11 @@ public final class EntityViews {
             t.vehicle = vehicle;
             // the official tracker tells no one who rides what (rule entities.riders); a guest's own mount goes to
             // it alone, as the official server's player sends it ({@link GuestPlayer#startRiding})
-            if (!(e instanceof GuestPlayer) && host.settings.showRiders) {
+            boolean on = lazuria.multiplayer.game.joined.HeadMob.on(e);
+            if (!(e instanceof GuestPlayer) && (host.settings.showRiders || on || t.onPlayer)) {
                 send(t, ride(e), true);
             }
+            t.onPlayer = on;
         }
         t.sent();
         knockback(t);
