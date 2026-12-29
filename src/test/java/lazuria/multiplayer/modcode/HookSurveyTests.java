@@ -11,6 +11,7 @@ public final class HookSurveyTests {
      */
     public static void testOurOwnNotesAreNoOtherModsState() {
         check(HookSurvey.framework("lazuria/mods/patches/aether/PoisonPatch$Effect"), "a patch's note for each player");
+        check(HookSurvey.framework("lazuria/core/LoaderCore"), "what our own event counts, which a patch in the hook fires");
         check(HookSurvey.framework("PlayerAPI"), "a loader's own field");
         check(!HookSurvey.framework("MLHelper$VillageInfo"), "a village is a mod's own");
     }
