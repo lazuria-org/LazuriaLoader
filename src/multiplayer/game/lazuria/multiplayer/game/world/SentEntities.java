@@ -28,6 +28,8 @@ final class SentEntities {
         }
     }
 
+    // No common value until the next broadcast. The place still counts for a removal in the meantime.
+    private static final Last DIFFERENT = new Last(null, null);
     private final SentPlaces<Last> sent = new SentPlaces<>(SideSplit.moddedMachines());
 
     Set<Long> places(long chunk) {
@@ -76,6 +78,9 @@ final class SentEntities {
         }
         if (last == null) {
             sent.put(place, new Last(nbt, now));
+        } else if (now != last.description || !Arrays.equals(nbt, last.nbt)) {
+            // A second guest may have caught a change that is over by the next scan.
+            sent.put(place, DIFFERENT);
         }
         return out;
     }

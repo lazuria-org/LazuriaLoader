@@ -82,6 +82,34 @@ public final class HostTransitionTests {
         }
     }
 
+    public static void testASecondGuestSeesTheEndOfAShortChange() throws Exception {
+        try (URLClassLoader loader = game()) {
+            Class<?> history = loader.loadClass(GAME + "world.SentEntities");
+            Class<?> host = loader.loadClass(GAME + "server.Host");
+            Class<?> tile = loader.loadClass("net.minecraft.block.entity.BlockEntity");
+            Object block = bare(loader.loadClass("net.minecraft.block.entity.SignBlockEntity"));
+            java.lang.reflect.Constructor<?> constructor = history.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            Object sent = constructor.newInstance();
+            Method full = history.getDeclaredMethod("entire", host, tile, long.class, byte[].class);
+            Method change = history.getDeclaredMethod("changed", host, tile, long.class, byte[].class);
+            full.setAccessible(true);
+            change.setAccessible(true);
+            byte[] idle = {1};
+            full.invoke(sent, null, block, 0L, idle);
+            full.invoke(sent, null, block, 0L, idle.clone());
+            if (!((java.util.List<?>) change.invoke(sent, null, block, 0L, idle)).isEmpty()) {
+                throw new AssertionError("an unchanged chunk needs no extra send");
+            }
+            full.invoke(sent, null, block, 0L, new byte[] {2});
+            for (int expected : new int[] {1, 0}) {
+                if (((java.util.List<?>) change.invoke(sent, null, block, 0L, idle)).size() != expected) {
+                    throw new AssertionError("the second guest needs the idle state once");
+                }
+            }
+        }
+    }
+
     public static void testLeavingEndsTheDig() throws Exception {
         try (URLClassLoader loader = game()) {
             Class<?> guest = loader.loadClass(GAME + "guest.Guest");
