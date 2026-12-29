@@ -38,6 +38,7 @@ public final class GuestSync {
     }
 
     /** This client is in a host's world and has its side channel. */
+    /** Whether this client is in a host's world. A pack's mod asks for this method by its name: MangoPack digs by it. */
     public static boolean joined() {
         return joined;
     }

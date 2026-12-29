@@ -344,6 +344,8 @@ public final class JoinedSide {
                 return "";
             case "saved":
                 return Saved.value(mc.world.getBlockEntity(i(f[1]), i(f[2]), i(f[3])), f[4]);
+            case "mines": // mines BLOCK: how much of it a tick of this player's digging takes, with what is in its hand
+                return String.valueOf(DigPlay.speed(net.minecraft.block.Block.BY_ID[i(f[1])], mc.world, p));
             case "pictures": // each item of the item list, drawn in a slot, in a hand and on the ground
                 return Pictures.all(mc);
             case "drawn":
