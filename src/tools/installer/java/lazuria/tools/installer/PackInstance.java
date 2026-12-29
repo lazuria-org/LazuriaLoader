@@ -24,12 +24,14 @@ final class PackInstance {
      * ({@code java.net}) and jar-mods read private fields of {@code java.lang}; InfSprites reaches into
      * {@code java.lang.invoke} and mods into {@code java.util}; Agenta and a classic pack's LegacyFix use the JDK's
      * HTTP and HTTPS handlers, as Babric
-     * launcher profiles export it.
+     * launcher profiles export it. In English: Java translates its log lines, and its numbers' decimal point, into the
+     * computer's language, and testers send one another logs and settings files.
      */
     static final String JVM_OPTIONS = "--add-opens java.base/java.net=ALL-UNNAMED"
             + " --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED"
             + " --add-opens java.base/java.util=ALL-UNNAMED --add-exports java.base/sun.net.www.protocol.http=ALL-UNNAMED"
-            + " --add-exports java.base/sun.net.www.protocol.https=ALL-UNNAMED";
+            + " --add-exports java.base/sun.net.www.protocol.https=ALL-UNNAMED"
+            + " -Duser.language=en -Duser.country=US";
 
     /**
      * The LWJGL 2 the instance runs on: Legacy Fabric's build, as Babric's instance does. The launchers' own
