@@ -15,6 +15,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.server.HostSettings;
+import lazuria.multiplayer.rules.RconLogin;
 
 /**
  * The remote console, opt-in ({@code [rcon] enabled = true} in {@code lazuria.toml}; Beta has none).
@@ -42,6 +43,7 @@ final class Rcon {
 
     private final Host host;
     private final ServerSocket server;
+    private final RconLogin login = new RconLogin();
     final ConcurrentLinkedQueue<Request> requests = new ConcurrentLinkedQueue<>();
 
     private Rcon(Host host, ServerSocket server) {
@@ -81,8 +83,18 @@ final class Rcon {
         while (!server.isClosed()) {
             try {
                 Socket client = server.accept();
-                client.setSoTimeout(120_000);
-                daemon(() -> serve(client), "Host RCON client");
+                client.setSoTimeout(RconLogin.LOGIN_MILLIS);
+                if (!login.enters()) {
+                    client.close();
+                    continue;
+                }
+                daemon(() -> {
+                    try {
+                        serve(client);
+                    } finally {
+                        login.leaves();
+                    }
+                }, "Host RCON client");
             } catch (IOException error) {
                 return;
             }
@@ -106,9 +118,16 @@ final class Rcon {
                 int type = frame.getInt();
                 String text = new String(body, 8, length - 10, StandardCharsets.UTF_8);
                 if (type == LOGIN) {
-                    authenticated = text.equals(host.settings.rconPassword);
+                    authenticated = RconLogin.admitted(text, host.settings.rconPassword);
+                    if (!authenticated) {
+                        Thread.sleep(RconLogin.WRONG_MILLIS);
+                    }
+                    socket.setSoTimeout(120_000);
                     send(out, authenticated ? id : -1, COMMAND, "");
                     host.log("RCON login from " + who + (authenticated ? "" : " refused"));
+                    if (!authenticated) {
+                        return;
+                    }
                 } else if (type == COMMAND && authenticated) {
                     send(out, id, RESPONSE, run(text));
                 } else if (type == COMMAND) {

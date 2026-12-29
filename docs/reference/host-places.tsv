@@ -21,6 +21,9 @@ login.wait	method	expired
 login.crowd	file	src/multiplayer/java/lazuria/multiplayer/rules/LoginWait.java
 login.crowd	caller	src/multiplayer/game/lazuria/multiplayer/game/server/LoginCrowd.java
 login.crowd	method	tooMany
+rcon.guesses	file	src/multiplayer/java/lazuria/multiplayer/rules/RconLogin.java
+rcon.guesses	caller	src/multiplayer/game/lazuria/multiplayer/game/console/Rcon.java
+rcon.guesses	method	admitted
 login.log	file	src/multiplayer/java/lazuria/multiplayer/rules/LoginWait.java
 login.log	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java
 login.log	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java

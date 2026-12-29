@@ -4,6 +4,7 @@ import lazuria.multiplayer.rules.GuestLines;
 import lazuria.multiplayer.rules.LoginWait;
 import lazuria.multiplayer.rules.MoveChecks;
 import lazuria.multiplayer.rules.PlainText;
+import lazuria.multiplayer.rules.RconLogin;
 import lazuria.multiplayer.rules.UseRange;
 
 /** What a host takes from a guest whose client does not tell the truth, without a game. */
@@ -188,5 +189,18 @@ public final class GuestLimitTests {
         check(!UseRange.usable(Double.NaN, 64.0, 0.5, 0, 64, 0), "a place that is no number is near nothing");
         check(UseRange.screen(427, 240) && UseRange.screen(3840, 2160), "a client's window");
         check(!UseRange.screen(0, 240) && !UseRange.screen(427, -1) && !UseRange.screen(427, Integer.MAX_VALUE), "none");
+    }
+
+    public static void testTheRemoteConsoleIsNotGuessedFast() {
+        check(RconLogin.admitted("secret", "secret") && !RconLogin.admitted("secre", "secret") && !RconLogin.admitted("", ""),
+                "the password alone opens it, and no password opens nothing");
+        RconLogin login = new RconLogin();
+        int in = 0;
+        while (in < 100 && login.enters()) {
+            in++;
+        }
+        check(in == 8, "so many at a time: " + in);
+        login.leaves();
+        check(login.enters() && !login.enters(), "a place given back is one");
     }
 }
