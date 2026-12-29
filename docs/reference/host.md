@@ -188,6 +188,7 @@ The wire formats, the rules each part follows and the guard that proves each are
   A clay disruptor's cooldown belongs to the user. The hook with a screen effect runs per player, the earlier countdown runs once for all active timers (`testOneWorldHookCountsDownEachDisruptorOnce`).
   A stalker freezes or wakes the player it picked in its own world. The view effect and its countdown stay with that victim through the next guest tick (`testFreezeAndSleepFollowTheChosenVictim`).
   A pedestal's arrows take the same activator as its watch before entering the world. Their coordinate constructor would otherwise credit the local player (`testPedestalSuppliesItsOwnShooterBeforeSpawn`).
+  Forestry 1.4.8.6 checks backpacks in resupply mode on each guest's tick. Its normal in-game hook checks only the local inventory (`testResupplyGetsOneTurnWithEachGuestsView`).
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other
