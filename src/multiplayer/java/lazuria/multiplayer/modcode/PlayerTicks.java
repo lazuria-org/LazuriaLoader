@@ -13,6 +13,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -233,6 +234,10 @@ public final class PlayerTicks {
 
     /** The loader's call site of the in-game hook, and mod input checks, rewritten to this class. */
     public static byte[] rewrite(byte[] bytes, boolean hookSites) {
+        return rewrite(bytes, hookSites, null, null);
+    }
+
+    static byte[] rewrite(byte[] bytes, boolean hookSites, String rider, String entity) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         boolean changed = false;
@@ -247,7 +252,12 @@ public final class PlayerTicks {
                         && call.desc.endsWith(";)Z") && call.desc.indexOf(';') == call.desc.length() - 3) {
                     target = "inGame";
                 } else if (call.owner.equals("org/lwjgl/input/Keyboard") && call.name.equals("isKeyDown")) {
-                    target = "keyDown";
+                    FieldInsnNode passenger = ModInput.rider(m, node.name, rider, entity);
+                    target = passenger == null ? "keyDown" : "riderKey";
+                    if (passenger != null) {
+                        m.instructions.insertBefore(call, passenger.getPrevious().clone(null));
+                        m.instructions.insertBefore(call, passenger.clone(null));
+                    }
                 } else if (call.owner.equals("org/lwjgl/input/Mouse") && call.name.equals("isButtonDown")) {
                     target = "buttonDown";
                 } else if (call.owner.equals("org/lwjgl/input/Mouse") && call.name.equals("getDWheel")) {
@@ -255,7 +265,7 @@ public final class PlayerTicks {
                 }
                 if (target != null) {
                     String desc = target.equals("inGame") ? "(Ljava/lang/Object;Ljava/lang/Object;)Z"
-                            : target.equals("wheel") ? "()I" : "(I)Z";
+                            : target.equals("wheel") ? "()I" : target.equals("riderKey") ? "(ILjava/lang/Object;)Z" : "(I)Z";
                     String owner = target.equals("inGame") ? SELF : INPUT;
                     m.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, owner, target, desc, false));
                     changed = true;

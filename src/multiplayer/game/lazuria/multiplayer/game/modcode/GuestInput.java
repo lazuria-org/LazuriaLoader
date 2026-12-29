@@ -35,6 +35,14 @@ public final class GuestInput {
         }
     }
 
+    /** A ridden vehicle can tick in the world long after the guest's move ended. */
+    public static boolean riderKey(int key, Object passenger) throws Throwable {
+        if (passenger instanceof GuestPlayer) {
+            return !PlayerTicks.guestPass() && HeldKeys.down(((GuestPlayer) passenger).guest.heldKeys, key);
+        }
+        return keyDown(key);
+    }
+
     public static boolean keyDown(int key) throws Throwable {
         if (PlayerTicks.guestPass()) {
             return false;

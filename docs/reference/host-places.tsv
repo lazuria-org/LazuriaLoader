@@ -382,6 +382,7 @@ guest.block-entity-rebuilt	pattern	static boolean rebuilds(
 guest.held-keys	file	src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestInput.java
 guest.held-keys	pattern	HeldKeys.down(
 guest.held-keys	pattern	HeldKeys.localMouse(
+guest.held-keys	pattern	riderKey(
 guest.block-entity-followed	file	src/multiplayer/game/lazuria/multiplayer/game/joined/Followers.java
 guest.block-entity-followed	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestSync.java
 guest.block-entity-followed	pattern	Followers.follow(
