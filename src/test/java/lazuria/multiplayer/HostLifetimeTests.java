@@ -204,6 +204,22 @@ public final class HostLifetimeTests {
         check(seen.equals(java.util.Arrays.asList(1, 2, 1, 2)), "original order without mods");
     }
 
+    public static void testAClosedHostOwnsItsFaultLogs() throws Exception {
+        try (URLClassLoader game = game()) {
+            Class<?> host = game.loadClass(GAME + "server.Host");
+            Class<?> acts = game.loadClass(GAME + "guest.ModActs");
+            Object first = acts.getConstructor(host).newInstance(bare(host));
+            Object second = acts.getConstructor(host).newInstance(bare(host));
+            Field log = field(acts, "faults");
+            check(log.get(first) != log.get(second), "each host reports the first failure");
+            for (Class<?> type : new Class<?>[] {acts, game.loadClass(GAME + "modcode.ModTicks")}) {
+                for (Field f : type.getDeclaredFields()) {
+                    check(f.getType() != host || !java.lang.reflect.Modifier.isStatic(f.getModifiers()), "no last host");
+                }
+            }
+        }
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);

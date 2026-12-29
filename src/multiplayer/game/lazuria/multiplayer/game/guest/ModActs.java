@@ -12,23 +12,20 @@ import net.minecraft.item.ItemStack;
  * A guest whose act a mod's code failed in ({@link ActFaults}): it stays, and sees again what the host has, for its
  * client has shown the act as done.
  */
-final class ModActs {
+public final class ModActs {
     private static final Map<String, Boolean> MODS = new ConcurrentHashMap<>();
-    private static Host of;
-    private static ActFaults faults;
+    private final ActFaults faults;
 
-    private ModActs() {
+    public ModActs(Host host) {
+        // A bound log method keeps the host, even after the last guest has left.
+        faults = new ActFaults(host::log, ModActs::mod);
     }
 
     static boolean left(Guest g, Throwable error) {
         if (g.player == null || g.loggedOut) {
             return false;
         }
-        if (g.host != of) {
-            of = g.host;
-            faults = new ActFaults(g.host::log, ModActs::mod);
-        }
-        if (!faults.left(g.name, Guest.class.getName(), error)) {
+        if (!g.host.acts.faults.left(g.name, Guest.class.getName(), error)) {
             return false;
         }
         int[] used = g.lastUse;

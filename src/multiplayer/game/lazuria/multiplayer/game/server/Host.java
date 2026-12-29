@@ -8,6 +8,7 @@ import lazuria.multiplayer.game.console.HostConsole;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.guest.GuestActions;
 import lazuria.multiplayer.game.guest.GuestPlayer;
+import lazuria.multiplayer.game.guest.ModActs;
 import lazuria.multiplayer.game.modcode.GuestTextures;
 import lazuria.multiplayer.game.modcode.NearestPlayer;
 import lazuria.multiplayer.game.proof.Proof;
@@ -35,6 +36,7 @@ public final class Host {
     public final Realms realms;
     public final HostStats stats = new HostStats(this);
     public final Logins logins = new Logins(this);
+    public final ModActs acts = new ModActs(this);
     public final Conservation conservation = new Conservation(this);
     final PlayerFiles files;
     public final AccessLists lists;
