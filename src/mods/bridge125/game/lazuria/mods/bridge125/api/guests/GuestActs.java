@@ -1,5 +1,6 @@
 package lazuria.mods.bridge125.api.guests;
 
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import net.minecraft.block.entity.BlockEntity;
@@ -118,14 +119,45 @@ public final class GuestActs {
 
     /** An event of the block entity there ({@code onNetworkEvent(player, event)}), within the guest's reach. */
     public static void blockEntityEvent(Object player, int dimension, int x, int y, int z, int event) {
-        PlayerEntity guest = (PlayerEntity) player;
-        double dx = guest.x - x - 0.5;
-        double dy = guest.y - y - 0.5;
-        double dz = guest.z - z - 0.5;
-        if (guest.world.dimension.id == dimension && dx * dx + dy * dy + dz * dz <= REACH) {
-            BlockEntity entity = guest.world.getBlockEntity(x, y, z);
-            tell(entity, "onNetworkEvent", player, event);
+        if (reaches(player, dimension, x, y, z)) {
+            tell(((PlayerEntity) player).world.getBlockEntity(x, y, z), "onNetworkEvent", player, event);
         }
+    }
+
+    /** Whether the block is one the guest can click: near it, in its own world. */
+    public static boolean reaches(Object player, int dimension, int x, int y, int z) {
+        PlayerEntity guest = (PlayerEntity) player;
+        return guest.world.dimension.id == dimension && near(guest, x + 0.5, y + 0.5, z + 0.5);
+    }
+
+    /** Whether the entity of that number is one the guest can click. */
+    public static boolean reachesEntity(Object player, int dimension, int id) {
+        PlayerEntity guest = (PlayerEntity) player;
+        for (Object each : guest.world.dimension.id == dimension ? guest.world.entities : java.util.Collections.emptyList()) {
+            net.minecraft.entity.Entity entity = (net.minecraft.entity.Entity) each;
+            if (entity.networkId == id) {
+                return near(guest, entity.x, entity.y, entity.z);
+            }
+        }
+        return false;
+    }
+
+    private static boolean near(PlayerEntity guest, double x, double y, double z) {
+        double dx = guest.x - x;
+        double dy = guest.y - y;
+        double dz = guest.z - z;
+        return dx * dx + dy * dy + dz * dz <= REACH;
+    }
+
+    /** Hands a guest's message to the readers its mod has on the connection: a patch found that it asks what a guest may. */
+    public static void handOn(Object connection, String channel, byte[] data) {
+        lazuria.mods.bridge125.api.forge.MessageManager.getInstance().dispatchIncomingMessage(
+                (net.minecraft.network.Connection) connection, channel, data);
+    }
+
+    /** A guest's message that carries a packet of a mod's own: handled when it is of that class, which a guest may send. */
+    public static void packet(byte[] data, String type) throws ReflectiveOperationException, IOException {
+        lazuria.mods.bridge125.api.ModPackets.received(data, type);
     }
 
     /** A method of the item the guest wears in that armor slot (0 the boots), by name: {@code (player, stack)}. */

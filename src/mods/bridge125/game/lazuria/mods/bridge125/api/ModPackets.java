@@ -65,17 +65,28 @@ public final class ModPackets {
         read(data).handle(ModLoader.getMinecraftInstance().getNetworkHandler());
     }
 
+    /** A guest's packet, handled when it is of the class of that name, wherever the bridge moved it: true when it was. */
+    public static boolean received(byte[] data, String allowed) throws ReflectiveOperationException, IOException {
+        String type = type(data).getName();
+        if (!type.equals(allowed) && !type.equals("era125." + allowed)) {
+            return false;
+        }
+        received(data);
+        return true;
+    }
+
+    private static synchronized Class<?> type(byte[] data) throws IOException {
+        Class<?> type = data.length == 0 ? null : TYPES.get(data[0] & 0xFF);
+        if (type == null) {
+            throw new IOException("no 1.2.5 mod has a packet " + (data.length == 0 ? "of no byte" : data[0] & 0xFF));
+        }
+        return type;
+    }
+
     /** The packet the channel's data carries, of the class that took its number. */
     static Packet read(byte[] data) throws ReflectiveOperationException, IOException {
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(data));
-        int number = in.readUnsignedByte();
-        Class<?> type;
-        synchronized (ModPackets.class) {
-            type = TYPES.get(number);
-        }
-        if (type == null) {
-            throw new IOException("no 1.2.5 mod has a packet " + number);
-        }
+        Class<?> type = type(data);
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(data, 1, data.length - 1));
         Packet packet = (Packet) type.getConstructor().newInstance();
         packet.read(in);
         return packet;

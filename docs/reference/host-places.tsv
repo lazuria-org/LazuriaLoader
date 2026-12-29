@@ -82,6 +82,9 @@ payloads.carry	file	src/multiplayer/game/lazuria/multiplayer/game/wire/Payloads.
 payloads.carry	method	fromGuest
 payloads.carry	method	fromHost
 payloads.carry	method	toSeers
+payloads.guest-asks	file	src/mods/bridge125/java/lazuria/mods/bridge125/GuestWords.java
+payloads.guest-asks	caller	src/mods/bridge125/java/lazuria/mods/bridge125/Bridge125Adapter.java
+payloads.guest-asks	pattern	host.guest_channels opens a channel
 start.end	file	src/mods/stationapi/java/lazuria/mods/stationapi/compat/start/StartEnd.java
 start.end	method	openings
 start.end	method	ended

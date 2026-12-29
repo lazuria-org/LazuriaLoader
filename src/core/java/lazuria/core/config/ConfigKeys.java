@@ -66,6 +66,7 @@ public final class ConfigKeys {
         add("host.mirror_fields", "host.mirror-fields", "on-off");
         add("host.show_riders", "host.show-riders", "on-off");
         add("host.mirror_skip", "host.mirror-skip", "array of string");
+        add("host.guest_channels", "host.guest-channels", "array of string");
         add("host.whitelist_live", "host.whitelist-live", "on-off");
         add("ids.extend", "ids.extend", "on-off");
         add("ids.extend_packet", "ids.extend.packet", "integer");

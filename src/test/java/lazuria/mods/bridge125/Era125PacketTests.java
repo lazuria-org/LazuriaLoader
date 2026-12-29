@@ -167,11 +167,29 @@ public final class Era125PacketTests {
         check(described[0].equals("Lazuria125Packet"), "on the same channel: " + described[0]);
         handle(read.invoke(null, described[1]));
         check(other.getField("heard").getInt(null) == 77, "a block entity's own packet describes it to a guest");
+        java.lang.reflect.Method received = packets.getMethod("received", byte[].class, String.class);
+        check(Boolean.FALSE.equals(received.invoke(null, carried[1], "OtherPacket"))
+                && ping.getField("heard").getInt(null) == 5, "a guest's packet of another class than it may send is left");
         try {
             read.invoke(null, (Object) new byte[] {1, 2});
             check(false, "a number no mod has is an error");
         } catch (java.lang.reflect.InvocationTargetException unknown) {
             check(unknown.getCause() instanceof IOException, "named as such: " + unknown.getCause());
         }
+    }
+
+    /** A guest's client that spoke as Forestry's server filled any chest it named: no reader of a mod's hears a guest. */
+    public static void testAGuestIsNoModsServer() {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        GuestWords words = new GuestWords("", lines::add);
+        check(!words.goesOn("FOR") && !words.goesOn("Railcraft") && !words.goesOn("Lazuria125Packet"), "a mod's reader");
+        check(words.goesOn("Lazuria125Button") && words.goesOn("Lazuria125Use"), "the bridge's own say what they take");
+        words.goesOn("FOR");
+        check(lines.size() == 3 && lines.get(0).contains("FOR"), "each channel is named once: " + lines);
+        for (int i = 0; i < 1000; i++) {
+            words.goesOn("\n[host] made up " + i);
+        }
+        check(lines.size() == 32 && lines.stream().noneMatch(l -> l.contains("\n")), "made up ones end: " + lines.size());
+        check(new GuestWords("Shop, Bank", lines::add).goesOn("Bank"), "one the owner opened");
     }
 }

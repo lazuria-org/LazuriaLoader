@@ -310,4 +310,28 @@ public final class ModPatchTests {
         }
         check(found[0] == 1 && calls.equals(java.util.Arrays.asList("lend", "takeBack", "takeBack")), "" + calls);
     }
+
+    /** What a machine is, is the server's to say; a machine's settings are a guest's within its reach. */
+    public static void testARailcraftGuestSetsWhatItReachesAlone() throws Exception {
+        byte[] machine = {1, 0, 1, 0, 0, 0, 7, 0, 0, 0, 64, 0, 0, 0, 9, 5};
+        byte[] cart = {1, -1, 0, 0, 0, 0, 42, 5};
+        List<String> asked = new ArrayList<>();
+        check(railcraft(machine, asked, true) && asked.equals(java.util.Arrays.asList("0[7, 64, 9]")), "a machine: " + asked);
+        check(!railcraft(machine, asked, false), "one out of reach stays as it is");
+        asked.clear();
+        check(railcraft(cart, asked, true) && asked.equals(java.util.Arrays.asList("-1[42]")), "a cart: " + asked);
+        asked.clear();
+        for (byte server : new byte[] {0, 2}) {
+            machine[0] = server;
+            check(!railcraft(machine, asked, true) && asked.isEmpty(), "the server's message " + server);
+        }
+    }
+
+    private static boolean railcraft(byte[] message, List<String> asked, boolean reached) throws Exception {
+        return lazuria.mods.patches.railcraft.RailcraftGuestsPatch.asks(new java.io.DataInputStream(
+                new java.io.ByteArrayInputStream(message)), (dimension, place) -> {
+                    asked.add(dimension + java.util.Arrays.toString(place));
+                    return reached;
+                });
+    }
 }

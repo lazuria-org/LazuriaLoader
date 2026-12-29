@@ -39,16 +39,17 @@ public final class Packets {
      * 1.2.5's {@code Packet.addIdClassMapping}. A packet number a classic mod's packet already holds (a classic pack's
      * RedPower and RedPower 1.2.5 both take 211) stays the classic mod's; the 1.2.5 packet takes the highest
      * free number below 256 instead, named on the log. Host and guest choose alike, and a Lazuria host carries the
-     * packet on its side channel under that number ({@link ModPackets}).
+     * packet on its side channel under that number ({@link ModPackets}). Beta's own connection takes it from neither side:
+     * one a guest sent there was acted on as the host's own client, past what the channel asks of a guest's.
      */
     public static void register(int id, boolean client, boolean server, Class<?> type) {
         try {
-            lazuria.hooks.b173.Access.registry_packet(id, client, server, type);
+            lazuria.hooks.b173.Access.registry_packet(id, false, false, type); // the number alone: none is read off Beta's stream
             ModPackets.numbered(id, type);
         } catch (IllegalArgumentException taken) {
             for (int free = 255; free > 0; free--) {
                 try {
-                    lazuria.hooks.b173.Access.registry_packet(free, client, server, type);
+                    lazuria.hooks.b173.Access.registry_packet(free, false, false, type);
                     ModPackets.numbered(free, type);
                     lazuria.mods.bridge125.api.ModLoader.getLogger().warning("1.2.5 bridge: packet " + id
                             + " of " + type.getName() + " is a classic mod's; it takes " + free);

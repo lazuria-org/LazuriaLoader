@@ -46,13 +46,34 @@ public final class GuestMessages {
         });
     }
 
-    /** Calls the bridge's act of that name. */
-    public static void act(String name, Object... arguments) {
+    /** Whether one message asks what a guest may, of the mod's own reader. */
+    public interface Judge {
+        boolean may(Object player, DataInputStream in) throws IOException;
+    }
+
+    /** Hands the mod's own reader on the channel those of a guest's messages that ask what a guest may, and no other. */
+    public static void let(AdapterContext context, String channel, Judge judge) {
+        context.events().on("hosting.payload", -10, e -> {
+            if (e.arg(1) != null && channel.equals(e.arg(2))) {
+                byte[] data = (byte[]) e.arg(3);
+                e.result(Boolean.TRUE);
+                try {
+                    if (judge.may(e.arg(1), new DataInputStream(new ByteArrayInputStream(data)))) {
+                        act("handOn", e.arg(0), channel, data);
+                    }
+                } catch (IOException error) {
+                    throw new IllegalStateException("a guest's message on channel " + channel, error);
+                }
+            }
+        });
+    }
+
+    /** Calls the bridge's act of that name; what it answers. */
+    public static Object act(String name, Object... arguments) {
         try {
             for (Method method : Class.forName(BRIDGE, true, Hooks.gameLoader()).getMethods()) {
                 if (method.getName().equals(name)) {
-                    method.invoke(null, arguments);
-                    return;
+                    return method.invoke(null, arguments);
                 }
             }
             throw new NoSuchMethodException(BRIDGE + "." + name);

@@ -209,11 +209,7 @@ public final class Bridge125Adapter implements Adapter {
         context.events().on("hosting.era-class", 0, e -> e.result(names.contains(((String) e.arg(0)).replace('.', '/'))));
         // a Lazuria host's custom payloads and connections (api/Channels, host-contract.md "Custom payloads")
         GameCall channels = new GameCall(context, "lazuria.mods.bridge125.api.Channels");
-        context.events().on("hosting.payload", 0, e -> {
-            if (e.result() == null) { // else a mod's patch did what its guest's message asks (mods/patches)
-                channels.call("received", e.arg(0), e.arg(1), e.arg(2), e.arg(3));
-            }
-        });
+        GuestWords.listen(context, channels);
         GameCall forge = new GameCall(context, "lazuria.mods.bridge125.api.forge.MinecraftForge");
         context.events().on("hosting.chunk-kept", 0, e -> e.result(forge.call("keepsChunk", e.arg(0))));
         context.events().on("hosting.active-chunks", 0, e -> forge.call("activeChunks", e.arg(0), e.arg(1)));
