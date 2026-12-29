@@ -258,7 +258,7 @@ and inventory (`P`) with its rotation, motion, on-ground, head-in-water, health,
 invulnerability timers (`Q`), other entities by class and position, and on a host the item conservation counters:
 moves (clicks, closing a menu) that changed the item count, and the box's balance (items held,
 stored and dropped there, plus blocks of the same ids). A host also writes a line for each chunk it
-sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chunk sent again.
+sends a guest (`K GUEST CHUNK_X CHUNK_Z TIMES tick N`); `TIMES` above 1 is a chunk sent again. Only a trace keeps this history, so a long trip on a normal host leaves no count per chunk.
 `host.ids` names a file the host writes its id tables to as it starts, as its guests get them: how
 a test finds the number StationAPI gave a block.
 

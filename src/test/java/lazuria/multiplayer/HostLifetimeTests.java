@@ -70,6 +70,23 @@ public final class HostLifetimeTests {
         }
     }
 
+    public static void testOnlyATraceKeepsTheTrip() throws Exception {
+        try (URLClassLoader game = game()) {
+            Class<?> proof = game.loadClass(GAME + "proof.Proof");
+            Method send = proof.getMethod("chunkSent", String.class, int.class, int.class, Map.class);
+            Map<Long, Integer> counts = new HashMap<>();
+            for (int i = 0; i < 1000; i++) {
+                send.invoke(null, "guest", i, -i, counts);
+            }
+            check(counts.isEmpty(), "a normal trip leaves no history");
+            java.io.StringWriter trace = new java.io.StringWriter();
+            field(proof, "trace").set(null, trace);
+            send.invoke(null, "guest", 1, -1, counts);
+            send.invoke(null, "guest", 1, -1, counts);
+            check(trace.toString().contains("K guest 1 -1 2 tick "), "a trace still counts the return");
+        }
+    }
+
     private static void check(boolean condition, String reason) {
         if (!condition) {
             throw new AssertionError(reason);

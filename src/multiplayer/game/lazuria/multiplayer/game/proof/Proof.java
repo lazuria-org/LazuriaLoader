@@ -199,10 +199,11 @@ public final class Proof {
     }
 
     /** A chunk sent to a guest ({@code K GUEST CHUNK_X CHUNK_Z TIMES}), with the time it was sent before. */
-    public static void chunkSent(String guest, int chunkX, int chunkZ, int times) {
+    public static void chunkSent(String guest, int chunkX, int chunkZ, Map<Long, Integer> sends) {
         if (trace == null) {
             return;
         }
+        int times = sends.merge(lazuria.multiplayer.rules.ChunkPacing.key(chunkX, chunkZ), 1, Integer::sum);
         try {
             trace.write("K " + guest + " " + chunkX + " " + chunkZ + " " + times + " tick " + ticks + "\n");
         } catch (IOException error) {
