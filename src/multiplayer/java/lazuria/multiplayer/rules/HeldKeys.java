@@ -13,6 +13,11 @@ public final class HeldKeys {
     private HeldKeys() {
     }
 
+    /** The wire carries a click, never the state of the host's mouse during that click. */
+    public static boolean localMouse(boolean guestPass, boolean acting) {
+        return !guestPass && !acting;
+    }
+
     public static int of(IntPredicate down) {
         int held = 0;
         for (int i = 0; i < KEYS.length; i++) {

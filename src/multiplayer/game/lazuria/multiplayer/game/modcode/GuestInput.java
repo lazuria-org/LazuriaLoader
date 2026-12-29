@@ -57,7 +57,7 @@ public final class GuestInput {
     }
 
     public static boolean buttonDown(int button) throws Throwable {
-        return !PlayerTicks.guestPass() && (boolean) BUTTON.invokeExact(button);
+        return HeldKeys.localMouse(PlayerTicks.guestPass(), acting() != null) && (boolean) BUTTON.invokeExact(button);
     }
 
     /** How far the wheel turned since it was last asked. */
