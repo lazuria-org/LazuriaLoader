@@ -285,6 +285,18 @@ abstract class Script implements HostSide.Play {
         return null;
     }
 
+    /** Each achievement the guest gained on this host, and how often: a mod that asks first gives each once. */
+    static String achievements(Mate mate) {
+        StringBuilder out = new StringBuilder();
+        for (Map.Entry<Integer, Integer> each : mate.player().guest.stats.gained.all().entrySet()) {
+            net.minecraft.stat.Stat stat = net.minecraft.stat.Stats.byKey(each.getKey());
+            if (stat instanceof net.minecraft.stat.achievement.AchievementStat) {
+                out.append(' ').append(stat.key).append('=').append(each.getValue());
+            }
+        }
+        return out.toString();
+    }
+
     static void ok(String what) {
         System.out.println("PLAY ok " + what);
     }

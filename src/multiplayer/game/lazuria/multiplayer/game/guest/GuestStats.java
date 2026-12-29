@@ -34,6 +34,13 @@ public final class GuestStats extends PlayerStats {
         }
     }
 
+    /** As the client counts it: an achievement whose parent it has not is none yet. */
+    void gain(Stat stat, int amount) {
+        if (!(stat instanceof AchievementStat) || hasParentAchievement((AchievementStat) stat)) {
+            gained.gain(stat.id, amount);
+        }
+    }
+
     @Override
     public boolean hasAchievement(AchievementStat achievement) {
         return achievement != null && gained.has(achievement.id); // Portal Gun asks for one it has not made

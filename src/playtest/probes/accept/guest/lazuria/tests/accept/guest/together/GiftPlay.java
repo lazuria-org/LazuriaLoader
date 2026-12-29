@@ -103,7 +103,7 @@ final class GiftPlay extends Script {
         }
     }
 
-    private static Object constant(String type, String field) {
+    static Object constant(String type, String field) {
         try {
             return Class.forName(type).getField(field).get(null);
         } catch (ReflectiveOperationException error) {

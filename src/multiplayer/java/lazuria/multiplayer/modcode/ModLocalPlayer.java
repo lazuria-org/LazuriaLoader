@@ -30,6 +30,9 @@ public final class ModLocalPlayer {
     /** (the game's player, the object whose method reads it) to the player it means; set while a host runs. */
     public static volatile BinaryOperator<Object> nearest;
 
+    /** (the game's statistics, the object whose method reads them) to those of the player it means; set as {@link #nearest}. */
+    public static volatile BinaryOperator<Object> stats;
+
     /** A block is shared by every place it stands, so only its method arguments give its place. */
     public interface BlockRead {
         Object at(Object player, Object reader, Object world, int x, int y, int z);
@@ -53,13 +56,23 @@ public final class ModLocalPlayer {
         return to == null ? player : to.apply(player, reader);
     }
 
+    /** A mod's creature that asks what "the player" has reached asks it of the one it means (rule guest.own-statistics). */
+    public static Object stats(Object own, Object reader) {
+        BinaryOperator<Object> to = stats;
+        return to == null ? own : to.apply(own, reader);
+    }
+
     public static void register(AdapterContext context) {
         Mappings names = context.mappings();
         String game = names.mapClass("official", "net/minecraft/client/Minecraft");
         String field = names.mapField("official", "net/minecraft/client/Minecraft", "h", "Ldc;");
         String type = names.mapDescriptor("official", "Ldc;");
         String world = names.mapDescriptor("official", "Lfd;");
+        String stats = names.mapField("official", "net/minecraft/client/Minecraft", "I", "Lxi;");
+        String kept = names.mapDescriptor("official", "Lxi;");
         NetworkWorldTest.register(context, "mod-local-player", (name, bytes) -> rewrite(bytes, game, field, type, world), game);
+        NetworkWorldTest.register(context, "mod-local-stats", (name, bytes) -> statistics(bytes, game, stats, kept), names.mapClass(
+                "official", "xi"));
     }
 
     /** A mod class with each read of the game's player in its instance methods rewritten, else null. */
@@ -95,6 +108,33 @@ public final class ModLocalPlayer {
                     AbstractInsnNode last = call.getLast();
                     code.insert(insn, call);
                     insn = last;
+                    changed = true;
+                }
+            }
+        }
+        if (!changed) {
+            return null;
+        }
+        ClassWriter out = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(out);
+        return out.toByteArray();
+    }
+
+    /** A mod class with each read of the game's statistics in its instance methods rewritten, else null. */
+    public static byte[] statistics(byte[] bytes, String game, String field, String type) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, ClassReader.EXPAND_FRAMES);
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            boolean own = (method.access & Opcodes.ACC_STATIC) == 0 && !method.name.equals("<init>") && kept(method, 0, 0);
+            for (AbstractInsnNode insn : own ? method.instructions.toArray() : new AbstractInsnNode[0]) {
+                if (insn.getOpcode() == Opcodes.GETFIELD && read(insn, game, field, type)) {
+                    InsnList call = new InsnList();
+                    call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, "stats",
+                            "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", false));
+                    call.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getType(type).getInternalName()));
+                    method.instructions.insert(insn, call);
                     changed = true;
                 }
             }

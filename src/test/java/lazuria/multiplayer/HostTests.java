@@ -991,6 +991,11 @@ public final class HostTests {
             check(asks == m.name.equals("near"), m.name + ": only an instance method asks, asks=" + asks);
         }
         check(ModLocalPlayer.of("host", "guy").equals("host"), "with no host running the read is the original");
+        byte[] asks = ModLocalPlayer.statistics(w.toByteArray(), "t/Game", "player", "Lt/Player;"); // as if they were a player's
+        check(asks != null && new String(asks, java.nio.charset.StandardCharsets.ISO_8859_1).contains("stats"),
+                "a creature asks what its player has reached, not what the host's has");
+        check(ModLocalPlayer.statistics(w.toByteArray(), "t/Game", "world", "Lt/World;") == null, "another read stays");
+        check(ModLocalPlayer.stats("host's", "guy").equals("host's"), "with no host running it is the game's");
     }
 
     /**

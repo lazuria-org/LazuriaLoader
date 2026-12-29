@@ -94,6 +94,14 @@ public final class GuestReplayTests {
             Method as = host.getMethod("as", player, Runnable.class);
             Method has = kind.getMethod("hasAchievement", achievement);
             Method gain = kind.getMethod("increment", loader.loadClass("net.minecraft.stat.Stat"), int.class);
+            Object boss = bare(achievement);
+            field(loader.loadClass("net.minecraft.stat.Stat"), "id").set(boss, 78);
+            field(achievement, "parent").set(boss, been);
+            Object first = field(guest, "stats").get(field(player, "guest").get(players[0]));
+            gain.invoke(first, boss, 1);
+            if ((Boolean) has.invoke(first, boss)) {
+                throw new AssertionError("an achievement before the one it builds on is not gained, as the client counts");
+            }
             int[] welcomes = {0, 0};
             if ((Boolean) has.invoke(field(guest, "stats").get(field(player, "guest").get(players[0])), (Object) null)) {
                 throw new AssertionError("an achievement a mod never made is gained by nobody, as the game answers");

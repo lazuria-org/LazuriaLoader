@@ -16,6 +16,14 @@ public final class NearestPlayer {
         return block(player, reader, null, 0, 0, 0);
     }
 
+    /** The statistics a mod's object asks: those of the guest it means ({@link #of}, rule {@code guest.own-statistics}). */
+    public static Object stats(Object stats, Object reader) {
+        Object means = of(null, reader);
+        Object own = means instanceof lazuria.multiplayer.game.guest.GuestPlayer
+                ? ((lazuria.multiplayer.game.guest.GuestPlayer) means).guest.stats : null;
+        return own == null ? stats : own;
+    }
+
     public static Object block(Object player, Object reader, Object world, int x, int y, int z) {
         Host host = Host.running;
         // A mod's worker can run this same bytecode while the host changes dimensions or guests.

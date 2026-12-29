@@ -137,7 +137,7 @@ public final class GuestBody {
      */
     static void stat(GuestPlayer p, net.minecraft.stat.Stat stat, int amount) {
         if (stat != null && !dying && p.guest.stats != null) {
-            p.guest.stats.gained.gain(stat.id, amount);
+            p.guest.stats.gain(stat, amount);
         }
         if (stat == null || stat.local || dying) {
             return;

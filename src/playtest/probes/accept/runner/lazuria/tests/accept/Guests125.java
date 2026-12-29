@@ -59,6 +59,8 @@ public final class Guests125 {
     private boolean flight = true;
     /** Whether a play goes through each block the pack has, not the cases' alone. */
     boolean all;
+    /** Whether the host of a play has monsters: without, one a play makes is gone at its first tick. */
+    private boolean monsters;
     /** Whether the host is a player's own game, open to the guests, and not a dedicated one. */
     boolean lan;
     /** The host's view distance in chunks. */
@@ -97,6 +99,7 @@ public final class Guests125 {
             return;
         } else if (kind != null) {
             play.flight = !kind.equals("steer"); // on a deck a guest stands: a host must not take it for flying
+            play.monsters = kind.equals("reached");
             GuestPlays.play(play, kind, cases, play.run.resolve(kind));
             return;
         }
@@ -249,7 +252,7 @@ public final class Guests125 {
             guests.add(new Peer(name, dir.resolve(name)));
         }
         int port = MixedHost.freePort();
-        Peer host = install(dir, guests, port, mods, config, pack, false);
+        Peer host = install(dir, guests, port, mods, config, pack, monsters);
         together(host, guests, port, pack, properties, () -> { }, 1);
         for (int time = 0; again != null && time < RESTARTS; time++) {
             for (Peer peer : java.util.stream.Stream.concat(java.util.stream.Stream.of(host), guests.stream()).toList()) {

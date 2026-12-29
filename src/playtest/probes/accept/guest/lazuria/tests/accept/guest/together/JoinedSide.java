@@ -303,6 +303,15 @@ public final class JoinedSide {
                     }
                 }
                 return "none";
+            case "sky": // where this client's sun stands, and how dark it is
+                return mc.world.getTimeOfDay(1.0F) + " " + mc.world.calculateAmbientDarkness(1.0F) + " "
+                        + mc.stats.hasAchievement((net.minecraft.stat.achievement.AchievementStat) GiftPlay.constant(
+                        "AetherAchievements", "defeatGold")) + " " + mc.world.dimension.getClass().getSimpleName();
+            case "rides": // what the entity rides, on this client
+                net.minecraft.entity.Entity rider = (net.minecraft.entity.Entity) ((java.util.List<?>) mc.world.entities).stream()
+                        .filter(e -> ((net.minecraft.entity.Entity) e).networkId == i(f[1])).findFirst().orElse(null);
+                return rider == null ? "is not there" : rider.vehicle == null ? "rides nothing" : "rides "
+                        + rider.vehicle.networkId;
             case "creature": // what a mod's creature keeps, on this client
                 return SettingsPlay.fields(((java.util.List<?>) mc.world.entities).stream().filter(e ->
                         ((net.minecraft.entity.Entity) e).networkId == i(f[1])).findFirst().orElse(null));

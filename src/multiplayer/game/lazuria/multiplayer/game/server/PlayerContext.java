@@ -22,7 +22,8 @@ final class PlayerContext {
         net.minecraft.stat.PlayerStats stats = mc.stats;
         mc.player = player;
         mc.world = player.world;
-        mc.stats = player.guest == null || player.guest.stats == null ? stats : player.guest.stats;
+        // a world is nobody's: the Aether's sun would go by the achievements of the guest that came first
+        mc.stats = worldTick || player.guest == null || player.guest.stats == null ? stats : player.guest.stats;
         mc.textureManager = GuestTextures.forGuests(mc);
         host.borrowed = worldTick;
         host.context = player;

@@ -105,6 +105,7 @@ public final class Host {
         }
         lazuria.multiplayer.modcode.ModLocalPlayer.nearest = running == null ? null : NearestPlayer::of;
         lazuria.multiplayer.modcode.ModLocalPlayer.block = running == null ? null : NearestPlayer::block;
+        lazuria.multiplayer.modcode.ModLocalPlayer.stats = running == null ? null : NearestPlayer::stats;
         lazuria.multiplayer.modcode.ModPlayerY.guests = running == null ? null : GuestPlayer.class;
         lazuria.multiplayer.modcode.PlayerOwnFiles.own = running == null ? null : running.files::own;
         lazuria.multiplayer.modcode.ModMessages.route = running == null ? null : running.messages;
