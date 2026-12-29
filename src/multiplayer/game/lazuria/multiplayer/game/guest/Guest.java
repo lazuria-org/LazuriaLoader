@@ -100,11 +100,14 @@ public final class Guest {
         this.address = socket.getInetAddress().getHostAddress();
         this.login = new LoginWait(String.valueOf(socket.getRemoteSocketAddress()));
         socket.setTcpNoDelay(true);
+        Connection[] made = new Connection[1];
         try {
-            this.connection = new Connection(socket, "Guest connection", new GuestHandler(this));
+            made[0] = new Connection(socket, "Guest connection", new GuestHandler(this));
+            this.connection = made[0];
         } finally {
             // its reader reads once the connection is built, mods' constructor code included (rule guests.built-before-read)
-            lazuria.multiplayer.HeldSocket.markBuilt(socket);
+            lazuria.multiplayer.HeldSocket.markBuilt(socket, () -> made[0] == null ? 0
+                    : ((java.util.List<?>) lazuria.hooks.b173.Access.connection_read_queue(made[0])).size());
         }
         this.view = new ChunkView(this);
     }

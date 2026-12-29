@@ -47,6 +47,8 @@ public final class HostWire {
     /** Guest to host: a click, a key or the closing of a mod's screen ({@code host-screen.format}). */
     public static final int SCREEN = 17;
     public static final int VERSION = 1;
+    /** The largest frame a host takes from a guest: a whole payload, which deflating may make a little longer. */
+    public static final int FROM_GUEST = 40_000;
 
     /** A LAN announcement as a joining client reads it: group 1 the text, group 2 the port ({@code lan-announce.format}). */
     public static final java.util.regex.Pattern ANNOUNCEMENT =
@@ -275,7 +277,7 @@ public final class HostWire {
 
         public Payload(DataInputStream in) throws IOException {
             channel = in.readUTF();
-            data = SideFrame.readBytes(in, "custom payload");
+            data = SideFrame.readBytes(in, "custom payload", Short.MAX_VALUE);
             checkPayload(channel, data);
         }
     }

@@ -1396,7 +1396,7 @@ public final class HostTests {
                 guest.getOutputStream().flush();
                 try (java.net.Socket socket = server.accept()) {
                     QueueSwap connection = new QueueSwap(socket);
-                    HeldSocket.markBuilt(socket);
+                    HeldSocket.markBuilt(socket, () -> 0);
                     connection.reader.join(5000);
                     check(connection.queue.contains(2), "the handshake reached the queue the connection kept: " + connection.queue);
                 }

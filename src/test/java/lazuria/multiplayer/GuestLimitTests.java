@@ -76,4 +76,53 @@ public final class GuestLimitTests {
         check(log.size() == 20 && log.get(19).contains("left out"), "twenty lines in a minute: " + log.size());
         check("bob clicked".equals(lines.next("bob", "bob clicked", 1200)), "and again in the next");
     }
+
+    public static void testAReaderRestsWhileTooMuchWaits() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger waits = new java.util.concurrent.atomic.AtomicInteger(HeldSocket.PACKETS);
+        java.util.concurrent.atomic.AtomicInteger read = new java.util.concurrent.atomic.AtomicInteger();
+        try (java.net.ServerSocket server = HeldSocket.server()) {
+            server.bind(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0));
+            try (java.net.Socket client = new java.net.Socket(server.getInetAddress(), server.getLocalPort());
+                    java.net.Socket socket = server.accept()) {
+                client.getOutputStream().write(new byte[] {1, 2, 3});
+                java.io.InputStream in = socket.getInputStream();
+                HeldSocket.markBuilt(socket, waits::get);
+                Thread reader = new Thread(() -> {
+                    try {
+                        while (in.read() >= 0) {
+                            read.incrementAndGet();
+                        }
+                    } catch (java.io.IOException closed) {
+                        read.addAndGet(100);
+                    }
+                });
+                reader.start();
+                Thread.sleep(200);
+                check(read.get() == 0, "it reads with a full queue: " + read.get());
+                waits.set(0);
+                for (int i = 0; i < 500 && read.get() < 3; i++) {
+                    Thread.sleep(10);
+                }
+                check(read.get() == 3, "nothing is lost once the tick caught up: " + read.get());
+                waits.set(HeldSocket.PACKETS);
+                socket.close();
+                reader.join(5000);
+                check(!reader.isAlive(), "a closed connection's reader ends, whatever waits");
+            }
+        }
+    }
+
+    public static void testAGuestsFrameIsSmall() throws Exception {
+        byte[] noise = new byte[Short.MAX_VALUE];
+        new java.util.Random(1).nextBytes(noise);
+        int whole = HostWire.payload("SixteenLetters16", noise).length;
+        check(whole <= HostWire.FROM_GUEST, "the largest payload fits: " + whole);
+        java.io.DataInputStream in = new java.io.DataInputStream(new java.io.ByteArrayInputStream(new byte[] {0, 31, -1, -1}));
+        try {
+            lazuria.core.net.SideFrame.readBytes(in, "frame", HostWire.FROM_GUEST);
+            check(false, "a frame of 2 MiB from a guest");
+        } catch (java.io.IOException refused) {
+            check(!(refused instanceof java.io.EOFException), "refused by its length, before room is made for it");
+        }
+    }
 }

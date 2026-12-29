@@ -49,7 +49,8 @@ public final class SyncPacket extends Packet {
     @Override
     public void read(DataInputStream in) {
         try {
-            payload = SideFrame.readBytes(in, "host side channel payload");
+            payload = SideFrame.readBytes(in, "host side channel payload", lazuria.multiplayer.game.server.Host.running == null
+                    ? SideFrame.MAX : HostWire.FROM_GUEST); // a game that hosts reads guests alone
         } catch (IOException error) {
             throw SyncPacket.<RuntimeException>same(error);
         }

@@ -419,6 +419,8 @@ text.letters	method	inFont
 text.letters	method	signLines
 log.guest-lines	file	src/multiplayer/java/lazuria/multiplayer/rules/GuestLines.java
 log.guest-lines	pattern	is left out for a minute
+guests.read-ahead	file	src/multiplayer/java/lazuria/multiplayer/HeldSocket.java
+guests.read-ahead	pattern	packets < PACKETS && unread < BYTES
 motion.wrong	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
 motion.wrong	method	refused
 health.carried	file	src/multiplayer/java/lazuria/multiplayer/rules/PlayerHealth.java

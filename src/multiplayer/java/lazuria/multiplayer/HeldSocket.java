@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.CountDownLatch;
+import java.util.function.IntSupplier;
 
 /**
  * A guest's socket whose stream reads nothing until the guest's connection is built (rule
@@ -17,7 +18,14 @@ import java.util.concurrent.CountDownLatch;
  * would win that race and the login would stall with neither side sending.
  */
 public final class HeldSocket extends Socket {
+    /** What may wait for the tick, in packets (twenty ticks' work) and in bytes (the most the game lets wait to be sent). */
+    static final int PACKETS = 2000;
+    static final int BYTES = 1 << 20;
+    private static final int LOOK_AGAIN = 10;
     private final CountDownLatch built = new CountDownLatch(1);
+    private volatile IntSupplier waiting = () -> 0;
+    /** Read since no packet waited; the reader's thread alone counts. */
+    private long unread;
 
     private HeldSocket() {
     }
@@ -34,10 +42,34 @@ public final class HeldSocket extends Socket {
         };
     }
 
-    /** The connection over {@code socket} is built: its reader may read now. */
-    public static void markBuilt(Socket socket) {
+    /**
+     * The connection over {@code socket} is built: its reader may read now, as long as not too much of what it read waits
+     * for the tick ({@code waiting}: the packets that do; rule {@code guests.read-ahead}). The game's reader takes all a
+     * client sends as fast as it comes, and a tick handles a hundred packets: a client that sends more filled the memory.
+     */
+    public static void markBuilt(Socket socket, IntSupplier waiting) {
         if (socket instanceof HeldSocket) {
+            ((HeldSocket) socket).waiting = waiting;
             ((HeldSocket) socket).built.countDown();
+        }
+    }
+
+    /** Before a read: rests while too much waits. The client's own system then keeps what it sends. */
+    private void rest() {
+        boolean interrupted = false;
+        for (int packets = waiting.getAsInt(); !isClosed(); packets = waiting.getAsInt()) {
+            unread = packets == 0 ? 0 : unread;
+            if (packets < PACKETS && unread < BYTES) {
+                break;
+            }
+            try {
+                Thread.sleep(LOOK_AGAIN);
+            } catch (InterruptedException wakened) {
+                interrupted = true; // the game wakes its reader each tick
+            }
+        }
+        if (interrupted) {
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -47,13 +79,18 @@ public final class HeldSocket extends Socket {
             @Override
             public int read() throws IOException {
                 waitBuilt();
+                rest();
+                unread++;
                 return super.read();
             }
 
             @Override
             public int read(byte[] bytes, int offset, int length) throws IOException {
                 waitBuilt();
-                return super.read(bytes, offset, length);
+                rest();
+                int read = super.read(bytes, offset, length);
+                unread += Math.max(0, read);
+                return read;
             }
         };
     }

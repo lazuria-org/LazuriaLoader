@@ -58,8 +58,13 @@ public final class SideFrame {
 
     /** A length-prefixed byte run (a frame's payload, an NBT blob, a long text): {@code int length}, then the bytes. */
     public static byte[] readBytes(DataInputStream in, String what) throws IOException {
+        return readBytes(in, what, MAX);
+    }
+
+    /** One of at most {@code most} bytes: what a guest sends is small, and room is made for it before it arrives. */
+    public static byte[] readBytes(DataInputStream in, String what, int most) throws IOException {
         int length = in.readInt();
-        if (length < 0 || length > MAX) {
+        if (length < 0 || length > most) {
             throw new IOException(what + " of " + length + " bytes");
         }
         byte[] raw = new byte[length];
