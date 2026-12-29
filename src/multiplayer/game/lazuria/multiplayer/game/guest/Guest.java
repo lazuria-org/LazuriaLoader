@@ -62,6 +62,7 @@ public final class Guest {
     int[] lateBreak;
     /** The menu class the guest's client says it has open, from the side channel. */
     public String declaredMenu = "";
+    private final lazuria.multiplayer.rules.GuestLines lines = new lazuria.multiplayer.rules.GuestLines();
     /** The slot count of the menu the guest's client declared (its own copy may have fewer than the host's). */
     public int declaredSlots = -1;
     /**
@@ -106,6 +107,14 @@ public final class Guest {
             lazuria.multiplayer.HeldSocket.markBuilt(socket);
         }
         this.view = new ChunkView(this);
+    }
+
+    /** A line for the log that this guest's client brought about and may bring about again at once. */
+    public void note(String line) {
+        String next = lines.next(name, line, host.ticks);
+        if (next != null) {
+            host.log(next);
+        }
     }
 
     public boolean playing() {

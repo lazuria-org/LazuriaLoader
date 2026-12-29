@@ -1,5 +1,6 @@
 package lazuria.multiplayer;
 
+import lazuria.multiplayer.rules.GuestLines;
 import lazuria.multiplayer.rules.LoginWait;
 import lazuria.multiplayer.rules.MoveChecks;
 import lazuria.multiplayer.rules.PlainText;
@@ -59,5 +60,20 @@ public final class GuestLimitTests {
         }
         check(heard[0] == 50, "another's messages on the channel are read: " + heard[0]);
         check(lines.size() == 1, "one cause, one line: " + lines);
+    }
+
+    public static void testAGuestWritesNoLogOfItsOwn() {
+        GuestLines lines = new GuestLines();
+        java.util.List<String> log = new java.util.ArrayList<>();
+        for (int tick = 0; tick < 1200; tick++) {
+            for (int i = 0; i < 100; i++) {
+                String line = lines.next("eve", "eve clicked", tick);
+                if (line != null) {
+                    log.add(line);
+                }
+            }
+        }
+        check(log.size() == 20 && log.get(19).contains("left out"), "twenty lines in a minute: " + log.size());
+        check("bob clicked".equals(lines.next("bob", "bob clicked", 1200)), "and again in the next");
     }
 }

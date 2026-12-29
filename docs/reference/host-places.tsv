@@ -417,6 +417,8 @@ text.letters	caller	src/multiplayer/game/lazuria/multiplayer/game/console/HostCo
 text.letters	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestActions.java
 text.letters	method	inFont
 text.letters	method	signLines
+log.guest-lines	file	src/multiplayer/java/lazuria/multiplayer/rules/GuestLines.java
+log.guest-lines	pattern	is left out for a minute
 motion.wrong	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
 motion.wrong	method	refused
 health.carried	file	src/multiplayer/java/lazuria/multiplayer/rules/PlayerHealth.java

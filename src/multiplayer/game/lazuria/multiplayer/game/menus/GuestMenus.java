@@ -40,7 +40,7 @@ public final class GuestMenus {
             return;
         }
         if (!g.declaredMenu.isEmpty() && !g.declaredMenu.equals(menu.getClass().getName())) {
-            g.host.log(g.name + " clicked in " + g.declaredMenu + " but has " + menu.getClass().getName() + " open");
+            g.note(g.name + " clicked in " + lazuria.multiplayer.rules.PlainText.logged(g.declaredMenu) + " but has " + menu.getClass().getName() + " open");
             refuse(g, packet, window);
             return;
         }

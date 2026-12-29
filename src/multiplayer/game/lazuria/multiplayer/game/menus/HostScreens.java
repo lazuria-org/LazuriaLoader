@@ -219,7 +219,7 @@ public final class HostScreens {
             return true;
         } catch (RuntimeException | LinkageError error) {
             StackTraceElement[] at = error.getStackTrace();
-            if (FAILED.add(screen.getClass().getName() + error + (at.length == 0 ? "" : at[0]))) {
+            if (FAILED.add(screen.getClass().getName() + error.getClass() + (at.length == 0 ? "" : at[0]))) {
                 g.host.log("the screen " + screen.getClass().getName() + " failed on the host for " + g.name + ": " + error
                         + (at.length == 0 ? "" : " at " + at[0]));
             }

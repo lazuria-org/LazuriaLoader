@@ -207,7 +207,7 @@ public final class GuestHandler extends PacketHandler {
             net.minecraft.inventory.menu.InventoryMenu menu = guest.player.menu;
             if (menu.getClass().getName().equals(declare.menuClass) && declare.slots > menu.slots.size()) {
                 // its clicks past the host's slots would end its connection (rule menus.click-range)
-                guest.host.log(guest.name + "'s " + declare.menuClass + " has " + declare.slots + " slots, the host's "
+                guest.note(guest.name + "'s " + declare.menuClass + " has " + declare.slots + " slots, the host's "
                         + menu.slots.size());
             }
         } else if (kind == SyncPacket.SCREEN) {
@@ -219,6 +219,6 @@ public final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleUnknownPacket(Packet packet) {
-        guest.host.log("ignored " + packet.getClass().getName() + " from " + guest.name);
+        guest.note("ignored " + packet.getClass().getName() + " from " + guest.name);
     }
 }
