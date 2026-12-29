@@ -99,6 +99,18 @@ public final class HeldUse {
         }
     }
 
+    /** The item's own code lets go of it in one of its ticks (a bow drawn far enough): a later click begins anew. */
+    public static void end(PlayerEntity player) {
+        HeldUse use;
+        synchronized (HeldUse.class) {
+            use = USES.remove(player);
+        }
+        ItemStack stack = player.inventory.getSelectedItem();
+        if (use != null && stack != null && stack.id == use.item) {
+            Players.stopUsing(stack.getItem(), stack, player.world, player, use.length - use.ran + 1);
+        }
+    }
+
     private boolean letGo(PlayerEntity player) {
         if (GuestKeys.isGuest(player)) {
             return over || ran - clicked > AGAIN;

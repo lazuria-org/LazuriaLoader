@@ -395,6 +395,7 @@ game without 1.2.5 mods loads none of them.
 | `InventoryMenuScreen` | `forge-menu-sites` (`MenuSites`) | a click on a slot asks the screen's own `handleMouseClick` with the slot (`Menus.screenClick`); a screen that goes tells a 1.2.5 mod's menu that it closed (`Menus.closed`), as 1.2.5 does: Beta's single player tells the player's own menu only |
 | `BlockEntityRenderDispatcher` | `gone-block-entities` (`GoneEntitySite`) | a block entity whose block is gone has no renderer: a chunk draws it until it is built anew, and a mod's renderer that asks its block there (EE2's pedestal) stopped the game |
 | `Item`, `ItemStack` | `era125-item-probes` (`ItemProbeSites`) | `getSprite(stack)`'s sprite by damage and `ItemStack.getTranslationKey()`'s name by stack go through `ItemProbes`: a 1.2.5 item that refuses a damage it does not know (Railcraft's tracks) throws an `IndexOutOfBoundsException`, as Beta's items do, which Beta-era item lists (HowManyItems) stop at |
+| `BowItem` | `era125-bow` (`BowSite`) | `startUsing` first asks `Bows.drawn`: a 1.2.5 mod's bow begins to be drawn, Beta's shoots |
 | `World` | `era125-random-ticks` (`RandomTickSites`) | the block tick `tickChunks` gives a random place goes through `RandomTicks.tick`: a 1.2.5 block takes 3 in 10 of them, as 1.2.5 ticks 3 places of a 16-block section where Beta ticks 80 of a 128-high chunk; Beta's blocks take all |
 | a game class whose private member a translated 1.2.5 class reaches | `era125-private-reach` (`PrivateReach`) | the member is made public: 1.2.5 opened some of Beta's private members (the creeper's fuse direction, 1.2.5's `getCreeperState()`), and Thaumcraft's tainted creeper calling it stopped the game with `IllegalAccessError` at its first tick; members no 1.2.5 class reaches keep Beta's access |
 
@@ -504,7 +505,8 @@ The table has ordinary world keys for `LeftWorlds` to release
   `onPlayerStoppedUsing` (a bow) is let go with no time left, a full draw. An item 1.2.5 lets a player use for an
   hour (72000 ticks) and that has an `onUsingItemTick` works at each tick while the button is down
   (`moves/HeldUse`): Thaumcraft's wands of fire and water worked one tick in five. A guest's client tells its host
-  when the button comes up (`Lazuria125Use`).
+  when the button comes up (`Lazuria125Use`). A mod's bow built on the game's is drawn and let go by its own code
+  (`moves/Bows`): Thaumcraft's bone bow shot Beta's arrows at each click and never wore. Beta's bow stays Beta's.
 - **Beta's own content** (`BetaContent`, on unless `[bridge125] beta_only = false`). The mods know blocks, items and
   mobs of 1.2.5's game that Beta does not have. They load, so that the mods do, but none enters the world:
   - A mod can replace a block with a version that does more. A replacement of the same specific kind or a

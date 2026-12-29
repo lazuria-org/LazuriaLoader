@@ -11,6 +11,7 @@ import lazuria.mods.bridge125.sites.EntitySites;
 import lazuria.mods.bridge125.sites.DamageSites;
 import lazuria.mods.bridge125.sites.FireSites;
 import lazuria.mods.bridge125.sites.MobSites;
+import lazuria.mods.bridge125.sites.BowSite;
 import lazuria.mods.bridge125.sites.TickSite;
 import lazuria.mods.bridge125.translate.CartMembers;
 import lazuria.mods.bridge125.translate.ModTranslation;
@@ -224,5 +225,19 @@ public final class Era125CartTests {
             }
         }
         check(asked == 1, "the tick starts the handlers: " + asked);
+    }
+
+    /** Beta's bow asks the bridge before it shoots, once: a mod's own is drawn. */
+    public static void testBetasBowLetsAModsBowBeDrawn() throws Exception {
+        BowSite site = new BowSite(Bridge125Tests.mappings("clientOfficial"));
+        String target = site.targets().iterator().next();
+        int asked = 0;
+        for (MethodNode m : Bridge125Tests.fullNode(site.transform(target, Bridge125Tests.game("clientOfficial")
+                .get(target))).methods) {
+            for (AbstractInsnNode insn : m.instructions) {
+                asked += insn instanceof MethodInsnNode && ((MethodInsnNode) insn).name.equals("drawn") ? 1 : 0;
+            }
+        }
+        check(asked == 1, "the bow asks whether it is drawn: " + asked);
     }
 }

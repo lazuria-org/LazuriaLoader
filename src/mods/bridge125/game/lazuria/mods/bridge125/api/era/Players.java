@@ -47,16 +47,17 @@ public final class Players {
         return false;
     }
 
-    /** 1.2.5's {@code stopUsingItem()}: nothing is in use on Beta. */
+    /** 1.2.5's {@code stopUsingItem()}: what the player holds in use is let go; anything else was used at once. */
     public static void stopUsing(PlayerEntity player) {
+        lazuria.mods.bridge125.api.era.moves.HeldUse.end(player);
     }
 
     private static final Overrides DURATION = new Overrides("m_35957506", ItemStack.class);
 
-    /** A mod's call of 1.2.5's {@code Item.getMaxItemUseDuration(stack)}: the item's override, else 0. */
+    /** A mod's call of 1.2.5's {@code Item.getMaxItemUseDuration(stack)}: the item's override, else a bow's or 0. */
     public static int useDuration(Item item, ItemStack stack) {
         Method own = DURATION.of(item);
-        return own != null ? (Integer) Overrides.call(own, item, stack) : 0;
+        return own != null ? (Integer) Overrides.call(own, item, stack) : lazuria.mods.bridge125.api.era.moves.Bows.hour(item);
     }
 
     public static int useDurationSuper(Item item, ItemStack stack) {
@@ -107,6 +108,11 @@ public final class Players {
     /** Whether the item does something at each tick of its use. */
     public static boolean worksInUse(Item item) {
         return USING_TICK.of(item) != null;
+    }
+
+    /** Whether the item does something as it is let go. */
+    public static boolean letsGo(Item item) {
+        return STOP.of(item) != null;
     }
 
     /** Forge's {@code Item.onUsingItemTick(stack, player, count)}, as an item overrides it. */
