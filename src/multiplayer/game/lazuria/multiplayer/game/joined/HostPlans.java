@@ -8,7 +8,9 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.server.Registry;
+import lazuria.multiplayer.modcode.ActFaults;
 import lazuria.multiplayer.rules.PlainText;
 
 /**
@@ -34,9 +36,24 @@ public final class HostPlans {
         leaving = "This host's mods differ from yours: " + PlainText.logged(reason);
     }
 
-    /** A message of the host's that this client could not take: it leaves, its log has the stack, and the player's game goes on. */
+    /** A mod whose reader or block entity fails at what an honest host told: that message is left, and the player stays. */
+    private static final ActFaults MODS = new ActFaults(line -> GuestSync.settings.diagnostics.log(
+            lazuria.api.Severity.WARNING, line), HostPlans::mod, ActFaults.HEARD);
+
+    private static boolean mod(String name) {
+        try {
+            return SideSplit.modClass(Class.forName(name, false, HostPlans.class.getClassLoader()));
+        } catch (ClassNotFoundException | LinkageError unknown) {
+            return false;
+        }
+    }
+
+    /**
+     * A message of the host's failed here. A mod's code that threw in it is left at that, told of once; one this client
+     * itself could not read ends the connection, with the stack in the log, and the player's game goes on.
+     */
     public static void broken(net.minecraft.network.PacketHandler handler, int kind, Throwable error) {
-        if (leaving == null) {
+        if (!MODS.left("the host", lazuria.multiplayer.game.wire.SyncPacket.class.getName(), error) && leaving == null) {
             GuestSync.settings.diagnostics.log(lazuria.api.Severity.ERROR, "left the host at its message of kind " + kind + ": "
                     + lazuria.multiplayer.game.server.ServerLog.stack(error));
             leaving = "This host sent what this game cannot take: " + PlainText.logged(String.valueOf(error));

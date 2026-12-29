@@ -14,13 +14,21 @@ import java.util.function.Predicate;
 public final class ActFaults {
     /** In each line that tells of one: what a play looks for in a host's log. */
     public static final String MARK = " failed in what a guest did, left at that: ";
+    /** The same of a joined client's mods, at what its host told. */
+    public static final String HEARD = " failed at what the host told, left at that: ";
     private static final int FRAMES = 20;
+    private final String mark;
     private final Set<String> told = new HashSet<>();
     private final Consumer<String> log;
     private final Predicate<String> mods;
 
     /** {@code mods}: whether a class of that name is a mod's. */
     public ActFaults(Consumer<String> log, Predicate<String> mods) {
+        this(log, mods, MARK);
+    }
+
+    public ActFaults(Consumer<String> log, Predicate<String> mods, String mark) {
+        this.mark = mark;
         this.log = log;
         this.mods = mods;
     }
@@ -42,7 +50,7 @@ public final class ActFaults {
             return false;
         }
         if (told.add(error.getClass().getName() + ' ' + stack[0])) {
-            StringBuilder out = new StringBuilder(mod).append(MARK).append(guest).append(": ").append(error);
+            StringBuilder out = new StringBuilder(mod).append(mark).append(guest).append(": ").append(error);
             for (int i = 0; i < stack.length && i < FRAMES; i++) {
                 out.append("\n\tat ").append(stack[i]);
             }

@@ -487,6 +487,7 @@ death.completed	pattern	new lazuria.multiplayer.rules.DeathFaults(
 respawn.entity-id	file	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java
 respawn.entity-id	pattern	player.networkId = old.networkId
 faults.act-isolated	file	src/multiplayer/java/lazuria/multiplayer/modcode/ActFaults.java
+faults.act-isolated	caller	src/multiplayer/game/lazuria/multiplayer/game/joined/HostPlans.java
 faults.act-isolated	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/ModActs.java
 faults.act-isolated	pattern	new ActFaults(
 faults.tick-isolated	file	src/multiplayer/java/lazuria/multiplayer/modcode/TickFaults.java

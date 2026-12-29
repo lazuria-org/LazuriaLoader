@@ -109,4 +109,21 @@ public final class HostWordTests {
         shared.opens(map, false, key, causes);
         check(!shared.has(map) && !shared.has(page), "a map's, by a key of the player's");
     }
+
+    /** A mod's reader that throws loses its message; what this client itself cannot read is another matter. */
+    public static void testAFaultyModLosesNoHost() {
+        java.util.List<String> log = new java.util.ArrayList<>();
+        lazuria.multiplayer.modcode.ActFaults faults = new lazuria.multiplayer.modcode.ActFaults(log::add,
+                name -> name.startsWith("mod."), lazuria.multiplayer.modcode.ActFaults.HEARD);
+        IllegalStateException reader = new IllegalStateException("no such place");
+        reader.setStackTrace(new StackTraceElement[] {new StackTraceElement("mod.Reader", "read", "Reader.java", 1),
+            new StackTraceElement("loader.Payloads", "fromHost", "Payloads.java", 1),
+            new StackTraceElement("loader.Packet", "handle", "Packet.java", 1), new StackTraceElement("mod.Loop", "run", "Loop.java", 1)});
+        check(faults.left("the host", "loader.Packet", reader) && faults.left("the host", "loader.Packet", reader), "a mod's");
+        check(log.size() == 1 && log.get(0).startsWith("mod.Reader failed at what the host told"), "told once: " + log);
+        java.io.IOException own = new java.io.IOException("a frame of 3000000 bytes");
+        own.setStackTrace(new StackTraceElement[] {new StackTraceElement("loader.Wire", "read", "Wire.java", 1),
+            new StackTraceElement("loader.Packet", "handle", "Packet.java", 1), new StackTraceElement("mod.Loop", "run", "Loop.java", 1)});
+        check(!faults.left("the host", "loader.Packet", own), "the message itself, though a mod's code runs further out");
+    }
 }
