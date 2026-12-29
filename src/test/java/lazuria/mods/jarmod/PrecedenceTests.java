@@ -113,6 +113,19 @@ public final class PrecedenceTests {
                 "stored order and name order");
     }
 
+    public static void testAPlainModsScreenIsClassicToo() throws Exception {
+        lazuria.core.mapping.RuntimeMappings same = new lazuria.core.mapping.RuntimeMappings(
+                "clientOfficial", "clientOfficial", n -> null, java.nio.file.Files.createTempDirectory("screens"));
+        java.util.Set<String> all = new java.util.HashSet<>();
+        java.util.Set<String> classic = new java.util.HashSet<>(Collections.singleton("JarScreen"));
+        JarModAdapter.indexMod(archive("mod.zip", Archive.Origin.MODS, "ui/Panel", "da"), "modloader",
+                same, "da"::equals, all, classic);
+        JarModAdapter.indexMod(archive("other.zip", Archive.Origin.MODS, "Later"), "bridge-1.2.5",
+                same, n -> false, all, classic);
+        check(classic.equals(new java.util.HashSet<>(Arrays.asList("JarScreen", "ui/Panel"))), classic.toString());
+        check(all.contains("da") && all.contains("Later"), all.toString());
+    }
+
     private static void check(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);

@@ -110,16 +110,16 @@ public final class JarModAdapter implements Adapter {
         context.transforms().register("code-source", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 jarModClasses, JarModSource::transform);
         JarModSource.locate(source.toUri().toURL(), jarModClasses);
-        java.util.Set<String> own = new java.util.HashSet<>(classNames(added)); // the mods', not the game's they replace
-        context.events().on("hosting.classic-class", 0, e -> e.result(own.contains(((String) e.arg(0)).replace('.', '/'))));
+        java.util.Set<String> own = new java.util.HashSet<>(classNames(added));
         java.util.Set<String> modClasses = new java.util.TreeSet<>();
         for (Archive archive : context.archives()) {
-            for (String entry : archive.origin() == Archive.Origin.MODS ? archive.entries() : new ArrayList<String>()) {
-                if (entry.endsWith(".class") && !entry.startsWith("META-INF/")) {
-                    modClasses.add(mappings.mapClass("official", entry.substring(0, entry.length() - 6)));
-                }
+            if (archive.origin() == Archive.Origin.MODS) {
+                indexMod(archive, context.ownerOf(archive), mappings, name -> context.gameClassBytes(name) != null,
+                        modClasses, own);
             }
         }
+        // A screen in a plain ModLoader archive needs the same guest input as one in the merged JAR.
+        context.events().on("hosting.classic-class", 0, e -> e.result(own.contains(((String) e.arg(0)).replace('.', '/'))));
         modClasses.removeAll(jarModClasses);
         context.transforms().register("code-source-mods", ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.ANY,
                 modClasses, JarModSource::transformMod);
@@ -185,6 +185,19 @@ public final class JarModAdapter implements Adapter {
             }
         }
         return new ArrayList<>(order);
+    }
+
+    static void indexMod(Archive archive, String owner, Mappings mappings, java.util.function.Predicate<String> game,
+            java.util.Set<String> modClasses, java.util.Set<String> classic) {
+        for (String entry : archive.entries()) {
+            if (entry.endsWith(".class") && !entry.startsWith("META-INF/")) {
+                String name = mappings.mapClass("official", entry.substring(0, entry.length() - 6));
+                modClasses.add(name);
+                if ("modloader".equals(owner) && !game.test(name)) {
+                    classic.add(name);
+                }
+            }
+        }
     }
 
     private static List<String> classNames(TreeMap<String, byte[]> entries) {
