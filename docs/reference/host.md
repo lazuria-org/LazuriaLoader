@@ -196,7 +196,10 @@ The wire formats, the rules each part follows and the guard that proves each are
   A pedestal's arrows take the same activator as its watch before entering the world. Their coordinate constructor would otherwise credit the local player (`testPedestalSuppliesItsOwnShooterBeforeSpawn`).
   Forestry 1.4.8.6 checks backpacks in resupply mode on each guest's tick. Its normal in-game hook checks only the local inventory (`testResupplyGetsOneTurnWithEachGuestsView`).
   Classic Equivalent Exchange projectiles and the later water essence exclude the firing player from their collision or fire burst, even when a bystander is closer (`testEssenceSpareDoesNotFollowTheNearestPlayer`).
-  Nether Storage may skip repeated chunk saves in one tick. A dirty inventory or changed stack count must save again, as another guest may have changed a second label since the first save (`testTwoInventoryEditsInOneTickOutliveTheNextChunkSave`).
+  Nether Storage may skip repeated chunk saves in one tick. A dirty inventory or changed stack count must save again,
+  as another guest or a machine in a solo world may have changed a second label since the first save
+  (`testTwoInventoryEditsInOneTickOutliveTheNextChunkSave`). A world without a save directory must neither load nor
+  write labels in the working directory (`testJoinedLabelsHaveNoLocalFile`).
   With the Single Player Commands player class, each command helper has its own waypoint table. World settings
   and waypoint files, including the two files used during a rename, follow the helper's player through
   `players.own-mod-files`. Global defaults stay shared (`testAnotherLoginLeavesTheFirstWaypointAlone`).
