@@ -388,6 +388,9 @@ public final class WideIdsTests {
                 chunk.low[at] = 1;
                 shown = WideStorage.get(chunk, entry[0] & 15, entry[1], entry[2] & 15, 1, blocks);
                 check(shown == 1 && !WideWire.waits(chunk, entry, shown), "another block there waits for nothing");
+                Object sections = WideWire.keeper(chunk, null); // StationAPI's chunk has no array of low bytes
+                check(WideWire.waits(sections, entry, id & 255) && !WideWire.waits(sections, entry, id)
+                        && !WideWire.waits(sections, entry, 1), "there what the game's getter shows decides");
             }
         } finally {
             WideStorage.own = own;

@@ -133,10 +133,19 @@ public final class WideWire {
         Object world = Access.client_world(handler);
         for (int[] e : entries) {
             int shown = (Integer) Access.world_block(world, e[0], e[1], e[2]);
-            if (waits(WideStorage.own ? Access.world_chunk(world, e[0] >> 4, e[2] >> 4) : null, e, shown)) {
+            Object chunk = WideStorage.own ? Access.world_chunk(world, e[0] >> 4, e[2] >> 4) : null;
+            if (waits(keeper(chunk, chunk == null ? null : Access.chunk_blocks(chunk)), e, shown)) {
                 Access.world_packet_block(world, e[0], e[1], e[2], e[3], e[4]);
             }
         }
+    }
+
+    /**
+     * The chunk when it keeps its low bytes in the game's array, else null: StationAPI's keeps its blocks in sections of
+     * its own and has none, and a guest's game ended as the first wide block arrived in one.
+     */
+    static Object keeper(Object chunk, Object lowBytes) {
+        return lowBytes == null ? null : chunk;
     }
 
     /**
