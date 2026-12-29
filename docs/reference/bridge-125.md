@@ -420,6 +420,15 @@ or `getFlammability` never runs would load and quietly behave differently. Two r
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
 
+## Pipes in a second world
+
+BuildCraft's client proxy returns zero for every world. Its pipe table
+therefore shared coordinates even between two dimensions. The index now
+uses the world itself as the key. Rendering through a world region uses
+its world too. A view without an identifiable world gets an empty index.
+The table has ordinary world keys for `LeftWorlds` to release
+(`PipeWorldsPatch`).
+
 ## Known limits
 
 - **Texture files**: the held item, dropped items, inventory slots and world chunks draw a block
