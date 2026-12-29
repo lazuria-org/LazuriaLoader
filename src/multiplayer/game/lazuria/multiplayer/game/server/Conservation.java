@@ -154,27 +154,19 @@ public final class Conservation {
         }
     }
 
-    /** After a move: the count must be what it was. */
-    public void moved(String what, long before, boolean crafting) {
-        long after = count();
+    /**
+     * After a guest's click or close: the count must be what it was. What changed is named, with the menu: a store that
+     * lies in no block or player (an ender chest, a bag) and a mod's own result slot change it rightly.
+     */
+    public void moved(String what, Map<String, Long> before, boolean crafting) {
         if (crafting) {
             crafts++;
             return;
         }
         moves++;
-        if (after != before) {
-            violations++;
-            host.log("CONSERVATION violation: " + what + " changed the item count " + before + " -> " + after);
-        }
-    }
-
-    /** A guest's close: as {@link #moved}, naming each id:metadata whose count changed. */
-    public void closed(String what, Map<String, Long> before) {
-        moves++;
-        Map<String, Long> after = totals();
         Map<String, Long> changed = new TreeMap<>();
         before.forEach((key, n) -> changed.merge(key, -n, Long::sum));
-        after.forEach((key, n) -> changed.merge(key, n, Long::sum));
+        totals().forEach((key, n) -> changed.merge(key, n, Long::sum));
         changed.values().removeIf(n -> n == 0);
         if (!changed.isEmpty()) {
             violations++;
