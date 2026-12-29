@@ -103,6 +103,11 @@ public final class ItemStacks {
         return a.id == b.id && tagsEqual(a, b);
     }
 
+    /** The compactor takes small stacks into a counter, then recreates up to 64 items without tags. */
+    public static boolean compactable(ItemStack stack) {
+        return stack != null && stack.size > 0 && stack.size < 16 && stack.getMaxSize() >= 64 && nbt(stack) == null;
+    }
+
     /** 1.2.5's {@code areItemStackTagsEqual}. */
     public static boolean tagsEqual(ItemStack a, ItemStack b) {
         if (a == null || b == null) {

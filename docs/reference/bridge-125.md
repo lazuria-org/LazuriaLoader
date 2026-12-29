@@ -475,6 +475,10 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Compacting pipe.** The powered pipe saves only numbers and emits batches of up to 64.
+  Let tagged items and items with a smaller stack limit travel through it as they entered.
+  It still accumulates ordinary stacks of fewer than 16.
+
 - **Stacks in flight.** BuildCraft also groups travelling items inside a crowded pipe and
   when the pipe breaks. Require matching tags there, keeping its damage, routing and size checks.
   By the time an inventory sees a combined stack the second tag is already lost.
