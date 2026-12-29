@@ -3,6 +3,7 @@ package lazuria.mods.patches.wireless;
 import lazuria.api.AdapterContext;
 import lazuria.api.Lifecycle;
 import lazuria.api.Mappings;
+import lazuria.core.WeakIdentities;
 import lazuria.mods.patches.GuestMessages;
 import lazuria.mods.patches.HostedMod;
 import org.objectweb.asm.Label;
@@ -24,7 +25,12 @@ public final class ClockerTickPatch extends HostedMod implements Opcodes {
     private static final String TILE = "TileEntityRedstoneWirelessClocker";
     private static final String BLOCK = "BlockRedstoneWirelessClocker";
     private static final String SELF = "lazuria/mods/patches/wireless/ClockerTickPatch";
-    private static int time;
+    private static long time;
+    private static final WeakIdentities<Object, Pulse> PULSES = new WeakIdentities<>();
+
+    private static final class Pulse {
+        long last = -1;
+    }
 
     @Override
     public String id() {
@@ -39,12 +45,16 @@ public final class ClockerTickPatch extends HostedMod implements Opcodes {
         Mappings names = context.mappings();
         String world = names.mapDescriptor("official", "Lfd;");
         String field = names.mapField("official", "ow", "d", "Lfd;");
-        context.events().on(Lifecycle.CLIENT_TICK, 0, e -> time = time >= 200000000 ? 0 : time + 50);
+        context.events().on(Lifecycle.CLIENT_TICK, 0, e -> advance());
         patch(context, SHA, n -> tick(n, world, field), WORKER, TILE);
     }
 
+    static void advance() {
+        time += 50;
+    }
+
     /** Five of the old 10 ms samples per game tick. A clock set in the screen has a period of at least 200 ms. */
-    static boolean due(int start, int period) {
+    static boolean due(long start, int period) {
         for (int step = 0; period > 0 && step < 50; step += 10) {
             if ((start + step) % period == 0) {
                 return true;
@@ -53,8 +63,20 @@ public final class ClockerTickPatch extends HostedMod implements Opcodes {
         return false;
     }
 
-    public static boolean switchNow(boolean on, boolean running, int period) {
-        return running ? due(time, period) : on;
+    public static boolean switchNow(Object clock, boolean on, boolean running, int period) {
+        if (!running) {
+            return on;
+        }
+        if (!due(time, period)) {
+            return false;
+        }
+        // Changing frequency also calls the tile's update. Two toggles would cancel this pulse.
+        Pulse pulse = PULSES.getOrCreate(clock, Pulse::new);
+        if (pulse.last == time) {
+            return false;
+        }
+        pulse.last = time;
+        return true;
     }
 
     static boolean tick(ClassNode node, String world, String field) {
@@ -92,13 +114,14 @@ public final class ClockerTickPatch extends HostedMod implements Opcodes {
         update.instructions.insert(new org.objectweb.asm.tree.VarInsnNode(ALOAD, 0));
         MethodVisitor v = node.visitMethod(ACC_PRIVATE, name, "()V", null, null);
         v.visitCode();
+        v.visitVarInsn(ALOAD, 0);
         place(v, clock, world, field);
         v.visitMethodInsn(INVOKEVIRTUAL, BLOCK, "getState", "(" + world + "III)Z", false);
         v.visitVarInsn(ALOAD, 0);
         v.visitMethodInsn(INVOKEVIRTUAL, TILE, "getClockState", "()Z", false);
         v.visitVarInsn(ALOAD, 0);
         v.visitMethodInsn(INVOKEVIRTUAL, TILE, "getClockFreq", "()I", false);
-        v.visitMethodInsn(INVOKESTATIC, SELF, "switchNow", "(ZZI)Z", false);
+        v.visitMethodInsn(INVOKESTATIC, SELF, "switchNow", "(Ljava/lang/Object;ZZI)Z", false);
         Label done = new Label();
         v.visitJumpInsn(IFEQ, done);
         place(v, clock, world, field);
@@ -108,7 +131,7 @@ public final class ClockerTickPatch extends HostedMod implements Opcodes {
             v.visitFrame(F_SAME, 0, null, 0, null);
         }
         v.visitInsn(RETURN);
-        v.visitMaxs(6, 1);
+        v.visitMaxs(7, 1);
         v.visitEnd();
         return true;
     }

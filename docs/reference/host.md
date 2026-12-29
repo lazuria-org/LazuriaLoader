@@ -193,6 +193,7 @@ The wire formats, the rules each part follows and the guard that proves each are
   Nether Storage may skip repeated chunk saves in one tick. A dirty inventory or changed stack count must save again, as another guest may have changed a second label since the first save (`testTwoInventoryEditsInOneTickOutliveTheNextChunkSave`).
   A faith plate remembers the launched player. Once a guest has ticked, neither launch nor landing may rewrite the host's movement keys on that guest's behalf (`testGuestPlateCannotLockOrRestoreTheHostsKeys`).
   Crafting Table II remembers favourite recipes across table opens by the menu's player. A single craft or a batch by another guest cannot reorder them (`testRecipeHistoryFollowsThePlayerAcrossTableOpens`).
+  Wireless Redstone clockers switch in their block entity tick on a host. A separate worker could race a removal or lose every clock to one list change. Five 10 ms samples now share one game tick, so the clock slows with the game (`testClockerRunsOnGameTicksWithoutStartingItsWorker`). A frequency button can run the update again. Each running clock pulses at most once in that tick, even after a long session (`testAButtonDoesNotPulseTheSameClockTwice`).
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
   a mod's own dimension travel (both of which switch the whole single-player game to a new world)
   moves only that guest's player into the host's world of that dimension; the host ticks the other

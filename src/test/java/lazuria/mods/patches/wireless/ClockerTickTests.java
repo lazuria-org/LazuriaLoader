@@ -8,6 +8,22 @@ public final class ClockerTickTests {
     private ClockerTickTests() {
     }
 
+    public static void testAButtonDoesNotPulseTheSameClockTwice() {
+        Object first = new String("clock");
+        Object second = new String("clock");
+        if (!ClockerTickPatch.switchNow(first, false, true, 200)
+                || ClockerTickPatch.switchNow(first, true, true, 200)
+                || !ClockerTickPatch.switchNow(second, true, true, 200)) {
+            throw new AssertionError("one pulse for each clock, even when a button runs an extra update");
+        }
+        for (int tick = 1; tick <= 4; tick++) {
+            ClockerTickPatch.advance();
+            if (ClockerTickPatch.switchNow(first, true, true, 200) != (tick == 4)) {
+                throw new AssertionError("the next pulse was lost or came early");
+            }
+        }
+    }
+
     public static void testClockerRunsOnGameTicksWithoutStartingItsWorker() {
         ClassNode worker = new ClassNode();
         worker.name = "ThreadWirelessClocker";
@@ -31,7 +47,9 @@ public final class ClockerTickTests {
                 }
             }
         }
-        if (ClockerTickPatch.switchNow(false, false, 200) || !ClockerTickPatch.switchNow(true, false, 200)
+        Object tile = new Object();
+        if (ClockerTickPatch.switchNow(tile, false, false, 200)
+                || !ClockerTickPatch.switchNow(tile, true, false, 200)
                 || ClockerTickPatch.due(0, 0)) {
             throw new AssertionError("stopped clock");
         }
