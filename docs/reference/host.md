@@ -196,6 +196,9 @@ The wire formats, the rules each part follows and the guard that proves each are
   `players.own-mod-files`. Global defaults stay shared (`testAnotherLoginLeavesTheFirstWaypointAlone`).
   Its keep-items inventory belongs to the connection during death and the replacement player's setup.
   After setup the new life gets a fresh inventory for its next death (`testTwoDeathsBeforeEitherRespawn`).
+  With the payload channel active, Aether's Gain Lore key sends an empty `LazuriaLore` message. The host
+  invokes its registered binding in the guest's turn so the guest's dimension chooses the book. A key sent
+  successfully gives no local copy (`testALoreKeyUsesTheDimensionAtDelivery`).
   A faith plate remembers the launched player. Once a guest has ticked, neither launch nor landing may rewrite the host's movement keys on that guest's behalf (`testGuestPlateCannotLockOrRestoreTheHostsKeys`).
   Crafting Table II remembers favourite recipes across table opens by the menu's player. A single craft or a batch by another guest cannot reorder them (`testRecipeHistoryFollowsThePlayerAcrossTableOpens`).
 - **Dimensions.** One world per dimension, as the official server keeps them. A guest's portal or
