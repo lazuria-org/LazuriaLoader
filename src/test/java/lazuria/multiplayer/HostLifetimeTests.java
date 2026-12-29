@@ -9,6 +9,7 @@ import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import lazuria.multiplayer.rules.ChunkPacing;
 import lazuria.tests.RunTests;
 
 /** State kept by the game half of the host. No game, world or connection is started. */
@@ -39,7 +40,7 @@ public final class HostLifetimeTests {
     public static void testOnlyTheLastWatcherDropsAChunksHistory() {
         long a = (-17L & 0x3ffffff) << 38 | (-1L & 0x3ffffff) << 12 | 64;
         long b = 64;
-        long chunk = lazuria.multiplayer.rules.ChunkPacing.key(-2, -1);
+        long chunk = ChunkPacing.key(-2, -1);
         for (boolean separate : new boolean[] {true, false}) {
             lazuria.multiplayer.rules.SentPlaces<String> sent = new lazuria.multiplayer.rules.SentPlaces<>(separate);
             sent.put(a, "first");
@@ -85,6 +86,32 @@ public final class HostLifetimeTests {
             send.invoke(null, "guest", 1, -1, counts);
             check(trace.toString().contains("K guest 1 -1 2 tick "), "a trace still counts the return");
         }
+    }
+
+    public static void testMovingBeforeAChunkArrivesKeepsTheQueueInOrder() {
+        ChunkPacing view = new ChunkPacing(10);
+        LinkedHashSet<Long> pending = new LinkedHashSet<>();
+        for (ChunkPacing.Step s : view.join(-1, -1)) {
+            pending.add(s.key);
+        }
+        long first = view.next(() -> 0);
+        check(pending.remove(first) && view.filled(first), "first data");
+        check(view.next(() -> 4) == null, "full queue");
+        for (int x : new int[] {32, -48, 64, -1}) {
+            for (ChunkPacing.Step s : view.move(x, -1)) {
+                if (s.load) {
+                    pending.add(s.key);
+                } else {
+                    pending.remove(s.key);
+                }
+                check(view.has(s.key) == s.load && !view.filled(s.key), "unload or fresh announcement");
+            }
+        }
+        check(view.filled(first), "overlap keeps its data");
+        for (long k : pending) {
+            check(!view.filled(k) && view.next(() -> 0) == k && view.filled(k), "the next waiting cell");
+        }
+        check(view.waitingForData() == 0 && view.leave().size() == 441 && !view.has(first), "empty after travel");
     }
 
     private static void check(boolean condition, String reason) {

@@ -1,9 +1,11 @@
 package lazuria.multiplayer.rules;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 /**
  * Which chunks one guest has, and when their data goes, as the official server's player manager
@@ -40,9 +42,10 @@ public final class ChunkPacing {
     }
 
     private final int radius;
-    private final Set<Long> announced = new HashSet<>();
+    /** Whether each announced chunk has its data. A field update need not search the whole login queue. */
+    private final Map<Long, Boolean> announced = new HashMap<>();
     /** Announced chunks whose data has not gone out, in announcement order. */
-    private final List<Long> awaitingData = new ArrayList<>();
+    private final Deque<Long> awaitingData = new ArrayDeque<>();
     private boolean joined;
     private double managedX;
     private double managedZ;
@@ -70,12 +73,12 @@ public final class ChunkPacing {
 
     /** Whether the guest's client has this chunk (announced; its data may still be on the way). */
     public boolean has(long key) {
-        return announced.contains(key);
+        return announced.containsKey(index(key));
     }
 
     /** Whether this chunk's data has gone out. */
     public boolean filled(long key) {
-        return announced.contains(key) && !awaitingData.contains(key);
+        return Boolean.TRUE.equals(announced.get(index(key)));
     }
 
     /** How many announced chunks still wait for their data. */
@@ -181,7 +184,14 @@ public final class ChunkPacing {
         if (awaitingData.isEmpty() || link.waiting() >= MAX_IN_FLIGHT) {
             return null;
         }
-        return awaitingData.remove(0);
+        Long key = awaitingData.removeFirst();
+        announced.put(index(key), true);
+        return key;
+    }
+
+    /** Long's hash folds x onto z. Near spawn, whole diagonals then share a bucket. Keep x and mix it into z. */
+    private static long index(long key) {
+        return key ^ ((key >>> 32) * 0x9E3779B9L & 0xFFFFFFFFL);
     }
 
     private boolean inSquare(int x1, int z1, int cx, int cz) {
@@ -190,7 +200,7 @@ public final class ChunkPacing {
 
     private void announce(int chunkX, int chunkZ, List<Step> out) {
         long k = key(chunkX, chunkZ);
-        if (announced.add(k)) {
+        if (announced.putIfAbsent(index(k), false) == null) {
             awaitingData.add(k);
             out.add(new Step(k, true));
         }
@@ -198,8 +208,11 @@ public final class ChunkPacing {
 
     private void unload(int chunkX, int chunkZ, List<Step> out) {
         long k = key(chunkX, chunkZ);
-        if (announced.remove(k)) {
-            awaitingData.remove(k);
+        Boolean filled = announced.remove(index(k));
+        if (filled != null) {
+            if (!filled) {
+                awaitingData.remove(k);
+            }
             out.add(new Step(k, false));
         }
     }
