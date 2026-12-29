@@ -4,6 +4,11 @@ package lazuria.tests.accept.guest.together.evening;
 interface Leg {
     String name();
 
+    /** A thing or a class only the mod as this leg has it brings: in a pack without it the leg stays out. */
+    default String needs() {
+        return "1:0";
+    }
+
     void build(Workshop w);
 
     void again(Workshop w);

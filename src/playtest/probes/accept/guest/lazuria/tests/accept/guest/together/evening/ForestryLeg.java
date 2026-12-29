@@ -25,6 +25,11 @@ final class ForestryLeg implements Leg {
     }
 
     @Override
+    public String needs() {
+        return "item.peat";
+    }
+
+    @Override
     public void build(Workshop w) {
         w.make("tile.machine.5", 1);
         w.make("tile.engineStone", 1);

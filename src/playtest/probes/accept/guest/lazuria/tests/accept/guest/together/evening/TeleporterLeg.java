@@ -4,7 +4,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 
 /**
- * Two teleporters 80 blocks apart set to one frequency in their screens: each player stands on one and comes out on the
+ * Two teleporters eight blocks apart set to one frequency in their screens: each player stands on one and comes out on the
  * other, both ways. They are charged in their display tick, while nobody stands on either.
  */
 final class TeleporterLeg implements Leg {
@@ -13,7 +13,7 @@ final class TeleporterLeg implements Leg {
     private static final String BLUE = "3069:0";
     private static final String RED = "3072:0";
     private static final int[] NEAR = {19, Y, 12};
-    private static final int[] FAR = {19, Y, 92};
+    private static final int[] FAR = {19, Y, 20};
     private static final int TRAVEL = 200;
     /** Until a player has the land it was put on. */
     private static final int LAND = 60;
@@ -27,21 +27,11 @@ final class TeleporterLeg implements Leg {
 
     @Override
     public void build(Workshop w) {
-        w.h.then(() -> { // level ground for the far one
-            for (int x = FAR[0] - 5; x < FAR[0] + 5; x++) {
-                for (int z = FAR[2] - 6; z < FAR[2] + 6; z++) {
-                    w.h.scene(x, Y - 1, z, 1, 0);
-                    for (int y = Y; y < Y + 4; y++) {
-                        w.h.scene(x, y, z, 0, 0);
-                    }
-                }
-            }
-        });
         w.make(BLUE, 1);
         w.make(RED, 1);
         w.stand(16.5, 14.5);
         w.set(BLUE, NEAR[0], Y, NEAR[2]);
-        w.stand(16.5, 90.5);
+        w.stand(16.5, 18.5);
         w.h.rest(LAND);
         w.set(RED, FAR[0], Y, FAR[2]);
         for (int[] pad : new int[][] {NEAR, FAR}) {

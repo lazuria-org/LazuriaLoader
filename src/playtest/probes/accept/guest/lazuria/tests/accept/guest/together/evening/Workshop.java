@@ -80,6 +80,24 @@ public final class Workshop extends Clicks {
         return out;
     }
 
+    /** Whether the pack has a thing, or a class, of that name. */
+    boolean there(String name) {
+        try {
+            called(book, name);
+            return true;
+        } catch (IllegalStateException none) {
+            for (String full : new String[] {name, "net.minecraft.src." + name, "era125." + name}) {
+                try {
+                    Class.forName(full, false, Workshop.class.getClassLoader());
+                    return true;
+                } catch (ClassNotFoundException | LinkageError absent) {
+                    // not under this name
+                }
+            }
+            return name.matches("[0-9]+:[0-9]+");
+        }
+    }
+
     String called(String name) {
         return called(book, name);
     }
@@ -232,6 +250,11 @@ public final class Workshop extends Clicks {
         }
         for (int i = 0; i < times; i++) { // Beta's shift click makes one at a time
             h.act(BUILDER, "click 0 0 true");
+        }
+        for (int cell = 1; cell <= 9; cell++) { // a tool the recipe leaves in the grid falls out as it closes: it is taken out first
+            if (slot(cell).getItem() != null) {
+                h.act(BUILDER, "click " + cell + " 0 true");
+            }
         }
         h.act(BUILDER, "close");
     }

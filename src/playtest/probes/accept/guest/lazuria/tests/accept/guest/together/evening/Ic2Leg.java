@@ -121,7 +121,7 @@ final class Ic2Leg implements Leg {
             w.put(drill, w.shown(BATBOX, 0), 1, w.own(Workshop.BUILDER));
             w.h.act(Workshop.BUILDER, "close");
         });
-        w.h.until(3000, () -> charge(stored(w)) >= 1000, () -> w.h.fail("the BatBox charged the drill with " + charge(stored(w))));
+        w.h.until(3000, () -> charge(stored(w)) >= enough(stored(w)), () -> w.h.fail("the BatBox charged the drill with " + charge(stored(w))));
         w.h.then(() -> {
             w.open(Workshop.BUILDER, BATBOX);
             w.h.note("the drill has " + charge(stored(w)));
@@ -137,7 +137,16 @@ final class Ic2Leg implements Leg {
     }
 
     private static int charge(ItemStack stack) {
-        return stack == null ? 0 : Tagged.number(stack, "charge");
+        return stack == null ? 0 : tagged(stack) ? Tagged.number(stack, "charge") : stack.getItem().getMaxDamage() - stack.getMetadata();
+    }
+
+    /** In 1.2.5 a tag holds the charge, in Beta the damage does, 50 EU each. */
+    private static boolean tagged(ItemStack stack) {
+        return Mods.there("ic2.common.TileEntityMacerator") || Mods.there("era125.ic2.common.TileEntityMacerator");
+    }
+
+    private static int enough(ItemStack stack) {
+        return stack == null || tagged(stack) ? 1000 : 20;
     }
 
     private static String drill(Workshop w) {

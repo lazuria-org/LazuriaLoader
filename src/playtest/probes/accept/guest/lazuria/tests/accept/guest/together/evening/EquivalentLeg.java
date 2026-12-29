@@ -11,6 +11,11 @@ final class EquivalentLeg implements Leg {
     }
 
     @Override
+    public String needs() {
+        return "item.philStone";
+    }
+
+    @Override
     public void build(Workshop w) {
         w.make("item.philStone", 1);
         turn(w);

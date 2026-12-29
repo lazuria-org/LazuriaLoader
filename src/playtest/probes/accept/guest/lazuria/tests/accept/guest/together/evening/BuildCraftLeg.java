@@ -26,6 +26,11 @@ final class BuildCraftLeg implements Leg {
     }
 
     @Override
+    public String needs() {
+        return "tile.assemblyTableBlock";
+    }
+
+    @Override
     public void build(Workshop w) {
         w.make("tile.miningWellBlock", 1);
         w.make("tile.engineStone", 5);

@@ -61,6 +61,8 @@ public final class RecipeBook {
             Map.Entry<?, ?> recipe = (Map.Entry<?, ?>) entry;
             add(new Way(At.MACERATOR, one(triple((ItemStack) recipe.getKey())), 1, triple((ItemStack) recipe.getValue())));
         }
+        table("ic2.TileEntityMacerator", "recipes").forEach((in, out) -> add(new Way(At.MACERATOR, one(new int[] {(Integer) in, -1, 1}),
+                1, triple((ItemStack) out))));
         for (Object entry : list("eloraam.core.CraftLib", "alloyRecipes")) {
             List<?> recipe = (List<?>) entry;
             List<List<int[]>> cells = new ArrayList<>();
@@ -68,6 +70,17 @@ public final class RecipeBook {
                 cells.add(Collections.singletonList(triple(in)));
             }
             add(new Way(At.ALLOY_FURNACE, cells, 0, triple((ItemStack) recipe.get(1))));
+        }
+    }
+
+    /** Beta's IC2 has its machines' recipes by the number of what goes in. */
+    private static Map<?, ?> table(String type, String field) {
+        try {
+            Field held = Class.forName(type).getDeclaredField(field);
+            held.setAccessible(true);
+            return (Map<?, ?>) held.get(null);
+        } catch (ReflectiveOperationException absent) {
+            return Collections.emptyMap();
         }
     }
 
@@ -229,7 +242,8 @@ public final class RecipeBook {
     }
 
     private static int[] triple(ItemStack stack) {
-        return new int[] {stack.id, stack.getMetadata(), Math.max(1, stack.size)};
+        // a tool's damage is its wear, or its charge in Beta's IC2: no thing of its own
+        return new int[] {stack.id, stack.isDamageable() ? 0 : stack.getMetadata(), Math.max(1, stack.size)};
     }
 
     /** What a furnace makes of a stack, by its damage too as the 1.2.5 bridge's furnaces do. */

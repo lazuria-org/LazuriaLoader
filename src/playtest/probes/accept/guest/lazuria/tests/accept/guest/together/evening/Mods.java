@@ -19,6 +19,15 @@ final class Mods {
         throw new IllegalStateException("the pack has no " + name);
     }
 
+    static boolean there(String name) {
+        try {
+            Class.forName(name, false, Mods.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError none) {
+            return false;
+        }
+    }
+
     /** A field of the object, or a static one of the class. */
     static Object get(Object of, String field) {
         try {

@@ -48,7 +48,12 @@ public final class Evening {
                 new ForestryLeg(), new LogisticsLeg(), new EquivalentLeg(),
                 new RailcraftLeg(), new WolvesLeg(), new WirelessLeg(), new AetherLeg(),
                 new FactoryLeg(), new TeleporterLeg(), new CreaturesLeg(), new ColonyLeg(),
-                new VillageLeg(), new MillLeg(), new LiftLeg(), new ThaumLeg());
+                new VillageLeg(), new MillLeg(), new LiftLeg(), new ThaumLeg(),
+                new BetaChestsLeg(), new BetaRedPowerLeg(), new BetaBuildCraftLeg(), new BetaEquivalentLeg(), new SafeLeg(),
+                new SmallMachinesLeg(), new AllocatorLeg());
+        if (again) {
+            h.then(() -> w.held.compare());
+        }
         w.place(At.TABLE, -3, Workshop.Y, 3);
         if (!again) {
             table();
@@ -66,6 +71,10 @@ public final class Evening {
             if (legs != null && !Arrays.asList(legs.split(",")).contains(leg.name())) {
                 continue;
             }
+            if (!w.there(leg.needs())) {
+                h.then(() -> h.note("--- " + leg.name() + " stays out: the pack has no " + leg.needs()));
+                continue;
+            }
             h.then(() -> h.note("--- " + leg.name() + (again ? ", the host started again" : "")));
             h.then(w::putAway);
             if (again) {
@@ -75,6 +84,12 @@ public final class Evening {
             } else {
                 leg.build(w);
             }
+            w.stand(0.5, 0.5);
+            h.until(600, w::groundThere, () -> h.fail("after " + leg.name() + " the ground is not back on both clients"));
+            h.then(() -> w.alike(leg.name()));
+        }
+        if (!again) {
+            h.then(() -> w.held.write());
         }
         h.then(() -> h.ok("evening: " + w.made + " things made by hand" + (again ? " after the start" : "")));
     }

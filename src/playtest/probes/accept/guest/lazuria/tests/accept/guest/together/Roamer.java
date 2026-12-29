@@ -260,6 +260,9 @@ final class Roamer {
         int[] to = random.nextInt(3) > 0 ? target() : new int[] {near((int) mate.player().x), FreePlay.Y - 1,
             near((int) mate.player().z)};
         int side = random.nextInt(3) > 0 ? 1 : random.nextInt(6);
+        if (play.world.block(to[0], to[1], to[2]) == 0) {
+            return; // a hole in the floor: nobody can point at it
+        }
         say("uses it on " + at(to) + " side " + side, () -> game.use(to[0], to[1], to[2], side));
         say("closes", () -> mate.act("close"));
     }
@@ -283,8 +286,7 @@ final class Roamer {
         }
         InventoryMenu menu = mate.player().menu;
         String name = menu.getClass().getName();
-        // what lies in the first lies nowhere else until it closes; the second works on a copy of its machine's grid
-        boolean lent = name.contains("ContainerTransmutation") || name.contains("ContainerFactoryCrafter");
+        boolean lent = name.contains("ContainerTransmutation"); // what lies in it lies nowhere else until it closes
         boolean apart = apart(menu);
         boolean hidden = name.contains("ContainerEngine"); // a combustion engine holds a bucket and says it holds nothing
         Map<String, Long> opened = lent ? play.host.conservation.totals() : null;

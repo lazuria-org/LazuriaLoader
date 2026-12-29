@@ -21,6 +21,11 @@ final class RedPowerLeg implements Leg {
     }
 
     @Override
+    public String needs() {
+        return "tile.rpafurnace";
+    }
+
+    @Override
     public void build(Workshop w) {
         w.make("tile.rpafurnace", 1);
         w.set("tile.rpafurnace", FURNACE[0], Y, FURNACE[2]);

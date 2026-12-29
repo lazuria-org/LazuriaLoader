@@ -36,6 +36,11 @@ final class ThaumLeg implements Leg {
     }
 
     @Override
+    public String needs() {
+        return "mod_ThaumCraft";
+    }
+
+    @Override
     public void build(Workshop w) {
         ThaumBench b = new ThaumBench(w, CRUCIBLE);
         crystals(b);

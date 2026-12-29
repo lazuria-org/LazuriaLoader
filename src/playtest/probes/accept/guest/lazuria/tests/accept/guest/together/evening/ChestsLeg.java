@@ -14,6 +14,11 @@ final class ChestsLeg implements Leg {
     }
 
     @Override
+    public String needs() {
+        return "tile.enderchest";
+    }
+
+    @Override
     public void build(Workshop w) {
         w.make("IRON", 1);
         w.make("tile.enderchest", 2);

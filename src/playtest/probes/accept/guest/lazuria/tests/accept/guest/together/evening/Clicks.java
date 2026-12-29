@@ -9,16 +9,19 @@ import net.minecraft.item.ItemStack;
 class Clicks {
     /** The floor's top. */
     static final int Y = 100;
+    private static final int WIDE = 22;
     /** Who builds, and who looks on and uses it. */
     static final int BUILDER = 0;
     static final int OTHER = 1;
     private static final String COAL = "263:0";
     final Hands h;
     final RecipeBook book;
+    final HeldItems held;
     final Store store;
 
     Clicks(Hands h, RecipeBook book) {
         this.h = h;
+        held = new HeldItems(h);
         store = new Store(h);
         this.book = book;
     }
@@ -215,6 +218,43 @@ class Clicks {
 
     static String fuel() {
         return COAL;
+    }
+
+    /** Whether both clients have the chunks of the ground: a leg may have been far off. */
+    boolean groundThere() {
+        for (int guest : new int[] {BUILDER, OTHER}) {
+            for (int x = -WIDE; x <= WIDE; x += WIDE / 2) {
+                for (int z = -WIDE; z <= WIDE; z += WIDE / 2) {
+                    if (!h.act(guest, "loaded " + x + " " + (Y - 1) + " " + z).equals("true")) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Whether both see each block of the ground and of what stands on it as the host has it; the first few they do not. */
+    void alike(String leg) {
+        for (int guest : new int[] {BUILDER, OTHER}) {
+            StringBuilder other = new StringBuilder();
+            int count = 0;
+            for (int y = Y - 2; y < Y + 5; y++) {
+                String[] shown = h.act(guest, "blocks " + -WIDE + " " + y + " " + -WIDE + " " + WIDE).split(" ");
+                for (int i = 0, x = -WIDE; x <= WIDE; x++) {
+                    for (int z = -WIDE; z <= WIDE; z++, i++) {
+                        String hosts = h.world().getBlock(x, y, z) + ":" + h.world().getBlockMetadata(x, y, z);
+                        if (!shown[i].equals(hosts) && !shown[i].startsWith("-") && ++count <= 4) {
+                            other.append(' ').append(x).append(',').append(y).append(',').append(z).append(" is ").append(hosts)
+                                    .append(" shown as ").append(shown[i]).append(';');
+                        }
+                    }
+                }
+            }
+            if (count > 0) {
+                h.fail("after " + leg + " guest " + guest + " sees " + count + " blocks otherwise:" + other);
+            }
+        }
     }
 
     static String key(ItemStack stack) {

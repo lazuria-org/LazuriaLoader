@@ -25,6 +25,11 @@ final class RailcraftLeg implements Leg {
     }
 
     @Override
+    public String needs() {
+        return "utility.coke.oven";
+    }
+
+    @Override
     public void build(Workshop w) {
         w.make(BRICK, 26);
         w.stand(-10.5, -9.5);

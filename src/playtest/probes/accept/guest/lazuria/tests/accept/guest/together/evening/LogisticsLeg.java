@@ -15,6 +15,11 @@ final class LogisticsLeg implements Leg {
     }
 
     @Override
+    public String needs() {
+        return "logisticspipes.mod_LogisticsPipes";
+    }
+
+    @Override
     public void build(Workshop w) {
         w.make("item.PipeItemsRequestLogistics", 1);
         w.make("item.PipeItemsProviderLogistics", 1);
