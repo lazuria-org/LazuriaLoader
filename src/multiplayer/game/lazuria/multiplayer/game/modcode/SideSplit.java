@@ -31,7 +31,8 @@ public final class SideSplit {
 
     /** A mod's class, jar-mods included: one the game's mappings do not name in another namespace. */
     public static boolean modClass(Class<?> type) {
-        if (context == null) {
+        // A failed list lookup often puts Java's own classes above the mod in the stack.
+        if (context == null || type.getClassLoader() == null) {
             return false;
         }
         String name = type.getName().replace('.', '/');

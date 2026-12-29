@@ -16,6 +16,29 @@ public final class HostTransitionTests {
     private HostTransitionTests() {
     }
 
+    public static void testAJavaFrameDoesNotMakeAGuestActionAModCall() throws Exception {
+        try (URLClassLoader loader = game()) {
+            Class<?> split = loader.loadClass(GAME + "modcode.SideSplit");
+            Class<?> api = lazuria.api.AdapterContext.class;
+            Object names = java.lang.reflect.Proxy.newProxyInstance(loader, new Class<?>[] {lazuria.api.Mappings.class},
+                    (self, method, args) -> Collections.emptyList());
+            Object context = java.lang.reflect.Proxy.newProxyInstance(loader, new Class<?>[] {api},
+                    (self, method, args) -> names);
+            Method mod = loader.loadClass(GAME + "guest.ModActs").getDeclaredMethod("mod", String.class);
+            mod.setAccessible(true);
+            Object before = field(split, "context").get(null);
+            Method start = split.getMethod("start", api);
+            start.invoke(null, context);
+            try {
+                if ((Boolean) mod.invoke(null, ArrayList.class.getName()) || (Boolean) mod.invoke(null, "java.lang.Math")) {
+                    throw new AssertionError("a library error alone does not identify a mod");
+                }
+            } finally {
+                start.invoke(null, before);
+            }
+        }
+    }
+
     public static void testAFailedDelayedDigEndsAtThatGuest() throws Exception {
         try (URLClassLoader loader = game()) {
             Class<?> guest = loader.loadClass(GAME + "guest.Guest");
