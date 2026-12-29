@@ -73,7 +73,7 @@ public final class BetaIngredients {
         Map<Integer, Object[][]> swaps = new HashMap<>();
         for (Object[] swap : SWAPS) {
             int id = Vanilla.number((String) swap[0]);
-            if (id > 0) {
+            if (id > 0 && own.contains(id)) {
                 Object[][] old = swaps.getOrDefault(id, new Object[0][]);
                 Object[][] all = java.util.Arrays.copyOf(old, old.length + 1);
                 all[old.length] = swap;

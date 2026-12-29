@@ -83,6 +83,23 @@ public final class Era125BetaOnlyTests {
         check(kept().equals(java.util.Collections.singleton(4093)), "mycelium alone is out: " + kept());
     }
 
+    /** Changing how a stone weathers leaves its name and the bridge's own block item in place. */
+    public static void testAReplacementWithTheSameBlockItemStaysOut() throws Exception {
+        ClassLoader game = Bridge125Tests.client(java.util.Collections.emptyMap());
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        Object[] blocks = (Object[]) beta.staticField("C_81592558", "f_44428008");
+        Object[] items = (Object[]) beta.staticField("C_98888256", "f_38445253");
+        Class<?> vanilla = game.loadClass("lazuria.mods.bridge125.api.era.Vanilla");
+        java.lang.reflect.Constructor<?> stone = blocks[1].getClass().getDeclaredConstructor(int.class, int.class);
+        stone.setAccessible(true);
+        vanilla.getMethod("created", Object.class).invoke(null, stone.newInstance(200, 1));
+        blocks[200] = null;
+        stone.newInstance(200, 1);
+        check(((java.util.Set<?>) vanilla.getMethod("standing").invoke(null)).contains(200), "still the same stone");
+        items[200] = null;
+        check(((java.util.Set<?>) vanilla.getMethod("standing").invoke(null)).isEmpty(), "the block item left too");
+    }
+
     public static void testAModsRecipeForABlockOnANumberOfTheirsStays() {
         List<List<?>> table = new java.util.ArrayList<>();
         table.add(new java.util.ArrayList<>(java.util.Arrays.asList(4094, 4093, 5)));

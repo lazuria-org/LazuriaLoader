@@ -454,6 +454,9 @@ the running game instead, because they depend on a value: a configured block id 
   when the button comes up (`Lazuria125Use`).
 - **Beta's own content** (`BetaContent`, on unless `[bridge125] beta_only = false`). The mods know blocks, items and
   mobs of 1.2.5's game that Beta does not have. They load, so that the mods do, but none enters the world:
+  - A mod can replace a block with a version that does more. A replacement of the same specific kind or a
+    subclass, with the same name and the very block item the bridge made, stays out too. Stone brick that
+    grows moss is still stone brick. A mod that takes the number for a different block keeps its recipes.
   - Ingredients (`BetaIngredients`): once every mod has added its recipes, a blaze rod, blaze powder or ghast tear becomes
     gunpowder; an ender pearl a diamond; a gold nugget a gold ingot; iron bars an iron ingot; a cauldron a block of iron;
     a glass pane or bottle glass; a fence gate or nether brick fence a fence; stone brick sandstone, the mossy one mossy

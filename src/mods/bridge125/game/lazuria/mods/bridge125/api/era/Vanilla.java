@@ -163,6 +163,7 @@ public final class Vanilla {
     }
 
     private static final List<Object> BUILT = new java.util.ArrayList<>();
+    private static final java.util.Map<Block, Item> BLOCK_ITEMS = new java.util.IdentityHashMap<>();
 
     /** The number of the block or item built here that 1.2.5 names so ({@code tile.fenceIron}), or 0. */
     public static int number(String name) {
@@ -196,6 +197,15 @@ public final class Vanilla {
         List<Object> items = new java.util.ArrayList<>(BUILT);
         items.removeIf(built -> !(built instanceof Item));
         java.util.Set<Integer> numbers = lazuria.core.KeptOut.standing(blocks, b -> ((Block) b).id, id -> Block.BY_ID[id]);
+        // A mod may give a block new behaviour by replacing it with a subclass. Stone brick that grows moss
+        // still has the very same block item and name. A mod taking the number for its own block keeps it.
+        BLOCK_ITEMS.forEach((built, item) -> {
+            Block now = Block.BY_ID[built.id];
+            if (now != built && built.getClass() != Block.class && built.getClass().isInstance(now)
+                    && Item.BY_ID[built.id] == item && java.util.Objects.equals(built.getTranslationKey(), now.getTranslationKey())) {
+                numbers.add(built.id);
+            }
+        });
         numbers.addAll(lazuria.core.KeptOut.standing(items, i -> ((Item) i).id, id -> Item.BY_ID[id]));
         return numbers;
     }
@@ -232,6 +242,7 @@ public final class Vanilla {
                         return block.getColor(damage);
                     }
                 };
+                BLOCK_ITEMS.put(block, Item.BY_ID[block.id]);
             }
             record(Registries.Kind.BLOCK, block.id, block);
             RandomTicks.era125(block);
