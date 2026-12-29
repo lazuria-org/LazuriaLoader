@@ -71,7 +71,12 @@ public final class HostBridge extends ReplayHooks {
         if (settings.join) {
             GuestSync.tick((Minecraft) minecraft);
         }
-        Proof.tick((Minecraft) minecraft);
+        Host host = Host.running;
+        if (host == null) {
+            Proof.tick((Minecraft) minecraft);
+        } else {
+            host.stats.notCounting(() -> Proof.tick((Minecraft) minecraft));
+        }
     }
 
     @Override
