@@ -81,10 +81,22 @@ public final class SyncPacket extends Packet {
             if (handler instanceof GuestHandler) {
                 ((GuestHandler) handler).sideChannel(kind, in);
             } else {
-                GuestSync.received(handler, kind, in);
+                read(handler, kind, in);
             }
         } catch (IOException error) {
             throw new IllegalStateException("bad host side channel packet: " + error, error);
+        }
+    }
+
+    /**
+     * On a joined client: a message it cannot read, or that a mod's code fails at, ends the connection with its reason on the
+     * screen, not the player's game (rule {@code guest.host-broken}).
+     */
+    private static void read(PacketHandler handler, int kind, DataInputStream in) {
+        try {
+            GuestSync.received(handler, kind, in);
+        } catch (IOException | RuntimeException | LinkageError | StackOverflowError error) {
+            lazuria.multiplayer.game.joined.HostPlans.broken(handler, kind, error);
         }
     }
 

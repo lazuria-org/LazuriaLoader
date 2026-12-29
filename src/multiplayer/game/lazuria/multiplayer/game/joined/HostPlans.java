@@ -16,7 +16,7 @@ import lazuria.multiplayer.rules.PlainText;
  * same mod"): at login it writes the host's same-mod lines to the record the launch names
  * ({@code lazuria.resolve.host-plan}), so its next launch runs the host's copies with no choice of its own.
  */
-final class HostPlans {
+public final class HostPlans {
     private static final Pattern LINE = Pattern.compile(
             "plan conflict mods\\.same-mod ([\\w.:+-]{1,100}): one mod in [^:]*: the ([\\w.:+-]{1,100}) copy runs");
 
@@ -32,6 +32,16 @@ final class HostPlans {
      */
     static void leave(String reason) {
         leaving = "This host's mods differ from yours: " + PlainText.logged(reason);
+    }
+
+    /** A message of the host's that this client could not take: it leaves, its log has the stack, and the player's game goes on. */
+    public static void broken(net.minecraft.network.PacketHandler handler, int kind, Throwable error) {
+        if (leaving == null) {
+            GuestSync.settings.diagnostics.log(lazuria.api.Severity.ERROR, "left the host at its message of kind " + kind + ": "
+                    + lazuria.multiplayer.game.server.ServerLog.stack(error));
+            leaving = "This host sent what this game cannot take: " + PlainText.logged(String.valueOf(error));
+            ((net.minecraft.client.network.handler.ClientNetworkHandler) handler).disconnect();
+        }
     }
 
     /** At the end of a tick: the reason of a refusal on the game's disconnected screen, as a kick opens it. */
