@@ -1,8 +1,8 @@
 package lazuria.multiplayer.modcode;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 import lazuria.api.AdapterContext;
+import lazuria.core.WeakIdentities;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -18,14 +18,14 @@ import org.objectweb.asm.tree.VarInsnNode;
 /** All stacks of an item share one item object. Its periodic work for a player cannot share one clock. */
 public final class ItemClocks {
     private static final String SELF = "lazuria/multiplayer/modcode/ItemClocks";
-    private static final Map<Object, Map<Object, Map<String, Integer>>> COUNTS = new WeakHashMap<>();
+    private static final WeakIdentities<Object, WeakIdentities<Object, Map<String, Integer>>> COUNTS =
+            new WeakIdentities<>();
 
     private ItemClocks() {
     }
 
     private static Map<String, Integer> counts(Object item, Object player) {
-        return COUNTS.computeIfAbsent(player, p -> new WeakHashMap<>())
-                .computeIfAbsent(item, k -> new java.util.HashMap<>());
+        return COUNTS.getOrCreate(player, WeakIdentities::new).getOrCreate(item, java.util.HashMap::new);
     }
 
     public static synchronized int get(Object item, Object player, String name) {

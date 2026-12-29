@@ -1,10 +1,11 @@
-package lazuria.multiplayer.rules;
+package lazuria.core;
 
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiPredicate;
+import java.util.function.Supplier;
 
 /**
  * State for the lifetime of one object. A chunk unload need not mark its machines removed, and a game object's
@@ -47,6 +48,18 @@ public final class WeakIdentities<K, V> {
 
     public V get(K key) {
         return isEmpty() ? null : entries.get(new Key<>(key, null));
+    }
+
+    /** A replacement can have the very same network id as the body that left. */
+    public V getOrCreate(K key, Supplier<V> make) {
+        V value = get(key);
+        if (value == null) {
+            value = make.get();
+            if (key != null) {
+                put(key, value);
+            }
+        }
+        return value;
     }
 
     public void put(K key, V value) {

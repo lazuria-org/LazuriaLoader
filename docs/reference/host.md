@@ -175,7 +175,7 @@ The wire formats, the rules each part follows and the guard that proves each are
   crafting grid read, `src/mods/patches/mangotweaks`): it names the archive by its SHA-256,
   changes only the method it names, logs that it did, and leaves any other bytes and a
   single-ecosystem launch as they are. The core and the adapters name no mod.
-  TF2's teleporter counts contacts and the return lock per traveller in that world. Eleven display ticks without a contact rearm that traveller alone (`testTwoTravellersWaitAndRearmApart`).
+  TF2's teleporter counts contacts and the return lock per traveller in that world. A respawn starts with no contacts even when it reuses the id (`testARespawnDoesNotInheritPadContacts`). Eleven display ticks without a contact rearm that traveller alone (`testTwoTravellersWaitAndRearmApart`).
   BuildCraft 3.1.5 chooses the player's blueprint index when an import starts. Clearing the input and finishing it later cannot switch the destination to a bystander (`testBlueprintGoesToTheDepositorAfterTheyLeave`).
   Wireless Redstone clockers switch in their block entity tick on a host. A separate worker could race a removal or lose every clock to one list change. Five 10 ms samples now share one game tick, so the clock slows with the game (`testClockerRunsOnGameTicksWithoutStartingItsWorker`).
   The Aether's poison duration and world follow the player struck by a dart or needle. The next replay and a cure use that player's effect even though the hit came during the world's tick (`testPoisonAndCureFollowTheTargetBetweenTicks`).

@@ -156,7 +156,7 @@ public final class HostLifetimeTests {
     }
 
     public static void testAnUnloadedMachineNeedNotMarkItselfRemoved() throws Exception {
-        lazuria.multiplayer.rules.WeakIdentities<String, Integer> states = new lazuria.multiplayer.rules.WeakIdentities<>();
+        lazuria.core.WeakIdentities<String, Integer> states = new lazuria.core.WeakIdentities<>();
         String left = new String("same");
         String stays = new String("same");
         states.put(left, 1);

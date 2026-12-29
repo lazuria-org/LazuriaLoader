@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import lazuria.multiplayer.rules.WeakIdentities;
+import lazuria.core.WeakIdentities;
 
 /**
  * A mod's block entity or entity that throws in its tick (rule {@code faults.tick-isolated}). In single player that ends

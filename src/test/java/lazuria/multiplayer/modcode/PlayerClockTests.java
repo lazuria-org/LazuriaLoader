@@ -33,6 +33,20 @@ public final class PlayerClockTests extends ClassLoader implements Opcodes {
         }
     }
 
+    public static void testARespawnStartsBothClocksAgain() {
+        Object body = new String("network id");
+        Object next = new String("network id");
+        Object item = new Object();
+        PlayerClocks.next(body, "job");
+        ItemClocks.put(item, 9, body, "uses");
+        if (PlayerClocks.next(next, "job") != 1 || ItemClocks.get(item, next, "uses") != 0) {
+            throw new AssertionError("the new body inherited the old one's clocks");
+        }
+        if (PlayerClocks.next(body, "job") != 2 || ItemClocks.get(item, body, "uses") != 9) {
+            throw new AssertionError("a change of world with the same body lost its clocks");
+        }
+    }
+
     private static byte[] example(boolean shared) {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
         w.visit(V1_8, ACC_PUBLIC, "Job", null, "java/lang/Object", null);

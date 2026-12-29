@@ -2,8 +2,8 @@ package lazuria.multiplayer.modcode;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.WeakHashMap;
 import lazuria.api.AdapterContext;
+import lazuria.core.WeakIdentities;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -21,13 +21,13 @@ import org.objectweb.asm.tree.VarInsnNode;
  * Counting everybody's calls together can give every sixteenth turn to the same player.
  */
 public final class PlayerClocks {
-    private static final Map<Object, Map<String, Integer>> TURNS = new WeakHashMap<>();
+    private static final WeakIdentities<Object, Map<String, Integer>> TURNS = new WeakIdentities<>();
 
     private PlayerClocks() {
     }
 
     public static synchronized int next(Object player, String clock) {
-        return TURNS.computeIfAbsent(player, p -> new HashMap<>()).merge(clock, 1, Integer::sum);
+        return TURNS.getOrCreate(player, HashMap::new).merge(clock, 1, Integer::sum);
     }
 
     public static void register(AdapterContext context) {

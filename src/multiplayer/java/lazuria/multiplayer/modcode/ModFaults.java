@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import lazuria.multiplayer.rules.WeakIdentities;
+import lazuria.core.WeakIdentities;
 
 /**
  * Mod code the host calls on its own, for its sync, where single player would not call it then (a block

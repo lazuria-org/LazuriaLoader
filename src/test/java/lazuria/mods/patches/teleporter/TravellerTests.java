@@ -4,6 +4,16 @@ public final class TravellerTests {
     private TravellerTests() {
     }
 
+    public static void testARespawnDoesNotInheritPadContacts() {
+        Object world = new Object();
+        Object old = new String("network id");
+        Object next = new String("network id");
+        TravellerPatch.touch(world, old).standOnCount = 31;
+        if (TravellerPatch.touch(world, next).standOnCount != 0 || TravellerPatch.touch(world, old).standOnCount != 31) {
+            throw new AssertionError("pad contacts followed the network id");
+        }
+    }
+
     public static void testTwoTravellersWaitAndRearmApart() {
         Object world = new Object();
         Object one = new Object();

@@ -1,6 +1,7 @@
 package lazuria.multiplayer.rules;
 
 import java.util.function.Predicate;
+import lazuria.core.WeakIdentities;
 
 /**
  * The field mirror's book of what a guest may have missed. A change goes only to a guest that has its

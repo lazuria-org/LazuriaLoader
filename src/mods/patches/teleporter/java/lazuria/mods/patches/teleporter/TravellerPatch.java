@@ -1,8 +1,7 @@
 package lazuria.mods.patches.teleporter;
 
-import java.util.Map;
-import java.util.WeakHashMap;
 import lazuria.api.AdapterContext;
+import lazuria.core.WeakIdentities;
 import lazuria.mods.patches.HostedMod;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -20,7 +19,7 @@ public final class TravellerPatch extends HostedMod {
     private static final String BLOCK = "BlockTF2Teleporter";
     private static final String TILE = "TileEntityTF2Teleporter";
     private static final String SELF = "lazuria/mods/patches/teleporter/TravellerPatch";
-    private static final Map<Object, Pads> WORLDS = new WeakHashMap<>();
+    private static final WeakIdentities<Object, Pads> WORLDS = new WeakIdentities<>();
 
     @Override
     public String id() {
@@ -36,7 +35,7 @@ public final class TravellerPatch extends HostedMod {
 
     private static final class Pads {
         int displays;
-        final Map<Object, Wait> waits = new WeakHashMap<>();
+        final WeakIdentities<Object, Wait> waits = new WeakIdentities<>();
     }
 
     public static final class Wait {
@@ -46,13 +45,13 @@ public final class TravellerPatch extends HostedMod {
     }
 
     public static void displayed(Object world) {
-        WORLDS.computeIfAbsent(world, w -> new Pads()).displays++;
+        WORLDS.getOrCreate(world, Pads::new).displays++;
     }
 
     /** The original reset comes after eleven display calls with no contact, even for a linked pair. */
     public static Wait touch(Object world, Object entity) {
-        Pads pads = WORLDS.computeIfAbsent(world, w -> new Pads());
-        Wait wait = pads.waits.computeIfAbsent(entity, e -> new Wait());
+        Pads pads = WORLDS.getOrCreate(world, Pads::new);
+        Wait wait = pads.waits.getOrCreate(entity, Wait::new);
         if (pads.displays - wait.last > 10) {
             wait.standOnCount = 0;
             wait.playerMoved = true;
