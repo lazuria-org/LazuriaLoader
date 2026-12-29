@@ -110,6 +110,7 @@ public final class HostAdapter implements Adapter {
         WorldSites.register(context); // what a mod does in a host's world
         ModPlayerY.register(context); // a mod reads a guest's y at its eyes, as single player's player
         PlayerOwnFiles.register(context); // a player base's file in the world's folder is each guest's own
+        lazuria.multiplayer.modcode.ModPackets.register(context); // a Beta mod's own packet is no guest's to send
         ModMessages.register(context); // StationAPI and Glass Networking messages reach guests as from their server
         if (!mode.equals("off") || join) {
             ModInput.register(context); // a mod asks for the keys and the wheel of who acts
@@ -160,7 +161,6 @@ public final class HostAdapter implements Adapter {
                 (String) e.arg(0), (byte[]) e.arg(1)));
         events.on("hosting.payload-near", 0, e -> e.result(hooks(context).payloadSend(e.arg(0), (Integer) e.arg(1),
                 (Integer) e.arg(2), (String) e.arg(3), (byte[]) e.arg(4))));
-        cancelWhen(events, "hosting.packet-handled", e -> hooks(context).packetHandled(e.arg(0), e.arg(1)));
         cancelWhen(events, "hosting.as-guest", e -> hooks(context).asGuest(e.arg(0), (Runnable) e.arg(1)));
         events.on("world.entity-event", 0, e -> hooks(context).entityEvent(e.arg(0), e.arg(1), (Byte) e.arg(2)));
         events.on("world.block-event-end", 1, e -> hooks(context).blockEvent(e.arg(0), (Integer) e.arg(1),

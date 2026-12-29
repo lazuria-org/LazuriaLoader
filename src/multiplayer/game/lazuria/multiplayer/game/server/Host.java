@@ -108,6 +108,7 @@ public final class Host {
         lazuria.multiplayer.modcode.ModPlayerY.guests = running == null ? null : GuestPlayer.class;
         lazuria.multiplayer.modcode.PlayerOwnFiles.own = running == null ? null : running.files::own;
         lazuria.multiplayer.modcode.ModMessages.route = running == null ? null : running.messages;
+        lazuria.multiplayer.modcode.ModPackets.host = running == null ? null : lazuria.multiplayer.game.wire.GuestPackets::handled;
         if (running != null) {
             running.tick();
         }

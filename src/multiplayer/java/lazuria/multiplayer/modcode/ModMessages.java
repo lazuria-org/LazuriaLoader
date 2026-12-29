@@ -142,6 +142,11 @@ public final class ModMessages {
      * {@code if (ModMessages.guard(a, b)) return;}: the method's own code runs when the guard says no.
      */
     public static byte[] rewrite(byte[] bytes, String[][] methods) {
+        return rewrite(bytes, methods, SELF);
+    }
+
+    /** The same with the guards of another class. */
+    static byte[] rewrite(byte[] bytes, String[][] methods, String guards) {
         ClassReader reader = new ClassReader(bytes);
         ClassWriter writer = new ClassWriter(reader, 0);
         boolean[] changed = {false};
@@ -163,7 +168,7 @@ public final class ModMessages {
                         Label own = new Label();
                         super.visitVarInsn(Opcodes.ALOAD, onSelf ? 0 : 1);
                         super.visitVarInsn(Opcodes.ALOAD, onSelf ? 1 : 2);
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, guard, TWO, false);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, guards, guard, TWO, false);
                         super.visitJumpInsn(Opcodes.IFEQ, own);
                         super.visitInsn(Opcodes.RETURN);
                         super.visitLabel(own);

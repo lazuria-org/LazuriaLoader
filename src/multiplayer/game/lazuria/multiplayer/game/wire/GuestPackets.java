@@ -23,9 +23,12 @@ public final class GuestPackets {
     private GuestPackets() {
     }
 
-    /** Before a packet is handled: true when that is done with here. */
+    /** The packet that is let through now: its own code runs. */
+    private static Object passing;
+
+    /** Before a mod's packet is handled ({@code ModPackets}): true when that is done with here. */
     public static boolean handled(Object packet, Object handler) {
-        if (!(handler instanceof GuestHandler) || packet instanceof SyncPacket || !SideSplit.modClass(packet.getClass())
+        if (packet == passing || !(handler instanceof GuestHandler) || packet instanceof SyncPacket || !SideSplit.modClass(packet.getClass())
                 || ModBuilds.one(packet.getClass())) {
             return false;
         }
@@ -34,8 +37,13 @@ public final class GuestPackets {
         if (LEFT.computeIfAbsent(packet.getClass(), type -> leaves(g.host, name)) || g.player == null || g.loggedOut) {
             return true;
         }
-        g.host.faults.message("the code of the packet " + name,
-                () -> g.host.as(g.player, () -> ((Packet) packet).handle((PacketHandler) handler)));
+        passing = packet;
+        try {
+            g.host.faults.message("the code of the packet " + name,
+                    () -> g.host.as(g.player, () -> ((Packet) packet).handle((PacketHandler) handler)));
+        } finally {
+            passing = null;
+        }
         return true;
     }
 

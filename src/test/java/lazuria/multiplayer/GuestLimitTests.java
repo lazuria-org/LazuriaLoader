@@ -312,4 +312,46 @@ public final class GuestLimitTests {
                 new java.io.ByteArrayInputStream(new byte[] {10, 0, 0, 9, 0, 1, 'l', 0, 127, -1, -1, -1, 0})))),
                 "a list of nothing in a stack");
     }
+
+    public static void testAModsPacketAsksTheHostFirst() throws Exception {
+        for (int version : new int[] {org.objectweb.asm.Opcodes.V1_5, org.objectweb.asm.Opcodes.V1_8}) {
+            org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+            w.visit(version, 1, "TalkPacket", null, "java/util/ArrayList", null);
+            org.objectweb.asm.MethodVisitor init = w.visitMethod(1, "<init>", "()V", null, null);
+            init.visitCode();
+            init.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+            init.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/util/ArrayList", "<init>", "()V", false);
+            init.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+            init.visitMaxs(0, 0);
+            init.visitEnd();
+            org.objectweb.asm.MethodVisitor handle = w.visitMethod(1, "handle", "(Ljava/lang/String;)V", null, null);
+            handle.visitCode();
+            handle.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+            handle.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+            handle.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "add",
+                    "(Ljava/lang/Object;)Z", false);
+            handle.visitInsn(org.objectweb.asm.Opcodes.POP);
+            handle.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+            handle.visitMaxs(0, 0);
+            handle.visitEnd();
+            w.visitEnd();
+            byte[] asking = lazuria.multiplayer.modcode.ModPacketsProbe.asking(w.toByteArray());
+            Class<?> type = new ClassLoader(GuestLimitTests.class.getClassLoader()) {
+                Class<?> made() {
+                    return defineClass("TalkPacket", asking, 0, asking.length);
+                }
+            }.made();
+            java.util.List<?> packet = (java.util.List<?>) type.getConstructor().newInstance();
+            java.lang.reflect.Method handled = type.getMethod("handle", String.class);
+            handled.invoke(packet, "no host");
+            try {
+                lazuria.multiplayer.modcode.ModPackets.host = (each, handler) -> handler.equals("a guest");
+                handled.invoke(packet, "a guest");
+                handled.invoke(packet, "a server");
+            } finally {
+                lazuria.multiplayer.modcode.ModPackets.host = null;
+            }
+            check(packet.equals(java.util.Arrays.asList("no host", "a server")), "a guest's is left alone: " + packet);
+        }
+    }
 }
