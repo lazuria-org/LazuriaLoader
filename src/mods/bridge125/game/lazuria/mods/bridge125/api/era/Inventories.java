@@ -2,6 +2,7 @@ package lazuria.mods.bridge125.api.era;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import lazuria.mods.bridge125.api.forge.ISidedInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 
@@ -25,6 +26,47 @@ public final class Inventories {
     /** An inventory can trim even a legal stack when the receiving slot holds less. */
     public static int limit(ItemStack stack, Inventory inventory) {
         return Math.min(stack.getMaxSize(), inventory.getMaxStackSize());
+    }
+
+    /** Only a complete batch can be charged to a source that offers one indivisible result. */
+    public static boolean fits(ItemStack batch, Inventory inventory, int side, boolean special) {
+        if (batch == null || inventory == null || batch.size <= 0) {
+            return false;
+        }
+        if (batch.size == 1) {
+            return true;
+        }
+        if (special) {
+            return false; // a yes to one item gives no promise about the rest
+        }
+        int left = batch.size;
+        int size = inventory.getSize();
+        int first = 0;
+        int count = size;
+        if (inventory instanceof ISidedInventory) {
+            ISidedInventory sided = (ISidedInventory) inventory;
+            first = sided.getStartInventorySide(side);
+            count = sided.getSizeInventorySide(side);
+        }
+        if (first < 0 || first > size || count <= 0 || count > size - first) {
+            return false;
+        }
+        int max = limit(batch, inventory);
+        if (max <= 0 || left > batch.getMaxSize()) {
+            return false;
+        }
+        for (int slot = first; slot < first + count; slot++) {
+            ItemStack there = inventory.getItem(slot);
+            if (there == null) {
+                left -= max;
+            } else if (there.size >= 0 && ItemStacks.sameContents(there, batch)) {
+                left -= Math.max(0, max - there.size);
+            }
+            if (left <= 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void onOpen(Inventory inventory) {

@@ -475,6 +475,11 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Railcraft 5.4.7b item loaders**. Before inserting a copy of a multi-item result, check that the receiving
+  side can take the whole result. A partial insertion would leave the recipe unspent. Two special inventories
+  cannot promise that much space, so a multi-item result waits for ordinary storage. Single items keep their
+  usual path (`testAWholeRecipeMustFitOnTheCartSide`).
+
 - **IC2 1.97 trades**. Count stock, take goods and store payment with the same tags. Orders and deposits
   keep a copy of the sample's tag. Both the quote and insertion respect the receiving inventory's stack
   limit, including deposits from a miner through the same helper (`testThePriceAndTheDepositKeepTheirTags`).
