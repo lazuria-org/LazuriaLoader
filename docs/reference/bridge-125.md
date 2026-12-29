@@ -475,6 +475,10 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **IC2 1.97 trades**. Count stock, take goods and store payment with the same tags. Orders and deposits
+  keep a copy of the sample's tag. Both the quote and insertion respect the receiving inventory's stack
+  limit, including deposits from a miner through the same helper (`testThePriceAndTheDepositKeepTheirTags`).
+
 - **Stored stacks**. In BuildCraft 3.1.5 pipe insertion, RedPower 2.0pr5b2 tube insertion and Railcraft 5.4.7b
   inventory moves, a count may join another count only when the tags match too. The same applies to Forestry
   1.4.8.6 backpack transfers and stack utilities, and EE2 1.4.6.7 bag, alchemical chest and condenser storage.

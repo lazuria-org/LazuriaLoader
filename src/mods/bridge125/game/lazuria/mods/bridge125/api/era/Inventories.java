@@ -22,6 +22,11 @@ public final class Inventories {
     private Inventories() {
     }
 
+    /** An inventory can trim even a legal stack when the receiving slot holds less. */
+    public static int limit(ItemStack stack, Inventory inventory) {
+        return Math.min(stack.getMaxSize(), inventory.getMaxStackSize());
+    }
+
     public static void onOpen(Inventory inventory) {
         call(inventory, OPEN);
     }
