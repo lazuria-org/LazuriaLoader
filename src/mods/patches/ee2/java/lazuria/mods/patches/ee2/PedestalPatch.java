@@ -13,7 +13,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /** A moving bystander can become the nearest player between any two ticks of the watch. */
 public final class PedestalPatch extends HostedMod {
-    private static final String SHA = "29e39dac91c7753bfc67a49741a96b827f2e38edbcf84de49195c57630c70695";
+    static final String SHA = "29e39dac91c7753bfc67a49741a96b827f2e38edbcf84de49195c57630c70695";
 
     @Override
     public String id() {
