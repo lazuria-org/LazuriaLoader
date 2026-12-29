@@ -200,6 +200,17 @@ public final class Realms {
         all().forEach(Realms::detach);
     }
 
+    /** At the earlier world-set hook the LAN host was still keeping its worlds for the last save. */
+    void left(World current) {
+        if (lazuria.multiplayer.game.wire.Payloads.on()) {
+            for (Realm realm : all()) {
+                if (realm.world != current) {
+                    lazuria.core.Hooks.fire("hosting.world-left", realm.world);
+                }
+            }
+        }
+    }
+
     /** True for a world the host ticks itself: its saves are the host's (chunks and data, not level.dat's player). */
     boolean other(World world) {
         Realm r = of(world);

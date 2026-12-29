@@ -85,7 +85,17 @@ public final class Era125AbsentTests {
             map.put(stays, "waiting");
             map.put("no world", 1);
         }
-        game.loadClass("lazuria.mods.bridge125.api.era.worlds.LeftWorlds").getMethod("left", Object.class).invoke(null, left);
+        Class<?> events = game.loadClass("lazuria.mods.bridge125.api.era.ForgeEvents");
+        Object retired = new Object();
+        Object other = new Object();
+        work.put(retired, "old player");
+        work.put(other, "still playing");
+        events.getMethod("playerLeft", Object.class).invoke(null, retired);
+        if (work.containsKey(retired) || !work.containsKey(other) || !work.containsKey(left)) {
+            throw new AssertionError("a respawn retires only that player");
+        }
+        work.remove(other);
+        events.getMethod("worldLeft", Object.class).invoke(null, left);
         for (Map<Object, Object> map : Arrays.asList(work, later)) {
             if (map.containsKey(left) || !map.containsKey(stays) || map.size() != 2) {
                 throw new AssertionError("only the world that was left goes: " + map.size());

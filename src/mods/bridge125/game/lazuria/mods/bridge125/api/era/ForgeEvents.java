@@ -139,6 +139,11 @@ public final class ForgeEvents {
         lazuria.mods.bridge125.api.fml.common.FMLCommonHandler.instance().worldLoaded(world);
     }
 
+    /** A respawn retires a player without closing the guest's connection or clearing its held keys. */
+    public static void playerLeft(Object player) {
+        lazuria.mods.bridge125.api.era.worlds.LeftWorlds.leftBy(player);
+    }
+
     /** {@code hosting.world-left}: a host let a dimension go. */
     public static void worldLeft(Object world) {
         lazuria.mods.bridge125.api.era.worlds.LeftWorlds.left(world);

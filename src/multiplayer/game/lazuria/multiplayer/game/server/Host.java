@@ -85,6 +85,7 @@ public final class Host {
         boolean single = world != null && !world.isMultiplayer && mc.player != null;
         if (running != null && (world == null || running.realms.game.world != world)) {
             running.close("Server closed");
+            running.realms.left(world);
             running = null;
         }
         if (running == null && single && (settings.hosting() || settings.commands)) {

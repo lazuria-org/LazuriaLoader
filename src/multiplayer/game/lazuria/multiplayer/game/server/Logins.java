@@ -213,6 +213,9 @@ public final class Logins {
         if (!old.removed) { // a respawn before the dead body went: the mods' code for that runs now, as in single player
             old.remove();
         }
+        if (Payloads.on()) {
+            lazuria.core.Hooks.fire("hosting.player-left", old);
+        }
         GuestPlayer player = GuestBody.create(host.mc, host.world, g);
         // the official server's respawned player keeps the entity id, which the guest's client keeps too
         player.networkId = old.networkId;

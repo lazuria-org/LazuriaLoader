@@ -198,6 +198,7 @@ public final class Bridge125Adapter implements Adapter {
         GameCall events = new GameCall(context, "lazuria.mods.bridge125.api.era.ForgeEvents");
         context.events().on("client.world-set", 0, e -> events.call("worldSet", e.arg(1)));
         context.events().on("hosting.world-left", 0, e -> events.call("worldLeft", e.arg(0)));
+        context.events().on("hosting.player-left", 0, e -> events.call("playerLeft", e.arg(0)));
         context.events().on("world.saved", 0, e -> events.call("worldSaved", e.arg(0)));
         context.events().on("world.chunk-loaded", 0, e -> events.call("chunkLoaded", e.arg(0)));
         java.util.Set<String> names = new java.util.HashSet<>(together.keySet());
@@ -227,8 +228,7 @@ public final class Bridge125Adapter implements Adapter {
             }
         });
         context.events().on("hosting.connected", 0, e -> channels.call("connected", e.arg(0), e.arg(1)));
-        context.events().on("hosting.disconnected", 0, e -> channels.call("disconnected", e.arg(0), e.arg(1),
-                e.arg(2)));
+        context.events().on("hosting.disconnected", 0, e -> channels.call("disconnected", e.arg(0), e.arg(1), e.arg(2)));
     }
 
     private static byte[] read(AdapterContext context, Archive archive, String entry) {
