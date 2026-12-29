@@ -18,6 +18,9 @@ final class SightPlay extends Script {
     private final Mate b;
     private final List<TreeMap<String, Integer>> seen = Arrays.asList(new TreeMap<>(), new TreeMap<>());
 
+    /** What a seal works on, kept where it was put: a cow that walked off was healed by none. */
+    private MobEntity cow;
+
     SightPlay(Host host, List<Mate> mates) {
         super(host, mates);
         a = mates.get(0);
@@ -42,6 +45,7 @@ final class SightPlay extends Script {
     /** The scene's floor is bare and nothing of the one before is left on it. */
     private void clear() {
         then(() -> {
+            cow = null;
             for (Mate mate : mates) {
                 Arrays.fill(mate.player().inventory.items, null);
                 mate.act("key -99 false");
@@ -64,6 +68,9 @@ final class SightPlay extends Script {
     private void watch(String what, int ticks) {
         int[] left = {ticks};
         until(ticks, () -> {
+            if (cow != null && !cow.removed && Math.abs(cow.x - 3.5) + Math.abs(cow.z - 0.5) > 0.5) {
+                cow.setPosition(3.5, cow.y, 0.5);
+            }
             for (int i = 0; i < 2; i++) {
                 for (String kind : mates.get(i).act("effects").split(" ")) {
                     if (!kind.isEmpty()) {
@@ -166,12 +173,14 @@ final class SightPlay extends Script {
             then(() -> a.act("use " + (item.equals(own(2658) + ":0") ? "-1 " + Y + " 0 5" : "0 " + Y + " 0 1")));
             rest(2);
         }
+        rest(60); // a seal with its first rune alone does something else, which each client shows by chance
         then(() -> {
-            seen.forEach(TreeMap::clear); // a seal with its first rune alone does something else
+            seen.forEach(TreeMap::clear);
             world.spawn("Cow", 3.5, Y, 0.5);
             for (Object o : host.world.entities) {
                 if (o instanceof MobEntity && o != a.player() && o != b.player()) {
-                    ((MobEntity) o).health = 5;
+                    cow = (MobEntity) o;
+                    cow.health = 5;
                 }
             }
         });
