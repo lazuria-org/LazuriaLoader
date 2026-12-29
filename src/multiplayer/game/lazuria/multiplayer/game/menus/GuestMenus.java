@@ -238,8 +238,20 @@ public final class GuestMenus {
      * changed it (rule {@code menus.cursor-told}). No slot holds the cursor, so no look at the menu tells of it.
      */
     public static void message(GuestPlayer p, Runnable act) {
+        message(p, p.guest.screen, act);
+    }
+
+    /** A key handler checks the current screen. While closing, it still needs the one being removed. */
+    static void message(GuestPlayer p, Screen screen, Runnable act) {
         ItemStack before = ItemStack.copyOf(p.inventory.getCursorItem());
-        act.run();
+        net.minecraft.client.Minecraft mc = p.guest.host.mc;
+        Screen shown = mc.screen;
+        mc.screen = screen;
+        try {
+            act.run();
+        } finally {
+            mc.screen = shown;
+        }
         ItemStack now = p.inventory.getCursorItem();
         if (!WireStacks.same(before, now) || !java.util.Arrays.equals(StackData.of(before), StackData.of(now))) {
             sendCursor(p);

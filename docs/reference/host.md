@@ -204,7 +204,9 @@ The wire formats, the rules each part follows and the guard that proves each are
   After setup the new life gets a fresh inventory for its next death (`testTwoDeathsBeforeEitherRespawn`).
   With the payload channel active, Aether's Gain Lore key sends an empty `LazuriaLore` message. The host
   invokes its registered binding in the guest's turn so the guest's dimension chooses the book. A key sent
-  successfully gives no local copy (`testALoreKeyUsesTheDimensionAtDelivery`).
+  successfully gives no local copy (`testALoreKeyUsesTheDimensionAtDelivery`). A mod handling
+  a guest message sees the guest's current mod screen or no screen. An open screen on the LAN
+  owner's client must not block another player's keys (`testAGuestKeyIgnoresTheOwnersScreen`).
   With that channel active, Portal Gun sends one control per swap, reset or two-button shot (`LazuriaPortal`).
   The host runs only the input part of the mod's tick, checking the guest's held gun and mode. Its own
   mouse and key history stay untouched (`testSwapAndShotAreOnePressAndNoSecondWorldTick`).

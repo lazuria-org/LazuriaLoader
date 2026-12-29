@@ -21,6 +21,46 @@ public final class GuestReplayTests {
     private GuestReplayTests() {
     }
 
+    public static void testAGuestKeyIgnoresTheOwnersScreen() throws Exception {
+        try (URLClassLoader loader = gameTypes()) {
+            Class<?> host = loader.loadClass(GAME + "server.Host");
+            Class<?> guest = loader.loadClass(GAME + "guest.Guest");
+            Class<?> player = loader.loadClass(GAME + "guest.GuestPlayer");
+            Object h = bare(host);
+            Object g = bare(guest);
+            Object p = bare(player);
+            Object mc = bare(loader.loadClass(GAME + "server.DedicatedHost"));
+            field(host, "mc").set(h, mc);
+            field(guest, "host").set(g, h);
+            field(player, "guest").set(p, g);
+            Field inventory = player.getField("inventory");
+            inventory.set(p, bare(inventory.getType()));
+            Field screen = mc.getClass().getField("screen");
+            Object menu = bare(screen.getType());
+            screen.set(mc, menu);
+            Method message = loader.loadClass(GAME + "menus.GuestMenus").getMethod("message", player, Runnable.class);
+            Object[] seen = {menu};
+            RuntimeException failure = new IllegalStateException();
+            try {
+                message.invoke(null, p, (Runnable) () -> {
+                    try {
+                        seen[0] = screen.get(mc);
+                    } catch (IllegalAccessException error) {
+                        throw new AssertionError(error);
+                    }
+                    throw failure;
+                });
+            } catch (java.lang.reflect.InvocationTargetException error) {
+                if (error.getCause() != failure) {
+                    throw error;
+                }
+            }
+            if (seen[0] != null || screen.get(mc) != menu) {
+                throw new AssertionError("a guest key and the host shared a screen");
+            }
+        }
+    }
+
     public static void testAChangeOfBodyOrWorldIsNotAJump() throws Exception {
         Path bridge = Paths.get(RunTests.inputs[7]).resolve("classes/bridge125-game-named.jar");
         try (URLClassLoader types = gameTypes();

@@ -216,11 +216,9 @@ public final class HostScreens {
     private static boolean run(Guest g, Screen screen, Runnable act) {
         Minecraft mc = g.host.mc;
         ClientPlayerInteractionManager manager = mc.interactionManager;
-        Screen shown = mc.screen;
         mc.interactionManager = new NoClicks(mc);
-        mc.screen = screen;
         try {
-            g.host.as(g.player, () -> GuestMenus.message(g.player, act));
+            g.host.as(g.player, () -> GuestMenus.message(g.player, screen, act));
             return true;
         } catch (RuntimeException | LinkageError error) {
             StackTraceElement[] at = error.getStackTrace();
@@ -231,7 +229,6 @@ public final class HostScreens {
             return false;
         } finally {
             mc.interactionManager = manager;
-            mc.screen = shown;
         }
     }
 
