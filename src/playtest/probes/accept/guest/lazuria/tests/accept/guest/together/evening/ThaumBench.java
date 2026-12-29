@@ -167,8 +167,12 @@ final class ThaumBench {
         w.stand(0.5, 0.5);
         h.then(() -> {
             for (String cell : new java.util.HashSet<>(Arrays.asList(cells))) {
-                int asked = java.util.Collections.frequency(Arrays.asList(cells), cell);
-                w.store.fetch(cell, cell == null ? 0 : asked - w.has(cell)); // a full pack was put away meanwhile
+                int lacks = cell == null ? 0 : java.util.Collections.frequency(Arrays.asList(cells), cell) - w.has(cell);
+                if (lacks > 0 && w.book.isRaw(cell)) { // a full pack was put away meanwhile: what is raw is had anew
+                    w.have(cell, lacks);
+                } else if (lacks > 0) {
+                    w.store.fetch(cell, lacks);
+                }
             }
             w.open(Workshop.BUILDER, w.places(At.TABLE).get(0));
             for (int i = 0; i < cells.length; i++) {
