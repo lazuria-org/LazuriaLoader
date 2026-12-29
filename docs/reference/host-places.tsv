@@ -429,6 +429,9 @@ guests.read-ahead	file	src/multiplayer/java/lazuria/multiplayer/HeldSocket.java
 guests.read-ahead	pattern	packets < PACKETS && unread < BYTES
 motion.wrong	file	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
 motion.wrong	method	refused
+motion.mod-bodies	file	src/multiplayer/game/lazuria/multiplayer/game/guest/ModBodies.java
+motion.mod-bodies	method	clearBesideModBodies
+motion.mod-bodies	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/GuestMotion.java
 health.carried	file	src/multiplayer/java/lazuria/multiplayer/rules/PlayerHealth.java
 health.carried	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java
 health.carried	caller	src/multiplayer/game/lazuria/multiplayer/game/server/PlayerFiles.java

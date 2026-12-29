@@ -128,11 +128,14 @@ public final class GuestMotion {
         double offX = fromX + dx - p.x;
         double offZ = fromZ + dz - p.z;
         boolean wrong = offX * offX + offZ * offZ > 0.0625 && !p.isSleeping();
+        if (wrong && ModBodies.modBodyIn(p, p.shape.copy().grown(1.0, 1.0, 1.0))) {
+            wrong = false; // stopped by a ship's block where the host has it now
+        }
         if (wrong) {
             g.host.log(g.name + " moved wrongly!");
         }
         place(p, fromX + dx, fromFeet + dy, fromZ + dz, p.yaw, p.pitch);
-        boolean clear = p.world.getCollisions(p, p.shape.copy().contract(0.0625, 0.0625, 0.0625)).isEmpty();
+        boolean clear = ModBodies.clearBesideModBodies(p);
         if (free && (wrong || !clear) && !p.isSleeping()) {
             place(p, fromX, fromFeet, fromZ, p.yaw, p.pitch);
             g.place();
@@ -230,7 +233,7 @@ public final class GuestMotion {
     private static boolean floatedTooLong(Guest g) {
         GuestPlayer p = g.player;
         if (g.host.settings.allowFlight || !onlyAir(p.world, p.shape.copy().grown(0.0625, 0.0625, 0.0625)
-                .expanded(0.0, -0.55, 0.0))) {
+                .expanded(0.0, -0.55, 0.0)) || ModBodies.modBodyIn(p, p.shape.copy().grown(1.0, 1.0, 1.0))) {
             g.floating = 0;
             return false;
         }

@@ -102,7 +102,8 @@ The wire formats, the rules each part follows and the guard that proves each are
 - **Movement.** A guest's moves are checked as the original server checks them, including its
   flying kick: with `allow-flight=false`, the 81st move in a row that leaves the player with only
   air in its box (grown by 0.0625, reaching 0.55 lower) kicks it ("Flying is not enabled on this
-  server"); as on the official server, a long fall counts too. Flight rings and jetpacks need
+  server"); as on the official server, a long fall counts too. A mod's solid entity (a flying
+  ship's deck) holds a guest up as a block does. Flight rings and jetpacks need
   `allow-flight=true`. Once the host
   places a guest (login, respawn, a correction, `tp`), its moves are ignored until its client echoes
   that place; at login and respawn the place goes out once the guest's own chunk has. A knockback
