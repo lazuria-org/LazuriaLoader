@@ -192,6 +192,25 @@ public final class Era125IdTests {
         }
     }
 
+    /** Rule {@code ids.era125-saved}: a mod put beside others takes no number they have saved from before. */
+    public static void testAModAddedLaterLeavesSavedNumbersAlone() throws Exception {
+        ClassLoader game = Bridge125Tests.client(Collections.<String, byte[]>emptyMap());
+        Class<?> type = game.loadClass("lazuria.mods.bridge125.api.forge.Configuration");
+        Path folder = Files.createTempDirectory("lazuria-ids125").resolve("config");
+        Object first = type.getConstructor(java.io.File.class).newInstance(folder.resolve("Oil.cfg").toFile());
+        check(value(type, first, "getOrCreateBlockIdProperty", "ore", 1).equals("255"), "a first start is Forge's");
+        Path later = Files.createTempDirectory("lazuria-ids125").resolve("config");
+        Files.createDirectories(later.resolve("rails"));
+        Files.write(later.resolve("rails/rails.cfg"), java.util.Arrays.asList("# rails", "block {", "   block.detector=255",
+                "   block.utility=254", "}", "item {", "   crowbar=253", "}"));
+        Object added = type.getConstructor(java.io.File.class).newInstance(later.resolve("Oil.cfg").toFile());
+        check(value(type, added, "getOrCreateBlockIdProperty", "ore", 1).equals("253"),
+                "the rails keep the numbers of their blocks, an item's number is none");
+        Object rails = type.getConstructor(java.io.File.class).newInstance(later.resolve("rails/rails.cfg").toFile());
+        type.getMethod("load").invoke(rails);
+        check(value(type, rails, "getOrCreateBlockIdProperty", "block.utility", 1).equals("254"), "and read them as ever");
+    }
+
     /** Rule {@code ids.era125-choice}: in a wide table a taken number's block goes under Forge's 4096. */
     public static void testANewBlockStaysBelowForges4096() throws Exception {
         byte[] blocks = lazuria.core.archive.Jars.read(java.nio.file.Paths.get(lazuria.tests.RunTests.inputs[3])).get("uu.class");

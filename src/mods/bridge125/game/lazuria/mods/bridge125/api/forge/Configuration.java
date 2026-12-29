@@ -54,6 +54,9 @@ public class Configuration {
                     claimedBlocks[id] = true;
                 }
             }
+            if (!Ids.shared()) { // else the plan of all mods has them
+                SavedBlocks.claim(file, claimedBlocks);
+            }
         }
         if (blockProperties.containsKey(key)) {
             Property configured = getOrCreateProperty(key, CATEGORY_BLOCK, Integer.toString(wanted));

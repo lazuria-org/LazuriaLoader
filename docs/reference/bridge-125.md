@@ -326,6 +326,10 @@ the one before keeps its neighbour, a mod's own free-block search walks the wide
 whose code asks a fixed number another ecosystem holds takes the number `config/bridge-1.2.5.cfg`
 saves for it.
 
+`ids.era125-saved` (`SavedBlocks`): with 1.2.5's mods alone a new number is Forge's choice, but none that another mod's
+configuration had saved as the game started. Forge asks only which numbers have a block by then: IC2 put beside a Railcraft
+already played took a number Railcraft loads later, and the game did not open any more.
+
 ## Game classes the bridge patches
 
 The adapter registers these `PATCH` transforms only when it claims at least one 1.2.5 archive; a
