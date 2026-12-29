@@ -79,6 +79,15 @@ public class ShapedOreRecipe implements Recipe {
         throw new IllegalArgumentException("Invalid ore recipe ingredient: " + in);
     }
 
+    /** Its places from the top left, row by row: a stack, the stacks of an ore name, or null for none. */
+    public Object[] places() {
+        return input.clone();
+    }
+
+    public int width() {
+        return width;
+    }
+
     @Override
     public ItemStack getResult(CraftingInventory grid) {
         return output.copy();

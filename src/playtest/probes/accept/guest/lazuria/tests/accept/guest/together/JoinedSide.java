@@ -330,6 +330,8 @@ public final class JoinedSide {
                 return "";
             case "names": // the 1.2.5 items a Beta mod of this client finds no name for
                 return NamesPlay.nameless();
+            case "recipes": // what this client's item list shows of the 1.2.5 mods' things
+                return RecipeList.measured(mc);
             case "compass": // where this client's compass points
                 net.minecraft.util.math.Vec3i spawn = mc.world.getSpawnPoint();
                 return spawn.x + "," + spawn.y + "," + spawn.z;

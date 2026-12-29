@@ -31,6 +31,11 @@ public class ShapelessOreRecipe implements Recipe {
         }
     }
 
+    /** What it asks for, each a stack or the stacks of an ore name. */
+    public Object[] asks() {
+        return input.toArray();
+    }
+
     @Override
     public ItemStack getResult(CraftingInventory grid) {
         return output.copy();

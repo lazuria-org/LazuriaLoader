@@ -52,6 +52,13 @@ public final class Smelting {
         return before - BY_METADATA.size();
     }
 
+    /** Each recipe by metadata, what goes in and what comes out, for a list that shows them ({@code FurnaceShown}). */
+    public static synchronized List<ItemStack[]> byMetadata() {
+        List<ItemStack[]> out = new java.util.ArrayList<>();
+        BY_METADATA.forEach((in, result) -> out.add(new ItemStack[] {new ItemStack(in.get(0), 1, in.get(1)), result.copy()}));
+        return out;
+    }
+
     /**
      * Forge's {@code getSmeltingResult(stack)}: the recipe of the stack's id and metadata, else of its id; the
      * recipe plan's choice when it answers (with StationAPI and ModLoader installed).
