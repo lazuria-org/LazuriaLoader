@@ -70,6 +70,12 @@ public final class Channels {
             }
             return;
         }
+        if (channel.equals(lazuria.mods.bridge125.api.era.moves.GuestPace.CHANNEL)) {
+            if (player == null) { // the bridge's own: how fast the host's effects let this client's player walk
+                lazuria.mods.bridge125.api.era.moves.GuestPace.told(data);
+            }
+            return;
+        }
         if (channel.equals(TileUpdates.CHANNEL)) {
             if (player == null) { // the bridge's own: a block entity's update packet from the host
                 TileUpdates.received(connection, data);

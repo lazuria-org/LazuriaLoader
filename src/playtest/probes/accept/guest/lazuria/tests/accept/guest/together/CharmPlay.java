@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 
 /**
  * What a player carries and wears of Thaumcraft, in the hands of two guests at once: the charms of vigor and against the
- * undead, the void bracelet and its compass, the crystal ball, the bone bow, the dawnstone; and a guest that dies with
+ * undead, the mask of cruelty, the void bracelet and its compass, the crystal ball, the bone bow, the dawnstone; and a guest that dies with
  * such things on it and picks them up again. The charms work once in a second of the clock, so their scenes run at the
  * game's own pace.
  */
@@ -34,6 +34,7 @@ final class CharmPlay extends Script {
             ball(b, "after the host's restart one that never used it");
             return;
         }
+        mask();
         vigor();
         undead();
         network();
@@ -86,6 +87,49 @@ final class CharmPlay extends Script {
             stand(b, 3.5, -3.5);
         });
         rest(20);
+    }
+
+    /** One looks at the other through the mask of cruelty: who is slowed by it stays where it is until that is over. */
+    private void mask() {
+        clear();
+        then(() -> {
+            stand(a, 0.5, -6.5);
+            stand(b, 0.5, -2.5);
+            give(a, 39, own(2740), 0, 1);
+            world.speed(1);
+        });
+        rest(5);
+        then(() -> a.act("aim 0.5 " + (Y + 1.2) + " -2.5"));
+        until(1200, () -> slowed(b), () -> fail("the mask slowed nobody in a minute"));
+        then(() -> Arrays.fill(a.player().inventory.armor, null));
+        double[] went = new double[2];
+        for (int i = 0; i < 2; i++) {
+            int walk = i;
+            rest(i == 0 ? 10 : 110);
+            then(() -> {
+                went[walk] = b.player().z;
+                b.act("key 17 true");
+            });
+            rest(20);
+            then(() -> {
+                went[walk] = b.player().z - went[walk];
+                b.act("key 17 false");
+            });
+        }
+        then(() -> told(Math.abs(went[0]) < 0.6 && went[1] > 3, "a guest slowed by the other's mask of cruelty goes " + went[0]
+                + " blocks in a second, and once it is over " + went[1]));
+    }
+
+    private static boolean slowed(Mate mate) {
+        net.minecraft.nbt.NbtCompound save = new net.minecraft.nbt.NbtCompound();
+        mate.player().writeNbtWithoutId(save);
+        net.minecraft.nbt.NbtList effects = save.getList("ActiveEffects");
+        for (int i = 0; i < effects.size(); i++) {
+            if (((net.minecraft.nbt.NbtCompound) effects.get(i)).getByte("Id") == 2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Both stand under water for a minute: each one's own charm gives its breath back. */

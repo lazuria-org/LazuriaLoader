@@ -6,8 +6,10 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
+import lazuria.mods.bridge125.api.era.moves.GuestPace;
 import lazuria.mods.bridge125.api.era.moves.Swirl;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
@@ -108,7 +110,7 @@ public final class MobEffects {
 
     /** What the mob's speed and slowness make of its walk: 1.2.5's {@code getSpeedModifier()}, 1 without either. */
     public static float pace(MobEntity mob) {
-        int[] paces = paces(mob);
+        int[] paces = GuestPace.of(mob);
         return pace(paces[0], paces[1]);
     }
 
@@ -142,6 +144,13 @@ public final class MobEffects {
 
     /** 1.2.5's {@code updatePotionEffects()}, at the end of the mob's base tick: each effect ticks, ended ones go. */
     public static void tick(MobEntity mob) {
+        run(mob);
+        if (mob instanceof PlayerEntity) {
+            GuestPace.tell((PlayerEntity) mob);
+        }
+    }
+
+    private static void run(MobEntity mob) {
         Object[] effects;
         synchronized (MobEffects.class) {
             Map<Integer, Object> active = ACTIVE.get(mob);
