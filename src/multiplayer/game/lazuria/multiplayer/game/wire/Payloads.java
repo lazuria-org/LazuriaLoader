@@ -9,6 +9,7 @@ import lazuria.multiplayer.rules.PlainText;
 import lazuria.multiplayer.game.guest.Guest;
 import lazuria.multiplayer.game.joined.GuestSync;
 import lazuria.multiplayer.game.server.Host;
+import lazuria.multiplayer.rules.WatchedPackets;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.Connection;
 import net.minecraft.network.packet.Packet;
@@ -145,12 +146,10 @@ public final class Payloads {
             }
             return open(g);
         }
-        for (Guest g : host.playingIn((net.minecraft.world.World) world)) {
-            if (open(g) && g.view.hasBlock(x, z)) {
-                first("to guests", channel, host::log);
-                g.send(packet(channel, data, false));
-            }
-        }
+        WatchedPackets.send(host.playingIn((net.minecraft.world.World) world), g -> open(g) && g.view.hasBlock(x, z), true, () -> {
+            first("to guests", channel, host::log);
+            return packet(channel, data, false);
+        }, Guest::send);
         return true;
     }
 

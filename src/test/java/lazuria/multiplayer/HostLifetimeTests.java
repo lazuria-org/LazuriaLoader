@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import lazuria.multiplayer.rules.ChunkPacing;
+import lazuria.multiplayer.rules.WatchedPackets;
 import lazuria.tests.RunTests;
 
 /** State kept by the game half of the host. No game, world or connection is started. */
@@ -237,6 +238,17 @@ public final class HostLifetimeTests {
             check(handler.get(null) == null && lost.isEmpty(), "the old connection and waiting entities went");
             check(!((lazuria.multiplayer.rules.OwnDeath) watch).died(player, 0, 1), "no previous player");
         }
+    }
+
+    public static void testOnlyWatchersShareOneWrite() {
+        java.util.List<Integer> guests = java.util.Arrays.asList(1, 2, 3);
+        StringBuilder sent = new StringBuilder();
+        int[] built = {0};
+        for (boolean share : new boolean[] {true, false}) {
+            WatchedPackets.send(guests, g -> false, share, () -> ++built[0], (g, p) -> sent.append(g));
+            WatchedPackets.send(guests, g -> g != 2, share, () -> ++built[0], (g, p) -> sent.append(g).append(p));
+        }
+        check(sent.toString().equals("11311233"), "only watchers in order, one write with mods and two without");
     }
 
     private static void check(boolean condition, String reason) {

@@ -8,8 +8,10 @@ import java.util.Map;
 import java.util.Set;
 import lazuria.multiplayer.game.entities.EntityViews;
 import lazuria.multiplayer.game.guest.Guest;
+import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.server.Host;
 import lazuria.multiplayer.game.wire.SyncPacket;
+import lazuria.multiplayer.rules.WatchedPackets;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -195,12 +197,11 @@ public final class WorldChanges implements WorldEventListener {
             int cz = (int) (long) e.getKey();
             ChangedBlocks changed = e.getValue();
             List<Packet> descriptions = Descriptions.afterChanges(world, cx, cz, changed);
-            for (Guest g : host.playingIn(world)) {
-                if (g.view.has(e.getKey())) {
-                    g.sendBlocks(changed.packet(world, cx, cz));
-                    descriptions.forEach(g::sendBlocks);
-                }
-            }
+            WatchedPackets.send(host.playingIn(world), g -> g.view.has(e.getKey()), SideSplit.moddedMachines(),
+                    () -> changed.packet(world, cx, cz), (g, packet) -> {
+                        g.sendBlocks(packet);
+                        descriptions.forEach(g::sendBlocks);
+                    });
             for (int i = 0; i < changed.count; i++) {
                 short s = changed.list[i];
                 BlockEntity be = world.getBlockEntity(cx * 16 + (s >> 12 & 15), s & 255, cz * 16 + (s >> 8 & 15));
