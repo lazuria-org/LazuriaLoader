@@ -202,7 +202,7 @@ public final class Realms {
 
     /** At the earlier world-set hook the LAN host was still keeping its worlds for the last save. */
     void left(World current) {
-        if (lazuria.multiplayer.game.wire.Payloads.on()) {
+        if (lazuria.multiplayer.game.wire.Payloads.mods125()) {
             for (Realm realm : all()) {
                 if (realm.world != current) {
                     lazuria.core.Hooks.fire("hosting.world-left", realm.world);

@@ -391,8 +391,7 @@ public final class WireFormatTests {
             }
         }
         check(bits.get("wide-ids") == LoginFeatures.WIDE_IDS && bits.get("host-sync") == LoginFeatures.HOST_SYNC
-                && bits.get("plan-query") == LoginFeatures.PLAN_QUERY
-                && bits.get("mod-messages") == LoginFeatures.MOD_MESSAGES && bits.size() == 4, "the feature bits " + bits);
+                && bits.get("plan-query") == LoginFeatures.PLAN_QUERY && bits.size() == 3, "the feature bits " + bits);
         long both = LoginFeatures.request(LoginFeatures.request(12345L, LoginFeatures.WIDE_IDS), LoginFeatures.HOST_SYNC);
         check(both == (LoginFeatures.PREFIX | 3), "a request replaces a plain seed and adds bits");
         check(!LoginFeatures.asked(3L, LoginFeatures.WIDE_IDS), "a seed without the prefix asks for nothing");

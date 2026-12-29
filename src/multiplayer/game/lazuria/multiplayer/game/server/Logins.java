@@ -213,7 +213,7 @@ public final class Logins {
         if (!old.removed) { // a respawn before the dead body went: the mods' code for that runs now, as in single player
             old.remove();
         }
-        if (Payloads.on()) {
+        if (Payloads.mods125()) {
             lazuria.core.Hooks.fire("hosting.player-left", old);
         }
         GuestPlayer player = GuestBody.create(host.mc, host.world, g);

@@ -228,9 +228,11 @@ final class FreePlay implements HostSide.Play {
         was.values().removeIf(FreePlay::liquid);
         was.forEach((at, before) -> found("opened again, a block is gone", at + ": " + before, null));
         java.nio.file.Path folder = host.settings.gameDir;
-        Set<String> before = new java.util.TreeSet<>(Files.readAllLines(folder.resolve("resolver-ids.last.txt"), StandardCharsets.UTF_8));
-        before.removeAll(Files.readAllLines(folder.resolve("resolver-ids.txt"), StandardCharsets.UTF_8));
-        before.forEach(number -> found("opened again, a number is no longer its mod's", number, null));
+        if (Files.exists(folder.resolve("resolver-ids.last.txt"))) { // mods of one ecosystem alone keep no record
+            Set<String> before = new java.util.TreeSet<>(Files.readAllLines(folder.resolve("resolver-ids.last.txt"), StandardCharsets.UTF_8));
+            before.removeAll(Files.readAllLines(folder.resolve("resolver-ids.txt"), StandardCharsets.UTF_8));
+            before.forEach(number -> found("opened again, a number is no longer its mod's", number, null));
+        }
         System.out.println("PLAY note opened again: " + same + " blocks as they were");
         if (same == 0) {
             found("opened again, nothing stood there to compare", "the floor was empty", null);

@@ -82,8 +82,8 @@ public final class GuestLimitTests {
         java.util.concurrent.atomic.AtomicInteger read = new java.util.concurrent.atomic.AtomicInteger();
         try (java.net.ServerSocket server = HeldSocket.server()) {
             server.bind(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0));
-            try (java.net.Socket client = new java.net.Socket(server.getInetAddress(), server.getLocalPort());
-                    java.net.Socket socket = server.accept()) {
+            try (java.net.Socket client = new java.net.Socket(server.getInetAddress(), server.getLocalPort())) {
+                java.net.Socket socket = server.accept();
                 client.getOutputStream().write(new byte[] {1, 2, 3});
                 java.io.InputStream in = socket.getInputStream();
                 HeldSocket.markBuilt(socket, waits::get);
@@ -116,10 +116,10 @@ public final class GuestLimitTests {
         byte[] noise = new byte[Short.MAX_VALUE];
         new java.util.Random(1).nextBytes(noise);
         int whole = HostWire.payload("SixteenLetters16", noise).length;
-        check(whole <= HostWire.FROM_GUEST, "the largest payload fits: " + whole);
+        check(whole <= HeldSocket.FRAME, "the largest payload fits: " + whole);
         java.io.DataInputStream in = new java.io.DataInputStream(new java.io.ByteArrayInputStream(new byte[] {0, 31, -1, -1}));
         try {
-            lazuria.core.net.SideFrame.readBytes(in, "frame", HostWire.FROM_GUEST);
+            lazuria.core.net.SideFrame.readBytes(in, "frame", HeldSocket.FRAME);
             check(false, "a frame of 2 MiB from a guest");
         } catch (java.io.IOException refused) {
             check(!(refused instanceof java.io.EOFException), "refused by its length, before room is made for it");

@@ -21,6 +21,8 @@ public final class HeldSocket extends Socket {
     /** What may wait for the tick, in packets (twenty ticks' work) and in bytes (the most the game lets wait to be sent). */
     static final int PACKETS = 2000;
     static final int BYTES = 1 << 20;
+    /** The largest frame of the side channel a host takes from a guest: a whole payload, which deflating may lengthen. */
+    public static final int FRAME = 40_000;
     private static final int LOOK_AGAIN = 10;
     private final CountDownLatch built = new CountDownLatch(1);
     private volatile IntSupplier waiting = () -> 0;
