@@ -20,7 +20,7 @@ import lazuria.mods.patches.GuestTickPatch;
  * goggles and detectors showed no aura, its mask hurt nobody and its enchanted tools did not mend. The host gives each
  * guest a turn of that tick, with the mod's notes about its player kept apart for each ({@link ThaumcraftNotes}); the
  * guest's client moves its own player and draws its gauges ({@link ThaumcraftClient}), from what the host tells it: the
- * aura where it stands, the places the mod lists (portals and monoliths) and what the world knows. Research is the
+ * aura where it stands, the places the mod lists (portals and monoliths) and what the world knows, its seals' runes too. Research is the
  * world's in this mod, saved with it, and an infuser asks for no player: every guest reads and uses it.
  */
 public final class ThaumcraftGuestsPatch extends GuestTickPatch {
@@ -39,7 +39,7 @@ public final class ThaumcraftGuestsPatch extends GuestTickPatch {
 
     /** What a guest was last told, and its own count of ticks. */
     private static final class Told {
-        private final byte[][] last = new byte[3][];
+        private final byte[][] last = new byte[4][];
         private int ticks;
         private int stamped = -REST;
     }
@@ -145,7 +145,8 @@ public final class ThaumcraftGuestsPatch extends GuestTickPatch {
 
     private static void tell(Object player, Told of) {
         try {
-            byte[][] now = {aura(), of.ticks % 20 == 1 ? places() : null, of.ticks % 20 == 1 ? research() : null};
+            byte[][] now = {aura(), of.ticks % 20 == 1 ? places() : null, of.ticks % 20 == 1 ? research() : null,
+                of.ticks % 20 == 1 ? runes() : null};
             for (int kind = 0; kind < now.length; kind++) {
                 if (now[kind] != null && !Arrays.equals(now[kind], of.last[kind])) {
                     of.last[kind] = now[kind];
@@ -199,6 +200,24 @@ public final class ThaumcraftGuestsPatch extends GuestTickPatch {
         out.writeInt(known.size());
         for (Object project : known) {
             out.writeInt((Integer) project);
+        }
+        return bytes.toByteArray();
+    }
+
+    /** Null while no crystal ball was ever used in this world. */
+    private static byte[] runes() throws IOException {
+        Object read = Thaumcraft.bridge("saved", ((Object[]) Thaumcraft.bridge("here"))[0], GuestMessages.type(Thaumcraft.READ),
+                Thaumcraft.READ_AS);
+        if (read == null) {
+            return null;
+        }
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        DataOutputStream out = new DataOutputStream(bytes);
+        out.writeByte(Thaumcraft.RUNES);
+        for (String rune : Thaumcraft.THREE) {
+            byte[] each = (byte[]) Thaumcraft.get(Thaumcraft.READ, rune, read);
+            out.writeInt(each.length);
+            out.write(each);
         }
         return bytes.toByteArray();
     }

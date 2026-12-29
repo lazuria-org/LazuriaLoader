@@ -70,6 +70,66 @@ public final class GuestActs {
         return new Object[] {game.world, game.player};
     }
 
+    /** The number of an entity, the same on a host and its guests. */
+    public static int numberOf(Object entity) {
+        return ((net.minecraft.entity.Entity) entity).networkId;
+    }
+
+    public static int itemNumber(Object item) {
+        return ((Item) item).id;
+    }
+
+    /** Sends a mod's message to each guest that sees the place the player stands at. */
+    public static void tellNear(Object player, String channel, byte[] data) {
+        PlayerEntity at = (PlayerEntity) player;
+        lazuria.core.Hooks.fire("hosting.payload-near", at.world, (int) Math.floor(at.x), (int) Math.floor(at.z), channel, data);
+    }
+
+    /** On a guest's client: the other player of that number, or null. */
+    public static Object other(int number) {
+        Minecraft game = lazuria.mods.bridge125.api.ModLoader.getMinecraftInstance();
+        for (Object each : game.world == null ? java.util.Collections.emptyList() : game.world.players) {
+            if (each != game.player && ((PlayerEntity) each).networkId == number) {
+                return each;
+            }
+        }
+        return null;
+    }
+
+    /** How far over its feet the game's own player has its place, and looks from; another player's is at its feet. */
+    private static final double EYES = 1.62;
+
+    /** Runs an item's work in the other player's hand on this client alone, at a tick of its use or at a click. */
+    public static void showUse(Object player, int number, boolean held) {
+        Item item = number > 0 && number < Item.BY_ID.length ? Item.BY_ID[number] : null;
+        if (item == null) {
+            return;
+        }
+        PlayerEntity other = (PlayerEntity) player;
+        ItemStack stack = new ItemStack(item);
+        double feet = other.y;
+        other.y += EYES - other.eyeHeight;
+        try {
+            if (held) {
+                lazuria.mods.bridge125.api.era.Players.usingTick(item, stack, other, 1);
+            } else {
+                item.startUsing(stack, other.world, other);
+            }
+        } finally {
+            other.y = feet;
+        }
+    }
+
+    /** What a mod keeps with the world under that name, or null. */
+    public static Object saved(Object world, Class<?> type, String name) {
+        return ((net.minecraft.world.World) world).loadSavedData(type, name);
+    }
+
+    /** Has the world hold it under that name from here on, in place of what it had. */
+    public static void save(Object world, String name, Object kept) {
+        ((net.minecraft.world.World) world).setSavedData(name, (net.minecraft.world.saveddata.SavedData) kept);
+    }
+
     /** Whether the player looks into the world with its gauges shown: no screen open, the interface not hidden. */
     public static boolean gauges() {
         Minecraft game = lazuria.mods.bridge125.api.ModLoader.getMinecraftInstance();

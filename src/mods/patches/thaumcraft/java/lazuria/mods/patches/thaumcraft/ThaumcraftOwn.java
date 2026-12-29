@@ -41,6 +41,7 @@ public final class ThaumcraftOwn {
     }
 
     private static Map<String, Long> of() {
-        return NUMBERS.computeIfAbsent(((Object[]) Thaumcraft.bridge("here"))[1], key -> new ConcurrentHashMap<>());
+        Object turn = ThaumcraftSights.shown() == null ? ((Object[]) Thaumcraft.bridge("here"))[1] : ThaumcraftSights.shown();
+        return NUMBERS.computeIfAbsent(turn, key -> new ConcurrentHashMap<>());
     }
 }

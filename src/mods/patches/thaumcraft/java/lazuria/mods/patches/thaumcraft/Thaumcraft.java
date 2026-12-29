@@ -19,6 +19,13 @@ final class Thaumcraft {
     static final int RISE = 4;
     /** A guest's client has begun with nothing known: it is to be told all again. */
     static final int BEGUN = 5;
+    /** The runes the crystal ball has read, which the mod keeps with the world. */
+    static final int RUNES = 6;
+    /** A player near this guest uses a wand. */
+    static final int USES = 7;
+    static final String READ = "thaumcraft.SealData";
+    static final String READ_AS = "ThaumSeals";
+    static final String[] THREE = {"rune1", "rune2", "rune3"};
     /** These two are in no package. */
     static final String MOD = "mod_ThaumCraft";
     static final String CORE = "ThaumCraftCore";

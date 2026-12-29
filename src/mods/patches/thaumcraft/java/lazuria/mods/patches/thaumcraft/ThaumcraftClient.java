@@ -26,6 +26,8 @@ public final class ThaumcraftClient {
     private static long next;
     private static boolean rose;
     private static boolean begun;
+    /** The runes read in the host's world, three rows; each world this client is given has none of its own. */
+    private static byte[][] runes;
 
     private ThaumcraftClient() {
     }
@@ -38,6 +40,11 @@ public final class ThaumcraftClient {
                 } catch (IOException error) {
                     throw new IllegalStateException("the host's word of Thaumcraft", error);
                 }
+                e.result(Boolean.TRUE);
+            }
+        });
+        context.events().on("world.sound", -10, e -> {
+            if (ThaumcraftSights.shown() != null) {
                 e.result(Boolean.TRUE);
             }
         });
@@ -64,6 +71,7 @@ public final class ThaumcraftClient {
         Thaumcraft.set(Thaumcraft.MOD, "SpecialTileHM", null, new java.util.HashMap<Object, Object>());
         Thaumcraft.set(API, "Research", null, new java.util.ArrayList<Object>());
         Thaumcraft.set(Thaumcraft.MOD, "currentAura", null, null);
+        runes = null;
         begun = true;
     }
 
@@ -105,7 +113,33 @@ public final class ThaumcraftClient {
                     known.add(project);
                 }
             }
+        } else if (kind == Thaumcraft.USES) {
+            ThaumcraftSights.told(in);
+        } else if (kind == Thaumcraft.RUNES) {
+            byte[][] three = new byte[3][];
+            for (int i = 0; i < 3; i++) {
+                three[i] = new byte[in.readInt()];
+                in.readFully(three[i]);
+            }
+            runes = three;
         }
+    }
+
+    /** The crystal ball looks into what is kept with the world: the one this client is in now has what the host told. */
+    private static void read(Object world) {
+        Object kept = runes == null ? null : Thaumcraft.bridge("saved", world, GuestMessages.type(Thaumcraft.READ), Thaumcraft.READ_AS);
+        if (runes == null || kept != null && Thaumcraft.get(Thaumcraft.READ, Thaumcraft.THREE[0], kept) == runes[0]) {
+            return;
+        }
+        try {
+            kept = GuestMessages.type(Thaumcraft.READ).getConstructor(String.class).newInstance(Thaumcraft.READ_AS);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+        for (int i = 0; i < 3; i++) {
+            Thaumcraft.set(Thaumcraft.READ, Thaumcraft.THREE[i], kept, runes[i]);
+        }
+        Thaumcraft.bridge("save", world, Thaumcraft.READ_AS, kept);
     }
 
     private static Object blank(String type) {
@@ -126,6 +160,7 @@ public final class ThaumcraftClient {
             begun = false;
             Hooks.fire("hosting.payload-send", Thaumcraft.CHANNEL, new byte[] {Thaumcraft.BEGUN});
         }
+        read(here[0]);
         Object events = Thaumcraft.get(Thaumcraft.MOD, "events", mod);
         if (System.currentTimeMillis() >= next) {
             next = System.currentTimeMillis() + 1000;

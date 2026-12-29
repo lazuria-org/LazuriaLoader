@@ -147,4 +147,21 @@ public final class ThaumcraftGuestsTests {
         });
         check(edited(core, ThaumcraftCode::dimension, 1).equals(Arrays.asList("dimension")), "of the world asked about");
     }
+
+    /** A wand tells of its use before it draws a flame: where it is held at each tick there, else at the click. */
+    public static void testAWandTellsTheOthersOfItsUse() {
+        byte[] held = type("Fire", "onUsingItemTick", Opcodes.ACC_PUBLIC, "(LStack;LPlayer;I)V", m -> {
+            m.visitMethodInsn(Opcodes.INVOKESTATIC, "Fire", "flame", "()V", false);
+            m.visitInsn(Opcodes.RETURN);
+        });
+        check(edited(held, ThaumcraftCode::uses, 1).equals(Arrays.asList("held", "flame")), "each tick: "
+                + edited(held, ThaumcraftCode::uses, 1));
+        byte[] clicked = type("Bolt", "use", Opcodes.ACC_PUBLIC, "(LStack;LWorld;LPlayer;)LStack;", m -> {
+            m.visitMethodInsn(Opcodes.INVOKESTATIC, "Bolt", "strike", "()V", false);
+            m.visitVarInsn(Opcodes.ALOAD, 1);
+            m.visitInsn(Opcodes.ARETURN);
+        });
+        check(edited(clicked, ThaumcraftCode::uses, 1).equals(Arrays.asList("clicked", "strike")), "each click: "
+                + edited(clicked, ThaumcraftCode::uses, 1));
+    }
 }

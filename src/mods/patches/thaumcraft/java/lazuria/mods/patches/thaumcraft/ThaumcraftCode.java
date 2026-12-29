@@ -58,6 +58,10 @@ final class ThaumcraftCode {
         for (String[] own : OWN) {
             edits.put(own[0], node -> numbers(node, Arrays.asList(own).subList(1, own.length)));
         }
+        for (String wand : new String[] {"Fire", "Water", "Lightning"}) {
+            edits.merge("thaumcraft/arcana/ItemWand" + wand, ThaumcraftCode::uses, (first, then) -> node ->
+                    first.of(node) + then.of(node));
+        }
         edits.forEach((type, edit) -> context.transforms().register("thaumcraft-" + type.substring(type.lastIndexOf('/') + 1),
                 ClassTransform.Phase.PATCH, 0, ClassTransform.Scope.MOD, Arrays.asList(type, "era125/" + type),
                 (name, bytes) -> {
@@ -214,6 +218,27 @@ final class ThaumcraftCode {
             }
         }
         return found;
+    }
+
+    /** The work of a wand, at each tick it is held or at a click, tells of itself first ({@link ThaumcraftSights}). */
+    static int uses(ClassNode node) {
+        MethodNode held = null;
+        MethodNode clicked = null;
+        for (MethodNode method : node.methods) {
+            org.objectweb.asm.Type[] takes = org.objectweb.asm.Type.getArgumentTypes(method.desc);
+            held = method.name.equals("onUsingItemTick") ? method : held;
+            clicked = takes.length == 3 && takes[0].equals(org.objectweb.asm.Type.getReturnType(method.desc)) ? method : clicked;
+        }
+        MethodNode work = held == null ? clicked : held;
+        if (work == null) {
+            return 0;
+        }
+        InsnList tells = new InsnList();
+        tells.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        tells.add(new VarInsnNode(Opcodes.ALOAD, held == null ? 3 : 2));
+        tells.add(call("ThaumcraftSights", held == null ? "clicked" : "held", "(Ljava/lang/Object;Ljava/lang/Object;)V"));
+        work.instructions.insert(tells);
+        return 1;
     }
 
     /** Each read and write of the fields asks for the number of the player whose turn it is. */
