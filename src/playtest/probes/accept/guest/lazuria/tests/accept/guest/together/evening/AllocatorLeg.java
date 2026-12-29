@@ -6,10 +6,10 @@ package lazuria.tests.accept.guest.together.evening;
  */
 final class AllocatorLeg implements Leg {
     private static final int Y = Workshop.Y;
-    private static final int[] FROM = {3, Y, 18};
-    private static final int[] ALLOCATOR = {4, Y, 18};
-    private static final int[] TO = {5, Y, 18};
-    private static final int[] LEVER = {4, Y, 17};
+    private static final int[] FROM = {3, Y, 23};
+    private static final int[] ALLOCATOR = {4, Y, 23};
+    private static final int[] TO = {5, Y, 23};
+    private static final int[] LEVER = {4, Y, 22};
     private static final String STONE = "4:0";
     private static final String DIRT = "3:0";
     private static final int TURNS = 3;
@@ -29,9 +29,9 @@ final class AllocatorLeg implements Leg {
         w.make("tile.allocator", 1);
         w.make("54:0", 2);
         w.make("69:0", 1);
-        w.stand(1.5, 18.5);
+        w.stand(1.5, 23.5);
         w.set("54:0", FROM[0], Y, FROM[2]);
-        w.h.then(() -> w.h.act(Workshop.BUILDER, "aim 6.5 100 18.5"));
+        w.h.then(() -> w.h.act(Workshop.BUILDER, "aim 6.5 100 23.5"));
         w.h.rest(3);
         w.set("tile.allocator", ALLOCATOR[0], Y, ALLOCATOR[2]);
         w.set("54:0", TO[0], Y, TO[2]);
@@ -44,7 +44,7 @@ final class AllocatorLeg implements Leg {
 
     @Override
     public void again(Workshop w) {
-        w.stand(1.5, 18.5);
+        w.stand(1.5, 23.5);
         turns(w);
     }
 
