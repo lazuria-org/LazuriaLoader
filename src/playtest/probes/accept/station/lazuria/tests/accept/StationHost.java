@@ -21,9 +21,10 @@ import lazuria.tools.nullgl.NullGl;
  *   <li>The host starts again with a trace of the pad's middle. GuestA joins, places a stone wall north of the
  *       pad's middle and another east, the ModLoader box west and the Forge charger south, puts 8 cobblestone in
  *       the box through its screen, resets the charger with the wrench, breaks the east wall with a pickaxe and
- *       picks its drop up.
+ *       picks its drop up, and sets it again a block south, as it stands where the wall was. The wall's number is above
+ *       255, which the game's packets do not hold: the other guest gets it with the chunk, and again as it comes back.
  *   <li>GuestB joins then, gets the wall, the box and the charger as chunk data, and takes the cobblestone out
- *       of the box.
+ *       of the box. It leaves, comes in again and opens the box once more: what it holds and what it sees stay.
  *   <li>Each guest's view is checked against the host's, as in {@link MixedHost}, and each guest's world shows
  *       the north wall, the box and the charger.
  * </ol>
@@ -57,8 +58,9 @@ public final class StationHost {
         Peer host = new Peer("host", run.resolve("host"));
         Peer a = new Peer(MixedHost.A, run.resolve("guest-a"));
         Peer b = new Peer(MixedHost.B, run.resolve("guest-b"));
+        Peer again = new Peer(MixedHost.B, run.resolve("guest-b-again"));
         int port = MixedHost.freePort();
-        for (Peer peer : List.of(host, a, b)) {
+        for (Peer peer : List.of(host, a, b, again)) {
             peer.install(in, fixtures, mods, files);
         }
         host.writeFile("server.properties", "server-ip=127.0.0.1\nserver-port=" + port + "\nlevel-name=world\n"
@@ -84,9 +86,12 @@ public final class StationHost {
                     MixedHost.use(322, x, y, z + 1), "340 hold 4", MixedHost.use(342, x - 1, y + 1, z),
                     "360 clickitem 4 0 0 first", "370 click 0 0 0", "380 close", "400 hold 1256",
                     MixedHost.use(402, x, y + 1, z + 1), "420 hold " + PICKAXE,
-                    "430 dig " + (x + 1) + " " + (y + 1) + " " + z + " 1 60", "1100 trace final", ""));
+                    "430 dig " + (x + 1) + " " + (y + 1) + " " + z + " 1 60",
+                    "700 hold " + wall[1], MixedHost.use(702, x + 1, y, z + 1), "1100 trace final", ""));
             b.writeFile("script.txt", String.join("\n", MixedHost.use(200, x - 1, y + 1, z), "220 click 0 0 0",
                     "230 clickempty last", "240 close", "400 trace final", ""));
+            again.writeFile("script.txt", String.join("\n", MixedHost.use(200, x - 1, y + 1, z), "240 close",
+                    "400 trace final", ""));
             host.start(in, jvm, List.of(), List.of("-Dlazuria.host.trace=" + host.dir.resolve("trace.txt"),
                     "-Dlazuria.host.trace-box=" + box, "-Dlazuria.host.trace-every=10"),
                     "lazuria.launch.Launch", "host", "--gameDir", host.game.toString());
@@ -105,16 +110,19 @@ public final class StationHost {
             Files.writeString(connect, "");
             a.waitFor(300);
             b.waitFor(300);
+            MixedHost.guest(in, guestJvm, fixtures, again, port, box, (x + 3.5) + "," + (z - 2.5), 500, List.of());
+            again.waitFor(600);
             host.console("stop");
             host.waitFor(120);
         } finally {
             a.stop();
             b.stop();
+            again.stop();
             world.stop();
             host.stop();
         }
         MixedHost check = new MixedHost(in, host.game.resolve("saves/world"), p);
-        check(check, wall, host, a, b);
+        check(check, wall, host, a, b, again);
         if (!check.failures.isEmpty()) {
             throw new AssertionError("stationapi host acceptance, " + check.failures.size() + " failures (" + run
                     + "):\n  " + String.join("\n  ", check.failures));
@@ -123,7 +131,7 @@ public final class StationHost {
                 + " (" + run + ")");
     }
 
-    private static void check(MixedHost check, int[] wall, Peer host, Peer a, Peer b) throws IOException {
+    private static void check(MixedHost check, int[] wall, Peer host, Peer a, Peer b, Peer again) throws IOException {
         int[] p = check.pad;
         String log = host.logText();
         String plan = Files.readString(host.game.resolve("resolver-report.txt"));
@@ -131,6 +139,9 @@ public final class StationHost {
                 "the host's resolver plan has the classic mods and StationAPI: " + plan);
         check.expect(MixedHost.count(log, "LZFIX wrench reset") == 1, "the host ran Forge's use-first hook once: "
                 + MixedHost.count(log, "LZFIX wrench reset"));
+        check.expect(MixedHost.count(log, MixedHost.B + " [") >= 2 && !log.contains(" is left"), "GuestB came in twice, and"
+                + " nothing an honest guest sent was left");
+        check.expect(wall[0] > 255, "the wall's number is one the game's packets do not hold: " + wall[0]);
         List<String> stored = new ArrayList<>();
         Matcher item = Pattern.compile("LZFIX box item (\\S+) multiplayer false").matcher(log);
         while (item.find()) {
@@ -139,23 +150,25 @@ public final class StationHost {
         check.expect(stored.equals(List.of("4x8", "empty")), "the host's box took GuestA's cobblestone and gave them"
                 + " to GuestB: " + stored);
         List<TraceRecord> hostTrace = TraceRecord.read(host.dir.resolve("trace.txt"));
-        for (Peer guest : List.of(a, b)) {
+        for (Peer guest : List.of(a, b, again)) {
             String text = guest.logText();
             check.expect(text.contains("GUEST done") && !text.contains("GUEST crashed") && !text.contains("GUEST uncaught"),
                     guest.name + " played to its end: " + guest.log);
             check.view(hostTrace, guest);
             String seen = blocks(guest.dir.resolve("blocks.txt"), p[0] + " " + (p[1] + 1) + " " + (p[2] - 1), p[0] - 1
                     + " " + (p[1] + 1) + " " + p[2], p[0] + " " + (p[1] + 1) + " " + (p[2] + 1), (p[0] + 1) + " "
-                    + (p[1] + 1) + " " + p[2]);
-            check.expect(seen.equals(wall[0] + " 201 202 0"), guest.name + " sees the north wall, the box and the"
-                    + " charger, and the east wall broken (ids " + wall[0] + " 201 202 0): " + seen);
+                    + (p[1] + 1) + " " + p[2], (p[0] + 1) + " " + (p[1] + 1) + " " + (p[2] + 1));
+            check.expect(seen.equals(wall[0] + " 201 202 0 " + wall[0]), guest.name + " sees the north wall, the box, the"
+                    + " charger, the east wall broken and set again south of there (ids " + wall[0] + " 201 202 0 " + wall[0]
+                    + "): " + seen);
         }
         String ofA = MixedHost.finalInventory(hostTrace, a);
         List<String> stacks = List.of(ofA.split(" "));
-        check.expect(stacks.stream().anyMatch(s -> s.endsWith("=" + wall[1] + ":0x2")), "GuestA placed two walls and"
-                + " picked the broken one up: " + ofA);
+        check.expect(stacks.stream().anyMatch(s -> s.endsWith("=" + wall[1] + ":0x1")), "GuestA placed two walls,"
+                + " picked the broken one up and set it again: " + ofA);
         check.expect(stacks.stream().anyMatch(s -> s.endsWith("=1256:0x1")), "GuestA keeps its wrench: " + ofA);
-        check.expect(MixedHost.finalInventory(hostTrace, b).equals("8=4:0x8"), "GuestB holds the 8 cobblestone it"
+        // a seed that fell from the grass about the pad may be picked up on the way
+        check.expect(MixedHost.finalInventory(hostTrace, b).replaceAll("\\d+=295:0x\\d+", "").trim().equals("8=4:0x8"), "GuestB holds the 8 cobblestone it"
                 + " took from the box: " + MixedHost.finalInventory(hostTrace, b));
     }
 
