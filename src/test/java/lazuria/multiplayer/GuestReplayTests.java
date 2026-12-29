@@ -21,6 +21,47 @@ public final class GuestReplayTests {
     private GuestReplayTests() {
     }
 
+    public static void testAChangeOfBodyOrWorldIsNotAJump() throws Exception {
+        Path bridge = Paths.get(RunTests.inputs[7]).resolve("classes/bridge125-game-named.jar");
+        try (URLClassLoader types = gameTypes();
+                URLClassLoader loader = new URLClassLoader(new URL[] {bridge.toUri().toURL()}, types)) {
+            Class<?> world = loader.loadClass("net.minecraft.world.World");
+            Class<?> player = loader.loadClass("net.minecraft.entity.mob.player.PlayerEntity");
+            Class<?> motion = loader.loadClass("lazuria.mods.bridge125.api.guests.GuestMotion");
+            Class<?> keys = loader.loadClass("lazuria.mods.bridge125.api.guests.GuestKeys");
+            Method lend = motion.getMethod("lend", player);
+            Method back = motion.getMethod("takeBack", player);
+            Object old = bare(loader.loadClass(GAME + "guest.GuestPlayer"));
+            Object next = bare(old.getClass());
+            player.getField("name").set(old, "rider");
+            player.getField("name").set(next, "rider");
+            Object here = bare(world);
+            Object away = bare(world);
+            Field data = field(world, "data");
+            data.set(here, bare(data.getType()));
+            data.set(away, bare(data.getType()));
+            keys.getMethod("joined", player).invoke(null, old);
+            try {
+                for (int i = 0; i < 4; i++) {
+                    Object p = i < 2 ? old : next;
+                    Object w = i < 3 ? here : away;
+                    data.getType().getMethod("setTime", long.class).invoke(data.get(w), (long) i);
+                    player.getField("world").set(p, w);
+                    player.getField("y").setDouble(p, 10 + i * 2);
+                    Field speed = player.getField("velocityY");
+                    lend.invoke(null, p);
+                    double rise = speed.getDouble(p);
+                    back.invoke(null, p);
+                    if (speed.getDouble(p) != 0 || (i == 1 ? rise != 2 : rise >= 0)) {
+                        throw new AssertionError("unexpected rise at step " + i + " of " + rise);
+                    }
+                }
+            } finally {
+                keys.getMethod("left", player).invoke(null, next);
+            }
+        }
+    }
+
     public static void testAWorkerDoesNotWalkTheWorldForAPlayer() throws Exception {
         try (URLClassLoader loader = gameTypes()) {
             Class<?> host = loader.loadClass(GAME + "server.Host");
