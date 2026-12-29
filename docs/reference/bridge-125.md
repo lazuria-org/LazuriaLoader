@@ -420,6 +420,13 @@ or `getFlammability` never runs would load and quietly behave differently. Two r
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
 
+## Canning
+
+The IC2 canner saves its progress as a short under `LazuriaCanning`
+(`CannerPatch`). Its energy and inventory already survive a reload.
+Keep the work they paid for, even between the steps of filling a fuel
+can. A save from before this change starts with zero progress.
+
 ## Growing near the sky
 
 Forestry checks the room for firs, rubber trees and giant mushrooms

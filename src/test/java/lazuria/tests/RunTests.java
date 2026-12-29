@@ -84,6 +84,7 @@ public final class RunTests {
             Class.forName("lazuria.mods.patches.ee2.PedestalTests"),
             Class.forName("lazuria.mods.patches.exchange.EquipmentTests"),
             Class.forName("lazuria.mods.patches.ic2.ClassicToolsTests"),
+            Class.forName("lazuria.mods.patches.ic2.CannerTests"),
             Class.forName("lazuria.mods.patches.creeps.GemTests"),
             Class.forName("lazuria.mods.patches.creeps.ThiefTests"),
             Class.forName("lazuria.mods.patches.swarm.SwarmTests"),
