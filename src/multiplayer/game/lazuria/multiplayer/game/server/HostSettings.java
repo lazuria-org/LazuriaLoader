@@ -87,7 +87,7 @@ public final class HostSettings {
     HostSettings(lazuria.api.AdapterContext context) {
         Environment env = context.environment();
         diagnostics = context.diagnostics();
-        modded = lazuria.multiplayer.rules.ClickEffects.modded(context.archives());
+        modded = lazuria.multiplayer.rules.ClickEffects.withMods(context.archives());
         mode = env.property("host.mode", "off");
         join = env.property("host.join", "off").equals("on");
         String address = env.property("host.bind", "");

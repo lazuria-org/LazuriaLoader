@@ -20,7 +20,7 @@ public final class ClickEffects {
     private boolean more;
 
     /** Even a vanilla menu can change between clicks when a mod works on the player's inventory. */
-    public static boolean modded(Iterable<Archive> archives) {
+    public static boolean withMods(Iterable<Archive> archives) {
         for (Archive archive : archives) {
             if (archive.origin() != Archive.Origin.DERIVED && !archive.has("META-INF/services/lazuria.api.Adapter")) {
                 return true;

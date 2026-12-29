@@ -14,11 +14,11 @@ public final class ModMenuTests {
     public static void testMenuUpdatesWithAnyModFamily() {
         Archive loader = archive(Archive.Origin.HOST, "META-INF/services/lazuria.api.Adapter");
         Archive overlay = archive(Archive.Origin.DERIVED, "game.class");
-        if (ClickEffects.modded(Arrays.asList(loader, overlay))) {
+        if (ClickEffects.withMods(Arrays.asList(loader, overlay))) {
             throw new AssertionError("the original game keeps its menu packets");
         }
         for (Archive.Origin family : Arrays.asList(Archive.Origin.JARMODS, Archive.Origin.MODS, Archive.Origin.HOST)) {
-            boolean modded = ClickEffects.modded(Arrays.asList(loader, overlay, archive(family, "Machine.class")));
+            boolean modded = ClickEffects.withMods(Arrays.asList(loader, overlay, archive(family, "Machine.class")));
             SlotsInFlight slots = new SlotsInFlight();
             if (modded) {
                 slots.told(1, 3, 80);

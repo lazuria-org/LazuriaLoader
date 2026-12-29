@@ -6,6 +6,10 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
 
 public final class BlueprintTests extends ClassLoader {
+    private BlueprintTests() {
+        super(BlueprintTests.class.getClassLoader());
+    }
+
     public static final BlueprintTests GAME = new BlueprintTests();
     public String player;
 

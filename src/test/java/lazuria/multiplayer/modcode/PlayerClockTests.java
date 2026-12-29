@@ -7,6 +7,10 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 public final class PlayerClockTests extends ClassLoader implements Opcodes {
+    private PlayerClockTests() {
+        super(PlayerClockTests.class.getClassLoader());
+    }
+
     private static final String JOB = "(Ljava/lang/Object;)V";
 
     public static void testEachPlayerGetsEverySixteenthTurn() throws Exception {

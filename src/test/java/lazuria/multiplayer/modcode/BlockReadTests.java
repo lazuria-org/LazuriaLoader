@@ -5,6 +5,10 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 public final class BlockReadTests extends ClassLoader implements Opcodes {
+    private BlockReadTests() {
+        super(BlockReadTests.class.getClassLoader());
+    }
+
     public Object player;
 
     public static void testBlockReadsKeepThePlaceUnlessTheModReusesIt() throws Exception {

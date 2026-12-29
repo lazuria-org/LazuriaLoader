@@ -1,6 +1,7 @@
 package lazuria.mods.bridge125.api.era;
 
 import java.util.Random;
+import lazuria.mods.bridge125.api.era.moves.MobMemory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 

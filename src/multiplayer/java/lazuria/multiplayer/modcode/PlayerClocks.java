@@ -108,7 +108,7 @@ public final class PlayerClocks {
         return increment && gate;
     }
 
-    private static boolean followed(AbstractInsnNode i, int... ops) {
+    static boolean followed(AbstractInsnNode i, int... ops) {
         for (int op : ops) {
             i = i.getNext();
             if (i == null || i.getOpcode() != op) {

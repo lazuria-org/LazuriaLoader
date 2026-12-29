@@ -3,6 +3,7 @@ package lazuria.mods.bridge125.api.era;
 import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.WeakHashMap;
+import lazuria.mods.bridge125.api.era.moves.MobMemory;
 import net.minecraft.entity.mob.MobEntity;
 
 /**

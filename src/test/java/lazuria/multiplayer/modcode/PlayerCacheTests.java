@@ -6,6 +6,10 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 public final class PlayerCacheTests extends ClassLoader implements Opcodes {
+    private PlayerCacheTests() {
+        super(PlayerCacheTests.class.getClassLoader());
+    }
+
     public Object player;
 
     public static void testAOnceCachedPlayerFollowsTheGuestAndAFakeDoesNot() throws Exception {
