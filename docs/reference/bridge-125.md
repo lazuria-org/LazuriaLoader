@@ -475,6 +475,10 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Farm outputs.** Forestry planters and harvesters use the slots exposed towards the farm,
+  respecting both stack limits, damage and tags. Charge the harvest only for the increase the
+  slot kept. A classic filter can silently trim a whole harvest to one item.
+
 - **Power routes.** IC2 can cache a machine which another mod removes without leaving its
   network. Before asking a sink for demand and before paying it, check that the loaded chunk
   still holds that very machine. Check the conductors at delivery too, since another delivery

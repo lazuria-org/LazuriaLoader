@@ -4,7 +4,7 @@ import lazuria.api.AdapterContext;
 import lazuria.mods.patches.InventoryPatch;
 
 public final class StoragePatch extends InventoryPatch {
-    private static final String SHA = "945d9bf8fae160b7d6fa67c360de6281b45d951ed8fc4e68c7db14bb42ddb712";
+    static final String SHA = "945d9bf8fae160b7d6fa67c360de6281b45d951ed8fc4e68c7db14bb42ddb712";
 
     @Override
     public String id() {

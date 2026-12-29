@@ -3,6 +3,7 @@ package lazuria.mods.bridge125.api.era;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import lazuria.mods.bridge125.api.forge.ISidedInventory;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 
@@ -25,19 +26,62 @@ public final class Inventories {
 
     /** A neighbour can reserve slots even when its menu shows them all. */
     public static ItemStack exposed(Inventory inventory, int slot, int side) {
+        return available(inventory, slot, side) ? inventory.getItem(slot) : null;
+    }
+
+    private static boolean available(Inventory inventory, int slot, int side) {
         int size = inventory.getSize();
         if (slot < 0 || slot >= size) {
-            return null;
+            return false;
         }
         if (inventory instanceof ISidedInventory) {
             ISidedInventory sided = (ISidedInventory) inventory;
             int start = sided.getStartInventorySide(side);
             int count = sided.getSizeInventorySide(side);
             if (start < 0 || slot < start || slot - start >= count || count > size - start) {
-                return null;
+                return false;
             }
         }
-        return inventory.getItem(slot);
+        return true;
+    }
+
+    /** Farms supply horizontal neighbours. A one-slot filter may take only one item from a harvest. */
+    public static void storeOutput(BlockEntity farm, Inventory inventory, ItemStack[] outputs, int index) {
+        ItemStack stock = outputs[index];
+        if (stock == null || inventory == null) {
+            return;
+        }
+        int side = 0;
+        if (inventory instanceof ISidedInventory) {
+            if (!(inventory instanceof BlockEntity) || farm == null) {
+                return;
+            }
+            BlockEntity next = (BlockEntity) inventory;
+            side = next.x < farm.x ? 5 : next.x > farm.x ? 4 : next.z < farm.z ? 3 : 2;
+        }
+        int limit = limit(stock, inventory);
+        for (int i = 0; stock.size > 0 && limit > 0 && i < inventory.getSize(); i++) {
+            if (!available(inventory, i, side)) {
+                continue;
+            }
+            ItemStack here = inventory.getItem(i);
+            if (here != null && (here.size < 0 || here.size >= limit || !ItemStacks.sameContents(here, stock))) {
+                continue;
+            }
+            int before = here == null ? 0 : here.size;
+            ItemStack offered = stock.copy();
+            offered.size = before + Math.min(stock.size, limit - before);
+            int expected = offered.size;
+            inventory.setItem(i, offered);
+            ItemStack kept = inventory.getItem(i);
+            if (kept != null && kept.size > before && ItemStacks.sameContents(stock, kept)) {
+                stock.size -= Math.min(expected, kept.size) - before;
+                inventory.markDirty();
+            }
+        }
+        if (stock.size == 0) {
+            outputs[index] = null;
+        }
     }
 
     /** An inventory can trim even a legal stack when the receiving slot holds less. */
