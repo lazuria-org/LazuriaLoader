@@ -43,7 +43,7 @@ public final class TomlFile {
     public static TomlFile parse(String file, String text) {
         TomlFile toml = new TomlFile(file);
         String table = "";
-        String[] lines = text.split("\n", -1);
+        String[] lines = lazuria.launch.inputs.SettingsText.unmarked(text).split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
             String line = stripComment(lines[i]).trim();
             int number = i + 1;

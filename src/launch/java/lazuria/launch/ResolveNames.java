@@ -28,7 +28,7 @@ final class ResolveNames {
         Path list = gameDir.resolve("jarmods.list");
         if (Files.isRegularFile(list)) {
             String comment = null;
-            for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
+            for (String line : lazuria.launch.inputs.SettingsText.lines(list)) {
                 String entry = line.trim();
                 if (entry.startsWith("#")) {
                     comment = entry.substring(1).trim();

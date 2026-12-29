@@ -98,7 +98,7 @@ final class ResolveAsk {
         }
         Path options = gameDir.resolve("options.txt");
         if (Files.isRegularFile(options)) {
-            for (String line : Files.readAllLines(options, StandardCharsets.UTF_8)) {
+            for (String line : lazuria.launch.inputs.SettingsText.lines(options)) {
                 if (line.startsWith("lastServer:") && line.length() > "lastServer:".length()) {
                     return line.substring("lastServer:".length()).trim().replace('_', ':');
                 }

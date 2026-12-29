@@ -153,6 +153,17 @@ public final class QuestionTests {
                 + "[host]\r\njoin = true\r\n"), read(file));
     }
 
+    public static void testWindowsChoiceBelongsToTheFirstTable() throws Exception {
+        Path game = Files.createTempDirectory("answers");
+        Path file = game.resolve("lazuria.toml");
+        Files.write(file, "\uFEFF[mods.prefer]\r\nwheel = \"classic\"\r\n".getBytes(StandardCharsets.UTF_8));
+        check("classic".equals(ResolvePrefs.read(game).prefer.get("wheel")), "ignored the first table");
+        Answers.keep(file, "[mods.prefer]\nwheel = \"1.2.5\"");
+        String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        check(text.indexOf("[mods.prefer]") == text.lastIndexOf("[mods.prefer]") && !text.contains("classic"), text);
+        check("1.2.5".equals(ResolvePrefs.read(game).prefer.get("wheel")), text);
+    }
+
     public static void testServerRefusalStopsBeforeKnotAndNamesTheFix() throws Exception {
         Path game = Files.createTempDirectory("notice");
         Files.createDirectories(game.resolve("mods"));

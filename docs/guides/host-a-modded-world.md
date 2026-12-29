@@ -47,6 +47,10 @@ online-mode=false
 white-list=true
 ```
 
+Save `lazuria.toml`, `options.txt`, `jarmods.list` and player lists as UTF-8. The loader accepts
+a UTF-8 byte order mark at the start. Keep `server.properties` in the original properties
+encoding or use UTF-8 with that mark. In Windows PowerShell use `-Encoding UTF8` for these files.
+
 Put each friend's exact player name on its own line in `white-list.txt` before starting.
 Offline names can be impersonated, even names on that list or in `ops.txt`. Keep the port off
 the public internet. Give each guest a different name. A later `whitelist on` or `off` takes

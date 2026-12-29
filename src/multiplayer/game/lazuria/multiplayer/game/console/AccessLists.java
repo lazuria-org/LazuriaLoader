@@ -42,7 +42,7 @@ public final class AccessLists {
         Path file = dir.resolve(name);
         try {
             if (Files.isRegularFile(file)) {
-                for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                for (String line : lazuria.launch.inputs.SettingsText.lines(file)) {
                     if (!line.trim().isEmpty()) {
                         out.add(line.trim().toLowerCase());
                     }

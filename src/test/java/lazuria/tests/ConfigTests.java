@@ -178,6 +178,23 @@ public final class ConfigTests {
         }
     }
 
+    public static void testWindowsSettingsKeepTheFirstKey() throws Exception {
+        Path game = Files.createTempDirectory("settings");
+        Files.write(game.resolve("lazuria.toml"), "\uFEFF[host]\r\njoin = true\r\n".getBytes(StandardCharsets.UTF_8));
+        check(ConfiguredEnvironment.of(client(game, "off")).property("host.join", "off").equals("on"), "guest join");
+        Path file = game.resolve("server.properties");
+        Files.write(file, "\uFEFFwhite-list=true\r\nmotd=caf\u00e9\r\n".getBytes(StandardCharsets.UTF_8));
+        lazuria.core.config.ServerPropertiesFile settings = new lazuria.core.config.ServerPropertiesFile(file);
+        check(settings.get("white-list").equals("true") && settings.line("white-list") == 1, "first property ignored");
+        check(settings.get("motd").equals("caf\u00e9"), "marked UTF-8");
+        Files.write(file, "motd=caf\u00e9\r\n".getBytes(StandardCharsets.ISO_8859_1));
+        check(new lazuria.core.config.ServerPropertiesFile(file).get("motd").equals("caf\u00e9"), "Beta properties");
+        Path names = game.resolve("white-list.txt");
+        Files.write(names, "\uFEFFGuest1\r\nGuest2\r\n".getBytes(StandardCharsets.UTF_8));
+        check(lazuria.launch.inputs.SettingsText.lines(names).equals(java.util.Arrays.asList("Guest1", "Guest2")),
+                "first player name changed");
+    }
+
     public static void testSystemPropertiesWin() throws Exception {
         Path game = Files.createTempDirectory("cfg");
         System.setProperty("lazuria.host.motd", "cli");

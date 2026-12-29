@@ -56,7 +56,7 @@ final class Answers {
         }
         String table = answer.substring(0, answer.indexOf('\n'));
         String line = answer.substring(answer.indexOf('\n') + 1);
-        String text = Files.isRegularFile(file) ? new String(Files.readAllBytes(file), StandardCharsets.UTF_8) : "";
+        String text = Files.isRegularFile(file) ? lazuria.launch.inputs.SettingsText.read(file, StandardCharsets.UTF_8) : "";
         String end = text.contains("\r\n") ? "\r\n" : "\n";
         List<String> lines = new ArrayList<>(text.isEmpty() ? new ArrayList<>() : Arrays.asList(text.split("\r?\n", -1)));
         if (!lines.isEmpty() && lines.get(lines.size() - 1).isEmpty()) {

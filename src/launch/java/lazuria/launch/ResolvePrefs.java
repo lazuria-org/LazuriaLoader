@@ -1,7 +1,6 @@
 package lazuria.launch;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -35,7 +34,7 @@ final class ResolvePrefs {
             return out;
         }
         String table = "";
-        for (String raw : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+        for (String raw : lazuria.launch.inputs.SettingsText.lines(file)) {
             String line = raw.trim();
             if (line.startsWith("[") && line.endsWith("]")) {
                 table = line.substring(1, line.length() - 1).trim();

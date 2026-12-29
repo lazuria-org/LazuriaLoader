@@ -1,7 +1,6 @@
 package lazuria.launch;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -43,7 +42,7 @@ public final class JarMods {
 
     private static List<String> entries(Path gameDir) throws IOException {
         List<String> out = new ArrayList<>();
-        for (String line : Files.readAllLines(gameDir.resolve(LIST), StandardCharsets.UTF_8)) {
+        for (String line : lazuria.launch.inputs.SettingsText.lines(gameDir.resolve(LIST))) {
             String entry = line.trim();
             if (!entry.isEmpty() && !entry.startsWith("#")) {
                 out.add(entry);

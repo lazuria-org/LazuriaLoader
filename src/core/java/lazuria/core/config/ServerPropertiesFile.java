@@ -1,7 +1,6 @@
 package lazuria.core.config;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -26,9 +25,10 @@ public final class ServerPropertiesFile {
         String note = null;
         List<String> text = java.util.Collections.emptyList();
         if (Files.isRegularFile(file)) {
-            try (InputStream in = Files.newInputStream(file)) {
-                properties.load(in);
-                text = Files.readAllLines(file, StandardCharsets.ISO_8859_1);
+            try {
+                String source = lazuria.launch.inputs.SettingsText.read(file, StandardCharsets.ISO_8859_1);
+                properties.load(new java.io.StringReader(source));
+                text = java.util.Arrays.asList(source.split("\r\n?|\n"));
             } catch (IOException | IllegalArgumentException error) {
                 note = "Failed to load " + file + "; generating new properties file";
             }
