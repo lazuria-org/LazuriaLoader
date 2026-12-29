@@ -475,6 +475,10 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Automatic table supplies.** Only the slots exposed towards a BuildCraft table may refill its
+  pattern. Keep the actual withdrawal for a refund and skip a refusal. Refunding the preview could
+  otherwise create an ingredient even when a pipe merely asked what the table could make.
+
 - **Railcraft 5.4.7b item loaders**. Before inserting a copy of a multi-item result, check that the receiving
   side can take the whole result. A partial insertion would leave the recipe unspent. Two special inventories
   cannot promise that much space, so a multi-item result waits for ordinary storage. Single items keep their

@@ -23,6 +23,23 @@ public final class Inventories {
     private Inventories() {
     }
 
+    /** A neighbour can reserve slots even when its menu shows them all. */
+    public static ItemStack exposed(Inventory inventory, int slot, int side) {
+        int size = inventory.getSize();
+        if (slot < 0 || slot >= size) {
+            return null;
+        }
+        if (inventory instanceof ISidedInventory) {
+            ISidedInventory sided = (ISidedInventory) inventory;
+            int start = sided.getStartInventorySide(side);
+            int count = sided.getSizeInventorySide(side);
+            if (start < 0 || slot < start || slot - start >= count || count > size - start) {
+                return null;
+            }
+        }
+        return inventory.getItem(slot);
+    }
+
     /** An inventory can trim even a legal stack when the receiving slot holds less. */
     public static int limit(ItemStack stack, Inventory inventory) {
         return Math.min(stack.getMaxSize(), inventory.getMaxStackSize());
