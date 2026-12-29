@@ -311,6 +311,7 @@ public final class GuestSync {
         MultiplayerWorld world = (MultiplayerWorld) mc.world;
         GuestDeath.tick(mc); // before the sweep below: the items its death code drops leave this tick
         HostEntities.tick(world);
+        LeftMenus.tick(mc);
         HostScreens.tellHeldKeys(mc);
         ScreenLines.tick(mc);
         FirstFrames.ready(mc);

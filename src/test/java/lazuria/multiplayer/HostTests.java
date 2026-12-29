@@ -448,6 +448,18 @@ public final class HostTests {
         check(MovedFields.numbers(new Class<?>[0], new long[0], 0) == 0, "a block entity without fields sends none");
     }
 
+    /** Rule {@code guest.menu-left}: a mod closed its window, and the client still has the menu. */
+    public static void testAMenuWithoutItsWindowIsLeft() {
+        lazuria.multiplayer.modcode.LeftMenu look = new lazuria.multiplayer.modcode.LeftMenu();
+        Object bag = new Object();
+        check(!look.left(null, false) && !look.left(null, false), "its own inventory's is no open menu");
+        check(!look.left(bag, true) && !look.left(bag, true), "a menu with its window stays");
+        check(!look.left(bag, false), "for a tick a window may be on its way");
+        check(look.left(bag, false), "then the menu is left");
+        check(!look.left(new Object(), false), "another menu has its own tick");
+        check(!look.left(bag, true) && !look.left(bag, false), "a window in between starts it anew");
+    }
+
     /** Rule {@code guest.told-numbers}: an oven's total time is told once, and its save data leaves it out. */
     public static void testAMachineBuiltAnewKeepsWhatItWasTold() throws Exception {
         lazuria.multiplayer.rules.ToldNumbers<Oven> told = new lazuria.multiplayer.rules.ToldNumbers<>();
