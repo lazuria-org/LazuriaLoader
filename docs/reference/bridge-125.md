@@ -420,6 +420,12 @@ or `getFlammability` never runs would load and quietly behave differently. Two r
 the running game instead, because they depend on a value: a configured block id above 255
 (`bridge125.block-id`) and an in-game hook asked for every frame (`setInGameHook(mod, true, false)`).
 
+## Growing near the sky
+
+Forestry checks the room for firs, rubber trees and giant mushrooms
+against the bridge's world height, 128 in Beta (`TreeHeightPatch`).
+Its own fixed 256 allowed a trunk whose crown the world could never hold.
+
 ## Pipes in a second world
 
 BuildCraft's client proxy returns zero for every world. Its pipe table
