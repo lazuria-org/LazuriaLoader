@@ -430,6 +430,9 @@ faults.isolated	file	src/multiplayer/java/lazuria/multiplayer/modcode/ModFaults.
 faults.isolated	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Host.java
 faults.isolated	pattern	new lazuria.multiplayer.modcode.ModFaults(
 side-split.muted-replay	file	src/multiplayer/game/lazuria/multiplayer/game/modcode/GuestReplay.java
+mods.player-clock	file	src/multiplayer/java/lazuria/multiplayer/modcode/PlayerClocks.java
+mods.player-clock	caller	src/multiplayer/java/lazuria/multiplayer/HostAdapter.java
+mods.player-clock	pattern	PlayerClocks.register(
 side-split.muted-replay	method	sandboxed
 side-split.muted-replay	method	spawnMuted
 side-split.muted-replay	method	removeMuted
