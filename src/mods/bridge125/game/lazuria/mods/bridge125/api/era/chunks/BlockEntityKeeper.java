@@ -23,16 +23,27 @@ public final class BlockEntityKeeper {
     /**
      * A block told it was added ({@code BlockEntityOverrides}), at the end of the {@code onAdded} of {@code owner}: once
      * the block's own is done, a block entity it did not make is made, as Forge's chunk makes it. Left to Beta it came
-     * only when something looked at the place, and a machine set by another block stood idle until then.
+     * only when something looked at the place, and a machine set by another block stood idle until then. One that a block of
+     * another mod left there goes: IC2 takes what it finds for its own, and failed on a block breaker's with its cable laid.
      */
     public static void added(Block block, World world, int x, int y, int z, String owner, String name) {
         BetaBlocks.stood(world, x, y, z);
-        if (world.isMultiplayer || !ends(block, world, x, y, z, owner, name) || world.getBlock(x, y, z) != block.id
-                || holds(world, x, y, z) || waiting(world, x, y, z)) {
+        if (world.isMultiplayer || !ends(block, world, x, y, z, owner, name) || world.getBlock(x, y, z) != block.id) {
+            return;
+        }
+        Object there = world.getChunkAt(x >> 4, z >> 4).blockEntities.get(new BlockPos(x & 15, y, z & 15));
+        boolean left = there != null && foreign(there.getClass(), block.getClass());
+        if (!left && (there != null || waiting(world, x, y, z))) {
             return;
         }
         BlockEntity entity = Blocks.tileEntity(block, world.getBlockMetadata(x, y, z));
+        if (left && (entity == null || !foreign(there.getClass(), entity.getClass()))) {
+            return; // a block may hold what another mod, or the game, made
+        }
         if (entity != null) {
+            if (left) {
+                world.removeBlockEntity(x, y, z);
+            }
             Blocks.keepsOne();
             world.setBlockEntity(x, y, z, entity);
         }
@@ -55,6 +66,13 @@ public final class BlockEntityKeeper {
                 && DECLARED.computeIfAbsent(block.getClass().getName() + "#" + name,
                         key -> declaring(block.getClass(), name)).equals(owner)
                 && CodeSources.translated(block.getClass());
+    }
+
+    /** Whether the two come of different archives. */
+    private static boolean foreign(Class<?> type, Class<?> other) {
+        java.security.CodeSource own = type.getProtectionDomain().getCodeSource();
+        java.security.CodeSource its = other.getProtectionDomain().getCodeSource();
+        return own != null && its != null && own.getLocation() != null && !own.getLocation().equals(its.getLocation());
     }
 
     private static boolean holds(World world, int x, int y, int z) {

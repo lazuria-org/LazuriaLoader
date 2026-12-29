@@ -284,7 +284,7 @@ Forge hooks Beta's code calls while 1.2.5 mods are installed (`ForgeSites`):
 | Forge hook | Where Beta calls it |
 | --- | --- |
 | `BlockContainer.getBlockEntity(metadata)` overridden by a mod block | `BlockWithBlockEntity.onAdded`, which makes a placed block's block entity, also when a chunk asks for a missing one; when a mod block's own `onAdded` makes none (IC2's, or Forestry's engine's in a network world), the chunk makes it through the block's `getBlockEntity(metadata)`, overridden or not, as Forge's chunk does (`CallSites`, `Blocks.chunkAdded`) |
-| `Block.onBlockAdded(...)` overridden by a mod block with a block entity | Beta's `onAdded`; then the block entity is made if the override made none, as Forge's chunk makes it (`BlockEntityOverrides`, `BlockEntityKeeper.added`) |
+| `Block.onBlockAdded(...)` overridden by a mod block with a block entity | Beta's `onAdded`; then the block entity is made if the override made none, as Forge's chunk makes it, and one that a block of another mod left at the place goes (`BlockEntityOverrides`, `BlockEntityKeeper.added`) |
 | `Block.onBlockRemoval(...)` overridden by a mod block with a block entity | Beta's `onRemoved`; then the block entity goes, whatever the override did, as Forge's chunk removes it (`BlockEntityOverrides`, `BlockEntityKeeper.replaced`) |
 | `Item.onItemUseFirst(stack, player, world, x, y, z, side)` overridden by a mod item | first in `ClientPlayerInteractionManager.useBlock` (single player's right click on a block); true ends the click |
 | `TileEntity.receiveClientEvent(a, b)` overridden by a mod block entity | a block event at its block (`World.playNoteAt`), from `BlockWithBlockEntity` |
