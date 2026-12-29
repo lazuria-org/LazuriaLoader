@@ -198,5 +198,11 @@ The friend's mods, jar-mods or configuration files differ from the host's. Pack 
 You changed a copy after the friend's last launch. The friend's game has already saved the host's new choice, so
 the friend restarts the game and joins again.
 
+### A 1.2.5 mod's button does nothing for your friends
+
+The host's log may say `what guests send on channel <name> is left`: the loader does not know what a guest may ask of
+that mod, and a guest whose client lies could make items through it. If you trust everyone who joins, open the channel with
+[`guest_channels`](../reference/lazuria-toml.md#host-guest_channels). On a host open to strangers, leave it closed.
+
 For what 1.2.5 mods can and cannot do on Beta, see the
 [1.2.5 bridge's known limits](../reference/bridge-125.md#known-limits).

@@ -23,6 +23,7 @@ loader asks before the game starts and writes the answers here.
 | [`[bridge125]` `beta_only`](#bridge125-beta_only) | `true`, `false` | `true` | host and guests, the same |
 | [`[bridge125]` `fetch_jar`](#bridge125-fetch_jar) | `true`, `false` | `true` | each machine its own |
 | [`[host]` `join`](#host-join) | `true`, `false` | `false` | guests |
+| [`[host]` `guest_channels`](#host-guest_channels) | list of channel names | `[]` | the host |
 
 ```toml title="lazuria.toml"
 [ids]
@@ -148,3 +149,17 @@ that must not go online, and put the file at `versions/1.2.5/1.2.5.jar` in the g
 
 Lets this game join a lazuria-loader host. Set `join = true` in each guest's `lazuria.toml`; a game without it is
 turned away at login.
+
+## `[host]` `guest_channels`
+
+The channels on which a guest's messages reach a 1.2.5 mod's own reader. Leave it out unless a mod needs it. A host runs
+the builds 1.2.5 mods made for a client, and those do whatever their server tells them, so a guest whose client lies could
+fill any chest with any item. The loader knows what a guest may ask of the mods it was tried with, and leaves the rest.
+
+When a mod's button or screen does nothing for guests, look in the host's log for `what guests send on channel <name> is
+left`. If you trust everyone who joins, open that channel:
+
+```toml title="lazuria.toml"
+[host]
+guest_channels = ["<name>"]
+```
