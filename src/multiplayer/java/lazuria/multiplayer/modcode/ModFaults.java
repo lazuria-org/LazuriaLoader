@@ -1,7 +1,9 @@
 package lazuria.multiplayer.modcode;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lazuria.multiplayer.rules.WeakIdentities;

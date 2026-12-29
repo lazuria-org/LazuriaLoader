@@ -48,6 +48,10 @@ public final class OnlineMode {
         if (!g.host.settings.onlineMode || packet.gameVersion != 14) {
             return true;
         }
+        if (g.checking) {
+            return false; // one check for a connection: each has a thread of its own
+        }
+        g.checking = true;
         String key = g.key == null ? "" : g.key;
         Thread check = new Thread(() -> g.verdict = verdict(packet, key), "Host login check");
         check.setDaemon(true);

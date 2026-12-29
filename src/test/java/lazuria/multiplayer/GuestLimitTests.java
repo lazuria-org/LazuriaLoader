@@ -169,4 +169,15 @@ public final class GuestLimitTests {
         check(refused(() -> lazuria.multiplayer.modcode.MessageBounds.length(Integer.MAX_VALUE))
                 && refused(() -> lazuria.multiplayer.modcode.MessageBounds.length(-1)), "one it only names");
     }
+
+    public static void testTheLongestWaitingLoginsGo() {
+        java.util.List<Integer> waiting = new java.util.ArrayList<>();
+        for (int i = 0; i < 32; i++) {
+            waiting.add(i);
+        }
+        check(LoginWait.tooMany(waiting).isEmpty(), "a crowd of players at once comes in");
+        waiting.add(32);
+        waiting.add(33);
+        check(LoginWait.tooMany(waiting).equals(java.util.Arrays.asList(0, 1)), "past it the oldest go, not the newest");
+    }
 }

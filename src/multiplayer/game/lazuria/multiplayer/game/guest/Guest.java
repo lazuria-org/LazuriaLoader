@@ -51,6 +51,7 @@ public final class Guest {
     /** online-mode: the handshake's key, and the check's answer (a login packet, or the refusal). */
     public String key;
     public volatile Object verdict;
+    public boolean checking;
     /** Moves in a row with only air around the player (the official flying kick counts them). */
     int floating;
     public int lastHealth = Integer.MIN_VALUE;

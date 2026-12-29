@@ -18,6 +18,9 @@ login.plan-query	method	answeredPlan
 login.wait	file	src/multiplayer/java/lazuria/multiplayer/rules/LoginWait.java
 login.wait	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java
 login.wait	method	expired
+login.crowd	file	src/multiplayer/java/lazuria/multiplayer/rules/LoginWait.java
+login.crowd	caller	src/multiplayer/game/lazuria/multiplayer/game/server/LoginCrowd.java
+login.crowd	method	tooMany
 login.log	file	src/multiplayer/java/lazuria/multiplayer/rules/LoginWait.java
 login.log	caller	src/multiplayer/game/lazuria/multiplayer/game/guest/Guest.java
 login.log	caller	src/multiplayer/game/lazuria/multiplayer/game/server/Logins.java

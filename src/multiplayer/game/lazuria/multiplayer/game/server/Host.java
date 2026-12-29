@@ -136,7 +136,7 @@ public final class Host {
         lazuria.multiplayer.game.world.DisplayWork.tick(this);
         for (java.net.Socket socket; net != null && (socket = net.accepted()) != null;) {
             try {
-                guests.add(new Guest(this, socket));
+                LoginCrowd.enters(guests, new Guest(this, socket));
             } catch (java.io.IOException error) {
                 log("connection failed: " + error);
             }

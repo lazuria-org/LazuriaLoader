@@ -9,6 +9,9 @@ public final class LoginWait {
     /** The ticks a login may take. */
     public static final int TICKS = 600;
 
+    /** The connections of one address that may wait for a login at a time (rule {@code login.crowd}). */
+    static final int CROWD = 32;
+
     private final String address;
     private String name;
     private int ticks;
@@ -21,6 +24,14 @@ public final class LoginWait {
     /** One tick of the wait; true on the tick that drops it, which reads no packet. */
     public boolean expired() {
         return ticks++ == TICKS;
+    }
+
+    /**
+     * Which of the connections waiting from one address go, the longest waiting first: those past {@link #CROWD}. A
+     * player's login takes a moment, so what has waited longest is no player's.
+     */
+    public static <T> java.util.List<T> tooMany(java.util.List<T> waiting) {
+        return new java.util.ArrayList<>(waiting.subList(0, Math.max(0, waiting.size() - CROWD)));
     }
 
     /** The name the login packet carries, read before its version is checked. */
