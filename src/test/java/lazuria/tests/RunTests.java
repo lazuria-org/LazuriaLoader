@@ -30,6 +30,7 @@ public final class RunTests {
             Class.forName("lazuria.mods.bridge125.Era125HarvestTests"),
             Class.forName("lazuria.mods.bridge125.Era125PackToolTests"),
             Class.forName("lazuria.mods.patches.aether.LoreKeyTests"),
+            Class.forName("lazuria.mods.bridge125.Era125TravelTests"),
             Class.forName("lazuria.mods.bridge125.Era125FarmTests"),
             Class.forName("lazuria.mods.bridge125.Era125PowerPathTests"),
             Class.forName("lazuria.mods.bridge125.Era125HandCraftingTests"),

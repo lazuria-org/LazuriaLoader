@@ -475,6 +475,10 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Stacks in flight.** BuildCraft also groups travelling items inside a crowded pipe and
+  when the pipe breaks. Require matching tags there, keeping its damage, routing and size checks.
+  By the time an inventory sees a combined stack the second tag is already lost.
+
 - **Farm outputs.** Forestry planters and harvesters use the slots exposed towards the farm,
   respecting both stack limits, damage and tags. Charge the harvest only for the increase the
   slot kept. A classic filter can silently trim a whole harvest to one item.
