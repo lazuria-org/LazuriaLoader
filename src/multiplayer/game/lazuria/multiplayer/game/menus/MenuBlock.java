@@ -2,15 +2,18 @@ package lazuria.multiplayer.game.menus;
 
 import lazuria.multiplayer.game.guest.GuestPlayer;
 import lazuria.multiplayer.game.guest.Use;
+import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.rules.UseRange;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.world.World;
 
 /**
  * The machine a guest's open menu belongs to, looked at by the host itself (rule {@code menus.block-gone}). In single
  * player nobody digs a machine out under its own screen, so many 1.2.5 menus always answer that they may stay
  * (Railcraft's rolling machine, nine of ThaumCraft's machines): on a host another guest digs it out, its items drop,
- * and the menu went on giving what was in it. A mod's menu closes once its block's block entity is another or none, and once
+ * and the menu went on giving what was in it. A mod's menu closes once its block's block entity is another or none, whether
+ * the menu's class is the mod's own or the game's chest menu over a mod's machine (MineFactory's planter), and once
  * the guest is no longer near enough to use the block (rule {@code menus.used-near}): in single player nobody walks off
  * with a screen open, so those same menus never ask, and a guest's client may walk with one.
  */
@@ -32,6 +35,13 @@ public final class MenuBlock {
             return p.guest.screenBlock;
         }
         return use[0] == Use.BLOCK ? new MenuBlock(p.world, use, p.world.getBlockEntity(use[1], use[2], use[3])) : null;
+    }
+
+    /** The machine of a menu of that class: a game's own menu over a game's block looks after itself. */
+    static MenuBlock machine(InventoryMenu opened, MenuBlock origin) {
+        boolean modded = !opened.getClass().getName().startsWith("net.minecraft.")
+                || origin != null && origin.entity != null && SideSplit.modClass(origin.entity.getClass());
+        return modded ? origin : null;
     }
 
     /** Whether the guest's open menu is a mod's whose machine is gone. */

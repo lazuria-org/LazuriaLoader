@@ -285,6 +285,7 @@ public final class GuestMenus {
         p.guest.send(packet);
         opened.networkId = packet.menuId;
         p.menu = opened;
+        p.guest.menuMachine = MenuBlock.machine(opened, MenuBlock.of(p));
         p.listen(opened);
     }
 
@@ -306,7 +307,7 @@ public final class GuestMenus {
         opened.networkId = p.nextWindowId();
         p.menu = opened;
         p.guest.menuBlock = origin == null ? null : origin.at;
-        p.guest.menuMachine = opened.getClass().getName().startsWith("net.minecraft.") ? null : origin;
+        p.guest.menuMachine = MenuBlock.machine(opened, origin);
         p.guest.send(SyncPacket.menu(opened.networkId, opened.getClass().getName(), p.guest.lastUse,
                 ForgeMenus.forgeMenuOf(p)));
         p.listen(opened);
