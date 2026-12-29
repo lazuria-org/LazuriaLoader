@@ -72,7 +72,12 @@ public final class SmeltingPlan {
     }
 
     public static synchronized void metadata(int id, int metadata, Object output, String owner) {
-        METADATA.put(id + ":" + metadata, new Object[] {owner, output});
+        String key = id + ":" + metadata;
+        if (output == null) {
+            METADATA.remove(key);
+        } else {
+            METADATA.put(key, new Object[] {owner, output});
+        }
     }
 
     /** The plan's smelting result for a stack: what the furnace, StationAPI's lookup and Forge's give. */

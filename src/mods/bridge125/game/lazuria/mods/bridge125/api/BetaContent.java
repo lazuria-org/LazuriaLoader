@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import lazuria.mods.bridge125.api.era.CodeSources;
+import lazuria.mods.bridge125.api.era.Smelting;
 import lazuria.mods.bridge125.api.era.Vanilla;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.SmeltingManager;
@@ -56,6 +57,7 @@ public final class BetaContent {
         }
         own = found;
         int out = purge(SmeltingManager.getInstance().getRecipes());
+        out += Smelting.removeIf(BetaContent::era);
         for (String name : MACHINES) {
             Class<?> type = type(name);
             for (Field field : type == null ? new Field[0] : type.getDeclaredFields()) {

@@ -25,6 +25,29 @@ public final class Era125BetaOnlyTests {
         }
     }
 
+    /** IC2 registers a furnace recipe for jungle wood by metadata, outside Beta's table by id. */
+    public static void testTheFurnaceMakesNoJungleWood() throws Exception {
+        ClassLoader game = Bridge125Tests.client(java.util.Collections.emptyMap());
+        Bridge125Tests.Game beta = new Bridge125Tests.Game(Bridge125Tests.mappings("clientOfficial"), game);
+        Class<?> smelting = game.loadClass("lazuria.mods.bridge125.api.era.Smelting");
+        Class<?> stack = beta.type("C_88708284");
+        beta.staticField("C_81592558", "f_44428008"); // Beta's blocks read the furnace table as they load
+        Object manager = beta.method("C_13858042", "m_49255699", "()Lnet/minecraft/unmapped/C_13858042;").invoke(null);
+        java.lang.reflect.Method add = smelting.getMethod("add", manager.getClass(), int.class, int.class, stack);
+        java.lang.reflect.Method result = smelting.getMethod("result", manager.getClass(), stack);
+        Object jungle = stack.getConstructor(int.class, int.class, int.class).newInstance(17, 1, 3);
+        Object birch = stack.getConstructor(int.class, int.class, int.class).newInstance(17, 1, 2);
+        Object wood = beta.stack(200, 1);
+        add.invoke(null, manager, 200, 0, jungle);
+        add.invoke(null, manager, 17, 3, wood);
+        add.invoke(null, manager, 17, 2, wood);
+        check(result.invoke(null, manager, wood) == jungle, "before closing off, the mod's own result");
+        game.loadClass("lazuria.mods.bridge125.api.BetaContent").getMethod("closeOff").invoke(null);
+        check(result.invoke(null, manager, wood) == null, "no jungle wood from the furnace");
+        check(result.invoke(null, manager, jungle) != wood, "no recipe asking for jungle wood");
+        check(result.invoke(null, manager, birch) == wood, "a recipe for another kind stays");
+    }
+
     /**
      * Thaumcraft keeps its infusions in lists side by side: with six of them taken out of the ingredients alone, gold
      * and redstone made another recipe's runes, at another's cost.

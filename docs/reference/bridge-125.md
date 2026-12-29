@@ -465,6 +465,9 @@ the running game instead, because they depend on a value: a configured block id 
     may stand for what a recipe asks, never for what it makes (Forestry's carpenter made a diamond of what bees give). So are the farms and
     harvesters of Forestry for melons, nether wart and huge mushrooms, which would have nothing to grow, and the research
     of Thaumcraft's charm of souls, which eats the experience Beta's mobs do not drop.
+  - The furnace loses recipes that name one on either side, in Beta's table by id and Forge's by metadata.
+    Withdrawing a metadata recipe also withdraws the recipe plan's copy. IC2's rubber wood would otherwise
+    cook into jungle wood, a fourth kind of log that Beta does not have.
   - The other machines' recipes that name one are out (IC2, Railcraft, RedPower, Forestry): a swap there would make more
     of an item out of itself. A rock crusher only loses that one result. A mod that keeps its recipes in lists side by
     side (Thaumcraft's infusions: results, ingredients, costs) loses the recipe from each of them (`TableRows`).

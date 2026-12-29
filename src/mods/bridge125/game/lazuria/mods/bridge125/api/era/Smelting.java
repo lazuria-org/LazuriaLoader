@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.item.ItemStack;
@@ -32,6 +33,23 @@ public final class Smelting {
 
     public static void addSuper(SmeltingManager manager, int id, int metadata, ItemStack result) {
         add(manager, id, metadata, result);
+    }
+
+    /** The game's table by id knows nothing of these recipes. The plan holds a second copy of each. */
+    public static synchronized int removeIf(Predicate<ItemStack> out) {
+        int before = BY_METADATA.size();
+        BY_METADATA.entrySet().removeIf(entry -> {
+            int id = entry.getKey().get(0);
+            int metadata = entry.getKey().get(1);
+            if (!out.test(new ItemStack(id, 1, metadata)) && !out.test(entry.getValue())) {
+                return false;
+            }
+            if (lazuria.core.Hooks.booted()) {
+                lazuria.core.Hooks.fire("recipes.smelting-metadata", id, metadata, null);
+            }
+            return true;
+        });
+        return before - BY_METADATA.size();
     }
 
     /**

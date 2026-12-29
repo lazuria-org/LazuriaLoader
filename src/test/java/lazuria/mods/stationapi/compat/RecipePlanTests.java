@@ -127,6 +127,8 @@ public final class RecipePlanTests {
         SmeltingPlan.metadata(4, 2, make.newInstance(98, 1, 0), "bridge-1.2.5:mod_Railcraft");
         check(id(SmeltingPlan.result(make.newInstance(4, 1, 2))) == 98 && id(SmeltingPlan.result(make.newInstance(4, 1, 0))) == 1,
                 "Forge's metadata did not replace the game's id for its metadata alone");
+        SmeltingPlan.metadata(4, 2, null, "bridge-1.2.5:mod_Railcraft");
+        check(id(SmeltingPlan.result(make.newInstance(4, 1, 2))) == 1, "a withdrawn recipe still hid the game's");
         table.store(15, make.newInstance(42, 1, 0), "stationapi:nfc");
         check(id(table.get(15)) == 264, "StationAPI's id replaced a classic id");
     }
