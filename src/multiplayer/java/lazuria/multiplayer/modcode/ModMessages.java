@@ -92,9 +92,14 @@ public final class ModMessages {
         String apply = names.mapMethod("official", "ki", "a", "(Lti;)V");
         String applyDesc = "(L" + names.mapClass("official", "ti") + ";)V";
         Map<String, String[][]> guards = guards(apply, applyDesc);
+        String read = names.mapMethod("official", "ki", "a", "(Ljava/io/DataInputStream;)V");
         // the libraries are Fabric mods, which Knot defines: the REPLACE phase is the one that sees them
         context.transforms().register("mod-messages", ClassTransform.Phase.REPLACE, 0, ClassTransform.Scope.MOD,
-                guards.keySet(), (type, bytes) -> guards.containsKey(type) ? rewrite(bytes, guards.get(type)) : null);
+                guards.keySet(), (type, bytes) -> {
+                    byte[] out = guards.containsKey(type) ? rewrite(bytes, guards.get(type)) : null;
+                    return out == null || !type.equals(GLASS_PACKET) && !type.equals(STATION_MESSAGE) ? out
+                            : MessageBounds.bounded(type, out, read);
+                });
     }
 
     /** Per class, its methods {name, descriptor or null for any, the guard} that get a head guard. */

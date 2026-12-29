@@ -341,6 +341,9 @@ sounds.positional	caller	src/multiplayer/game/lazuria/multiplayer/game/modcode/G
 sounds.positional	pattern	SyncPacket.sound(
 net.mod-messages	file	src/multiplayer/game/lazuria/multiplayer/game/wire/MessageRoute.java
 net.mod-messages	pattern	guest.send((Packet) message)
+net.message-bounds	file	src/multiplayer/java/lazuria/multiplayer/modcode/MessageBounds.java
+net.message-bounds	caller	src/multiplayer/java/lazuria/multiplayer/modcode/ModMessages.java
+net.message-bounds	method	bounded
 guest.world-owned	file	src/multiplayer/game/lazuria/multiplayer/game/joined/GuestWorld.java
 guest.world-owned	caller	src/multiplayer/game/lazuria/multiplayer/game/server/HostBridge.java
 guest.world-owned	pattern	GuestWorld.refuse(

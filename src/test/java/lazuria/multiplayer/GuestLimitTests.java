@@ -125,4 +125,48 @@ public final class GuestLimitTests {
             check(!(refused instanceof java.io.EOFException), "refused by its length, before room is made for it");
         }
     }
+
+    private static byte[] saved(int... bytes) {
+        byte[] out = new byte[bytes.length];
+        for (int i = 0; i < bytes.length; i++) {
+            out[i] = (byte) bytes[i];
+        }
+        java.io.DataInputStream in = new java.io.DataInputStream(new java.io.ByteArrayInputStream(out));
+        try {
+            java.io.DataInputStream copy = lazuria.multiplayer.modcode.MessageBounds.saved(in);
+            byte[] read = new byte[copy.available()];
+            copy.readFully(read);
+            return read;
+        } catch (java.io.IOException error) {
+            throw new AssertionError(error);
+        }
+    }
+
+    private static boolean refused(Runnable read) {
+        try {
+            read.run();
+            return false;
+        } catch (IllegalStateException ends) {
+            return true; // the connection's reader ends it
+        }
+    }
+
+    public static void testAModMessageMakesNoRoomForWhatItOnlyNames() {
+        int[] whole = {3, 0, 1, 'n', 0, 0, 0, 5, 9, 0, 1, 'l', 1, 0, 0, 0, 2, 7, 8, 10, 0, 1, 'c', 8, 0, 1, 's', 0, 1, 'x', 0,
+            7, 0, 1, 'b', 0, 0, 0, 1, 4, 9, 0, 1, 'e', 0, 0, 0, 0, 0, 0};
+        byte[] read = saved(whole);
+        check(read.length == whole.length && read[7] == 5 && read[whole.length - 2] == 0, "save data goes on as it came");
+        check(refused(() -> saved(9, 0, 1, 'l', 0, 127, -1, -1, -1, 0)), "a list of nothing without an end");
+        check(refused(() -> saved(7, 0, 1, 'b', 127, -1, -1, -1)), "an array of two thousand million bytes");
+        int[] deep = new int[4 * 100];
+        for (int i = 0; i < deep.length; i += 4) {
+            deep[i] = 10;
+            deep[i + 2] = 1;
+            deep[i + 3] = 'c';
+        }
+        check(refused(() -> saved(deep)), "save data in save data");
+        check(lazuria.multiplayer.modcode.MessageBounds.length(4096) == 4096, "an array a message holds");
+        check(refused(() -> lazuria.multiplayer.modcode.MessageBounds.length(Integer.MAX_VALUE))
+                && refused(() -> lazuria.multiplayer.modcode.MessageBounds.length(-1)), "one it only names");
+    }
 }
