@@ -15,7 +15,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /** IC2 1.97 counts stock before taking payment. Its quote, withdrawal and deposit must agree. */
 public final class TradePatch extends InventoryPatch {
-    private static final String SHA = "87dc6daa69b0594512db09bb736e8eaf7a6d9c0df1d264c97bca6ba01180a98a";
+    static final String SHA = "87dc6daa69b0594512db09bb736e8eaf7a6d9c0df1d264c97bca6ba01180a98a";
 
     @Override
     public String id() {

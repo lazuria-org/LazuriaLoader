@@ -475,6 +475,11 @@ The table has ordinary world keys for `LeftWorlds` to release
 
 ## Known limits
 
+- **Power routes.** IC2 can cache a machine which another mod removes without leaving its
+  network. Before asking a sink for demand and before paying it, check that the loaded chunk
+  still holds that very machine. Check the conductors at delivery too, since another delivery
+  can melt one. Skip a broken route without spending and let that source discover again.
+
 - **Recipes needing a player.** A BuildCraft automatic table has no crafting slot to wear a
   registered tool, move charge between stars, return cart fittings or exchange tank filters.
   Decline these recipes at preview and collection so the table refunds the inputs. Use a
