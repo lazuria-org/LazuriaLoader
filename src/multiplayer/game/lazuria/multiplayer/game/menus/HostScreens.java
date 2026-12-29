@@ -131,10 +131,12 @@ public final class HostScreens {
         } else if (open && !MenuBlock.machineGone(g.player)
                 && (g.screenAt == null || !MenuBlock.left(g.player, g.screenIn, g.screenAt))) {
             boolean mouse = input.kind == PRESSED || input.kind == RELEASED;
-            boolean sized = !UseRange.screen(input.width, input.height) || screen.width == input.width && screen.height == input.height
+            boolean drawn = g.inputs.one(g.host.ticks);
+            boolean sized = !drawn || !UseRange.screen(input.width, input.height) || screen.width == input.width && screen.height == input.height
                     || run(g, screen, () -> screen.init(g.host.mc, input.width, input.height));
-            if (sized && drawnThen(g, screen, mouse ? input.a : NOWHERE, mouse ? input.b : NOWHERE,
-                    () -> give(screen, input.kind, input.a, input.b, input.c))) {
+            Runnable act = () -> give(screen, input.kind, input.a, input.b, input.c);
+            if (sized && (drawn ? drawnThen(g, screen, mouse ? input.a : NOWHERE, mouse ? input.b : NOWHERE, act)
+                    : run(g, screen, act))) {
                 g.screenActs.replayed(input.number);
             }
         }

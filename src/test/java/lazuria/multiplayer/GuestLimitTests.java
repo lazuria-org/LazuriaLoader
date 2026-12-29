@@ -5,6 +5,7 @@ import lazuria.multiplayer.rules.LoginWait;
 import lazuria.multiplayer.rules.MoveChecks;
 import lazuria.multiplayer.rules.PlainText;
 import lazuria.multiplayer.rules.RconLogin;
+import lazuria.multiplayer.rules.TickShare;
 import lazuria.multiplayer.rules.UseRange;
 
 /** What a host takes from a guest whose client does not tell the truth, without a game. */
@@ -227,5 +228,15 @@ public final class GuestLimitTests {
             }
         }
         check(!lazuria.multiplayer.modcode.ModBuilds.one(String.class), "a class of no archive says nothing");
+    }
+
+    public static void testAScreenIsDrawnForSoManyInputsATick() {
+        TickShare share = new TickShare();
+        int drawn = 0;
+        for (int i = 0; i < 100; i++) {
+            drawn += share.one(7) ? 1 : 0;
+        }
+        check(drawn == 20, "of a hundred inputs in a tick: " + drawn);
+        check(share.one(8), "and the next tick's again");
     }
 }

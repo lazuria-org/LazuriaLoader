@@ -611,6 +611,9 @@ menus.used-near	file	src/multiplayer/java/lazuria/multiplayer/rules/UseRange.jav
 menus.used-near	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuBlock.java
 menus.used-near	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
 menus.used-near	method	usable
+menus.input-share	file	src/multiplayer/java/lazuria/multiplayer/rules/TickShare.java
+menus.input-share	caller	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java
+menus.input-share	pattern	DRAWN = 20
 menus.wide-data	file	src/multiplayer/game/lazuria/multiplayer/game/menus/MenuData.java
 menus.wide-data	pattern	value != (short) value
 menus.host-screen	file	src/multiplayer/game/lazuria/multiplayer/game/menus/HostScreens.java

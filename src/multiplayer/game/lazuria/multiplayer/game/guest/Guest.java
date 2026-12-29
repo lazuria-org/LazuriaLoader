@@ -84,6 +84,8 @@ public final class Guest {
     public net.minecraft.world.World screenIn;
     /** The shift, control and alt keys it holds ({@link lazuria.multiplayer.rules.HeldKeys}). */
     public int heldKeys;
+    /** How many of its inputs that screen is drawn for in a tick. */
+    public final lazuria.multiplayer.rules.TickShare inputs = new lazuria.multiplayer.rules.TickShare();
     /** Which of its messages repeat what that screen did. */
     public final lazuria.multiplayer.rules.ScreenActs screenActs = new lazuria.multiplayer.rules.ScreenActs();
     /** The block of the open menu, when a block opened it: its block entity is synced every tick. */
