@@ -107,4 +107,102 @@ public final class ZeppelinTests {
         check(lazuria.mods.patches.zeppelin.GuestShipPatch.joining(type("Zeppelin/BlockGrid", "size", "()I"), world, guest,
                 entities) == null, "a class without a grid is left alone");
     }
+
+    /** A key press goes to the host first; a class that takes none is left alone. */
+    public static void testAGuestsKeyGoesToTheHostFirst() {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC, "mod_Zeppelin", null, "java/lang/Object", null);
+        MethodVisitor key = w.visitMethod(Opcodes.ACC_PUBLIC, "KeyboardEvent", "(Lqb;)V", null, null);
+        key.visitCode();
+        key.visitInsn(Opcodes.RETURN);
+        key.visitMaxs(0, 0);
+        key.visitEnd();
+        ClassNode node = new ClassNode();
+        new ClassReader(lazuria.mods.patches.zeppelin.GuestSteeringPatch.telling(w.toByteArray(), "(Lqb;)V")).accept(node, 0);
+        check(java.util.Arrays.stream(node.methods.get(0).instructions.toArray()).anyMatch(insn ->
+                insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                        && ((org.objectweb.asm.tree.MethodInsnNode) insn).name.equals("told")), "the host is told");
+        check(lazuria.mods.patches.zeppelin.GuestSteeringPatch.telling(type("mod_Zeppelin", "Version", "()I"), "(Lqb;)V") == null,
+                "a mod without keys is left alone");
+    }
+
+    /** What a rider and a ship have of the game's entity. */
+    public static class Body {
+        public double x;
+        public double y;
+        public double z;
+        public float yaw;
+
+        public void place(double x, double y, double z) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
+    }
+
+    /** A ship with two aboard: the client's own player, and another. */
+    public static class Ship extends Body {
+        public final Own own = new Own();
+        public final Body other = new Body();
+
+        public java.util.ArrayList<Body> getEntitiesOnCraft() {
+            return new java.util.ArrayList<>(java.util.Arrays.asList(own, other));
+        }
+    }
+
+    /** The client's own player. */
+    public static class Own extends Body {
+    }
+
+    /** A guest's ship reaches the host's place in the ticks given, its own player with it and round it, no other. */
+    public static void testAGuestStaysOnAShipsDeck() {
+        lazuria.mods.patches.zeppelin.GuestRidersPatch.names("x", "y", "z", "yaw", "place", Own.class.getName());
+        Ship ship = new Ship();
+        ship.own.place(0, 1, 2);
+        lazuria.mods.patches.zeppelin.GuestRidersPatch.go(ship);
+        check(ship.x == 0 && ship.own.z == 2, "a ship no host places goes by itself");
+        lazuria.mods.patches.zeppelin.GuestRidersPatch.told(ship, 3, 6, 0, 90, 3);
+        for (int tick = 1; tick <= 4; tick++) {
+            lazuria.mods.patches.zeppelin.GuestRidersPatch.go(ship);
+            check(Math.abs(ship.x - Math.min(3, tick)) < 1e-6, "a third of the way each tick, then no more: " + ship.x);
+        }
+        double away = Math.hypot(ship.own.x - ship.x, ship.own.z - ship.z);
+        check(Math.abs(away - 2) < 1e-4 && Math.abs(ship.own.x - 5) < 1e-4 && Math.abs(ship.own.y - 7) < 1e-4,
+                "its player is where it stood on the deck: " + ship.own.x + " " + ship.own.y + " " + ship.own.z);
+        check(ship.own.yaw == -90 && ship.yaw == 90 && ship.other.x == 0, "turned with it; the other has the host's place");
+        check(lazuria.mods.patches.zeppelin.GuestRidersPatch.carrying(type(SHIP, "size", "()I"), "told", "tick", "before", null,
+                null, null) == null,
+                "a ship without the tick is left alone");
+    }
+
+    /** A block of a guest's ship takes its place once its ship is there, and only then. */
+    public static class Part {
+        public Object grid;
+        public int placed;
+
+        public Object getGrid() {
+            return grid;
+        }
+
+        public void updatePositionBasedOnParent() {
+            placed++;
+        }
+    }
+
+    public static void testAGuestsShipIsSolidAtRest() {
+        Part part = new Part();
+        for (int tick = 0; tick < 25; tick++) {
+            lazuria.mods.patches.zeppelin.GuestShipPatch.findItsShip(part);
+        }
+        check(part.placed == 0, "no ship yet, no place");
+        part.grid = part;
+        for (int tick = 0; tick < 25; tick++) {
+            lazuria.mods.patches.zeppelin.GuestShipPatch.findItsShip(part);
+        }
+        check(part.placed == 1, "its place is by its ship's, given once: " + part.placed);
+        check(lazuria.mods.patches.zeppelin.GuestShipPatch.hasItsShip(part)
+                && !lazuria.mods.patches.zeppelin.GuestShipPatch.hasItsShip(new Part()), "from then on the host's is not taken");
+    }
+
+    private static final String SHIP = "Zeppelin/MasterCraftEntity";
 }

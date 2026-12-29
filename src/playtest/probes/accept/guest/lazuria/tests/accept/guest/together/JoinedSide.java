@@ -171,6 +171,31 @@ public final class JoinedSide {
                 return "none";
             case "library":
                 return Saved.library(mc.screen);
+            case "controller": // where this client has the flying ship's controller
+                for (Object each : mc.world.entities) {
+                    if (each.getClass().getName().equals("Zeppelin.MasterCraftEntity")) {
+                        net.minecraft.entity.Entity ship = (net.minecraft.entity.Entity) each;
+                        return ship.x + "," + ship.y + "," + ship.z;
+                    }
+                }
+                return "";
+            case "ship-key": // as ModLoader tells the mod of a key that goes down
+                try {
+                    Class<?> mod = Class.forName("mod_Zeppelin");
+                    for (Object each : (java.util.List<?>) Class.forName("ModLoader").getMethod("getLoadedMods").invoke(null)) {
+                        if (mod.isInstance(each)) {
+                            for (java.lang.reflect.Method method : mod.getMethods()) {
+                                if (method.getName().equals("KeyboardEvent")) {
+                                    method.invoke(each, mod.getField(f[1]).get(null));
+                                    return "";
+                                }
+                            }
+                        }
+                    }
+                    throw new IllegalStateException("Zeppelin is not here");
+                } catch (ReflectiveOperationException error) {
+                    throw new IllegalStateException(error);
+                }
             case "ship":
                 return ship(mc.world);
             case "beams":

@@ -202,7 +202,16 @@ ecosystems, keep the choices that do so starting:
   from the ship's small world, which the mod hands out as it makes the ship. A
   guest has the blocks from the host and had no such world: it saw the controller
   fly alone, and a click on another block threw. There a block joins the world of
-  its ship's controller. A machine aboard shows as a new one of its kind.
+  its ship's controller, and has its place by it alone: the host's for each block
+  came before the ship moved, and set the deck into the feet of who stood on it. A machine aboard shows as a new one of its kind.
+- Zeppelin's keys for a guest (`GuestSteeringPatch`): a press does its work on every
+  ship the game's player stands on, and a guest's game has no ship. The press goes
+  to the host, which does it as that guest: whoever stands on deck steers, no
+  matter who started the ship. The eight keys are the number pad's.
+- Zeppelin's deck for a guest (`GuestRidersPatch`): the mod takes along whoever
+  stands on a ship as it moves it. A guest's ship was set to a new place every
+  third tick, and the guest fell off. It now goes there in three steps and takes
+  its client's own player along, and round with it.
 - Wireless Redstone's clocker (`ClockerPlacePatch`): a thread of its own switches
   the lowest bit of the damage at each clocker's place, and never looks whether
   one stands there. One that a Zeppelin carried stayed on its list once broken,

@@ -135,6 +135,9 @@ public final class HostSide implements Runnable {
                 if (kind.equals("library")) {
                     plays.add(() -> new LibraryPlay(host, mates));
                 }
+                if (kind.equals("steer")) {
+                    plays.add(() -> new SteerPlay(host, mates));
+                }
                 if (kind.equals("beams")) {
                     plays.add(() -> new BeamsPlay(host, mates));
                 }

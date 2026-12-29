@@ -14,7 +14,7 @@ import java.util.List;
  *
  * <pre>
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 [--again] [--hand] [--view=CHUNKS] CASE...
- * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|death|far|keys|trade|stuck CASE...
+ * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=machines|death|far|keys|trade|stuck|steer CASE...
  * java src/playtest/probes/accept/MixedHostAcceptance.java guests125 --play=free STOCK [ticks] [seed] [guests]
  * </pre>
  *
@@ -53,6 +53,8 @@ public final class Guests125 {
     private int sessions;
     private boolean hand;
     private boolean official;
+    /** Whether the host lets a guest hang in the air (its {@code allow-flight}). */
+    private boolean flight = true;
     /** The host's view distance in chunks. */
     private int view = 5;
     private int failed;
@@ -86,6 +88,7 @@ public final class Guests125 {
             GuestPlays.free(play, List.of(args).stream().filter(arg -> !arg.startsWith("--")).toList(), play.run);
             return;
         } else if (kind != null) {
+            play.flight = !kind.equals("steer"); // on a deck a guest stands: a host must not take it for flying
             GuestPlays.play(play, kind, cases, play.run.resolve(kind));
             return;
         }
@@ -262,7 +265,7 @@ public final class Guests125 {
         }
         host.writeFile("server.properties", "server-ip=127.0.0.1\nserver-port=" + port + "\nlevel-name=world\n"
                 + "level-seed=125\nonline-mode=false\nspawn-monsters=" + monsters + "\nspawn-animals=true\n"
-                + "allow-flight=true\nview-distance=" + view + "\n");
+                + "allow-flight=" + flight + "\nview-distance=" + view + "\n");
         host.writeFile("ops.txt", String.join("\n", guests.stream().map(guest -> guest.name).toList()) + "\n");
         return host;
     }
