@@ -246,6 +246,8 @@ mods.copy-files	file	src/launch/java/lazuria/launch/ResolveFolders.java
 mods.copy-files	method	copyFolders
 mods.same-mod-host	file	src/multiplayer/game/lazuria/multiplayer/game/joined/HostPlans.java
 mods.same-mod-host	method	keepHostCopies
+mods.host-asked-briefly	file	src/launch/java/lazuria/launch/ResolveAsk.java
+mods.host-asked-briefly	pattern	WAIT = 15000
 mods.blocked-listing	file	src/mods/jarmod/java/lazuria/mods/jarmod/BlockedMods.java
 mods.blocked-listing	method	listLoaded
 mods.hidden-stacks	file	src/mods/patches/hmi/java/lazuria/mods/patches/hmi/HiddenStacks.java

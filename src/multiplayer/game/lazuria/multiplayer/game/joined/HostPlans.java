@@ -18,7 +18,7 @@ import lazuria.multiplayer.rules.PlainText;
  */
 final class HostPlans {
     private static final Pattern LINE = Pattern.compile(
-            "plan conflict mods\\.same-mod (\\S+): one mod in [^:]*: the (\\S+) copy runs");
+            "plan conflict mods\\.same-mod ([\\w.:+-]{1,100}): one mod in [^:]*: the ([\\w.:+-]{1,100}) copy runs");
 
     /** Why this client refused the host, until it is shown. */
     private static String leaving;

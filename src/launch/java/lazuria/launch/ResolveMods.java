@@ -110,6 +110,13 @@ public final class ResolveMods {
         Map<String, List<ResolveModFiles>> sameId = ResolveSameId.sameIdGroups(out.files);
         Map<String, Map<String, Map<String, TreeSet<String>>>> worlds = ResolveWorlds.held(gameDir, out, groups);
         Map<String, String> host = ResolveSettle.hostPlan(gameDir);
+        // what the last host said is of no use when no such copy is here: the next one is asked, and no host keeps a
+        // player's game from starting again
+        groups.forEach((mod, copies) -> {
+            if (copies.stream().noneMatch(f -> family(f.ecosystem).equals(host.get(mod)))) {
+                host.remove(mod);
+            }
+        });
         java.util.Set<String> all = new TreeSet<>(groups.keySet());
         all.addAll(sameId.keySet());
         if (prefs.join && all.stream().anyMatch(m -> !prefs.prefer.containsKey(m) && !host.containsKey(m))) {

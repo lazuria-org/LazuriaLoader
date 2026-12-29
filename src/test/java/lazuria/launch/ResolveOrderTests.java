@@ -69,6 +69,57 @@ public final class ResolveOrderTests {
         }
     }
 
+    /** A host that says one letter after another without an end holds no launch, and its words are no plan. */
+    public static void testASlowHostHoldsNoLaunch() throws Exception {
+        try (java.net.ServerSocket host = new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
+            Thread slow = new Thread(() -> {
+                try (java.net.Socket guest = host.accept()) {
+                    guest.getOutputStream().write(new byte[] {2, 127, 127});
+                    while (true) {
+                        guest.getOutputStream().write(new byte[] {0, 'x'});
+                        Thread.sleep(20);
+                    }
+                } catch (IOException | InterruptedException left) {
+                    return;
+                }
+            });
+            slow.setDaemon(true);
+            slow.start();
+            long begun = System.nanoTime();
+            try {
+                ResolveAsk.wholeAnswer("127.0.0.1", host.getLocalPort(), 400);
+                throw new AssertionError("an answer without an end");
+            } catch (java.net.SocketTimeoutException late) {
+                long millis = (System.nanoTime() - begun) / 1_000_000L;
+                if (millis > 5000) {
+                    throw new AssertionError("held for " + millis + " ms");
+                }
+            }
+        }
+        if (ResolveAsk.shown("a\n\u001b[2Jb").contains("\n") || ResolveAsk.shown("a\u001b").contains("\u001b")
+                || ResolveAsk.shown(new String(new char[60000])).length() != 203) {
+            throw new AssertionError("a host's words on the console");
+        }
+    }
+
+    /** What a host said last names a copy that is not here: the launch goes by what is here. */
+    public static void testAHostKeepsNoGameFromStarting() throws IOException {
+        Path game = Files.createTempDirectory("lying-host");
+        Path mods = Files.createDirectories(game.resolve("mods"));
+        Files.write(game.resolve("lazuria.toml"), ArchiveCheckTests.bytes("[host]\njoin = true\n"));
+        Files.write(mods.resolve("machines-beta.zip"), ArchiveCheckTests.zip("mod_Machines.class", new byte[] {1}));
+        Files.write(mods.resolve("machines.jar"), ArchiveCheckTests.zip("fabric.mod.json",
+                ArchiveCheckTests.bytes("{\"id\":\"machines\",\"version\":\"1\",\"name\":\"Machines\"}")));
+        Files.write(game.resolve(ResolveSettle.HOST_PLAN), ArchiveCheckTests.bytes("machines no-such-copy\n"));
+        List<String> said = new ArrayList<>();
+        for (String[] refusal : ResolveLines.plan(game, false, true).refusals) {
+            said.add(String.join(" ", refusal));
+        }
+        if (said.stream().anyMatch(line -> line.contains("no-such-copy") || line.startsWith("mods.same-mod-host"))) {
+            throw new AssertionError("a host's word refuses the launch: " + said);
+        }
+    }
+
     private static void archive(Path path, String... entries) throws IOException {
         try (OutputStream out = Files.newOutputStream(path); ZipOutputStream zip = new ZipOutputStream(out)) {
             for (String entry : entries) {

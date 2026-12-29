@@ -109,7 +109,8 @@ final class ResolveSettle {
         }
         if (hosts != null) {
             refusals.add(new String[] {"mods.same-mod-host", mod, "the host runs " + mod + "'s " + hosts
-                    + " copy, which is not installed here; its copies here are in " + String.join(" ", families)});
+                    + " copy, which is not installed here; its copies here are in " + String.join(" ", families)
+                    + ". To play without that host, choose another server or write " + fix(mod, families.first())});
             return null;
         }
         return null;

@@ -2,9 +2,11 @@ package lazuria.launch;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,7 +27,9 @@ final class ResolveAsk {
     static final String SERVER = "lazuria.host.server";
     private static final long SEED = lazuria.launch.LoginFeatures.request(0, lazuria.launch.LoginFeatures.PLAN_QUERY);
     private static final Pattern LINE = Pattern.compile(
-            "plan conflict mods\\.same-mod (\\S+): one mod in [^:]*: the (\\S+) copy runs");
+            "plan conflict mods\\.same-mod ([\\w.:+-]{1,100}): one mod in [^:]*: the ([\\w.:+-]{1,100}) copy runs");
+    /** What a host has for its whole answer: a launch waits for it with no window of its own yet. */
+    private static final int WAIT = 15000;
 
     private ResolveAsk() {
     }
@@ -51,30 +55,14 @@ final class ResolveAsk {
             return out;
         }
         String answer;
-        try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(name, port), 5000);
-            socket.setSoTimeout(10000);
-            DataOutputStream send = new DataOutputStream(socket.getOutputStream());
-            DataInputStream in = new DataInputStream(socket.getInputStream());
-            send.writeByte(2);
-            string(send, "Lazuria");
-            if (in.readUnsignedByte() != 2) {
-                throw new IOException("no handshake");
-            }
-            string(in);
-            send.writeByte(1);
-            send.writeInt(14);
-            string(send, "Lazuria");
-            send.writeLong(SEED);
-            send.writeByte(0);
-            send.flush();
-            answer = in.readUnsignedByte() == 0xFF ? string(in) : "";
+        try {
+            answer = wholeAnswer(name, port, WAIT);
         } catch (IOException | RuntimeException unreachable) {
             System.err.println("[lazuria-loader] mods.same-mod: the host " + address + " did not answer: " + unreachable);
             return out;
         }
         if (!answer.startsWith("lazuria-plan")) {
-            System.err.println("[lazuria-loader] mods.same-mod: the host " + address + " answered no plan: " + answer);
+            System.err.println("[lazuria-loader] mods.same-mod: the host " + address + " answered no plan: " + shown(answer));
             return out;
         }
         StringBuilder record = new StringBuilder("# the copies of the mods in several ecosystems the host " + address
@@ -89,6 +77,45 @@ final class ResolveAsk {
         Files.write(gameDir.resolve(ResolveSettle.HOST_PLAN), record.toString().getBytes(StandardCharsets.UTF_8));
         System.err.println("[lazuria-loader] mods.same-mod: the host " + address + " runs " + out);
         return out;
+    }
+
+    /** The host's answer to the question, all of it within {@code millis}, however slowly it comes. */
+    static String wholeAnswer(String name, int port, int millis) throws IOException {
+        long end = System.nanoTime() + millis * 1_000_000L;
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(name, port), Math.min(5000, millis));
+            DataOutputStream send = new DataOutputStream(socket.getOutputStream());
+            DataInputStream in = new DataInputStream(new FilterInputStream(socket.getInputStream()) {
+                @Override
+                public int read() throws IOException {
+                    long left = (end - System.nanoTime()) / 1_000_000L;
+                    if (left <= 0) {
+                        throw new SocketTimeoutException("it did not say all within " + millis + " ms");
+                    }
+                    socket.setSoTimeout((int) left);
+                    return super.read(); // each letter is read by itself: a host that says one a second is no host
+                }
+            });
+            send.writeByte(2);
+            string(send, "Lazuria");
+            if (in.readUnsignedByte() != 2) {
+                throw new IOException("no handshake");
+            }
+            string(in);
+            send.writeByte(1);
+            send.writeInt(14);
+            string(send, "Lazuria");
+            send.writeLong(SEED);
+            send.writeByte(0);
+            send.flush();
+            return in.readUnsignedByte() == 0xFF ? string(in) : "";
+        }
+    }
+
+    /** A host's words for the console: on one line and cut short. */
+    static String shown(String words) {
+        String line = words.replaceAll("\\p{Cntrl}", "?");
+        return line.length() > 200 ? line.substring(0, 200) + "..." : line;
     }
 
     private static String address(Path gameDir) throws IOException {
