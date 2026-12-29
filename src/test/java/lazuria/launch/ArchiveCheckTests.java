@@ -62,6 +62,36 @@ public final class ArchiveCheckTests {
         }
     }
 
+    public static void testClassicClientNeedsItsModLoaderButTheServerHasOne() throws IOException {
+        Path game = Files.createTempDirectory("classic");
+        Path mods = Files.createDirectories(game.resolve("mods"));
+        Files.write(mods.resolve("wheel.jar"), zip("mod_Wheel.class", ModEntryTests.entry("mod_Wheel", false)));
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("refused mods.missing mods/wheel.jar: Install ModLoader"), report);
+        check(Resolve.plan(game, true).refusals.isEmpty(), "the server supplies ModLoader");
+        loader(game);
+        check(Resolve.plan(game, false).refusals.isEmpty(), "a client with its own ModLoader");
+    }
+
+    static void loader(Path game) throws IOException {
+        Files.write(game.resolve("loader.zip"), zip("ModLoader.class", new byte[0], "BaseMod.class", new byte[0]));
+        Files.write(game.resolve(JarMods.LIST), bytes("loader.zip\n"));
+    }
+
+    public static void testFabricRequiresAnotherGameOrAnotherMod() throws IOException {
+        Path game = Files.createTempDirectory("needs");
+        Path mods = Files.createDirectories(game.resolve("mods"));
+        String metadata = "{\"id\":\"wheel\",\"depends\":{\"minecraft\":\"1.20.1\",\"axle\":\"*\"}}";
+        Path wheel = mods.resolve("wheel.jar");
+        Files.write(wheel, zip("fabric.mod.json", bytes(metadata)));
+        String report = Resolve.plan(game, false).report("f");
+        check(report.contains("mods.version mods/wheel.jar") && report.contains("requires axle"), report);
+        Files.write(wheel, zip("fabric.mod.json", bytes(metadata.replace("1.20.1", "b1.7.3"))));
+        Files.write(mods.resolve("base.jar"), zip("fabric.mod.json", bytes("{\"id\":\"base\",\"provides\":[\"axle\"]}")));
+        Resolve fixed = Resolve.plan(game, false);
+        check(fixed.warnings.isEmpty() && fixed.refusals.isEmpty(), fixed.report("f"));
+    }
+
     static byte[] zip(Object... entries) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream out = new ZipOutputStream(bytes)) {

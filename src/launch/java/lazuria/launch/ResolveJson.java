@@ -66,6 +66,9 @@ final class ResolveJson {
             }
             refusals.add(entry);
         }
+        if (!plan.warnings.isEmpty()) {
+            root.put("warnings", plan.warnings);
+        }
         root.put("refusals", refusals);
         if (!plan.sameMod.isEmpty()) {
             Map<String, Object> sameMod = Resolve.object();

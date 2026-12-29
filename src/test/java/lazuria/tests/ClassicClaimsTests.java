@@ -18,10 +18,10 @@ public final class ClassicClaimsTests {
         config(game, "mod_Gear.cfg", "idBlockGear=200\n");
         config(game, "mod_Wheel.cfg", "idBlockWheel=200\n");
         Files.write(game.resolve("jarmods.list"), "base.zip\n".getBytes(StandardCharsets.UTF_8));
-        archive(game.resolve("base.zip"), "mod_Gear.class", "mod_Lamp.class");
+        archive(game.resolve("base.zip"), "ModLoader.class", "BaseMod.class", "mod_Gear.class", "mod_Lamp.class");
         String before = Resolve.plan(game, false).report("f");
         check(before.endsWith("0 unresolved\n"), before);
-        archive(game.resolve("base.zip"), "mod_Gear.class", "mod_Wheel.class");
+        archive(game.resolve("base.zip"), "ModLoader.class", "BaseMod.class", "mod_Gear.class", "mod_Wheel.class");
         Resolve plan = Resolve.plan(game, false);
         String report = plan.report("f");
         check(report.contains("refused ids.classic-collision block 200: claimed by config/mod_Gear.cfg config/mod_Wheel.cfg"),

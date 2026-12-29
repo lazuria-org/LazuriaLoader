@@ -104,6 +104,9 @@ final class ResolveLines {
                 out.append("fix ").append(r[0]).append(' ').append(r[1]).append(": ").append(String.valueOf(fix).replace("\n", " ")).append('\n');
             }
         }
+        for (String warning : plan.warnings) {
+            out.append("warning ").append(warning).append('\n');
+        }
         out.append(plan.refusals.size()).append(" unresolved\n");
         return out.toString();
     }

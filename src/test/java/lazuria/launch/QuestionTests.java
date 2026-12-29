@@ -20,6 +20,7 @@ public final class QuestionTests {
     /** One mod in two ecosystems: a button for each copy; the line of the one clicked settles the plan. */
     public static void testAMeetingOfTwoCopiesIsAskedAndTheAnswerKept() throws Exception {
         Path game = Files.createTempDirectory("question");
+        ArchiveCheckTests.loader(game);
         Files.createDirectories(game.resolve("mods"));
         zip(game.resolve("mods/ic2.zip"), "mod_IC2.class", "");
         zip(game.resolve("mods/ic2-125.zip"), "mod_IC2.class", "getVersion load");
@@ -44,6 +45,7 @@ public final class QuestionTests {
     /** A world made with other copies: one page in plain words, whose one button keeps all of them. */
     public static void testAWorldOfOtherCopiesIsOneQuestion() throws Exception {
         Path game = Files.createTempDirectory("question");
+        ArchiveCheckTests.loader(game);
         Files.createDirectories(game.resolve("mods"));
         for (String mod : new String[] {"IC2", "BuildCraftCore"}) {
             zip(game.resolve("mods/" + mod + ".zip"), "mod_" + mod + ".class", "");

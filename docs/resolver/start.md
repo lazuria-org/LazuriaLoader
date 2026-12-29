@@ -1,5 +1,18 @@
 # Starting the game
 
+## Check dependencies
+
+On the client a classic entry that extends BaseMod or BaseModMp directly needs the
+player's Beta ModLoader. A dedicated host is a client too. The original Beta server
+supplies the API. When making a plan away from the game, set `-Dlazuria.game.jar`
+to the official Beta JAR so jar-mod discovery can see the loader.
+
+A Fabric mod that requires an exact numbered 1.x Minecraft release needs a Beta build.
+The plan also lists required mod ids missing among the top-level mods and their
+`provides` names. These are warnings, including in the launch log and the JSON
+`warnings` list. Fabric can still find a bundled module and checks the full version
+requirements when it starts. A clear plan cannot guarantee every dependency.
+
 ## The start's end
 
 **With ModLoader and StationAPI installed, the game's start ends where it

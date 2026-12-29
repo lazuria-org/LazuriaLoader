@@ -30,6 +30,9 @@ final class ResolveModFiles {
     String fabricId;
     String fabricName;
     String fabricVersion;
+    private final TreeSet<String> provides = new TreeSet<>();
+    private String minecraft;
+    private String environment;
     final TreeSet<String> depends = new TreeSet<>();
     /** Class name (slashed) to the classes it extends and implements; filled by {@link #readSupers}. */
     final Map<String, List<String>> supers = new LinkedHashMap<>();
@@ -113,6 +116,71 @@ final class ResolveModFiles {
         return out;
     }
 
+    /** A host runs the client API. A Beta server supplies its own ModLoader classes. */
+    static void requirements(Path game, Resolve plan, boolean server) throws IOException {
+        if (!plan.refusals.isEmpty()) {
+            return; // a choice can take the mod or its dependency out of the launch
+        }
+        if (!server && !plan.classOwners.containsKey("ModLoader")) {
+            for (String path : plan.ecosystems.getOrDefault("classic", new ArrayList<>())) {
+                if (!plan.blocked.containsKey(path) && needsLoader(game.resolve(path))) {
+                    plan.refusals.add(new String[] {"mods.missing", path,
+                            "Install ModLoader for Beta 1.7.3 as a jar-mod. Include it in jarmods.list if you use one."});
+                    break;
+                }
+            }
+        }
+        List<ResolveModFiles> active = new ArrayList<>();
+        TreeSet<String> present = new TreeSet<>();
+        for (String family : new String[] {"stationapi", "fabric"}) {
+            for (String path : plan.ecosystems.getOrDefault(family, new ArrayList<>())) {
+                if (plan.blocked.containsKey(path)) {
+                    continue;
+                }
+                ResolveModFiles file = read(game, path, family);
+                if (file.fabricId == null || (server ? "client" : "server").equals(file.environment)) {
+                    continue;
+                }
+                active.add(file);
+                present.add(file.fabricId);
+                present.addAll(file.provides);
+            }
+        }
+        for (ResolveModFiles file : active) {
+            if (file.minecraft != null && file.minecraft.matches("=?1\\.\\d+(\\.\\d+)?")) {
+                plan.refusals.add(new String[] {"mods.version", file.archive, "It requires Minecraft "
+                        + file.minecraft + ". Install the Fabric build for Beta 1.7.3 instead."});
+            }
+            // Fabric can satisfy a requirement with a nested module or an extra mod on its class path.
+            file.depends.removeAll(present);
+            if (!file.depends.isEmpty()) {
+                plan.warnings.add(file.archive + " requires " + String.join(", ", file.depends)
+                        + ". Install the Beta 1.7.3 builds of any of these that are not bundled.");
+            }
+        }
+    }
+
+    private static boolean needsLoader(Path path) throws IOException {
+        try (ZipFile zip = new ZipFile(path.toFile())) {
+            for (ZipEntry entry : java.util.Collections.list(zip.entries())) {
+                String name = entry.getName();
+                if (name.startsWith("mod_") && name.endsWith(".class") && name.indexOf('/') < 0 && name.indexOf('$') < 0) {
+                    try (DataInputStream data = new DataInputStream(zip.getInputStream(entry))) {
+                        List<String> parents = supers(data);
+                        if (parents.contains("BaseMod") || parents.contains("BaseModMp")) {
+                            return true;
+                        }
+                    } catch (java.io.EOFException invalid) {
+                        // Only a definite dependency can stop an explicitly listed overlay.
+                    }
+                }
+            }
+        } catch (java.util.zip.ZipException unreadable) {
+            // The core's streaming reader handles legacy archives.
+        }
+        return false;
+    }
+
     /** Fills {@link #supers} for each class of the archive, once. */
     void readSupers(Path gameDir) throws IOException {
         if (!supers.isEmpty() || classes.isEmpty()) {
@@ -172,6 +240,7 @@ final class ResolveModFiles {
     private void fabric(String json) {
         int depth = 0;
         String key = null;
+        String dependency = null;
         for (int i = 0; i < json.length(); i++) {
             char c = json.charAt(i);
             if (c == '"') {
@@ -181,7 +250,14 @@ final class ResolveModFiles {
                 if (isKey && depth == 1) {
                     key = text;
                 } else if (isKey && depth == 2 && "depends".equals(key)) {
+                    dependency = text;
                     depends.add(text);
+                } else if (!isKey && depth == 2 && "depends".equals(key) && "minecraft".equals(dependency)) {
+                    minecraft = text;
+                } else if (!isKey && depth == 2 && "provides".equals(key)) {
+                    provides.add(text);
+                } else if (!isKey && depth == 1 && "environment".equals(key)) {
+                    environment = text;
                 } else if (!isKey && depth == 1 && "id".equals(key) && fabricId == null) {
                     fabricId = text;
                 } else if (!isKey && depth == 1 && "name".equals(key) && fabricName == null) {

@@ -41,6 +41,7 @@ public final class Resolve {
     final Map<String, List<String>> classOwners = new TreeMap<>();
     final List<String[]> rules = new ArrayList<>();
     final List<String[]> conflicts = new ArrayList<>();
+    final List<String> warnings = new ArrayList<>();
     final List<String[]> refusals = new ArrayList<>();
     /** The id table's entries ({@link ResolveIds}): kind, id range, owners, status. */
     final List<String[]> ids = new ArrayList<>();
@@ -121,6 +122,7 @@ public final class Resolve {
                 plan.mods125.add(sha256(Files.readAllBytes(gameDir.resolve(archive))));
             }
         }
+        ResolveModFiles.requirements(gameDir, plan, server);
         plan.decide(gameDir, server);
         plan.names.putAll(ResolveNames.of(gameDir, plan.ecosystems));
         return plan;

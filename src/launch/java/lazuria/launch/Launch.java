@@ -115,6 +115,7 @@ public final class Launch {
         System.setProperty(Resolve.FINGERPRINT, fingerprint);
         System.setProperty(Resolve.AGREEMENT, plan.agreement());
         System.setProperty(Resolve.MODS, String.valueOf(!plan.ecosystems.isEmpty()));
+        plan.warnings.forEach(line -> System.err.println("[lazuria-loader] " + line));
         plan.refuseIds(); // before the record moves: a refused start changes nothing the next one reads
         if (!plan.identity()) {
             System.setProperty(ResolveSettle.HOST_PLAN_PROPERTY, gameDir.resolve(ResolveSettle.HOST_PLAN).toString());
