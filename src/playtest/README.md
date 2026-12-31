@@ -7,6 +7,7 @@ What a player gets, tested from outside the code. Tests of a class or an algorit
 | `java` | the specs [Playtest](https://lazuria.org) finds and runs on the packaged JARs, with no game |
 | `probes/accept` | programs that start the game with the loader: a host and guests, a drawn client, the StationAPI audit |
 | `probes/oracle125` | the driver that plays a case on the original Minecraft 1.2.5 |
+| [probes/plugins](probes/plugins/README.md) | local stock guest, claim and quarry checks, and optional Bukkit comparison |
 | `probes/fixtures` | the small mods those programs load |
 | `resources/oracle125` | the cases for the 1.2.5 driver |
 | `resources/original` | the reviewed list for the [comparison with the original game](../../docs/guides/compare-with-the-original.md) |

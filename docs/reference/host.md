@@ -21,7 +21,12 @@ Settings come from two files in the game directory, one rule each, then from
 | `lazuria.toml` key (loader key) | Default | Meaning |
 | --- | --- | --- |
 | `host.mode` (`host.mode`) | `"off"` | `lan`: serve the single-player world this client opens. `dedicated`: the same, in a headless client started by `Launch host` |
+| `host.network_from_properties` | `false` | The dedicated [LazuriaServer friends profile](native-plugins.md) uses automatic binding when `lazuria-network` is omitted or set to `auto`. Empty `server-ip` selects a single active Tailscale or Hamachi IPv4, otherwise loopback. Use `server-ip` to pin one detected address. Explicit `local`, `vpn` and `tls` modes remain available. Requires player authentication. Omit `player_tls` in this profile. |
+| `host.protect_machine_contents` | `false` | On a dedicated host, refuse guest harvest of known lossy nonempty inventories. Other removal paths still require care. |
+| `host.player_auth`, `host.open_registration`, `host.player_tls` | `false` | Dedicated [player accounts and optional TLS](player-auth.md). The private test ZIP enables the first two. |
+| `host.allow_vanilla` (`host.allow-vanilla`) | `false` | dedicated only. Accept stock protocol 14 clients on a stock save with standard IDs and no content mods. See [profiles and plugins](server-plan.md). |
 | `host.join` | `false` | this client may join a host (asks for the host side channel at login) |
+| `host.join_tls` (`host.join-tls`) | `"auto"` | [Guest TLS](player-auth.md) for the game and plan query. Use `"required"` for all addresses or `"legacy"` for a trusted plaintext profile. |
 | `host.discover` | `false` | listen for LAN announcements; logs each host and fills the multiplayer address field |
 | `host.broadcast`, `host.motd` | `true`, `"A lazuria-loader world"` | LAN announcement, `[MOTD]motd[/MOTD][AD]port[/AD]` to UDP 4445 of 224.0.2.60, the LAN broadcast address and this machine, every 1.5 s |
 | `host.packet` | `209` | packet id of the host side channel; must be free on every peer |
@@ -29,7 +34,7 @@ Settings come from two files in the game directory, one rule each, then from
 | `host.name` | `"Host"` | dedicated host: the client player's name |
 | `host.unload_chunks` | `true` | unload chunks single player would keep frozen (below) |
 | `host.load_any_chunk` (`host.load-any-chunk`) | `false` | a dedicated host loads any chunk the game asks for, as single player, where it answers a chunk no guest holds with the empty chunk (rule `chunks.residency`); for a world-building run ([world kit](worldkit.md)), whose terrain decoration reads chunks around the one it decorates |
-| `host.stats_every` | `1200` | ticks between load lines in the log; `0` for none. `tick` is the average, `longest` the worst tick since the line before, which guests feel as a stop |
+| `host.stats_every` | `1200` | ticks between load lines in the log; `0` for none. `tick` and `longest` are mean and maximum tick-thread CPU time. `cpu-p95` and `cpu-p99` use up to the last 4096 measured ticks of the window |
 | `host.autosave_every` | `40` | ticks from one save to the next, whatever interval a mod writes into the world: what a player loses at most when the host is killed. Each save writes the players, the world's data and the chunks about the players together; the other changed chunks follow one by one in between |
 | `host.spawn_protection` (`host.spawn-protection`) | `16` | dedicated host: spawn protection radius in blocks (below); `0` for none. Beta's `server.properties` has no key for it, so a dedicated host refuses `spawn-protection` there. A LAN host ignores it |
 | `ids.extend`, `ids.extend_packet`, `ids.remap` | | wide block ids, below |
@@ -58,7 +63,8 @@ The wire formats, the rules each part follows and the guard that proves each are
 [host contract](host-contract.md).
 
 - **Login.** A guest asks for the host side channel in the login seed (`LoginFeatures`); a client
-  that did not ask is refused with a message saying how to join. When the host keeps wide block ids
+  that did not ask is refused by default. In the optional stock profile the connection instead
+  uses the original packet set and skips the id tables. When the host keeps wide block ids
   (`ids.extend=on`), the guest must have asked for them too. The host's first side-channel packet
   carries its id tables (blocks, items, entities, block entities by class) and, when several mod
   ecosystems share the game, the resolver plan's lines and fingerprint (resolver/README.md); a guest whose
@@ -259,6 +265,10 @@ The remote console is off by default (Beta has none). With `[rcon] enabled = tru
 RCON protocol later servers use: type 3 logs in, type 2 runs a console command, and the reply is
 every line the command logged or answered. Without a password it logs that RCON stays off.
 
+A dedicated host may instead use [server-local accounts](player-auth.md) with `online-mode=false`.
+In that profile, a network connection reaches the world only after registration or a successful
+password check. Use the TLS listener for untrusted networks.
+
 `online-mode=true` checks each name at `minecraft.net/game/checkserver.jsp`, as the official server
 does (the handshake answers a random key; an outdated client is refused before any check; a check that
 does not answer `YES` refuses the player with "Failed to verify username!", and a check that fails
@@ -295,6 +305,15 @@ applies it at once).
   context on that guest; the chat lines it prints go to that guest.
 - **Permissions.** Single player and the LAN host's own player run everything; LAN guests run op,
   mod and plugin commands only with `commands.guest_commands`; a dedicated host uses `ops.txt`.
+
+Dedicated [plugins](server-plan.md) can also register commands. Each named permission defaults to
+operators. A personal override in `permissions.properties` comes first, followed by the optional
+[role provider](native-plugins.md) and a wildcard player entry in the file.
+A command without a node can be public or check its own subcommands. Console commands have administrative access.
+
+In the managed host started by `server.jar`, `restart` from the console saves and starts another
+game process. The guest must reconnect after Done. `java -jar server.jar --recover-once` also
+allows one retry after an abnormal exit. This uses the last saved state.
 
 ## Proof hooks
 
@@ -348,7 +367,7 @@ null-GL LWJGL with the real LWJGL's missing GL calls as no-ops; each run is in
   per-mod patch covers them. `side_split.once` can only narrow it.
 - Some mods lose what a machine holds as it is dug out, in single player too: the beekeeper's comb
   presser and incubator, JB's dynamo, BuildCraft 1.2.5's blueprint library and assembly table and Railcraft's tank and
-  sheep detectors; Advanced Machines' three machines drop their first stack alone. A host leaves them as they are.
+  sheep detectors; Advanced Machines' three machines drop their first stack alone. The optional guest harvest guard covers these ten known inventory types.
 - A replay mutes the host's worlds, not the mod's own files and collections: a hook that saves its
   per-world data to a file or fills a shared map during a replay does so for that guest.
 - A dedicated host draws no world (its renderers would run on the null GL for every guest in view);

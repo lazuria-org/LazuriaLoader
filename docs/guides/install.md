@@ -35,6 +35,9 @@ including the jar-mod order and the Babric mappings when used. Create a fresh `l
 join = true
 ```
 
+The default requires TLS for remote hosts. For a trusted LAN host without TLS, see
+[guest transport settings](../reference/player-auth.md) before sharing a profile.
+
 Follow [the host guide](host-a-modded-world.md#5-give-your-friends-an-instance) for the address and other
 shared settings. The installer includes every file in the folder. It refuses common private files such as
 worlds, server settings and account records. Check the contents yourself too, including mod configs.

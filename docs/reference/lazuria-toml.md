@@ -151,6 +151,12 @@ that must not go online, and put the file at `versions/1.2.5/1.2.5.jar` in the g
 Lets this game join a lazuria-loader host. Set `join = true` in each guest's `lazuria.toml`; a game without it is
 turned away at login.
 
+## `[host]` `join_tls`
+
+With `join = true`, the default `"auto"` requires TLS for network addresses including LAN hosts.
+Use `"required"` for TLS on loopback as well. Reserve `"legacy"` for an isolated trusted
+profile on a plaintext network. See [account security and certificates](player-auth.md).
+
 ## `[host]` `guest_channels`
 
 The channels on which a guest's messages reach a 1.2.5 mod's own reader. Leave it out unless a mod needs it. A host runs

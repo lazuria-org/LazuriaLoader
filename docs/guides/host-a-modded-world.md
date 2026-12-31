@@ -12,6 +12,9 @@ MultiMC or Prism. The host is a dedicated one: the game with Lazuria Loader and 
 [Several mod ecosystems in one game](../concepts/mod-ecosystems.md) explains what the loader settles on its own and
 why it asks you about a mod you have twice.
 
+See [dedicated plugins and claims](../reference/server-plan.md) for the optional server extensions,
+the local stock profile and their compatibility limits.
+
 ## The short way: one file
 
 The installer writes a host as one jar, with your pack in it:
@@ -63,6 +66,10 @@ a separate folder named `extra-jars` beside the checkout's `build` directory. Us
 libraries there. The bridge names each missing library on startup.
 
 ### Let friends in
+
+Use [Lazuria accounts](../reference/player-auth.md) to verify names before loading player data
+or granting plugin access. Keep stock Beta chat on a trusted network. For encrypted access use
+the TLS profile with an updated loader on both sides. A whitelist alone does not verify identity.
 
 Beta's name service has shut down. The dedicated default `online-mode=true` rejects every
 login. For a trusted private network use these lines in `server.properties` before first start.
@@ -226,7 +233,12 @@ Create `friend-files/lazuria.toml` with these lines.
 ```toml
 [host]
 join = true
+join_tls = "legacy"
 ```
+
+This example uses a private network and a plain host. For a [TLS host](../reference/player-auth.md)
+ship `join_tls = "required"` instead. Guests enter the normal server name or IP address.
+Omitting `join_tls` requires TLS for network hosts by default.
 
 Keep any custom `packet` value in that table. Copy the shared `[ids]`, `[bridge125]`,
 `[recipes]` and `[mods.over]` settings if used. Leave `[mods.prefer]` to the host.

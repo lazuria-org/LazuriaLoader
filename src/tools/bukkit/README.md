@@ -49,4 +49,4 @@ to a local copy of Permissions 2.7.4 at build time also builds the latter. Insta
 Permissions on a test host, configure a default group and a non-op test user without a wildcard
 grant, then run `/permissionprobe` as that user. It tests an initially absent permission, a grant
 and a revocation through the Permissions handler. This does not replace the host's own
-`permissions.properties`.
+`permissions.properties`. See the [test procedures](../../playtest/probes/plugins/README.md).

@@ -65,14 +65,19 @@ its plan's `plan conflict mods.same-mod` lines as the disconnect reason, and pla
 
 The host refuses, with a message saying how to join:
 
-- a guest that did not ask for `host-sync`;
+- a guest that did not ask for `host-sync`, except in the explicit stock profile;
 - a guest that did not ask for `wide-ids` when the host keeps wide ids;
 - an invalid name, a listed name or address, or a full server (the original server's own checks).
+
+The dedicated stock profile requires `host.allow_vanilla`, normal IDs and a stock game with no
+content mods. A protocol 14 guest without `host-sync` receives no packet 209, id tables or mod
+payloads. The host refuses incoming side-channel traffic on that connection. Guests announcing
+`host-sync` still follow the negotiated path. See the [stock protocol probe](../../src/playtest/probes/plugins/README.md).
 
 ### Login order
 
 After a login is accepted the host sends, in this order: the login packet, the spawn point, the wide
-ids hello (when negotiated), the id tables hello, the world time and rain; the other players get the
+ids hello (when negotiated), the id tables hello (with host-sync), the world time and rain; the other players get the
 join line; the guest's player joins the world, so the entities in its range spawn on its client and it
 spawns on theirs; its square is announced by [chunk pacing](#chunk-pacing); then its place, the time
 again and its inventory, as the official server sends them. The login, spawn point, time and rain are
@@ -339,7 +344,7 @@ number only falls, so a new rule comes with its guard.
 | Rule | The host or guest must | Implemented in | Guard |
 | --- | --- | --- | --- |
 | `login.features` | ask for and grant features only through the login seed bits | `LoginFeatures` | `testLoginFeaturesMatchTheirFormat` |
-| `login.refusal` | refuse a guest without `host-sync`, or without `wide-ids` when the host keeps wide ids | `Logins.refusal` | gap |
+| `login.refusal` | refuse a guest without `host-sync` unless the stock profile is explicit, or without `wide-ids` when the host keeps wide ids | `Logins.refusal` | `StockGuest` on a stock host |
 | `login.order` | send the login and respawn packets in the [login order](#login-order), of the player's own world | `Logins` | `testALoginIsServedFromThePlayersOwnWorld`; lockstep `players-actions` (ticks 3 and 153) |
 | `login.wait` | drop a connection still logging in on the tick after its 600 ticks, reading none of its packets on that tick, with `Took too long to log in`, as the official login handler | `LoginWait` | `HostTests.testALoginWaitIsDroppedAndLoggedAsTheOfficialServer`; the official server and the host host probed alike (both drop a silent handshake after 30.1 s) |
 | `login.crowd` | let 32 connections of one address wait for a login, and end the longest waiting past that; check a name for a connection once: each connection has two threads and each check one, and a client could open and ask without end for the 30 seconds a login may take. The longest waiting go, as players behind one address (a tunnel) may be the newest | `LoginWait` | `GuestLimitTests.testTheLongestWaitingLoginsGo` |

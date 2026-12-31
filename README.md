@@ -40,6 +40,9 @@ The `lazuria` wrapper needs a POSIX shell. Playtest needs the separate runner on
 | --- | --- |
 | see how the ecosystems share one game | [Several mod ecosystems in one game](docs/concepts/mod-ecosystems.md) |
 | host a world with mods of several ecosystems | [Host a modded world](docs/guides/host-a-modded-world.md) |
+| require registration and login or connect with TLS | [Dedicated player accounts](docs/reference/player-auth.md) |
+| run claims, homes, kits and player roles | [LazuriaServer and the native plugin API](docs/reference/native-plugins.md) |
+| try dedicated plugins, claims or a stock guest | [Dedicated server plan and limits](docs/reference/server-plan.md) |
 | install the loader | [install.md](docs/guides/install.md) |
 | test an experimental build | [Test an experimental build](docs/guides/test-an-experimental-build.md) |
 | write an adapter | [adapters.md](docs/reference/adapters.md) |
