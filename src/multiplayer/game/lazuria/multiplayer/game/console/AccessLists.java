@@ -99,6 +99,8 @@ public final class AccessLists {
         return ops.size();
     }
 
+    public boolean reserved(String name) { return op(name) || whitelist.contains(name.toLowerCase()); }
+
     public boolean op(String name) {
         return ops.contains(name.toLowerCase());
     }

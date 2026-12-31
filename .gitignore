@@ -1,4 +1,14 @@
 /target/
+# Dedicated player records and TLS server credentials belong to their operator.
+**/auth/accounts.txt
+**/auth/accounts-*.tmp
+**/auth/server.p12
+**/auth/acme.properties
+**/auth/acme.password
+**/auth/.acme-secret-*.tmp
+**/auth/acme/
+**/auth/lego
+**/auth/lego.exe
 /build/playtest/
 /local
 /.lazuria/

@@ -30,7 +30,8 @@ public final class PackTests {
         check(pack.files(zip).containsKey(".minecraft/lazuria.toml"), "guest settings missing");
         refused(pack, game.resolve("friend.zip"), "--out");
         for (String file : new String[] {"saves/town/level.dat", "versions/1.2.5/1.2.5.jar", "server.properties",
-                "ops.txt", "launcher_accounts.json", "lazuria.toml"}) {
+                "ops.txt", "launcher_accounts.json", "lazuria.toml", "auth/acme.properties", "auth/accounts.txt",
+                "auth/acme/accounts/test.json", "server.p12", "store.pfx", "privkey.pem", "domain.key"}) {
             Path privateFile = game.resolve(file);
             Files.createDirectories(privateFile.getParent());
             Files.write(privateFile, ArchiveWriter.utf8("[rcon]\npassword = \"example\"\n"));

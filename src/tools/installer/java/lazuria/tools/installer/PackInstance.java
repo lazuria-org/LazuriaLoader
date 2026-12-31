@@ -105,7 +105,8 @@ final class PackInstance {
     private static void check(Path file, String name) throws IOException {
         String path = name.toLowerCase(java.util.Locale.ROOT);
         String first = path.split("/", 2)[0];
-        if (Files.isSymbolicLink(file) || java.util.Arrays.asList("saves", "versions", "server.properties", "ops.txt",
+        if (Files.isSymbolicLink(file) || path.endsWith(".p12") || path.endsWith(".pfx") || path.endsWith(".key")
+                || path.endsWith(".pem") || java.util.Arrays.asList("auth", "saves", "versions", "server.properties", "ops.txt",
                 "white-list.txt", "banned-players.txt", "banned-ips.txt", "launcher_accounts.json", "launcher_profiles.json",
                 "server.log", "level.dat", "minecraft.jar", "minecraft_server.jar").contains(first)
                 || path.endsWith("/level.dat") || path.equals("lazuria.toml") && hasPassword(file)) {

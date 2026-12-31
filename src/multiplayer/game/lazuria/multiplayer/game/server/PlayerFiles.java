@@ -40,6 +40,8 @@ public final class PlayerFiles {
         }
     }
 
+    java.nio.file.Path playerDirectory() { return dir.toPath(); }
+
     NbtCompound load(String name) {
         File file = WholeFile.there(new File(dir, name + ".dat"));
         if (file == null) {
