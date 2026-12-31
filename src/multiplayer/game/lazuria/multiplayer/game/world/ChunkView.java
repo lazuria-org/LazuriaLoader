@@ -153,7 +153,7 @@ public final class ChunkView implements ChunkPacing.Link {
         }
     }
 
-    private static LoadWorldChunkPacket load(int chunkX, int chunkZ, boolean load) {
+    public static LoadWorldChunkPacket load(int chunkX, int chunkZ, boolean load) {
         LoadWorldChunkPacket packet = new LoadWorldChunkPacket();
         packet.chunkX = chunkX;
         packet.chunkZ = chunkZ;

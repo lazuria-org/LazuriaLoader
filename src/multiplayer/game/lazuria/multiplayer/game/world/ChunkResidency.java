@@ -36,6 +36,18 @@ public final class ChunkResidency {
         load(world, x, z);
     }
 
+    /** Keep a plugin travel check from leaking a distant chunk if the destination is blocked. */
+    public static boolean checkColumn(World world, int x, int z, java.util.function.BooleanSupplier check) {
+        if (world.isChunkLoaded(x, 64, z)) return check.getAsBoolean();
+        int cx = x >> 4, cz = z >> 4;
+        try {
+            hold(world, cx, cz);
+            return check.getAsBoolean();
+        } finally {
+            release(world, cx, cz);
+        }
+    }
+
     /** A guest's square lets the chunk go: the last one queues it for unloading, outside the spawn area. */
     static void release(World world, int x, int z) {
         Map<Long, Integer> held = HOLDERS.get(world);
