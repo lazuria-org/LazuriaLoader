@@ -42,10 +42,10 @@ Upstream licenses checked: 2026-12-06 UTC.
 
 8. User-Supplied Game Binaries
    Minecraft Beta 1.7.3 client and server JARs are proprietary software of Mojang AB / Microsoft
-   and are never bundled or redistributed by Lazuria. Users supply their own official JARs, which
-   are verified by SHA-256 before launch.
+   and are never bundled or redistributed by Lazuria. The dedicated host can also retrieve the
+   official client directly from Mojang. Game files are verified by SHA-256 before launch.
 
-8. LWJGL 2.9.3 (in the null-GL LWJGL, lazuria-loader-nullgl-0.1.0.jar, only)
+9. LWJGL 2.9.3 (in the null-GL LWJGL, lazuria-loader-nullgl-0.1.0.jar, only)
    License: BSD-3-Clause
    Upstream: https://github.com/LWJGL/lwjgl
    License checked (2026-12-15): https://github.com/LWJGL/lwjgl/blob/master/doc/LICENSE

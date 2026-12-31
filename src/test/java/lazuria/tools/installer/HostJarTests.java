@@ -13,6 +13,23 @@ public final class HostJarTests {
     private HostJarTests() {
     }
 
+    public static void testFirstStartCreatesBetaFilesWithoutReplacingOperatorSettings() throws IOException {
+        Path dir = Files.createTempDirectory("host defaults");
+        HostStarter.settings(dir);
+        Path properties = dir.resolve("server.properties");
+        check(Files.readAllLines(properties).contains("server-ip=127.0.0.1"), "new host must start locally");
+        byte[] custom = ArchiveWriter.utf8("server-ip=\nserver-port=25570\n");
+        Files.write(properties, custom);
+        for (String file : Arrays.asList("ops.txt", "white-list.txt", "banned-players.txt", "banned-ips.txt")) {
+            Path list = dir.resolve(file);
+            check(Files.size(list) == 0, file);
+            Files.write(list, ArchiveWriter.utf8("guest\n"));
+            HostStarter.settings(dir);
+            check(Files.readAllLines(list).equals(Arrays.asList("guest")), file);
+        }
+        check(Arrays.equals(custom, Files.readAllBytes(properties)), "operator network settings changed");
+    }
+
     public static void testAHostFolderOfAnotherBuildIsLeftAlone() throws IOException {
         Path root = Files.createTempDirectory("host jar");
         List<String> list = Arrays.asList("Pack 1");
@@ -51,6 +68,7 @@ public final class HostJarTests {
         Path jar = HostPackager.write(deps, root.resolve("out/server.jar"),
                 new PackInstance(root.resolve("game"), null, "A pack"), Files.createDirectories(root.resolve("only/mods")).getParent());
         try (ZipFile zip = new ZipFile(jar.toFile())) {
+            check(zip.getEntry("lazuria/tools/installer/HostStarter$Profile.class") != null, "missing profile interface");
             check(zip.getEntry(HostStarter.PACK + "mods/a mod.zip") != null, "the pack is missing");
             check(zip.getEntry("lazuria-installer/jars/lazuria-loader-nullgl-0.1.0.jar") != null, "no null GL");
             check(zip.stream().noneMatch(e -> e.getName().startsWith("net/minecraft")

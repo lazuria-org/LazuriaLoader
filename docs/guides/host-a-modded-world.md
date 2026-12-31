@@ -26,7 +26,8 @@ java -jar server.jar
 
 `my-pack` is the prepared folder of [step 5](#5-give-your-friends-an-instance), so host and friends have the same files.
 The first start makes the folder `server` beside the jar, unpacks the mods into it, downloads the libraries, takes
-Minecraft Beta 1.7.3 from your launcher or from Mojang, and writes a `server.properties` with `online-mode=false`: read
+Minecraft Beta 1.7.3 from your launcher or from Mojang, and creates missing player lists. A new
+`server.properties` starts with `server-ip=127.0.0.1` and `online-mode=false`. Read
 [Let friends in](#let-friends-in) before you open the port. Type `stop` to save and end. The next start goes on with the
 same world.
 

@@ -178,6 +178,7 @@ public final class InstallerCli {
 
     private static void printUsage() {
         System.out.println("Lazuria Loader Installer " + DepsManifest.LOADER_VERSION + " (Beta 1.7.3)");
+        System.out.println("Unofficial project. Neither Mojang nor Microsoft approves or endorses Lazuria.");
         System.out.println("Usage:");
         System.out.println("  prism  --out <file.zip> [--pack <gameDir> [--libs <dir>] [--name <name>] [--java-args <options>] [--java 8]]");
         System.out.println("  host   --out <file.jar> [--pack <gameDir> [--libs <dir>] [--name <name>] [--server-files <dir>] [--java 8]]");

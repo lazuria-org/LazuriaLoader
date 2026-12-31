@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.ServiceLoader;
 
 /**
  * The one file a host is started with ({@code java -jar NAME.jar}, written by {@code host --out NAME.jar}): puts its pack
@@ -25,6 +26,11 @@ public final class HostStarter {
     static final String BUILD = "host-build.txt";
     private static final String BEFORE = "before-start.txt";
     private static final String UNFINISHED = BUILD + ".part";
+
+    /** A distribution may supply initial files after parsing --dir and before opening any listener. */
+    public interface Profile {
+        void prepare(Path directory) throws IOException;
+    }
 
     private HostStarter() {
     }
@@ -75,6 +81,7 @@ public final class HostStarter {
         }
         List<String> pack = packFiles();
         HostBanner.open(pack.isEmpty() ? name : pack.get(0).replaceAll(" [0-9a-f]{12}$", ""));
+        HostBanner.say("Unofficial project. Neither Mojang nor Microsoft approves or endorses Lazuria.");
         Path java = HostJava.find(least);
         if (dir == null) {
             dir = pack.isEmpty() ? Paths.get("") : self().resolveSibling(folderName(self().getFileName().toString()));
@@ -89,6 +96,8 @@ public final class HostStarter {
         if (!pack.isEmpty()) {
             unpack(dir, pack);
         }
+        for (Profile profile : ServiceLoader.load(Profile.class, HostStarter.class.getClassLoader())) profile.prepare(dir);
+        settings(dir);
         try (HostBackups backups = new HostBackups(dir)) {
             HostTls.prepare(dir);
             return serve(dir, java, heap, raw, recover, backups);
@@ -98,7 +107,6 @@ public final class HostStarter {
     private static int serve(Path dir, Path java, String heap, boolean raw, boolean recover, HostBackups backups)
             throws IOException, InterruptedException {
         List<Path> classPath = HostLibraries.put(dir);
-        settings(dir);
         while (true) {
             before(java, dir);
             int code = start(java, heap, raw, dir, classPath);
@@ -202,12 +210,16 @@ public final class HostStarter {
     }
 
     /** Beta's name service is gone, so the official default would refuse everybody. */
-    private static void settings(Path dir) throws IOException {
+    static void settings(Path dir) throws IOException {
+        for (String name : Arrays.asList("ops.txt", "white-list.txt", "banned-players.txt", "banned-ips.txt")) {
+            Path list = dir.resolve(name);
+            if (Files.notExists(list)) Files.createFile(list);
+        }
         Path file = dir.resolve("server.properties");
-        if (!Files.exists(file)) {
-            Files.write(file, ArchiveWriter.utf8("server-ip=\nserver-port=25565\nlevel-name=world\nonline-mode=false\n"
-                    + "white-list=false\n"));
-            HostBanner.say("Wrote server.properties. Without Lazuria accounts, player names are unverified."
+        if (Files.notExists(file)) {
+            Files.write(file, ArchiveWriter.utf8("server-ip=127.0.0.1\nserver-port=25565\nlevel-name=world\nonline-mode=false\n"
+                    + "white-list=false\n"), java.nio.file.StandardOpenOption.CREATE_NEW);
+            HostBanner.say("Wrote server.properties for 127.0.0.1. Without Lazuria accounts, player names are unverified."
                     + " A whitelist alone cannot authenticate them. Keep this port private.");
         }
     }

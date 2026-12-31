@@ -1,12 +1,18 @@
 # Lazuria Loader
 
+**Unofficial Minecraft project. Neither Mojang nor Microsoft approves, sponsors or operates Lazuria.**
+
 A mod loader for the original Minecraft Beta 1.7.3. It runs mods from three ecosystems in one game: classic
 (jar-mods, ModLoader, ModLoaderMP and Forge for Beta), StationAPI and Babric, and Minecraft 1.2.5 mods through a
 bridge. It can also host a modded world for other players.
 
 Part of the [Lazuria](https://lazuria.org) ecosystem.
 
-**Experimental.** There is no release yet. It plays, and may still surprise you: copy your world first, and read
+**Experimental.** [Download the installer](https://github.com/lazuria-org/LazuriaLoader/releases/tag/v0.1.0-preview.1)
+or get [LazuriaServer](https://github.com/lazuria-org/LazuriaServer) for a single-file dedicated host.
+Use a licensed copy of Minecraft Java Edition. The [Minecraft EULA](https://www.minecraft.net/eula)
+and [usage guidelines](https://www.minecraft.net/usage-guidelines) apply.
+Back up your world first and read
 [what testers should know](docs/guides/test-an-experimental-build.md).
 
 Most of the code is written with AI, directed and answered for by its author. It is checked by unit tests, by bots that play
