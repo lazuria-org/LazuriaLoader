@@ -37,6 +37,23 @@ final class GameFolder {
         }
     }
 
+    /** The resolver reads the class file and its declared methods. A string of method names is corrupt input. */
+    GameFolder laterMod(String file) {
+        try {
+            Path source = dir.resolve("mod_IC2.java");
+            String fixture = "abstract class BaseMod {} public abstract class mod_IC2 extends BaseMod {"
+                    + " public abstract String getVersion(); public abstract void load(); }";
+            Files.write(source, fixture.getBytes(StandardCharsets.UTF_8));
+            int code = javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null, "-proc:none",
+                    "--release", "8", "-Xlint:-options", source.toString());
+            if (code != 0) throw new IllegalStateException("Cannot compile test mod");
+            return mod(file, "mod_IC2.class", new String(Files.readAllBytes(dir.resolve("mod_IC2.class")),
+                    StandardCharsets.ISO_8859_1));
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+    }
+
     GameFolder text(String file, String lines) {
         try {
             Files.write(dir.resolve(file), lines.getBytes(StandardCharsets.UTF_8));

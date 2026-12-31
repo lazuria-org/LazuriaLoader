@@ -120,7 +120,7 @@ public final class ResolveMods {
         java.util.Set<String> all = new TreeSet<>(groups.keySet());
         all.addAll(sameId.keySet());
         if (prefs.join && all.stream().anyMatch(m -> !prefs.prefer.containsKey(m) && !host.containsKey(m))) {
-            host.putAll(ResolveAsk.host(gameDir)); // a joining client asks its host before any game class loads
+            host.putAll(ResolveAsk.host(gameDir, prefs.joinTls(gameDir))); // a joining client asks its host before any game class loads
         }
         Map<String, List<ResolveModFiles>> unsettled = new TreeMap<>();
         for (Map.Entry<String, List<ResolveModFiles>> g : groups.entrySet()) {

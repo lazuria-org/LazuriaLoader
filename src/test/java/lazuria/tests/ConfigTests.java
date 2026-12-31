@@ -63,6 +63,18 @@ public final class ConfigTests {
         throw new AssertionError("expected a refusal");
     }
 
+    public static void testFriendsResolvedBindingIsStableWithoutRewritingProperties() throws Exception {
+        Path dir = Files.createTempDirectory("friends-host");
+        Path file = dir.resolve("server.properties");
+        Files.write(file, "server-ip=\nlazuria-network=local\n".getBytes(StandardCharsets.ISO_8859_1));
+        Environment host = client(dir, "dedicated");
+        ConfiguredEnvironment settings = ConfiguredEnvironment.of(host, "[host]\nnetwork_from_properties = true\n");
+        check(settings.property("host.bind", "").equals("127.0.0.1"), "local preflight");
+        check(settings.property("host.bind", "").equals(settings.friends.bind), "same listener");
+        check(settings.serverProperties().get("server-ip").isEmpty(), "operator setting remains empty");
+        check(ConfiguredEnvironment.of(host, "").property("host.bind", "other").isEmpty(), "other host profiles");
+    }
+
     public static void testTomlReadsThePlaytestSubset() {
         TomlFile toml = TomlFile.parse("t.toml", "# c\n[host]\nmotd = \"a # b\" # note\npacket = 210\njoin = true\n"
                 + "[side_split]\nonce = ['x', \"y\"]\n");
@@ -95,9 +107,10 @@ public final class ConfigTests {
     public static void testLanReadsVanillaKeysFromToml() throws Exception {
         Path game = Files.createTempDirectory("cfg");
         Environment env = ConfiguredEnvironment.of(client(game, "lan"),
-                "[host]\nport = 25570\njoin = true\n[commands]\nguest_commands = true\n[command_owners]\ntp = \"mod:spc\"\n");
+                "[host]\nport = 25570\njoin = true\njoin_tls = \"required\"\n[commands]\nguest_commands = true\n[command_owners]\ntp = \"mod:spc\"\n");
         check(env.property("host.port", "0").equals("25570"), "port");
         check(env.property("host.join", "off").equals("on"), "on-off");
+        check(env.property("host.join-tls", "auto").equals("required"), "join TLS");
         check(env.property("commands.guests", "off").equals("on"), "guests");
         check(env.property("commands.owners", "").equals("tp=mod:spc"), "owners");
         check(!Files.exists(game.resolve("server.properties")), "LAN writes no server.properties");

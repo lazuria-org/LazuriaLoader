@@ -23,6 +23,21 @@ final class ResolvePrefs {
     final Map<String, List<String>> over = new TreeMap<>();
     /** A client that joins hosts ({@code [host] join}, {@code lazuria.host.join}): its host settles a copy. */
     boolean join = "on".equals(System.getProperty("lazuria.host.join"));
+    private String joinTls;
+
+    String joinTls(Path gameDir) throws IOException {
+        String override = System.getProperty("lazuria.host.join-tls");
+        if (override != null) return override;
+        if (joinTls != null) return joinTls;
+        Path file = gameDir.resolve("config/lazuria-loader.properties");
+        java.util.Properties properties = new java.util.Properties();
+        if (Files.isRegularFile(file)) {
+            try (java.io.InputStream in = Files.newInputStream(file)) {
+                properties.load(in);
+            }
+        }
+        return properties.getProperty("host.join-tls", "auto");
+    }
 
     private ResolvePrefs() {
     }
@@ -48,6 +63,8 @@ final class ResolvePrefs {
             String value = line.substring(eq + 1).trim();
             if (table.equals("host") && key.equals("join")) {
                 out.join |= unquote(value).equals("true") || unquote(value).equals("on");
+            } else if (table.equals("host") && key.equals("join_tls")) {
+                out.joinTls = unquote(value);
             } else if (table.equals("mods.prefer")) {
                 out.prefer.put(key, unquote(value));
             } else if (table.equals("recipes") && key.equals("first")) {

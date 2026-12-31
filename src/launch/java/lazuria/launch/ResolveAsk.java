@@ -4,7 +4,6 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
-import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
@@ -35,7 +34,7 @@ final class ResolveAsk {
     }
 
     /** The host's copies, kept in the record; empty when no host is named or none answers (the reason is logged). */
-    static Map<String, String> host(Path gameDir) throws IOException {
+    static Map<String, String> host(Path gameDir, String mode) throws IOException {
         Map<String, String> out = new TreeMap<>();
         String address = address(gameDir);
         if (address == null) {
@@ -56,7 +55,7 @@ final class ResolveAsk {
         }
         String answer;
         try {
-            answer = wholeAnswer(name, port, WAIT);
+            answer = wholeAnswer(name, port, WAIT, mode);
         } catch (IOException | RuntimeException unreachable) {
             System.err.println("[lazuria-loader] mods.same-mod: the host " + address + " did not answer: " + unreachable);
             return out;
@@ -80,10 +79,9 @@ final class ResolveAsk {
     }
 
     /** The host's answer to the question, all of it within {@code millis}, however slowly it comes. */
-    static String wholeAnswer(String name, int port, int millis) throws IOException {
+    static String wholeAnswer(String name, int port, int millis, String mode) throws IOException {
         long end = System.nanoTime() + millis * 1_000_000L;
-        try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(name, port), Math.min(5000, millis));
+        try (Socket socket = lazuria.launch.network.GameSocket.dial(name, port, Math.min(5000, millis), mode)) {
             DataOutputStream send = new DataOutputStream(socket.getOutputStream());
             DataInputStream in = new DataInputStream(new FilterInputStream(socket.getInputStream()) {
                 @Override

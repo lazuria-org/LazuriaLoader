@@ -15,6 +15,24 @@ public final class ResolveOrderTests {
     }
 
     /** Archives written out of name order (and listed in that order or its reverse) are still read in name order. */
+    public static void testPlanQueryUsesTheGuestTransport() throws IOException {
+        String before = System.clearProperty("lazuria.host.join-tls");
+        Path game = Files.createTempDirectory("resolve-tls");
+        try {
+            if (!ResolvePrefs.read(game).joinTls(game).equals("auto")) throw new AssertionError();
+            Files.createDirectories(game.resolve("config"));
+            Files.write(game.resolve("config/lazuria-loader.properties"), ArchiveCheckTests.bytes("host.join-tls=legacy\n"));
+            if (!ResolvePrefs.read(game).joinTls(game).equals("legacy")) throw new AssertionError();
+            Files.write(game.resolve("lazuria.toml"), ArchiveCheckTests.bytes("[host]\njoin_tls = \"required\" # local TLS\n"));
+            if (!ResolvePrefs.read(game).joinTls(game).equals("required")) throw new AssertionError();
+            System.setProperty("lazuria.host.join-tls", "auto");
+            if (!ResolvePrefs.read(game).joinTls(game).equals("auto")) throw new AssertionError();
+        } finally {
+            if (before == null) System.clearProperty("lazuria.host.join-tls");
+            else System.setProperty("lazuria.host.join-tls", before);
+        }
+    }
+
     public static void testModsAreReadByNameNotByListing() throws Exception {
         Path game = Files.createTempDirectory("resolve-order");
         Files.createDirectories(game.resolve("mods"));
@@ -87,7 +105,7 @@ public final class ResolveOrderTests {
             slow.start();
             long begun = System.nanoTime();
             try {
-                ResolveAsk.wholeAnswer("127.0.0.1", host.getLocalPort(), 400);
+                ResolveAsk.wholeAnswer("127.0.0.1", host.getLocalPort(), 400, "auto");
                 throw new AssertionError("an answer without an end");
             } catch (java.net.SocketTimeoutException late) {
                 long millis = (System.nanoTime() - begun) / 1_000_000L;

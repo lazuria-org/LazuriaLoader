@@ -37,6 +37,6 @@ public final class ResolveSpec extends PlaytestSpec {
     /** IndustrialCraft as a jar-mod and as a 1.2.5 mod. */
     private static GameFolder twice() {
         return new GameFolder().mod("ic2.zip", "mod_IC2.class", "").text("jarmods.list", "ic2.zip\n")
-                .mod("mods/ic2-125.zip", "mod_IC2.class", "getVersion load");
+                .laterMod("mods/ic2-125.zip");
     }
 }

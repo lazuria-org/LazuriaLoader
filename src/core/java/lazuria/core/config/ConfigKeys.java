@@ -52,6 +52,7 @@ public final class ConfigKeys {
         // new keys
         add("host.mode", "host.mode", "string");
         add("host.join", "host.join", "on-off");
+        add("host.join_tls", "host.join-tls", "string");
         add("host.discover", "host.discover", "on-off");
         add("host.broadcast", "host.broadcast", "on-off");
         add("host.motd", "host.motd", "string");
@@ -64,6 +65,12 @@ public final class ConfigKeys {
         add("host.autosave_every", "host.autosave-every", "integer");
         add("host.spawn_protection", "host.spawn-protection", "integer");
         add("host.mirror_fields", "host.mirror-fields", "on-off");
+        add("host.network_from_properties", "host.network-from-properties", "on-off");
+        add("host.player_tls", "host.player-tls", "on-off");
+        add("host.protect_machine_contents", "host.protect-machine-contents", "on-off");
+        add("host.player_auth", "host.player-auth", "on-off");
+        add("host.open_registration", "host.open-registration", "on-off");
+        add("host.allow_vanilla", "host.allow-vanilla", "on-off");
         add("host.show_riders", "host.show-riders", "on-off");
         add("host.mirror_skip", "host.mirror-skip", "array of string");
         add("host.guest_channels", "host.guest-channels", "array of string");

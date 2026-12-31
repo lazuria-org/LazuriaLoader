@@ -23,6 +23,7 @@ public final class ConfiguredEnvironment implements Environment {
     private final Environment host;
     private final Map<String, String> values = new LinkedHashMap<>();
     private final ServerPropertiesFile server;
+    public final lazuria.launch.network.FriendsNetwork friends;
 
     private ConfiguredEnvironment(Environment host, Map<String, TomlFile.Entry> toml, String tomlName) {
         this.host = host;
@@ -75,6 +76,9 @@ public final class ConfiguredEnvironment implements Environment {
                 }
             }
         }
+        friends = server != null && property("host.network-from-properties", "off").equals("on")
+                ? lazuria.launch.network.FriendsNetwork.detect(server.get("lazuria-network"), property("host.bind", ""))
+                : null;
     }
 
     /** Wraps the host's environment; the files are read once, here. Fails closed on any error. */
@@ -134,6 +138,7 @@ public final class ConfiguredEnvironment implements Environment {
 
     @Override
     public String property(String key, String fallback) {
+        if (friends != null && key.equals("host.bind")) return friends.bind;
         String value = System.getProperty("lazuria." + key);
         if (value != null) {
             return value;
