@@ -1,0 +1,6 @@
+name: BetaProbe
+version: 1.0
+main: lazuria.tools.bukkit.probe.BetaProbe
+commands:
+  betaprobe:
+    description: Test the Beta command route

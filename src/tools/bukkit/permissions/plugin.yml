@@ -1,0 +1,7 @@
+name: PermissionProbe
+version: "1"
+main: lazuria.tools.bukkit.probe.PermissionProbe
+depend: [Permissions]
+commands:
+  permissionprobe:
+    description: Exercise a temporary permission in a disposable world.
