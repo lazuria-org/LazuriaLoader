@@ -18,7 +18,7 @@ final class HostPackager {
     static Path write(DepsManifest deps, Path outputJar, PackInstance pack, Path serverFiles) throws IOException {
         Map<String, byte[]> entries = new TreeMap<String, byte[]>();
         for (String name : new String[] {"ArchiveWriter", "DepsManifest", "DepsManifest$Entry", "HostBanner", "HostJava",
-            "HostLibraries", "HostStarter", "HostStarter$1", "PackInstance"}) {
+            "HostAcme", "HostBackups", "HostTls", "HostSecret", "HostLibraries", "HostStarter", "HostStarter$1", "PackInstance"}) {
             String file = "lazuria/tools/installer/" + name + ".class";
             try (java.io.InputStream in = HostPackager.class.getResourceAsStream("/" + file)) {
                 entries.put(file, ArchiveWriter.readAll(in));
@@ -39,7 +39,13 @@ final class HostPackager {
             Map<String, Path> all = new TreeMap<String, Path>(pack.files(outputJar));
             if (serverFiles != null) {
                 for (Path file : (Iterable<Path>) Files.walk(serverFiles).filter(Files::isRegularFile)::iterator) {
-                    all.put(GAME + serverFiles.relativize(file).toString().replace('\\', '/'), file);
+                    String relative = serverFiles.relativize(file).toString().replace('\\', '/');
+                    String lower = relative.toLowerCase(java.util.Locale.ROOT);
+                    if (Files.isSymbolicLink(file) || lower.startsWith("auth/") || lower.endsWith(".p12")
+                            || lower.endsWith(".pfx") || lower.endsWith(".key") || lower.endsWith(".pem")) {
+                        throw new IOException("Keep server credentials outside packs: " + relative);
+                    }
+                    all.put(GAME + relative, file);
                 }
             }
             for (Map.Entry<String, Path> file : all.entrySet()) {

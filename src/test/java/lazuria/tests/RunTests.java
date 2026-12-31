@@ -18,7 +18,8 @@ public final class RunTests {
 
     public static void main(String[] args) throws Exception {
         inputs = args;
-        Class<?>[] suites = {CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class, ConfigTests.class, CommandTests.class, StandInTests.class, IdResolverTests.class, MillenaireTests.class, ZeppelinTests.class, lazuria.mods.patches.drawing.DrawFaultsTests.class, lazuria.mods.patches.drawing.ModelFaultsTests.class, lazuria.mods.patches.drawing.InputFaultsTests.class, lazuria.mods.patches.hmi.HiddenStacksTests.class, lazuria.mods.patches.hmi.HmiRecipesTests.class, lazuria.mods.patches.thaumcraft.ThaumcraftGuestsTests.class, lazuria.mods.patches.thaumcraft.ThaumcraftTaintTests.class, ResolveTests.class, lazuria.launch.ResolveOrderTests.class, JarModOrderTests.class, lazuria.launch.QuestionTests.class, SameModTests.class, SameModRefsTests.class, SameModWorldTests.class, WorldCopiesTests.class,
+        Class<?>[] suites = {lazuria.multiplayer.AcmeStatusTests.class, lazuria.multiplayer.CertificateTests.class, lazuria.launch.network.GameSocketTests.class,
+            lazuria.multiplayer.auth.AccountTests.class, lazuria.multiplayer.plugins.PluginTests.class, CoreTests.class, HookTests.class, DiscoveryTests.class, PassThroughTests.class, BlockIdTests.class, OfficialNamesTests.class, ConfigTests.class, CommandTests.class, StandInTests.class, IdResolverTests.class, MillenaireTests.class, ZeppelinTests.class, lazuria.mods.patches.drawing.DrawFaultsTests.class, lazuria.mods.patches.drawing.ModelFaultsTests.class, lazuria.mods.patches.drawing.InputFaultsTests.class, lazuria.mods.patches.hmi.HiddenStacksTests.class, lazuria.mods.patches.hmi.HmiRecipesTests.class, lazuria.mods.patches.thaumcraft.ThaumcraftGuestsTests.class, lazuria.mods.patches.thaumcraft.ThaumcraftTaintTests.class, ResolveTests.class, lazuria.launch.ResolveOrderTests.class, JarModOrderTests.class, lazuria.launch.QuestionTests.class, SameModTests.class, SameModRefsTests.class, SameModWorldTests.class, WorldCopiesTests.class,
             Class.forName("lazuria.mods.jarmod.PrecedenceTests"),
             Class.forName("lazuria.mods.jarmodagent.RefmapTests"),
             Class.forName("lazuria.mods.wideids.WideIdsTests"),
@@ -84,6 +85,8 @@ public final class RunTests {
             Class.forName("lazuria.launch.ArchiveCheckTests"),
             Class.forName("lazuria.tests.ClassicClaimsTests"),
             Class.forName("lazuria.launch.ModEntryTests"),
+            Class.forName("lazuria.tools.installer.HostTlsTests"),
+            Class.forName("lazuria.tools.installer.HostBackupsTests"),
             Class.forName("lazuria.tools.installer.PackTests"),
             Class.forName("lazuria.tools.installer.ServerInstallTests"),
             Class.forName("lazuria.tools.installer.HostJarTests"),

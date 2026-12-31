@@ -55,6 +55,8 @@ public final class HostStarter {
         Path dir = null;
         String name = "";
         boolean raw = args.remove("--raw");
+        boolean installAcme = args.remove("--install-acme");
+        boolean recover = args.remove("--recover-once");
         int least = least();
         for (int i = 0; i < args.size(); i += 2) {
             String value = i + 1 < args.size() ? args.get(i + 1) : null;
@@ -68,7 +70,7 @@ public final class HostStarter {
                 heap = value;
             } else {
                 throw new IllegalArgumentException("Usage: java -jar " + self().getFileName()
-                        + " [--dir <folder>] [--heap <size, such as 2g>] [--raw]");
+                        + " [--dir <folder>] [--heap <size, such as 2g>] [--raw] [--recover-once] [--install-acme]");
             }
         }
         List<String> pack = packFiles();
@@ -80,13 +82,37 @@ public final class HostStarter {
         dir = dir.toAbsolutePath().normalize();
         HostBanner.say("Folder: " + dir);
         Files.createDirectories(dir);
+        if (installAcme) {
+            HostAcme.install(dir, true);
+            return 0;
+        }
         if (!pack.isEmpty()) {
             unpack(dir, pack);
         }
+        try (HostBackups backups = new HostBackups(dir)) {
+            HostTls.prepare(dir);
+            return serve(dir, java, heap, raw, recover, backups);
+        }
+    }
+
+    private static int serve(Path dir, Path java, String heap, boolean raw, boolean recover, HostBackups backups)
+            throws IOException, InterruptedException {
         List<Path> classPath = HostLibraries.put(dir);
         settings(dir);
-        before(java, dir);
-        return start(java, heap, raw, dir, classPath);
+        while (true) {
+            before(java, dir);
+            int code = start(java, heap, raw, dir, classPath);
+            if (code == 0 || code == 75) backups.snapshot();
+            if (code == 75) {
+                HostBanner.say("Restart requested. Players can reconnect after Done.");
+            } else if (code != 0 && recover && code != 130 && code != 143) {
+                recover = false;
+                HostBanner.say("Unexpected exit. Retrying once in 5 seconds with the last saved world.");
+                Thread.sleep(5000L);
+            } else {
+                return code;
+            }
+        }
     }
 
     /**
@@ -181,8 +207,8 @@ public final class HostStarter {
         if (!Files.exists(file)) {
             Files.write(file, ArchiveWriter.utf8("server-ip=\nserver-port=25565\nlevel-name=world\nonline-mode=false\n"
                     + "white-list=false\n"));
-            HostBanner.say("Wrote server.properties. Nobody checks players' names any more: let only people you"
-                    + " trust reach this port, or set white-list=true.");
+            HostBanner.say("Wrote server.properties. Without Lazuria accounts, player names are unverified."
+                    + " A whitelist alone cannot authenticate them. Keep this port private.");
         }
     }
 
@@ -194,15 +220,15 @@ public final class HostStarter {
         }
         List<String> command = new ArrayList<String>(Arrays.asList(program.toString(), "-Xmx" + heap,
                 "-Djava.awt.headless=true", "-Dfabric.fixPackageAccess=true", "-Dfabric.gameVersion=b1.7.3",
-                "-Dlazuria.host.join=off")); // the pack's own files are the guests', which join
+                "-Dlazuria.host.managed=true", "-Dlazuria.host.join=off")); // the pack's own files are the guests', which join
         command.addAll(Arrays.asList(PackInstance.JVM_OPTIONS.split(" ")));
         if (raw) {
             command.add("-Dlazuria.host.console=raw");
         }
         command.addAll(Arrays.asList("-cp", cp.toString(), "lazuria.launch.Launch", "host", "--gameDir", dir.toString()));
         HostBanner.say("Starting the game. The first time takes some minutes.");
-        final Process game = new ProcessBuilder(command).directory(dir.toFile()).inheritIO().start();
-        Runtime.getRuntime().addShutdownHook(new Thread("Host end") {
+        final Process game = HostSecret.game(new ProcessBuilder(command), dir).directory(dir.toFile()).inheritIO().start();
+        Thread end = new Thread("Host end") {
             @Override
             public void run() {
                 if (!HostJava.windows()) { // there a console's Ctrl+C reaches the game itself, and destroy() would cut its saving short
@@ -214,9 +240,15 @@ public final class HostStarter {
                     Thread.currentThread().interrupt();
                 }
             }
-        });
+        };
+        Runtime.getRuntime().addShutdownHook(end);
         int code = game.waitFor();
-        if (code != 0) {
+        try {
+            Runtime.getRuntime().removeShutdownHook(end);
+        } catch (IllegalStateException closing) {
+            return 0;
+        }
+        if (code != 0 && code != 75) {
             HostBanner.fail("The server ended with an error (" + code + "). What happened is in " + dir.resolve("console.log"));
         }
         return code;
