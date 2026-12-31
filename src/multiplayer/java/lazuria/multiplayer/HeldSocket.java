@@ -29,7 +29,43 @@ public final class HeldSocket extends Socket {
     /** Read since no packet waited; the reader's thread alone counts. */
     private long unread;
 
-    private HeldSocket() {
+    private final Socket transport;
+
+    private HeldSocket() { this.transport = null; }
+    private HeldSocket(Socket transport) { this.transport = transport; }
+    static HeldSocket encrypted(javax.net.ssl.SSLSocket socket) { return new HeldSocket(socket); }
+
+    @Override public java.net.InetAddress getInetAddress() {
+        return transport == null ? super.getInetAddress() : transport.getInetAddress();
+    }
+
+    @Override public java.net.SocketAddress getRemoteSocketAddress() {
+        return transport == null ? super.getRemoteSocketAddress() : transport.getRemoteSocketAddress();
+    }
+
+    @Override public java.io.OutputStream getOutputStream() throws IOException {
+        return transport == null ? super.getOutputStream() : transport.getOutputStream();
+    }
+
+    @Override public void setTcpNoDelay(boolean on) throws java.net.SocketException {
+        if (transport == null) super.setTcpNoDelay(on); else transport.setTcpNoDelay(on);
+    }
+
+    @Override public void setSoTimeout(int millis) throws java.net.SocketException {
+        if (transport == null) super.setSoTimeout(millis); else transport.setSoTimeout(millis);
+    }
+
+    @Override public void setTrafficClass(int value) throws java.net.SocketException {
+        if (transport == null) super.setTrafficClass(value); else transport.setTrafficClass(value);
+    }
+
+    @Override public boolean isClosed() { return transport == null ? super.isClosed() : transport.isClosed(); }
+    @Override public boolean isConnected() { return transport == null ? super.isConnected() : transport.isConnected(); }
+    @Override public int getPort() { return transport == null ? super.getPort() : transport.getPort(); }
+
+    @Override public void close() throws IOException {
+        if (transport != null) transport.close();
+        super.close();
     }
 
     /** A listener whose accepted sockets are held until {@link #markBuilt}. */
@@ -77,7 +113,7 @@ public final class HeldSocket extends Socket {
 
     @Override
     public InputStream getInputStream() throws IOException {
-        return new FilterInputStream(super.getInputStream()) {
+        return new FilterInputStream(transport == null ? super.getInputStream() : transport.getInputStream()) {
             @Override
             public int read() throws IOException {
                 waitBuilt();
