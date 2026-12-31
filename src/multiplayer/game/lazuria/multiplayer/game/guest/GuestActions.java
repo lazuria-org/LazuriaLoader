@@ -5,6 +5,7 @@ import lazuria.multiplayer.game.menus.MenuUpdates;
 import lazuria.multiplayer.game.menus.StackData;
 import lazuria.multiplayer.game.modcode.SideSplit;
 import lazuria.multiplayer.game.server.Host;
+import lazuria.multiplayer.game.plugins.WorldEdits;
 import lazuria.multiplayer.game.world.ChangedBlocks;
 import lazuria.multiplayer.game.world.Signs;
 import lazuria.multiplayer.rules.SpawnProtection;
@@ -59,7 +60,7 @@ public final class GuestActions {
             return;
         }
         SurvivalInteractionManager manager = manager(g);
-        if (action == 0 && protectedSpawn(g, x, z)) {
+        if (action == 0 && (protectedSpawn(g, x, z) || WorldEdits.blocked(g, x, y, z))) {
             g.sendBlocks(ChangedBlocks.block(p.world, x, y, z));
             return;
         }
@@ -110,7 +111,16 @@ public final class GuestActions {
     private static void breaking(Guest g, int x, int y, int z, Runnable step, boolean harvests) {
         World world = g.player.world;
         int before = world.getBlock(x, y, z);
-        g.host.as(g.player, step);
+        if (harvests && before != 0 && (MachineContents.refuses(g, x, y, z)
+                || g.host.plugins.active() && !g.host.edits.dig(g.name, world, x, y, z, before))) {
+            g.sendBlocks(ChangedBlocks.block(world, x, y, z));
+            return;
+        }
+        try {
+            g.host.as(g.player, step);
+        } finally {
+            if (g.host.edits != null) g.host.edits.endAction();
+        }
         if (harvests && world.getBlock(x, y, z) != before) {
             g.sendBlocks(ChangedBlocks.block(world, x, y, z));
         }
@@ -130,6 +140,7 @@ public final class GuestActions {
      */
     public static boolean protectedBucket(Guest g, World world, int x, int z) {
         net.minecraft.util.math.Vec3i spawn = world.getSpawnPoint();
+        if (WorldEdits.blocked(g, x, 64, z)) return true;
         return SpawnProtection.refusesBucket(g.host.settings.spawnProtection, g.host.lists.op(g.name), x, z,
                 spawn.x, spawn.z);
     }
@@ -193,7 +204,9 @@ public final class GuestActions {
             // as the official server: no use while a place it sent waits for its echo, and within 8 blocks of the
             // player's feet (rule players.use-block)
             if (!g.placement.pending() && UseRange.usable(p.x, p.y, p.z, x, y, z) && !protectedSpawn(g, x, z)) {
-                host.as(p, () -> manager.useBlock(p, world, held, x, y, z, face));
+                if (!WorldEdits.containerBlocked(g, x, y, z)) {
+                    host.as(p, () -> manager.useBlock(p, world, held, x, y, z, face));
+                }
             }
             int[] side = side(x, y, z, face);
             g.sendBlocks(ChangedBlocks.block(world, x, y, z));
@@ -263,6 +276,8 @@ public final class GuestActions {
         if (target == null || target == p || !inReach(p, target)) {
             return;
         }
+        if (action != 1 && WorldEdits.blocked(g, (int) Math.floor(target.x), (int) Math.floor(target.y),
+                (int) Math.floor(target.z))) return;
         g.realm().entities.touched(target);
         SurvivalInteractionManager manager = manager(g);
         if (action == 1) { // with pvp off the target refuses the damage, not the attack (rule players.pvp)
@@ -277,7 +292,7 @@ public final class GuestActions {
     static void sign(Guest g, int x, int y, int z, String[] lines) {
         World world = g.player.world;
         BlockEntity be = reach(g.player, x + 0.5, y + 0.5, z + 0.5) ? world.getBlockEntity(x, y, z) : null;
-        if (!(be instanceof SignBlockEntity) || lines.length != 4) {
+        if (!(be instanceof SignBlockEntity) || lines.length != 4 || WorldEdits.blocked(g, x, y, z)) {
             return;
         }
         for (String line : lines) {

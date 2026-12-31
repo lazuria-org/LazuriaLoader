@@ -12,6 +12,9 @@ import lazuria.multiplayer.game.guest.ModActs;
 import lazuria.multiplayer.game.modcode.GuestTextures;
 import lazuria.multiplayer.game.modcode.NearestPlayer;
 import lazuria.multiplayer.game.proof.Proof;
+import lazuria.multiplayer.game.plugins.PluginAccess;
+import lazuria.multiplayer.game.plugins.WorldEdits;
+import lazuria.multiplayer.plugins.PluginRuntime;
 import lazuria.multiplayer.game.wire.MessageRoute;
 import lazuria.multiplayer.game.world.ChunkUnloader;
 import lazuria.multiplayer.game.world.Weather;
@@ -27,6 +30,8 @@ import net.minecraft.world.World;
  */
 public final class Host {
     public static Host running;
+    public final PluginRuntime plugins = new PluginRuntime(new PluginAccess(this));
+    public final WorldEdits edits = new WorldEdits(this);
     public final Thread gameThread = Thread.currentThread();
     public final Minecraft mc;
     /** The home world: the one the host opened, where guests log in. The game may tick another ({@link Realms#game}). */
@@ -40,6 +45,7 @@ public final class Host {
     public final Conservation conservation = new Conservation(this);
     public final PlayerFiles files;
     public final AccessLists lists;
+    public final PlayerAccounts accounts;
     public final HostConsole console;
     final String registry = Registry.snapshot();
     public final HostNet net;
@@ -56,7 +62,7 @@ public final class Host {
     final Autosave autosave = new Autosave(this);
     public final lazuria.multiplayer.modcode.TickFaults tickFaults = lazuria.multiplayer.game.modcode.ModTicks.forHost(this);
     /** {@code save-off}: the world does not save until {@code save-on}. */
-    public boolean savingOff;
+    public boolean savingOff, restarting;
     /** While an RCON command runs: the lines it logs, for its reply. */
     public StringBuilder capture;
     public long ticks;
@@ -74,13 +80,20 @@ public final class Host {
         this.hidden = settings.dedicated() ? mc.player : null;
         this.files = new PlayerFiles(world, settings);
         this.lists = new AccessLists(settings.gameDir, settings.whiteList, settings.whitelistLive);
+        this.accounts = PlayerAccounts.open(this);
         this.console = new HostConsole(this);
         this.realms = new Realms(this);
         for (Object e : lazuria.multiplayer.rules.ListSnapshot.taken(world.entities)) {
             realms.home.entities.add((Entity) e);
         }
         Proof.ids(registry);
-        this.net = settings.hosting() ? new HostNet(this) : null;
+        if (settings.dedicated()) plugins.start(settings.gameDir, lazuria.core.Hooks.injected("guard.block"));
+        try {
+            this.net = settings.hosting() ? new HostNet(this) : null;
+        } catch (java.io.IOException failure) {
+            plugins.close();
+            throw failure;
+        }
         OnlineMode.announce(this);
     }
 
@@ -110,9 +123,7 @@ public final class Host {
         lazuria.multiplayer.modcode.PlayerOwnFiles.own = running == null ? null : running.files::own;
         lazuria.multiplayer.modcode.ModMessages.route = running == null ? null : running.messages;
         lazuria.multiplayer.modcode.ModPackets.host = running == null ? null : lazuria.multiplayer.game.wire.GuestPackets::handled;
-        if (running != null) {
-            running.tick();
-        }
+        if (running != null) running.tick();
     }
 
     /**
@@ -164,13 +175,15 @@ public final class Host {
         for (Guest g : playing()) {
             g.endTick();
         }
+        if (plugins.active()) {
+            edits.flush();
+            plugins.tick();
+        }
         console.process();
         for (Guest g : guests) {
             g.queues.drain(); // the official writer woken in the tick runs once it is over (rule chunks.pacing)
         }
-        if (ticks >= stopAt) {
-            finishStop();
-        }
+        if (ticks >= stopAt) finishStop();
     }
 
     /** One guest's network work (the lockstep's agent hooks this method by its name). */
@@ -253,6 +266,8 @@ public final class Host {
     }
 
     private void finishStop() {
+        plugins.close();
+        if (accounts != null) accounts.close();
         logins.putDown();
         log("Saving chunks");
         world.save(true, null);
@@ -261,10 +276,12 @@ public final class Host {
         log("Stopped");
         System.out.flush();
         lazuria.multiplayer.console.ConsoleTerminal.restore();
-        Runtime.getRuntime().halt(0);
+        Runtime.getRuntime().halt(restarting ? 75 : 0);
     }
 
     void close(String reason) {
+        plugins.close();
+        if (accounts != null) accounts.close();
         for (Guest g : playing()) {
             files.save(g.player);
             g.kick(reason);

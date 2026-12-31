@@ -28,6 +28,10 @@ public final class GuestPackets {
 
     /** Before a mod's packet is handled ({@code ModPackets}): true when that is done with here. */
     public static boolean handled(Object packet, Object handler) {
+        if (handler instanceof GuestHandler) {
+            Guest guest = ((GuestHandler) handler).guest();
+            if (guest.host.accounts != null && guest.player == null) return true;
+        }
         if (packet == passing || !(handler instanceof GuestHandler) || packet instanceof SyncPacket || !SideSplit.modClass(packet.getClass())
                 || ModBuilds.one(packet.getClass())) {
             return false;

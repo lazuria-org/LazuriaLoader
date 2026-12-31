@@ -15,6 +15,7 @@ public final class HostSettings {
     public final String bind;
     final int port;
     public final int viewDistance;
+    public final boolean protectMachineContents;
     final int maxPlayers;
     final boolean broadcast;
     public final boolean discover;
@@ -77,7 +78,7 @@ public final class HostSettings {
     /** Ticks from one save of the players and what is about them to the next. */
     final int autosaveEvery;
     /** {@code online-mode}: names are checked with the session server, as the official server checks them. */
-    final boolean onlineMode;
+    final boolean onlineMode, playerAuth, openRegistration, playerTls;
     /** Remote console (not in Beta): off unless {@code rcon.enabled}, and never without a password. */
     public final boolean rcon;
     public final int rconPort;
@@ -85,12 +86,28 @@ public final class HostSettings {
     public final Diagnostics diagnostics;
 
     public final boolean modded;
+    public final boolean vanilla;
+    public final java.util.List<String> modFiles;
 
     HostSettings(lazuria.api.AdapterContext context) {
         Environment env = context.environment();
         diagnostics = context.diagnostics();
         modded = lazuria.multiplayer.rules.ClickEffects.withMods(context.archives());
         mode = env.property("host.mode", "off");
+        java.util.List<String> mods = new java.util.ArrayList<>();
+        boolean compatible = true;
+        for (lazuria.api.Archive archive : context.archives()) {
+            if (archive.origin() == lazuria.api.Archive.Origin.DERIVED) continue;
+            mods.add(archive.fileName());
+            if (!archive.has("dev/boron/Boron.class") && !archive.has("lazuria/multiplayer/HostAdapter.class")) {
+                compatible = false;
+            }
+        }
+        modFiles = java.util.Collections.unmodifiableList(mods);
+        vanilla = dedicated() && env.property("host.allow-vanilla", "off").equals("on");
+        if (vanilla && (!compatible || env.property("ids.extend", "off").equals("on"))) {
+            throw new IllegalArgumentException("host.allow_vanilla requires a stock world, no wide IDs and only optional Boron: " + mods);
+        }
         join = env.property("host.join", "off").equals("on");
         String address = env.property("host.bind", "");
         bind = address.isEmpty() ? "0.0.0.0" : address;
@@ -142,6 +159,33 @@ public final class HostSettings {
         statsEvery = Integer.parseInt(env.property("host.stats-every", "1200"));
         autosaveEvery = Math.max(1, Integer.parseInt(env.property("host.autosave-every", "40")));
         onlineMode = flag(env, "host.online-mode", false);
+        protectMachineContents = dedicated() && env.property("host.protect-machine-contents", "off").equals("on");
+        playerAuth = dedicated() && env.property("host.player-auth", "off").equals("on");
+        openRegistration = playerAuth && env.property("host.open-registration", "off").equals("on");
+        boolean fromFile = dedicated() && env.property("host.network-from-properties", "off").equals("on");
+        boolean tls = dedicated() && env.property("host.player-tls", "off").equals("on");
+        if (fromFile && (!playerAuth || tls)) {
+            throw new IllegalArgumentException("Use player_auth and omit player_tls with network_from_properties");
+        }
+        lazuria.launch.network.FriendsNetwork network = fromFile
+                ? ((lazuria.core.config.ConfiguredEnvironment) lazuria.core.config.ConfiguredEnvironment.active()).friends
+                : null;
+        if (fromFile && (network == null || !bind.equals(network.bind))) {
+            throw new IllegalArgumentException("No matching network binding for the dedicated host.");
+        }
+        playerTls = fromFile ? network.tls : tls;
+        if (playerTls && !playerAuth) throw new IllegalArgumentException("TLS profile requires host.player_auth");
+        if (dedicated() && !playerTls && (!java.nio.file.Files.notExists(gameDir.resolve("auth/server.p12"))
+                || !java.nio.file.Files.notExists(gameDir.resolve("auth/acme.properties"))
+                || !java.nio.file.Files.notExists(gameDir.resolve("auth/acme")))) {
+            throw new IllegalArgumentException("Server TLS identity present. Enable "
+                    + (fromFile ? "lazuria-network=tls" : "host.player_tls") + " before starting.");
+        }
+        if (fromFile && !playerTls) System.out.println("[host] " + network.message(port));
+        if (playerAuth && onlineMode) throw new IllegalArgumentException("Set online-mode=false for Lazuria accounts");
+        if (dedicated() && !playerAuth && !java.nio.file.Files.notExists(gameDir.resolve("auth/accounts.txt"))) {
+            throw new IllegalArgumentException("Existing accounts require host.player_auth = true");
+        }
         rcon = env.property("rcon.enabled", "off").equals("on");
         rconPort = Integer.parseInt(env.property("rcon.port", "25575"));
         rconPassword = env.property("rcon.password", "");

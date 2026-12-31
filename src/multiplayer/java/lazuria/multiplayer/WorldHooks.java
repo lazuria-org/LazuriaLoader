@@ -15,4 +15,12 @@ public interface WorldHooks {
 
     /** What a mod's quiet set of a block does in its place. */
     ModQuietSets.Setter quietSetter();
+
+    boolean refuse(Object chunk, int x, int y, int z, int id, int metadata);
+    boolean harvest(Object machine, int x, int y, int z);
+    void endHarvest();
+    boolean refuseTile(Object world, int x, int y, int z, boolean reading);
+    boolean vetoPiston(Object world, int x, int y, int z, int event, int face);
+    void machineOwner(Object tile, Object nbt, boolean saving);
+    void installed(Object chunk, int dx, int y, int dz, Object tile);
 }

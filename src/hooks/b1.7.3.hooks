@@ -357,6 +357,74 @@ site client.tesselator-end client
   at return
   pass this
 
+# Dedicated server protection. WorldSites subscribes only when plugins are installed at boot.
+site guard.tile-access client
+  from lazuria:host
+  in net/minecraft/world/World#getBlockEntity(III)Lnet/minecraft/block/entity/BlockEntity;
+  at head
+  pass this arg 1 arg 2 arg 3
+  result cancel
+
+site guard.tile-set client
+  from lazuria:host
+  in net/minecraft/world/World#setBlockEntity(IIILnet/minecraft/block/entity/BlockEntity;)V
+  at head
+  pass this arg 1 arg 2 arg 3
+  result cancel
+
+site guard.tile-remove client
+  from lazuria:host
+  in net/minecraft/world/World#removeBlockEntity(III)V
+  at head
+  pass this arg 1 arg 2 arg 3
+  result cancel
+
+site guard.piston client
+  from lazuria:host
+  in net/minecraft/world/World#addBlockEvent(IIIII)V
+  at head
+  pass this arg 1 arg 2 arg 3 arg 4 arg 5
+  result cancel
+
+site guard.install client
+  from lazuria:host
+  in net/minecraft/world/chunk/WorldChunk#setBlockEntityAt(IIILnet/minecraft/block/entity/BlockEntity;)V
+  at return
+  pass this arg 1 arg 2 arg 3 arg 4
+
+site guard.read client
+  from lazuria:host
+  in net/minecraft/block/entity/BlockEntity#readNbt(Lnet/minecraft/nbt/NbtCompound;)V
+  at return
+  pass this arg 1
+
+site guard.save client
+  from lazuria:host
+  in net/minecraft/block/entity/BlockEntity#writeNbt(Lnet/minecraft/nbt/NbtCompound;)V
+  at return
+  pass this arg 1
+
+site guard.block client
+  from lazuria:host
+  in net/minecraft/world/chunk/WorldChunk#setBlockAt(IIII)Z
+  at head
+  pass this arg 1 arg 2 arg 3 arg 4
+  result cancel
+
+site guard.block-data client
+  from lazuria:host
+  in net/minecraft/world/chunk/WorldChunk#setBlockWithMetadataAt(IIIII)Z
+  at head
+  pass this arg 1 arg 2 arg 3 arg 4 arg 5
+  result cancel
+
+site guard.data client
+  from lazuria:host
+  in net/minecraft/world/chunk/WorldChunk#setBlockMetadataAt(IIII)V
+  at head
+  pass this arg 1 arg 2 arg 3 arg 4
+  result cancel
+
 # A guest's replay of a mod's tick hook with the world muted (side_split.replay): the host's worlds
 # keep nothing it writes; a spawn is kept when the new entity is the replayed player's own; the
 # player's sounds go to that guest only

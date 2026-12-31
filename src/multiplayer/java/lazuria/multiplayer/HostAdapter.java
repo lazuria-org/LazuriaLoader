@@ -86,9 +86,7 @@ public final class HostAdapter implements Adapter {
         String names = namespace.equals("intermediary") ? "intermediary" : "clientOfficial";
         context.classPath().add(context.derive("host-game-" + names + ".jar", gameClasses(names)));
         WorldSites.ticks(context);
-        if (local) {
-            return;
-        }
+        if (local) return;
         context.diagnostics().log(Severity.INFO, "host mode " + mode + ", join " + join + ", names " + namespace);
         listen(context, context.events(), join);
         if (env.property("host.render-probe", "off").equals("on")) {
@@ -98,6 +96,7 @@ public final class HostAdapter implements Adapter {
         }
         WorldDraw.register(context, mode);
         if (mode.equals("dedicated")) {
+            if (lazuria.multiplayer.plugins.PluginRuntime.installed(env.gameDir())) WorldSites.protection(context);
             RandomTickEdge.register(context); // a mod block's random tick waits for the chunks around it
             context.events().on("client.world-prepare", 0, e -> e.result(hooks(context).prepareWorld(e.arg(0))));
             context.events().on("world.light-updates", 0, e -> e.result(hooks(context).lightsBetweenTicks()));
@@ -186,6 +185,7 @@ public final class HostAdapter implements Adapter {
             events.on("client.predict." + action + "-end", 0, e -> hooks(context).predicting(false));
         }
         if (join) {
+            JoinTransport.register(context);
             for (String change : new String[] {"guest.set-block", "guest.set-metadata", "guest.set-block-metadata"}) {
                 events.on(change, 0, e -> {
                     if (hooks(context).localBlockChange(e.arg(0), (Integer) e.arg(1), (Integer) e.arg(2),

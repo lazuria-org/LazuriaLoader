@@ -29,6 +29,15 @@ final class ConsoleCommands {
             help(source);
         } else if (lower.startsWith("list")) {
             source.send("Connected players: " + PlayerDirectory.listNames(host));
+        } else if (lower.equals("restart") && host.settings.dedicated() && Boolean.getBoolean("lazuria.host.managed")) {
+            if (source.guest != null || source.local) {
+                source.send("Restart from the server console.");
+            } else {
+                host.restarting = true;
+                host.savingOff = false;
+                host.console.broadcast("Restarting. Reconnect after startup.");
+                host.requestStop();
+            }
         } else if (lower.startsWith("stop")) {
             success(who, "Stopping the server..");
             host.requestStop();

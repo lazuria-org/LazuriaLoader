@@ -42,13 +42,26 @@ public final class Logins {
         }
         g.name = packet.username;
         g.features = packet.seed;
+        g.vanilla = host.settings.vanilla && !g.sync();
         String refusal = refusal(g);
         if (refusal != null) {
             g.kick(refusal);
             return;
         }
+        if (host.accounts != null) {
+            host.accounts.begin(g, new LoginPacket("", 1));
+            return;
+        }
+        enter(g);
+    }
+
+    void enter(Guest g) {
         for (Guest other : host.playing()) {
             if (other.name.equalsIgnoreCase(g.name)) {
+                if (host.accounts != null) {
+                    g.kick("A conta ja esta conectada.");
+                    return;
+                }
                 other.kick("You logged in from another location");
             }
         }
@@ -71,7 +84,7 @@ public final class Logins {
         if (g.wide()) {
             g.send((Packet) WideWire.hello());
         }
-        g.send(SyncPacket.hello(host.registry));
+        if (g.sync()) g.send(SyncPacket.hello(host.registry));
         sendWorldState(g, world);
         host.console.broadcast("§e" + g.name + " joined the game.", false, g);
         world.addEntity(player);
@@ -79,7 +92,8 @@ public final class Logins {
         g.place();
         g.sendTime(world.getTime());
         KeptBag.begins(player);
-        Payloads.joined(g);
+        if (g.sync()) Payloads.joined(g);
+        if (host.plugins.active()) host.plugins.joined(g.name);
         host.log(g.login.id() + " logged in with entity id " + player.networkId + " at ("
                 + player.x + ", " + EntityViews.feet(player) + ", " + player.z + ")");
     }
@@ -92,25 +106,15 @@ public final class Logins {
         if (!LoginFeatures.asked(packet.seed, LoginFeatures.PLAN_QUERY)) {
             return false;
         }
-        g.end(planAnswer());
+        g.end(OnlineMode.planAnswer());
         return true;
     }
 
-    private static String planAnswer() {
-        StringBuilder out = new StringBuilder("lazuria-plan");
-        for (String line : System.getProperty("lazuria.resolve.agreement", "").split("\n")) {
-            if (line.startsWith("plan conflict mods.same-mod ")) {
-                out.append('\n').append(line);
-            }
-        }
-        return out.toString();
-    }
-
-    private String refusal(Guest g) {
+    String refusal(Guest g) {
         if (!g.name.matches("[A-Za-z0-9_]{1,16}")) {
             return "Invalid username!";
         }
-        if (!LoginFeatures.asked(g.features, LoginFeatures.HOST_SYNC)) {
+        if (!host.settings.vanilla && !g.sync()) {
             return "This world is hosted by the lazuria-loader: join with the lazuria-loader and host.join=on";
         }
         if (WideWire.enabled() && !g.wide()) {
@@ -314,7 +318,8 @@ public final class Logins {
         }
         host.console.broadcast("§e" + g.name + " left the game.", false);
         g.loggedOut = true;
-        Payloads.left(g, reason);
+        if (g.sync()) Payloads.left(g, reason);
+        if (host.plugins.active()) host.plugins.left(g.name);
         GuestPlayer p = g.player;
         if (p.menu != p.playerMenu) {
             host.as(p, p::closeMenu);

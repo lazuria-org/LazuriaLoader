@@ -68,7 +68,11 @@ public final class ModTicks {
             GroundPiles.hide();
         }
         faults.run(entity, () -> "the block entity " + name(entity) + " at " + entity.x + " " + entity.y + " " + entity.z
-                + where(entity.world), now(), entity::tick);
+                + where(entity.world), now(), () -> {
+                    Host host = Host.running;
+                    if (host != null && host.plugins.active()) host.edits.machine(entity, entity::tick);
+                    else entity.tick();
+                });
         return true;
     }
 

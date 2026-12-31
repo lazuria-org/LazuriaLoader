@@ -50,7 +50,7 @@ public final class GuestHandler extends PacketHandler {
             return false;
         }
         if (guest.player == null) {
-            guest.kick("Protocol error"); // the official login handler's answer to any other packet
+            if (guest.authentication == null) guest.kick("Protocol error"); // the official login handler's answer to any other packet
             return false;
         }
         return true;
@@ -58,6 +58,7 @@ public final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleHandshake(HandshakePacket packet) {
+        if (guest.authentication != null) return;
         if (guest.player == null && !guest.closed) {
             guest.name = packet.key;
             guest.send(new HandshakePacket(OnlineMode.handshake(guest)));
@@ -66,6 +67,7 @@ public final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleLogin(LoginPacket packet) {
+        if (guest.authentication != null) return;
         if (guest.player == null && !guest.closed) {
             guest.login.named(packet.username);
         }
@@ -115,6 +117,7 @@ public final class GuestHandler extends PacketHandler {
 
     @Override
     public void handleChatMessage(ChatMessagePacket packet) {
+        if (guest.authentication != null && guest.authentication.chat(packet.message)) return;
         if (playing()) {
             guest.host.console.chat(guest, packet.message);
         }
@@ -181,6 +184,7 @@ public final class GuestHandler extends PacketHandler {
     @Override
     public void handleDisconnect(DisconnectPacket packet) {
         if (guest.player == null) {
+            if (guest.authentication != null) { guest.quitting = true; return; }
             playing(); // a quit before the login is one more packet the official login handler refuses
             return;
         }
@@ -204,6 +208,8 @@ public final class GuestHandler extends PacketHandler {
 
     /** The host side channel from a guest: the menu its client has open. */
     public void sideChannel(int kind, java.io.DataInputStream in) throws java.io.IOException {
+        if (guest.player == null && guest.host.accounts != null) return;
+        if (guest.vanilla) throw new java.io.IOException("host-sync not negotiated");
         if (kind == SyncPacket.DECLARE && guest.player != null) {
             lazuria.multiplayer.HostWire.Declare declare = new lazuria.multiplayer.HostWire.Declare(in);
             guest.declaredMenu = declare.menuClass;

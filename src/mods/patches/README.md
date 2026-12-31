@@ -7,5 +7,5 @@ One folder per mod that needs a change of its own, such as How Many Items or Mil
 | | |
 | --- | --- |
 | Starts at | each `*Patch` |
-| Uses | `api`, `core` |
+| Uses | `api`, `core`, `multiplayer` |
 | Rules | [resolver/README.md](../../../docs/resolver/README.md) |

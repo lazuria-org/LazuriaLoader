@@ -29,6 +29,7 @@ public final class Guest {
     public final lazuria.multiplayer.rules.SendQueues queues = new lazuria.multiplayer.rules.SendQueues();
     public String name = "?";
     public long features;
+    public boolean vanilla;
     public GuestPlayer player;
     /** No more packets are handled or sent; the socket closes at {@link #closeAt}. */
     public boolean closed;
@@ -54,6 +55,7 @@ public final class Guest {
     public boolean loggedOut;
     /** Its wait for a login: the ticks it waited and the name the log knows it by. */
     public final LoginWait login;
+    public lazuria.multiplayer.game.server.PlayerLogin authentication;
     /** online-mode: the handshake's key, and the check's answer (a login packet, or the refusal). */
     public String key;
     public volatile Object verdict;
@@ -142,6 +144,10 @@ public final class Guest {
         return player != null && !closed && !loggedOut;
     }
 
+    public boolean sync() {
+        return LoginFeatures.asked(features, LoginFeatures.HOST_SYNC);
+    }
+
     public boolean wide() {
         return WideWire.enabled() && LoginFeatures.asked(features, LoginFeatures.WIDE_IDS);
     }
@@ -153,6 +159,7 @@ public final class Guest {
     }
 
     public void send(Packet packet) {
+        if (vanilla && packet instanceof lazuria.multiplayer.game.wire.SyncPacket) return;
         if (!closed) {
             lastSent = host.ticks;
             host.stats.sent(packet);
@@ -206,6 +213,7 @@ public final class Guest {
 
     /** The end of the host's tick for a playing guest. */
     public void endTick() {
+        if (menuBlock != null) lazuria.multiplayer.game.menus.GuestMenus.revokeIfDenied(this);
         if (host.ticks - lastSent > 20) {
             // the official server's keep-alive goes only to a connection that has been quiet
             send(stillHere());
@@ -249,13 +257,14 @@ public final class Guest {
      */
     public void tickConnection() {
         try {
-            if (player == null && !closed && login.expired()) {
+            if (player == null && !closed && (authentication == null ? login.expired() : authentication.timedOut())) {
                 kick("Took too long to log in");
             } else {
                 connection.tick();
             }
             host.logins.quit(this);
             OnlineMode.poll(this);
+            if (authentication != null) authentication.tick();
             if (closed && !gone && host.ticks >= closeAt) {
                 connection.close("disconnect.closed", new Object[0]);
                 connection.tick();

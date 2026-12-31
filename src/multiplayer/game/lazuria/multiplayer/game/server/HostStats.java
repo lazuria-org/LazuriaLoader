@@ -14,6 +14,8 @@ public final class HostStats {
     private long lastWork = windowWork;
     private long longest;
     private boolean started;
+    private final long[] samples = new long[4096];
+    private int sampleCount;
     long packets;
     long bytes;
 
@@ -48,6 +50,7 @@ public final class HostStats {
         }
         long work = work();
         longest = started ? Math.max(longest, work - lastWork) : 0; // the first has the making of the world in it
+        if (started) samples[sampleCount++ % samples.length] = Math.max(0, work - lastWork);
         started = true;
         lastWork = work;
         if (++windowTicks < every) {
@@ -62,15 +65,23 @@ public final class HostStats {
                     .append(" chunks=").append(r.world.getChunkSource().getDebugInfo().replaceAll("[^0-9 ]", "").trim()
                     .split(" +")[0]);
         }
-        host.log(String.format("stats tps=%.2f tick=%.1fms heap=%dMB packets/s=%.0f kB/s=%.1f guests=%d%s longest=%.0fms", windowTicks / seconds,
+        long[] sorted = java.util.Arrays.copyOf(samples, Math.min(sampleCount, samples.length));
+        java.util.Arrays.sort(sorted);
+        sampleCount = 0;
+        host.log(String.format(java.util.Locale.ROOT, "stats tps=%.2f tick=%.1fms heap=%dMB packets/s=%.0f kB/s=%.1f"
+                + " guests=%d%s longest=%.0fms cpu-p95=%.2fms cpu-p99=%.2fms", windowTicks / seconds,
                 (work - windowWork) / 1e6 / windowTicks,
                 (rt.totalMemory() - rt.freeMemory()) >> 20, packets / seconds, bytes / seconds / 1024.0,
-                host.playing().size(), worlds, longest / 1e6));
+                host.playing().size(), worlds, longest / 1e6, percentile(sorted, 95), percentile(sorted, 99)));
         windowStart = now;
         windowWork = work;
         windowTicks = 0;
         longest = 0;
         packets = 0;
         bytes = 0;
+    }
+
+    private static double percentile(long[] sorted, int pct) {
+        return sorted.length == 0 ? 0 : sorted[(sorted.length * pct - 1) / 100] / 1e6;
     }
 }

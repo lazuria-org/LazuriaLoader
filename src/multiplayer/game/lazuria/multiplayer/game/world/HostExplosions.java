@@ -24,7 +24,11 @@ public final class HostExplosions {
     public static void blocks(Host host, World world, Explosion explosion) {
         running = true;
         try {
-            explosion.damageBlocks(!host.settings.dedicated());
+            if (host.plugins.active()) {
+                host.edits.explosion(world, explosion, () -> explosion.damageBlocks(!host.settings.dedicated()));
+            } else {
+                explosion.damageBlocks(!host.settings.dedicated());
+            }
         } finally {
             running = false;
         }

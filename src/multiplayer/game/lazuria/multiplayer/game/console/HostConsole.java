@@ -75,7 +75,7 @@ public final class HostConsole {
             players = names;
         }
         for (String line; (line = input.poll()) != null;) {
-            if (!line.trim().isEmpty()) {
+            if (!line.trim().isEmpty() && (host.accounts == null || !host.accounts.console(line.trim()))) {
                 commands.console(line.trim());
             }
         }
@@ -101,6 +101,10 @@ public final class HostConsole {
         }
     }
 
+    public static boolean validChat(String text) {
+        return PlainText.inFont(text, net.minecraft.SharedConstants.VALID_CHAT_CHARACTERS);
+    }
+
     /** A guest's chat packet, checked as the official server checks it. */
     public void chat(Guest from, String message) {
         if (message.length() > 100) {
@@ -108,7 +112,7 @@ public final class HostConsole {
             return;
         }
         String text = message.trim();
-        if (!PlainText.inFont(text, net.minecraft.SharedConstants.VALID_CHAT_CHARACTERS)) {
+        if (!validChat(text)) {
             from.kick("Illegal characters in chat");
             return;
         }

@@ -21,17 +21,26 @@ public final class HostNet {
     public static final int PORT = 4445;
     private final Host host;
     private final ServerSocket server;
+    private final lazuria.multiplayer.ServerTransport tls;
     private final ConcurrentLinkedQueue<Socket> accepted = new ConcurrentLinkedQueue<>();
     private volatile boolean open = true;
 
     HostNet(Host host) throws IOException {
         this.host = host;
-        server = lazuria.multiplayer.HeldSocket.server();
-        server.setReuseAddress(true);
-        server.bind(new InetSocketAddress(InetAddress.getByName(host.settings.bind), host.settings.port));
+        tls = host.settings.playerTls ? new lazuria.multiplayer.ServerTransport(
+                host.settings.gameDir.resolve("auth/server.p12")) : null;
+        server = tls == null ? lazuria.multiplayer.HeldSocket.server() : tls.listener();
+        try {
+            server.setReuseAddress(true);
+            server.bind(new InetSocketAddress(InetAddress.getByName(host.settings.bind), host.settings.port));
+        } catch (IOException | RuntimeException failure) {
+            close();
+            throw failure;
+        }
         Thread accept = new Thread(this::accept, "Host listener");
         accept.setDaemon(true);
         accept.start();
+        if (tls != null) tls.started(host::log);
         host.log("Done: hosting " + host.settings.mode + " on " + host.settings.bind + ":" + server.getLocalPort());
         if (host.settings.dedicated()) {
             // the official server's console lines a server panel waits for (rule console.startup)
@@ -55,7 +64,9 @@ public final class HostNet {
     private void accept() {
         while (open) {
             try {
-                accepted.add(server.accept());
+                Socket socket = server.accept();
+                if (tls == null) accepted.add(socket);
+                else tls.submit(socket, this::verified);
             } catch (IOException error) {
                 if (open) {
                     host.log("no new guest can come in just now: " + error);
@@ -63,6 +74,11 @@ public final class HostNet {
                 }
             }
         }
+    }
+
+    private synchronized void verified(Socket socket) {
+        if (open && accepted.size() < 128) accepted.add(socket);
+        else try { socket.close(); } catch (IOException ignored) { /* closed */ }
     }
 
     private static void rest() {
@@ -102,8 +118,12 @@ public final class HostNet {
         }
     }
 
-    void close() {
+    synchronized void close() {
         open = false;
+        if (tls != null) tls.close();
+        for (Socket socket; (socket = accepted.poll()) != null;) {
+            try { socket.close(); } catch (IOException ignored) { /* closed */ }
+        }
         try {
             server.close();
         } catch (IOException error) {

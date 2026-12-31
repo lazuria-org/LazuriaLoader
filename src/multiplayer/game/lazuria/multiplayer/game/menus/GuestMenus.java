@@ -28,8 +28,22 @@ public final class GuestMenus {
     private GuestMenus() {
     }
 
+    /** A claim can change while the window is open. Revoke on both sides, even if no click follows. */
+    public static boolean revokeIfDenied(Guest g) {
+        int[] at = g.menuBlock;
+        GuestPlayer p = g.player;
+        if (at == null || p.menu == p.playerMenu || g.host.plugins == null || !g.host.plugins.active()
+                || !lazuria.multiplayer.game.plugins.WorldEdits.containerBlocked(g, at[1], at[2], at[3])) return false;
+        int window = p.menu.networkId;
+        close(g);
+        g.send(new CloseInventoryMenuPacket(window));
+        p.sendContent(p.playerMenu);
+        return true;
+    }
+
     public static void click(Guest g, InventoryMenuClickSlotPacket packet) {
         GuestPlayer p = g.player;
+        if (revokeIfDenied(g)) return;
         if (MenuBlock.machineGone(p)) {
             return; // the menu closes as the player ticks; no click may take from it before
         }
@@ -289,7 +303,11 @@ public final class GuestMenus {
         p.guest.send(packet);
         opened.networkId = packet.menuId;
         p.menu = opened;
-        p.guest.menuMachine = MenuBlock.machine(opened, MenuBlock.of(p));
+        MenuBlock origin = MenuBlock.of(p);
+        if (p.guest.host.plugins != null && p.guest.host.plugins.active()) {
+            p.guest.menuBlock = origin == null ? null : origin.at;
+        }
+        p.guest.menuMachine = MenuBlock.machine(opened, origin);
         p.listen(opened);
     }
 

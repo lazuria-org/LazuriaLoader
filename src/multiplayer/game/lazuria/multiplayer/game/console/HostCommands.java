@@ -34,7 +34,8 @@ public final class HostCommands {
 
     CommandRoutes routes() {
         if (routes == null) {
-            Map<String, Set<String>> mods = ChatCommands.declared(host);
+            Map<String, Set<String>> mods = new java.util.LinkedHashMap<>(ChatCommands.declared(host));
+            mods.putAll(host.plugins.commands());
             routes = new CommandRoutes(BUILT_IN, mods, CommandRoutes.pins(host.settings.owners), ChatCommands.chatMods());
             for (String collision : routes.collisions()) {
                 host.log("command " + collision);
@@ -45,7 +46,12 @@ public final class HostCommands {
 
     /** A console line (no slash). */
     void console(String line) {
+        if (line.equalsIgnoreCase("restart") && Boolean.getBoolean("lazuria.host.managed")) {
+            console.run(CommandSource.console(host), line);
+            return;
+        }
         CommandRoutes.Route route = routes().route(line);
+        if (plugin(CommandSource.console(host), route)) return;
         if (route.mod() && line.contains(":")) {
             host.log("Mod commands run as a player; type /" + line + " in game.");
             return;
@@ -64,6 +70,7 @@ public final class HostCommands {
             return false;
         }
         CommandRoutes.Route route = routes().route(line, source.guest != null);
+        if (plugin(source, route)) return true;
         if (route.builtIn() || route.owner.equals("none")) {
             builtIn(source, route.builtIn() ? route.line : line);
             return true;
@@ -96,6 +103,13 @@ public final class HostCommands {
     }
 
     /** The official server's {@code runCommand}, plus {@code /help <cmd>}. */
+    private boolean plugin(CommandSource source, CommandRoutes.Route route) {
+        if (!route.owner.startsWith("plugin:")) return false;
+        host.plugins.dispatch(route.owner, route.line, source.name(), source.guest == null && !source.local,
+                source.op(), source::send);
+        return true;
+    }
+
     private void builtIn(CommandSource source, String line) {
         String lower = line.toLowerCase();
         String[] w = line.split(" ");

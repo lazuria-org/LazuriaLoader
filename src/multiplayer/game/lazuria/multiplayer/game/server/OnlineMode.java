@@ -25,6 +25,11 @@ public final class OnlineMode {
 
     /** At start, with names checked: the check's service is the 2011 one, so say what that means. */
     static void announce(Host host) {
+        if (host.accounts != null) {
+            host.log("Lazuria player authentication enabled. " + (host.settings.playerTls
+                    ? "TLS 1.3 required." : "Beta chat is plaintext. Use a trusted network."));
+            return;
+        }
         if (!host.settings.onlineMode && host.settings.dedicated()) {
             for (String line : NameCheck.unchecked(host.lists.operators())) {
                 host.log(lazuria.api.Severity.WARNING, line);
@@ -35,6 +40,16 @@ public final class OnlineMode {
                     + "official server checks them; that service no longer answers, so every login fails until "
                     + "online-mode=false");
         }
+    }
+
+    static String planAnswer() {
+        StringBuilder out = new StringBuilder("lazuria-plan");
+        for (String line : System.getProperty("lazuria.resolve.agreement", "").split("\n")) {
+            if (line.startsWith("plan conflict mods.same-mod ")) {
+                out.append('\n').append(line);
+            }
+        }
+        return out.toString();
     }
 
     /** The handshake's answer: a new key when names are checked, {@code -} when they are not. */
