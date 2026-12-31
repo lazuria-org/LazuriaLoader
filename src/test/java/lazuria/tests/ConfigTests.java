@@ -63,6 +63,15 @@ public final class ConfigTests {
         throw new AssertionError("expected a refusal");
     }
 
+    public static void testStockPolicyAcceptsAutoAndKeepsExplicitValues() throws Exception {
+        Path dir = Files.createTempDirectory("stock-policy");
+        Environment host = client(dir, "dedicated");
+        for (String[] pair : new String[][] {{"\"auto\"", "auto"}, {"true", "on"}, {"false", "off"}}) {
+            ConfiguredEnvironment settings = ConfiguredEnvironment.of(host, "[host]\nallow_vanilla = " + pair[0] + "\n");
+            check(settings.property("host.allow-vanilla", "off").equals(pair[1]), "stock policy " + pair[0]);
+        }
+    }
+
     public static void testFriendsResolvedBindingIsStableWithoutRewritingProperties() throws Exception {
         Path dir = Files.createTempDirectory("friends-host");
         Path file = dir.resolve("server.properties");

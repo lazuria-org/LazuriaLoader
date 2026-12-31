@@ -104,8 +104,13 @@ public final class HostSettings {
             }
         }
         modFiles = java.util.Collections.unmodifiableList(mods);
-        vanilla = dedicated() && env.property("host.allow-vanilla", "off").equals("on");
-        if (vanilla && (!compatible || env.property("ids.extend", "off").equals("on"))) {
+        String policy = env.property("host.allow-vanilla", "off");
+        boolean stock = compatible && !env.property("ids.extend", "off").equals("on");
+        vanilla = dedicated() && (policy.equals("on") || policy.equals("auto") && stock);
+        if (dedicated() && policy.equals("auto")) {
+            System.out.println("[host] " + (stock ? "Stock Beta clients allowed." : "Modded client required. Run modlist for details."));
+        }
+        if (vanilla && !stock) {
             throw new IllegalArgumentException("host.allow_vanilla requires a stock world, no wide IDs and only optional Boron: " + mods);
         }
         join = env.property("host.join", "off").equals("on");

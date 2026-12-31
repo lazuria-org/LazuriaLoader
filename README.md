@@ -8,7 +8,7 @@ bridge. It can also host a modded world for other players.
 
 Part of the [Lazuria](https://lazuria.org) ecosystem.
 
-**Experimental.** [Download the installer](https://github.com/lazuria-org/LazuriaLoader/releases/tag/v0.1.0-preview.1)
+**Experimental.** [Download the installer](https://github.com/lazuria-org/LazuriaLoader/releases/tag/v0.1.0-preview.2)
 or get [LazuriaServer](https://github.com/lazuria-org/LazuriaServer) for a single-file dedicated host.
 Use a licensed copy of Minecraft Java Edition. The [Minecraft EULA](https://www.minecraft.net/eula)
 and [usage guidelines](https://www.minecraft.net/usage-guidelines) apply.

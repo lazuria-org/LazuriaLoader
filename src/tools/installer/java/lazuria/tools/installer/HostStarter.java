@@ -30,6 +30,12 @@ public final class HostStarter {
     /** A distribution may supply initial files after parsing --dir and before opening any listener. */
     public interface Profile {
         void prepare(Path directory) throws IOException;
+        default boolean command(String[] args) throws IOException { return false; }
+        default boolean tools() { return false; }
+    }
+
+    public static void exportClient(Path input, Path output, String name) throws IOException {
+        PrismPackager.packageInstance(DepsManifest.load(null), output, new PackInstance(input, null, name, "", 21));
     }
 
     private HostStarter() {
@@ -39,6 +45,11 @@ public final class HostStarter {
         boolean pause = false;
         int code = 1;
         try {
+            if (arguments.length > 0 && !arguments[0].startsWith("-")) {
+                for (Profile profile : ServiceLoader.load(Profile.class, HostStarter.class.getClassLoader())) {
+                    if (profile.command(arguments)) return;
+                }
+            }
             List<String> args = new ArrayList<String>(Arrays.asList(arguments));
             pause = args.remove("--pause");
             if (!pause && HostJava.openedWithNoConsole()) {
@@ -233,6 +244,9 @@ public final class HostStarter {
         List<String> command = new ArrayList<String>(Arrays.asList(program.toString(), "-Xmx" + heap,
                 "-Djava.awt.headless=true", "-Dfabric.fixPackageAccess=true", "-Dfabric.gameVersion=b1.7.3",
                 "-Dlazuria.host.managed=true", "-Dlazuria.host.join=off")); // the pack's own files are the guests', which join
+        for (Profile profile : ServiceLoader.load(Profile.class, HostStarter.class.getClassLoader())) {
+            if (profile.tools()) command.add("-Dlazuria.host.tools=" + self().toAbsolutePath());
+        }
         command.addAll(Arrays.asList(PackInstance.JVM_OPTIONS.split(" ")));
         if (raw) {
             command.add("-Dlazuria.host.console=raw");

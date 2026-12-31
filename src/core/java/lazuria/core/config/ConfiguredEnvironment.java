@@ -114,6 +114,9 @@ public final class ConfiguredEnvironment implements Environment {
     }
 
     private static String value(ConfigKeys.Key key, TomlFile.Entry entry, String file) {
+        if ("host.allow-vanilla".equals(key.loader) && entry.type.equals("string") && entry.value.equals("auto")) {
+            return "auto";
+        }
         String expected = key.type.equals("on-off") ? "boolean" : key.type;
         if (!entry.type.equals(expected) && !(entry.type.equals("array of string") && entry.value.isEmpty()
                 && expected.startsWith("array"))) {

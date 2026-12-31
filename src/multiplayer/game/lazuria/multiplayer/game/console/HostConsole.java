@@ -37,11 +37,34 @@ public final class HostConsole {
         this.rcon = Rcon.start(host);
     }
 
+    /** Operator terminal only. Hashing and packing never run on the game thread. */
+    private void submit(String line) {
+        String tool = System.getProperty("lazuria.host.tools");
+        String action = line.trim().toLowerCase(java.util.Locale.ROOT);
+        if (tool == null || !(action.equals("modlist") || action.equals("exportpack"))) {
+            input.add(line);
+            return;
+        }
+        try {
+            String program = java.nio.file.Paths.get(System.getProperty("java.home"), "bin", "java").toString();
+            ProcessBuilder builder = new ProcessBuilder(program, "-jar", tool, action);
+            builder.directory(host.settings.gameDir.toFile());
+            builder.environment().remove("LAZURIA_TLS_PASSWORD");
+            int status = builder.redirectOutput(ProcessBuilder.Redirect.INHERIT)
+                    .redirectError(ProcessBuilder.Redirect.INHERIT).start().waitFor();
+            if (status != 0) System.err.println("[host] " + action + " failed.");
+        } catch (IOException error) {
+            System.err.println("[host] Cannot run " + action + " " + error.getMessage());
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     private void read() {
         ConsoleTerminal terminal = ConsoleTerminal.open();
         if (terminal != null) {
             try {
-                terminal.read(input::add, () -> HostCommands.BUILT_IN, () -> players);
+                terminal.read(this::submit, () -> HostCommands.BUILT_IN, () -> players);
             } catch (IOException error) {
                 System.out.println("[host] console closed: " + error);
             }
@@ -49,7 +72,7 @@ public final class HostConsole {
         }
         try (BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
             for (String line; (line = in.readLine()) != null;) {
-                input.add(line);
+                submit(line);
             }
         } catch (IOException error) {
             System.out.println("[host] console closed: " + error);
