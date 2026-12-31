@@ -13,6 +13,7 @@ Serves a client's world to other players, on the LAN or as a server with no wind
 | `game/` folder | What it holds |
 | --- | --- |
 | `server` | the running host: its start, settings, sockets, logins, worlds and player files |
+| `plugins` | dedicated world access, edit decisions and machine ownership. The Java half owns the [plugin contract](java/lazuria/multiplayer/plugins/api/ServerPlugin.java), commands, tasks and lifecycle |
 | `guest` | one guest on the host: its player, moves and actions |
 | `world` | chunks, blocks, block entities, weather and sounds sent to guests |
 | `entities` | which guest sees which entity, and its spawn and movement packets |

@@ -91,6 +91,8 @@ public final class Build {
     private void check() throws Exception {
         List<Path> asm = Arrays.asList(dep("asm"), dep("asm-tree"), dep("asm-commons"), dep("asm-analysis"));
         Path spi = compile("spi", new ArrayList<>(), "src/api/java");
+        jar(out.resolve("dist/lazuria-plugin-api-" + VERSION + ".jar"), tree(compile("plugin-api", cp(),
+                "src/multiplayer/java/lazuria/multiplayer/plugins/api")));
         Path launch = compile("launch", new ArrayList<>(), "src/launch/java");
         // the same-mod rule's curated names: per-mod knowledge, kept with the mod patches
         Files.copy(root.resolve("src/mods/patches/samemod/same-mod.txt"),
@@ -136,6 +138,11 @@ public final class Build {
                 "--out", ml.toString(), "--cp", named.get("server").toString());
         // the host adapter and the per-mod patches that run at its guests' ticks (lazuria.mods.patches.<mod>.*Patch)
         Path hostSpi = compile("host-adapter", cp(asm, spi, launch, core, hooks), "src/multiplayer/java:src/mods/patches");
+        // Native tests use the actual plugin runtime. Only the API is a compile dependency for plugins.
+        Map<String, byte[]> kit = tree(hostSpi);
+        kit.keySet().removeIf(k -> !k.matches("lazuria/multiplayer/plugins/[^/]+[.]class"));
+        kit.put("META-INF/LICENSE", Files.readAllBytes(root.resolve("LICENSE")));
+        jar(out.resolve("dist/lazuria-plugin-testkit-" + VERSION + ".jar"), kit);
         Map<String, byte[]> hostGame = gameHalf("host-game", "src/multiplayer/game", tools, cp(asm, spi, launch,
                 core, hooks, wideIds, hostSpi, named.get("client")), named.get("client"));
         Path worldKit = compile("worldkit", cp(asm, spi), "src/tools/worldkit/java");
